@@ -124,15 +124,19 @@ function SequenceRow({ sequence }: { readonly sequence: Sequence }): JSX.Element
       <TableCell>{sequence.year}</TableCell>
       <TableCell className="font-mono">{sequence.next_code}</TableCell>
       <TableCell>
-        <RecordDialog
-          triggerLabel="Editar"
-          triggerAriaLabel={`Editar ${sequence.name}`}
-          variant="outline"
-          title={`Editar ${sequence.name}`}
-          description="El siguiente número no se cambia a mano: así no hay saltos ni repetidos."
-        >
-          {(close) => <SequenceForm sequence={sequence} onSaved={close} />}
-        </RecordDialog>
+        {sequence.editable ? (
+          <RecordDialog
+            triggerLabel="Editar"
+            triggerAriaLabel={`Editar ${sequence.name}`}
+            variant="outline"
+            title={`Editar ${sequence.name}`}
+            description="El siguiente número no se cambia a mano: así no hay saltos ni repetidos."
+          >
+            {(close) => <SequenceForm sequence={sequence} onSaved={close} />}
+          </RecordDialog>
+        ) : (
+          <span className="text-sm text-muted-foreground">Solo consulta</span>
+        )}
       </TableCell>
     </TableRow>
   );

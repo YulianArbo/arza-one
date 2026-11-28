@@ -201,6 +201,7 @@ export const SEQUENCES = {
       padding: 4,
       next_value: 7,
       next_code: 'COT-2026-0007',
+      editable: true,
       version: 1,
     },
   ],

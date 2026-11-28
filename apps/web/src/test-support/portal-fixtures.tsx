@@ -197,6 +197,7 @@ export const USERS: PortalUserList = {
   data: [
     {
       id: SESSION.user.id,
+      account_number: 'C-0001',
       name: 'Ana Cliente',
       email: 'compras@cliente.test',
       role: 'CLIENTE_ADMIN',
@@ -208,6 +209,7 @@ export const USERS: PortalUserList = {
     },
     {
       id: USER_ID,
+      account_number: 'C-0002',
       name: 'Luis Cliente',
       email: 'luis@cliente.test',
       role: 'CLIENTE_USUARIO',
@@ -221,6 +223,7 @@ export const USERS: PortalUserList = {
 };
 
 export const MY_DATA = {
+  account_number: 'C-0001',
   display_name: 'Ana Cliente',
   email: 'compras@cliente.test',
   company: 'Demo Uno S.A.S.',

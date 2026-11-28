@@ -10,6 +10,7 @@ const POSITION = '01999a00-0000-7000-8000-00000000e201';
 
 const USER = {
   id: LUIS,
+  account_number: 'U-0002',
   email: 'luis@demo-uno.test',
   display_name: 'Luis Gómez',
   kind: 'internal',

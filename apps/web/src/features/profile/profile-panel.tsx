@@ -45,6 +45,7 @@ function ProfileData(): JSX.Element {
   }
   const rows: [string, string][] = [
     ['Nombre', profile.data.display_name ?? '—'],
+    ['Número de cuenta', profile.data.account_number ?? '—'],
     ['Correo', profile.data.email],
     ['Último ingreso', formatDateTime(profile.data.last_login_at)],
     ['Último cambio de contraseña', formatDateTime(profile.data.password_changed_at)],

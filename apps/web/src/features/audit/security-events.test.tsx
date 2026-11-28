@@ -18,7 +18,7 @@ const LOCKED = {
   occurred_at: '2026-10-09T20:15:00.000Z',
   type: 'iam.account.locked',
   severity: 'high',
-  user: { id: ME_ID, email: 'ana@demo-uno.test', display_name: null },
+  user: { id: ME_ID, account_number: 'U-0001', email: 'ana@demo-uno.test', display_name: null },
   ip: '203.0.113.7',
   detail: {},
 };

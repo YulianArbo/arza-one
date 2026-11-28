@@ -21,7 +21,13 @@ const EVENT = {
   id: '01999a00-0000-7000-8000-00000000e101',
   seq: 42,
   occurred_at: '2026-10-09T20:15:00.000Z',
-  actor: { kind: 'user', id: ME_ID, email: 'ana@demo-uno.test', display_name: 'Ana Pérez' },
+  actor: {
+    kind: 'user',
+    id: ME_ID,
+    account_number: 'U-0001',
+    email: 'ana@demo-uno.test',
+    display_name: 'Ana Pérez',
+  },
   action: 'iam.role.update',
   entity_type: 'iam_role',
   entity_id: '01999a00-0000-7000-8000-00000000c002',
@@ -68,7 +74,7 @@ describe('consulta de eventos', () => {
     const row = (await screen.findByText('Editó un rol')).closest('tr');
     expect(row).not.toBeNull();
     const cells = within(row ?? document.body);
-    expect(cells.getByText('Ana Pérez')).toBeInTheDocument();
+    expect(cells.getByText('U-0001 Ana Pérez')).toBeInTheDocument();
     expect(cells.getByText('09/10/2026, 3:15 p. m.')).toBeInTheDocument();
     expect(cells.getByText('name: Apoyo → Apoyo comercial')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Exportar a CSV' })).not.toBeInTheDocument();
