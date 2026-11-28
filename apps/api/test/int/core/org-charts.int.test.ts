@@ -100,6 +100,20 @@ describe('carga del organigrama desde el PowerPoint', () => {
 
 const BOX = { x: 0, y: 0, width: 200, height: 40 };
 
+it('reconoce órganos y rótulos sin encabezado y conserva solo las líneas válidas', () => {
+  const support = readPptxOrgChart(orgChartPptx(true))[2];
+  expect(support).toMatchObject({
+    key: 'vista-3',
+    title: 'Vista 3',
+    nodes: [
+      { key: 'n1', kind: 'label', title: 'Accesos & soporte', icon: null },
+      { key: 'n2', kind: 'external', title: 'Asesor externo', subtitle: 'Apoyo' },
+      { key: 'n3', kind: 'participation', title: 'Comité de participación', subtitle: null },
+    ],
+    edges: [{ source: 'n2', target: 'n3', kind: 'functional' }],
+  });
+});
+
 /** Dos cajas unidas por una línea funcional. */
 const TWO_BOXES = {
   title: 'Vista de prueba',
@@ -127,6 +141,39 @@ describe('guardar una vista', () => {
     });
     expect(errorCode(await save(admin, saved, contentOf(saved), 1))).toBe('VERSION_CONFLICT');
   });
+});
+
+it('permite enlaces a áreas propias, protege la clave y registra las cajas retiradas', async () => {
+  const admin = await scenario.admin();
+  const input = { key: 'correccion-e4', title: 'Edición de áreas' };
+  const id = await scenario.create('/v1/org-charts', admin, input);
+  expect(errorCode(await scenario.post('/v1/org-charts', admin.session, input))).toBe(
+    'CORE_CODE_TAKEN',
+  );
+  const own = await scenario.inTenant((tx) => tx.orgUnit.findFirstOrThrow());
+  const foreign = await tenantScope(
+    scenario.db,
+    scenario.otherTenant.id,
+  )((tx) => tx.orgUnit.findFirstOrThrow());
+  const node = { ...BOX, key: 'area', kind: 'unit', title: 'Área de prueba' };
+  const chart = await view(admin, id);
+  const update = { title: input.title, nodes: [{ ...node, org_unit_id: own.id }], edges: [] };
+  expect(
+    errorCode(
+      await save(admin, chart, { ...update, nodes: [{ ...node, org_unit_id: foreign.id }] }),
+    ),
+  ).toBe('CORE_ORG_CHART_LINK_INVALID');
+  expect((await save(admin, chart, update)).status).toBe(204);
+  const updated = await view(admin, id);
+  expect(updated.nodes[0]?.org_unit_id).toBe(own.id);
+  expect((await save(admin, updated, { ...update, nodes: [] })).status).toBe(204);
+  const event = await scenario.inTenant((tx) =>
+    tx.auditEvent.findFirstOrThrow({
+      where: { entityId: id, action: 'core.org_chart.update' },
+      orderBy: { seq: 'desc' },
+    }),
+  );
+  expect(event.changes).toMatchObject({ title: input.title, added: [], removed: ['area'] });
 });
 
 describe('auditoría y enlaces de una vista', () => {

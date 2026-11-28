@@ -108,8 +108,19 @@ const PROCESS = slide(
     legend(),
 );
 
-/** El archivo .pptx con las dos diapositivas. */
-export function orgChartPptx(): Buffer {
+const SUPPORT = slide(
+  box(1, [48, 150, 190, 40], ['Accesos &amp; soporte'], { geometry: 'rect', fill: '0066FF' }) +
+    box(2, [48, 225, 230, 40], ['Asesor externo', 'Apoyo']) +
+    box(3, [310, 225, 230, 40], ['Comité de participación']) +
+    connector(4, 2, 3, true) +
+    connector(5, 2, 2) +
+    connector(6, 2, 999) +
+    connector(7, 999, 3) +
+    icon(8, 50, 153, 'not-an-icon'),
+);
+
+/** El archivo .pptx con las vistas del ejemplo y, si se pide, una vista de apoyo sin encabezado. */
+export function orgChartPptx(includeSupport = false): Buffer {
   const zip = new PizZip();
   zip.file(
     'ppt/presentation.xml',
@@ -117,5 +128,6 @@ export function orgChartPptx(): Buffer {
   );
   zip.file('ppt/slides/slide1.xml', GENERAL);
   zip.file('ppt/slides/slide2.xml', PROCESS);
+  if (includeSupport) zip.file('ppt/slides/slide3.xml', SUPPORT);
   return zip.generate({ type: 'nodebuffer' });
 }
