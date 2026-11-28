@@ -38,6 +38,7 @@ function statusOf(user: User): UserSummary['status'] {
 export function userSummaryOf(user: UserWithRoles): UserSummary {
   return {
     id: user.id,
+    account_number: user.accountNumber,
     email: user.email,
     display_name: user.displayName,
     kind: kindOf(user),

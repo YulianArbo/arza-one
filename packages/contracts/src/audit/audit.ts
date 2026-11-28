@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { accountNumberSchema } from '../iam/auth.js';
+
 // Contratos de la auditoría (M19, B11): consulta, historial de un registro, eventos de seguridad,
 // exportación y verificación de la cadena (numeral 14.4).
 
@@ -45,6 +47,7 @@ export const auditEventListQuerySchema = z.strictObject({
 const actorSchema = z.object({
   kind: z.enum(['user', 'system', 'anonymous']).describe('Una persona, el sistema o sin sesión'),
   id: z.uuid().nullable(),
+  account_number: accountNumberSchema,
   email: z.email().nullable(),
   display_name: z.string().nullable(),
 });

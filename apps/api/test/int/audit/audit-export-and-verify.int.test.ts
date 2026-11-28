@@ -33,10 +33,12 @@ describe('exportación de la auditoría', () => {
     expect(response.headers['content-disposition']).toMatch(/attachment; filename="auditoria-/);
     const [header, ...rows] = response.text.replace('﻿', '').trim().split('\r\n');
     expect(header).toBe(
-      'posicion,fecha_utc,tipo_actor,actor_id,actor_correo,accion,tipo_registro,registro_id,' +
-        'resultado,cambios,ip,correlacion,hash',
+      'posicion,fecha_utc,tipo_actor,actor_id,actor_numero,actor_correo,accion,tipo_registro,' +
+        'registro_id,resultado,cambios,ip,correlacion,hash',
     );
     expect(rows.length).toBeGreaterThan(0);
+    // Quien actuó lleva su número de cuenta junto a su identificador (B49).
+    expect(rows.some((row) => /,U-\d{4,},/.test(row))).toBe(true);
     const list = auditExportListResponseSchema.parse(
       (await scenario.get('/v1/audit-exports', person.session)).body,
     );

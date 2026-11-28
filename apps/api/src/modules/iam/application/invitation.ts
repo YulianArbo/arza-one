@@ -216,6 +216,7 @@ export class InvitationUseCase {
       result: 'success',
       changes: {
         kind: input.kind,
+        account_number: user.accountNumber,
         status: 'invited',
         mfa_required: user.mfaRequired,
         party_id: partyId,

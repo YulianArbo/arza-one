@@ -77,11 +77,11 @@ export async function findUserWithRoles(
 export async function peopleById(
   tx: TenantTransaction,
   ids: readonly string[],
-): Promise<Map<string, Pick<User, 'id' | 'email' | 'displayName'>>> {
+): Promise<Map<string, Pick<User, 'id' | 'accountNumber' | 'email' | 'displayName'>>> {
   if (ids.length === 0) return new Map();
   const people = await tx.user.findMany({
     where: { id: { in: [...new Set(ids)] } },
-    select: { id: true, email: true, displayName: true },
+    select: { id: true, accountNumber: true, email: true, displayName: true },
   });
   return new Map(people.map((person) => [person.id, person]));
 }

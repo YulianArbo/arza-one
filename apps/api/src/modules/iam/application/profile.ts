@@ -15,6 +15,7 @@ export class ProfileQuery {
     );
     return {
       id: user.id,
+      account_number: user.accountNumber,
       email: user.email,
       display_name: user.displayName,
       kind: user.kind === 'portal' ? 'portal' : 'internal',
