@@ -95,6 +95,27 @@ export function apiDatabase(): DatabaseService {
   return applicationDatabase;
 }
 
+/** Aísla el descubrimiento de un worker a la empresa del escenario de prueba. */
+export function tenantWorkerDatabase(
+  tenantId: string,
+): Pick<DatabaseService, 'withTenant' | 'withoutTenant'> {
+  const database = apiDatabase();
+  return {
+    withTenant: database.withTenant.bind(database),
+    withoutTenant: async <T>(work: Parameters<typeof database.withoutTenant<T>>[0]) => {
+      const result = await database.withoutTenant(work);
+      if (Array.isArray(result)) {
+        const rows: unknown[] = result;
+        const ownTenant = rows.find(
+          (row) => typeof row === 'object' && row !== null && 'id' in row && row.id === tenantId,
+        );
+        rows.splice(0, rows.length, ...(ownTenant === undefined ? [] : [ownTenant]));
+      }
+      return result;
+    },
+  };
+}
+
 /** Conexión directa con SQL, para comprobar lo que la base de datos permite o rechaza. */
 export async function connect(url: string): Promise<pg.Client> {
   const client = new pg.Client({ connectionString: url });

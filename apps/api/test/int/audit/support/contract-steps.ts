@@ -12,7 +12,7 @@ import { samplePdf, storage } from '../../doc/support/file-scenario.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 import { WEB_ORIGIN, freshIp } from '../../iam/support/iam-fixtures.js';
 import { consentFor, organizationBody } from '../../party/support/party-scenario.js';
-import { apiDatabase } from '../../support/integration-database.js';
+import { apiDatabase, tenantWorkerDatabase } from '../../support/integration-database.js';
 
 // Pasos de preparación del recorrido de escrituras (B11) para Contratos (B24): las personas, un
 // contrato en cada estado, un otrosí y una obligación, preparados por la API y con una pasada del
@@ -109,9 +109,9 @@ export async function step(
   return { test: versioned(s.post(path, person.session, body), version) };
 }
 
-async function render(): Promise<void> {
+async function render(s: AccessScenario): Promise<void> {
   await renderPendingContracts({
-    database: apiDatabase(),
+    database: tenantWorkerDatabase(s.tenant.id),
     clock: systemClock,
     storage: storage(),
     convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
@@ -146,7 +146,7 @@ export async function inReview(s: AccessScenario): Promise<People & { id: string
 export async function approved(s: AccessScenario): Promise<People & { id: string }> {
   const crew = await inReview(s);
   expect((await (await step(s, crew.director, crew.id, 'approve')).test).status).toBe(204);
-  await render();
+  await render(s);
   return crew;
 }
 
@@ -199,7 +199,7 @@ export async function approvedAmendment(s: AccessScenario): Promise<WithAmendmen
     version,
   );
   expect((await approve).status).toBe(204);
-  await render();
+  await render(s);
   return crew;
 }
 

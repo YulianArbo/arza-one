@@ -4,7 +4,7 @@ import { renderPendingContracts } from '../../../src/modules/contract/index.js';
 import { storeGeneratedPdf } from '../../../src/modules/doc/index.js';
 import { samplePdf, storage } from '../doc/support/file-scenario.js';
 import type { Person } from '../iam/support/access-scenario.js';
-import { apiDatabase } from '../support/integration-database.js';
+import { apiDatabase, tenantWorkerDatabase } from '../support/integration-database.js';
 import { ContractScenario } from './support/contract-scenario.js';
 
 // Dos pasadas del worker sobre el mismo contrato (B24, B49): la que llega tarde no deja un PDF
@@ -55,7 +55,7 @@ describe('PDF de contratos con dos pasadas del worker', () => {
     const before = await pdfCount();
     let otherFiles: string[] = [];
     await renderPendingContracts({
-      database: apiDatabase(),
+      database: tenantWorkerDatabase(scenario.tenant.id),
       clock: scenario.clock,
       storage: storage(),
       convertHtml: async () => {
