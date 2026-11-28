@@ -11,12 +11,16 @@ import { v7 as uuidv7 } from 'uuid';
 import { expect } from 'vitest';
 
 import { seedCore } from '../../../../src/modules/core/index.js';
-import { seedDocFolders, seedDocWorkflows } from '../../../../src/modules/doc/index.js';
+import {
+  renderVersionPdf,
+  seedDocFolders,
+  seedDocWorkflows,
+} from '../../../../src/modules/doc/index.js';
 import { systemClock } from '../../../../src/platform/clock/clock.js';
 import { apiDatabase } from '../../support/integration-database.js';
 import { WEB_ORIGIN, freshIp, type SignedIn } from '../../iam/support/iam-fixtures.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
-import { samplePdf } from '../../doc/support/file-scenario.js';
+import { pdfFile, samplePdf, storage, type SampleFile } from '../../doc/support/file-scenario.js';
 
 // Pasos comunes del recorrido de escrituras (B11) para documentos y versiones (B18) y su control
 // documental (B19): el núcleo, las carpetas y los flujos sembrados, archivos disponibles sin el
@@ -39,20 +43,21 @@ export async function created(test: request.Test): Promise<string> {
   return createdResponseSchema.parse(response.body).id;
 }
 
-async function pdf(s: AccessScenario, session: SignedIn): Promise<string> {
-  const content = samplePdf();
+async function upload(s: AccessScenario, session: SignedIn, file: SampleFile): Promise<string> {
+  const { content } = file;
   const response = await s.post('/v1/files', session, {
-    file_name: 'acta.pdf',
-    mime_type: 'application/pdf',
+    file_name: file.name,
+    mime_type: file.type,
     size_bytes: content.length,
   });
   const link = uploadLinkResponseSchema.parse(response.body);
-  await request(s.app.getHttpServer())
+  const sent = await request(s.app.getHttpServer())
     .put(new URL(link.upload_url).pathname)
     .set('Origin', WEB_ORIGIN)
     .set('X-Forwarded-For', freshIp())
-    .set('Content-Type', 'application/pdf')
+    .set('Content-Type', file.type)
     .send(content);
+  expect(sent.status, sent.text).toBe(204);
   const sha256 = createHash('sha256').update(content).digest('hex');
   await s.db.withTenant({ tenantId: s.tenant.id, userId: null }, (tx) =>
     tx.file.update({
@@ -83,12 +88,16 @@ export interface VersionBody {
   readonly change_summary: string;
 }
 
-export async function versionBody(s: AccessScenario, person: Person): Promise<VersionBody> {
+export async function versionBody(
+  s: AccessScenario,
+  person: Person,
+  source = pdfFile(),
+): Promise<VersionBody> {
   return {
     title: 'Procedimiento del recorrido',
     classification: 'internal',
     owner_position_id: null,
-    source_file_id: await pdf(s, person.session),
+    source_file_id: await upload(s, person.session, source),
     change_summary: 'Recorrido de auditoría',
   };
 }
@@ -127,6 +136,7 @@ export async function approvedRequest(
 export async function documentBody(
   s: AccessScenario,
   person: Person,
+  source?: SampleFile,
 ): Promise<Record<string, unknown>> {
   await seeded(s);
   return {
@@ -135,12 +145,16 @@ export async function documentBody(
     is_controlled: true,
     process_id: await code(s, 'orgUnit', 'SGC'),
     change_request_id: await approvedRequest(s, person, { action: 'create' }),
-    ...(await versionBody(s, person)),
+    ...(await versionBody(s, person, source)),
   };
 }
 
-export async function newDocument(s: AccessScenario, person: Person): Promise<string> {
-  return created(s.post('/v1/documents', person.session, await documentBody(s, person)));
+export async function newDocument(
+  s: AccessScenario,
+  person: Person,
+  source?: SampleFile,
+): Promise<string> {
+  return created(s.post('/v1/documents', person.session, await documentBody(s, person, source)));
 }
 
 async function latest(s: AccessScenario, person: Person, documentId: string): Promise<Version> {
@@ -184,16 +198,38 @@ export interface VersionAt extends Cast {
 }
 
 /** Documento con su versión llevada por el trámite hasta el paso pedido. */
-export async function versionAt(s: AccessScenario, steps: readonly FlowStep[]): Promise<VersionAt> {
+export async function versionAt(
+  s: AccessScenario,
+  steps: readonly FlowStep[],
+  options: {
+    readonly source?: SampleFile;
+    readonly prepareReview?: (reviewer: Person, version: Version) => Promise<void>;
+  } = {},
+): Promise<VersionAt> {
+  const { source, prepareReview } = options;
   const cast = {
     author: await quality(s, 'elabora-recorrido'),
     approver: await quality(s, 'aprueba-recorrido'),
     director: await s.person('direccion-recorrido', ['DIRECCION']),
   };
-  const id = await newDocument(s, cast.author);
+  const id = await newDocument(s, cast.author, source);
+  if (source !== undefined && source.type !== 'application/pdf') {
+    const { id: versionId } = await latest(s, cast.author, id);
+    await renderVersionPdf(
+      { tenantId: s.tenant.id, userId: null, correlationId: uuidv7(), versionId },
+      {
+        database: apiDatabase(),
+        clock: s.clock,
+        storage: storage(),
+        convert: () => Promise.resolve(samplePdf('Convertido')),
+      },
+    );
+  }
   for (const flowStep of steps) {
     const { person, action } = actorOf(cast, flowStep);
-    const response = await step(s, person, await latest(s, person, id), action);
+    const version = await latest(s, person, id);
+    if (flowStep === 'review') await prepareReview?.(person, version);
+    const response = await step(s, person, version, action);
     expect(response.status, response.text).toBe(204);
   }
   return { ...cast, id, version: await latest(s, cast.approver, id) };

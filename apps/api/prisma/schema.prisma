@@ -1245,6 +1245,7 @@ model DocVersion {
   accessLog          DocAccessLog[]
   acknowledgements   DocAcknowledgement[]
   text               DocVersionText?
+  outputTemplates    DocOutputTemplate[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, documentId, number])
@@ -1364,33 +1365,37 @@ model DocAccessLog {
 /// Plantilla de salida (B20, numeral 13.2): HTML con variables {{nombre}} o Word con variables
 /// {nombre}. Cada publicación es una versión; publicada, no cambia.
 model DocOutputTemplate {
-  id            String            @id @default(uuid(7)) @db.Uuid
-  tenantId      String            @map("tenant_id") @db.Uuid
-  code          String
-  name          String
+  id              String            @id @default(uuid(7)) @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  code            String
+  name            String
   /// html o docx.
-  engine        String
-  outputVersion Int               @map("output_version")
-  status        String            @default("draft")
-  body          String?
-  fileId        String?           @map("file_id") @db.Uuid
-  variables     Json              @default("[]")
-  publishedAt   DateTime?         @map("published_at") @db.Timestamptz(6)
-  publishedBy   String?           @map("published_by") @db.Uuid
-  retiredAt     DateTime?         @map("retired_at") @db.Timestamptz(6)
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy     String?           @map("created_by") @db.Uuid
-  updatedAt     DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy     String?           @map("updated_by") @db.Uuid
-  version       Int               @default(1)
-  deletedAt     DateTime?         @map("deleted_at") @db.Timestamptz(6)
-  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  file          File?             @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: Restrict)
-  formTemplates DocFormTemplate[]
+  engine          String
+  outputVersion   Int               @map("output_version")
+  status          String            @default("draft")
+  body            String?
+  fileId          String?           @map("file_id") @db.Uuid
+  /// Versión del documento oficial de la que se copió el Word (B49, E3). Solo en las de Word.
+  sourceVersionId String?           @map("source_version_id") @db.Uuid
+  variables       Json              @default("[]")
+  publishedAt     DateTime?         @map("published_at") @db.Timestamptz(6)
+  publishedBy     String?           @map("published_by") @db.Uuid
+  retiredAt       DateTime?         @map("retired_at") @db.Timestamptz(6)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?           @map("created_by") @db.Uuid
+  updatedAt       DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?           @map("updated_by") @db.Uuid
+  version         Int               @default(1)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  file            File?             @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: Restrict)
+  sourceVersion   DocVersion?       @relation(fields: [tenantId, sourceVersionId], references: [tenantId, id], onDelete: Restrict)
+  formTemplates   DocFormTemplate[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, code, outputVersion])
   @@index([tenantId, status])
+  @@index([tenantId, sourceVersionId])
   @@map("doc_output_templates")
 }
 

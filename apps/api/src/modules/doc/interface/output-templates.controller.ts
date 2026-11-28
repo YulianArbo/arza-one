@@ -14,6 +14,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
+  createOutputTemplateFromDocumentSchema,
   createOutputTemplateSchema,
   formPreviewResponseSchema,
   outputTemplateListQuerySchema,
@@ -23,7 +24,9 @@ import {
 } from '@arza/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
+import type { AppAbility } from '../../../platform/access/ability.js';
 import { RequirePermission } from '../../../platform/access/access.decorators.js';
+import { CurrentAbility } from '../../../platform/access/authorizer.js';
 import { CurrentPrincipal, type Principal } from '../../../platform/access/principal.js';
 import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
@@ -35,6 +38,9 @@ class OutputTemplateListQuery extends createZodDto(outputTemplateListQuerySchema
 class OutputTemplateListResponse extends createZodDto(outputTemplateListResponseSchema) {}
 class OutputTemplateResponse extends createZodDto(outputTemplateSchema) {}
 class CreateOutputTemplate extends createZodDto(createOutputTemplateSchema) {}
+class CreateOutputTemplateFromDocument extends createZodDto(
+  createOutputTemplateFromDocumentSchema,
+) {}
 class UpdateOutputTemplate extends createZodDto(updateOutputTemplateSchema) {}
 class OutputPreviewResponse extends createZodDto(formPreviewResponseSchema) {}
 
@@ -80,6 +86,25 @@ export class OutputTemplatesController {
     @Meta() meta: RequestMeta,
   ): Promise<DocCreatedResponse> {
     return { id: await this.templates.create(principal, body, meta) };
+  }
+
+  @RequirePermission('doc.form_template.manage')
+  @Post('from-document')
+  @ApiOperation({
+    summary: 'Crear una plantilla de Word desde el documento vigente',
+    description:
+      'Borrador con una copia del Word de la versión vigente de un documento que la persona puede ' +
+      'ver (B49). Se le ponen las marcas {campo} y se sube de nuevo; el original no cambia.',
+  })
+  @ApiResponse({ status: HttpStatus.CREATED, type: DocCreatedResponse, description: 'Creada' })
+  @ApiDocErrors()
+  async createFromDocument(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Body() body: CreateOutputTemplateFromDocument,
+    @Meta() meta: RequestMeta,
+  ): Promise<DocCreatedResponse> {
+    return { id: await this.templates.createFromDocument(principal, ability, body, meta) };
   }
 
   @RequirePermission('doc.form_template.manage')

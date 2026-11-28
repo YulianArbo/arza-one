@@ -22,6 +22,7 @@ import {
   EditOutputForm,
   EMPTY_CONTENT,
 } from './output-template-forms';
+import { FromDocumentForm, sourceLabel, WordDownloadButton } from './output-template-source';
 import { PreviewButton } from './preview-frame';
 import { useOutputTemplate, useOutputTemplates, usePublishOutputTemplate } from './queries';
 
@@ -92,11 +93,19 @@ function TemplateActions({
   return (
     <div className="flex flex-wrap items-start gap-2">
       <PreviewButton kind="output-templates" id={template.id} title={titleOf(template)} size="sm" />
+      {template.file === null ? null : <WordDownloadButton fileId={template.file.id} />}
       {template.actions.includes('edit') ? <EditDialog template={template} /> : null}
       {template.actions.includes('publish') ? <PublishButton template={template} /> : null}
       {template.actions.includes('new_version') ? <NewVersionDialog template={template} /> : null}
     </div>
   );
+}
+
+/** De qué documento oficial se copió el Word, si salió de uno (B49). */
+function TemplateSource({ id }: { readonly id: string }): JSX.Element | null {
+  const template = useOutputTemplate(id).data;
+  const label = template === undefined ? null : sourceLabel(template);
+  return label === null ? null : <p className="text-xs text-muted-foreground">{label}</p>;
 }
 
 function TemplateRow({ template }: { readonly template: OutputTemplateSummary }): JSX.Element {
@@ -108,6 +117,7 @@ function TemplateRow({ template }: { readonly template: OutputTemplateSummary })
         <p className="text-xs text-muted-foreground">
           {OUTPUT_ENGINES[template.engine]} · versión {template.output_version}
         </p>
+        <TemplateSource id={template.id} />
       </TableCell>
       <TableCell>
         <Badge tone={OUTPUT_STATUS_TONES[template.status]}>
@@ -152,13 +162,24 @@ export function OutputTemplatesPanel(): JSX.Element {
         title="Plantillas de salida"
         description="Plantillas HTML o Word para el PDF de los formatos. El encabezado y el pie institucionales se agregan solos a las HTML; las de Word usan los del propio Word."
         action={
-          <RecordDialog
-            triggerLabel="Nueva plantilla"
-            title="Nueva plantilla de salida"
-            description="Empieza como borrador; publíquela para usarla en un formato."
-          >
-            {(close) => <CreateOutputForm initial={EMPTY_CONTENT} onDone={close} />}
-          </RecordDialog>
+          <div className="flex flex-wrap gap-2">
+            <RecordDialog
+              triggerLabel="Desde un documento vigente"
+              variant="outline"
+              size="md"
+              title="Plantilla desde un documento vigente"
+              description="Copia el Word oficial; el documento no cambia."
+            >
+              {(close) => <FromDocumentForm onDone={close} />}
+            </RecordDialog>
+            <RecordDialog
+              triggerLabel="Nueva plantilla"
+              title="Nueva plantilla de salida"
+              description="Empieza como borrador; publíquela para usarla en un formato."
+            >
+              {(close) => <CreateOutputForm initial={EMPTY_CONTENT} onDone={close} />}
+            </RecordDialog>
+          </div>
         }
       />
       <QueryState query={templates} loadingLabel="Cargando las plantillas">

@@ -20,7 +20,7 @@ import { samplePdf, storage } from '../../doc/support/file-scenario.js';
 import type { Person } from '../../iam/support/access-scenario.js';
 import { tenantScope } from '../../iam/support/iam-fixtures.js';
 import { organizationBody } from '../../party/support/party-scenario.js';
-import { apiDatabase } from '../../support/integration-database.js';
+import { apiDatabase, tenantWorkerDatabase } from '../../support/integration-database.js';
 
 // Escenario de las pruebas de Contratos (B24): el de las cotizaciones (para tener una cotización
 // aceptada) más la biblioteca de cláusulas, las plantillas CT-COM y OS-COM y los flujos de
@@ -129,7 +129,7 @@ export class ContractScenario extends QuoteScenario {
   /** Una pasada del worker: los PDF de los contratos y otrosíes aprobados. */
   async renderPdfs(): Promise<number> {
     return renderPendingContracts({
-      database: apiDatabase(),
+      database: tenantWorkerDatabase(this.tenant.id),
       clock: this.clock,
       storage: storage(),
       convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
@@ -138,7 +138,7 @@ export class ContractScenario extends QuoteScenario {
 
   async followUp(): Promise<ContractFollowUpResult> {
     return followUpContracts({
-      database: apiDatabase(),
+      database: tenantWorkerDatabase(this.tenant.id),
       clock: this.clock,
       storage: storage(),
       convertHtml: async () => Promise.resolve(samplePdf('Contrato')),

@@ -152,6 +152,7 @@ const PLATFORM_PATHS = [
   '/v1/org-units',
   '/v1/org-units/{id}',
   '/v1/output-templates',
+  '/v1/output-templates/from-document',
   '/v1/output-templates/{id}',
   '/v1/output-templates/{id}/actions/publish',
   '/v1/output-templates/{id}/preview',
