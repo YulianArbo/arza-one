@@ -113,3 +113,12 @@ export function holidayTaken(): AppError {
     'Esa fecha ya está registrada como festivo.',
   );
 }
+
+/** Una caja del organigrama enlaza un cargo o un área que no existe en la empresa (B49). */
+export function orgChartLinkInvalid(): AppError {
+  return new AppError(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    CORE_ERROR_CODES.orgChartLinkInvalid,
+    'Una caja enlaza un cargo o un proceso que ya no existe. Quite el enlace o elija otro.',
+  );
+}

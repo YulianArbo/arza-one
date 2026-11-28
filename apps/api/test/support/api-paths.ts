@@ -149,6 +149,8 @@ const PLATFORM_PATHS = [
   '/v1/notices/{id}/actions/publish',
   '/v1/notification-templates',
   '/v1/notification-templates/{kind}',
+  '/v1/org-charts',
+  '/v1/org-charts/{id}',
   '/v1/org-units',
   '/v1/org-units/{id}',
   '/v1/output-templates',

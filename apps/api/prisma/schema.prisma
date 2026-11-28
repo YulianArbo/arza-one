@@ -66,6 +66,7 @@ model Tenant {
   sites                    Site[]
   orgUnits                 OrgUnit[]
   positions                Position[]
+  orgCharts                OrgChart[]
   costCenters              CostCenter[]
   announcements            Announcement[]
   catalogs                 Catalog[]
@@ -772,6 +773,28 @@ model Position {
   @@index([tenantId, orgUnitId])
   @@index([tenantId, reportsToId])
   @@map("core_positions")
+}
+
+/// Vistas del organigrama como diagrama (B49, E4): cajas y líneas en jsonb, validadas por el
+/// contrato saveOrgChartRequestSchema. Guardar cambia la fila entera con su versión.
+model OrgChart {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  key       String
+  title     String
+  sortOrder Int       @default(0) @map("sort_order")
+  nodes     Json      @default("[]")
+  edges     Json      @default("[]")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, key])
+  @@map("core_org_charts")
 }
 
 /// Centros de costo, opcionalmente ligados a un proceso o área.
