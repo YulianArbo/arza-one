@@ -3,6 +3,7 @@ import type { CreateFormTemplate, FormDefinition, FormFillMode } from '@arza/con
 import { CODE_REVIEW, CODE_REVIEW_CODE, TECHNICAL_DELIVERY_CODE } from './code-review-form.js';
 import { choice, date, field, long, section, text, yesNo } from './form-builders.js';
 import { LOAN_CONTRACT, LOAN_CONTRACT_CODE } from './loan-contract-form.js';
+import { PRIORITY_FORMS } from './priority-forms.js';
 import { VIABILITY_TEMPLATE } from './viability-form.js';
 
 // Los formatos piloto del B20 (tabla 18.3) y el FT-TEC-002 del B27, que la semilla publica en cada
@@ -312,4 +313,5 @@ export const PILOT_FORMS: readonly PilotForm[] = [
     outputCode: null,
   },
   { template: VIABILITY_TEMPLATE, fillMode: 'system', outputCode: null },
+  ...PRIORITY_FORMS,
 ];

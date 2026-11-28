@@ -33,3 +33,4 @@ aprobación del Director General. El resumen oficial está en el numeral 8.4 del
 | [ADR-026](026-vigilancia-fuera-del-servidor-de-produccion.md) | Vigilancia y errores en un servidor aparte del de producción                      | Aceptada  |
 | [ADR-027](027-busqueda-del-asistente-sin-vectores.md)         | Búsqueda del asistente de IA con palabras clave, sin vectores                     | Aceptada  |
 | [ADR-028](028-eliminacion-de-una-empresa.md)                  | Eliminación de una empresa con exportación previa y políticas de borrado          | Aceptada  |
+| [ADR-029](029-plantillas-maestras-desde-el-original.md)       | Plantillas maestras de Word copiadas del documento oficial                        | Propuesta |
