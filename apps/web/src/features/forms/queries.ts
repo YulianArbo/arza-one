@@ -13,6 +13,7 @@ import {
   type FormEntityType,
   type CreateFormTemplate,
   type CreateOutputTemplate,
+  type CreateOutputTemplateFromDocument,
   type DownloadLinkResponse,
   type FormPreviewResponse,
   type FormRecord,
@@ -261,6 +262,26 @@ export function useCreateOutputTemplate(
   return useAdminAction<CreateOutputTemplate, { id: string }>({
     run: (body, csrfToken) =>
       api.post('/v1/output-templates', { body, schema: createdResponseSchema, csrfToken }),
+    invalidate: FORMS,
+    onSuccess: (result) => {
+      onSaved(result.id);
+    },
+    reason: REASON,
+  });
+}
+
+/** Borrador de Word con la copia del Word vigente de un documento (B49, E3). */
+export function useCreateOutputFromDocument(
+  onSaved: (id: string) => void,
+): AdminAction<CreateOutputTemplateFromDocument, { id: string }> {
+  const api = useApiClient();
+  return useAdminAction<CreateOutputTemplateFromDocument, { id: string }>({
+    run: (body, csrfToken) =>
+      api.post('/v1/output-templates/from-document', {
+        body,
+        schema: createdResponseSchema,
+        csrfToken,
+      }),
     invalidate: FORMS,
     onSuccess: (result) => {
       onSaved(result.id);
