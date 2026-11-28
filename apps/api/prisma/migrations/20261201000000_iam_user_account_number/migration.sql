@@ -7,10 +7,10 @@ ALTER TABLE "iam_users" ADD COLUMN "account_number" TEXT;
 -- Los consecutivos de cuentas usan prefijos de una letra (U y C); los demás siguen igual.
 ALTER TABLE "core_sequences" DROP CONSTRAINT "core_sequences_prefix_check";
 ALTER TABLE "core_sequences" ADD CONSTRAINT "core_sequences_prefix_check" CHECK (
-    ("yearly" AND "prefix" ~ '^[A-Z]{2,6}$')
+    ("yearly" AND "prefix" ~ '^([A-Z]{2,6}|[A-Z]{2,3}-[A-Z]{2,3}-[0-9]{3,8})$')
     OR (NOT "yearly" AND "prefix" ~ '^[A-Z]{2,6}(-[A-Z]{2,6})?$')
-    OR (NOT "yearly" AND "key" IN ('iam.user.internal', 'iam.user.portal')
-        AND "prefix" ~ '^[A-Z]$'));
+    OR (NOT "yearly" AND "key" = 'iam.user.internal' AND "prefix" = 'U')
+    OR (NOT "yearly" AND "key" = 'iam.user.portal' AND "prefix" = 'C'));
 
 -- Identificador UUID v7 de los consecutivos que abren esta migración y el disparador (ADR-021).
 CREATE FUNCTION "iam_uuid_v7"() RETURNS UUID
