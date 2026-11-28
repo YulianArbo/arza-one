@@ -201,8 +201,12 @@ export interface VersionAt extends Cast {
 export async function versionAt(
   s: AccessScenario,
   steps: readonly FlowStep[],
-  source?: SampleFile,
+  options: {
+    readonly source?: SampleFile;
+    readonly prepareReview?: (reviewer: Person, version: Version) => Promise<void>;
+  } = {},
 ): Promise<VersionAt> {
+  const { source, prepareReview } = options;
   const cast = {
     author: await quality(s, 'elabora-recorrido'),
     approver: await quality(s, 'aprueba-recorrido'),
@@ -223,7 +227,9 @@ export async function versionAt(
   }
   for (const flowStep of steps) {
     const { person, action } = actorOf(cast, flowStep);
-    const response = await step(s, person, await latest(s, person, id), action);
+    const version = await latest(s, person, id);
+    if (flowStep === 'review') await prepareReview?.(person, version);
+    const response = await step(s, person, version, action);
     expect(response.status, response.text).toBe(204);
   }
   return { ...cast, id, version: await latest(s, cast.approver, id) };

@@ -1,4 +1,4 @@
-import { formRecordSchema } from '@arza/contracts';
+import { formRecordSchema, formTemplateListResponseSchema } from '@arza/contracts';
 import type request from 'supertest';
 import { expect } from 'vitest';
 
@@ -8,6 +8,7 @@ import { apiDatabase } from '../../support/integration-database.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 import { samplePdf, storage } from '../../doc/support/file-scenario.js';
 import { wordTemplate } from '../../doc/support/word-template.js';
+import { CHECKLIST_DATA } from '../../doc/support/form-scenario.js';
 import { created, quality, seeded, versionAt } from './doc-sgc-steps.js';
 
 // Llamadas del recorrido de escrituras (B11) para los formatos digitales (B20): formatos,
@@ -65,6 +66,30 @@ async function draftRecord(s: AccessScenario, person: Person, data: object = { a
 async function recordVersion(s: AccessScenario, person: Person, id: string): Promise<number> {
   const response = await s.get(`/v1/form-records/${id}`, person.session);
   return formRecordSchema.parse(response.body).version;
+}
+
+async function completeChecklist(s: AccessScenario, reviewer: Person, versionId: string) {
+  await seedDocForms(apiDatabase(), [s.tenant.id], systemClock);
+  const templates = await s.get(
+    '/v1/form-templates?code=FT-SGC-002&status=published',
+    reviewer.session,
+  );
+  expect(templates.status, templates.text).toBe(200);
+  const [template] = formTemplateListResponseSchema.parse(templates.body).data;
+  if (template === undefined) throw new Error('No hay lista de verificación publicada.');
+  const id = await created(
+    s.post('/v1/form-records', reviewer.session, {
+      template_id: template.id,
+      entity_type: 'doc_version',
+      entity_id: versionId,
+      data: CHECKLIST_DATA,
+    }),
+  );
+  const version = await recordVersion(s, reviewer, id);
+  const submitted = await s
+    .post(`/v1/form-records/${id}/actions/submit`, reviewer.session, {})
+    .set('If-Match', `"${String(version)}"`);
+  expect(submitted.status, submitted.text).toBe(204);
 }
 
 async function draftOutput(s: AccessScenario, person: Person): Promise<string> {
@@ -177,11 +202,10 @@ export const DOC_FORM_ROUTE_CALLS: Record<string, RouteCall> = {
     return { test: s.post('/v1/output-templates', person.session, body) };
   },
   'POST /v1/output-templates/from-document': async (s) => {
-    const { id, approver } = await versionAt(
-      s,
-      ['submit', 'review', 'approve', 'publish'],
-      wordTemplate('Plantilla de prueba'),
-    );
+    const { id, approver } = await versionAt(s, ['submit', 'review', 'approve', 'publish'], {
+      source: wordTemplate('Plantilla de prueba'),
+      prepareReview: (reviewer, version) => completeChecklist(s, reviewer, version.id),
+    });
     return {
       test: s.post('/v1/output-templates/from-document', approver.session, { document_id: id }),
     };
