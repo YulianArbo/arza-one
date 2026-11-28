@@ -22,6 +22,7 @@ const PORTAL_ROLES: readonly PortalRole[] = ['CLIENTE_ADMIN', 'CLIENTE_USUARIO']
 export interface PortalAccount {
   readonly userId: string;
   readonly partyId: string;
+  readonly accountNumber: string | null;
   readonly email: string;
   readonly displayName: string | null;
   readonly mfaRequired: boolean;
@@ -43,6 +44,7 @@ function accountOf(user: User): PortalAccount | null {
   return {
     userId: user.id,
     partyId: user.partyId,
+    accountNumber: user.accountNumber,
     email: user.email,
     displayName: user.displayName,
     mfaRequired: user.mfaRequired,
@@ -75,6 +77,7 @@ async function portalRoleOf(tx: TenantTransaction, userId: string, now: Date) {
 
 export interface CompanyAccount {
   readonly id: string;
+  readonly accountNumber: string | null;
   readonly name: string;
   readonly email: string;
   readonly role: PortalRole;
@@ -96,6 +99,7 @@ export async function companyAccounts(
   return Promise.all(
     users.map(async (user) => ({
       id: user.id,
+      accountNumber: user.accountNumber,
       name: user.displayName ?? user.email,
       email: user.email,
       role: (await portalRoleOf(tx, user.id, now)).role ?? 'CLIENTE_USUARIO',

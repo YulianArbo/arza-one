@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { permissionCodeSchema } from './access.js';
-import { emailSchema, userKindSchema } from './auth.js';
+import { accountNumberSchema, emailSchema, userKindSchema } from './auth.js';
 
 // Contratos de la administración de usuarios, las delegaciones y la revisión de accesos (B10).
 
@@ -19,6 +19,7 @@ const assignedRoleSchema = z.object({
 
 export const userSummarySchema = z.object({
   id: z.uuid(),
+  account_number: accountNumberSchema,
   email: z.email(),
   display_name: z.string().nullable(),
   kind: userKindSchema,

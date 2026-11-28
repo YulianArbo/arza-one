@@ -46,6 +46,7 @@ const EMPTY_LISTS: Readonly<Record<string, unknown>> = {
     last_login_at: null,
     password_changed_at: null,
     has_photo: false,
+    account_number: 'U-0001',
   },
   '/v1/me/company': { company: null },
   // La barra superior de la aplicación y del portal muestra la marca de la empresa (B48).

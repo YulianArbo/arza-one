@@ -1,4 +1,5 @@
 import type { AuditEvent, ChainProblem, SecuritySeverity } from '@arza/contracts';
+import { numberThenName } from '../../lib/format/account-number';
 
 // Textos de la auditoría (B11, numeral 16.6: sin jerga, trato de usted).
 
@@ -177,7 +178,10 @@ export function actionLabel(action: string): string {
 export function actorLabel(actor: AuditEvent['actor']): string {
   if (actor.kind === 'system') return 'El sistema';
   if (actor.kind === 'anonymous') return 'Sin sesión';
-  return actor.display_name ?? actor.email ?? 'Persona sin datos';
+  return numberThenName(
+    actor.account_number,
+    actor.display_name ?? actor.email ?? 'Persona sin datos',
+  );
 }
 
 export const RESULT_LABELS = { success: 'Éxito', failure: 'Fallo' } as const;

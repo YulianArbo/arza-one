@@ -24,6 +24,19 @@ function take(key: string, at = NOW): Promise<string> {
   return scenario.inTenant((tx) => nextBusinessCode(tx, key, at));
 }
 
+it('abre el consecutivo anual de un formato con su código completo como prefijo', async () => {
+  const key = `test.${unique('form')}`;
+  const code = await scenario.inTenant((tx) =>
+    nextBusinessCode(tx, key, NOW, {
+      name: 'Formato documental',
+      prefix: 'FT-COM-002',
+      padding: 4,
+    }),
+  );
+  expect(code).toBe('FT-COM-002-2026-0001');
+  expect(await take(key)).toBe('FT-COM-002-2026-0002');
+});
+
 describe('servicio de consecutivos', () => {
   it('quien llega mientras otro tiene el número espera y recibe el siguiente', async () => {
     const key = await newSequence();
@@ -88,5 +101,30 @@ describe('administración de consecutivos', () => {
       (await scenario.get('/v1/sequences', admin.session)).body,
     );
     expect(list.data.find((s) => s.key === key)?.next_code).toMatch(/^COM-\d{4}-00001$/);
+  });
+});
+
+describe('series de números de cuenta (B49)', () => {
+  it('se ven en la lista, pero no se editan ni se crean con su clave', async () => {
+    const admin = await scenario.admin();
+    const list = sequenceListResponseSchema.parse(
+      (await scenario.get('/v1/sequences', admin.session)).body,
+    );
+    const internal = list.data.find((s) => s.key === 'iam.user.internal');
+    expect(internal?.editable).toBe(false);
+    expect(internal?.next_code).toMatch(/^U-\d{4,}$/);
+    expect(list.data.filter((s) => s.key.startsWith('crm.')).every((s) => s.editable)).toBe(true);
+    const update = { name: 'Personal', prefix: 'PER', padding: 4 };
+    const edited = await scenario.patch(
+      `/v1/sequences/${internal?.id ?? ''}`,
+      admin.session,
+      update,
+      1,
+    );
+    expect(edited.status).toBe(404);
+    const reserved = { key: 'iam.user.portal', name: 'Clientes', prefix: 'CLI' };
+    expect(errorCode(await scenario.post('/v1/sequences', admin.session, reserved))).toBe(
+      'CORE_CODE_TAKEN',
+    );
   });
 });

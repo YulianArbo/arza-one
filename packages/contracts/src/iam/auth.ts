@@ -97,6 +97,16 @@ export const userKindSchema = z
   .enum(['internal', 'portal'])
   .describe('Aplicación interna o portal');
 
+/**
+ * Número de la cuenta en su empresa (B49): U-0001 para el personal interno y C-0001 para los
+ * clientes del portal. No cambia ni se reutiliza. Las cuentas de servicio no lo tienen.
+ */
+export const accountNumberSchema = z
+  .string()
+  .regex(/^[UC]-[0-9]{4,}$/)
+  .nullable()
+  .describe('U-0001 internos, C-0001 portal; null en cuentas de servicio');
+
 const sessionUserSchema = z.object({
   id: z.uuid(),
   email: z.email(),
@@ -125,6 +135,7 @@ export const sessionResponseSchema = z.object({
 
 /** Datos del perfil propio. */
 export const meResponseSchema = sessionUserSchema.extend({
+  account_number: accountNumberSchema,
   has_photo: z.boolean().describe('Tiene foto de perfil (B22A)'),
   last_login_at: z.iso.datetime({ offset: true }).nullable(),
   password_changed_at: z.iso.datetime({ offset: true }).nullable(),

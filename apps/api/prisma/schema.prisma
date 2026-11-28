@@ -308,6 +308,8 @@ model User {
   displayName         String?        @map("display_name")
   passwordHash        String?        @map("password_hash")
   kind                String
+  /// U-0001 internos, C-0001 portal, por empresa; nunca cambia (B49). Las de servicio no llevan.
+  accountNumber       String?        @map("account_number")
   status              String         @default("invited")
   partyId             String?        @map("party_id") @db.Uuid
   photoFileId         String?        @map("photo_file_id") @db.Uuid
@@ -335,6 +337,7 @@ model User {
   position            Position?      @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
+  @@unique([tenantId, accountNumber])
   @@index([tenantId, status])
   @@index([tenantId, positionId])
   @@index([tenantId, partyId])

@@ -65,6 +65,7 @@ export const NO_PERMISSIONS = { roles: [], permissions: [] };
 export function summary(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: LUIS_ID,
+    account_number: 'U-0002',
     email: 'luis@demo-uno.test',
     display_name: 'Luis Gómez',
     kind: 'internal',

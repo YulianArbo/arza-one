@@ -92,6 +92,7 @@ function MyDataView({ data }: { readonly data: PortalMyData }): JSX.Element {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <HighlightCard title="Lo que guardamos de usted">
+        <Fact label="Número de cuenta">{data.account_number ?? '—'}</Fact>
         <Fact label="Correo">{data.email}</Fact>
         <Fact label="Empresa">{data.company ?? '—'}</Fact>
         <Fact label="Rol">{data.role === null ? '—' : PORTAL_ROLE_LABELS[data.role]}</Fact>

@@ -34,6 +34,7 @@ function AccountCard({ user }: { readonly user: UserDetailResponse }): JSX.Eleme
       </CardHeader>
       <CardContent>
         <dl className="flex flex-col gap-2 text-sm">
+          <Row label="Número de cuenta" value={user.account_number ?? '—'} />
           <Row label="Correo" value={user.email} />
           <Row label="Tipo" value={USER_KIND_LABELS[user.kind]} />
           <Row label="Creada el" value={formatDateTime(user.created_at)} />

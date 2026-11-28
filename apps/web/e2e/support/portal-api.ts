@@ -204,6 +204,7 @@ export const PORTAL_API: ApiRoutes = {
       data: [
         {
           id: '01999a00-0000-7000-8000-00000000a001',
+          account_number: 'C-0001',
           name: 'Ana Cliente',
           email: 'cliente@cliente.test',
           role: 'CLIENTE_ADMIN',
@@ -215,6 +216,7 @@ export const PORTAL_API: ApiRoutes = {
         },
         {
           id: '01999a00-0000-7000-8000-0000000fa501',
+          account_number: 'C-0002',
           name: 'Luis Cliente',
           email: 'luis.cliente.con.correo.largo@cliente-de-prueba.test',
           role: 'CLIENTE_USUARIO',
@@ -229,6 +231,7 @@ export const PORTAL_API: ApiRoutes = {
   },
   '/v1/portal/me': {
     body: {
+      account_number: 'C-0001',
       display_name: 'Ana Cliente',
       email: 'cliente@cliente.test',
       company: 'Demo Uno S.A.S.',

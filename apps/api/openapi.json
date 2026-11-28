@@ -74400,6 +74400,18 @@
             ],
             "description": "Aplicación interna o portal"
           },
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[UC]-[0-9]{4,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+          },
           "has_photo": {
             "type": "boolean",
             "description": "Tiene foto de perfil (B22A)"
@@ -74434,6 +74446,7 @@
           "email",
           "display_name",
           "kind",
+          "account_number",
           "has_photo",
           "last_login_at",
           "password_changed_at"
@@ -74788,6 +74801,18 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "account_number": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[UC]-[0-9]{4,}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                },
                 "email": {
                   "type": "string",
                   "format": "email",
@@ -74865,6 +74890,7 @@
               },
               "required": [
                 "id",
+                "account_number",
                 "email",
                 "display_name",
                 "kind",
@@ -74901,6 +74927,18 @@
             "type": "string",
             "format": "uuid",
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[UC]-[0-9]{4,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
           },
           "email": {
             "type": "string",
@@ -75161,6 +75199,7 @@
         },
         "required": [
           "id",
+          "account_number",
           "email",
           "display_name",
           "kind",
@@ -75938,6 +75977,18 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "account_number": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[UC]-[0-9]{4,}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                },
                 "email": {
                   "type": "string",
                   "format": "email",
@@ -76023,6 +76074,7 @@
               },
               "required": [
                 "id",
+                "account_number",
                 "email",
                 "display_name",
                 "kind",
@@ -76092,6 +76144,18 @@
                         }
                       ]
                     },
+                    "account_number": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[UC]-[0-9]{4,}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                    },
                     "email": {
                       "anyOf": [
                         {
@@ -76114,6 +76178,7 @@
                   "required": [
                     "kind",
                     "id",
+                    "account_number",
                     "email",
                     "display_name"
                   ],
@@ -76251,6 +76316,18 @@
                             }
                           ]
                         },
+                        "account_number": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[UC]-[0-9]{4,}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                        },
                         "email": {
                           "anyOf": [
                             {
@@ -76272,6 +76349,7 @@
                       },
                       "required": [
                         "id",
+                        "account_number",
                         "email",
                         "display_name"
                       ],
@@ -76355,6 +76433,18 @@
                         }
                       ]
                     },
+                    "account_number": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[UC]-[0-9]{4,}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                    },
                     "email": {
                       "anyOf": [
                         {
@@ -76376,6 +76466,7 @@
                   },
                   "required": [
                     "id",
+                    "account_number",
                     "email",
                     "display_name"
                   ],
@@ -78854,6 +78945,10 @@
                   "type": "string",
                   "description": "Código que recibirá el siguiente registro"
                 },
+                "editable": {
+                  "type": "boolean",
+                  "description": "false en las series de cuentas U y C (B49): se ven, pero no se cambian"
+                },
                 "version": {
                   "type": "integer",
                   "exclusiveMinimum": 0,
@@ -78869,6 +78964,7 @@
                 "padding",
                 "next_value",
                 "next_code",
+                "editable",
                 "version"
               ],
               "additionalProperties": false
@@ -78976,6 +79072,10 @@
             "type": "string",
             "description": "Código que recibirá el siguiente registro"
           },
+          "editable": {
+            "type": "boolean",
+            "description": "false en las series de cuentas U y C (B49): se ven, pero no se cambian"
+          },
           "version": {
             "type": "integer",
             "exclusiveMinimum": 0,
@@ -78991,6 +79091,7 @@
           "padding",
           "next_value",
           "next_code",
+          "editable",
           "version"
         ],
         "additionalProperties": false
@@ -113606,6 +113707,18 @@
       "PortalMyDataResponse_Output": {
         "type": "object",
         "properties": {
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[UC]-[0-9]{4,}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+          },
           "display_name": {
             "type": [
               "string",
@@ -113676,6 +113789,7 @@
           }
         },
         "required": [
+          "account_number",
           "display_name",
           "email",
           "company",
@@ -113713,6 +113827,18 @@
           "account": {
             "type": "object",
             "properties": {
+              "account_number": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[UC]-[0-9]{4,}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+              },
               "display_name": {
                 "type": [
                   "string",
@@ -113777,6 +113903,7 @@
               }
             },
             "required": [
+              "account_number",
               "display_name",
               "email",
               "company",
@@ -113920,6 +114047,18 @@
                   "format": "uuid",
                   "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                 },
+                "account_number": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[UC]-[0-9]{4,}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "U-0001 internos, C-0001 portal; null en cuentas de servicio"
+                },
                 "name": {
                   "type": "string"
                 },
@@ -113976,6 +114115,7 @@
               },
               "required": [
                 "id",
+                "account_number",
                 "name",
                 "email",
                 "role",
