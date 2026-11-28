@@ -24,7 +24,7 @@ function table(key: string, label: string, columns: TableColumn[], required = fa
   return field({ key, label, type: 'table', required, columns });
 }
 
-export const MEETING_MINUTES: FormDefinition = {
+const MEETING_MINUTES: FormDefinition = {
   sections: [
     section('reunion', 'Datos de la reunión', [
       field({
@@ -93,7 +93,7 @@ export const MEETING_MINUTES: FormDefinition = {
   ],
 };
 
-export const EMPLOYMENT_CERTIFICATE: FormDefinition = {
+const EMPLOYMENT_CERTIFICATE: FormDefinition = {
   sections: [
     section('certificado', 'Certificado', [
       field({

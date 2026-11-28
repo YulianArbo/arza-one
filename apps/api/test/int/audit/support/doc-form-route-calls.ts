@@ -7,7 +7,8 @@ import { systemClock } from '../../../../src/platform/clock/clock.js';
 import { apiDatabase } from '../../support/integration-database.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 import { samplePdf, storage } from '../../doc/support/file-scenario.js';
-import { created, quality, seeded } from './doc-sgc-steps.js';
+import { wordTemplate } from '../../doc/support/word-template.js';
+import { created, quality, seeded, versionAt } from './doc-sgc-steps.js';
 
 // Llamadas del recorrido de escrituras (B11) para los formatos digitales (B20): formatos,
 // registros diligenciados con sus pasos y su PDF, y plantillas de salida.
@@ -174,6 +175,16 @@ export const DOC_FORM_ROUTE_CALLS: Record<string, RouteCall> = {
       body: '<p></p>',
     };
     return { test: s.post('/v1/output-templates', person.session, body) };
+  },
+  'POST /v1/output-templates/from-document': async (s) => {
+    const { id, approver } = await versionAt(
+      s,
+      ['submit', 'review', 'approve', 'publish'],
+      wordTemplate('Plantilla de prueba'),
+    );
+    return {
+      test: s.post('/v1/output-templates/from-document', approver.session, { document_id: id }),
+    };
   },
   'PATCH /v1/output-templates/{id}': async (s) => {
     const person = await withForms(s);
