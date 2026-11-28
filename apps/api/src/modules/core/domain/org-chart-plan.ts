@@ -30,7 +30,7 @@ export interface PlannedPosition {
 }
 
 /** Qué representa cada caja: un cargo del plan y un proceso o área por código. */
-export interface PlannedLink {
+interface PlannedLink {
   readonly view: string;
   readonly node: string;
   readonly positionRef: string | null;
@@ -44,7 +44,7 @@ export interface StructurePlan {
 }
 
 /** Proceso de la Dirección General, al que pertenecen la Dirección y su staff. */
-export const DIRECTION_CODE = 'DG';
+const DIRECTION_CODE = 'DG';
 
 /** Nombre comparable: sin tildes, sin lo que va entre paréntesis o después de un guion largo. */
 export function comparableName(name: string): string {

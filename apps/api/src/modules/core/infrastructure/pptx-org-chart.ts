@@ -144,7 +144,7 @@ function organTexts(paragraphs: readonly string[]): Texts {
 }
 
 /** Tipo, textos y código de una caja, según lo que dice (ver la leyenda del original). */
-export function classify(box: Box): Classified {
+function classify(box: Box): Classified {
   const style = {
     icon: null,
     fill_color: box.fill,

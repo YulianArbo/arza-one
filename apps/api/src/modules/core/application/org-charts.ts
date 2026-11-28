@@ -30,7 +30,7 @@ import type { Versioned } from './records.js';
 const nodesSchema = z.array(orgChartNodeSchema);
 const edgesSchema = z.array(orgChartEdgeSchema);
 
-export interface OrgChartContent {
+interface OrgChartContent {
   readonly title: string;
   readonly nodes: readonly OrgChartNode[];
   readonly edges: readonly OrgChartEdge[];
@@ -53,10 +53,7 @@ async function findChart(tx: TenantTransaction, id: string): Promise<OrgChart> {
 }
 
 /** Los cargos y las áreas enlazados existen en la empresa (la seguridad por fila lo limita). */
-export async function assertLinks(
-  tx: TenantTransaction,
-  nodes: readonly OrgChartNode[],
-): Promise<void> {
+async function assertLinks(tx: TenantTransaction, nodes: readonly OrgChartNode[]): Promise<void> {
   const positions = [
     ...new Set(nodes.flatMap((n) => (n.position_id === null ? [] : [n.position_id]))),
   ];
@@ -71,7 +68,7 @@ export async function assertLinks(
 }
 
 /** Qué cambió, para la auditoría: cuántas cajas y líneas, y cuáles entraron o salieron. */
-export function contentChanges(before: OrgChart, after: OrgChartContent): Prisma.InputJsonObject {
+function contentChanges(before: OrgChart, after: OrgChartContent): Prisma.InputJsonObject {
   const old = new Set(nodesSchema.parse(before.nodes).map((node) => node.key));
   const now = new Set(after.nodes.map((node) => node.key));
   return {

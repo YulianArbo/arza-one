@@ -7,13 +7,13 @@ import type {
 } from '@arza/contracts';
 import type { Edge } from '@xyflow/react';
 
-import type { BoxNode } from './org-chart-box';
+import type { BoxData, BoxNode } from './org-chart-box';
 
 // Conversión entre la vista guardada y el diagrama de React Flow (B49, E4): cada caja es un nodo con
 // su posición y su tamaño, y cada línea, un conector escalonado; la funcional va punteada y gris,
 // como en la leyenda del DC-SGC-001.
 
-export type LineData = Record<string, unknown> & { readonly kind: OrgChartEdgeKind };
+type LineData = Record<string, unknown> & { readonly kind: OrgChartEdgeKind };
 export type Line = Edge<LineData>;
 
 const LINE_STYLE: Readonly<Record<OrgChartEdgeKind, { stroke: string; strokeDasharray?: string }>> =
@@ -34,15 +34,16 @@ export function lineOf(edge: OrgChartEdge): Line {
 }
 
 export function boxOf(node: OrgChartNode, chart: OrgChart, editing: boolean): BoxNode {
+  const data: BoxData = {
+    box: node,
+    occupants: node.position_id === null ? [] : (chart.occupants[node.position_id] ?? []),
+    editing,
+  };
   return {
     id: node.key,
     type: 'orgBox',
     position: { x: node.x, y: node.y },
-    data: {
-      box: node,
-      occupants: node.position_id === null ? [] : (chart.occupants[node.position_id] ?? []),
-      editing,
-    },
+    data,
     draggable: editing,
     connectable: editing,
     deletable: false,

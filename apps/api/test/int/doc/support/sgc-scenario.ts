@@ -122,7 +122,9 @@ export class SgcScenario extends DocScenario {
   }
 
   async auditActions(entityId: string): Promise<string[]> {
-    const events = await this.inTenant((tx) => tx.auditEvent.findMany({ where: { entityId } }));
+    const events = await this.inTenant((tx) =>
+      tx.auditEvent.findMany({ where: { entityId }, orderBy: { seq: 'asc' } }),
+    );
     return events.map((event) => event.action);
   }
 }
