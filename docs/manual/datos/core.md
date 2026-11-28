@@ -103,6 +103,25 @@ empresa son compuestas (`tenant_id`, `id`): un registro nunca apunta a uno de ot
 `iam_users.position_id` apunta aquí (llave foránea agregada en B12). El enlace al manual de
 funciones de cada cargo llega con la gestión documental (M03).
 
+### core_org_charts · Vistas del organigrama (B49)
+
+El organigrama DC-SGC-001 como diagrama: una fila por vista (la general y una por gerencia). Las
+cajas y las líneas van en `jsonb`, validadas por `saveOrgChartRequestSchema`
+(`packages/contracts/src/core/org-chart.ts`); guardar cambia la fila entera con su versión
+(If-Match) y deja `core.org_chart.update` en la auditoría con lo que entró y salió.
+
+| Columna      | Tipo    | Nulo | Por defecto | Regla                                                                                      |
+| ------------ | ------- | ---- | ----------- | ------------------------------------------------------------------------------------------ |
+| `key`        | text    | No   |             | `general`, `tec`…; única por empresa y no cambia (disparador `core_org_charts_keep_key`)   |
+| `title`      | text    | No   |             | De 3 a 160 caracteres                                                                      |
+| `sort_order` | int     | No   | `0`         | Orden de las pestañas                                                                      |
+| `nodes`      | jsonb   | No   | `[]`        | Hasta 400 cajas: tipo, título, código, icono de Lucide, colores, posición y enlace opcional a `core_positions` o `core_org_units` |
+| `edges`      | jsonb   | No   | `[]`        | Hasta 800 líneas: jerárquicas o funcionales, entre cajas que existen                       |
+
+Seguridad por fila forzada; `app_user` sin `DELETE`. Las personas de cada cargo no se guardan: la
+API las agrega al mostrar la vista. `pnpm core:importar-organigrama` carga las vistas desde el
+PowerPoint del DC-SGC-001 y crea los procesos, áreas y cargos que falten (nunca borra).
+
 ### core_cost_centers · Centros de costo
 
 | Columna       | Tipo    | Nulo | Por defecto | Regla                                      |
