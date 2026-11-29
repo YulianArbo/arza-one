@@ -35,7 +35,9 @@ function serve(
   return mockApi({
     'GET /v1/auth/session': () => json(SESSION),
     'GET /v1/me/permissions': () => json(permissionsOf(permissions)),
-    [`GET ${PATH}`]: () => json(record),
+    ['GET ' + PATH + '/change-requests']: () => json({ data: [] }),
+    ['GET ' + PATH + '/certificates']: () => json({ data: [] }),
+    ['GET ' + PATH]: () => json(record),
     ...extra,
   });
 }
