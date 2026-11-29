@@ -29,7 +29,11 @@ const ME = {
   has_photo: false,
   account_number: 'U-0001',
 };
-const PROFILE_API: ApiRoutes = { '/v1/me': { body: ME }, '/v1/me/mfa': { body: MFA } };
+const PROFILE_API: ApiRoutes = {
+  '/v1/me': { body: ME },
+  '/v1/me/mfa': { body: MFA },
+  '/v1/hr/me': { body: { employment: null } },
+};
 
 // Pantallas de B04, B08 y B09, el texto que indica que terminaron de cargar, la sesión simulada y
 // las respuestas de la API que necesitan.

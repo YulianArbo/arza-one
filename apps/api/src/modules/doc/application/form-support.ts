@@ -7,11 +7,19 @@ import {
 import type { Principal } from '../../../platform/access/principal.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { taskActorOf, type TaskActor } from '../../wf/index.js';
+import { EMPLOYMENT_CERTIFICATE_CODE } from '../domain/priority-forms.js';
 
 // Lo que cada persona puede ver y hacer con los formatos digitales (B20, numeral 15.4). Quien ve
 // todos los documentos ve todos los registros internos; los confidenciales (FT-COM-003) solo los
 // ven quien los diligenció, quien aprueba registros y quien gestiona el conocimiento de terceros.
 // Quien solo ve lo propio (Colaborador) ve los registros que diligenció.
+
+export const FILLABLE_FORM_TEMPLATES = {
+  status: 'published',
+  fillMode: 'manual',
+  deletedAt: null,
+  code: { not: EMPLOYMENT_CERTIFICATE_CODE },
+} satisfies Prisma.DocFormTemplateWhereInput;
 
 export interface FormReader {
   readonly userId: string;
@@ -44,7 +52,15 @@ export function formReaderOf(
 /** Registros diligenciados que la persona puede ver. */
 export function visibleRecords(reader: FormReader): Prisma.DocFormRecordWhereInput {
   const own: Prisma.DocFormRecordWhereInput = { createdBy: reader.userId };
-  if (!reader.readsAll) return { deletedAt: null, ...own };
-  if (reader.readsConfidential) return { deletedAt: null };
-  return { deletedAt: null, OR: [{ classification: 'internal' }, own] };
+  const generalRecords: Prisma.DocFormRecordWhereInput = {
+    deletedAt: null,
+    AND: [
+      {
+        OR: [{ entityType: null }, { entityType: { not: 'hr_employee_certificate' } }],
+      },
+    ],
+  };
+  if (!reader.readsAll) return { ...generalRecords, ...own };
+  if (reader.readsConfidential) return generalRecords;
+  return { ...generalRecords, OR: [{ classification: 'internal' }, own] };
 }

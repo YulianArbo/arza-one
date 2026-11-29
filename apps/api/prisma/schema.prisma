@@ -72,6 +72,8 @@ model Tenant {
   catalogs                 Catalog[]
   catalogItems             CatalogItem[]
   sequences                Sequence[]
+  hrEmployeeChanges        HrEmployeeChange[]
+  hrEmploymentCertificates HrEmploymentCertificate[]
   parameters               Parameter[]
   holidays                 Holiday[]
   parties                  Party[]
@@ -4344,6 +4346,7 @@ model HrEmployee {
   workMode         String                 @map("work_mode")
   status           String                 @default("pending")
   workEmail        String                 @map("work_email")
+  personalContact  String?                @map("personal_contact")
   /// La cuenta del colaborador (Identidad); la crea la vinculación.
   userId           String?                @map("user_id") @db.Uuid
   activatedAt      DateTime?              @map("activated_at") @db.Timestamptz(6)
@@ -4372,6 +4375,8 @@ model HrEmployee {
   sstInspections   SstInspection[]
   sstMedicalExams  SstMedicalExam[]
   sstPpeDeliveries SstPpeDelivery[]
+  changeRequests   HrEmployeeChange[]
+  certificates     HrEmploymentCertificate[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
@@ -4379,6 +4384,55 @@ model HrEmployee {
   @@index([tenantId, userId])
   @@map("hr_employees")
 }
+
+model HrEmployeeChange {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  tenantId   String     @map("tenant_id") @db.Uuid
+  employeeId String     @map("employee_id") @db.Uuid
+  field      String
+  status     String     @default("requested")
+  reason     String
+  response   String?
+  decidedBy  String?    @map("decided_by") @db.Uuid
+  decidedAt  DateTime?  @map("decided_at") @db.Timestamptz(6)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?    @map("created_by") @db.Uuid
+  updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?    @map("updated_by") @db.Uuid
+  version    Int        @default(1)
+  deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, employeeId, createdAt])
+  @@map("hr_employee_changes")
+}
+
+/// Solicitud de un certificado FT-GTH-096. El PDF pertenece a Documentos y se entrega desde Talento Humano.
+model HrEmploymentCertificate {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  employeeId    String     @map("employee_id") @db.Uuid
+  includeSalary Boolean    @map("include_salary")
+  status        String     @default("requested")
+  recordId      String?    @map("record_id") @db.Uuid
+  code          String?
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, recordId])
+  @@index([tenantId, employeeId, createdAt])
+  @@map("hr_employment_certificates")
+}
+
 
 /// Contrato laboral CT-GTH-001 con firma electrónica: primero el colaborador y luego la empresa.
 model HrContract {

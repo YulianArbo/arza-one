@@ -43,7 +43,7 @@ import {
   type RecordTarget,
 } from './form-record-rows.js';
 import { recordSummaries, recordView, type RecordRow } from './form-record-views.js';
-import { formReaderOf, type FormReader } from './form-support.js';
+import { FILLABLE_FORM_TEMPLATES, formReaderOf, type FormReader } from './form-support.js';
 import { DOC_PARTY_LOOKUP, type DocPartyLookup } from './party-lookup.js';
 
 // Registros diligenciados de los formatos digitales (B20, ficha 17.4): se guardan como borrador
@@ -73,7 +73,7 @@ export class FormRecordsUseCase {
     const actor = actorOf(principal, meta, this.clock.now());
     return this.database.withTenant(principal, async (tx) => {
       const template = await tx.docFormTemplate.findFirst({
-        where: { id: input.template_id, status: 'published', fillMode: 'manual', deletedAt: null },
+        where: { ...FILLABLE_FORM_TEMPLATES, id: input.template_id },
       });
       if (template === null) throw formTemplateNotFound();
       const reader = await readerOf(tx, principal, ability);

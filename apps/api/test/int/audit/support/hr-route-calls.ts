@@ -1,4 +1,4 @@
-import { hrCreatedResponseSchema } from '@arza/contracts';
+import { hrCreatedResponseSchema, myEmployeeContactSchema } from '@arza/contracts';
 import type request from 'supertest';
 import { v7 as uuidv7 } from 'uuid';
 
@@ -6,6 +6,8 @@ import { bogotaToday, fromCalendarDate } from '../../../../src/modules/core/inde
 import { putVersioned } from '../../fin/support/ledger-steps.js';
 import { candidateFixture, registrationBody } from '../../hr/support/candidate-fixture.js';
 import { hiringFixture } from '../../hr/support/hiring-fixture.js';
+import { staffFixture } from '../../hr/support/people-fixture.js';
+import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
 /** La petición va dentro de un objeto: una función async que la devolviera sola la enviaría. */
@@ -75,6 +77,45 @@ async function activationCall(scenario: AccessScenario) {
 }
 
 export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
+  ...HR_CERTIFICATE_ROUTE_CALLS,
+  'PUT /v1/hr/me/contact': async (scenario) => {
+    const { worker } = await staffFixture(scenario, 'contacto-auditoria');
+    const path = '/v1/hr/me/contact';
+    const current = await scenario.get(path, worker.session);
+    const { contact, version } = myEmployeeContactSchema.parse(current.body);
+    return final(
+      putVersioned(scenario, path, worker, { ...contact, address: 'Dirección ficticia' }, version),
+    );
+  },
+  'POST /v1/hr/me/change-requests': async (scenario) => {
+    const { worker } = await staffFixture(scenario, 'solicitud-auditoria');
+    return final(
+      scenario.post('/v1/hr/me/change-requests', worker.session, {
+        field: 'position',
+        reason: 'Solicito revisar el cargo registrado.',
+      }),
+    );
+  },
+  'POST /v1/hr/employees/{id}/change-requests/{requestId}/actions/decide': async (scenario) => {
+    const { worker, hr, workerEmployeeId } = await staffFixture(scenario, 'decision-auditoria');
+    const requested = await scenario.post('/v1/hr/me/change-requests', worker.session, {
+      field: 'salary',
+      reason: 'Solicito revisar la información registrada.',
+    });
+    const { id } = hrCreatedResponseSchema.parse(requested.body);
+    return final(
+      scenario
+        .post(
+          `/v1/hr/employees/${workerEmployeeId}/change-requests/${id}/actions/decide`,
+          hr.session,
+          {
+            decision: 'resolved',
+            response: 'Talento Humano verificó la solicitud.',
+          },
+        )
+        .set('If-Match', '"1"'),
+    );
+  },
   'PUT /v1/hr/employees/{id}/file/{item}': async (scenario) => {
     const { id, recruiter, test } = await activationCall(scenario);
     if ((await test).status !== 204) throw new Error('No se pudo vincular a la persona de prueba');

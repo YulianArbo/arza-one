@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**B49 E5, 28/11/2026 (Codex).** La rama codex/b49-e5-talento-certificados está en el árbol aislado .codex-b49-e5. Conserva separados los cambios del propietario en el árbol principal. Los certificados se renderizan mediante Documentos, pero se entregan por Talento Humano. Consulte [B49](bloques/B49.md) para la configuración de FT-GTH-096, las comprobaciones y lo que sigue pendiente.
+
 **B48, 27/11/2026 (Claude Code).** Rama `feat/b48-multiempresa`. Decisiones en `docs/bloques/B48-cierre.md`; ficha del módulo en `docs/manual/datos/multiempresa.md`; ADR-028. Puntos para quien continúe:
 
 1. **Toda tabla nueva con `tenant_id` debe crear su política `<tabla>_purge`** (`FOR ALL TO migration_user USING (tenant_id = core_purging_tenant())`). Sin ella la eliminación de empresas no borra nada y `tenant-purge.int.test.ts` falla.

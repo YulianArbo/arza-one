@@ -6,7 +6,7 @@ import { FieldCipher } from '../../../platform/crypto/field-cipher.js';
 import { IamModule } from '../../iam/index.js';
 import { DocModule } from '../../doc/index.js';
 import { PersonalDataRegistry } from '../../privacy/index.js';
-import { HR_PERSONAL_DATA } from '../application/hr-personal-data.js';
+import { hrPersonalData } from '../application/hr-personal-data.js';
 import { CandidateStageUseCase } from '../application/candidate-stage.js';
 import { CandidateList } from '../application/candidate-list.js';
 import { CandidateEvaluations } from '../application/candidate-evaluations.js';
@@ -16,6 +16,9 @@ import { VacanciesUseCase } from '../application/vacancies.js';
 import { Hiring } from '../application/hiring.js';
 import { EmployeeRecords } from '../application/employee-records.js';
 import { EmployeeChecklists } from '../application/employee-checklists.js';
+import { EmployeeContacts } from '../application/employee-contact.js';
+import { EmploymentCertificates } from '../application/employment-certificates.js';
+import { EmployeeChanges } from '../application/employee-changes.js';
 import { LeaveDecisions } from '../application/leave-decisions.js';
 import { LeaveRequests } from '../application/leave-requests.js';
 import { MySpaceQueries } from '../application/my-space.js';
@@ -34,6 +37,9 @@ import { DisciplineController } from './discipline.controller.js';
 import { EmploymentController } from './employment.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
 import { MySpaceController } from './my-space.controller.js';
+import { MyContactController } from './my-contact.controller.js';
+import { EmploymentCertificatesController } from './employment-certificates.controller.js';
+import { EmployeeChangesController } from './employee-changes.controller.js';
 import { MyTeamController } from './my-team.controller.js';
 import { OffboardingController } from './offboarding.controller.js';
 import { OvertimeController } from './overtime.controller.js';
@@ -55,6 +61,9 @@ import { VacanciesController } from './vacancies.controller.js';
     OffboardingController,
     MyTeamController,
     MySpaceController,
+    MyContactController,
+    EmployeeChangesController,
+    EmploymentCertificatesController,
   ],
   providers: [
     VacanciesUseCase,
@@ -65,6 +74,9 @@ import { VacanciesController } from './vacancies.controller.js';
     Hiring,
     EmployeeRecords,
     EmployeeChecklists,
+    EmployeeContacts,
+    EmployeeChanges,
+    EmploymentCertificates,
     LeaveRequests,
     LeaveDecisions,
     OvertimeRequests,
@@ -87,7 +99,10 @@ import { VacanciesController } from './vacancies.controller.js';
 })
 export class HrModule {
   /** Le presta a Privacidad lo que Talento humano guarda de cada titular (B42). */
-  constructor(@Inject(PersonalDataRegistry) registry: PersonalDataRegistry) {
-    registry.register(HR_PERSONAL_DATA);
+  constructor(
+    @Inject(PersonalDataRegistry) registry: PersonalDataRegistry,
+    @Inject(FieldCipher) cipher: FieldCipher,
+  ) {
+    registry.register(hrPersonalData(cipher));
   }
 }

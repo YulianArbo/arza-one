@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**B49 E5 en verificación, 28/11/2026 (Codex).** Rama aislada de Talento Humano desde E4. Incluye reorganización de «Mi perfil» con banda salarial, edición de datos propios, solicitudes de cambios protegidos y flujo de certificados FT-GTH-096. Los detalles de implementación y validación están en [B49](bloques/B49.md).
+
 **B48 construido y en revisión, 27/11/2026 (Claude Code).** El propietario aprobó el plan («Apruebo todo», 12 decisiones). Rama `feat/b48-multiempresa` desde `55314990` (`main` con B47 fusionado, PR #103). **Bloque crítico: requiere revisión externa.**
 
 - Módulo nuevo `tenancy` y cambios en el núcleo (M00): alta, plan y límites, marca, suspensión, exportación completa y eliminación de empresas. Migración `20261130000000_core_multi_tenant` (columnas en `core_tenants`, tabla `core_tenant_exports`, funciones de la plataforma, políticas `<tabla>_purge`).
