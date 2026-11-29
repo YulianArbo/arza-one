@@ -75,6 +75,27 @@ export async function activeUsersInPosition(
   return users.map((user) => user.id);
 }
 
+/** Nombres de las personas activas de cada cargo, en una sola consulta (organigrama, B49). */
+export async function activeOccupants(
+  tx: TenantTransaction,
+  positionIds: readonly string[],
+): Promise<Map<string, string[]>> {
+  const occupants = new Map<string, string[]>();
+  if (positionIds.length === 0) return occupants;
+  const users = await tx.user.findMany({
+    where: { positionId: { in: [...new Set(positionIds)] }, ...ACTIVE_INTERNAL },
+    select: { positionId: true, displayName: true, email: true },
+    orderBy: { createdAt: 'asc' },
+  });
+  for (const user of users) {
+    if (user.positionId === null) continue;
+    const names = occupants.get(user.positionId) ?? [];
+    names.push(user.displayName ?? user.email);
+    occupants.set(user.positionId, names);
+  }
+  return occupants;
+}
+
 /** La persona es un colaborador interno con la cuenta activa. */
 export async function isActiveInternalUser(
   tx: TenantTransaction,

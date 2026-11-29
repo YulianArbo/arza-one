@@ -20,6 +20,8 @@ import { PositionDirectoryModule } from './position-directory.module.js';
 import { TenantGateModule } from './tenant-gate.module.js';
 import { PublicAnnouncementsController } from './public-announcements.controller.js';
 import { StructureController } from './structure.controller.js';
+import { OrgChartsUseCase } from '../application/org-charts.js';
+import { OrgChartsController } from './org-charts.controller.js';
 
 /**
  * M00 Núcleo (B12): datos legales, sedes, procesos, cargos, centros de costo, catálogos,
@@ -31,6 +33,7 @@ import { StructureController } from './structure.controller.js';
     CompanyController,
     BrandingController,
     StructureController,
+    OrgChartsController,
     ListsController,
     SettingsController,
     AnnouncementsController,
@@ -41,6 +44,7 @@ import { StructureController } from './structure.controller.js';
     TenantBrandingUseCase,
     OrgUnitsUseCase,
     PositionsUseCase,
+    OrgChartsUseCase,
     CostCentersUseCase,
     CatalogsUseCase,
     ParametersUseCase,

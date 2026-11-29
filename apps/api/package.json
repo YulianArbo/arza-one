@@ -97,6 +97,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=../../.env dist/platform/database/seed/seed-main.js",
     "db:seed:demo": "node --env-file-if-exists=../../.env dist/platform/database/seed/seed-main.js --demo",
+    "core:importar-organigrama": "node --env-file-if-exists=../../.env dist/modules/core/interface/cli/import-org-chart-main.js",
     "iam:invitar": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/invite-main.js",
     "iam:asignar-rol": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/assign-role-main.js",
     "contratos:vincular-firmante": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/link-signer-main.js",

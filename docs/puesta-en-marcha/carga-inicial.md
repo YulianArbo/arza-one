@@ -125,6 +125,20 @@ pnpm puesta:cargar --correo <correo del administrador> --carpeta <carpeta> --apl
 
 Si se interrumpe, vuelva a correrlo: continúa sin duplicar nada. El worker envía las invitaciones.
 
+**2a. Cargar el organigrama DC-SGC-001** (B49), con la cuenta de ADMIN_PLATAFORMA o DIRECCION. Lee
+el PowerPoint oficial: crea las vistas del diagrama (general y una por gerencia) con sus iconos y
+líneas, y los procesos, áreas y cargos que falten, con su jefe directo. No toma nombres de personas.
+
+```powershell
+pnpm core:importar-organigrama --correo <correo> --archivo <DC-SGC-001.pptx>
+```
+
+```powershell
+pnpm core:importar-organigrama --correo <correo> --archivo <DC-SGC-001.pptx> --aplicar
+```
+
+Repetirlo no duplica: una vista que ya existe (quizá editada en la pantalla) no se toca.
+
 **3. Cargar el Listado Maestro y la tabla de retención** (Calidad), con los comandos de B19 y B21
 descritos en [doc.md](../manual/datos/doc.md):
 

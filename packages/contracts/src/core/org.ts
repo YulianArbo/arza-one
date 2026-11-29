@@ -18,6 +18,7 @@ export const CORE_ERROR_CODES = {
   holidayTaken: 'CORE_HOLIDAY_TAKEN',
   announcementPast: 'CORE_ANNOUNCEMENT_PAST',
   announcementEnded: 'CORE_ANNOUNCEMENT_ENDED',
+  orgChartLinkInvalid: 'CORE_ORG_CHART_LINK_INVALID',
 } as const;
 
 export const recordNameSchema = z.string().trim().min(2).max(120);

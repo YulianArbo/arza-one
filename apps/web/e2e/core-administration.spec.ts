@@ -6,6 +6,13 @@ import { accessibilityViolations, expect, test, useTheme } from './support/fixtu
 
 const DG = '01999a00-0000-7000-8000-00000000e101';
 const DIRECTOR = '01999a00-0000-7000-8000-00000000e201';
+const CHART = {
+  id: '01999a00-0000-7000-8000-00000000e301',
+  key: 'general',
+  title: 'Organigrama general',
+  sort_order: 0,
+  version: 1,
+};
 const SCHEDULE = {
   days: [1, 2, 3, 4, 5],
   morning: { start: '08:00', end: '12:00' },
@@ -27,6 +34,7 @@ const CATALOG = {
 };
 
 const CORE_API: ApiRoutes = {
+  '/v1/org-charts': { body: { data: [] } },
   '/v1/tenant': {
     body: {
       id: DG,
@@ -139,6 +147,24 @@ const CORE_API: ApiRoutes = {
     body: { data: [{ id: DIRECTOR, date: '2026-07-20', name: 'Día de la Independencia' }] },
   },
 };
+
+test('abre el organigrama y permite preparar y cancelar una edición', async ({ page }) => {
+  await mockApi(page, {
+    ...CORE_API,
+    '/v1/org-charts': { body: { data: [CHART] } },
+    [`/v1/org-charts/${CHART.id}`]: {
+      body: { ...CHART, nodes: [], edges: [], occupants: {}, can_edit: true },
+    },
+  });
+  await page.goto('/app/administracion/procesos-y-cargos');
+  await expect(page.getByRole('tab', { name: CHART.title })).toBeVisible();
+  await page.getByRole('button', { name: 'Editar diagrama' }).click();
+  await page.getByRole('button', { name: 'Agregar caja' }).click();
+  await page.getByLabel('Título', { exact: true }).fill('Responsable de revisión');
+  await expect(page.getByLabel('Título', { exact: true })).toHaveValue('Responsable de revisión');
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(page.getByRole('button', { name: 'Editar diagrama' })).toBeVisible();
+});
 
 const PAGES = [
   { path: '/app/administracion', ready: 'Identidad y acceso' },

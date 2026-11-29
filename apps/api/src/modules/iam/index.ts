@@ -22,6 +22,7 @@ export { findLoginUser, type IdentityRef } from './infrastructure/identity-looku
 export { linkUserToPerson, type PersonLink } from './application/person-link.js';
 export {
   activeCollaborators,
+  activeOccupants,
   activeInternalUserByEmail,
   activeRoleCodes,
   activeUsersInPosition,

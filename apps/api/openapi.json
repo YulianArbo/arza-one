@@ -5432,6 +5432,352 @@
         ]
       }
     },
+    "/v1/org-charts": {
+      "get": {
+        "operationId": "OrgChartsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Vistas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgChartListResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Vistas del organigrama",
+        "tags": [
+          "Empresa y organización"
+        ]
+      },
+      "post": {
+        "operationId": "OrgChartsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrgChartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoreCreatedResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra versión, código repetido o registro en uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos inválidos o una regla del negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Crear una vista vacía del organigrama",
+        "tags": [
+          "Empresa y organización"
+        ]
+      }
+    },
+    "/v1/org-charts/{id}": {
+      "get": {
+        "description": "can_edit dice si la persona puede guardarla (core.org.manage).",
+        "operationId": "OrgChartsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vista",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgChartResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Una vista con sus cajas, líneas y las personas de cada cargo",
+        "tags": [
+          "Empresa y organización"
+        ]
+      },
+      "put": {
+        "description": "Reemplaza sus cajas y líneas. Los enlaces a cargos y áreas deben existir.",
+        "operationId": "OrgChartsController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Versión del registro",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOrgChartRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Guardada"
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Otra versión, código repetido o registro en uso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Datos inválidos o una regla del negocio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Guardar una vista del organigrama",
+        "tags": [
+          "Empresa y organización"
+        ]
+      }
+    },
     "/v1/cost-centers": {
       "get": {
         "operationId": "ListsController_listCostCenters",
@@ -77480,6 +77826,731 @@
           "reports_to_id",
           "is_active",
           "version"
+        ],
+        "additionalProperties": false
+      },
+      "OrgChartListResponse_Output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "sort_order": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "version": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991,
+                  "description": "Versión para la cabecera If-Match"
+                }
+              },
+              "required": [
+                "id",
+                "key",
+                "title",
+                "sort_order",
+                "version"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "CreateOrgChartRequest": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          }
+        },
+        "required": [
+          "key",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "CoreCreatedResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "OrgChartResponse_Output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sort_order": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "version": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Versión para la cabecera If-Match"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "governance",
+                    "external",
+                    "participation",
+                    "process",
+                    "unit",
+                    "position",
+                    "label"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "subtitle": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "code": {
+                  "default": null,
+                  "description": "FT-GTH-028 o TEC-1",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "archive",
+                        "badge-check",
+                        "banknote",
+                        "bot",
+                        "briefcase",
+                        "briefcase-business",
+                        "bug",
+                        "building-2",
+                        "calculator",
+                        "chart-bar",
+                        "chart-line",
+                        "chart-pie",
+                        "clipboard-check",
+                        "clipboard-list",
+                        "cloud-cog",
+                        "code-xml",
+                        "coins",
+                        "contact",
+                        "cpu",
+                        "crown",
+                        "database",
+                        "file-check",
+                        "file-spreadsheet",
+                        "file-text",
+                        "folder-archive",
+                        "folder-kanban",
+                        "git-branch",
+                        "graduation-cap",
+                        "hand-coins",
+                        "handshake",
+                        "hard-hat",
+                        "headset",
+                        "heart-handshake",
+                        "heart-pulse",
+                        "id-card",
+                        "kanban",
+                        "landmark",
+                        "layers",
+                        "life-buoy",
+                        "lightbulb",
+                        "list-checks",
+                        "mail",
+                        "medal",
+                        "megaphone",
+                        "message-square",
+                        "monitor",
+                        "network",
+                        "notebook-pen",
+                        "package-check",
+                        "palette",
+                        "pen-tool",
+                        "phone",
+                        "receipt",
+                        "receipt-text",
+                        "refresh-ccw",
+                        "repeat",
+                        "rocket",
+                        "scale",
+                        "search-check",
+                        "server",
+                        "server-cog",
+                        "shield-alert",
+                        "shield-check",
+                        "shopping-cart",
+                        "siren",
+                        "smartphone",
+                        "sparkles",
+                        "spray-can",
+                        "sprout",
+                        "stamp",
+                        "target",
+                        "trending-up",
+                        "user-round-check",
+                        "user-search",
+                        "users",
+                        "wallet",
+                        "workflow",
+                        "circle",
+                        "user",
+                        "building",
+                        "folder"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fill_color": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9A-F]{6}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "border_color": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9A-F]{6}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "border_dashed": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": -20000,
+                  "maximum": 20000
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": -20000,
+                  "maximum": 20000
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 40,
+                  "maximum": 2000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 16,
+                  "maximum": 1000
+                },
+                "manual": {
+                  "default": null,
+                  "description": "Solo en cargos",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "pending"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "position_id": {
+                  "default": null,
+                  "description": "Cargo real que representa",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "org_unit_id": {
+                  "default": null,
+                  "description": "Proceso o área real que representa",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "kind",
+                "title",
+                "subtitle",
+                "code",
+                "icon",
+                "fill_color",
+                "border_color",
+                "border_dashed",
+                "x",
+                "y",
+                "width",
+                "height",
+                "manual",
+                "position_id",
+                "org_unit_id"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hierarchical",
+                    "functional"
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "occupants": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "description": "Personas activas de cada cargo enlazado, por position_id"
+          },
+          "can_edit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "title",
+          "sort_order",
+          "version",
+          "nodes",
+          "edges",
+          "occupants",
+          "can_edit"
+        ],
+        "additionalProperties": false
+      },
+      "SaveOrgChartRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "nodes": {
+            "maxItems": 400,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "governance",
+                    "external",
+                    "participation",
+                    "process",
+                    "unit",
+                    "position",
+                    "label"
+                  ]
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "subtitle": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "code": {
+                  "default": null,
+                  "description": "FT-GTH-028 o TEC-1",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "icon": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "archive",
+                        "badge-check",
+                        "banknote",
+                        "bot",
+                        "briefcase",
+                        "briefcase-business",
+                        "bug",
+                        "building-2",
+                        "calculator",
+                        "chart-bar",
+                        "chart-line",
+                        "chart-pie",
+                        "clipboard-check",
+                        "clipboard-list",
+                        "cloud-cog",
+                        "code-xml",
+                        "coins",
+                        "contact",
+                        "cpu",
+                        "crown",
+                        "database",
+                        "file-check",
+                        "file-spreadsheet",
+                        "file-text",
+                        "folder-archive",
+                        "folder-kanban",
+                        "git-branch",
+                        "graduation-cap",
+                        "hand-coins",
+                        "handshake",
+                        "hard-hat",
+                        "headset",
+                        "heart-handshake",
+                        "heart-pulse",
+                        "id-card",
+                        "kanban",
+                        "landmark",
+                        "layers",
+                        "life-buoy",
+                        "lightbulb",
+                        "list-checks",
+                        "mail",
+                        "medal",
+                        "megaphone",
+                        "message-square",
+                        "monitor",
+                        "network",
+                        "notebook-pen",
+                        "package-check",
+                        "palette",
+                        "pen-tool",
+                        "phone",
+                        "receipt",
+                        "receipt-text",
+                        "refresh-ccw",
+                        "repeat",
+                        "rocket",
+                        "scale",
+                        "search-check",
+                        "server",
+                        "server-cog",
+                        "shield-alert",
+                        "shield-check",
+                        "shopping-cart",
+                        "siren",
+                        "smartphone",
+                        "sparkles",
+                        "spray-can",
+                        "sprout",
+                        "stamp",
+                        "target",
+                        "trending-up",
+                        "user-round-check",
+                        "user-search",
+                        "users",
+                        "wallet",
+                        "workflow",
+                        "circle",
+                        "user",
+                        "building",
+                        "folder"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "fill_color": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9A-F]{6}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "border_color": {
+                  "default": null,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^#[0-9A-F]{6}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "border_dashed": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "x": {
+                  "type": "integer",
+                  "minimum": -20000,
+                  "maximum": 20000
+                },
+                "y": {
+                  "type": "integer",
+                  "minimum": -20000,
+                  "maximum": 20000
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 40,
+                  "maximum": 2000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 16,
+                  "maximum": 1000
+                },
+                "manual": {
+                  "default": null,
+                  "description": "Solo en cargos",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "ready",
+                        "pending"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "position_id": {
+                  "default": null,
+                  "description": "Cargo real que representa",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "org_unit_id": {
+                  "default": null,
+                  "description": "Proceso o área real que representa",
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "kind",
+                "title",
+                "x",
+                "y",
+                "width",
+                "height"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "edges": {
+            "maxItems": 800,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+                  "description": "Identificador de la caja dentro de la vista"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "hierarchical",
+                    "functional"
+                  ]
+                }
+              },
+              "required": [
+                "source",
+                "target",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "title",
+          "nodes",
+          "edges"
         ],
         "additionalProperties": false
       },

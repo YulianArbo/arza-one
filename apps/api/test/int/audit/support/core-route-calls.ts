@@ -215,4 +215,28 @@ export const CORE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...ORGANIZATION_CALLS,
   ...LIST_CALLS,
   ...SETTINGS_CALLS,
+  'POST /v1/org-charts': async (s) => ({
+    test: s.post('/v1/org-charts', await adminSession(s), {
+      key: 'auditoria',
+      title: 'Organigrama de prueba',
+    }),
+  }),
+  'PUT /v1/org-charts/{id}': async (s) => {
+    const session = await adminSession(s);
+    const chart = await s.inTenant((tx) =>
+      tx.orgChart.create({
+        data: { tenantId: s.tenant.id, key: 'auditoria-edicion', title: 'Organigrama inicial' },
+      }),
+    );
+    return {
+      test: request(s.app.getHttpServer())
+        .put(`/v1/org-charts/${chart.id}`)
+        .set('Origin', WEB_ORIGIN)
+        .set('X-Forwarded-For', freshIp())
+        .set('Cookie', session.cookie)
+        .set('X-CSRF-Token', session.session.csrf_token)
+        .set('If-Match', `"${String(chart.version)}"`)
+        .send({ title: 'Organigrama actualizado', nodes: [], edges: [] }),
+    };
+  },
 };
