@@ -48,7 +48,7 @@ async function certificateTemplate(tx: TenantTransaction, tenantId: string, at: 
         tenantId,
         name: 'Certificado de prueba',
         formVersion: 1,
-        fillMode: 'system',
+        fillMode: 'manual',
         classification: 'confidential',
         definition: formDefinitionSchema.parse({
           sections: [
