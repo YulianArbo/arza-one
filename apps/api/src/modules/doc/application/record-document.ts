@@ -5,6 +5,7 @@ import {
   htmlTemplatePage,
   institutionalFooter,
   institutionalHeader,
+  pesos,
   printedDate,
   printPage,
   renderHtmlTemplate,
@@ -86,6 +87,13 @@ async function wordDocument(
   };
 }
 
+function certificateContext(context: TemplateContext): TemplateContext {
+  const salary = context['salario'];
+  if (typeof salary !== 'string' || salary === '') return context;
+  // El símbolo monetario pertenece al texto del Word oficial.
+  return { ...context, salario: pesos(salary).replace(/^\$ /u, '') };
+}
+
 /** El registro que espera su PDF, listo para convertir; null si ya no lo espera. */
 export async function recordDocument(
   tx: TenantTransaction,
@@ -102,7 +110,9 @@ export async function recordDocument(
   const data = formDataSchema(definition, 'draft').parse(record.data);
   const [facts, company] = await Promise.all([factsOf(tx, record), companyIdentity(tx)]);
   const identity = identityOf(template);
-  const context = templateContext({ document: identity, company, facts }, definition, data);
+  const values = templateContext({ document: identity, company, facts }, definition, data);
+  const context =
+    record.entityType === 'hr_employee_certificate' ? certificateContext(values) : values;
   const output = template.outputTemplate;
   if (output !== null && output.fileId !== null) {
     return wordDocument(tx, storage, { code: record.code, fileId: output.fileId, context });

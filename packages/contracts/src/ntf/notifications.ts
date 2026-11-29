@@ -74,6 +74,10 @@ export const NOTIFICATION_KINDS = {
     label: 'Novedad o plazo de una PQRSF',
     variables: ['nombre', 'pqrsf', 'novedad'],
   },
+  hr_certificate_ready: {
+    label: 'Certificado laboral disponible',
+    variables: ['nombre'],
+  },
   hr_onboarding_task: {
     label: 'Le corresponde una tarea de inducción',
     variables: ['nombre', 'tarea', 'vence'],

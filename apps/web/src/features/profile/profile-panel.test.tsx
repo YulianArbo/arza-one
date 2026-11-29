@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +11,7 @@ import {
   renderWithApi,
 } from '../../test-support/fake-api';
 import { RequireSession } from '../session/session-provider';
+import { MY_SPACE } from '../hr/hr-b36-fixtures';
 import { ProfilePanel } from './profile-panel';
 
 const navigation = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -29,6 +30,7 @@ const ME = {
 };
 
 const NEW_PASSWORD = 'arepa de choclo con queso';
+const HR_PERMISSIONS = { roles: [], permissions: [{ code: 'hr.employee.read', scope: 'own' }] };
 
 function renderProfile(): void {
   renderWithApi(
@@ -73,6 +75,71 @@ describe('mi perfil', () => {
       await screen.findByText('Ocurrió un error inesperado.', {}, { timeout: 5000 }),
     ).toBeVisible();
     expect(screen.getByText(/corr-1234/)).toBeVisible();
+  });
+
+  it('agrupa los datos, los controles de acceso y los avisos por sección', async () => {
+    mockApi({ 'GET /v1/auth/session': () => json(SESSION), 'GET /v1/me': () => json(ME) });
+    renderProfile();
+    const account = await screen.findByRole('region', { name: 'Cuenta y foto' });
+    const security = screen.getByRole('region', { name: 'Seguridad y accesos' });
+    const preferences = screen.getByRole('region', { name: 'Preferencias' });
+    expect(await within(account).findByText('U-0001')).toBeVisible();
+    expect(within(security).getByRole('link', { name: 'Ver sesiones activas' })).toBeVisible();
+    expect(within(preferences).getByRole('link', { name: 'Preferencias de aviso' })).toBeVisible();
+  });
+});
+
+it('muestra la banda salarial y omite el valor exacto del contrato', async () => {
+  mockApi({
+    'GET /v1/auth/session': () => json(SESSION),
+    'GET /v1/me': () => json(ME),
+    'GET /v1/me/permissions': () => json(HR_PERMISSIONS),
+    'GET /v1/hr/me': () => json({ employment: { ...MY_SPACE.employment, salary: '7123456.00' } }),
+  });
+  renderProfile();
+  const labor = await screen.findByRole('region', { name: 'Información laboral' });
+  expect(await within(labor).findByText('Banda 2')).toBeVisible();
+  expect(within(labor).queryByText(/7123456|7[. ]123[. ]456/u)).not.toBeInTheDocument();
+});
+
+it('omite la consulta laboral cuando la cuenta carece de permiso', async () => {
+  const sent = mockApi({
+    'GET /v1/auth/session': () => json(SESSION),
+    'GET /v1/me': () => json(ME),
+    'GET /v1/me/permissions': () => json({ roles: [], permissions: [] }),
+  });
+  renderProfile();
+  expect(await screen.findByText('Todavía no tiene roles asignados.')).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Información laboral' })).not.toBeInTheDocument();
+  expect(sent.some((request) => request.path === '/v1/hr/me')).toBe(false);
+});
+
+it('envía los cambios de contacto con la versión del expediente', async () => {
+  const user = userEvent.setup();
+  const contact = {
+    personal_email: null,
+    personal_phone: null,
+    address: null,
+    emergency_contact: null,
+    relatives: [],
+  };
+  const sent = mockApi({
+    'GET /v1/auth/session': () => json(SESSION),
+    'GET /v1/me': () => json(ME),
+    'GET /v1/me/permissions': () => json(HR_PERMISSIONS),
+    'GET /v1/hr/me': () => json(MY_SPACE),
+    'GET /v1/hr/me/certificates': () => json({ data: [] }),
+    'GET /v1/hr/me/change-requests': () => json({ data: [] }),
+    'GET /v1/hr/me/contact': () => json({ version: 4, contact }),
+    'PUT /v1/hr/me/contact': noContent,
+  });
+  renderProfile();
+  await user.type(await screen.findByLabelText('Dirección'), 'Calle de prueba 20');
+  await user.click(screen.getByRole('button', { name: 'Guardar datos de contacto' }));
+  await vi.waitFor(() => {
+    const request = sent.find((entry) => entry.method === 'PUT');
+    expect(request?.body).toEqual({ ...contact, address: 'Calle de prueba 20' });
+    expect(request?.headers['If-Match']).toBe('"4"');
   });
 });
 

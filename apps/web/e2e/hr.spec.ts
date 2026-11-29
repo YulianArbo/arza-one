@@ -30,6 +30,8 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
     '/v1/hr/vacancies': { body: { data: [] } },
     '/v1/hr/candidates': { body: { data: [] } },
     '/v1/hr/employees': { body: { data: [employee] } },
+    [path + '/change-requests']: { body: { data: [] } },
+    [path + '/certificates']: { body: { data: [] } },
     [path]: () => ({
       body: {
         employee,

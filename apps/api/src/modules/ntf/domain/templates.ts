@@ -86,6 +86,11 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     urgent: false,
   },
   // B35: a cada responsable de una tarea de inducción de un colaborador nuevo (decisión 6).
+  hr_certificate_ready: {
+    subject: 'Su certificado laboral está disponible',
+    body: '{{nombre}}, puede descargar su certificado en ARZA ONE › Mi perfil › Certificados laborales.',
+    urgent: false,
+  },
   hr_onboarding_task: {
     subject: 'Tarea de inducción: {{tarea}}',
     body: 'Ingresa un colaborador nuevo y a usted le corresponde la tarea «{{tarea}}», con fecha {{vence}}. Cuando la termine, márquela como hecha en ARZA ONE › Mi espacio.',

@@ -23,6 +23,8 @@ import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { CompleteTask, EditFileEntry } from './employee-checklists';
+import { EmployeeCertificates } from './employee-certificates';
+import { EmployeeChanges } from './employee-changes';
 import { useHrAction, useHrQuery } from './hr-queries';
 import { HrForm } from './hr-form';
 
@@ -51,6 +53,12 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
       </p>
       {record.contract === null ? null : <Contract record={record} contract={record.contract} />}
       <FileHistory record={record} allowed={canManage && canAll('hr.file.read')} />
+      {canManage && canAll('hr.file.read') && employee.status === 'active' ? (
+        <>
+          <EmployeeChanges employeeId={employee.id} />
+          <EmployeeCertificates employeeId={employee.id} />
+        </>
+      ) : null}
       <Onboarding record={record} allowed={canManage} />
     </div>
   );

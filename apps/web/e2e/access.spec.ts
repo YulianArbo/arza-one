@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 
+import { MY_SPACE } from '../src/features/hr/hr-b36-fixtures';
+
 import { INTERNAL_SESSION, apiError, fulfillJson, mockApi, mockSession } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
@@ -135,14 +137,66 @@ test.describe('perfil y salida', () => {
     await expect(page).toHaveURL(/\/iniciar-sesion\?motivo=sesion-cerrada$/);
     expect(logout[0]?.csrf).toBe(INTERNAL_SESSION.csrf_token);
   });
+});
 
-  test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
-    await mockApi(page, { '/v1/me': { body: ME }, '/v1/me/mfa': { body: MFA } });
-    await page.goto('/app/perfil');
-    await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
-    expect(await accessibilityViolations(page)).toEqual([]);
-    expect(consoleErrors).toEqual([]);
+async function mockLaborProfile(page: Page): Promise<void> {
+  await mockApi(page, {
+    '/v1/me': { body: ME },
+    '/v1/me/mfa': { body: MFA },
+    '/v1/hr/me': { body: MY_SPACE },
+    '/v1/hr/me/change-requests': { body: { data: [] } },
+    '/v1/hr/me/certificates': { body: { data: [] } },
+    '/v1/hr/me/contact': {
+      body: {
+        version: 1,
+        contact: {
+          personal_email: 'demo@ejemplo.test',
+          personal_phone: null,
+          address: null,
+          emergency_contact: null,
+          relatives: [],
+        },
+      },
+    },
   });
+}
+
+test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
+  await mockLaborProfile(page);
+  await page.goto('/app/perfil');
+  await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Cuenta y foto' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Información laboral' }).getByText('Banda 2'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Seguridad y accesos' }).getByRole('link', {
+      name: 'Ver sesiones activas',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
+  await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');
+  await page.getByRole('button', { name: 'Solicitar un cambio protegido' }).click();
+  await expect(
+    page.getByRole('dialog', { name: 'Solicitar un cambio a Talento Humano' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(consoleErrors).toEqual([]);
+});
+
+test('Mi perfil permite pedir un certificado con salario', async ({ page }) => {
+  await mockLaborProfile(page);
+  const filed = await capturePost(page, '/v1/hr/me/certificates', 201);
+  await page.goto('/app/perfil');
+  await page.getByRole('button', { name: 'Solicitar certificado', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Solicitar certificado laboral' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Tipo de certificado').selectOption('with');
+  await dialog.getByRole('button', { name: 'Radicar solicitud' }).click();
+  await expect.poll(() => filed[0]?.body).toEqual({ include_salary: true });
 });
 
 test('las pantallas de acceso no se indexan', async ({ page }) => {

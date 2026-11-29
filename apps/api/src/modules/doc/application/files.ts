@@ -69,9 +69,13 @@ function fileView(file: File): FileView {
 
 /** Quien solo ve «lo propio» (letra P) ve los archivos que él mismo subió. */
 function visibleFiles(principal: Principal, ability: AppAbility): Prisma.FileWhereInput {
-  return hasUnconditionalPermission(ability, 'doc.document.read')
-    ? { deletedAt: null }
-    : { deletedAt: null, createdBy: principal.userId };
+  return {
+    deletedAt: null,
+    recordPdfOf: { none: { entityType: 'hr_employee_certificate' } },
+    ...(!hasUnconditionalPermission(ability, 'doc.document.read') && {
+      createdBy: principal.userId,
+    }),
+  };
 }
 
 interface FileAudit {
