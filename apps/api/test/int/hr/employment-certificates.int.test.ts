@@ -1,4 +1,8 @@
-import { createdResponseSchema, hrCreatedResponseSchema } from '@arza/contracts';
+import {
+  createdResponseSchema,
+  employmentCertificateListSchema,
+  hrCreatedResponseSchema,
+} from '@arza/contracts';
 import { expect, it } from 'vitest';
 
 import { seedNotificationTemplates } from '../../../src/modules/ntf/index.js';
@@ -51,7 +55,14 @@ async function publishCertificateWord(): Promise<void> {
     .set('If-Match', '"1"');
   expect(published.status, published.text).toBe(204);
   const template = await scenario.publishedTemplate(author, 'FT-GTH-096');
-  await scenario.publishNewVersion(author, template, { output_template_id: output });
+  const templateId = await scenario.publishNewVersion(author, template, {
+    output_template_id: output,
+  });
+  const manual = await scenario.post('/v1/form-records', author.session, {
+    template_id: templateId,
+    data: {},
+  });
+  expect(manual.status, manual.text).toBe(404);
 }
 
 async function assertPrivatePdf(input: {
@@ -61,6 +72,11 @@ async function assertPrivatePdf(input: {
   worker: Person;
 }): Promise<void> {
   const { id, quality, peer, worker } = input;
+  const own = await scenario.get(PATH, worker.session);
+  expect(own.status, own.text).toBe(200);
+  expect(employmentCertificateListSchema.parse(own.body).data).toMatchObject([
+    { id, status: 'issued', pdf_status: 'ready', include_salary: true },
+  ]);
   const record = await scenario.inTenant((tx) =>
     tx.docFormRecord.findFirstOrThrow({
       where: { entityId: id, entityType: 'hr_employee_certificate' },
@@ -113,6 +129,9 @@ async function issueWithoutSalary(worker: Person, hr: Person, path: string): Pro
     .post(path + '/' + id + '/actions/decide', hr.session, { decision: 'issue' })
     .set('If-Match', '"1"');
   expect(decision.status, decision.text).toBe(204);
+  const list = await scenario.get(path, hr.session);
+  expect(list.status, list.text).toBe(200);
+  expect(employmentCertificateListSchema.parse(list.body).data).toHaveLength(2);
   const record = await scenario.inTenant((tx) =>
     tx.docFormRecord.findFirstOrThrow({
       where: { entityType: 'hr_employee_certificate', entityId: id },

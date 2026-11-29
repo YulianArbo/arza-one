@@ -1,7 +1,6 @@
-import { hrCreatedResponseSchema } from '@arza/contracts';
+import { formDefinitionSchema, hrCreatedResponseSchema } from '@arza/contracts';
 import type request from 'supertest';
 
-import { seedDocForms } from '../../../../src/modules/doc/index.js';
 import type { TenantTransaction } from '../../../../src/platform/database/tenant-context.js';
 import { staffFixture } from '../../hr/support/people-fixture.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
@@ -23,7 +22,6 @@ async function readyCertificate(
 ): Promise<void> {
   const tenantId = scenario.tenant.id;
   const at = scenario.clock.now();
-  await seedDocForms(scenario.db, [tenantId], scenario.clock);
   await scenario.inTenant(async (tx) => {
     const recordId = await storedCertificate(tx, { tenantId, at, id });
     await tx.hrEmploymentCertificate.update({
@@ -39,14 +37,40 @@ async function readyCertificate(
   });
 }
 
+async function certificateTemplate(tx: TenantTransaction, tenantId: string, at: Date) {
+  const where = { code: 'FT-GTH-096', status: 'published' } as const;
+  const existing = await tx.docFormTemplate.findFirst({ where });
+  return (
+    existing ??
+    tx.docFormTemplate.create({
+      data: {
+        ...where,
+        tenantId,
+        name: 'Certificado de prueba',
+        formVersion: 1,
+        fillMode: 'system',
+        classification: 'confidential',
+        definition: formDefinitionSchema.parse({
+          sections: [
+            {
+              key: 'datos',
+              title: 'Datos',
+              fields: [{ key: 'numero', label: 'Número', type: 'text' }],
+            },
+          ],
+        }),
+        publishedAt: at,
+      },
+    })
+  );
+}
+
 async function storedCertificate(
   tx: TenantTransaction,
   input: { tenantId: string; at: Date; id: string },
 ): Promise<string> {
   const { tenantId, at, id } = input;
-  const template = await tx.docFormTemplate.findFirstOrThrow({
-    where: { code: 'FT-GTH-096', status: 'published' },
-  });
+  const template = await certificateTemplate(tx, tenantId, at);
   const file = await tx.file.create({
     data: {
       tenantId,
