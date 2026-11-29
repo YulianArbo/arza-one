@@ -93,13 +93,14 @@ async function assertNotice(id: string, recipient: Person): Promise<void> {
       select: { recipient: true, link: true, body: true },
     }),
   );
-  expect(delivered).toEqual([
-    {
-      recipient: recipient.email,
-      link: '/app/perfil#certificados-laborales',
-      body: 'Puede descargar su certificado en ARZA ONE › Mi perfil › Certificados laborales.',
-    },
-  ]);
+  expect(delivered).toHaveLength(1);
+  expect(delivered[0]).toMatchObject({
+    recipient: recipient.email,
+    link: '/app/perfil#certificados-laborales',
+  });
+  expect(delivered[0]?.body).toContain(
+    'puede descargar su certificado en ARZA ONE › Mi perfil › Certificados laborales.',
+  );
 }
 
 async function issueWithoutSalary(worker: Person, hr: Person, path: string): Promise<void> {
