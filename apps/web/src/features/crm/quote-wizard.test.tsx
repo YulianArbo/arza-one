@@ -39,6 +39,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   push.mockReset();
 });
@@ -92,6 +93,8 @@ describe('asistente: cotización nueva', () => {
 
 describe('asistente: editar el borrador', () => {
   it('trae los valores guardados y guarda con la versión que se vio', async () => {
+    // El borrador de prueba vence el 30 de noviembre. Este caso verifica su edición antes de vencer.
+    vi.setSystemTime(new Date('2026-11-15T15:00:00Z'));
     const sent = serveQuotes(QUOTER, { [`PUT /v1/crm/quotes/${QUOTE_ID}`]: () => noContent() });
     renderWithApi(
       <Screen>
