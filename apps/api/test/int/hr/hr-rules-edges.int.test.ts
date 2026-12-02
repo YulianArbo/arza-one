@@ -2,7 +2,12 @@ import { hrCreatedResponseSchema } from '@arza/contracts';
 import { v7 as uuidv7 } from 'uuid';
 import { expect, it } from 'vitest';
 
-import { addDays, bogotaToday, fromCalendarDate } from '../../../src/modules/core/index.js';
+import {
+  addDays,
+  bogotaToday,
+  businessDeadline,
+  fromCalendarDate,
+} from '../../../src/modules/core/index.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { availableFile, staffFixture, weekdayAfter } from './support/people-fixture.js';
 
@@ -36,7 +41,11 @@ it('cada tipo de ausencia llega a nómina con su concepto', async () => {
     ['VACACIONES', 'VACACIONES', 30],
   ] as const;
   for (const [type, concept, days] of cases) {
-    const starts = weekdayAfter(scenario, days);
+    const candidate = weekdayAfter(scenario, days);
+    const starts =
+      type === 'VACACIONES'
+        ? await scenario.inTenant((tx) => businessDeadline(tx, addDays(candidate, -1), 1))
+        : candidate;
     const body = { employee_id: staff.workerEmployeeId, type, starts_on: starts, ends_on: starts };
     const created = await register(staff.hr, body);
     expect(created.status, created.text).toBe(201);
