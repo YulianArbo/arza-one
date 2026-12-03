@@ -54,3 +54,4 @@ Un bloque a la vez, en orden. Actualice la columna Estado al cerrar cada uno.
 | B46 | F9 | Tableros gerenciales y requisitos legales | B39 · B31 | — | Pendiente |
 | B47 | F9 | Asistente de inteligencia artificial | B46 | Sí | Pendiente |
 | B48 | F9 | Multiempresa | B47 | Sí | Pendiente |
+| B49 | F9 | Ajustes y retroalimentación | B48 | Sí | En revisión |

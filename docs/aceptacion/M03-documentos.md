@@ -19,16 +19,17 @@ Los pasos siguen los criterios de la ficha 17.4 del Manual Maestro.
 
 ## Pasos
 
-| N.º | Paso                                                               | Resultado esperado                                                                    | ¿Cumple? (Sí/No) | Observación |
-| --- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | ---------------- | ----------- |
-| 1   | Abra Documentos › Listado Maestro y compare con RE-SGC-001.        | Coinciden los documentos vigentes y el informe de importación dice «SIN DIFERENCIAS». |                  |             |
-| 2   | Radique una solicitud de acción documental para una versión nueva. | Sigue el trámite: análisis, aprobación y ejecución.                                   |                  |             |
-| 3   | Intente aprobar con la misma persona que elaboró.                  | La plataforma no lo permite: quien elabora no aprueba.                                |                  |             |
-| 4   | Publique la versión nueva.                                         | La anterior pasa a obsoleta; los cargos destinatarios reciben el aviso de lectura.    |                  |             |
-| 5   | Confirme la lectura con una persona destinataria.                  | El informe de lectura muestra quién confirmó y cuándo.                                |                  |             |
-| 6   | Descargue un documento vigente.                                    | El PDF lleva el pie con código, versión, fecha y «copia no controlada».               |                  |             |
-| 7   | Diligencie un formato digital y genere su PDF.                     | El encabezado es idéntico al del formato original.                                    |                  |             |
-| 8   | Revise la retención de los documentos.                             | Ningún documento queda sin regla de retención.                                        |                  |             |
+| N.º | Paso                                                               | Resultado esperado                                                                      | ¿Cumple? (Sí/No) | Observación |
+| --- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ---------------- | ----------- |
+| 1   | Abra Documentos › Listado Maestro y compare con RE-SGC-001.        | Coinciden los documentos vigentes y el informe de importación dice «SIN DIFERENCIAS».   |                  |             |
+| 2   | Radique una solicitud de acción documental para una versión nueva. | Sigue el trámite: análisis, aprobación y ejecución.                                     |                  |             |
+| 3   | Intente aprobar con la misma persona que elaboró.                  | La plataforma no lo permite: quien elabora no aprueba.                                  |                  |             |
+| 4   | Publique la versión nueva.                                         | La anterior pasa a obsoleta; los cargos destinatarios reciben el aviso de lectura.      |                  |             |
+| 5   | Confirme la lectura con una persona destinataria.                  | El informe de lectura muestra quién confirmó y cuándo.                                  |                  |             |
+| 6   | Descargue un documento vigente.                                    | El PDF lleva el pie con código, versión, fecha y «copia no controlada».                 |                  |             |
+| 7   | Diligencie un formato digital y genere su PDF.                     | El encabezado es idéntico al del formato original.                                      |                  |             |
+| 8   | Revise la retención de los documentos.                             | Ningún documento queda sin regla de retención.                                          |                  |             |
+| 9   | En Plantillas de salida cree una «Desde un documento vigente».     | Queda como borrador, con «Copia de CÓDIGO versión NN»; el documento original no cambia. |                  |             |
 
 ## Resultado
 

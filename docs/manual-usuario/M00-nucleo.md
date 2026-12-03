@@ -26,6 +26,11 @@
 2. Elija a quién va dirigido y las fechas.
 3. Publíquelo: aparece en Inicio y, si se marca, en la pantalla de acceso.
 
+### Editar el organigrama
+
+1. Administración › Procesos y cargos muestra una pestaña por vista.
+2. Elija **Editar diagrama** para mover, agregar, unir o quitar cajas, y guarde.
+
 ## Bueno saber
 
 - Un código de proceso usado no se vuelve a usar, aunque se elimine.

@@ -21,6 +21,12 @@
 
 1. Registre el motivo y el último día; cada área marca su ítem de la lista.
 
+### Pedir y expedir un certificado laboral
+
+1. El colaborador lo pide en Mi perfil y elige si lleva el salario.
+2. Talento humano lo revisa en la ficha del colaborador y lo expide.
+3. El colaborador recibe el aviso y lo descarga en Mi perfil › Certificados laborales.
+
 ## Bueno saber
 
 - El salario exacto solo lo ven Talento humano, la Dirección y el Contador.
