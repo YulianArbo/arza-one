@@ -1,7 +1,7 @@
 'use client';
 
 import type { OrgChart, OrgChartEdgeKind, OrgChartNode } from '@arza/contracts';
-import { Button } from '@arza/ui';
+import { Button, cn } from '@arza/ui';
 import {
   addEdge,
   Background,
@@ -211,7 +211,7 @@ function Canvas({ chart, editor }: ToolbarProps): JSX.Element {
   const { connect, choose } = canvasHandlers(editor);
   return (
     <div
-      className="h-[70vh] min-h-96 rounded-xl border bg-card"
+      className="h-[70vh] min-h-96 overflow-hidden rounded-xl border bg-white"
       role="figure"
       aria-label={'Diagrama: ' + chart.title}
     >
@@ -234,8 +234,9 @@ function Canvas({ chart, editor }: ToolbarProps): JSX.Element {
         fitView
         minZoom={0.1}
         proOptions={{ hideAttribution: true }}
+        style={{ backgroundColor: '#FFFFFF' }}
       >
-        <Background gap={24} />
+        <Background gap={24} bgColor="#FFFFFF" color="#CBD5E1" />
         <Controls showInteractive={false} />
       </ReactFlow>
     </div>
@@ -247,7 +248,7 @@ export function OrgChartDiagram({ chart }: { readonly chart: OrgChart }): JSX.El
   return (
     <div className="flex flex-col gap-3">
       <Toolbar chart={chart} editor={editor} />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className={cn('grid gap-4', editor.editing && 'lg:grid-cols-[minmax(0,1fr)_18rem]')}>
         <Canvas chart={chart} editor={editor} />
         {editor.editing ? <SelectionPanel editor={editor} /> : null}
       </div>

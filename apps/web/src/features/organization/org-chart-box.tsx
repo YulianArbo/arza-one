@@ -34,6 +34,8 @@ export function boxStyle(box: OrgChartNode): CSSProperties {
     backgroundColor: box.fill_color ?? '#FFFFFF',
     borderColor: box.border_color ?? '#CBD5E1',
     borderStyle: box.border_dashed ? 'dashed' : 'solid',
+    // El texto sigue al fondo de la caja, no al tema de la pantalla: así se lee igual que el original.
+    color: isDark(box.fill_color) ? '#FFFFFF' : '#0D1B2A',
   };
 }
 
@@ -64,22 +66,32 @@ function Icon({ box, dark }: { readonly box: OrgChartNode; readonly dark: boolea
   );
 }
 
+/** En las unidades, código y detalle van en una sola línea, como en el original («CAL-1 · 4 cargos»). */
+function unitLine(box: OrgChartNode): string | null {
+  const parts = [box.code, box.subtitle].filter((part): part is string => part !== null);
+  return parts.length === 0 ? null : parts.join(' · ');
+}
+
 function Texts({ data, dark }: { readonly data: BoxData; readonly dark: boolean }) {
   const { box, occupants } = data;
-  const muted = dark ? 'text-white/80' : 'text-muted-foreground';
+  const muted = dark ? 'opacity-80' : 'opacity-70';
+  const unit = box.kind === 'unit';
+  const detail = unit ? unitLine(box) : box.subtitle;
   return (
     <div className="flex min-w-0 flex-col gap-0.5">
-      <span className="text-sm leading-tight font-semibold">{box.title}</span>
-      {box.subtitle === null ? null : <span className={cn('text-xs', muted)}>{box.subtitle}</span>}
+      <span className="text-[0.8125rem] leading-tight font-semibold">{box.title}</span>
+      {detail === null ? null : <span className={cn('text-[0.6875rem]', muted)}>{detail}</span>}
       {occupants.length === 0 ? null : (
         <span className={cn('text-xs', muted)}>{occupants.join(', ')}</span>
       )}
-      <span className="flex flex-wrap items-center gap-1.5 text-xs">
-        {box.code === null ? null : <span className="font-mono">{box.code}</span>}
-        {box.manual === 'pending' ? (
-          <span className={muted}>· {ORG_CHART_MANUAL_STATES.pending}</span>
-        ) : null}
-      </span>
+      {unit || (box.code === null && box.manual !== 'pending') ? null : (
+        <span className="flex flex-wrap items-center gap-1.5 text-xs">
+          {box.code === null ? null : <span className="font-mono">{box.code}</span>}
+          {box.manual === 'pending' ? (
+            <span className={muted}>· {ORG_CHART_MANUAL_STATES.pending}</span>
+          ) : null}
+        </span>
+      )}
     </div>
   );
 }
@@ -94,7 +106,6 @@ export function OrgBox({ data, selected }: NodeProps<BoxNode>): JSX.Element {
       style={boxStyle(box)}
       className={cn(
         'flex items-center gap-2 rounded-xl border-2 px-2.5 py-1.5',
-        dark ? 'text-white' : 'text-foreground',
         selected && 'ring-2 ring-primary ring-offset-2',
       )}
     >
