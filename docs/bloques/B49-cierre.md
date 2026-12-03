@@ -25,7 +25,7 @@
 | Pantallas sin tarjetas ni botones desiguales en cinco tamaños | Cumplido. Recorridos de E1 y, en E8, nueve pantallas públicas e internas, sin hallazgos tras corregir el aviso de cookies |
 | El menú se pliega sin perder datos; foco solo con teclado     | Cumplido (`e2e/navigation.spec.ts`)                                                                                       |
 | Número de cuenta visible y en la auditoría                    | Cumplido                                                                                                                  |
-| El PDF de los casos de referencia coincide con el original    | **Pendiente:** aprobación visual de Calidad                                                                               |
+| El PDF de los casos de referencia coincide con el original    | Aprobado por el propietario el 03/12/2026. Las correcciones que aparezcan se harán después                                |
 | La carga termina «SIN DIFERENCIAS» y repetirla no duplica     | Cumplido con 290 documentos                                                                                               |
 | Organigrama visible y editable con auditoría                  | Cumplido                                                                                                                  |
 | El colaborador actualiza sus datos y pide certificados        | Cumplido. Para emitirlos falta publicar la plantilla FT-GTH-096                                                           |
@@ -53,7 +53,8 @@ Los documentos cargados conservan, como en el piloto, el nombre de quien los ela
 
 1. Entre a la empresa «Demo Uno» con una cuenta de Calidad y abra Documentos › Listado Maestro: verá los documentos cargados.
 2. Busque `PR-SGC-001` y ábralo: es la versión 00, vigente, con su PDF.
-3. Con la ventana a 1.280 px, abra Finanzas › Parámetros tributarios: la ruta de arriba ocupa una línea.
+3. Para ver noticias, preguntas y chat, corra antes `pnpm db:migrate` y `pnpm db:seed:demo`: la semilla agrega sus permisos. El despliegue ya la corre solo.
+4. Con la ventana a 1.280 px, abra Finanzas › Parámetros tributarios: la ruta de arriba ocupa una línea.
 
 ## Cómo se probó en E8
 
@@ -61,7 +62,14 @@ Los documentos cargados conservan, como en el piloto, el nombre de quien los ela
 - Navegador: 7 de 7 pruebas del menú y la barra superior.
 - Sitio público con la API local real: portada, noticias, preguntas frecuentes y chat, todos sin contenido publicado.
 - Las cinco migraciones de E5 a E7 se aplicaron sobre la base local anterior, con una copia de respaldo previa.
-- **No se probó** con la API real la administración de noticias, preguntas y asistente: requiere iniciar sesión con dos cuentas. Tiene pruebas de integración y de navegador.
+- Recorrido con la API y la base locales reales, con tres cuentas de prueba creadas por la invitación normal y con segundo factor:
+  - Una persona redactó una noticia y una pregunta frecuente y las envió a revisión. No tenía el botón para aprobarlas.
+  - Otra las aprobó y las publicó. La noticia se vio en la portada y en su página; el chat público respondió con la pregunta.
+  - El chat no encontró el contenido de un documento interno, ni la pregunta antes de publicarla o después de retirarla.
+  - El asistente flotante respondió en modo de ensayo con su fuente (PR-SGC-001) y conservó la conversación al abrir el documento.
+  - Al terminar se retiraron la noticia y la pregunta, y se apagó el uso del asistente.
+- El recorrido encontró un defecto que se corrigió: con la marca de la empresa, la ruta de navegación desaparecía a 1.280 px y en tableta. Se midió de nuevo de 768 a 1.920 px.
+- No se repitió en el recorrido la autorización de un proyecto de un cliente ni la publicación programada. Tienen pruebas de integración.
 
 ## Pendientes
 
@@ -73,6 +81,5 @@ Del propietario:
 
 De Calidad:
 
-- Aprobar los PDF de los casos de referencia.
 - Resolver las 10 filas sin archivo, repetidas, sin consecutivo o sin proceso.
 - Cargar y publicar las copias marcadas de FT-GTH-096, FT-SGC-006 y FT-SGC-001 en Plantillas de salida.

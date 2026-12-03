@@ -25,7 +25,9 @@ test.describe('menú en escritorio', () => {
     await page.goto('/app/finanzas/parametros-tributarios');
     const trail = page.getByRole('navigation', { name: 'Ruta de navegación' });
     await expect(trail.locator('[aria-current="page"]')).toBeInViewport();
-    expect((await trail.boundingBox())?.height).toBeLessThanOrEqual(24);
+    const box = await trail.getByText('Parámetros tributarios').boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(24);
+    expect(box?.width).toBeGreaterThan(100);
   });
 
   test('se recorre con el teclado y lleva al módulo elegido', async ({ page }) => {
