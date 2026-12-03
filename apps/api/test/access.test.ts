@@ -94,9 +94,19 @@ describe('todas las rutas reales de la API declaran su acceso', () => {
     expect(monitor.map((route) => route.path)).toEqual(['/ops/status']);
   });
 
-  it('las rutas públicas son solo las de acceso, las de estado y los enlaces de archivos', () => {
+  it('solo son públicas las rutas autorizadas sin sesión', () => {
     const open = routes.filter((route) => route.access === 'public').map((route) => route.path);
+    // B49 E6: solo la lista, el detalle y la imagen de publicaciones de la vitrina.
+    const publicEntries = new Set([
+      '/v1/public/entries',
+      '/v1/public/entries/:id/image',
+      '/v1/public/entries/:kind/:slug',
+    ]);
+    expect(open.filter((path) => publicEntries.has(path)).sort()).toEqual(
+      [...publicEntries].sort(),
+    );
     for (const path of open) {
+      if (publicEntries.has(path)) continue;
       // Enlaces temporales de archivos (B14): la llave del enlace es la autorización.
       // El enlace de la cotización (B23, decisión 8) y la página de firma (B25): la llave va en el
       // cuerpo de la petición. La verificación pública (B25, numeral 19.3) no revela el contenido.
