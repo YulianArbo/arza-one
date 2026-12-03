@@ -58,6 +58,13 @@
       "allowedVersions": "<8"
     },
     {
+      "description": "Effect 4 requiere una versión compatible de Prisma; mantener los parches de Effect 3.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "matchDepNames": ["@prisma/config>effect"],
+      "allowedVersions": "<4"
+    },
+    {
       "description": "Node.js: solo versiones LTS pares, igual que .nvmrc (24).",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["node"],
