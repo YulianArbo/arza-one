@@ -28,6 +28,7 @@ Nunca comparta su contraseña ni sus códigos. Nadie de ARZA TECH se los va a pe
 
 - **Menú lateral:** los módulos que su rol puede usar. Si no ve un módulo, es porque su rol no lo
   necesita; pida el acceso a su jefe.
+  Con **Contraer menú** queda solo con iconos.
 - **Barra superior:** búsqueda (atajo **Ctrl K**), avisos, ayuda y su menú personal.
 - **Inicio:** sus pendientes del día y los comunicados de la empresa.
 

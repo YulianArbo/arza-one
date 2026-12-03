@@ -38,6 +38,11 @@
 1. En **Asistente › Instrucciones**, elija el uso, escriba la instrucción y guárdela en borrador.
 2. **Otra persona** la revisa y pulsa «Aprobar». Desde ese momento rige.
 
+### Preguntar sin salir de la pantalla
+
+1. Pulse el botón redondo de abajo a la derecha y escriba su pregunta.
+2. Abra las fuentes: la conversación sigue allí. Se borra al recargar o cerrar sesión.
+
 ## Bueno saber
 
 - El asistente solo usa lo que **usted** puede ver. Si no puede abrir un documento, el asistente tampoco.

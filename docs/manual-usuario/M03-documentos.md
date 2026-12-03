@@ -28,6 +28,11 @@
 1. Abra el formato en Documentos, llene los campos y envíe.
 2. Si tiene aprobación, sigue su flujo; al final se genera el PDF institucional.
 
+### Crear una plantilla desde el Word oficial
+
+1. En Plantillas de salida elija **Desde un documento vigente**. Se crea una copia en borrador; el original no cambia.
+2. Descargue el Word, ponga los campos entre llaves y súbalo de nuevo.
+
 ## Bueno saber
 
 - Quien elabora un documento no lo aprueba.

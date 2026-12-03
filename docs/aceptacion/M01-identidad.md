@@ -29,6 +29,7 @@ Los pasos siguen los criterios de la ficha 17.2 del Manual Maestro.
 | 5   | Cree una delegación de aprobaciones por unos días.                             | La persona delegada ve las aprobaciones solo en esas fechas.                                            |                  |             |
 | 6   | Abra Administración › Revisión de accesos.                                     | Lista usuarios, roles, segundo factor, último ingreso y cuentas sin uso en 60 días; se descarga en CSV. |                  |             |
 | 7   | Con una cuenta de EQUIPO_PROYECTO consulte un proyecto en el que no participa. | La plataforma responde que no existe.                                                                   |                  |             |
+| 8   | Abra la ficha de un usuario y búsquelo en la auditoría.                        | Ambas muestran su número de cuenta (por ejemplo, U-0007).                                               |                  |             |
 
 ## Resultado
 

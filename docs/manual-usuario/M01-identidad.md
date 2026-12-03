@@ -33,6 +33,7 @@
 
 ## Bueno saber
 
+- Cada cuenta tiene un número fijo (`U-0007` interno, `C-0003` cliente) que aparece en la auditoría.
 - Nadie puede darse permisos a sí mismo.
 - Los roles del sistema no se editan; para ajustes cree un rol personalizado.
 - El retiro de un colaborador inactiva su cuenta al terminar su último día.

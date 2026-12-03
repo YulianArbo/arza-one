@@ -27,6 +27,7 @@ Los pasos siguen los criterios de la ficha 17.1 del Manual Maestro.
 | 4   | Pida a dos personas que creen al mismo tiempo un registro con consecutivo (por ejemplo, dos tiquetes). | Reciben números distintos y seguidos, sin saltos.                                                 |                  |             |
 | 5   | Revise Administración › Festivos del año.                                                              | Están los festivos de Colombia del año, con los trasladados por ley.                              |                  |             |
 | 6   | Con la cuenta de COLABORADOR intente entrar a Administración › Parámetros.                             | La opción no aparece y, si escribe la dirección, la plataforma responde que no tiene permiso.     |                  |             |
+| 7   | En Administración › Procesos y cargos, elija «Editar diagrama», mueva una caja y guarde.               | El cambio se conserva al recargar y queda en la auditoría.                                        |                  |             |
 
 ## Resultado
 
