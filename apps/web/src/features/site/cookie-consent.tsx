@@ -226,7 +226,7 @@ function Banner(props: {
             </Link>
           </p>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3 lg:w-[36rem]">
+        <div className="grid gap-2 md:grid-cols-3 lg:w-[44rem]">
           {buttons.map((button) => (
             <Button key={button.label} type="button" variant="outline" onClick={button.onClick}>
               {button.label}

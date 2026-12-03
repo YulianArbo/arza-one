@@ -35,7 +35,7 @@ export function TopBar({
       </div>
       <div className="ml-auto flex items-center gap-1.5">
         <div className="hidden lg:block">
-          <CompanyBrand />
+          <CompanyBrand nameClassName="max-2xl:hidden" />
         </div>
         <GlobalSearch />
         <HelpMenu />

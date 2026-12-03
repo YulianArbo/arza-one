@@ -19,6 +19,17 @@ test.describe('menú en escritorio', () => {
     await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   });
 
+  // B49: con el menú abierto, la ruta de las subpantallas se partía en varias líneas.
+  test('la ruta de una subpantalla ocupa una sola línea', async ({ page }) => {
+    await mockHealthyApi(page);
+    await page.goto('/app/finanzas/parametros-tributarios');
+    const trail = page.getByRole('navigation', { name: 'Ruta de navegación' });
+    await expect(trail.locator('[aria-current="page"]')).toBeInViewport();
+    const box = await trail.getByText('Parámetros tributarios').boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(24);
+    expect(box?.width).toBeGreaterThan(100);
+  });
+
   test('se recorre con el teclado y lleva al módulo elegido', async ({ page }) => {
     await page.goto('/app');
     await waitForAppShell(page);

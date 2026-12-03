@@ -59,7 +59,7 @@ function UserButton({
     <Button
       {...trigger}
       variant="ghost"
-      className={cn('h-10 gap-2 rounded-full border px-1', compact ? null : 'lg:pr-3')}
+      className={cn('h-10 gap-2 rounded-full border px-1', compact ? null : 'xl:pr-3')}
     >
       {/* El nombre accesible incluye el texto visible (WCAG 2.5.3, etiqueta en el nombre). */}
       <span className="sr-only">Menú del usuario</span>
@@ -69,7 +69,7 @@ function UserButton({
       <span
         className={cn(
           'hidden max-w-40 flex-col items-start leading-tight',
-          compact ? null : 'lg:flex',
+          compact ? null : 'xl:flex',
         )}
       >
         <span className="truncate text-[13px] font-medium">{name}</span>
