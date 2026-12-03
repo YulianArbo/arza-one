@@ -1,7 +1,7 @@
 'use client';
 
 import { buttonVariants, ForbiddenState, HighlightCard } from '@arza/ui';
-import { FileText, Inbox, Scale } from 'lucide-react';
+import { FileText, FolderKanban, Inbox, Megaphone, Scale } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
@@ -27,6 +27,22 @@ const SECTIONS: readonly Section[] = [
     description: 'Páginas institucionales como «Nosotros»: se redactan, se publican y se retiran.',
     permissions: ['web.page.manage'],
     icon: <FileText aria-hidden="true" />,
+  },
+  {
+    href: WEBSITE_PATHS.projects,
+    title: 'Proyectos',
+    short: 'proyectos',
+    description: 'Proyectos que se muestran en el sitio, con la autorización de cada cliente.',
+    permissions: ['web.entry.read'],
+    icon: <FolderKanban aria-hidden="true" />,
+  },
+  {
+    href: WEBSITE_PATHS.news,
+    title: 'Noticias',
+    short: 'noticias',
+    description: 'Novedades, eventos, ofertas y publicaciones; otra persona las aprueba.',
+    permissions: ['web.entry.read'],
+    icon: <Megaphone aria-hidden="true" />,
   },
   {
     href: WEBSITE_PATHS.texts,

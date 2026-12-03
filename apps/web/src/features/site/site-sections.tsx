@@ -38,7 +38,7 @@ export function SectionHeading(props: {
 export function Hero(): JSX.Element {
   return (
     <section aria-labelledby="portada" className="relative overflow-hidden border-b">
-      <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
+      <div className="site-frame grid items-center gap-10 py-16 sm:py-24 lg:grid-cols-[1.2fr_1fr]">
         <div className="flex flex-col gap-6 animate-enter">
           <h1 id="portada" className="text-4xl font-semibold tracking-tight sm:text-5xl">
             Innovando el presente,
@@ -83,7 +83,7 @@ export function ServicesSection(): JSX.Element {
     <section
       aria-labelledby="servicios-titulo"
       id="servicios"
-      className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-8 px-4 py-16"
+      className="site-frame flex scroll-mt-20 flex-col gap-8 py-16"
     >
       <SectionHeading
         id="servicios-titulo"
@@ -105,28 +105,6 @@ export function ServicesSection(): JSX.Element {
           );
         })}
       </ul>
-    </section>
-  );
-}
-
-/** Sección cuyo contenido llega con otro bloque: su encabezado y el aviso, sin datos simulados. */
-export function SoonSection(props: {
-  readonly id: string;
-  readonly eyebrow: string;
-  readonly title: string;
-  readonly text: string;
-}): JSX.Element {
-  return (
-    <section
-      aria-labelledby={`${props.id}-titulo`}
-      id={props.id}
-      className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-6 px-4 py-16"
-    >
-      <SectionHeading id={`${props.id}-titulo`} eyebrow={props.eyebrow} title={props.title} />
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-6">
-        <SoonBadge />
-        <p className="text-sm text-muted-foreground">{props.text}</p>
-      </div>
     </section>
   );
 }

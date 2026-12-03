@@ -20,6 +20,7 @@ export const ALLOWED_FILE_TYPES = {
   'application/pdf': ['.pdf'],
   'image/png': ['.png'],
   'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
 } as const satisfies Record<string, readonly string[]>;
@@ -30,13 +31,14 @@ const allowedTypes = Object.keys(ALLOWED_FILE_TYPES) as [AllowedFileType, ...All
 
 export const allowedFileTypeSchema = z
   .enum(allowedTypes)
-  .describe('PDF, PNG, JPEG, Word (.docx) o Excel (.xlsx)');
+  .describe('PDF, PNG, JPEG, WebP, Word (.docx) o Excel (.xlsx)');
 
 /** Tipos que la web puede mostrar en vista previa; los demás solo se descargan. */
 export const PREVIEWABLE_FILE_TYPES: readonly AllowedFileType[] = [
   'application/pdf',
   'image/png',
   'image/jpeg',
+  'image/webp',
 ];
 
 /** La extensión del nombre corresponde al tipo declarado. */

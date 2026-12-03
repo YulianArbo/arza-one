@@ -17,6 +17,7 @@ import {
   KeyRound,
   LayoutTemplate,
   ListChecks,
+  FolderKanban,
   Megaphone,
   MessageSquareWarning,
   Network,
@@ -155,6 +156,8 @@ const PRIVACY = [
 
 const WEBSITE = [
   sub(WEBSITE_PATHS.pages, 'Páginas', FileText, 'web.page.manage'),
+  sub(WEBSITE_PATHS.projects, 'Proyectos', FolderKanban, 'web.entry.read'),
+  sub(WEBSITE_PATHS.news, 'Noticias', Megaphone, 'web.entry.read'),
   sub(
     WEBSITE_PATHS.texts,
     'Textos legales',

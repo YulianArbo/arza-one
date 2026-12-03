@@ -6,6 +6,7 @@ import {
   createUploadRequestSchema,
   extensionMatches,
   imageUploadRequestSchema,
+  siteImageUploadRequestSchema,
 } from '../index.js';
 
 const PDF = { file_name: 'Informe de visita.pdf', mime_type: 'application/pdf', size_bytes: 2048 };
@@ -54,5 +55,20 @@ describe('foto y logo (B22A)', () => {
     expect(imageUploadRequestSchema.safeParse(PDF).success).toBe(false);
     const heavy = { ...photo, size_bytes: MAX_IMAGE_BYTES + 1 };
     expect(imageUploadRequestSchema.safeParse(heavy).success).toBe(false);
+  });
+});
+
+describe('imagen de un proyecto o una noticia (B49, E6)', () => {
+  const webp = { file_name: 'Portada.webp', mime_type: 'image/webp', size_bytes: 5 * 1024 * 1024 };
+
+  it('acepta WebP de hasta 5 MB; la foto de perfil sigue en PNG o JPG', () => {
+    expect(siteImageUploadRequestSchema.safeParse(webp).success).toBe(true);
+    expect(imageUploadRequestSchema.safeParse({ ...webp, size_bytes: 1024 }).success).toBe(false);
+  });
+
+  it('rechaza lo más pesado y lo que no es imagen', () => {
+    const heavy = { ...webp, size_bytes: webp.size_bytes + 1 };
+    expect(siteImageUploadRequestSchema.safeParse(heavy).success).toBe(false);
+    expect(siteImageUploadRequestSchema.safeParse(PDF).success).toBe(false);
   });
 });

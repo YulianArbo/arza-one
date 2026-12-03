@@ -164,6 +164,8 @@ function InviteForm({ onInvited }: { readonly onInvited: (email: string) => void
       <PersonFields values={values} onChange={setValues} />
       {values.kind === 'portal' ? (
         <ClientCompanyPicker
+          prefix="invitar"
+          hint="Su nombre y su logo se verán en el portal."
           value={values.partyId}
           error={missingCompany ? 'Elija la empresa cliente de esta persona.' : null}
           onChange={(partyId) => {

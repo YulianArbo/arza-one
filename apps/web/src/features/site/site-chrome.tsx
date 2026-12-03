@@ -23,7 +23,7 @@ import { COMPANY, LEGAL_TEXTS, SITE_NAV, SOCIAL_NETWORKS, legalPath } from './si
 export function SiteHeader(): JSX.Element {
   return (
     <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <div className="site-frame flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
         <Link href="/" aria-label="ARZA ONE, inicio" className="text-foreground">
           <BrandLogo className="h-6 w-auto" />
         </Link>
@@ -170,7 +170,7 @@ function FooterColumns(): JSX.Element {
 export function SiteFooter(): JSX.Element {
   return (
     <footer className="border-t bg-card">
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+      <div className="site-frame grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-4">
           <BrandLogo className="h-6 w-auto self-start text-foreground" />
           <p className="text-sm text-muted-foreground">
@@ -181,7 +181,7 @@ export function SiteFooter(): JSX.Element {
         <FooterColumns />
       </div>
       <div className="border-t">
-        <p className="mx-auto w-full max-w-6xl px-4 py-4 text-xs text-muted-foreground">
+        <p className="site-frame py-4 text-xs text-muted-foreground">
           © {new Date().getFullYear()} {COMPANY.legalName} · NIT {COMPANY.taxId} · {COMPANY.address}{' '}
           · {COMPANY.email} · {COMPANY.phone}
         </p>

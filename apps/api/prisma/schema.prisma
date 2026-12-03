@@ -200,6 +200,7 @@ model Tenant {
   innTechWatch             InnTechWatch[]
   innCompetitors           InnCompetitor[]
   webPages                 WebPage[]
+  webEntries               WebEntry[]
   webLegalTexts            WebLegalText[]
   webLegalAcceptances      WebLegalAcceptance[]
   webFormSubmissions       WebFormSubmission[]
@@ -5835,6 +5836,43 @@ model WebPage {
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
   @@map("web_pages")
+}
+
+/// Proyectos y noticias del sitio público (B49, E6): borrador → en revisión → aprobado → publicado →
+/// retirado. Nadie aprueba lo que redactó; la publicación puede quedar programada.
+model WebEntry {
+  id                        String    @id @default(uuid(7)) @db.Uuid
+  tenantId                  String    @map("tenant_id") @db.Uuid
+  kind                      String
+  slug                      String
+  title                     String
+  summary                   String
+  body                      String
+  category                  String?
+  sortOrder                 Int       @default(100) @map("sort_order")
+  imageFileId               String?   @map("image_file_id") @db.Uuid
+  imageAlt                  String?   @map("image_alt")
+  clientPartyId             String?   @map("client_party_id") @db.Uuid
+  clientAuthorizedOn        DateTime? @map("client_authorized_on") @db.Date
+  clientAuthorizationFileId String?   @map("client_authorization_file_id") @db.Uuid
+  status                    String    @default("draft")
+  draftedBy                 String?   @map("drafted_by") @db.Uuid
+  approvedBy                String?   @map("approved_by") @db.Uuid
+  approvedAt                DateTime? @map("approved_at") @db.Timestamptz(6)
+  publishedAt               DateTime? @map("published_at") @db.Timestamptz(6)
+  withdrawnAt               DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                 String?   @map("created_by") @db.Uuid
+  updatedAt                 DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy                 String?   @map("updated_by") @db.Uuid
+  version                   Int       @default(1)
+  deletedAt                 DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant                    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, kind, slug])
+  @@index([tenantId, kind, status, publishedAt])
+  @@map("web_entries")
 }
 
 /// Textos legales versionados: borrador → aprobado → publicado → reemplazado (numeral 20.2).

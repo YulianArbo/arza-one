@@ -46,7 +46,7 @@ export function PlatformShowcase(): JSX.Element {
   const current = PLATFORM_MODULES.find((module) => module.key === selected) ?? PLATFORM_MODULES[0];
   return (
     <section aria-labelledby="plataforma-titulo" id="plataforma" className="border-y bg-muted/40">
-      <div className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-8 px-4 py-16 lg:grid-cols-[1fr_1.4fr]">
+      <div className="site-frame grid scroll-mt-20 gap-8 py-16 lg:grid-cols-[1fr_1.4fr]">
         <div className="flex flex-col gap-6">
           <SectionHeading
             id="plataforma-titulo"

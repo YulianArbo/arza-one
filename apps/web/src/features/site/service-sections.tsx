@@ -25,7 +25,7 @@ export function QuoteSection(): JSX.Element {
     <section
       aria-labelledby="cotizar-titulo"
       id="cotizar"
-      className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-8 px-4 py-16 lg:grid-cols-2"
+      className="site-frame grid scroll-mt-20 gap-8 py-16 lg:grid-cols-2"
     >
       <SectionHeading id="cotizar-titulo" eyebrow="05 — Cotización" title="Cotice su proyecto">
         <p className="text-muted-foreground">
@@ -76,7 +76,7 @@ export function DeskSection(): JSX.Element {
   return (
     <section
       aria-label="Verificación y PQRSF"
-      className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-16 md:grid-cols-2"
+      className="site-frame grid gap-4 pb-16 md:grid-cols-2"
     >
       <DeskCard
         id="verificar"
@@ -112,7 +112,7 @@ const CONTACTS: readonly {
 export function ContactSection(): JSX.Element {
   return (
     <section aria-labelledby="contacto-titulo" id="contacto" className="border-t bg-muted/40">
-      <div className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-8 px-4 py-16">
+      <div className="site-frame flex scroll-mt-20 flex-col gap-8 py-16">
         <SectionHeading
           id="contacto-titulo"
           eyebrow="06 — Contacto"
@@ -142,7 +142,7 @@ export function AccessBand(): JSX.Element {
   return (
     <section
       aria-labelledby="clientes-titulo"
-      className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-16 lg:grid-cols-[1.4fr_1fr]"
+      className="site-frame grid gap-4 py-16 lg:grid-cols-[1.4fr_1fr]"
     >
       <div className="flex flex-col gap-4 rounded-xl border-2 border-primary bg-card p-8">
         <h2 id="clientes-titulo" className="text-2xl font-semibold">

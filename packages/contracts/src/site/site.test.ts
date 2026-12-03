@@ -8,6 +8,7 @@ import {
   encodeCookieChoice,
   type StoredCookieChoice,
 } from './cookies.js';
+import { publicEntryQuerySchema, saveEntrySchema } from './entries.js';
 import { contactFormSchema, maskEmail, quoteFormSchema } from './forms.js';
 import { legalTextKeyOfSlug } from './legal.js';
 import { savePageSchema } from './pages.js';
@@ -33,6 +34,44 @@ describe('permisos del sitio (decisión 2)', () => {
     expect(grant('OFICIAL_DATOS', 'web.legal_text.publish')).not.toBeNull();
     expect(grant('COMERCIAL', 'web.legal_text.publish')).toBeNull();
     expect(grant('COMERCIAL', 'web.legal_text.manage')).not.toBeNull();
+  });
+});
+
+describe('proyectos y noticias (B49, E6)', () => {
+  const news = {
+    kind: 'news',
+    slug: 'nueva-sede',
+    title: 'Nueva sede',
+    summary: 'Abrimos una sede ficticia.',
+    body: 'Texto de prueba de la noticia.',
+    category: 'update',
+  };
+  const accepts = (changes: object) => saveEntrySchema.safeParse({ ...news, ...changes }).success;
+
+  it('redactar y aprobar son permisos de personas distintas', () => {
+    expect(grant('COMERCIAL', 'web.entry.manage')).not.toBeNull();
+    expect(grant('COMERCIAL', 'web.entry.publish')).toBeNull();
+    expect(grant('DIRECCION', 'web.entry.publish')).not.toBeNull();
+    expect(grant('DIRECCION', 'web.entry.read')).not.toBeNull();
+    expect(grant('COLABORADOR', 'web.entry.read')).toBeNull();
+  });
+
+  it('solo la noticia lleva clase y solo el proyecto lleva cliente', () => {
+    expect(accepts({})).toBe(true);
+    expect(accepts({ category: null })).toBe(false);
+    expect(accepts({ kind: 'project' })).toBe(false);
+    expect(accepts({ kind: 'project', category: null, client_party_id: ID })).toBe(true);
+    expect(accepts({ client_party_id: ID })).toBe(false);
+  });
+
+  it('la imagen exige su texto alternativo', () => {
+    expect(accepts({ image_file_id: ID })).toBe(false);
+    expect(accepts({ image_file_id: ID, image_alt: 'Equipo en la sede' })).toBe(true);
+  });
+
+  it('la lista pública tiene un tope', () => {
+    expect(publicEntryQuerySchema.parse({ kind: 'news' }).limit).toBe(60);
+    expect(publicEntryQuerySchema.safeParse({ kind: 'news', limit: '61' }).success).toBe(false);
   });
 });
 

@@ -162,6 +162,7 @@ const MODULES: readonly NavigationItem[] = [
     icon: Globe,
     permissions: [
       'web.page.manage',
+      'web.entry.read',
       'web.legal_text.manage',
       'web.legal_text.publish',
       'web.submission.read',

@@ -210,9 +210,9 @@ function Banner(props: {
   return (
     <section
       aria-labelledby="aviso-cookies-titulo"
-      className="fixed inset-x-0 bottom-0 z-50 border-t bg-card p-4 animate-enter"
+      className="fixed inset-x-0 bottom-0 z-50 border-t bg-card py-4 animate-enter"
     >
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 lg:flex-row lg:items-center">
+      <div className="site-frame flex flex-col gap-3 lg:flex-row lg:items-center">
         <div className="flex flex-1 flex-col gap-1">
           <h2 id="aviso-cookies-titulo" className="flex items-center gap-2 font-semibold">
             <Cookie aria-hidden="true" className="size-4" />
