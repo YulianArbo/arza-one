@@ -1,6 +1,6 @@
 # Asistente de inteligencia artificial · B47
 
-El módulo M20 apoya a las personas con búsqueda, resúmenes, borradores y clasificaciones sugeridas, sin sustituir decisiones ni controles (ficha 17.21). Toda llamada a un modelo pasa por la **pasarela de IA** (ADR-022). En la web está en **Asistente** (grupo Trabajo diario del menú) y como panel en las fichas de documento, tiquete y PQRSF.
+El módulo M20 apoya a las personas con búsqueda, resúmenes, borradores y clasificaciones sugeridas, sin sustituir decisiones ni controles (ficha 17.21). Toda llamada a un modelo pasa por la **pasarela de IA** (ADR-022). En la web está en **Asistente** (grupo Trabajo diario del menú), como panel en las fichas de documento, tiquete y PQRSF, y como ventana flotante en las pantallas internas (B49, E7).
 
 > La IA propone; el sistema valida permisos; la persona aprueba; el sistema ejecuta; la plataforma audita.
 

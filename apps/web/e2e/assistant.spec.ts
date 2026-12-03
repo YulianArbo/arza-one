@@ -73,3 +73,26 @@ for (const theme of ['light', 'dark'] as const) {
     }
   });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`la ventana flotante acompaña de una pantalla a otra (${theme})`, async ({ page }) => {
+    await useTheme(page, theme);
+    await page.setViewportSize({ width: 390, height: 800 });
+    await mockApi(page, API);
+    await page.goto('/app/asistente/usos');
+    await page.getByRole('button', { name: 'Abrir el asistente' }).click();
+    const chat = page.getByRole('dialog', { name: 'Asistente' });
+    await chat.getByLabel('Escriba su pregunta').fill('¿Cómo se pide un cambio?');
+    await chat.getByLabel('Escriba su pregunta').press('Enter');
+    await expect(chat.getByText(/Se solicita con el formato/u)).toBeVisible();
+    const box = await chat.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect(box?.y).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(390);
+    await page.mouse.move(0, 0);
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await chat.getByRole('link', { name: /PR-SGC-001/u }).click();
+    await expect(page).toHaveURL(/\/app\/documentos\//u);
+    await expect(chat.getByText('¿Cómo se pide un cambio?')).toBeVisible();
+  });
+}
