@@ -32,6 +32,7 @@ Todas llevan `tenant_id` y RLS. Migración `20261129000000_ai_assistant_gateway`
 | `doc_summary` | Resume un documento | Su texto vigente |
 | `ticket_summary` · `ticket_reply` · `ticket_classify` | Resume la conversación, redacta la respuesta o sugiere la categoría y la prioridad | El tiquete y su conversación, como los ve la persona |
 | `pqrsf_reply` · `pqrsf_classify` | Redacta la respuesta o sugiere el tipo | Tipo, asunto y descripción |
+| `site_answer` | Redacta la respuesta del chat público (B49, E7) | Solo contenido ya publicado en el sitio |
 
 Los borradores de actas y de propuestas comerciales quedan para después.
 
@@ -48,6 +49,14 @@ Los borradores de actas y de propuestas comerciales quedan para después.
 - **Instrucciones ocultas (numeral 15.5).** Las reglas de seguridad del marco son fijas (`domain/prompt-frame.ts`). Lo que viene de un registro va marcado como dato, sin los signos `<` y `>`. El asistente no tiene herramientas ni acciones.
 - **Límites (decisión 8).** Cada persona tiene `AI_GATEWAY_DAILY_LIMIT` usos al día (50), contados en hora de Colombia. Al llegar al límite, el asistente responde 429.
 - **Activación (decisión 7).** Cada uso arranca apagado y solo el Oficial de datos lo activa, con la evaluación de impacto aprobada (`docs/privacidad/evaluacion-impacto-ia.md`).
+
+## Chat público del sitio (B49, E7)
+
+- `POST /v1/public/chat` (sin sesión) busca con la búsqueda en español en las preguntas frecuentes, los proyectos, las noticias y las páginas **publicados** de la empresa del sitio. Nunca lee documentos, tiquetes ni PQRSF.
+- Si el Oficial de datos activó `site_answer`, la IA redacta la respuesta con ese mismo contenido. Apagada, sin cupo o con el proveedor caído, el visitante recibe los resultados de la búsqueda.
+- **Límites:** 10 preguntas por minuto desde la misma dirección y 200 respuestas con IA al día por empresa.
+- **Registro:** solo se registra el uso de la IA, sin persona (`user_id` vacío), sin pregunta, sin respuesta y sin dirección IP. La base de datos solo acepta un uso sin persona si es `site_answer`.
+- Las PQRSF se radican y se consultan en sus páginas de siempre, con su aviso y su verificación.
 
 ## Proveedor (decisión 2)
 
@@ -74,3 +83,4 @@ Cada uso deja el evento `ai.request.create` en la auditoría, en la misma transa
 - `GET /v1/ai/use-cases` · `PUT /v1/ai/use-cases/{useCase}`
 - `GET|POST /v1/ai/prompts` · `POST /v1/ai/prompts/{id}/approve`
 - `GET /v1/ai/requests`
+- `POST /v1/public/chat` (pública)

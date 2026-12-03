@@ -1,5 +1,6 @@
 import { Button } from '@arza/ui';
 import {
+  CircleQuestionMark,
   FileCheck,
   FileText,
   LogIn,
@@ -15,7 +16,14 @@ import { BrandLogo } from '../../components/brand-logo';
 import { ThemeMenu } from '../../components/theme-menu';
 import { CookiePreferencesLink } from './cookie-consent';
 import { SitePageLinks } from './public-content';
-import { COMPANY, LEGAL_TEXTS, SITE_NAV, SOCIAL_NETWORKS, legalPath } from './site-content';
+import {
+  COMPANY,
+  LEGAL_TEXTS,
+  SITE_ENTRY_PATHS,
+  SITE_NAV,
+  SOCIAL_NETWORKS,
+  legalPath,
+} from './site-content';
 
 // Encabezado y pie de la vitrina (B22A; B22B, boceto 01): logo a la izquierda, secciones con
 // ícono y el botón «Iniciar sesión» arriba a la derecha; el pie identifica a la empresa (17.18).
@@ -127,6 +135,7 @@ const FOOTER_COLUMNS = [
     title: 'Atención',
     links: [
       { href: '/#cotizar', label: 'Solicitar cotización', icon: FileText },
+      { href: SITE_ENTRY_PATHS.faq, label: 'Preguntas frecuentes', icon: CircleQuestionMark },
       { href: '/pqrsf', label: 'Radicar una PQRSF', icon: MessagesSquare },
       { href: '/pqrsf/consulta', label: 'Consultar una PQRSF', icon: Search },
       { href: '/derechos-del-titular', label: 'Mis datos personales', icon: Scale },

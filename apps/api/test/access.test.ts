@@ -23,8 +23,10 @@ const DECLARATIONS = new Set([
   'monitor',
 ]);
 
-// B49 E6: solo la lista, el detalle y la imagen de publicaciones de la vitrina.
+// B49 E6: solo la lista, el detalle y la imagen de publicaciones de la vitrina; E7: el chat, que
+// responde con esas mismas publicaciones.
 const PUBLIC_ENTRY_PATHS = new Set([
+  '/v1/public/chat',
   '/v1/public/entries',
   '/v1/public/entries/:id/image',
   '/v1/public/entries/:kind/:slug',

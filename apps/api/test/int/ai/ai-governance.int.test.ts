@@ -117,7 +117,7 @@ describe('instrucciones del asistente', () => {
       [2, 'approved'],
       [1, 'retired'],
     ]);
-    expect(list.defaults).toHaveLength(7);
+    expect(list.defaults).toHaveLength(8);
     await enable(scenario, officer, ['doc_search']);
     const answer = await ask(scenario, worker, 'Pregunta sin documentos que la respondan');
     const used = await scenario.inTenant((tx) =>

@@ -35,7 +35,7 @@ const ARTICLE = {
   audience: 'internal',
 };
 
-function publicCall(s: AccessScenario, path: string, body: object): request.Test {
+export function publicCall(s: AccessScenario, path: string, body: object): request.Test {
   return request(s.app.getHttpServer())
     .post(`/v1/public/${path}`)
     .set('Origin', WEB_ORIGIN)

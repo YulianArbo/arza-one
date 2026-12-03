@@ -92,12 +92,14 @@ it('el mapa del sitio incluye solo lo publicado', async () => {
   const fetcher = vi
     .fn<typeof fetch>()
     .mockResolvedValueOnce(json({ data: [] }))
-    .mockResolvedValueOnce(json({ data: [NEWS] }));
+    .mockResolvedValueOnce(json({ data: [NEWS] }))
+    .mockResolvedValueOnce(json({ data: [] }));
   const map = await siteMapEntries('https://sitio.test', API, fetcher);
   expect(map.map((item) => item.url)).toEqual([
     'https://sitio.test/',
     'https://sitio.test/proyectos',
     'https://sitio.test/noticias',
+    'https://sitio.test/preguntas-frecuentes',
     'https://sitio.test/noticias/feria-ficticia',
   ]);
 });

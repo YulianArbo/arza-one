@@ -20,6 +20,11 @@ export interface AiViewer {
   readonly ability: AppAbility;
 }
 
+/** Quien hace la petición: una persona o, sin sesión, un visitante del sitio (B49, E7). */
+export interface AiCaller {
+  readonly principal: Pick<Principal, 'tenantId'> & { readonly userId: string | null };
+}
+
 export interface AiActor {
   readonly tenantId: string;
   readonly userId: string | null;
@@ -27,7 +32,11 @@ export interface AiActor {
   readonly meta: RequestMeta | null;
 }
 
-export function aiActorOf(principal: Principal, at: Date, meta: RequestMeta | null): AiActor {
+export function aiActorOf(
+  principal: AiCaller['principal'],
+  at: Date,
+  meta: RequestMeta | null,
+): AiActor {
   return { tenantId: principal.tenantId, userId: principal.userId, at, meta };
 }
 

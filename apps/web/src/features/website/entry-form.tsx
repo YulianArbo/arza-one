@@ -76,13 +76,17 @@ function LineField(
   );
 }
 
-function TextFields({ values, problems, change }: FieldsProps): JSX.Element {
+function TextFields({ kind, values, problems, change }: FieldsProps): JSX.Element {
   return (
     <>
       <TextareaField
         id="contenido-resumen"
         label="Resumen"
-        hint="Se ve en la lista y en la portada. Hasta 300 caracteres."
+        hint={
+          kind === 'faq'
+            ? 'La respuesta corta que muestra el chat. Hasta 300 caracteres.'
+            : 'Se ve en la lista y en la portada. Hasta 300 caracteres.'
+        }
         rows={3}
         value={values.summary}
         error={problems['summary'] ?? null}
@@ -105,11 +109,24 @@ function TextFields({ values, problems, change }: FieldsProps): JSX.Element {
   );
 }
 
+function TitleField(props: FieldsProps): JSX.Element {
+  const hint = 'La pregunta, como la haría un visitante.';
+  return (
+    <LineField
+      {...props}
+      name="title"
+      id="contenido-titulo"
+      label="Título"
+      {...(props.kind === 'faq' ? { hint } : {})}
+    />
+  );
+}
+
 function MainFields(props: FieldsProps): JSX.Element {
   const { kind, values, change } = props;
   return (
     <>
-      <LineField {...props} name="title" id="contenido-titulo" label="Título" />
+      <TitleField {...props} />
       <LineField
         {...props}
         name="slug"
@@ -197,7 +214,7 @@ export function EntryForm(props: {
       <FormSummary problems={fields.problems} fields={SUMMARY_FIELDS} />
       {save.error === null ? null : <FormError error={save.error} />}
       <MainFields {...fields} />
-      <ImageFields {...fields} entry={props.entry} />
+      {props.kind === 'faq' ? null : <ImageFields {...fields} entry={props.entry} />}
       {props.kind === 'project' ? (
         <EntryClientFields {...fields} entry={props.entry} onBusy={setAttaching} />
       ) : null}

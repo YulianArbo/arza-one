@@ -2,6 +2,7 @@ import { createdResponseSchema } from '@arza/contracts';
 import type request from 'supertest';
 import { v7 as uuidv7 } from 'uuid';
 
+import { enable } from '../../ai/support/ai-fixture.js';
 import { availableFile } from '../../hr/support/people-fixture.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
 import { organizationBody } from '../../party/support/party-scenario.js';
@@ -13,6 +14,7 @@ import {
   projectBody,
   publishEntry,
 } from '../../site/support/entry-fixture.js';
+import { publicCall, siteCompany } from './care-route-calls.js';
 
 // Rutas de proyectos y noticias del sitio (B49, E6) que escriben, para el recorrido de auditoría.
 
@@ -26,6 +28,16 @@ async function staff(s: AccessScenario) {
 }
 
 export const SITE_ENTRY_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
+  // El chat público solo escribe cuando la IA participa: deja el registro de ese uso (E7).
+  'POST /v1/public/chat': async (s) => {
+    await siteCompany(s);
+    const people = await staff(s);
+    const id = await approvedEntry(s, people, newsBody({ title: 'Horario de esmeraldas' }));
+    await publishEntry(s, people.boss, { id, version: 3 });
+    const officer = await s.person('oficial-chat', ['OFICIAL_DATOS']);
+    await enable(s, officer, ['site_answer']);
+    return { test: publicCall(s, 'chat', { question: '¿Qué horario tienen las esmeraldas?' }) };
+  },
   'POST /v1/site/entries': async (s) => {
     const { writer } = await staff(s);
     return { test: s.post('/v1/site/entries', writer.session, newsBody()) };

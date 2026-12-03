@@ -10,7 +10,7 @@ import {
   CardTitle,
   EmptyState,
 } from '@arza/ui';
-import { FolderKanban, Megaphone } from 'lucide-react';
+import { CircleQuestionMark, FolderKanban, Megaphone } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
@@ -39,6 +39,13 @@ const TEXTS = {
     loading: 'Cargando las noticias',
     empty: 'Todavía no hay noticias',
     icon: <Megaphone aria-hidden="true" />,
+  },
+  faq: {
+    create: 'Nueva pregunta',
+    list: 'Preguntas frecuentes del sitio',
+    loading: 'Cargando las preguntas',
+    empty: 'Todavía no hay preguntas',
+    icon: <CircleQuestionMark aria-hidden="true" />,
   },
 } as const;
 

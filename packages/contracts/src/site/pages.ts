@@ -36,6 +36,7 @@ export const RESERVED_PAGE_SLUGS: readonly string[] = [
   'noticias',
   'portal',
   'pqrsf',
+  'preguntas-frecuentes',
   'proyectos',
   'recuperar-contrasena',
   'restablecer-contrasena',

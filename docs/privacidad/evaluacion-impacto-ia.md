@@ -26,6 +26,8 @@
 | Clasificación sugerida de un tiquete       | Igual que el anterior                                    | Igual que el anterior                              |
 | Borrador y clasificación de una PQRSF      | Tipo, asunto y descripción (no los datos de contacto)    | Lo que la persona escribió en la descripción       |
 
+**Chat público del sitio (B49, E7).** Es un uso aparte («Respuestas del chat público del sitio») que también nace apagado. Lee solo contenido ya publicado en el sitio. El dato personal posible es lo que el visitante escriba en su pregunta: el chat pide no hacerlo, y antes de enviarla se borran correos, teléfonos y números. No se guarda la pregunta, la respuesta ni la dirección IP.
+
 **Nunca se envía:**
 
 - **Lo restringido** (numeral 12.4): salud ocupacional, procesos disciplinarios, salarios, cuentas

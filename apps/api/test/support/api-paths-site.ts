@@ -3,6 +3,7 @@
 export const SITE_PATHS = [
   '/v1/me/platform-terms',
   '/v1/me/platform-terms/accept',
+  '/v1/public/chat',
   '/v1/public/cookie-consent',
   '/v1/public/entries',
   '/v1/public/entries/{id}/image',

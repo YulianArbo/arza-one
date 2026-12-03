@@ -11,6 +11,7 @@ export const WEBSITE_PATHS = {
   pages: `${WEBSITE_PATH}/paginas`,
   projects: `${WEBSITE_PATH}/proyectos`,
   news: `${WEBSITE_PATH}/noticias`,
+  faq: `${WEBSITE_PATH}/preguntas-frecuentes`,
   texts: `${WEBSITE_PATH}/textos-legales`,
   submissions: `${WEBSITE_PATH}/formularios`,
 } as const;
@@ -53,6 +54,7 @@ export const ENTRY_STATUS_TONES: Readonly<Record<EntryStatus, Tone>> = {
 export const ENTRY_PUBLIC_PATHS: Readonly<Record<EntryKind, string>> = {
   project: '/proyectos',
   news: '/noticias',
+  faq: '/preguntas-frecuentes',
 };
 
 export const BODY_HELP =

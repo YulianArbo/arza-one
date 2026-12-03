@@ -16,6 +16,12 @@ export interface EntryPageProps {
   readonly params: Promise<{ readonly direccion: string }>;
 }
 
+const ALL_LABELS: Readonly<Record<EntryKind, string>> = {
+  project: 'Ver todos los proyectos',
+  news: 'Ver todas las noticias',
+  faq: 'Ver todas las preguntas frecuentes',
+};
+
 const load = cache((kind: EntryKind, slug: string) =>
   loadPublishedEntry(loadWebEnv().API_URL, { kind, slug }),
 );
@@ -37,7 +43,7 @@ export async function renderEntryPage(
         href={SITE_ENTRY_PATHS[kind]}
         className="text-sm text-primary underline underline-offset-4"
       >
-        {kind === 'project' ? 'Ver todos los proyectos' : 'Ver todas las noticias'}
+        {ALL_LABELS[kind]}
       </Link>
       <EntryArticle
         entry={entry}

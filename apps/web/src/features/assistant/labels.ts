@@ -12,6 +12,7 @@ import {
 
 import { documentPath } from '../documents/labels';
 import { SERVICE_PATHS } from '../service/labels';
+import { WEBSITE_PATHS } from '../website/labels';
 
 // Textos y direcciones del asistente de IA (B47, numeral 16.6: sin jerga, trato de usted).
 
@@ -69,5 +70,6 @@ export const PROPOSAL_NOTICE =
 export function sourcePath(source: Pick<AiSource, 'kind' | 'id'>): string {
   if (source.kind === 'document') return documentPath(source.id);
   if (source.kind === 'ticket') return SERVICE_PATHS.ticket(source.id);
+  if (source.kind === 'site') return WEBSITE_PATHS.home;
   return SERVICE_PATHS.pqrsf(source.id);
 }

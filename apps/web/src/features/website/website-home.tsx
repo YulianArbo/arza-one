@@ -1,7 +1,7 @@
 'use client';
 
 import { buttonVariants, ForbiddenState, HighlightCard } from '@arza/ui';
-import { FileText, FolderKanban, Inbox, Megaphone, Scale } from 'lucide-react';
+import { CircleQuestionMark, FileText, FolderKanban, Inbox, Megaphone, Scale } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
@@ -43,6 +43,14 @@ const SECTIONS: readonly Section[] = [
     description: 'Novedades, eventos, ofertas y publicaciones; otra persona las aprueba.',
     permissions: ['web.entry.read'],
     icon: <Megaphone aria-hidden="true" />,
+  },
+  {
+    href: WEBSITE_PATHS.faq,
+    title: 'Preguntas frecuentes',
+    short: 'preguntas',
+    description: 'Las respuestas que usan el sitio y su chat público; otra persona las aprueba.',
+    permissions: ['web.entry.read'],
+    icon: <CircleQuestionMark aria-hidden="true" />,
   },
   {
     href: WEBSITE_PATHS.texts,
