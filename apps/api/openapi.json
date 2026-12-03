@@ -73418,12 +73418,13 @@
             "name": "kind",
             "required": true,
             "in": "query",
-            "description": "Proyecto o noticia",
+            "description": "Clase de contenido",
             "schema": {
               "type": "string",
               "enum": [
                 "project",
-                "news"
+                "news",
+                "faq"
               ]
             }
           }
@@ -74103,12 +74104,13 @@
             "name": "kind",
             "required": true,
             "in": "query",
-            "description": "Proyecto o noticia",
+            "description": "Clase de contenido",
             "schema": {
               "type": "string",
               "enum": [
                 "project",
-                "news"
+                "news",
+                "faq"
               ]
             }
           },
@@ -74925,7 +74927,8 @@
                 "ticket_reply",
                 "ticket_classify",
                 "pqrsf_reply",
-                "pqrsf_classify"
+                "pqrsf_classify",
+                "site_answer"
               ]
             }
           },
@@ -75044,6 +75047,59 @@
         "summary": "Registro de usos del asistente; la consulta queda auditada",
         "tags": [
           "Asistente de IA"
+        ]
+      }
+    },
+    "/v1/public/chat": {
+      "post": {
+        "description": "Responde solo con contenido publicado. No guarda la pregunta ni la respuesta.",
+        "operationId": "SiteChatController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteQuestionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Respuesta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAnswerResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Preguntar en el sitio",
+        "tags": [
+          "Sitio público"
         ]
       }
     },
@@ -137585,9 +137641,10 @@
                   "type": "string",
                   "enum": [
                     "project",
-                    "news"
+                    "news",
+                    "faq"
                   ],
-                  "description": "Proyecto o noticia"
+                  "description": "Clase de contenido"
                 },
                 "slug": {
                   "type": "string"
@@ -137807,16 +137864,17 @@
             "type": "string",
             "enum": [
               "project",
-              "news"
+              "news",
+              "faq"
             ],
-            "description": "Proyecto o noticia"
+            "description": "Clase de contenido"
           },
           "slug": {
             "type": "string",
             "minLength": 3,
             "maxLength": 80,
             "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
-            "description": "Dirección dentro de /proyectos o /noticias"
+            "description": "Dirección dentro de la sección del sitio"
           },
           "title": {
             "type": "string",
@@ -138101,9 +138159,10 @@
                   "type": "string",
                   "enum": [
                     "project",
-                    "news"
+                    "news",
+                    "faq"
                   ],
-                  "description": "Proyecto o noticia"
+                  "description": "Clase de contenido"
                 },
                 "slug": {
                   "type": "string"
@@ -138229,9 +138288,10 @@
             "type": "string",
             "enum": [
               "project",
-              "news"
+              "news",
+              "faq"
             ],
-            "description": "Proyecto o noticia"
+            "description": "Clase de contenido"
           },
           "slug": {
             "type": "string"
@@ -138316,7 +138376,8 @@
                 "ticket_reply",
                 "ticket_classify",
                 "pqrsf_reply",
-                "pqrsf_classify"
+                "pqrsf_classify",
+                "site_answer"
               ],
               "description": "Uso del asistente"
             }
@@ -138373,7 +138434,8 @@
               "ticket_reply",
               "ticket_classify",
               "pqrsf_reply",
-              "pqrsf_classify"
+              "pqrsf_classify",
+              "site_answer"
             ],
             "description": "Uso del asistente"
           },
@@ -138482,7 +138544,8 @@
                   "enum": [
                     "document",
                     "ticket",
-                    "pqrsf"
+                    "pqrsf",
+                    "site"
                   ]
                 },
                 "id": {
@@ -138592,7 +138655,8 @@
                     "ticket_reply",
                     "ticket_classify",
                     "pqrsf_reply",
-                    "pqrsf_classify"
+                    "pqrsf_classify",
+                    "site_answer"
                   ],
                   "description": "Uso del asistente"
                 },
@@ -138748,7 +138812,8 @@
                     "ticket_reply",
                     "ticket_classify",
                     "pqrsf_reply",
-                    "pqrsf_classify"
+                    "pqrsf_classify",
+                    "site_answer"
                   ],
                   "description": "Uso del asistente"
                 },
@@ -138864,7 +138929,8 @@
                     "ticket_reply",
                     "ticket_classify",
                     "pqrsf_reply",
-                    "pqrsf_classify"
+                    "pqrsf_classify",
+                    "site_answer"
                   ],
                   "description": "Uso del asistente"
                 },
@@ -138899,7 +138965,8 @@
               "ticket_reply",
               "ticket_classify",
               "pqrsf_reply",
-              "pqrsf_classify"
+              "pqrsf_classify",
+              "site_answer"
             ],
             "description": "Uso del asistente"
           },
@@ -138981,7 +139048,8 @@
                     "ticket_reply",
                     "ticket_classify",
                     "pqrsf_reply",
-                    "pqrsf_classify"
+                    "pqrsf_classify",
+                    "site_answer"
                   ],
                   "description": "Uso del asistente"
                 },
@@ -139006,6 +139074,7 @@
                   "type": "string",
                   "enum": [
                     "none",
+                    "public",
                     "internal",
                     "confidential"
                   ]
@@ -139057,7 +139126,8 @@
                           "enum": [
                             "document",
                             "ticket",
-                            "pqrsf"
+                            "pqrsf",
+                            "site"
                           ]
                         },
                         "id": {
@@ -139087,7 +139157,8 @@
                         "enum": [
                           "document",
                           "ticket",
-                          "pqrsf"
+                          "pqrsf",
+                          "site"
                         ]
                       },
                       "id": {
@@ -139170,6 +139241,82 @@
         "required": [
           "data",
           "next_cursor"
+        ],
+        "additionalProperties": false
+      },
+      "SiteQuestionBody": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false
+      },
+      "SiteAnswerResponse_Output": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "description": "Respuesta redactada con IA; vacía si la IA no participó",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rehearsal": {
+            "type": "boolean",
+            "description": "La redactó el modo de ensayo, sin IA"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "project",
+                    "news",
+                    "faq",
+                    "page"
+                  ]
+                },
+                "slug": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "slug",
+                "title",
+                "summary"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Contenido publicado que responde; vacío si no hay"
+          }
+        },
+        "required": [
+          "text",
+          "rehearsal",
+          "results"
         ],
         "additionalProperties": false
       },

@@ -50,3 +50,24 @@ test('la administración de noticias permite revisar con vista previa', async ({
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Programa' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
 });
+
+test('el chat público responde en un celular y lleva a la PQRSF', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await mockSession(page, 'none');
+  const { id, slug, title, summary } = PUBLISHED;
+  const results = [{ id, kind: 'news', slug, title, summary }];
+  await mockApi(page, {
+    '/v1/public/chat': { body: { text: null, rehearsal: false, results } },
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Abrir el chat de ayuda' }).click();
+  const chat = page.getByRole('dialog', { name: '¿En qué le ayudamos?' });
+  await chat.getByLabel('Escriba su pregunta').fill('¿Habrá alguna feria?');
+  await chat.getByLabel('Escriba su pregunta').press('Enter');
+  await expect(chat.getByRole('link', { name: title })).toBeVisible();
+  await page.mouse.move(0, 0);
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await chat.getByRole('link', { name: 'Radicar una PQRSF' }).click();
+  await expect(page).toHaveURL(/pqrsf$/u);
+  await expect(chat).toBeHidden();
+});

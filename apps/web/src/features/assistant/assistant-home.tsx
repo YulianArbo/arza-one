@@ -20,7 +20,7 @@ import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
 import { AnswerCard } from './assistant-answer';
 import { useAsk, useAssistantStatus } from './assistant-queries';
-import { ASSISTANT_PATHS } from './labels';
+import { ASSISTANT_PATHS, MIN_QUESTION, SHORT_QUESTION } from './labels';
 import { useTextForm } from './text-form';
 
 // Asistente de inteligencia artificial (M20, B47): preguntas sobre los documentos que la persona
@@ -33,15 +33,9 @@ const LINKS = [
   { href: ASSISTANT_PATHS.prompts, label: 'Instrucciones', permission: 'ai.prompt.manage' },
 ] as const;
 
-const MIN_QUESTION = 5;
-
 function AskForm(): JSX.Element {
   const ask = useAsk();
-  const form = useTextForm(
-    MIN_QUESTION,
-    'Escriba una pregunta de al menos cinco letras.',
-    ask.execute,
-  );
+  const form = useTextForm(MIN_QUESTION, SHORT_QUESTION, ask.execute);
   return (
     <div className="flex flex-col gap-4">
       <Card>

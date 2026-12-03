@@ -35,9 +35,8 @@ export interface Minimized {
 
 export function inputClassOf(sources: readonly PreparedSource[]): AiInputClass {
   if (sources.length === 0) return 'none';
-  return sources.some((source) => source.classification === 'confidential')
-    ? 'confidential'
-    : 'internal';
+  if (sources.some((source) => source.classification === 'confidential')) return 'confidential';
+  return sources.every((source) => source.kind === 'site') ? 'public' : 'internal';
 }
 
 /** Borra los datos personales y recorta lo que pase del tamaño máximo, en orden. */

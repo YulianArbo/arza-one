@@ -44,20 +44,27 @@ export function useAssistantStatus(): UseQueryResult<AiStatus> {
 export function useAssistantAction<TArgs, TResult = void>(
   run: (args: TArgs, csrfToken: string) => Promise<TResult>,
   successMessage: string | null = null,
+  onSuccess?: (result: TResult, args: TArgs) => void,
 ): AdminAction<TArgs, TResult> {
   return useAdminAction<TArgs, TResult>({
     run,
     invalidate: [ASSISTANT_KEY],
     reason: REASON,
     successMessage,
+    ...(onSuccess === undefined ? {} : { onSuccess }),
   });
 }
 
 /** Pregunta libre sobre los documentos. */
-export function useAsk(): AdminAction<string, AiAnswer> {
+export function useAsk(
+  onAnswer?: (answer: AiAnswer, question: string) => void,
+): AdminAction<string, AiAnswer> {
   const api = useApiClient();
-  return useAssistantAction(async (question: string, csrfToken) =>
-    api.post('/v1/ai/search', { body: { question }, schema: aiAnswerSchema, csrfToken }),
+  return useAssistantAction(
+    async (question: string, csrfToken) =>
+      api.post('/v1/ai/search', { body: { question }, schema: aiAnswerSchema, csrfToken }),
+    null,
+    onAnswer,
   );
 }
 

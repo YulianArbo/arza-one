@@ -9,15 +9,19 @@ import {
   siteVersionSchema,
 } from './common.js';
 
-// Proyectos y noticias del sitio público (B49, E6): borrador → en revisión → aprobado → publicado →
+// Proyectos, noticias (B49, E6) y preguntas frecuentes (E7) del sitio público: borrador → en revisión → aprobado → publicado →
 // retirado. Nadie aprueba lo que redactó. Un proyecto de un cliente no se aprueba sin su
 // autorización, y una publicación programada no se ve antes de su fecha.
 
-export const ENTRY_KINDS = { project: 'Proyecto', news: 'Noticia' } as const;
+export const ENTRY_KINDS = {
+  project: 'Proyecto',
+  news: 'Noticia',
+  faq: 'Pregunta frecuente',
+} as const;
 export type EntryKind = keyof typeof ENTRY_KINDS;
-export const entryKindSchema = siteEnumOf(ENTRY_KINDS).describe('Proyecto o noticia');
+export const entryKindSchema = siteEnumOf(ENTRY_KINDS).describe('Clase de contenido');
 
-/** Clase de cada noticia; los proyectos no la llevan (decisión 4). */
+/** Clase de cada noticia; los demás contenidos no la llevan (decisión 4). */
 export const NEWS_CATEGORIES = {
   update: 'Novedad',
   event: 'Evento',
@@ -66,7 +70,7 @@ export const entrySlugSchema = z
     /^[a-z0-9]+(?:-[a-z0-9]+)*$/u,
     'Use minúsculas, números y guiones, sin tildes ni espacios.',
   )
-  .describe('Dirección dentro de /proyectos o /noticias');
+  .describe('Dirección dentro de la sección del sitio');
 
 /** El cliente dueño del proyecto y su autorización para mostrarlo (decisión 3). */
 const clientAuthorizationFields = {

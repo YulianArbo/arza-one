@@ -1,4 +1,4 @@
-import type { EntryKind } from '@arza/contracts';
+import type { EntryKind, SiteContentKind } from '@arza/contracts';
 // Contenido de la vitrina (B22A, boceto final aprobado). Los datos de la empresa entre corchetes
 // los entrega el dueño del producto antes de publicar el sitio; no se inventan.
 
@@ -132,11 +132,21 @@ export function legalPath(text: LegalText): string {
   return `/legal/${text.slug}`;
 }
 
-/** Dónde se ven los proyectos y las noticias publicados (B49, E6). */
+/** Dónde se ve cada clase de contenido publicado (B49, E6 y E7). */
 export const SITE_ENTRY_PATHS: Readonly<Record<EntryKind, string>> = {
   project: '/proyectos',
   news: '/noticias',
+  faq: '/preguntas-frecuentes',
 };
+
+/** La dirección de un resultado del chat público (B49, E7). */
+export function siteContentPath(content: {
+  readonly kind: SiteContentKind;
+  readonly slug: string;
+}): string {
+  const base = content.kind === 'page' ? '' : SITE_ENTRY_PATHS[content.kind];
+  return `${base}/${content.slug}`;
+}
 
 export function entryImagePath(id: string): string {
   return `/v1/public/entries/${id}/image`;

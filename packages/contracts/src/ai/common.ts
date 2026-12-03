@@ -35,12 +35,13 @@ export const AI_USE_CASES = {
   ticket_classify: 'Clasificación sugerida de un tiquete',
   pqrsf_reply: 'Borrador de respuesta a una PQRSF',
   pqrsf_classify: 'Clasificación sugerida de una PQRSF',
+  site_answer: 'Respuestas del chat público del sitio',
 } as const;
 
 export type AiUseCase = keyof typeof AI_USE_CASES;
 export const aiUseCaseSchema = enumOf(AI_USE_CASES).describe('Uso del asistente');
 
-/** Usos que trabajan sobre un registro (todos menos la pregunta libre). */
+/** Usos que trabajan sobre un registro (todos menos las preguntas libres). */
 export const AI_TARGET_USE_CASES = [
   'doc_summary',
   'ticket_summary',
@@ -83,6 +84,7 @@ export const aiProviderSchema = enumOf(AI_PROVIDERS);
 /** Clase de lo que se envió al modelo (numeral 12.4); lo restringido nunca se envía. */
 export const AI_INPUT_CLASSES = {
   none: 'Solo la pregunta',
+  public: 'Pública',
   internal: 'Interna',
   confidential: 'Confidencial',
 } as const;
@@ -95,6 +97,7 @@ export const AI_SOURCE_KINDS = {
   document: 'Documento',
   ticket: 'Tiquete',
   pqrsf: 'PQRSF',
+  site: 'Contenido del sitio',
 } as const;
 export type AiSourceKind = keyof typeof AI_SOURCE_KINDS;
 export const aiSourceKindSchema = enumOf(AI_SOURCE_KINDS);

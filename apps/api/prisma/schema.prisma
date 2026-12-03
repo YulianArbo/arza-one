@@ -6226,7 +6226,7 @@ model AiPrompt {
 model AiRequest {
   id            String    @id @default(uuid(7)) @db.Uuid
   tenantId      String    @map("tenant_id") @db.Uuid
-  userId        String    @map("user_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
   useCase       String    @map("use_case")
   provider      String
   model         String

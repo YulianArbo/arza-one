@@ -25,6 +25,7 @@ const PAGE_LIMIT = 60;
 const EMPTY: Readonly<Record<EntryKind, string>> = {
   project: 'Todavía no hay proyectos publicados. Pronto mostraremos los que nos autoricen.',
   news: 'Todavía no hay noticias publicadas. Vuelva pronto.',
+  faq: 'Todavía no hay preguntas publicadas. Escríbanos y le respondemos.',
 };
 const ERROR = 'No pudimos mostrar este contenido. Intente de nuevo en unos minutos.';
 
@@ -118,7 +119,7 @@ export function EntriesSection(props: {
   );
 }
 
-/** Todos los publicados, en /proyectos o /noticias. */
+/** Todos los publicados de una clase, en su página. */
 export function EntriesPage(props: {
   readonly kind: EntryKind;
   readonly title: string;

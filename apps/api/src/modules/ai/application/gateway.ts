@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { AiAnswer, AiInputClass, AiOutcome, AiSource, AiUseCase } from '@arza/contracts';
 
-import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
@@ -34,7 +33,7 @@ import {
   providerFailed,
   recordAiChange,
   useCaseDisabled,
-  type AiViewer,
+  type AiCaller,
 } from './ai-support.js';
 
 // Pasarela de IA (ADR-022, B47): la única puerta hacia el modelo. Antes de leer nada revisa que el
@@ -62,6 +61,9 @@ interface Usage {
 }
 
 export type { PreparedCall, PreparedSource } from '../domain/minimize.js';
+
+/** Respuestas con IA del chat público al día, por empresa (B49, E7, decisión 5). */
+const SITE_DAILY_LIMIT = 200;
 
 const NO_SOURCES = 'No encontré la respuesta en los documentos que usted puede consultar.';
 const REFUSED = 'El asistente no puede ayudar con esta solicitud.';
@@ -94,7 +96,7 @@ interface Exchange {
   readonly cited: readonly PreparedSource[];
 }
 
-function requestRow(principal: Principal, entry: RequestEntry) {
+function requestRow(principal: AiCaller['principal'], entry: RequestEntry) {
   const { call, admission } = entry;
   return {
     tenantId: principal.tenantId,
@@ -138,23 +140,23 @@ export class AiGateway {
     return this.settings.dailyLimit;
   }
 
-  /** Usos de la persona en el día de hoy (hora de Bogotá). */
-  async usedToday(tx: TenantTransaction, userId: string): Promise<number> {
+  /** Usos de la persona, o de todos los visitantes (null), en el día de hoy (hora de Bogotá). */
+  async usedToday(tx: TenantTransaction, userId: string | null): Promise<number> {
     const since = bogotaStartOf(bogotaToday(this.clock.now()));
     return tx.aiRequest.count({ where: { userId, createdAt: { gte: since } } });
   }
 
   /** Revisa que se pueda usar: proveedor, uso activo y límite del día. */
-  async admit(viewer: AiViewer, useCase: AiUseCase): Promise<Admission> {
+  async admit(viewer: AiCaller, useCase: AiUseCase): Promise<Admission> {
     const model = this.model;
     if (model === null) throw gatewayOff();
     return this.database.withTenant(viewer.principal, async (tx) => {
       if (!(await tenantPlan(tx)).limits.aiAssistant) throw notInPlan();
       const setting = await tx.aiUseCase.findFirst({ where: { useCase, deletedAt: null } });
       if (setting?.enabled !== true) throw useCaseDisabled();
-      if ((await this.usedToday(tx, viewer.principal.userId)) >= this.settings.dailyLimit) {
-        throw dailyLimitReached(this.settings.dailyLimit);
-      }
+      const { userId } = viewer.principal;
+      const limit = userId === null ? SITE_DAILY_LIMIT : this.settings.dailyLimit;
+      if ((await this.usedToday(tx, userId)) >= limit) throw dailyLimitReached(limit);
       const approved = await tx.aiPrompt.findFirst({
         where: { useCase, status: 'approved', deletedAt: null },
       });
@@ -178,7 +180,7 @@ export class AiGateway {
 
   /** Envía la petición minimizada, registra el uso y devuelve la propuesta. */
   async complete(
-    viewer: AiViewer,
+    viewer: AiCaller,
     meta: RequestMeta,
     admission: Admission,
     call: PreparedCall,
@@ -216,7 +218,7 @@ export class AiGateway {
 
   /** Un intento sobre un registro que nunca va a la IA queda registrado como bloqueado. */
   async recordBlocked(
-    viewer: AiViewer,
+    viewer: AiCaller,
     meta: RequestMeta,
     admission: Admission,
     call: Pick<PreparedCall, 'useCase' | 'target'>,
@@ -268,7 +270,7 @@ export class AiGateway {
     return { completion, answer, outcome: outcomeOf(call, answer, refused), cited };
   }
 
-  private async record(viewer: AiViewer, meta: RequestMeta, entry: RequestEntry): Promise<string> {
+  private async record(viewer: AiCaller, meta: RequestMeta, entry: RequestEntry): Promise<string> {
     const actor = aiActorOf(viewer.principal, this.clock.now(), meta);
     return this.database.withTenant(viewer.principal, async (tx) => {
       const row = await tx.aiRequest.create({ data: requestRow(viewer.principal, entry) });

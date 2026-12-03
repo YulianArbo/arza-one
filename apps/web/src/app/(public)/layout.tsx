@@ -1,6 +1,7 @@
 import type { JSX, ReactNode } from 'react';
 
 import { CookieConsentProvider } from '../../features/site/cookie-consent';
+import { SiteChat } from '../../features/site/site-chat';
 import { SiteFooter, SiteHeader } from '../../features/site/site-chrome';
 
 /** Vitrina pública (B22A): encabezado y pie comunes a sus páginas, con el aviso de cookies (B41). */
@@ -19,6 +20,7 @@ export default function PublicLayout({ children }: { children: ReactNode }): JSX
           {children}
         </main>
         <SiteFooter />
+        <SiteChat />
       </div>
     </CookieConsentProvider>
   );

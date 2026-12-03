@@ -27,6 +27,9 @@ export const DEFAULT_PROMPTS: Readonly<Record<AiUseCase, string>> = {
   pqrsf_classify:
     'Sugiera el tipo de la PQRSF (petición, queja, reclamo, sugerencia o felicitación) según su ' +
     'asunto y descripción. Explique en una frase por qué.',
+  site_answer:
+    'Responda al visitante del sitio web usando solo las fuentes, en un párrafo corto. No prometa ' +
+    'precios, plazos ni condiciones que no estén en ellas. No escriba los identificadores en el texto.',
 };
 
 /** Instrucción del paso previo de la búsqueda: convertir la pregunta en palabras clave. */

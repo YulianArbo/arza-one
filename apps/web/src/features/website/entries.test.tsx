@@ -174,3 +174,21 @@ it('arma la dirección sin tildes y quita la descripción de una imagen que ya n
   const image = { ...values, image_alt: '', image_file_id: ID(3) };
   expect(Object.keys(entryRequest('project', image).problems)).toEqual(['image_alt']);
 });
+
+it('una pregunta frecuente no lleva clase, imagen ni cliente', async () => {
+  const sent = serve([], EDITOR, { 'POST /v1/site/entries': () => json({ id: ID(1) }, 201) });
+  show(<EntriesPanel kind="faq" />);
+  const form = within(await openDialog('Nueva pregunta'));
+  expect(form.queryByLabelText('Clase de noticia')).toBeNull();
+  expect(form.queryByLabelText('Elegir la imagen principal')).toBeNull();
+  await userEvent.type(form.getByLabelText('Título'), '¿Cuál es el horario?');
+  await userEvent.type(form.getByLabelText('Resumen'), 'De lunes a viernes.');
+  await userEvent.type(form.getByLabelText('Texto'), 'Atendemos de lunes a viernes.');
+  await userEvent.click(form.getByRole('button', { name: 'Guardar borrador' }));
+  expect(await screen.findByText('Los cambios quedaron guardados.')).toBeVisible();
+  expect(sentTo(sent, '/entries')?.body).toMatchObject({
+    kind: 'faq',
+    slug: 'cual-es-el-horario',
+    category: null,
+  });
+});

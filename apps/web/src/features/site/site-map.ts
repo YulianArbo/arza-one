@@ -14,8 +14,9 @@ export async function siteMapEntries(
   const entries = await Promise.all([
     loadPublishedEntries(apiUrl, 'project', fetcher),
     loadPublishedEntries(apiUrl, 'news', fetcher),
+    loadPublishedEntries(apiUrl, 'faq', fetcher),
   ]);
-  const fixed = ['/', SITE_ENTRY_PATHS.project, SITE_ENTRY_PATHS.news];
+  const fixed = ['/', ...Object.values(SITE_ENTRY_PATHS)];
   return [
     ...fixed.map((path) => ({ url: `${origin}${path}` })),
     ...entries.flat().map((entry) => ({

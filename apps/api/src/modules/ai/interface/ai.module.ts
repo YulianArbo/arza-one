@@ -5,12 +5,14 @@ import type { Env } from '../../../platform/config/env-schema.js';
 import { AiAssist } from '../application/assist.js';
 import { AI_SETTINGS, AiGateway, type AiSettings } from '../application/gateway.js';
 import { AiGovernance } from '../application/governance.js';
+import { SiteChat } from '../application/site-chat.js';
 import { AiUsage } from '../application/usage.js';
 import { AI_MODEL, type AiModel } from '../infrastructure/ai-model.js';
 import { anthropicModel } from '../infrastructure/anthropic-model.js';
 import { rehearsalModel } from '../infrastructure/rehearsal-model.js';
 import { AiAdminController } from './ai-admin.controller.js';
 import { AiController } from './ai.controller.js';
+import { SiteChatController } from './site-chat.controller.js';
 
 // Asistente de inteligencia artificial (M20, B47, ADR-022): pasarela con control de permisos,
 // minimización y registro. Sin proveedor configurado el asistente queda apagado (decisión 2).
@@ -28,7 +30,7 @@ export function aiModelFor(config: Env): AiModel | null {
 }
 
 @Module({
-  controllers: [AiController, AiAdminController],
+  controllers: [AiController, AiAdminController, SiteChatController],
   providers: [
     { provide: AI_MODEL, useFactory: aiModelFor, inject: [CONFIG] },
     {
@@ -43,6 +45,7 @@ export function aiModelFor(config: Env): AiModel | null {
     AiAssist,
     AiGovernance,
     AiUsage,
+    SiteChat,
   ],
 })
 export class AiModule {}
