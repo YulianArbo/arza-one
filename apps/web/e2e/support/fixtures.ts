@@ -76,6 +76,8 @@ const EMPTY_LISTS: Readonly<Record<string, unknown>> = {
   // El sitio pide sus páginas publicadas, el aviso de los formularios y la versión de la política
   // de cookies (B41); por defecto no hay páginas ni aviso, y la política va en su versión 1.
   '/v1/public/pages': { data: [] },
+  // La vitrina pide los proyectos y las noticias publicados (B49, E6).
+  '/v1/public/entries': { data: [] },
   '/v1/public/forms/notice': { available: false, notice: null },
   '/v1/public/legal/cookie_policy': {
     id: '01999a00-0000-7000-8000-00000000f041',

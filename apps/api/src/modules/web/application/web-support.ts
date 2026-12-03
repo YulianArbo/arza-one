@@ -110,6 +110,18 @@ export async function siteTenantId(
   return database.withoutTenant((tx) => tenantIdByTaxId(tx, taxId));
 }
 
+/** Lee en la empresa del sitio, sin sesión; sin empresa configurada, entrega lo indicado. */
+export async function readSite<T>(
+  database: Pick<DatabaseService, 'withoutTenant' | 'withTenant'>,
+  config: Pick<Env, 'PUBLIC_SITE_TAX_ID'>,
+  fallback: T,
+  work: (tx: TenantTransaction) => Promise<T>,
+): Promise<T> {
+  const tenantId = await siteTenantId(database, config);
+  if (tenantId === null) return fallback;
+  return database.withTenant({ tenantId, userId: null }, work);
+}
+
 /** Nombre de cada cuenta, por su identificador. */
 export async function userRefs(
   tx: TenantTransaction,

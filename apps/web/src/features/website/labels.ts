@@ -1,4 +1,4 @@
-import type { LegalTextStatus, PageStatus } from '@arza/contracts';
+import type { EntryKind, EntryStatus, LegalTextStatus, PageStatus } from '@arza/contracts';
 
 // Textos del módulo «Sitio web» (B41, numeral 16.6: sin jerga, trato de usted).
 
@@ -9,6 +9,8 @@ const WEBSITE_PATH = '/app/sitio-web';
 export const WEBSITE_PATHS = {
   home: WEBSITE_PATH,
   pages: `${WEBSITE_PATH}/paginas`,
+  projects: `${WEBSITE_PATH}/proyectos`,
+  news: `${WEBSITE_PATH}/noticias`,
   texts: `${WEBSITE_PATH}/textos-legales`,
   submissions: `${WEBSITE_PATH}/formularios`,
 } as const;
@@ -37,6 +39,20 @@ export const TEXT_STATUS_TONES: Readonly<Record<LegalTextStatus, Tone>> = {
   approved: 'info',
   published: 'success',
   replaced: 'warning',
+};
+
+export const ENTRY_STATUS_TONES: Readonly<Record<EntryStatus, Tone>> = {
+  draft: 'neutral',
+  in_review: 'info',
+  approved: 'info',
+  published: 'success',
+  withdrawn: 'warning',
+};
+
+/** Dirección pública de cada clase de contenido (B49, E6). */
+export const ENTRY_PUBLIC_PATHS: Readonly<Record<EntryKind, string>> = {
+  project: '/proyectos',
+  news: '/noticias',
 };
 
 export const BODY_HELP =

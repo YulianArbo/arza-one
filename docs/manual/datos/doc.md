@@ -39,7 +39,7 @@ base de datos: `storage_key` dice dónde está.
 | `tenant_id`   | uuid        | No   |                  | Empresa                                                                                     |
 | `storage_key` | text        | No   |                  | `<tenant_id>/<id>`: cada empresa en su propia carpeta del depósito. Única                   |
 | `file_name`   | text        | No   |                  | Nombre original (1 a 200, sin barras ni caracteres de control); su extensión debe corresponder al tipo |
-| `mime_type`   | text        | No   |                  | Lista blanca: PDF, PNG, JPEG, Word (.docx) y Excel (.xlsx)                                  |
+| `mime_type`   | text        | No   |                  | Lista blanca: PDF, PNG, JPEG, WebP (B49), Word (.docx) y Excel (.xlsx)                                  |
 | `size_bytes`  | integer     | No   |                  | De 1 byte a 20 MB (20 971 520)                                                              |
 | `sha256`      | text        | Sí   |                  | Huella SHA-256 en hexadecimal (64 caracteres); la calcula el worker al analizar             |
 | `scan_status` | text        | No   | `pending_upload` | `pending_upload` → `scanning` → `available` o `rejected`                                   |

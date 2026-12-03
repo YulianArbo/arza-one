@@ -21,6 +21,7 @@ import { publicLegalView, publishedLegalText } from './legal-texts.js';
 import { publishedPage, publishedPages } from './pages.js';
 import {
   formUnavailable,
+  readSite,
   siteTenantId,
   truncatedIp,
   webConflict,
@@ -43,10 +44,8 @@ export class SitePublic {
     @Inject(CONFIG) private readonly config: Pick<Env, 'PUBLIC_SITE_TAX_ID'>,
   ) {}
 
-  private async read<T>(fallback: T, work: (tx: TenantTransaction) => Promise<T>): Promise<T> {
-    const tenantId = await siteTenantId(this.database, this.config);
-    if (tenantId === null) return fallback;
-    return this.database.withTenant({ tenantId, userId: null }, work);
+  private read<T>(fallback: T, work: (tx: TenantTransaction) => Promise<T>): Promise<T> {
+    return readSite(this.database, this.config, fallback, work);
   }
 
   async pages(): Promise<PublicPageList> {

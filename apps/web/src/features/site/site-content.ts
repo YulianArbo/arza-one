@@ -1,3 +1,4 @@
+import type { EntryKind } from '@arza/contracts';
 // Contenido de la vitrina (B22A, boceto final aprobado). Los datos de la empresa entre corchetes
 // los entrega el dueño del producto antes de publicar el sitio; no se inventan.
 
@@ -129,4 +130,14 @@ export const LEGAL_TEXTS: readonly LegalText[] = [
 
 export function legalPath(text: LegalText): string {
   return `/legal/${text.slug}`;
+}
+
+/** Dónde se ven los proyectos y las noticias publicados (B49, E6). */
+export const SITE_ENTRY_PATHS: Readonly<Record<EntryKind, string>> = {
+  project: '/proyectos',
+  news: '/noticias',
+};
+
+export function entryImagePath(id: string): string {
+  return `/v1/public/entries/${id}/image`;
 }

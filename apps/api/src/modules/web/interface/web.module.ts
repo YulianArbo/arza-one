@@ -1,7 +1,10 @@
 import { Global, Inject, Module } from '@nestjs/common';
 
+import { DocModule } from '../../doc/index.js';
 import { PLATFORM_TERMS_GATE } from '../../iam/index.js';
 import { PersonalDataRegistry } from '../../privacy/index.js';
+import { EntriesPublic } from '../application/entries-public.js';
+import { Entries } from '../application/entries.js';
 import { LegalTexts } from '../application/legal-texts.js';
 import { Pages } from '../application/pages.js';
 import { PLATFORM_TERMS_RECORDS, PlatformTerms } from '../application/platform-terms.js';
@@ -9,6 +12,8 @@ import { SiteForms } from '../application/site-forms.js';
 import { SITE_PERSONAL_DATA } from '../application/site-personal-data.js';
 import { SitePublic } from '../application/site-public.js';
 import { Submissions } from '../application/submissions.js';
+import { EntriesPublicController } from './entries-public.controller.js';
+import { EntriesController } from './entries.controller.js';
 import { PlatformTermsController } from './platform-terms.controller.js';
 import { SiteAdminController } from './site-admin.controller.js';
 import { SitePublicController } from './site-public.controller.js';
@@ -27,9 +32,24 @@ class PlatformTermsGateModule {}
 // Sitio público, formularios, textos legales y cookies (M17, B41, ficha 17.18).
 
 @Module({
-  imports: [PlatformTermsGateModule],
-  controllers: [SitePublicController, SiteAdminController, PlatformTermsController],
-  providers: [Pages, LegalTexts, PlatformTerms, SiteForms, SitePublic, Submissions],
+  imports: [PlatformTermsGateModule, DocModule],
+  controllers: [
+    SitePublicController,
+    SiteAdminController,
+    PlatformTermsController,
+    EntriesController,
+    EntriesPublicController,
+  ],
+  providers: [
+    Entries,
+    EntriesPublic,
+    Pages,
+    LegalTexts,
+    PlatformTerms,
+    SiteForms,
+    SitePublic,
+    Submissions,
+  ],
 })
 export class WebModule {
   /** Le presta a Privacidad lo que el sitio guarda de cada titular (B42). */

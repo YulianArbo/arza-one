@@ -287,6 +287,7 @@ Se listan las tablas con su propósito y sus columnas propias más relevantes. T
 | **web_legal_acceptances**     | Aceptaciones de términos                     | text_id, user_id, party_id, accepted_at, ip, user_agent                                                                 |
 | **web_form_submissions**      | Envíos de formularios públicos               | form_key, data, consent_id, ip, created_lead_id                                                                         |
 | **web_pages**                 | Contenido administrable del sitio            | slug, title, body, status, published_at                                                                                 |
+| **web_entries** | Proyectos y noticias del sitio (B49) | kind, slug, title, status, client_party_id, published_at |
 | **prv_processing_activities** | Registro de actividades de tratamiento       | name, purpose, data_categories, holders, legal_basis, retention, processors, transfers                                  |
 | **prv_notices**               | Avisos y políticas de privacidad versionados | key, version, body, effective_from                                                                                      |
 | **prv_consents**              | Autorizaciones de tratamiento                | party_id, notice_id, purposes, channel, granted_at, revoked_at, evidence                                                |

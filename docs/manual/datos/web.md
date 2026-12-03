@@ -7,6 +7,7 @@ El módulo M17 presenta la empresa al público, recibe los formularios de contac
 | Tabla                   | Para qué                                                                                                                                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `web_pages`             | Páginas institucionales administrables (como «Nosotros»): dirección (`slug`), título, resumen, texto sencillo, estado (`draft`, `published`, `withdrawn`) y fecha de publicación.                                                                |
+| `web_entries` | Proyectos y noticias (B49, E6): clase (`kind`), dirección, título, resumen, texto, categoría de la noticia, orden, imagen con su texto alternativo, cliente con la fecha y el documento de su autorización, estado (`draft`, `in_review`, `approved`, `published`, `withdrawn`), quién redactó, quién aprobó y desde cuándo se ve (`published_at`). |
 | `web_legal_texts`       | Textos legales versionados: clase (`key`), número de versión, título, texto, estado (`draft`, `approved`, `published`, `replaced`), quién lo redactó, quién y cuándo lo aprobó, concepto jurídico opcional, desde cuándo rige y cuándo se reemplazó. |
 | `web_legal_acceptances` | Aceptación expresa de una versión (hoy, los términos de la plataforma): versión, persona, fecha, dirección IP y navegador. Solo se agrega.                                                                                                       |
 | `web_form_submissions`  | Envíos de contacto y cotización, `FRM-AAAA-NNNN`: correo, datos del formulario (JSON), versión del aviso aceptado, autorización, IP, navegador, prospecto creado, acuse pendiente o enviado y la huella de la llave de baja.                     |
@@ -30,12 +31,23 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261125000000_web_publi
 - **Acuse y baja (decisión 9).** Cada 30 segundos (`web.site-work`) el worker envía el acuse con la referencia y un enlace de baja `/baja#token=…`. La llave se crea al enviar y solo se guarda su huella; sirve una sola vez. Al usarla, el correo entra a `web_unsubscribes`. Todo envío comercial futuro debe consultar `isUnsubscribed` (en `apps/api/src/modules/web/index.ts`).
 - **Cookies (decisiones 4, 5 y 6).** Categorías: necesarias (siempre), preferencias (modo claro u oscuro, desmarcada), analíticas y publicidad (no se usan). La elección se guarda en la cookie necesaria `arza_cookie_consent` por 12 meses y se registra con la versión de la política publicada; con otra versión, 409. En el sitio público el modo claro u oscuro solo se recuerda si se aceptan las preferencias; al rechazarlas, se borra la cookie `arza_theme`.
 - **Páginas (decisión 10).** Texto sencillo: «## » título, «- » lista, línea en blanco entre párrafos; se pinta como texto, nunca como HTML. Las direcciones de la plataforma están reservadas (`RESERVED_PAGE_SLUGS`).
+- **Proyectos y noticias (B49, E6).**
+  - Ciclo: borrador → en revisión → aprobado → publicado → retirado. Solo el borrador se edita. Devolver o reabrir lo deja en borrador y borra la aprobación.
+  - Los redacta quien tiene `web.entry.manage`; los aprueba, publica y retira quien tiene `web.entry.publish`. **Nadie aprueba lo que redactó** (la base también lo verifica).
+  - Un proyecto de un cliente no se aprueba sin la fecha y el documento firmado de su autorización. El cliente nunca se entrega al público.
+  - La publicación puede quedar programada. La API pública solo entrega lo publicado cuya fecha ya llegó; lo retirado deja de verse enseguida.
+  - La imagen es JPG, PNG o WebP de hasta 5 MB, pasa por el antivirus y siempre lleva texto alternativo.
+  - El mapa del sitio (`/sitemap.xml`) incluye solo lo que un visitante puede ver. Crea la tabla la migración `20261205000000_web_entries`.
 
 ## Rutas de la API
 
 | Ruta                                                     | Acceso                    |
 | -------------------------------------------------------- | ------------------------- |
 | `GET /v1/public/pages`, `GET /v1/public/pages/{slug}`    | Pública                   |
+| `GET /v1/public/entries`, `.../{id}/image`, `.../{kind}/{slug}` | Pública |
+| `GET /v1/site/entries`, `.../{id}/image`, `POST .../{id}/authorization/download-link` | `web.entry.read` |
+| `POST /v1/site/entries`, `.../uploads`, `PATCH .../{id}`, `POST .../{id}/actions/edit` | `web.entry.manage` |
+| `POST /v1/site/entries/{id}/actions/review`, `.../publish` | `web.entry.publish` |
 | `GET /v1/public/legal/{key}`, `GET .../privacy-policy`   | Pública                   |
 | `GET /v1/public/forms/notice`                            | Pública                   |
 | `POST /v1/public/forms/contact`, `.../quote`             | Pública (5 por minuto)    |
@@ -49,4 +61,4 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261125000000_web_publi
 
 ## Auditoría y eventos
 
-Cada escritura deja su evento de auditoría en la misma transacción: `web.page.*`, `web.legal_text.*`, `web.platform_terms.accept`, `web.form.submit`, `web.form.acknowledge`, `web.unsubscribe.link.issue`, `web.unsubscribe.record` y `privacy.cookie_consent.record` (con la IP truncada). Eventos de la bandeja de salida: `web.page.created|updated|published|withdrawn`, `web.legal.created|updated|approved|published`, `web.form.submitted` y `web.unsubscribe.recorded`.
+Cada escritura deja su evento de auditoría en la misma transacción: `web.page.*`, `web.entry.*`, `web.legal_text.*`, `web.platform_terms.accept`, `web.form.submit`, `web.form.acknowledge`, `web.unsubscribe.link.issue`, `web.unsubscribe.record` y `privacy.cookie_consent.record` (con la IP truncada). Eventos de la bandeja de salida: `web.page.created|updated|published|withdrawn`, `web.entry.*`, `web.legal.created|updated|approved|published`, `web.form.submitted` y `web.unsubscribe.recorded`.

@@ -13,10 +13,10 @@ permisos de una persona son la suma de sus roles vigentes.
 
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
-| Dirección | `DIRECCION` | Interno | 82 | 1 |
-| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 38 | 1 |
-| Calidad | `CALIDAD` | Interno | 71 | 1 |
-| Comercial | `COMERCIAL` | Interno | 55 | 10 |
+| Dirección | `DIRECCION` | Interno | 84 | 1 |
+| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 40 | 1 |
+| Calidad | `CALIDAD` | Interno | 72 | 1 |
+| Comercial | `COMERCIAL` | Interno | 57 | 10 |
 | Líder técnico | `LIDER_TECNICO` | Interno | 51 | 9 |
 | Equipo de proyecto | `EQUIPO_PROYECTO` | Interno | 24 | 18 |
 | Servicio al cliente | `SERVICIO` | Interno | 48 | 10 |
@@ -24,16 +24,16 @@ permisos de una persona son la suma de sus roles vigentes.
 | Contador | `CONTADOR` | Interno | 22 | 2 |
 | Talento humano | `TALENTO_HUMANO` | Interno | 44 | 10 |
 | Seguridad y salud en el trabajo | `SST` | Interno | 34 | 9 |
-| Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 38 | 6 |
+| Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 41 | 6 |
 | Colaborador | `COLABORADOR` | Interno | 27 | 21 |
-| Auditor | `AUDITOR` | Interno | 42 | 0 |
+| Auditor | `AUDITOR` | Interno | 43 | 0 |
 | Operador de la plataforma | `OPERADOR_PLATAFORMA` | Interno | 3 | 0 |
 | Administrador del cliente | `CLIENTE_ADMIN` | Portal | 9 | 0 |
 | Usuario del cliente | `CLIENTE_USUARIO` | Portal | 4 | 4 |
 
 ## Dirección (`DIRECCION`)
 
-Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 82 permisos.
+Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 84 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema · Administrar los comunicados del acceso · Exportar todos los datos de la empresa
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -41,7 +41,7 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 - **Gestión documental (M03):** Ver documentos · Revisar versiones · Aprobar versiones · Publicar versiones · Declarar obsoleta una versión · Decidir solicitudes de cambio · Aprobar formatos diligenciados · Aprobar la disposición final de documentos
 - **Flujos y tareas (M04):** Ver las tareas de todas las personas · Atender sus tareas (solo lo propio)
 - **Tableros (M16):** Ver el tablero ejecutivo · Ver tableros de proceso · Ver el tablero de cumplimiento
-- **Sitio y textos legales (M17):** Publicar textos legales · Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Publicar textos legales · Ver proyectos y noticias del sitio en cualquier estado · Aprobar, publicar y retirar proyectos y noticias · Ver formularios recibidos en el sitio
 - **Privacidad (M18):** Ver autorizaciones de tratamiento · Entregar los datos de un titular · Suprimir los datos de un titular
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial
@@ -58,14 +58,14 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 
 ## Administrador de plataforma (`ADMIN_PLATAFORMA`)
 
-Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 38 permisos.
+Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 40 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Cambiar los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Administrar sedes, procesos, cargos y centros de costo · Administrar los catálogos · Ver los parámetros y el estado del sistema · Cambiar los parámetros · Administrar los consecutivos · Administrar los comunicados del acceso
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Invitar usuarios · Cambiar los datos de un usuario · Bloquear y desbloquear usuarios · Reiniciar el segundo factor de otra persona · Ver los roles y sus permisos · Crear y editar roles personalizados · Asignar y retirar roles · Cerrar las sesiones de otras personas · Delegar aprobaciones · Ver el informe de revisión de accesos
 - **Terceros (M02):** Ver terceros
 - **Gestión documental (M03):** Ver documentos
 - **Flujos y tareas (M04):** Administrar flujos · Ver las tareas de todas las personas · Reasignar tareas · Atender sus tareas (solo lo propio) · Administrar plantillas de avisos
-- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Ver proyectos y noticias del sitio en cualquier estado · Redactar proyectos y noticias del sitio · Ver formularios recibidos en el sitio
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Administrar las instrucciones del asistente · Ver el registro de usos del asistente
 - **Servicio al cliente (M08):** Leer la base de conocimiento
@@ -73,14 +73,14 @@ Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acc
 
 ## Calidad (`CALIDAD`)
 
-Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 71 permisos.
+Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 72 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
 - **Gestión documental (M03):** Ver documentos · Crear documentos · Editar documentos · Enviar una versión a revisión · Revisar versiones · Aprobar versiones · Publicar versiones · Declarar obsoleta una versión · Solicitar cambios documentales · Decidir solicitudes de cambio · Administrar plantillas de formatos · Diligenciar formatos · Aprobar formatos diligenciados · Administrar la tabla de retención · Aprobar la disposición final de documentos · Exportar documentos
 - **Flujos y tareas (M04):** Ver las tareas de todas las personas · Reasignar tareas · Atender sus tareas (solo lo propio)
 - **Tableros (M16):** Ver el tablero ejecutivo · Ver tableros de proceso · Ver el tablero de cumplimiento
-- **Sitio y textos legales (M17):** Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Ver proyectos y noticias del sitio en cualquier estado · Ver formularios recibidos en el sitio
 - **Privacidad (M18):** Ver autorizaciones de tratamiento
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Administrar las instrucciones del asistente
@@ -95,14 +95,14 @@ Coordinador de Calidad e Innovación. Control documental, riesgos, no conformida
 
 ## Comercial (`COMERCIAL`)
 
-Gerente y analistas comerciales. Prospectos, oportunidades, cotizaciones, clientes; contratos en borrador. 55 permisos.
+Gerente y analistas comerciales. Prospectos, oportunidades, cotizaciones, clientes; contratos en borrador. 57 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
 - **Gestión documental (M03):** Ver documentos · Crear documentos · Editar documentos · Enviar una versión a revisión · Solicitar cambios documentales · Diligenciar formatos
 - **Flujos y tareas (M04):** Atender sus tareas (solo lo propio)
 - **Tableros (M16):** Ver tableros de proceso (solo lo propio)
-- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Ver proyectos y noticias del sitio en cualquier estado · Redactar proyectos y noticias del sitio · Ver formularios recibidos en el sitio
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial
 - **Comercial (M05):** Ver prospectos · Crear prospectos · Editar prospectos · Convertir prospectos en clientes · Ver oportunidades · Crear oportunidades · Editar oportunidades · Cerrar oportunidades ganadas o perdidas · Administrar el portafolio de servicios · Ver cotizaciones · Crear cotizaciones · Editar cotizaciones · Enviar cotizaciones al cliente · Ver informes comerciales
 - **Contratos y firma (M06):** Ver contratos · Crear contratos en borrador · Editar contratos en borrador · Preparar sobres de firma · Ver las evidencias de firma
@@ -232,14 +232,14 @@ Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnó
 
 ## Oficial de protección de datos (`OFICIAL_DATOS`)
 
-Oficial de Protección de Datos. Módulo de privacidad, consentimientos, solicitudes de titulares. 38 permisos.
+Oficial de Protección de Datos. Módulo de privacidad, consentimientos, solicitudes de titulares. 41 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
 - **Gestión documental (M03):** Ver documentos · Crear documentos · Editar documentos · Enviar una versión a revisión · Solicitar cambios documentales · Diligenciar formatos
 - **Flujos y tareas (M04):** Atender sus tareas (solo lo propio)
 - **Tableros (M16):** Ver tableros de proceso (solo lo propio)
-- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Publicar textos legales · Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Editar páginas del sitio · Editar textos legales · Publicar textos legales · Ver proyectos y noticias del sitio en cualquier estado · Redactar proyectos y noticias del sitio · Aprobar, publicar y retirar proyectos y noticias · Ver formularios recibidos en el sitio
 - **Privacidad (M18):** Administrar actividades de tratamiento · Administrar avisos de privacidad · Ver autorizaciones de tratamiento · Gestionar solicitudes de titulares · Responder solicitudes de titulares · Entregar los datos de un titular · Suprimir los datos de un titular · Gestionar incidentes de datos personales · Administrar encargados del tratamiento
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Activar los usos del asistente · Ver el registro de usos del asistente
@@ -267,7 +267,7 @@ Todo colaborador. Sus tareas, sus solicitudes, sus datos, documentos vigentes de
 
 ## Auditor (`AUDITOR`)
 
-Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo limitado. 42 permisos.
+Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo limitado. 43 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -275,7 +275,7 @@ Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo l
 - **Gestión documental (M03):** Ver documentos
 - **Flujos y tareas (M04):** Ver las tareas de todas las personas
 - **Tableros (M16):** Ver el tablero ejecutivo · Ver tableros de proceso · Ver el tablero de cumplimiento
-- **Sitio y textos legales (M17):** Ver formularios recibidos en el sitio
+- **Sitio y textos legales (M17):** Ver proyectos y noticias del sitio en cualquier estado · Ver formularios recibidos en el sitio
 - **Privacidad (M18):** Ver autorizaciones de tratamiento
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría · Exportar la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Ver el registro de usos del asistente

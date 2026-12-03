@@ -1,7 +1,7 @@
 import { mockApi, mockSession } from './support/api-mock';
 import { accessibilityViolations, askCookies, expect, test, useTheme } from './support/fixtures';
 
-// Vitrina pública (B22A; B41): lo que depende de otros bloques lo dice y no simula funcionar. La
+// Vitrina pública (B22A; B41; B49, E6): lo que todavía no tiene contenido lo dice. La
 // verificación de documentos funciona desde el B25; la cotización, el contacto, los textos legales
 // y el aviso de cookies, desde el B41.
 
@@ -42,15 +42,15 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('lo pendiente dice «Disponible pronto»; cotizar y contactar ya funcionan', async ({
-  page,
-}) => {
+test('sin proyectos ni noticias lo dice; cotizar y contactar ya funcionan', async ({ page }) => {
   await mockSession(page, 'none');
-  await mockApi(page, { '/v1/public/forms/notice': { body: NOTICE } });
+  await mockApi(page, {
+    '/v1/public/forms/notice': { body: NOTICE },
+    '/v1/public/entries': { body: { data: [] } },
+  });
   await page.goto('/');
-  for (const id of ['proyectos', 'noticias']) {
-    await expect(page.locator(`#${id}`).getByText('Disponible pronto')).toBeVisible();
-  }
+  await expect(page.locator('#proyectos').getByText('Todavía no hay proyectos')).toBeVisible();
+  await expect(page.locator('#noticias').getByText('Todavía no hay noticias')).toBeVisible();
   await expect(page.locator('#cotizar').getByRole('checkbox')).not.toBeChecked();
   await expect(
     page.locator('#contacto').getByRole('button', { name: 'Enviar mensaje' }),

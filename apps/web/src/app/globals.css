@@ -15,3 +15,13 @@
     }
   }
 }
+
+/*
+ * Ancho del sitio público (B49, E6): hasta 1.400 px, con márgenes que crecen con la pantalla.
+ */
+@utility site-frame {
+  width: 100%;
+  max-width: calc(87.5rem + 6rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}

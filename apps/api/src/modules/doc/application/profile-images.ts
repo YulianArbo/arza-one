@@ -11,12 +11,6 @@ import { FilesUseCase } from './files.js';
 // Fotos de perfil y logos (B22A) sobre los archivos de la gestión documental: la misma carga en
 // dos pasos, el mismo antivirus y la misma auditoría. Quien la usa ya revisó el permiso.
 
-const AVAILABLE_IMAGE = {
-  scanStatus: 'available',
-  deletedAt: null,
-  mimeType: { in: [...IMAGE_TYPES] },
-};
-
 /** Recién subida o en el antivirus: la web espera unos segundos y vuelve a intentar. */
 const SCANNING = new Set(['pending_upload', 'scanning']);
 
@@ -39,13 +33,14 @@ export class DocProfileImages implements ProfileImages {
     tx: TenantTransaction,
     principal: Principal,
     fileId: string,
+    types: readonly string[] = IMAGE_TYPES,
   ): Promise<OwnImageState> {
     const file = await tx.file.findFirst({
       where: {
         id: fileId,
         createdBy: principal.userId,
         deletedAt: null,
-        mimeType: { in: [...IMAGE_TYPES] },
+        mimeType: { in: [...types] },
       },
     });
     if (file === null) return 'invalid';
@@ -53,8 +48,19 @@ export class DocProfileImages implements ProfileImages {
     return SCANNING.has(file.scanStatus) ? 'scanning' : 'invalid';
   }
 
-  async open(tx: TenantTransaction, fileId: string): Promise<StoredImage | null> {
-    const file = await tx.file.findFirst({ where: { id: fileId, ...AVAILABLE_IMAGE } });
+  async open(
+    tx: TenantTransaction,
+    fileId: string,
+    types: readonly string[] = IMAGE_TYPES,
+  ): Promise<StoredImage | null> {
+    const file = await tx.file.findFirst({
+      where: {
+        id: fileId,
+        scanStatus: 'available',
+        deletedAt: null,
+        mimeType: { in: [...types] },
+      },
+    });
     if (file === null) return null;
     const content = await this.storage.stream(file.storageKey);
     return { mimeType: file.mimeType, sizeBytes: file.sizeBytes, content };

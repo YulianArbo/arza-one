@@ -1,4 +1,5 @@
 import {
+  PERMISSIONS,
   createdResponseSchema,
   permissionCatalogResponseSchema,
   roleDetailResponseSchema,
@@ -44,15 +45,18 @@ describe('consultar roles y permisos', () => {
     const catalog = permissionCatalogResponseSchema.parse(
       (await scenario.get('/v1/permissions', director.session)).body,
     );
-    const permissions = catalog.groups.flatMap((group) => group.permissions);
-    expect(permissions).toHaveLength(224);
-    expect(permissions.map((permission) => permission.code)).toEqual(
+    const codes = catalog.groups.flatMap((group) => group.permissions.map(({ code }) => code));
+    expect([...codes].sort()).toEqual(PERMISSIONS.map(({ code }) => code).sort());
+    expect(codes).toEqual(
       expect.arrayContaining([
         'finance.ledger.read',
         'finance.cost_certification.manage',
         'finance.period.close',
         'purchase.read',
         'purchase.request.approve_high',
+        'web.entry.read',
+        'web.entry.manage',
+        'web.entry.publish',
       ]),
     );
   });

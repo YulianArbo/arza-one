@@ -16,7 +16,9 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { bogotaToday } from '../crm/labels';
 import { problemsOf } from '../finance/ledger-ui';
-import { AnnouncementImagePicker } from './announcement-image-picker';
+import { FormImagePicker } from '../media/form-image-picker';
+import { PROFILE_IMAGE_RULES } from '../media/image-upload';
+import { ANNOUNCEMENTS_PATH } from './announcement-queries';
 import { useSaveAnnouncement } from './announcement-save';
 
 // Formulario de un comunicado del acceso (B36A): título, texto, para quién, vigencia, enlace e
@@ -158,9 +160,10 @@ export function AnnouncementForm(props: {
   readonly announcement: Announcement | null;
   readonly onSaved: () => void;
 }): JSX.Element {
-  const [values, setValues] = useState(() => initialValues(props.announcement));
+  const { announcement } = props;
+  const [values, setValues] = useState(() => initialValues(announcement));
   const [problems, setProblems] = useState<Record<string, string>>({});
-  const save = useSaveAnnouncement(props.announcement, props.onSaved);
+  const save = useSaveAnnouncement(announcement, props.onSaved);
   const change: Change = (patch) => {
     setValues((current) => ({ ...current, ...patch }));
   };
@@ -175,8 +178,11 @@ export function AnnouncementForm(props: {
       <FormSummary problems={problems} fields={FIELDS} />
       {save.error === null ? null : <FormError error={save.error} />}
       <AnnouncementFields values={values} problems={problems} change={change} />
-      <AnnouncementImagePicker
-        announcementId={props.announcement?.id ?? null}
+      <FormImagePicker
+        uploadsPath={`${ANNOUNCEMENTS_PATH}/uploads`}
+        savedPath={announcement && `${ANNOUNCEMENTS_PATH}/${announcement.id}/image`}
+        rules={PROFILE_IMAGE_RULES}
+        inputLabel="Elegir la imagen del comunicado"
         fileId={values.image_file_id}
         onChange={(image_file_id) => {
           change({ image_file_id });

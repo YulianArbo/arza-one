@@ -12,6 +12,7 @@ export default function Page(): JSX.Element {
     <RequirePermission
       anyOf={[
         'web.page.manage',
+        'web.entry.read',
         'web.legal_text.manage',
         'web.legal_text.publish',
         'web.submission.read',
@@ -19,7 +20,7 @@ export default function Page(): JSX.Element {
     >
       <PageHeader
         title="Sitio web"
-        description="Las páginas, los textos legales y los formularios del sitio público de la empresa."
+        description="Las páginas, los proyectos, las noticias, los textos legales y los formularios del sitio público de la empresa."
       />
       <WebsiteHome />
     </RequirePermission>

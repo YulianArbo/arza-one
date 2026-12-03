@@ -27,6 +27,21 @@ export const imageUploadRequestSchema = createUploadRequestSchema
     message: 'La imagen debe pesar hasta 2 MB.',
   });
 
+/** Imagen principal de un proyecto o una noticia del sitio (B49, E6): hasta 5 MB y también WebP. */
+export const MAX_SITE_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export const SITE_IMAGE_TYPES: readonly string[] = [...IMAGE_TYPES, 'image/webp'];
+
+export const siteImageUploadRequestSchema = createUploadRequestSchema
+  .refine((upload) => SITE_IMAGE_TYPES.includes(upload.mime_type), {
+    path: ['mime_type'],
+    message: 'Use una imagen PNG, JPG o WebP.',
+  })
+  .refine((upload) => upload.size_bytes <= MAX_SITE_IMAGE_BYTES, {
+    path: ['size_bytes'],
+    message: 'La imagen debe pesar hasta 5 MB.',
+  });
+
 export const setImageRequestSchema = z.strictObject({
   file_id: z.uuid().describe('Imagen propia ya subida y revisada por el antivirus'),
 });
