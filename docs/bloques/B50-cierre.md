@@ -2,8 +2,9 @@
 
 - Fecha: 05/12/2026
 - Rama: `feat/b50-llave-de-firma-electronica` (desde `origin/main` en `38afbc11`)
-- Estado: en revisión. **Es un bloque crítico:** además de su aprobación, requiere revisión
-  externa de seguridad antes de salir a producción.
+- Estado: en revisión. Fusionado en `main` el 05/12/2026 con el PR #130, con la CI en verde.
+  **Es un bloque crítico:** además de su aprobación, requiere revisión externa de seguridad antes
+  de salir a producción.
 
 ## Qué se construyó
 
@@ -30,18 +31,18 @@ API:** ninguna; el listado de procesos trae el campo nuevo `chain_protection` (O
 
 ### Criterios de aceptación
 
-| Criterio                                                                          | Resultado                                                                                                                                                                                       |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Huella sin llave no sirve; con la llave anterior configurada el enlace abre       | Cumplido: `signature-key.int.test.ts` («huella sin llave no sirve» y «después de rotar…»)                                                                                                       |
-| Un evento nuevo sin sello es rechazado por la base                                | Cumplido: «cada evento nuevo queda sellado y la base rechaza uno sin sello»                                                                                                                     |
-| Byte cambiado u otra llave: «No coincide con la llave»; anterior sellada: «desde» | Cumplido: pruebas de integración y unitarias de `signature-chain.test.ts`                                                                                                                       |
-| El sellado corrido dos veces deja un sello y su auditoría                         | Cumplido: «el comando las sella una vez, con auditoría»                                                                                                                                         |
-| API y worker no arrancan sin la llave o con una inválida                          | Cumplido: `load-config.test.ts` (API) y `load-worker-config.test.ts` (worker)                                                                                                                   |
-| El recorrido completo de firma del B25 sigue pasando                              | Cumplido: `signature-journey`, `signature-rules`, `signature-access`, `signature-edges` y `signature-amendment` en verde                                                                        |
-| Migración desde cero y sobre la versión anterior; la eliminación borra sellos     | Desde cero y eliminación: cumplido (`migrations.int.test.ts`, «borrar una empresa borra también los sellos»). Sobre la versión anterior: la confirma la CI (`migrations-upgrade.sh`), ver abajo |
-| `pnpm check` en verde                                                             | Por partes en este equipo (ver «Cómo se probó»); la corrida completa la confirma la CI                                                                                                          |
-| Permiso denegado, aislamiento y auditoría                                         | Cumplido: `signature-key-access.int.test.ts` y la auditoría del sellado                                                                                                                         |
-| Documentación, ADR-030 y cierre                                                   | Cumplido                                                                                                                                                                                        |
+| Criterio                                                                          | Resultado                                                                                                                                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Huella sin llave no sirve; con la llave anterior configurada el enlace abre       | Cumplido: `signature-key.int.test.ts` («huella sin llave no sirve» y «después de rotar…»)                                                                     |
+| Un evento nuevo sin sello es rechazado por la base                                | Cumplido: «cada evento nuevo queda sellado y la base rechaza uno sin sello»                                                                                   |
+| Byte cambiado u otra llave: «No coincide con la llave»; anterior sellada: «desde» | Cumplido: pruebas de integración y unitarias de `signature-chain.test.ts`                                                                                     |
+| El sellado corrido dos veces deja un sello y su auditoría                         | Cumplido: «el comando las sella una vez, con auditoría»                                                                                                       |
+| API y worker no arrancan sin la llave o con una inválida                          | Cumplido: `load-config.test.ts` (API) y `load-worker-config.test.ts` (worker)                                                                                 |
+| El recorrido completo de firma del B25 sigue pasando                              | Cumplido: `signature-journey`, `signature-rules`, `signature-access`, `signature-edges` y `signature-amendment` en verde                                      |
+| Migración desde cero y sobre la versión anterior; la eliminación borra sellos     | Cumplido: desde cero y eliminación (`migrations.int.test.ts`, «borrar una empresa borra también los sellos»); sobre la versión anterior, en la CI del PR #130 |
+| `pnpm check` en verde                                                             | Cumplido: por partes en este equipo y completo en la CI del PR #130                                                                                           |
+| Permiso denegado, aislamiento y auditoría                                         | Cumplido: `signature-key-access.int.test.ts` y la auditoría del sellado                                                                                       |
+| Documentación, ADR-030 y cierre                                                   | Cumplido                                                                                                                                                      |
 
 ## Cómo lo pruebo yo, paso a paso
 
@@ -94,8 +95,9 @@ Todo con datos y llaves ficticias, el 05/12/2026, en la copia aislada de la rama
 - **No se corrió en este equipo:** la migración sobre la versión anterior
   (`infra/scripts/ci/migrations-upgrade.sh`, instala y compila la versión anterior aparte), la
   revisión de código sin uso (`knip`), la suite completa de integración, la del navegador
-  (`test:e2e`) ni `pnpm check` de una sola vez: no caben en la memoria de este equipo. Las corre la
-  CI del pull request.
+  (`test:e2e`) ni `pnpm check` de una sola vez: no caben en la memoria de este equipo.
+- **CI del PR #130** (05/12/2026): todas las verificaciones en verde, incluidas las anteriores,
+  las imágenes con Trivy, OWASP ZAP y el rendimiento con k6. Fusionado en `main` (`6c4dfa5f`).
 
 ## Decisiones
 
