@@ -30,9 +30,6 @@ export const TENANT_DELETION_GRACE_DAYS = 30;
 /** Vida de una exportación lista: después se borra (decisión 3). */
 export const TENANT_EXPORT_TTL_DAYS = 7;
 
-/** Una exportación sirve para pedir la eliminación si se generó en estos días. */
-export const TENANT_EXPORT_FRESH_DAYS = 30;
-
 export const tenantStatusSchema = z
   .enum(['active', 'suspended', 'closed'])
   .describe('Activa, suspendida o cerrada (eliminada)');

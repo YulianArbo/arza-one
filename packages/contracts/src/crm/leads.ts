@@ -29,18 +29,6 @@ export const leadStatusSchema = z
   .enum(Object.keys(LEAD_STATUSES) as [LeadStatus, ...LeadStatus[]])
   .describe('Nuevo, calificado, convertido o descartado');
 
-/** Cambios permitidos; convertir y descartar cierran el prospecto. */
-const LEAD_TRANSITIONS: Readonly<Record<LeadStatus, readonly LeadStatus[]>> = {
-  new: ['qualified', 'discarded'],
-  qualified: ['converted', 'discarded'],
-  converted: [],
-  discarded: [],
-};
-
-export function canMoveLead(from: LeadStatus, to: LeadStatus): boolean {
-  return LEAD_TRANSITIONS[from].includes(to);
-}
-
 const name = z.string().trim().min(2, 'Escriba al menos dos letras.').max(80);
 
 /** Persona nueva: nombre y una forma de contactarla. El documento se pide al ganarle (B22). */

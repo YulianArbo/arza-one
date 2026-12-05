@@ -31,14 +31,6 @@ export const reviewScoreSchema = z
   .min(1, 'La calificación va de 1 a 5.')
   .max(5, 'La calificación va de 1 a 5.');
 
-export const SCORE_LABELS = {
-  1: 'No cumple',
-  2: 'Cumple parcialmente',
-  3: 'Cumple',
-  4: 'Cumple bien',
-  5: 'Supera lo esperado',
-} as const;
-
 const objectiveSchema = z.strictObject({
   title: textSchema(3, 300),
   weight: z

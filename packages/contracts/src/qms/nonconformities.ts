@@ -72,7 +72,6 @@ export const ANALYSIS_METHODS = {
   five_whys: 'Cinco porqués',
   ishikawa: 'Espina de pescado (6M)',
 } as const;
-export const analysisMethodSchema = qmsEnumOf(ANALYSIS_METHODS);
 
 export const ISHIKAWA_CATEGORIES = {
   method: 'Método',

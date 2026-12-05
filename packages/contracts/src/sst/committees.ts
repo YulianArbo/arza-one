@@ -85,9 +85,6 @@ export const recordCommitteeMinuteSchema = z.strictObject({
   file_id: sstIdSchema.nullable().default(null).describe('Acta firmada en PDF'),
 });
 
-/** Lo que la persona sabe de sus comités: a cuáles pertenece hoy. */
-export const myCommitteesSchema = z.object({ data: z.array(committeeSchema) });
-
 export const COMPLAINT_STATUS = {
   received: 'Recibida',
   in_review: 'En trámite',

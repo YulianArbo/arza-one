@@ -95,10 +95,6 @@ export function scoreStandards(
   };
 }
 
-export function isStandardCode(code: string): boolean {
-  return MINIMUM_STANDARDS.some((standard) => standard.code === code);
-}
-
 export type StandardItem = z.infer<typeof standardItemSchema>;
 export type StandardsScore = z.infer<typeof standardsScoreSchema>;
 export type StandardsAssessment = z.infer<typeof standardsAssessmentSchema>;
