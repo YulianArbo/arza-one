@@ -158,7 +158,7 @@ function IncidentPhoto({ detail }: { readonly detail: SstIncidentDetail }): JSX.
     <SupportButton
       path={`/v1/sst/incidents/${detail.id}/photo`}
       label="Abrir foto"
-      ariaLabel={`Abrir la foto de ${detail.code}`}
+      context={detail.code}
     />
   );
 }
@@ -270,7 +270,7 @@ function UnsafeRow({ item }: { readonly item: UnsafeReport }): JSX.Element {
         <SupportButton
           path={`/v1/sst/unsafe-reports/${item.id}/photo`}
           label="Abrir foto"
-          ariaLabel={`Abrir la foto de ${item.code}`}
+          context={item.code}
         />
       )}
       <AttendDialog item={item} />

@@ -113,7 +113,7 @@ function EvidenceDialog(props: { readonly consent: Consent; readonly holder: str
           {consent.evidence.file_id === null ? null : (
             <SupportButton
               path={`/v1/consents/${consent.id}/evidence`}
-              ariaLabel={`Abrir el soporte de la autorización de ${holder}`}
+              context={`Autorización de ${holder}`}
             />
           )}
           {canRevoke && consent.status === 'active' ? (

@@ -91,7 +91,7 @@ function ExpenseTable({ expenses }: { readonly expenses: readonly Expense[] }): 
             {opensSupport ? (
               <SupportButton
                 path={`/v1/finance/expenses/${expense.id}/support`}
-                ariaLabel={`Abrir el soporte del gasto ${expense.code}`}
+                context={`Gasto ${expense.code}`}
               />
             ) : null}
             <ExpenseDecision expense={expense} />

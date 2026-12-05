@@ -132,7 +132,7 @@ function QuoteTable(props: {
             <SupportButton
               path={`/v1/purchase-quotes/${quote.id}`}
               label="Abrir cotización"
-              ariaLabel={`Abrir la cotización de ${quote.supplier.name} en ${props.request.code}`}
+              context={`${quote.supplier.name} · ${props.request.code}`}
             />
             {props.manage && !quote.selected ? (
               <QuoteActions request={props.request} quote={quote} />

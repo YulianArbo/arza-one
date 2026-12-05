@@ -5,12 +5,13 @@ import type { JSX } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { Screen } from '../../test-support/core-fixtures';
-import { SESSION, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { FinanceInvoicesPanel } from '../finance/invoices-panel';
 import { DisciplineAdmin } from '../hr/hr-admin-discipline';
 import { PLANNED, UNSAFE } from '../sst/sst-fixtures';
 import { SstIncidents } from '../sst/sst-incidents';
+import { SupportButton } from './support-button';
 
 // Soportes que se abren desde la pantalla de su registro: cada botón pide el enlace a la ruta de su
 // módulo, y no aparece sin archivo ni sin permiso.
@@ -75,14 +76,24 @@ const INVOICE = {
   version: 3,
 };
 
-it('abre la factura fiscal y solo lista los recaudos que tienen soporte', async () => {
+const CREDIT_NOTE = {
+  id: OTHER_ID,
+  reason: 'Ajuste ficticio',
+  amount: '50.00',
+  issue_date: '2026-11-11',
+  fiscal_number: 'NC-001',
+  fiscal_uuid: null,
+  fiscal_file_id: ID,
+};
+
+it('abre factura, nota crédito y solo los recaudos que tienen soporte', async () => {
   const received = { paid_on: '2026-11-10', amount: '500.00' };
   const detail = {
     ...INVOICE,
     contract_id: null,
     void_reason: null,
     items: [],
-    credit_notes: [],
+    credit_notes: [CREDIT_NOTE],
     payments: [
       { ...received, id: ID, support_file_id: OTHER_ID },
       { ...received, id: OTHER_ID, support_file_id: null },
@@ -94,11 +105,14 @@ it('abre la factura fiscal y solo lista los recaudos que tienen soporte', async 
     'GET /v1/finance/invoices/billable-milestones': () => json({ data: [] }),
     [`GET ${path}`]: () => json({ data: detail }),
     [`POST ${path}/fiscal-document/download-link`]: link('factura'),
+    [`POST ${path}/credit-notes/${OTHER_ID}/download-link`]: link('nota-credito'),
     [`POST ${path}/payments/${ID}/download-link`]: link('recaudo'),
   });
-  await click('Ver los soportes de FAC-2026-0001');
+  await click('Ver soportes de FAC-2026-0001');
   await click('Abrir soporte: Factura FE-001');
   await expectOpened('factura');
+  await click('Abrir soporte: Nota crédito NC-001');
+  await expectOpened('nota-credito');
   const payments = screen.getAllByRole('button', { name: /^Abrir soporte: Recaudo/u });
   expect(payments).toHaveLength(1);
   for (const payment of payments) await userEvent.click(payment);
@@ -136,7 +150,7 @@ it('abre los documentos que tiene un proceso disciplinario', async () => {
     [`POST ${path}/documents/citation/download-link`]: link('citacion'),
   });
   await click('Ver el caso DIS-2026-0001');
-  await click('Abrir citación de DIS-2026-0001');
+  await click('Abrir citación: DIS-2026-0001');
   await expectOpened('citacion');
   expect(screen.queryByRole('button', { name: /Abrir acta de descargos/u })).toBeNull();
 });
@@ -153,7 +167,7 @@ const SST_ROUTES = {
 it('la foto de un incidente la abre quien investiga', async () => {
   show(<SstIncidents />, ['sst.read', 'sst.incident.investigate'], SST_ROUTES);
   await click(`Ver el detalle de ${PLANNED.code}`);
-  await click(`Abrir la foto de ${PLANNED.code}`);
+  await click(`Abrir foto: ${PLANNED.code}`);
   await expectOpened('accidente');
 });
 
@@ -161,7 +175,22 @@ it('quien solo lee SST abre la foto del reporte, pero no la del incidente', asyn
   show(<SstIncidents />, ['sst.read'], SST_ROUTES);
   await click(`Ver el detalle de ${PLANNED.code}`);
   expect(await screen.findByText(/Qué pasó/u)).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: `Abrir la foto de ${PLANNED.code}` })).toBeNull();
-  await click(`Abrir la foto de ${UNSAFE.code}`);
+  expect(screen.queryByRole('button', { name: `Abrir foto: ${PLANNED.code}` })).toBeNull();
+  await click(`Abrir foto: ${UNSAFE.code}`);
   await expectOpened('reporte');
+});
+
+it('mantiene el texto visible en el nombre accesible y no navega si el soporte falla', async () => {
+  const path = '/v1/purchase-quotes/demo';
+  show(<SupportButton path={path} label="Abrir cotización" context="Proveedor ficticio" />, [], {
+    [`POST ${path}/download-link`]: () =>
+      apiError(404, 'FILE_NOT_FOUND', 'No encontramos este soporte.'),
+  });
+  const button = await screen.findByRole('button', {
+    name: 'Abrir cotización: Proveedor ficticio',
+  });
+  expect(button).toHaveTextContent('Abrir cotización');
+  await userEvent.click(button);
+  expect(await screen.findByText('No encontramos este soporte.')).toBeInTheDocument();
+  expect(open).not.toHaveBeenCalled();
 });

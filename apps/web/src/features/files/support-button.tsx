@@ -14,7 +14,7 @@ import { useAdminAction } from '../administration/admin-action';
  */
 export function SupportButton(props: {
   readonly path: string;
-  readonly ariaLabel: string;
+  readonly context: string;
   readonly label?: string;
 }): JSX.Element {
   const api = useApiClient();
@@ -32,19 +32,20 @@ export function SupportButton(props: {
       window.open(url, '_self');
     },
   });
+  const label = open.pending ? 'Abriendo…' : (props.label ?? 'Abrir soporte');
   return (
     <div className="flex flex-col gap-1">
       <Button
         type="button"
         size="sm"
         variant="outline"
-        aria-label={props.ariaLabel}
+        aria-label={`${label}: ${props.context}`}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
         }}
       >
-        {open.pending ? 'Abriendo…' : (props.label ?? 'Abrir soporte')}
+        {label}
       </Button>
       {open.error === null ? null : <FormError error={open.error} />}
       {open.dialog}

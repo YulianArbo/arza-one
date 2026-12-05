@@ -182,7 +182,7 @@ function Trainings(): JSX.Element {
                   <SupportButton
                     path={`/v1/hr/trainings/${training.id}/evidence`}
                     label="Abrir evidencia"
-                    ariaLabel={`Abrir la evidencia de ${training.title}`}
+                    context={training.title}
                   />
                 )}
                 <TrainingActions training={training} />

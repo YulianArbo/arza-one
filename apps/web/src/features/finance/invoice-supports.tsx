@@ -47,7 +47,7 @@ function SupportList({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Ele
           {supportsOf(data).map((support) => (
             <li key={support.path} className="flex items-center justify-between gap-3 p-3">
               <span>{support.text}</span>
-              <SupportButton path={support.path} ariaLabel={`Abrir soporte: ${support.text}`} />
+              <SupportButton path={support.path} context={support.text} />
             </li>
           ))}
         </ul>
@@ -62,7 +62,7 @@ export function InvoiceSupports(props: { readonly invoice: InvoiceSummary }): JS
   return (
     <RecordDialog
       triggerLabel="Ver soportes"
-      triggerAriaLabel={`Ver los soportes de ${invoice.code}`}
+      triggerAriaLabel={`Ver soportes de ${invoice.code}`}
       title={`Soportes de ${invoice.code}`}
       description="Factura fiscal, notas crédito y recaudos. Cada apertura queda en la auditoría."
       variant="outline"

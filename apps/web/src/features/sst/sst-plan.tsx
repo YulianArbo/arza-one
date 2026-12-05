@@ -101,7 +101,7 @@ function PlanRow({ item, manages }: { readonly item: WorkPlanItem; readonly mana
         <SupportButton
           path={`/v1/sst/work-plan/${item.id}/evidence`}
           label="Abrir evidencia"
-          ariaLabel={`Abrir la evidencia de ${item.activity}`}
+          context={item.activity}
         />
       )}
       <NewRecord

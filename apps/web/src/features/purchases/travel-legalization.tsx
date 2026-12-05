@@ -67,7 +67,7 @@ function ExpenseSupport(props: {
   return (
     <SupportButton
       path={`/v1/travel-expenses/${props.expense.id}`}
-      ariaLabel={`Abrir el soporte de ${props.expense.concept}`}
+      context={props.expense.concept}
     />
   );
 }

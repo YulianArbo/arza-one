@@ -100,7 +100,7 @@ function Leaves(): JSX.Element {
                 {leave.support_file_id === null ? null : (
                   <SupportButton
                     path={`/v1/hr/leave-requests/${leave.id}/support`}
-                    ariaLabel={`Abrir el soporte de la ausencia de ${leave.employee.name}`}
+                    context={`Ausencia de ${leave.employee.name}`}
                   />
                 )}
               </>

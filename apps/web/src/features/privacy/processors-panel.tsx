@@ -37,7 +37,7 @@ function ProcessorRow({ processor }: { readonly processor: Processor }): JSX.Ele
           <SupportButton
             path={`/v1/processors/${processor.id}/contract`}
             label="Abrir contrato"
-            ariaLabel={`Abrir el contrato de ${name}`}
+            context={name}
           />
         )}
         <RecordDialog

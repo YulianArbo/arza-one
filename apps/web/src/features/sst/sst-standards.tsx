@@ -111,7 +111,7 @@ function StandardRow(props: {
         <SupportButton
           path={`/v1/sst/standards-assessments/${String(props.year)}/standards/${item.code}/evidence`}
           label="Abrir evidencia"
-          ariaLabel={`Abrir la evidencia del estándar ${item.code}`}
+          context={`Estándar ${item.code}`}
         />
       )}
       {props.manages ? <AssessDialog item={item} year={props.year} /> : null}

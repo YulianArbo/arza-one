@@ -77,7 +77,7 @@ function CaseView({ detail }: { readonly detail: DisciplinaryCase }): JSX.Elemen
           key={key}
           path={`/v1/hr/disciplinary-cases/${detail.id}/documents/${key}`}
           label={`Abrir ${label}`}
-          ariaLabel={`Abrir ${label} de ${detail.code}`}
+          context={detail.code}
         />
       ))}
     </div>

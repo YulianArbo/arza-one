@@ -225,7 +225,7 @@ export function CandidateActions({ candidate }: { readonly candidate: Candidate 
         <SupportButton
           path={`/v1/hr/candidates/${candidate.id}/resume`}
           label="Abrir hoja de vida"
-          ariaLabel={`Abrir la hoja de vida de ${candidate.name}`}
+          context={candidate.name}
         />
       )}
       <PrepareHiring candidate={candidate} />
