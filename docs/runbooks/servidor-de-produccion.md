@@ -129,6 +129,11 @@ Vea [despliegue-y-reversion.md](despliegue-y-reversion.md), «Publicar en produc
    ```
 3. Haga el ensayo de alertas de [atencion-de-alertas.md](atencion-de-alertas.md) y el primer ensayo
    de restauración de [restauracion.md](restauracion.md).
+4. Guarde `SIGNATURE_HMAC_KEY` (la generó `generate-env-production.sh`) en el gestor de contraseñas
+   y en el sobre: sin ella no se comprueban los sellos de la cadena de firma (ADR-030). Si el
+   servidor ya tenía procesos de firma anteriores al B50, séllelos con
+   `$c exec api node dist/modules/contract/interface/cli/seal-chains-main.js`
+   ([rotacion-de-secretos.md](rotacion-de-secretos.md)).
 
 ## Revisar el servidor en cualquier momento
 

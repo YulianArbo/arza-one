@@ -3,12 +3,14 @@ import {
   signatureMethodSchema,
   signatureSourceSchema,
   signerKindSchema,
+  type ChainProtectionView,
   type Envelope,
 } from '@arza/contracts';
 
-import type { SigEvent } from '../../../generated/prisma/client.js';
+import type { SigChainSeal, SigEvent, SigKeyCheckpoint } from '../../../generated/prisma/client.js';
+import { signatureKeys } from '../../../platform/crypto/signature-keys.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { chainIntact } from '../domain/signature-chain.js';
+import { chainIntact, chainProtection, type KeyedLink } from '../domain/signature-chain.js';
 import { envelopeStatusOf, signerStatusOf, type EnvelopeWithSigners } from './signature-records.js';
 
 // El proceso de firma como lo ve el equipo en la ficha del contrato (B25): sus firmantes, su
@@ -20,7 +22,8 @@ const detailsValue = (value: unknown): string | number | boolean | null =>
     ? value
     : null;
 
-function linksOf(events: readonly SigEvent[]) {
+/** Los eventos guardados como eslabones de la cadena, con su sello si lo tienen. */
+export function linksOf(events: readonly SigEvent[]): KeyedLink[] {
   return events.map((event) => ({
     envelopeId: event.envelopeId,
     signerId: event.signerId,
@@ -37,6 +40,8 @@ function linksOf(events: readonly SigEvent[]) {
     ),
     prevHash: event.prevHash,
     hash: event.hash,
+    mac: event.mac,
+    macKeyId: event.macKeyId,
   }));
 }
 
@@ -45,6 +50,26 @@ export async function envelopeEvents(
   envelopeId: string,
 ): Promise<SigEvent[]> {
   return tx.sigEvent.findMany({ where: { envelopeId }, orderBy: { sequence: 'asc' } });
+}
+
+/** Sellos de la cadena hechos con el comando para las cadenas anteriores al B50. */
+export async function envelopeSeals(
+  tx: TenantTransaction,
+  envelopeId: string,
+): Promise<SigChainSeal[]> {
+  return tx.sigChainSeal.findMany({ where: { envelopeId }, orderBy: { sealedAt: 'asc' } });
+}
+
+/** Constancias de la empresa de que ya selló sus cadenas anteriores al B50. */
+export async function keyCheckpoints(tx: TenantTransaction): Promise<SigKeyCheckpoint[]> {
+  return tx.sigKeyCheckpoint.findMany({ orderBy: { checkedAt: 'asc' } });
+}
+
+/** Lo que se necesita para saber qué tan protegida está la cadena de un proceso. */
+export interface EnvelopeChain {
+  readonly events: readonly SigEvent[];
+  readonly seals: readonly SigChainSeal[];
+  readonly checkpoints: readonly SigKeyCheckpoint[];
 }
 
 /** La cadena del proceso, desde la huella del documento, está completa y sin cambios. */
@@ -58,6 +83,31 @@ function envelopeChainIntact(
     (last?.hash ?? envelope.documentSha256) === envelope.lastEventHash &&
     chainIntact(envelope.documentSha256, linksOf(events))
   );
+}
+
+/** Protección de la cadena con la llave (B50): con la llave actual o una anterior configurada. */
+function protectionView(
+  envelope: Pick<EnvelopeWithSigners, 'id' | 'documentSha256' | 'headMac' | 'headMacKeyId'>,
+  chain: EnvelopeChain,
+  intact: boolean,
+): ChainProtectionView {
+  const keys = signatureKeys();
+  const protection = chainProtection(
+    {
+      envelopeId: envelope.id,
+      genesis: envelope.documentSha256,
+      links: linksOf(chain.events),
+      seals: chain.seals,
+      head: { mac: envelope.headMac, keyId: envelope.headMacKeyId },
+      checkpoints: chain.checkpoints,
+      intact,
+    },
+    (message, seal) => keys.chainMacValid(message, seal),
+  );
+  return {
+    status: protection.status,
+    since: protection.status === 'protected_since' ? protection.since.toISOString() : null,
+  };
 }
 
 interface Viewer {
@@ -100,9 +150,11 @@ function eventView(event: SigEvent, names: ReadonlyMap<string, string>, viewer: 
 
 export function envelopeView(
   envelope: EnvelopeWithSigners,
-  events: readonly SigEvent[],
+  chain: EnvelopeChain,
   viewer: Viewer,
 ): Envelope {
+  const { events } = chain;
+  const intact = envelopeChainIntact(envelope, events);
   const names = new Map(envelope.signers.map((signer) => [signer.id, signer.name]));
   return {
     id: envelope.id,
@@ -130,7 +182,8 @@ export function envelopeView(
           },
     signers: envelope.signers.map((signer) => signerView(signer, viewer)),
     events: events.map((event) => eventView(event, names, viewer)),
-    chain_intact: envelopeChainIntact(envelope, events),
+    chain_intact: intact,
+    chain_protection: viewer.seesEvidence ? protectionView(envelope, chain, intact) : null,
     created_at: envelope.createdAt.toISOString(),
     version: envelope.version,
   };

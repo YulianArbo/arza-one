@@ -160,6 +160,7 @@ export const ENTRY_POINTS = [
   'src/modules/doc/interface/cli/import-retention-main.ts',
   'src/modules/core/interface/cli/import-org-chart-main.ts',
   'src/modules/contract/interface/cli/link-signer-main.ts',
+  'src/modules/contract/interface/cli/seal-chains-main.ts',
   'src/modules/golive/interface/cli/initial-load-main.ts',
   'src/modules/golive/interface/cli/readiness-main.ts',
 ];

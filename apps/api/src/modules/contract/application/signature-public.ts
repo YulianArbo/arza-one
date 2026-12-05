@@ -1,5 +1,3 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-
 import { Inject, Injectable } from '@nestjs/common';
 import {
   ACCEPTANCE_TEXT,
@@ -38,6 +36,13 @@ import {
   signerStatusOf,
   type EnvelopeWithSigners,
 } from './signature-records.js';
+import {
+  codeMatches,
+  linkTokenCandidates,
+  newSecret,
+  ticketHashOf,
+  ticketMatches,
+} from './signature-secrets.js';
 import { assertOnTurn, recordRejection, recordSignature } from './signature-signing.js';
 import { envelopeDocument, isStandalone, standaloneKind } from './signature-sources.js';
 
@@ -58,20 +63,6 @@ interface Opened {
   readonly actor: ContractActor;
 }
 
-function sha256(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
-}
-
-/** Huella del código, atada al firmante: el mismo código de otro firmante no sirve. */
-export function codeHashOf(signerId: string, code: string): string {
-  return sha256(`${signerId}:${code}`);
-}
-
-function sameHash(stored: string | null, candidate: string): boolean {
-  if (stored?.length !== candidate.length) return false;
-  return timingSafeEqual(Buffer.from(stored), Buffer.from(candidate));
-}
-
 /** Quien abre el enlace no tiene usuario: lo identifican su IP y su navegador. */
 function linkActor(target: LinkTarget, meta: RequestMeta, at: Date): ContractActor {
   return { tenantId: target.tenantId, userId: null, meta, at };
@@ -85,13 +76,17 @@ export class PublicSignaturesUseCase {
     @Inject(FileStorage) private readonly storage: FileStorage,
   ) {}
 
+  /** Busca el enlace por su huella con la llave actual y, si no, con las anteriores (B50). */
   private async resolve(token: string): Promise<LinkTarget> {
-    const rows = await this.database.withoutTenant(
-      (tx) =>
-        tx.$queryRaw<{ signer_id: string; envelope_id: string; tenant_id: string }[]>`
-          SELECT signer_id, envelope_id, tenant_id FROM sig_find_signer_link(${sha256(token)})`,
-    );
-    const row = rows[0];
+    const row = await this.database.withoutTenant(async (tx) => {
+      for (const hash of linkTokenCandidates(token)) {
+        const rows = await tx.$queryRaw<
+          { signer_id: string; envelope_id: string; tenant_id: string }[]
+        >`SELECT signer_id, envelope_id, tenant_id FROM sig_find_signer_link(${hash})`;
+        if (rows[0] !== undefined) return rows[0];
+      }
+      return undefined;
+    });
     if (row === undefined) throw signatureLinkInvalid();
     return { tenantId: row.tenant_id, envelopeId: row.envelope_id, signerId: row.signer_id };
   }
@@ -235,10 +230,10 @@ async function checkCode(
   ) {
     return { kind: 'failed', error: codeExpired() };
   }
-  if (!sameHash(signer.codeHash, codeHashOf(signer.id, code))) {
+  if (!codeMatches(signer.codeHash, signer.id, code)) {
     return { kind: 'failed', error: await failAttempt(tx, envelope, signer, actor) };
   }
-  const ticket = randomBytes(32).toString('base64url');
+  const ticket = newSecret();
   const expiresAt = new Date(actor.at.getTime() + SIGNATURE_RULES.ticketMinutes * 60_000);
   await tx.sigSigner.update({
     where: { id: signer.id },
@@ -246,7 +241,7 @@ async function checkCode(
       codeHash: null,
       codeExpiresAt: null,
       codeAttempts: 0,
-      ticketHash: sha256(ticket),
+      ticketHash: ticketHashOf(ticket),
       ticketExpiresAt: expiresAt,
     },
   });
@@ -294,7 +289,7 @@ function assertTicket(signer: SigSigner, ticket: string | undefined, at: Date): 
     ticket !== undefined &&
     signer.ticketExpiresAt !== null &&
     signer.ticketExpiresAt > at &&
-    sameHash(signer.ticketHash, sha256(ticket));
+    ticketMatches(signer.ticketHash, ticket);
   if (!valid) throw ticketInvalid();
 }
 

@@ -1,4 +1,8 @@
-import { Inject, Module, type OnModuleInit } from '@nestjs/common';
+import { Inject, Logger, Module, type OnModuleInit } from '@nestjs/common';
+
+import { CONFIG } from '../../../platform/config/config.module.js';
+import type { Env } from '../../../platform/config/env-schema.js';
+import { configureSignatureKeys, SignatureKeys } from '../../../platform/crypto/signature-keys.js';
 
 import { DocModule } from '../../doc/index.js';
 
@@ -52,11 +56,27 @@ import { CONTRACT_PERSONAL_DATA } from '../application/contract-personal-data.js
 })
 export class ContractModule implements OnModuleInit {
   /** Le presta a Privacidad lo que este módulo guarda de cada titular (B42). */
-  constructor(@Inject(PersonalDataRegistry) registry: PersonalDataRegistry) {
+  constructor(
+    @Inject(PersonalDataRegistry) registry: PersonalDataRegistry,
+    @Inject(CONFIG) private readonly config: Env,
+  ) {
     registry.register(CONTRACT_PERSONAL_DATA);
   }
 
   onModuleInit(): void {
     followContractWorkflows();
+    this.useSignatureKeys();
+  }
+
+  /** Fija la llave de la firma (B50); el registro solo lleva su identificador, nunca la llave. */
+  private useSignatureKeys(): void {
+    const keys = new SignatureKeys(
+      this.config.SIGNATURE_HMAC_KEY,
+      this.config.SIGNATURE_HMAC_KEY_PREVIOUS,
+    );
+    configureSignatureKeys(keys);
+    new Logger('Firma').log(
+      `Llave de la firma lista (identificador ${keys.keyId}; anteriores: ${String(keys.keyIds.length - 1)})`,
+    );
   }
 }

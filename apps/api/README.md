@@ -763,6 +763,17 @@ verificación pública. Tablas y reglas en [`sig.md`](../../docs/manual/datos/si
 Dirección con su persona en Terceros (su nombre y su documento salen de allí), mientras Talento
 humano (M12) vincula a los colaboradores.
 
+#### Llave de la firma (B50, ADR-030)
+
+| Regla                         | Cómo se cumple                                                                                                                                                                                                                                                                 |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Llave obligatoria al arrancar | `SIGNATURE_HMAC_KEY` en la API y el worker (`signature-key-env.ts`): al menos 32 caracteres, sin el valor de ejemplo y, en la API, distinta de `CSRF_SECRET` y `FIELD_ENCRYPTION_KEY`. Se registra solo su identificador                                                       |
+| Huellas con llave             | `signature-secrets.ts`: el enlace, el código y la confirmación se guardan como HMAC-SHA256 con la llave de enlaces (`SignatureKeys`, HKDF). Se aceptan también las llaves de `SIGNATURE_HMAC_KEY_PREVIOUS`                                                                     |
+| Sello por evento              | `appendSignatureEvent()` guarda `mac` y `mac_key_id`; la base rechaza un evento nuevo sin sello (`sig_events_mac_check`, `NOT VALID`)                                                                                                                                          |
+| Final de la cadena            | `sig_envelopes.head_mac`: sello de cuántos eventos tiene la cadena y cuál es el último; lo renuevan cada evento y el sellado (`chainHeadSeal()`)                                                                                                                               |
+| Cadenas anteriores            | `pnpm firmas:sellar-cadenas` (`sealSignatureChains()`): un sello por cadena y llave en `sig_chain_seals`, con auditoría `signature.chain.seal`; una cadena alterada no se sella. Deja una constancia por empresa y llave en `sig_key_checkpoints` (`signature.key.checkpoint`) |
+| Estado en la ficha            | `chain_protection` (solo con `signature.evidence.read`): `protected`, `protected_since`, `unkeyed` o `mismatch` (`chainProtection()`)                                                                                                                                          |
+
 ## Proyectos: estructura y tablero (B26, módulo `src/modules/project`)
 
 Proyectos creados desde un contrato vigente o con la autorización expresa de la Dirección, su

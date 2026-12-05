@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import type { Readable } from 'node:stream';
 
 import { SIGNATURE_RULES } from '@arza/contracts';
@@ -21,7 +21,7 @@ import {
   type LinkMailKind,
   type SignatureMail,
 } from './signature-mail.js';
-import { codeHashOf } from './signature-public.js';
+import { codeHashOf, linkTokenHash, newSecret } from './signature-secrets.js';
 import {
   appendSignatureEvent,
   auditSignature,
@@ -103,10 +103,13 @@ async function prepareLinkMail(
   const kind = signer.mailPending as LinkMailKind | null;
   if (kind === null) return null;
   const envelope = await findEnvelope(tx, signer.envelopeId);
-  const token = randomBytes(32).toString('base64url');
+  const token = newSecret();
   await tx.sigSigner.update({
     where: { id: signer.id },
-    data: { linkTokenHash: sha256(token), linkExpiresAt: linkExpiry(kind, envelope.expiresAt, at) },
+    data: {
+      linkTokenHash: linkTokenHash(token),
+      linkExpiresAt: linkExpiry(kind, envelope.expiresAt, at),
+    },
   });
   await auditWork(tx, at, 'signature.link.issue', signer, { kind });
   return linkMail({

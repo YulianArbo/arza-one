@@ -31,5 +31,23 @@ Genere cada valor nuevo con `openssl rand -hex 32` (o `-hex 24` donde se indica)
   datos ya cifrados se descifran con ella. Hoy no existe el procedimiento automático para volver a
   cifrarlos con una llave nueva (pendiente registrado en el cierre de B44). Si se sospecha una
   filtración, trátelo como incidente (PR-TEC-004).
+- **`SIGNATURE_HMAC_KEY`** (llave de los enlaces de firma y de la cadena de evidencia, B50 y
+  ADR-030): los sellos de la cadena se comprueban con la llave con que se hicieron. Por eso la llave
+  vieja **no se borra**: pasa a `SIGNATURE_HMAC_KEY_PREVIOUS` y se conserva en el gestor de
+  contraseñas y en el sobre mientras se conserve la evidencia (mínimo diez años, numeral 19.3).
+  1. Genere la nueva con `openssl rand -hex 32`.
+  2. En `/srv/arza-one/.env`, ponga la actual al comienzo de `SIGNATURE_HMAC_KEY_PREVIOUS`
+     (separadas por comas, sin espacios) y la nueva en `SIGNATURE_HMAC_KEY`.
+  3. `$c up --detach api worker`. En el registro de cada servicio aparece «Llave de la firma lista»
+     con el identificador nuevo; nunca la llave.
+  4. Selle las cadenas anteriores al bloque con la llave nueva:
+     `$c exec api node dist/modules/contract/interface/cli/seal-chains-main.js`. Debe decir «No se
+     sellaron porque no están íntegras: 0»; si no, trátelo como incidente (PR-TEC-004).
+  5. Actualice el gestor de contraseñas y el sobre con las dos llaves.
+
+  Efecto: los enlaces y códigos enviados antes siguen sirviendo mientras la llave anterior esté
+  configurada. Si quita una llave anterior, la ficha de los procesos sellados con ella dirá «No
+  coincide con la llave».
+
 - **`GARAGE_RPC_SECRET`** y **`GARAGE_ADMIN_TOKEN`**: solo los usa Garage dentro del servidor; se
   cambian con Garage detenido (`$c stop garage`, cambiar, `$c up --detach garage`).

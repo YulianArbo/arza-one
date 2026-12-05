@@ -30,8 +30,8 @@ overrides:
   '@prisma/config>effect': 3.22.5
   # GHSA-q7qp-rjg7-q26m. NestJS 11 fija multer 2.4.0; la 2.5.0 solo trae la corrección.
   '@nestjs/platform-express>multer': 2.5.0
-  # GHSA-ghv9-86vm-4v8m. Mantener la corrección hasta que los consumidores de 7.x la resuelvan.
-  'cross-spawn@7': 7.1.0
+  # GHSA-w3gc-668g-rf8f. Mantener la corrección hasta que los consumidores de 7.x la resuelvan.
+  'cross-spawn@7': 7.1.1
 # El sello de los PDF firmados (B43) usa @signpdf/placeholder-plain, que copia lo que necesita de
 # pdfkit 0.10 y nunca lo carga. Sin esto pnpm instalaría pdfkit 0.10 y su crypto-js 3 vulnerable.
 packageExtensions:

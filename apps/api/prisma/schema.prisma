@@ -221,6 +221,8 @@ model Tenant {
   sigEnvelopes             SigEnvelope[]
   sigSigners               SigSigner[]
   sigEvents                SigEvent[]
+  sigChainSeals            SigChainSeal[]
+  sigKeyCheckpoints        SigKeyCheckpoint[]
   sigVerifications         SigVerification[]
   prjProjects              PrjProject[]
   prjMembers               PrjMember[]
@@ -3037,6 +3039,9 @@ model SigEnvelope {
   signedSha256          String?           @map("signed_sha256")
   /// Huella del certificado de la empresa que selló el PDF firmado (B43).
   sealCertificateSha256 String?           @map("seal_certificate_sha256")
+  /// Sello con la llave del final de la cadena: cantidad de eventos y huella del último (B50).
+  headMac               String?           @map("head_mac")
+  headMacKeyId          String?           @map("head_mac_key_id")
   evidenceFileId        String?           @map("evidence_file_id") @db.Uuid
   verificationCode      String?           @map("verification_code")
   createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -3049,6 +3054,7 @@ model SigEnvelope {
   contract              CtrContract?      @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict)
   signers               SigSigner[]
   events                SigEvent[]
+  chainSeals            SigChainSeal[]
   verifications         SigVerification[]
 
   @@unique([tenantId, id])
@@ -3128,12 +3134,46 @@ model SigEvent {
   details    Json        @default("{}")
   prevHash   String      @map("prev_hash")
   hash       String
+  /// Sello con la llave de la plataforma (B50); vacío solo en los eventos anteriores al bloque.
+  mac        String?
+  macKeyId   String?     @map("mac_key_id")
   tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   envelope   SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, envelopeId, sequence])
   @@index([tenantId, envelopeId])
   @@map("sig_events")
+}
+
+/// Sellos con llave de las cadenas anteriores al B50 (`pnpm firmas:sellar-cadenas`). Solo se agregan;
+/// uno por cadena y por llave.
+model SigChainSeal {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  envelopeId    String      @map("envelope_id") @db.Uuid
+  eventCount    Int         @map("event_count")
+  lastEventHash String      @map("last_event_hash")
+  keyId         String      @map("key_id")
+  mac           String
+  sealedAt      DateTime    @map("sealed_at") @db.Timestamptz(6)
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  envelope      SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, envelopeId, keyId])
+  @@map("sig_chain_seals")
+}
+
+/// Constancia, con la llave, de que el comando ya selló las cadenas anteriores de la empresa (B50).
+model SigKeyCheckpoint {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  keyId     String   @map("key_id")
+  mac       String
+  checkedAt DateTime @map("checked_at") @db.Timestamptz(6)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, keyId])
+  @@map("sig_key_checkpoints")
 }
 
 /// Consultas a la página pública de verificación que encontraron un documento firmado.

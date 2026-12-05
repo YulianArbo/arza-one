@@ -86,6 +86,8 @@ services:
       RATE_LIMIT_MAX_REQUESTS: 100
       CSRF_SECRET: ${CSRF_SECRET:?}
       FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?}
+      SIGNATURE_HMAC_KEY: ${SIGNATURE_HMAC_KEY:?}
+      SIGNATURE_HMAC_KEY_PREVIOUS: ${SIGNATURE_HMAC_KEY_PREVIOUS:-}
       PUBLIC_SITE_TAX_ID: ${PUBLIC_SITE_TAX_ID:-}
       # Llave de los vigilantes para /ops/status (numeral 10.7).
       MONITOR_TOKEN: ${MONITOR_TOKEN:?}
@@ -102,6 +104,8 @@ services:
     environment:
       <<: *app-env
       APP_URL: https://app.${PRODUCTION_DOMAIN}/app
+      SIGNATURE_HMAC_KEY: ${SIGNATURE_HMAC_KEY:?}
+      SIGNATURE_HMAC_KEY_PREVIOUS: ${SIGNATURE_HMAC_KEY_PREVIOUS:-}
       # Correo real con SPF, DKIM y DMARC (numeral 10.4). El worker sale a internet solo por esto.
       SMTP_HOST: ${SMTP_HOST:?Falta SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
