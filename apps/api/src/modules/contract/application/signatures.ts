@@ -27,7 +27,7 @@ import { closeCompanyTask, closeEnvelope, sendEnvelope } from './signature-progr
 import { auditSignature, findEnvelope, type EnvelopeWithSigners } from './signature-records.js';
 import { recordRejection, recordSignature } from './signature-signing.js';
 import { sourceDocument } from './signature-sources.js';
-import { envelopeEvents, envelopeView } from './signature-views.js';
+import { envelopeEvents, envelopeSeals, envelopeView } from './signature-views.js';
 
 // Firma electrónica desde la ficha del contrato (B25): preparar, enviar, seguir, anular, reenviar un
 // enlace y, para la persona de la Dirección que firma por la empresa, firmar o rechazar. Quien no
@@ -103,7 +103,9 @@ export class SignaturesUseCase {
       };
       const items = [];
       for (const row of rows) {
-        items.push(envelopeView(row, await envelopeEvents(tx, row.id), viewer));
+        const events = await envelopeEvents(tx, row.id);
+        const seals = viewer.seesEvidence ? await envelopeSeals(tx, row.id) : [];
+        items.push(envelopeView(row, { events, seals }, viewer));
       }
       return { items };
     });

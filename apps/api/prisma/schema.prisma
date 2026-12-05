@@ -221,6 +221,7 @@ model Tenant {
   sigEnvelopes             SigEnvelope[]
   sigSigners               SigSigner[]
   sigEvents                SigEvent[]
+  sigChainSeals            SigChainSeal[]
   sigVerifications         SigVerification[]
   prjProjects              PrjProject[]
   prjMembers               PrjMember[]
@@ -3049,6 +3050,7 @@ model SigEnvelope {
   contract              CtrContract?      @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict)
   signers               SigSigner[]
   events                SigEvent[]
+  chainSeals            SigChainSeal[]
   verifications         SigVerification[]
 
   @@unique([tenantId, id])
@@ -3128,12 +3130,33 @@ model SigEvent {
   details    Json        @default("{}")
   prevHash   String      @map("prev_hash")
   hash       String
+  /// Sello con la llave de la plataforma (B50); vacío solo en los eventos anteriores al bloque.
+  mac        String?
+  macKeyId   String?     @map("mac_key_id")
   tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   envelope   SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, envelopeId, sequence])
   @@index([tenantId, envelopeId])
   @@map("sig_events")
+}
+
+/// Sellos con llave de las cadenas anteriores al B50 (`pnpm firmas:sellar-cadenas`). Solo se agregan;
+/// uno por cadena y por llave.
+model SigChainSeal {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  envelopeId    String      @map("envelope_id") @db.Uuid
+  eventCount    Int         @map("event_count")
+  lastEventHash String      @map("last_event_hash")
+  keyId         String      @map("key_id")
+  mac           String
+  sealedAt      DateTime    @map("sealed_at") @db.Timestamptz(6)
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  envelope      SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, envelopeId, keyId])
+  @@map("sig_chain_seals")
 }
 
 /// Consultas a la página pública de verificación que encontraron un documento firmado.

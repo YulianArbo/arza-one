@@ -9,7 +9,8 @@ import {
 import type { Prisma, SigEnvelope, SigSigner } from '../../../generated/prisma/client.js';
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { linkHash, type ChainLink } from '../domain/signature-chain.js';
+import { signatureKeys } from '../../../platform/crypto/signature-keys.js';
+import { eventMacMessage, linkHash, type ChainLink } from '../domain/signature-chain.js';
 import { envelopeNotFound, signatureStatusInvalid } from './signature-messages.js';
 import { recordContractChange, type ContractActor } from './contract-support.js';
 
@@ -64,8 +65,9 @@ export interface SignatureEventInput {
 }
 
 /**
- * Agrega un eslabón a la cadena del proceso. Bloquea la fila del proceso para que dos eventos al
- * mismo tiempo no tomen la misma huella anterior.
+ * Agrega un eslabón a la cadena del proceso, con su huella y su sello con la llave de la plataforma
+ * (B50). Bloquea la fila del proceso para que dos eventos al mismo tiempo no tomen la misma huella
+ * anterior.
  */
 export async function appendSignatureEvent(
   tx: TenantTransaction,
@@ -90,8 +92,16 @@ export async function appendSignatureEvent(
     details: event.details ?? {},
   };
   const hash = linkHash(head.last_event_hash, link);
+  const { mac, keyId } = signatureKeys().chainMac(eventMacMessage(head.last_event_hash, link));
   await tx.sigEvent.create({
-    data: { ...link, tenantId: head.tenant_id, prevHash: head.last_event_hash, hash },
+    data: {
+      ...link,
+      tenantId: head.tenant_id,
+      prevHash: head.last_event_hash,
+      hash,
+      mac,
+      macKeyId: keyId,
+    },
   });
   await tx.sigEnvelope.update({
     where: { id: envelopeId },
