@@ -1,6 +1,7 @@
 // Rutas de las solicitudes de titulares, la entrega y supresión de datos, los incidentes y las
 // elecciones de cookies (M18, B42) que publica la API. Se suman a API_PATHS.
 export const PRIVACY_B42_PATHS = [
+  '/v1/consents/{id}/evidence/download-link',
   '/v1/parties/{id}/personal-data/erase',
   '/v1/parties/{id}/personal-data/export',
   '/v1/portal/me/privacy-requests',
@@ -26,6 +27,7 @@ export const PRIVACY_B42_PATHS = [
   '/v1/privacy-requests/{id}/exports/{exportId}/pdf',
   '/v1/privacy/cookie-consents',
   '/v1/privacy/cookie-consents/report',
+  '/v1/processors/{id}/contract/download-link',
   '/v1/public/privacy-requests',
   '/v1/public/privacy-requests/status',
 ];

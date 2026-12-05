@@ -14,6 +14,8 @@ import { RequestStepsUseCase } from '../application/request-steps.js';
 import { RequestsUseCase } from '../application/requests.js';
 import { ConsentsController } from './consents.controller.js';
 import { CookieConsentsController, PrivacyIncidentsController } from './incidents.controller.js';
+import { PrivacySupportLinks } from '../application/support-links.js';
+import { PrivacySupportLinksController } from './support-links.controller.js';
 import { NoticesController } from './notices.controller.js';
 import { PersonalDataController } from './personal-data.controller.js';
 import {
@@ -50,6 +52,7 @@ class PersonalDataModule {}
     PersonalDataController,
     PrivacyIncidentsController,
     CookieConsentsController,
+    PrivacySupportLinksController,
   ],
   providers: [
     NoticesUseCase,
@@ -62,6 +65,7 @@ class PersonalDataModule {}
     PersonalDataUseCase,
     IncidentsUseCase,
     PrivacyReportsUseCase,
+    PrivacySupportLinks,
   ],
 })
 export class PrivacyModule {}

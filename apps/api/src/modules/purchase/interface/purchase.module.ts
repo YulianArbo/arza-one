@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DocModule } from '../../doc/index.js';
 import { PurchaseOrdersUseCase } from '../application/orders.js';
 import { PurchaseQuotesUseCase } from '../application/quotes.js';
 import { PurchaseRequestsUseCase } from '../application/requests.js';
@@ -11,6 +12,8 @@ import {
   SupplierEvaluationsController,
 } from './orders.controller.js';
 import { PurchaseRequestsController } from './requests.controller.js';
+import { PurchaseSupportLinks } from '../application/support-links.js';
+import { PurchaseSupportLinksController } from './support-links.controller.js';
 import { TravelLegalizationController, TravelRequestsController } from './travel.controller.js';
 
 /**
@@ -19,6 +22,7 @@ import { TravelLegalizationController, TravelRequestsController } from './travel
  * legalización. Los activos llegan en el B34.
  */
 @Module({
+  imports: [DocModule],
   controllers: [
     PurchaseRequestsController,
     PurchaseQuotesController,
@@ -26,6 +30,7 @@ import { TravelLegalizationController, TravelRequestsController } from './travel
     SupplierEvaluationsController,
     TravelRequestsController,
     TravelLegalizationController,
+    PurchaseSupportLinksController,
   ],
   providers: [
     PurchaseRequestsUseCase,
@@ -33,6 +38,7 @@ import { TravelLegalizationController, TravelRequestsController } from './travel
     PurchaseOrdersUseCase,
     SupplierEvaluationsUseCase,
     TravelUseCase,
+    PurchaseSupportLinks,
   ],
 })
 export class PurchaseModule {}

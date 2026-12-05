@@ -26,6 +26,7 @@
 - La plataforma no envía facturas a la DIAN: registra las ya emitidas.
 - Una factura emitida se corrige con nota crédito.
 - Los periodos cerrados no cambian.
+- Para abrir la factura fiscal, una nota crédito o el soporte de un recaudo, use «Ver soportes» en la factura. En Gastos, use «Abrir soporte».
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también
 [Primeros pasos](00-primeros-pasos.md).

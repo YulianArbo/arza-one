@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { DocModule } from '../../doc/index.js';
 import { CONFIG } from '../../../platform/config/config.module.js';
 import type { Env } from '../../../platform/config/env-schema.js';
 import { FieldCipher } from '../../../platform/crypto/field-cipher.js';
@@ -19,6 +20,8 @@ import { CommitteesController } from './committees.controller.js';
 import { HealthController } from './health.controller.js';
 import { IncidentsController } from './incidents.controller.js';
 import { InspectionsController } from './inspections.controller.js';
+import { SstSupportLinks } from '../application/support-links.js';
+import { SstSupportLinksController } from './support-links.controller.js';
 import { MySstController } from './my-sst.controller.js';
 import { PlanningController } from './planning.controller.js';
 import { StandardsController } from './standards.controller.js';
@@ -26,6 +29,7 @@ import { StandardsController } from './standards.controller.js';
 // Seguridad y salud en el trabajo (M13, B37).
 
 @Module({
+  imports: [DocModule],
   controllers: [
     PlanningController,
     IncidentsController,
@@ -34,6 +38,7 @@ import { StandardsController } from './standards.controller.js';
     CommitteesController,
     StandardsController,
     MySstController,
+    SstSupportLinksController,
   ],
   providers: [
     Hazards,
@@ -48,6 +53,7 @@ import { StandardsController } from './standards.controller.js';
     Complaints,
     Standards,
     MySstQueries,
+    SstSupportLinks,
     // Las restricciones médicas, las actas y las quejas de convivencia se cifran con
     // FIELD_ENCRYPTION_KEY (numeral 12.4).
     {

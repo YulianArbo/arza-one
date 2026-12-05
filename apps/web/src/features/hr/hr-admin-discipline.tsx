@@ -11,6 +11,7 @@ import {
   openDisciplinarySchema,
   recordHearingSchema,
   type DisciplinaryCase,
+  type DisciplinaryDocument,
   type DisciplinarySummary,
 } from '@arza/contracts';
 import { PageHeader } from '@arza/ui';
@@ -19,6 +20,7 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { SupportButton } from '../files/support-button';
 import { useActiveEmployees } from './hr-admin-absences';
 import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
@@ -55,12 +57,29 @@ function OpenCase(): JSX.Element {
   );
 }
 
+function caseDocuments(detail: DisciplinaryCase) {
+  const documents = [
+    { key: 'citation', label: 'citación', fileId: detail.citation_file_id },
+    { key: 'hearing_record', label: 'acta de descargos', fileId: detail.hearing_record_file_id },
+    { key: 'decision', label: 'decisión', fileId: detail.decision_file_id },
+  ] as const satisfies readonly { readonly key: DisciplinaryDocument; [key: string]: unknown }[];
+  return documents.filter((document) => document.fileId !== null);
+}
+
 function CaseView({ detail }: { readonly detail: DisciplinaryCase }): JSX.Element {
   return (
     <div className="flex w-full flex-col gap-1 rounded-md bg-muted p-3">
       <span>Hechos: {detail.facts}</span>
       {detail.statement === null ? null : <span>Descargos: {detail.statement}</span>}
       {detail.reasoning === null ? null : <span>Motivación: {detail.reasoning}</span>}
+      {caseDocuments(detail).map(({ key, label }) => (
+        <SupportButton
+          key={key}
+          path={`/v1/hr/disciplinary-cases/${detail.id}/documents/${key}`}
+          label={`Abrir ${label}`}
+          context={detail.code}
+        />
+      ))}
     </div>
   );
 }

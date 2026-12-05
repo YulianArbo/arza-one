@@ -38,6 +38,8 @@ import { EmploymentController } from './employment.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
 import { MySpaceController } from './my-space.controller.js';
 import { MyContactController } from './my-contact.controller.js';
+import { HrSupportLinks } from '../application/support-links.js';
+import { HrSupportLinksController } from './support-links.controller.js';
 import { EmploymentCertificatesController } from './employment-certificates.controller.js';
 import { EmployeeChangesController } from './employee-changes.controller.js';
 import { MyTeamController } from './my-team.controller.js';
@@ -64,6 +66,7 @@ import { VacanciesController } from './vacancies.controller.js';
     MyContactController,
     EmployeeChangesController,
     EmploymentCertificatesController,
+    HrSupportLinksController,
   ],
   providers: [
     VacanciesUseCase,
@@ -89,6 +92,7 @@ import { VacanciesController } from './vacancies.controller.js';
     Offboardings,
     MyTasks,
     MySpaceQueries,
+    HrSupportLinks,
     // Los textos del proceso disciplinario se cifran con FIELD_ENCRYPTION_KEY (numeral 12.4).
     {
       provide: FieldCipher,

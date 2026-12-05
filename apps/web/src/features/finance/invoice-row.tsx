@@ -11,6 +11,7 @@ import { usePermissions } from '../session/permissions';
 import { ApproveInvoiceButton } from './invoice-request-form';
 import { FiscalInvoiceForm } from './invoice-fiscal-form';
 import { CreditNoteForm, PaymentForm } from './invoice-settlement-forms';
+import { InvoiceSupports } from './invoice-supports';
 import { VoidInvoiceForm } from './invoice-void-form';
 
 const STATUSES = {
@@ -52,6 +53,7 @@ function InvoiceActions({ invoice }: { readonly invoice: InvoiceSummary }): JSX.
   const permissions = usePermissions();
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <InvoiceSupports invoice={invoice} />
       {invoice.status === 'requested' ? <ApproveInvoiceButton invoice={invoice} /> : null}
       {invoice.status === 'approved' ? <FiscalAction invoice={invoice} /> : null}
       {invoice.status === 'issued' || invoice.status === 'partially_paid' ? (

@@ -19,6 +19,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
 import { useActiveEmployees } from './hr-admin-absences';
 import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
@@ -177,6 +178,13 @@ function Trainings(): JSX.Element {
                   {formatDate(training.scheduled_on)} · {TRAINING_STATUS[training.status]} ·{' '}
                   {String(training.attendees.length)} convocados
                 </span>
+                {training.evidence_file_id === null ? null : (
+                  <SupportButton
+                    path={`/v1/hr/trainings/${training.id}/evidence`}
+                    label="Abrir evidencia"
+                    context={training.title}
+                  />
+                )}
                 <TrainingActions training={training} />
               </>
             )}

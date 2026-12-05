@@ -21,6 +21,7 @@
 
 - Quien solicita no aprueba ni recibe.
 - No se ordena a un proveedor sin conocimiento del tercero vigente.
+- Las cotizaciones se abren en el cuadro comparativo, con «Abrir cotización». Los soportes de un viaje legalizado, en «Ver gastos».
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también
 [Primeros pasos](00-primeros-pasos.md).

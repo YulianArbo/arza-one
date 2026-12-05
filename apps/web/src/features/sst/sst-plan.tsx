@@ -16,6 +16,7 @@ import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { HrDialogForm, HrList, HrSection } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
@@ -96,6 +97,13 @@ function PlanRow({ item, manages }: { readonly item: WorkPlanItem; readonly mana
         </span>
         <ItemState item={item} />
       </span>
+      {item.evidence_file_id === null ? null : (
+        <SupportButton
+          path={`/v1/sst/work-plan/${item.id}/evidence`}
+          label="Abrir evidencia"
+          context={item.activity}
+        />
+      )}
       <NewRecord
         allowed={manages && item.done_on === null}
         variant="outline"
