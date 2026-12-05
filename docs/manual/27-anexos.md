@@ -290,7 +290,8 @@ Auditoría: quote.sent con destinatario y versión.
 | **S3_ACCESS_KEY · S3_SECRET_KEY**                                 | Credenciales del almacenamiento                                           | Sí          |
 | **SESSION_SECRET · CSRF_SECRET**                                  | Firmas de sesión y antifalsificación                                      | Sí          |
 | **FIELD_ENCRYPTION_KEY**                                          | Llave de cifrado de campos sensibles; se rota con procedimiento           | Sí          |
-| **SIGNATURE_HMAC_KEY**                                            | Llave de los enlaces de firma y de la cadena de evidencia                 | Sí          |
+| **SIGNATURE_HMAC_KEY**                                            | Llave de los enlaces de firma y de la cadena de evidencia (ADR-030)       | Sí          |
+| **SIGNATURE_HMAC_KEY_PREVIOUS**                                   | Llaves anteriores de la firma, separadas por comas; solo para comprobar   | Sí          |
 | **PDF_SEAL_PKCS12 · PDF_SEAL_PASSPHRASE**                         | Certificado de sello de integridad de la empresa                          | Sí          |
 | **SMTP_HOST · SMTP_PORT · SMTP_USER · SMTP_PASSWORD · MAIL_FROM** | Envío de correo                                                           | Parcial     |
 | **GOTENBERG_URL · CLAMAV_HOST**                                   | Servicios internos                                                        | No          |

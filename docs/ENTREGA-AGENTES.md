@@ -1,5 +1,14 @@
 # Entrega entre agentes — ARZA ONE
 
+**B50, 05/12/2026 (Claude Code).** Rama `feat/b50-llave-de-firma-electronica` en la copia aislada `.claude/worktrees/b50-llave`, con commits locales sin push. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:
+
+1. Toda escritura en `sig_events` pasa por `appendSignatureEvent` (`contract/application/signature-records.ts`), que calcula el sello con `signatureKeys()`. La llave se fija al arrancar con `configureSignatureKeys` (API: `contract.module.ts`; worker: `worker.module.ts`). Un proceso que escriba en la cadena sin haberla fijado se detiene con error.
+2. Las huellas del enlace, el código y la confirmación se calculan solo con `contract/application/signature-secrets.ts`. No vuelva a usar SHA-256 simple para ellas.
+3. La base rechaza un evento nuevo sin `mac` (regla `NOT VALID`). Para simular en pruebas eventos anteriores al bloque use `makeLegacy` de `test/int/contract/support/signature-key-steps.ts`.
+4. `sig_chain_seals` solo admite inserción; tiene su política `_purge` (B48) y la función `sig_tenants_with_unsealed_chains` filtra con `core_tenant_runs_jobs`.
+5. Las pruebas usan la llave ficticia de `test/support/test-env.ts`; las que cambian de llave la devuelven en `afterEach`.
+6. En este equipo, correr muchos archivos de integración a la vez agota el tiempo de espera de las transacciones: repita los que fallen con `--no-file-parallelism` o solos.
+
 **Mantenimiento, 05/12/2026 (Claude Code).** Para quien continúe:
 
 1. El plan de limpieza tiene lotes L0 a L5. L0 (acceso a archivos) y L1 (respaldos) están hechos; L2 es el PR #126; L3 es este cambio. Quedan L4 (carpetas viejas) y L5 (variables y exportaciones sin uso), cada uno con aprobación propia.

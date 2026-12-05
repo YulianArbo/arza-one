@@ -3,7 +3,7 @@
 Tipos exactos, restricciones e índices de las tablas de la firma electrónica (capítulo 19, ficha
 17.7, numeral 12.4). Se actualiza en el mismo pull request que cambia el modelo
 (`apps/api/prisma/schema.prisma`). Migración: `20261031000000_sig_envelopes_signers_events_verifications`
-(B25).
+(B25). Llave de la firma: `20261207000000_sig_signature_key` (B50, ADR-030).
 
 ## Reglas comunes
 
@@ -114,9 +114,29 @@ registrados no cambian.
 | `occurred_at`                     | timestamptz | No   | Hora del servidor                                                |
 | `details`                         | jsonb       | No   | Datos mínimos, como el método o la huella del documento          |
 | `prev_hash`, `hash`               | text        | No   | Huella del evento anterior y la propia (`linkHash()`)            |
+| `mac`, `mac_key_id`               | text        | Sí   | Sello con la llave de la plataforma (B50) y el identificador de la llave (16 caracteres). Obligatorios en todo evento nuevo (`sig_events_mac_check`, `NOT VALID`); vacíos solo en los anteriores al B50 |
 
 La huella de cada evento se calcula sobre sus datos y la huella anterior; la primera parte de la
-huella del documento. `chainIntact()` comprueba que la cadena esté completa y sin cambios.
+huella del documento. `chainIntact()` comprueba que la cadena esté completa y sin cambios. El sello
+(`eventMacMessage()`) es un HMAC-SHA256 sobre lo mismo, con la llave de la cadena que se deriva de
+`SIGNATURE_HMAC_KEY`: solo la plataforma lo puede calcular. `chainProtection()` dice si la cadena
+está protegida, protegida desde una fecha, sin llave (anterior al B50) o si no coincide con la llave.
+
+## sig_chain_seals · Sellos de las cadenas anteriores (B50)
+
+| Columna                           | Tipo        | Nulo | Regla                                                            |
+| --------------------------------- | ----------- | ---- | ---------------------------------------------------------------- |
+| `id`, `tenant_id`, `envelope_id`  | uuid        | No   | Llave primaria, empresa y proceso                                |
+| `event_count`                     | integer     | No   | Eventos que cubre el sello (mayor que 0)                         |
+| `last_event_hash`                 | text        | No   | Huella del último evento cubierto                                |
+| `key_id`                          | text        | No   | Identificador de la llave; único por proceso                     |
+| `mac`                             | text        | No   | HMAC-SHA256 de proceso, eventos, última huella y fecha (`chainSealMessage()`) |
+| `sealed_at`                       | timestamptz | No   | Desde cuándo protege                                             |
+
+Las escribe `pnpm firmas:sellar-cadenas` después del despliegue del B50 y de cada rotación de la
+llave. Solo se agregan (`sig_append_only`); seguridad por fila forzada, política `_purge` para la
+eliminación de la empresa y `SELECT`, `INSERT` para `app_user`. El sello protege desde su fecha; no
+prueba nada anterior.
 
 ## sig_verifications · Consultas a la verificación pública
 
@@ -135,7 +155,8 @@ pertenece a ninguna empresa.
 
 Son de `migration_user` (`SECURITY DEFINER`) y solo devuelven identificadores:
 `sig_find_signer_link(huella)` (la página de firma), `sig_find_signed_document(código, huella)` (la
-verificación pública), `sig_tenants_with_work()` y `sig_tenants_with_follow_up()` (el worker).
+verificación pública), `sig_tenants_with_work()` y `sig_tenants_with_follow_up()` (el worker) y
+`sig_tenants_with_unsealed_chains(llave)` (el comando de sellado, B50).
 
 ## Cambios en Contratos
 
