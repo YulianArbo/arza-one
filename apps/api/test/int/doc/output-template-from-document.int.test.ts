@@ -83,6 +83,23 @@ describe('plantilla desde el documento vigente', () => {
   });
 });
 
+describe('Word de la plantilla', () => {
+  it('otra persona de Calidad descarga el Word de la plantilla; quien solo lee documentos, no', async () => {
+    const quality = await scenario.quality('maestra-autora');
+    const documentId = await currentWordDocument(quality);
+    const created = await fromDocument(quality, { document_id: documentId, code: 'FT-GTH-097' });
+    const { id } = createdResponseSchema.parse(created.body);
+    const { file } = outputTemplateSchema.parse(
+      (await scenario.get(`/v1/output-templates/${id}`, quality.session)).body,
+    );
+    const link = `/v1/files/${file?.id ?? ''}/download-link`;
+    const colleague = await scenario.quality('maestra-colega');
+    expect((await scenario.post(link, colleague.session)).status).toBe(200);
+    const reader = await scenario.person('maestra-lectora', ['COMERCIAL']);
+    expect(errorCode(await scenario.post(link, reader.session))).toBe('FILE_NOT_FOUND');
+  });
+});
+
 describe('permiso y empresa', () => {
   it('sin permiso se niega y desde otra empresa el documento no existe', async () => {
     const quality = await scenario.quality('maestra-duena');

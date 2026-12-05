@@ -2,6 +2,7 @@ import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import {
   HR_ERROR_CODES,
   type CompleteOnboardingTask,
+  type DownloadLinkResponse,
   type FileItem,
   type UpdateFileEntry,
 } from '@arza/contracts';
@@ -15,7 +16,7 @@ import { AppError } from '../../../platform/errors/app-error.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { bogotaToday, fromCalendarDate } from '../../core/index.js';
-import { isAttachableFile } from '../../doc/index.js';
+import { AttachedFileLinks, isAttachableFile } from '../../doc/index.js';
 
 interface ChecklistActor {
   readonly tenantId: string;
@@ -202,7 +203,31 @@ export class EmployeeChecklists {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(AttachedFileLinks) private readonly links: AttachedFileLinks,
   ) {}
+
+  /** Soporte de un ítem de la historia laboral; la ruta exige el permiso de verla. */
+  async supportLink(
+    principal: Principal,
+    meta: RequestMeta,
+    target: { readonly employeeId: string; readonly item: FileItem },
+  ): Promise<DownloadLinkResponse> {
+    return this.database.withTenant(principal, async (tx) => {
+      const entry = await tx.hrFileChecklistItem.findFirst({
+        where: { ...target, deletedAt: null, employee: { deletedAt: null } },
+        select: { documentId: true },
+      });
+      const fileId = entry?.documentId ?? null;
+      if (fileId === null) {
+        throw new AppError(
+          HttpStatus.NOT_FOUND,
+          HR_ERROR_CODES.recordNotFound,
+          'El ítem no tiene un soporte para abrir.',
+        );
+      }
+      return this.links.issue(tx, principal, fileId, meta);
+    });
+  }
 
   async updateFile(
     principal: Principal,

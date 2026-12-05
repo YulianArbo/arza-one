@@ -116,6 +116,24 @@ async function activatedEmployee(context: HiringContext): Promise<LinkedEmployee
   return linked;
 }
 
+/** El soporte se abre desde la ficha con el permiso de historia laboral, lo haya subido quien sea. */
+async function supportDownloads(context: HiringContext): Promise<void> {
+  const link = (person: Person, item: string) =>
+    scenario.post(
+      `/v1/hr/employees/${context.employee.id}/file/${item}/download-link`,
+      person.session,
+    );
+  const colleague = await scenario.person('colega-th', ['TALENTO_HUMANO']);
+  expect((await link(colleague, 'signed_contract')).status).toBe(200);
+  expect((await link(colleague, 'education')).status).toBe(404);
+  expect((await link(context.director, 'signed_contract')).status).toBe(403);
+  expect((await link(context.contributor, 'signed_contract')).status).toBe(403);
+  const outsider = await scenario.person('otra-th', ['TALENTO_HUMANO'], {
+    tenantId: scenario.otherTenant.id,
+  });
+  expect((await link(outsider, 'signed_contract')).status).toBe(404);
+}
+
 /** Expediente e inducción: permisos del archivo y cierre de una tarea. */
 async function fileAndInduction(context: HiringContext, linked: LinkedEmployee): Promise<void> {
   const recordPath = `/v1/hr/employees/${context.employee.id}`;
@@ -207,5 +225,6 @@ it('envía a firma el adjunto aprobado y permite firmar únicamente a Dirección
   await signedByDirector(context);
   const linked = await activatedEmployee(context);
   await responsiblesNotified(context, linked, owners);
+  await supportDownloads(context);
   await fileAndInduction(context, linked);
 });

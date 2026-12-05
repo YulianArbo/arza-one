@@ -67,13 +67,10 @@ export class FilesController {
 
   @RequirePermission('doc.document.read')
   @Get()
-  @ApiOperation({ summary: 'Archivos que la persona puede ver, los más recientes primero' })
+  @ApiOperation({ summary: 'Archivos que subió la persona, los más recientes primero' })
   @ZodResponse({ status: HttpStatus.OK, type: FileListResponse, description: 'Archivos' })
-  async list(
-    @CurrentPrincipal() principal: Principal,
-    @CurrentAbility() ability: AppAbility,
-  ): Promise<FileListResponse> {
-    return { data: await this.files.list(principal, ability) };
+  async list(@CurrentPrincipal() principal: Principal): Promise<FileListResponse> {
+    return { data: await this.files.list(principal) };
   }
 
   @RequirePermission('doc.document.read')

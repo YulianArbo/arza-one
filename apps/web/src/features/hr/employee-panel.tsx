@@ -22,7 +22,7 @@ import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
-import { CompleteTask, EditFileEntry } from './employee-checklists';
+import { CompleteTask, EditFileEntry, OpenFileEntry } from './employee-checklists';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
 import { useHrAction, useHrQuery } from './hr-queries';
@@ -79,6 +79,7 @@ function FileHistory(props: {
           <li key={entry.item} className="p-3">
             <strong>{FILE_ITEMS[entry.item]}</strong> · {FILE_ITEM_STATUS[entry.status]}
             {entry.note === null ? null : <p className="mt-1 text-sm">{entry.note}</p>}
+            <OpenFileEntry employeeId={props.record.employee.id} entry={entry} />
             <EditFileEntry
               employeeId={props.record.employee.id}
               entry={entry}
