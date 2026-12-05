@@ -1,5 +1,13 @@
 # Estado del proyecto ARZA ONE
 
+**Mantenimiento, 05/12/2026 (Claude Code).** Hechos verificados en GitHub:
+
+- B40 a B49 están fusionados en `main`; el cierre de B49 entró con el PR #123. En el índice de bloques, B40, B41 y B44 a B48 pasan de «Pendiente» a «En revisión», como los demás bloques fusionados sin revisión externa confirmada.
+- Acceso a archivos: PR #124 y PR #125 fusionados con la CI en verde. Registros en `docs/bloques/mantenimiento-2026-12-04-acceso-archivos.md` y `mantenimiento-2026-12-04-abrir-soportes.md`. Falta registrar la revisión externa y desplegarlos.
+- Los respaldos de la base salieron de la carpeta del repositorio a una carpeta del propietario, con las huellas comprobadas.
+- PR #126 retira las instrucciones de Prisma copiadas en `apps/api`.
+- **El repositorio estaba público.** El propietario decidió el 05/12/2026 que debe ser privado y lo cambia en GitHub. La ADR-025 (runner propio) entra con este cambio. No hay runners registrados ni la variable `CI_RUNNER`.
+
 **B49 E5 en verificación, 28/11/2026 (Codex).** Rama aislada de Talento Humano desde E4. Incluye reorganización de «Mi perfil» con banda salarial, edición de datos propios, solicitudes de cambios protegidos y flujo de certificados FT-GTH-096. Los detalles de implementación y validación están en [B49](bloques/B49.md).
 
 **B48 construido y en revisión, 27/11/2026 (Claude Code).** El propietario aprobó el plan («Apruebo todo», 12 decisiones). Rama `feat/b48-multiempresa` desde `55314990` (`main` con B47 fusionado, PR #103). **Bloque crítico: requiere revisión externa.**

@@ -45,13 +45,13 @@ Un bloque a la vez, en orden. Actualice la columna Estado al cerrar cada uno.
 | B37 | F7 | Seguridad y salud en el trabajo | B36 | — | En revisión |
 | B38 | F7 | Calidad: procesos, riesgos, no conformidades y acciones | B15 | — | En revisión |
 | B39 | F7 | Calidad: auditorías, indicadores y revisión por la dirección | B38 | — | En revisión |
-| B40 | F7 | Innovación y propiedad intelectual | B15 | — | Pendiente |
-| B41 | F8 | Sitio público, formularios, textos legales y cookies | B22 · B29 · B17 | Sí | Pendiente |
+| B40 | F7 | Innovación y propiedad intelectual | B15 | — | En revisión |
+| B41 | F8 | Sitio público, formularios, textos legales y cookies | B22 · B29 · B17 | Sí | En revisión |
 | B42 | F8 | Privacidad completa | B41 | Sí | En revisión |
 | B43 | F8 | Endurecimiento de seguridad y rendimiento | B30 · B42 | Sí | En revisión |
-| B44 | F8 | Servidor de producción, copias y monitoreo | B43 | Sí | Pendiente |
-| B45 | F8 | Carga inicial, aceptación y puesta en marcha | B44 | Sí | Pendiente |
-| B46 | F9 | Tableros gerenciales y requisitos legales | B39 · B31 | — | Pendiente |
-| B47 | F9 | Asistente de inteligencia artificial | B46 | Sí | Pendiente |
-| B48 | F9 | Multiempresa | B47 | Sí | Pendiente |
+| B44 | F8 | Servidor de producción, copias y monitoreo | B43 | Sí | En revisión |
+| B45 | F8 | Carga inicial, aceptación y puesta en marcha | B44 | Sí | En revisión |
+| B46 | F9 | Tableros gerenciales y requisitos legales | B39 · B31 | — | En revisión |
+| B47 | F9 | Asistente de inteligencia artificial | B46 | Sí | En revisión |
+| B48 | F9 | Multiempresa | B47 | Sí | En revisión |
 | B49 | F9 | Ajustes y retroalimentación | B48 | Sí | En revisión |

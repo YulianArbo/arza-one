@@ -2,6 +2,8 @@ pnpm-lock.yaml
 dist/
 coverage/
 .turbo/
+# Copias de trabajo y ajustes locales de las herramientas de asistencia.
+.claude/
 # El manual y los encargos de bloque son documentos oficiales: no se reformatean.
 docs/manual/
 docs/bloques/B[0-9][0-9].md
