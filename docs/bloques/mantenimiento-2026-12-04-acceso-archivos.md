@@ -6,7 +6,7 @@
 
 ## Problema
 
-Quien podía leer documentos veía y descargaba todos los archivos de la empresa desde Archivos, incluidos contratos laborales y soportes de descargos. Una prueba lo reprodujo con Dirección, Comercial, Líder técnico, Contador, Calidad y Auditor.
+El permiso de leer documentos alcanzaba a archivos que pertenecen a otros registros. Una prueba lo reprodujo.
 
 ## Qué cambió
 
