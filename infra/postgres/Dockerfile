@@ -3,7 +3,7 @@
 # repositorio oficial de PostgreSQL que la imagen ya trae configurado. pgBackRest corre dentro del
 # contenedor porque PostgreSQL le entrega cada archivo de cambios (WAL) al terminarlo.
 # Se construye con: bash infra/scripts/ci/build-image.sh postgres <etiqueta>
-FROM postgres:17@sha256:ae69c452f483507a6b99fb654cf93aad7fe156ffd2c56247707eef4e36d3c12b
+FROM postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
 
 # /var/lib/pgbackrest/ensayo: copias del ensayo de GitHub (BACKUP_REPO_TYPE=posix); en el
 # servidor real las copias van al depósito externo y esta carpeta queda vacía.
