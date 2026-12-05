@@ -1,3 +1,4 @@
+import { checkSignatureKey, signatureKeyFields } from '@arza/api/platform';
 import { z } from 'zod';
 
 const required = z.string().trim().min(1);
@@ -36,6 +37,8 @@ const baseSchema = z.object({
    */
   PDF_SEAL_PKCS12: z.base64().trim().min(1).optional(),
   PDF_SEAL_PASSPHRASE: required.optional(),
+  /** Llave de los enlaces de firma y de la cadena de evidencia (anexo F, B50). Secretos. */
+  ...signatureKeyFields,
   /** Dirección de GlitchTip para los trabajos que fallan sin reintento (B44). Vacía: no se envían. */
   GLITCHTIP_DSN: z.url({ protocol: /^https?$/ }).optional(),
   /** Commit de la imagen; GlitchTip lo muestra como versión. */
@@ -44,6 +47,7 @@ const baseSchema = z.object({
 
 /** En producción el sello con el certificado de la empresa es obligatorio (decisión 4 de B43). */
 export const workerEnvSchema = baseSchema.superRefine((env, context) => {
+  checkSignatureKey(env, context);
   const missing = (['PDF_SEAL_PKCS12', 'PDF_SEAL_PASSPHRASE'] as const).filter(
     (key) => env[key] === undefined,
   );

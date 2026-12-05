@@ -45,6 +45,7 @@ services:
       NODE_ENV: production
       APP_ENV: local
       APP_URL: http://web:3000/app
+      SIGNATURE_HMAC_KEY: ${SIGNATURE_HMAC_KEY:?}
       DATABASE_URL: postgresql://app_user:${APP_DB_PASSWORD}@postgres:5432/arza_one
       VALKEY_URL: redis://valkey:6379
       SMTP_HOST: mailpit
@@ -84,6 +85,7 @@ services:
       RATE_LIMIT_MAX_REQUESTS: 10000
       CSRF_SECRET: ${CSRF_SECRET:?}
       FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:?}
+      SIGNATURE_HMAC_KEY: ${SIGNATURE_HMAC_KEY:?}
       # Empresa del sitio público: allí llegan las PQRSF radicadas sin sesión (B29).
       PUBLIC_SITE_TAX_ID: 900000000-0
 

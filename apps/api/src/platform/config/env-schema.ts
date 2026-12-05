@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { checkSignatureKey, signatureKeyFields } from './signature-key-env.js';
+
 const required = z.string().trim().min(1);
 const url = z.url();
 const positiveInteger = z.coerce.number().int().positive();
@@ -35,6 +37,7 @@ export const envSchema = z
     CSRF_SECRET: z.string().min(32),
     /** Llave del cifrado de campos sensibles, como los secretos del segundo factor (anexo F). */
     FIELD_ENCRYPTION_KEY: z.string().min(32),
+    ...signatureKeyFields,
     /**
      * NIT de la empresa dueña del sitio público (B29): allí llegan las PQRSF que se radican sin
      * sesión. Vacío o sin definir, el formulario público responde que no está disponible.
@@ -72,6 +75,10 @@ export const envSchema = z
     AI_GATEWAY_TIMEOUT_MS: positiveInteger.min(1000).max(300_000).default(60_000),
   })
   .superRefine((env, context) => {
+    checkSignatureKey(env, context, {
+      CSRF_SECRET: env.CSRF_SECRET,
+      FIELD_ENCRYPTION_KEY: env.FIELD_ENCRYPTION_KEY,
+    });
     if (env.AI_GATEWAY_PROVIDER === 'anthropic' && env.AI_GATEWAY_API_KEY === undefined) {
       context.addIssue({
         code: 'custom',

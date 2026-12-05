@@ -18,10 +18,12 @@ import {
   stampWithGotenberg,
 } from '@arza/api/doc';
 import {
+  configureSignatureKeys,
   DatabaseService,
   errorReporterFor,
   JobQueue,
   SCHEDULED_JOBS,
+  SignatureKeys,
   systemClock,
   type ErrorReporter,
   type PdfSeal,
@@ -70,6 +72,7 @@ class WorkerRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
   ) {}
 
   onApplicationBootstrap(): void {
+    this.useSignatureKeys();
     const gotenberg = { url: this.config.GOTENBERG_URL, timeoutMs: CONVERSION_TIMEOUT_MS };
     const router = createJobRouter({
       database: this.database,
@@ -116,6 +119,19 @@ class WorkerRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
       release: this.config.GIT_COMMIT,
       service: 'worker',
     });
+  }
+
+  /** Llave de la firma (B50): el worker emite enlaces y códigos; registra solo el identificador. */
+  private useSignatureKeys(): void {
+    const keys = new SignatureKeys(
+      this.config.SIGNATURE_HMAC_KEY,
+      this.config.SIGNATURE_HMAC_KEY_PREVIOUS,
+    );
+    configureSignatureKeys(keys);
+    this.logger.info(
+      { keyId: keys.keyId, previousKeys: keys.keyIds.length - 1 },
+      'Llave de la firma lista',
+    );
   }
 
   /** Sello de los PDF firmados (B43); deja en el registro de quién es el certificado. */
