@@ -221,3 +221,29 @@ describe('procesos cerrados o en preparación del firmado', () => {
     expect(await screen.findByText(/Firman en orden; la empresa, de última/u)).toBeVisible();
   });
 });
+
+describe('protección de la cadena con la llave de la plataforma (B50)', () => {
+  it.each([
+    [
+      { status: 'protected', since: null },
+      'Cadena íntegra y protegida con la llave de la plataforma',
+    ],
+    [
+      { status: 'protected_since', since: '2026-12-08T03:30:00.000Z' },
+      'Íntegra; protegida desde el 07/12/2026',
+    ],
+    [{ status: 'unkeyed', since: null }, 'Íntegra, sin llave (anterior a este bloque)'],
+    [{ status: 'mismatch', since: null }, 'No coincide con la llave'],
+  ])('muestra el estado %j', async (protection, text) => {
+    serve(SIGNATURE_SALES, [envelope({ chain_protection: protection })]);
+    await openTab();
+    expect(await screen.findByText(text)).toBeVisible();
+  });
+
+  it('sin el permiso de ver las evidencias no se muestra', async () => {
+    serve(SIGNATURE_SALES, [envelope({ chain_protection: null })]);
+    await openTab();
+    expect(await screen.findByText('Cadena de eventos intacta')).toBeVisible();
+    expect(screen.queryByText(/llave/u)).not.toBeInTheDocument();
+  });
+});

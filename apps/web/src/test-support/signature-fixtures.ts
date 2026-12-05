@@ -129,6 +129,7 @@ export function envelope(overrides: object = {}, signers: readonly object[] = []
     signers: signers.length > 0 ? signers : DEFAULT_SIGNERS,
     events: [CREATED_EVENT],
     chain_intact: true,
+    chain_protection: { status: 'protected', since: null },
     created_at: '2026-10-30T15:00:00.000Z',
     version: 1,
     ...overrides,
