@@ -22,6 +22,7 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { SupportButton } from '../files/support-button';
 import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSstPeople } from './sst-options';
@@ -149,6 +150,19 @@ function Steps({ summary }: { readonly summary: SstIncidentSummary }): JSX.Eleme
   );
 }
 
+/** La foto puede mostrar lesiones: la abre solo quien investiga. */
+function IncidentPhoto({ detail }: { readonly detail: SstIncidentDetail }): JSX.Element | null {
+  const { canAll } = usePermissions();
+  if (detail.photo_file_id === null || !canAll('sst.incident.investigate')) return null;
+  return (
+    <SupportButton
+      path={`/v1/sst/incidents/${detail.id}/photo`}
+      label="Abrir foto"
+      ariaLabel={`Abrir la foto de ${detail.code}`}
+    />
+  );
+}
+
 function Detail({ detail }: { readonly detail: SstIncidentDetail }): JSX.Element {
   return (
     <div className="flex w-full flex-col gap-1 rounded-md bg-muted p-3">
@@ -166,6 +180,7 @@ function Detail({ detail }: { readonly detail: SstIncidentDetail }): JSX.Element
         </span>
       ))}
       {detail.conclusion === null ? null : <span>Conclusión: {detail.conclusion}</span>}
+      <IncidentPhoto detail={detail} />
     </div>
   );
 }
@@ -251,6 +266,13 @@ function UnsafeRow({ item }: { readonly item: UnsafeReport }): JSX.Element {
         <span className="text-muted-foreground">{item.description}</span>
         {item.response === null ? null : <span>Respuesta: {item.response}</span>}
       </span>
+      {item.photo_file_id === null ? null : (
+        <SupportButton
+          path={`/v1/sst/unsafe-reports/${item.id}/photo`}
+          label="Abrir foto"
+          ariaLabel={`Abrir la foto de ${item.code}`}
+        />
+      )}
       <AttendDialog item={item} />
     </>
   );

@@ -10,6 +10,7 @@ import type {
   FinCreditNote,
   FinInvoice,
   FinInvoiceItem,
+  FinPayment,
   Prisma,
 } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
@@ -127,7 +128,10 @@ export async function invoiceDetail(
   invoice: FinInvoice,
   partyName: string,
   items: readonly FinInvoiceItem[],
-  notes: readonly FinCreditNote[],
+  settlements: {
+    readonly notes: readonly FinCreditNote[];
+    readonly payments: readonly FinPayment[];
+  },
 ): Promise<InvoiceDetail> {
   return {
     ...(await invoiceSummary(tx, invoice, partyName)),
@@ -142,7 +146,7 @@ export async function invoiceDetail(
       tax_rate: item.taxRate?.toFixed(2) ?? null,
       line_total: item.lineTotal.toFixed(2),
     })),
-    credit_notes: notes.map((note) => ({
+    credit_notes: settlements.notes.map((note) => ({
       id: note.id,
       reason: note.reason,
       amount: note.amount.toFixed(2),
@@ -150,6 +154,12 @@ export async function invoiceDetail(
       fiscal_number: note.fiscalNumber,
       fiscal_uuid: note.fiscalUuid,
       fiscal_file_id: note.fiscalFileId,
+    })),
+    payments: settlements.payments.map((payment) => ({
+      id: payment.id,
+      paid_on: toCalendarDate(payment.paidOn),
+      amount: payment.amount.toFixed(2),
+      support_file_id: payment.supportFileId,
     })),
   };
 }

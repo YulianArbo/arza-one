@@ -18,6 +18,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
 import { HrDialogForm, HrList, HrSection, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
@@ -96,6 +97,12 @@ function Leaves(): JSX.Element {
                   {LEAVE_STATUS[leave.status]}
                   {leave.approver === null ? null : ` · Decide ${leave.approver.name}`}
                 </span>
+                {leave.support_file_id === null ? null : (
+                  <SupportButton
+                    path={`/v1/hr/leave-requests/${leave.id}/support`}
+                    ariaLabel={`Abrir el soporte de la ausencia de ${leave.employee.name}`}
+                  />
+                )}
               </>
             )}
           />

@@ -14,6 +14,7 @@ import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
+import { SupportButton } from '../files/support-button';
 import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { currentYear } from './sst-options';
@@ -106,6 +107,13 @@ function StandardRow(props: {
           {item.improvement === null ? '' : ` · mejora: ${item.improvement}`}
         </span>
       </span>
+      {item.evidence_file_id === null ? null : (
+        <SupportButton
+          path={`/v1/sst/standards-assessments/${String(props.year)}/standards/${item.code}/evidence`}
+          label="Abrir evidencia"
+          ariaLabel={`Abrir la evidencia del estándar ${item.code}`}
+        />
+      )}
       {props.manages ? <AssessDialog item={item} year={props.year} /> : null}
     </>
   );

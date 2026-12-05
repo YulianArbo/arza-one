@@ -35,7 +35,8 @@
 ## Bueno saber
 
 - El salario exacto solo lo ven Talento humano, la Dirección y el Contador.
-- Los procesos disciplinarios son información restringida.
+- Los procesos disciplinarios son información restringida. Sus documentos se abren desde «Ver el caso» y cada apertura queda registrada.
+- El soporte de una ausencia lo abren Talento humano y la Dirección, no el jefe inmediato.
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también
 [Primeros pasos](00-primeros-pasos.md).

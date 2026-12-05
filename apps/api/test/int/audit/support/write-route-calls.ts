@@ -38,6 +38,7 @@ import { QMS_LEGAL_ROUTE_CALLS } from './qms-legal-route-calls.js';
 import { QMS_ROUTE_CALLS } from './qms-route-calls.js';
 import { SST_PEOPLE_ROUTE_CALLS } from './sst-people-route-calls.js';
 import { SST_ROUTE_CALLS } from './sst-route-calls.js';
+import { SUPPORT_LINK_ROUTE_CALLS } from './support-link-route-calls.js';
 import { TENANCY_ROUTE_CALLS } from './tenancy-route-calls.js';
 import { SITE_ENTRY_ROUTE_CALLS } from './site-entry-route-calls.js';
 import { WEB_ROUTE_CALLS } from './web-route-calls.js';
@@ -91,6 +92,7 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...FINANCE_ROUTE_CALLS,
   ...LEDGER_ROUTE_CALLS,
   ...PURCHASE_ROUTE_CALLS,
+  ...SUPPORT_LINK_ROUTE_CALLS,
   ...ASSET_ROUTE_CALLS,
   ...MEDIA_ROUTE_CALLS,
   // Innovación publica todos los formatos piloto (FT-SGC-002 incluido), y con la lista de

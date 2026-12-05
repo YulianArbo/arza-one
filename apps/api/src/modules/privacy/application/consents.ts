@@ -26,7 +26,11 @@ import { actorOf, auditPrivacy, partyNames } from './privacy-support.js';
 
 type ConsentRow = PrivacyConsent & { notice: PrivacyNotice };
 
-function scopeOf(principal: Principal, ability: AppAbility): Prisma.PrivacyConsentWhereInput {
+/** Las autorizaciones que la persona puede ver: todas o solo las que registró. */
+export function consentScope(
+  principal: Principal,
+  ability: AppAbility,
+): Prisma.PrivacyConsentWhereInput {
   return hasUnconditionalPermission(ability, 'privacy.consent.read')
     ? { deletedAt: null }
     : { deletedAt: null, createdBy: principal.userId };
@@ -58,7 +62,7 @@ export class ConsentsUseCase {
   ): Promise<ConsentListResponse> {
     return this.database.withTenant(principal, async (tx) => {
       const rows = await tx.privacyConsent.findMany({
-        where: { AND: [scopeOf(principal, ability), filterOf(query)] },
+        where: { AND: [consentScope(principal, ability), filterOf(query)] },
         include: { notice: true },
         orderBy: { id: 'desc' },
         take: query.limit + 1,
@@ -74,7 +78,7 @@ export class ConsentsUseCase {
 
   async get(principal: Principal, ability: AppAbility, id: string): Promise<Consent> {
     return this.database.withTenant(principal, async (tx) => {
-      const row = await this.find(tx, scopeOf(principal, ability), id);
+      const row = await this.find(tx, consentScope(principal, ability), id);
       return (await this.viewer(tx, [row]))(row);
     });
   }

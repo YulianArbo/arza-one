@@ -1,0 +1,167 @@
+import type { DisciplinaryCase, PermissionCode } from '@arza/contracts';
+import { screen } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import type { JSX } from 'react';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { Screen } from '../../test-support/core-fixtures';
+import { SESSION, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { permissionsOf } from '../../test-support/party-fixtures';
+import { FinanceInvoicesPanel } from '../finance/invoices-panel';
+import { DisciplineAdmin } from '../hr/hr-admin-discipline';
+import { PLANNED, UNSAFE } from '../sst/sst-fixtures';
+import { SstIncidents } from '../sst/sst-incidents';
+
+// Soportes que se abren desde la pantalla de su registro: cada botón pide el enlace a la ruta de su
+// módulo, y no aparece sin archivo ni sin permiso.
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => '/app',
+}));
+
+const ID = '01999a00-0000-7000-8000-0000000fd001';
+const OTHER_ID = '01999a00-0000-7000-8000-0000000fd002';
+const open = vi.fn();
+
+beforeEach(() => {
+  open.mockReset();
+  vi.stubGlobal('scrollTo', vi.fn());
+  vi.stubGlobal('open', open);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+function link(name: string) {
+  return () => json({ url: `http://api.test/${name}`, expires_at: '2026-12-04T20:00:00.000Z' });
+}
+
+function show(ui: JSX.Element, codes: readonly PermissionCode[], routes: object): void {
+  mockApi({
+    'GET /v1/auth/session': () => json(SESSION),
+    'GET /v1/me/permissions': () => json(permissionsOf(codes)),
+    ...routes,
+  });
+  renderWithApi(<Screen>{ui}</Screen>);
+}
+
+async function click(name: string): Promise<void> {
+  await userEvent.click(await screen.findByRole('button', { name }));
+}
+
+async function expectOpened(name: string): Promise<void> {
+  await vi.waitFor(() => {
+    expect(open).toHaveBeenLastCalledWith(`http://api.test/${name}`, '_self');
+  });
+}
+
+const INVOICE = {
+  id: ID,
+  code: 'FAC-2026-0001',
+  party: { id: OTHER_ID, name: 'Cliente ficticio' },
+  milestone_id: OTHER_ID,
+  requested_amount: '1000.00',
+  status: 'paid',
+  issue_date: '2026-11-08',
+  due_date: '2026-12-08',
+  subtotal: '1000.00',
+  tax_total: '190.00',
+  withholding_total: '0.00',
+  total: '1190.00',
+  fiscal_number: 'FE-001',
+  fiscal_uuid: null,
+  fiscal_file_id: OTHER_ID,
+  paid_total: '1190.00',
+  balance: '0.00',
+  version: 3,
+};
+
+it('abre la factura fiscal y solo lista los recaudos que tienen soporte', async () => {
+  const received = { paid_on: '2026-11-10', amount: '500.00' };
+  const detail = {
+    ...INVOICE,
+    contract_id: null,
+    void_reason: null,
+    items: [],
+    credit_notes: [],
+    payments: [
+      { ...received, id: ID, support_file_id: OTHER_ID },
+      { ...received, id: OTHER_ID, support_file_id: null },
+    ],
+  };
+  const path = `/v1/finance/invoices/${ID}`;
+  show(<FinanceInvoicesPanel />, ['finance.invoice.read'], {
+    'GET /v1/finance/invoices': () => json({ data: [INVOICE] }),
+    'GET /v1/finance/invoices/billable-milestones': () => json({ data: [] }),
+    [`GET ${path}`]: () => json({ data: detail }),
+    [`POST ${path}/fiscal-document/download-link`]: link('factura'),
+    [`POST ${path}/payments/${ID}/download-link`]: link('recaudo'),
+  });
+  await click('Ver los soportes de FAC-2026-0001');
+  await click('Abrir soporte: Factura FE-001');
+  await expectOpened('factura');
+  const payments = screen.getAllByRole('button', { name: /^Abrir soporte: Recaudo/u });
+  expect(payments).toHaveLength(1);
+  for (const payment of payments) await userEvent.click(payment);
+  await expectOpened('recaudo');
+});
+
+it('abre los documentos que tiene un proceso disciplinario', async () => {
+  const summary = {
+    id: ID,
+    code: 'DIS-2026-0001',
+    employee: { id: OTHER_ID, name: 'Ana Prueba' },
+    status: 'cited',
+    opened_on: '2026-11-01',
+    hearing_on: '2026-11-20',
+    decision: null,
+    decided_on: null,
+    version: 2,
+  };
+  const detail = {
+    ...summary,
+    facts: 'Hechos ficticios',
+    cited_on: '2026-11-02',
+    citation_file_id: OTHER_ID,
+    statement: null,
+    hearing_record_file_id: null,
+    suspension_days: null,
+    reasoning: null,
+    decision_file_id: null,
+  } as DisciplinaryCase;
+  const path = `/v1/hr/disciplinary-cases/${ID}`;
+  show(<DisciplineAdmin />, ['hr.disciplinary.manage'], {
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [summary] }),
+    'GET /v1/hr/employees': () => json({ data: [] }),
+    [`POST ${path}/read`]: () => json(detail),
+    [`POST ${path}/documents/citation/download-link`]: link('citacion'),
+  });
+  await click('Ver el caso DIS-2026-0001');
+  await click('Abrir citación de DIS-2026-0001');
+  await expectOpened('citacion');
+  expect(screen.queryByRole('button', { name: /Abrir acta de descargos/u })).toBeNull();
+});
+
+const SST_ROUTES = {
+  'GET /v1/sst/people': () => json({ data: [] }),
+  'GET /v1/sst/incidents': () => json({ data: [PLANNED] }),
+  [`GET /v1/sst/incidents/${PLANNED.id}`]: () => json({ ...PLANNED, photo_file_id: OTHER_ID }),
+  'GET /v1/sst/unsafe-reports': () => json({ data: [{ ...UNSAFE, photo_file_id: OTHER_ID }] }),
+  [`POST /v1/sst/incidents/${PLANNED.id}/photo/download-link`]: link('accidente'),
+  [`POST /v1/sst/unsafe-reports/${UNSAFE.id}/photo/download-link`]: link('reporte'),
+};
+
+it('la foto de un incidente la abre quien investiga', async () => {
+  show(<SstIncidents />, ['sst.read', 'sst.incident.investigate'], SST_ROUTES);
+  await click(`Ver el detalle de ${PLANNED.code}`);
+  await click(`Abrir la foto de ${PLANNED.code}`);
+  await expectOpened('accidente');
+});
+
+it('quien solo lee SST abre la foto del reporte, pero no la del incidente', async () => {
+  show(<SstIncidents />, ['sst.read'], SST_ROUTES);
+  await click(`Ver el detalle de ${PLANNED.code}`);
+  expect(await screen.findByText(/Qué pasó/u)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: `Abrir la foto de ${PLANNED.code}` })).toBeNull();
+  await click(`Abrir la foto de ${UNSAFE.code}`);
+  await expectOpened('reporte');
+});

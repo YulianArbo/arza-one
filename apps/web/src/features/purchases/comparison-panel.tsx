@@ -14,6 +14,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { REQUEST_STATUS, quotesText } from './labels';
@@ -128,6 +129,11 @@ function QuoteTable(props: {
           <td className="p-2">{String(quote.delivery_days)} días</td>
           <td className="p-2">{quote.selected ? <Badge>Elegida</Badge> : 'No'}</td>
           <td className="p-2">
+            <SupportButton
+              path={`/v1/purchase-quotes/${quote.id}`}
+              label="Abrir cotización"
+              ariaLabel={`Abrir la cotización de ${quote.supplier.name} en ${props.request.code}`}
+            />
             {props.manage && !quote.selected ? (
               <QuoteActions request={props.request} quote={quote} />
             ) : null}

@@ -1,5 +1,6 @@
 import { Inject, Module } from '@nestjs/common';
 
+import { DocModule } from '../../doc/index.js';
 import { AccountingUseCase } from '../application/accounting.js';
 import { BudgetsUseCase } from '../application/budgets.js';
 import { CostCertificationsUseCase } from '../application/cost-certifications.js';
@@ -8,6 +9,8 @@ import { InvoicesUseCase } from '../application/invoices.js';
 import { PettyCashUseCase } from '../application/petty-cash.js';
 import { ReconciliationsUseCase } from '../application/reconciliations.js';
 import { TaxParametersUseCase } from '../application/tax-parameters.js';
+import { FinanceSupportLinks } from '../application/support-links.js';
+import { FinanceSupportLinksController } from './support-links.controller.js';
 import { AccountingController } from './accounting.controller.js';
 import { BudgetsController } from './budgets.controller.js';
 import { ExpensesController } from './expenses.controller.js';
@@ -22,12 +25,14 @@ import { FIN_PERSONAL_DATA } from '../application/fin-personal-data.js';
  * costos, cierre de periodo y exportación contable en B32.
  */
 @Module({
+  imports: [DocModule],
   controllers: [
     TaxParametersController,
     InvoicesController,
     BudgetsController,
     ExpensesController,
     AccountingController,
+    FinanceSupportLinksController,
   ],
   providers: [
     TaxParametersUseCase,
@@ -38,6 +43,7 @@ import { FIN_PERSONAL_DATA } from '../application/fin-personal-data.js';
     ReconciliationsUseCase,
     CostCertificationsUseCase,
     AccountingUseCase,
+    FinanceSupportLinks,
   ],
 })
 export class FinModule {

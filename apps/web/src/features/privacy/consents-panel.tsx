@@ -23,6 +23,7 @@ import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { SupportButton } from '../files/support-button';
 import { useCatalog } from '../organization/queries';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
 import { partyPath } from '../parties/labels';
@@ -109,6 +110,12 @@ function EvidenceDialog(props: { readonly consent: Consent; readonly holder: str
       {(close) => (
         <div className="flex flex-col gap-4">
           <Evidence consent={consent} />
+          {consent.evidence.file_id === null ? null : (
+            <SupportButton
+              path={`/v1/consents/${consent.id}/evidence`}
+              ariaLabel={`Abrir el soporte de la autorización de ${holder}`}
+            />
+          )}
           {canRevoke && consent.status === 'active' ? (
             <RevokeForm consent={consent} onDone={close} />
           ) : null}

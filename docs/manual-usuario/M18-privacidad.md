@@ -21,6 +21,7 @@
 
 - Consultas: 10 días hábiles (prorrogables 5). Reclamos: 15 días hábiles (prorrogables 8).
 - La supresión no procede cuando hay deber legal de conservar: se bloquea el dato.
+- El soporte de una autorización se abre en «Ver evidencia»; el contrato de un encargado, en la lista de encargados.
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también
 [Primeros pasos](00-primeros-pasos.md).

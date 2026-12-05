@@ -52,6 +52,10 @@ export const disciplinaryListResponseSchema = z.object({
 });
 
 /** El caso completo para Talento humano. Cada consulta queda en la auditoría. */
+/** Documentos firmados del proceso: citación, acta de descargos y decisión. */
+export const disciplinaryDocumentSchema = z.enum(['citation', 'hearing_record', 'decision']);
+export type DisciplinaryDocument = z.infer<typeof disciplinaryDocumentSchema>;
+
 export const disciplinaryCaseSchema = disciplinarySummarySchema.extend({
   facts: z.string(),
   cited_on: dateSchema.nullable(),

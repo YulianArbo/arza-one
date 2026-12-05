@@ -20,6 +20,7 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { ConsentFields } from '../privacy/consent-fields';
 import { consentBody, EMPTY_CONSENT } from '../privacy/consent-values';
@@ -220,6 +221,13 @@ function DiscardRecord({ candidate }: { readonly candidate: Candidate }): JSX.El
 export function CandidateActions({ candidate }: { readonly candidate: Candidate }): JSX.Element {
   return (
     <div className="flex flex-wrap gap-2">
+      {candidate.resume_file_id === null ? null : (
+        <SupportButton
+          path={`/v1/hr/candidates/${candidate.id}/resume`}
+          label="Abrir hoja de vida"
+          ariaLabel={`Abrir la hoja de vida de ${candidate.name}`}
+        />
+      )}
       <PrepareHiring candidate={candidate} />
       <AdvanceRecord candidate={candidate} />
       <EvaluateRecord candidate={candidate} />
