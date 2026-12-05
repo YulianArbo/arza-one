@@ -64,12 +64,6 @@ export type PrivacyRequestStatus = keyof typeof PRIVACY_REQUEST_STATUSES;
 
 export const privacyRequestStatusSchema = enumOf(PRIVACY_REQUEST_STATUSES);
 
-export const OPEN_PRIVACY_REQUEST_STATUSES: readonly PrivacyRequestStatus[] = [
-  'received',
-  'verifying',
-  'in_progress',
-];
-
 export const PRIVACY_REQUEST_CHANNELS = {
   web: 'Sitio web',
   portal: 'Portal del cliente',

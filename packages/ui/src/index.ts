@@ -44,7 +44,6 @@ export { Button, buttonVariants, type ButtonProps } from './components/button.js
 export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/card.js';
 export {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -75,7 +74,6 @@ export { SelectField } from './fields/select-field.js';
 export { TextareaField } from './fields/textarea-field.js';
 export {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetDescription,
   SheetTitle,

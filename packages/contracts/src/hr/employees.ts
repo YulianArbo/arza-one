@@ -178,7 +178,6 @@ export const employeeDetailResponseSchema = z.object({
 });
 
 export const employeeListResponseSchema = z.object({ data: z.array(employeeSchema) });
-export const onboardingTaskListResponseSchema = z.object({ data: z.array(onboardingTaskSchema) });
 
 /** Quien puede firmar por la empresa: personas activas de la Dirección; «ready» si ya pueden. */
 export const companySignerOptionSchema = z.object({

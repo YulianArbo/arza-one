@@ -146,8 +146,6 @@ export const privacyResponseSchema = z.strictObject({
 
 export type PrivacyResponse = z.infer<typeof privacyResponseSchema>;
 
-export const privacyStartVerificationSchema = z.strictObject({});
-
 export const privacyRequestListQuerySchema = z.object({
   status: privacyRequestStatusSchema.optional(),
   kind: privacyRequestKindSchema.optional(),

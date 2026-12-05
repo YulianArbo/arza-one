@@ -291,13 +291,12 @@ Auditoría: quote.sent con destinatario y versión.
 | **SESSION_SECRET · CSRF_SECRET**                                  | Firmas de sesión y antifalsificación                                      | Sí          |
 | **FIELD_ENCRYPTION_KEY**                                          | Llave de cifrado de campos sensibles; se rota con procedimiento           | Sí          |
 | **SIGNATURE_HMAC_KEY**                                            | Llave de los enlaces de firma y de la cadena de evidencia                 | Sí          |
-| **PDF_SEAL_CERT · PDF_SEAL_KEY**                                  | Certificado de sello de integridad de la empresa                          | Sí          |
+| **PDF_SEAL_PKCS12 · PDF_SEAL_PASSPHRASE**                         | Certificado de sello de integridad de la empresa                          | Sí          |
 | **SMTP_HOST · SMTP_PORT · SMTP_USER · SMTP_PASSWORD · MAIL_FROM** | Envío de correo                                                           | Parcial     |
 | **GOTENBERG_URL · CLAMAV_HOST**                                   | Servicios internos                                                        | No          |
 | **GLITCHTIP_DSN**                                                 | Captura de errores                                                        | Sí          |
 | **BACKUP_REPOSITORY · BACKUP_PASSWORD · BACKUP_S3\_\***           | Destino y cifrado de las copias                                           | Sí          |
-| **RATE_LIMIT\_\* · SESSION_IDLE_MINUTES · SESSION_MAX_HOURS**     | Parámetros de protección                                                  | No          |
-| **DEFAULT_TIMEZONE · DEFAULT_LOCALE · DEFAULT_CURRENCY**          | America/Bogota · es-CO · COP                                              | No          |
+| **RATE_LIMIT\_\***                                                | Parámetros de protección                                                  | No          |
 | **AI_GATEWAY\_\* (fase F9)**                                      | Proveedor y límites de la pasarela de IA                                  | Sí          |
 
 El repositorio incluye un archivo .env.example con todas las variables y valores ficticios. Los valores reales nunca se guardan en el repositorio: se registran en el gestor de contraseñas y se cargan en el servidor y en los secretos de GitHub Actions.
