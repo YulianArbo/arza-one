@@ -114,9 +114,10 @@ Verificaciones ejecutadas en este equipo el 26/11/2026:
 - Dos fallos que no son de B46: 7 pruebas de los guiones de infraestructura se pasaron del tiempo con el equipo cargado, y una vez la herramienta de pruebas no encontró un archivo interno. Al repetir, las pruebas de contratos pasaron.
 - **No se revisó a mano en el navegador.** Siga los pasos de «Cómo probarlo».
 
+**Integración continua del PR #102.** La ejecución `45913472275` del commit `e481b487` pasó Integración y Verificaciones. Pasaron 1.901 pruebas de la API y 26 del worker. La cobertura global de ramas de la API pasó de 84,84 % a 85,17 % con los casos adicionales de Dirección y Calidad.
+
 ## Pendientes
 
-- **Confirmar la cobertura en GitHub.** En la primera ejecución del PR #102 pasaron las 1.896 pruebas de integración de la API y las 26 del worker. La cobertura global de ramas de la API quedó en 84,84 % frente al mínimo de 85 %. Se agregaron casos de integración de Dirección y Calidad para ejercitar ramas del B46 que faltaban.
 - **Validar las columnas del normograma** frente al formato RE-DG-001 y cargar el normograma real con la pantalla de carga. Los 14 requisitos de ejemplo no reemplazan el concepto del asesor jurídico.
 - **Validar los pares de funciones en conflicto** (decisión 9) y decidir si «cuentas sin uso» sigue en 60 días.
 - **Registrar los objetivos del plan estratégico** (PL-DG-001) y asignarles indicadores: el cuadro de mando arranca vacío.
