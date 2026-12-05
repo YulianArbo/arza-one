@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**B51 aprobado, 05/12/2026 (Claude Code).** El propietario aprobó el bloque y siete decisiones («Apruebo todo»). Talento Humano y SST: ficha del personal actual, cargos con historial, estados de cuenta, expediente, contratación, certificados, disciplina y SST, en siete etapas con un PR cada una. Detalle en `docs/bloques/B51.md`. E1 (ficha y cargos) en construcción en la rama `feat/b51-e1-ficha-y-cargos`. Pendientes del propietario: lista RE-GTH-002 antes de E3, decisión sobre CT-GTH-001 antes de E4 y validación jurídica para E6.
+
 **B50 fusionado y en revisión, 05/12/2026 (Claude Code).** El propietario aprobó el plan y tres puntos («Apruebo todo»). PR #130 fusionado en `main` el 05/12/2026 (`6c4dfa5f`), con todas las verificaciones de la CI en verde. **Bloque crítico: requiere revisión externa.**
 
 - `SIGNATURE_HMAC_KEY` ya se usa: huellas con llave del enlace, el código y la confirmación; sello con llave en cada evento nuevo de la cadena; sello de las cadenas anteriores con `pnpm firmas:sellar-cadenas`; rotación con `SIGNATURE_HMAC_KEY_PREVIOUS`. ADR-030.
