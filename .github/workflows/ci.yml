@@ -131,7 +131,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.tests == 'true'
     runs-on: ${{ fromJSON(needs.plan.outputs.runner) }}
-    timeout-minutes: 15
+    # La suite completa comparte PostgreSQL con cuatro workers; incluye generación de cobertura.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

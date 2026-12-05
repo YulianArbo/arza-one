@@ -1,5 +1,5 @@
 import type { DisciplinaryCase, PermissionCode } from '@arza/contracts';
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { JSX } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -119,6 +119,34 @@ it('abre factura, nota crédito y solo los recaudos que tienen soporte', async (
   await expectOpened('recaudo');
 });
 
+it('oculta el acceso sin adjunto y usa el código cuando no hay número fiscal', async () => {
+  const withoutFile = { ...INVOICE, id: OTHER_ID, code: 'FAC-2026-0002', fiscal_file_id: null };
+  const withoutNumber = { ...INVOICE, fiscal_number: null };
+  const path = `/v1/finance/invoices/${ID}`;
+  show(<FinanceInvoicesPanel />, ['finance.invoice.read'], {
+    'GET /v1/finance/invoices': () => json({ data: [withoutNumber, withoutFile] }),
+    'GET /v1/finance/invoices/billable-milestones': () => json({ data: [] }),
+    [`GET ${path}`]: () =>
+      json({
+        data: {
+          ...withoutNumber,
+          contract_id: null,
+          void_reason: null,
+          items: [],
+          credit_notes: [],
+          payments: [],
+        },
+      }),
+    [`POST ${path}/fiscal-document/download-link`]: link('por-codigo'),
+  });
+  await click('Ver soportes de FAC-2026-0001');
+  await click('Abrir soporte: Factura FAC-2026-0001');
+  await expectOpened('por-codigo');
+  await userEvent.keyboard('{Escape}');
+  expect(screen.getByText(/FAC-2026-0002/u)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Ver soportes de FAC-2026-0002' })).toBeNull();
+});
+
 it('abre los documentos que tiene un proceso disciplinario', async () => {
   const summary = {
     id: ID,
@@ -153,6 +181,47 @@ it('abre los documentos que tiene un proceso disciplinario', async () => {
   await click('Abrir citación: DIS-2026-0001');
   await expectOpened('citacion');
   expect(screen.queryByRole('button', { name: /Abrir acta de descargos/u })).toBeNull();
+});
+
+it('abre el acta y la decisión de un proceso cerrado, aunque no tenga citación adjunta', async () => {
+  const summary = {
+    id: ID,
+    code: 'DIS-2026-0002',
+    employee: { id: OTHER_ID, name: 'Ana Prueba' },
+    status: 'decided',
+    opened_on: '2026-11-01',
+    hearing_on: '2026-11-20',
+    decision: 'archive',
+    decided_on: '2026-11-25',
+    version: 5,
+  };
+  const path = `/v1/hr/disciplinary-cases/${ID}`;
+  show(<DisciplineAdmin />, ['hr.disciplinary.manage'], {
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [summary] }),
+    'GET /v1/hr/employees': () => json({ data: [] }),
+    [`POST ${path}/read`]: () =>
+      json({
+        ...summary,
+        facts: 'Hechos ficticios',
+        cited_on: '2026-11-02',
+        citation_file_id: null,
+        statement: 'Explicación de la colaboradora',
+        hearing_record_file_id: ID,
+        suspension_days: null,
+        reasoning: 'Se archiva el caso',
+        decision_file_id: OTHER_ID,
+      }),
+    [`POST ${path}/documents/hearing_record/download-link`]: link('acta'),
+    [`POST ${path}/documents/decision/download-link`]: link('decision'),
+  });
+  await click('Ver el caso DIS-2026-0002');
+  await click('Abrir acta de descargos: DIS-2026-0002');
+  await expectOpened('acta');
+  await click('Abrir decisión: DIS-2026-0002');
+  await expectOpened('decision');
+  expect(screen.queryByRole('button', { name: /^Abrir citación/u })).toBeNull();
+  expect(screen.getByText('Descargos: Explicación de la colaboradora')).toBeInTheDocument();
+  expect(screen.getByText('Motivación: Se archiva el caso')).toBeInTheDocument();
 });
 
 const SST_ROUTES = {
@@ -193,4 +262,30 @@ it('mantiene el texto visible en el nombre accesible y no navega si el soporte f
   await userEvent.click(button);
   expect(await screen.findByText('No encontramos este soporte.')).toBeInTheDocument();
   expect(open).not.toHaveBeenCalled();
+});
+
+it('desactiva el botón mientras espera el enlace y lo habilita cuando termina', async () => {
+  const path = '/v1/travel-expenses/demo';
+  let resolveLink: (response: Response) => void = () => undefined;
+  const delayedLink = new Promise<Response>((resolve) => {
+    resolveLink = resolve;
+  });
+  const request = vi.fn(() => delayedLink);
+  show(<SupportButton path={path} context="Viático ficticio" />, [], {
+    [`POST ${path}/download-link`]: request,
+  });
+  await click('Abrir soporte: Viático ficticio');
+  const pending = await screen.findByRole('button', { name: 'Abriendo…: Viático ficticio' });
+  expect(pending).toBeDisabled();
+  await userEvent.click(pending);
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(open).not.toHaveBeenCalled();
+  await act(async () => {
+    resolveLink(link('viatico')());
+    await delayedLink;
+  });
+  await expectOpened('viatico');
+  expect(
+    await screen.findByRole('button', { name: 'Abrir soporte: Viático ficticio' }),
+  ).toBeEnabled();
 });
