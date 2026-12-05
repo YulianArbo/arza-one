@@ -37,6 +37,7 @@
 
 - Quien elabora un documento no lo aprueba.
 - Un documento vigente no se edita: cualquier cambio es una versión nueva.
+- En Archivos usted ve solo lo que subió.
 - Al imprimir, el PDF dice «copia no controlada».
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también

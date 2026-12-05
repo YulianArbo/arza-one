@@ -13,9 +13,9 @@ export default function FilesPage(): JSX.Element {
     <RequirePermission anyOf={['doc.document.read']}>
       <PageHeader
         title="Archivos"
-        description="Cada archivo pasa por el antivirus antes de quedar disponible. Las descargas usan un enlace que vence a los cinco minutos y quedan registradas."
+        description="Aquí están los archivos que usted subió. Cada uno pasa por el antivirus antes de quedar disponible. Las descargas usan un enlace que vence a los cinco minutos y quedan registradas."
       />
-      <HighlightCard title="Archivos de la empresa">
+      <HighlightCard title="Sus archivos">
         <FileList />
       </HighlightCard>
     </RequirePermission>

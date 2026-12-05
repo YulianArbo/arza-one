@@ -59,7 +59,7 @@ export function storage(): FileStorage {
 }
 
 export class FileScenario extends AccessScenario {
-  /** Persona de calidad: sube archivos (letra C) y ve todos los de la empresa. */
+  /** Persona de calidad: sube archivos (letra C) y ve los suyos. */
   uploader(tenantId = this.tenant.id): Promise<Person> {
     return this.person('calidad', ['CALIDAD'], { tenantId });
   }

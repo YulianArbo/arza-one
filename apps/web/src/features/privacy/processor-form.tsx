@@ -84,10 +84,14 @@ function useOrganizationOptions(enabled: boolean) {
   ];
 }
 
-function useContractOptions() {
+/** Los contratos que subió la persona y el que ya estaba, aunque lo haya subido otra. */
+function useContractOptions(currentId: string) {
   const files = (useFiles().data?.data ?? []).filter((file) => file.status === 'available');
   return [
     { value: '', label: 'Todavía no hay contrato' },
+    ...(currentId === '' || files.some((file) => file.id === currentId)
+      ? []
+      : [{ value: currentId, label: 'Conservar el contrato actual' }]),
     ...files.map((file) => ({ value: file.id, label: file.file_name })),
   ];
 }
@@ -159,7 +163,7 @@ function WhereAndWhen({ values, errors, onChange }: FieldsProps): JSX.Element {
 }
 
 function ContractAndStatus({ values, errors, onChange, creating }: FieldsProps): JSX.Element {
-  const contracts = useContractOptions();
+  const contracts = useContractOptions(values.contractFileId);
   return (
     <>
       <SelectField

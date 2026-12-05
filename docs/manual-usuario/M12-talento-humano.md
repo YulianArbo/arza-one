@@ -21,6 +21,11 @@
 
 1. Registre el motivo y el último día; cada área marca su ítem de la lista.
 
+### Abrir un soporte de la historia laboral
+
+1. Entre a la ficha del colaborador.
+2. En el ítem que tiene archivo, pulse **Abrir soporte**. Solo lo puede hacer quien tiene permiso para ver la historia laboral.
+
 ### Pedir y expedir un certificado laboral
 
 1. El colaborador lo pide en Mi perfil y elige si lleva el salario.

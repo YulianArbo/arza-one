@@ -29,6 +29,7 @@ const HR_PATHS = [
   '/v1/hr/employees/{id}/contract/actions/sign',
   '/v1/hr/employees/{id}/contract/download-link',
   '/v1/hr/employees/{id}/file/{item}',
+  '/v1/hr/employees/{id}/file/{item}/download-link',
   '/v1/hr/employees/{id}/onboarding/{taskId}/actions/complete',
   '/v1/hr/leave-requests',
   '/v1/hr/leave-requests/{id}/actions/approve',

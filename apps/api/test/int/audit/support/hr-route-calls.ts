@@ -129,6 +129,13 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
       ),
     );
   },
+  'POST /v1/hr/employees/{id}/file/{item}/download-link': async (scenario) => {
+    const { id, recruiter, test } = await activationCall(scenario);
+    if ((await test).status !== 204) throw new Error('No se pudo vincular a la persona de prueba');
+    return final(
+      scenario.post(`/v1/hr/employees/${id}/file/signed_contract/download-link`, recruiter.session),
+    );
+  },
   'POST /v1/hr/employees/{id}/onboarding/{taskId}/actions/complete': async (scenario) => {
     const { id, recruiter, test } = await activationCall(scenario);
     if ((await test).status !== 204) throw new Error('No se pudo vincular a la persona de prueba');

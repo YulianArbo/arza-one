@@ -2,6 +2,7 @@
 
 import {
   completeOnboardingTaskSchema,
+  downloadLinkResponseSchema,
   FILE_ITEMS,
   FILE_ITEM_STATUS,
   updateFileEntrySchema,
@@ -9,14 +10,17 @@ import {
   type FileListResponse,
   type OnboardingTask,
 } from '@arza/contracts';
+import { Button } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { FormError } from '../access/form-alert';
 import { useFiles } from '../files/queries';
 import { NewRecord } from '../finance/ledger-ui';
 import { HrForm, type HrField } from './hr-form';
+import { useHrAction } from './hr-queries';
 
 /** Texto opcional del formulario: vacío viaja como nulo. */
 function optionalText(value: string | undefined): string | null {
@@ -60,6 +64,44 @@ function fileEntryFields(
     { key: 'note', label: 'Observación', value: entry.note ?? '' },
     { key: 'file_id', label: 'Soporte', value: entry.file_id ?? '', options },
   ];
+}
+
+/** Abre el soporte de un ítem de la historia laboral, sin importar quién lo subió. */
+export function OpenFileEntry(props: {
+  readonly employeeId: string;
+  readonly entry: FileEntry;
+}): JSX.Element | null {
+  const api = useApiClient();
+  const open = useHrAction<undefined, { url: string }>(
+    (_, csrfToken) =>
+      api.post(`/v1/hr/employees/${props.employeeId}/file/${props.entry.item}/download-link`, {
+        body: {},
+        csrfToken,
+        schema: downloadLinkResponseSchema,
+      }),
+    ({ url }) => {
+      window.open(url, '_self');
+    },
+  );
+  if (props.entry.file_id === null) return null;
+  return (
+    <>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-label={`Abrir ${FILE_ITEMS[props.entry.item]}`}
+        disabled={open.pending}
+        onClick={() => {
+          open.execute(undefined);
+        }}
+      >
+        Abrir soporte
+      </Button>
+      {open.error === null ? null : <FormError error={open.error} />}
+      {open.dialog}
+    </>
+  );
 }
 
 export function EditFileEntry({
