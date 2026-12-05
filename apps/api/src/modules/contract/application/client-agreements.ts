@@ -1,5 +1,3 @@
-import { createHash, randomBytes } from 'node:crypto';
-
 import {
   contractKindSchema,
   contractStatusSchema,
@@ -19,6 +17,7 @@ import type { ContractActor } from './contract-support.js';
 import { signingUrl } from './signature-mail.js';
 import { envelopeNotFound, signatureStatusInvalid } from './signature-messages.js';
 import { auditSignature } from './signature-records.js';
+import { linkTokenHash, newSecret } from './signature-secrets.js';
 import { ACCEPTANCE_SOURCE } from './signature-sources.js';
 
 // Lo que el portal del cliente ve de Contratos y de la firma electrónica (B30, decisiones 4 y 6).
@@ -36,10 +35,6 @@ const CLIENT_CONTRACT_STATUSES: readonly ContractStatus[] = [
 
 /** Procesos terminados que se siguen mostrando: los de los últimos 90 días. */
 const RECENT_DAYS = 90;
-
-function sha256(value: string): string {
-  return createHash('sha256').update(value).digest('hex');
-}
 
 function contractWhere(partyId: string): Prisma.CtrContractWhereInput {
   return { partyId, status: { in: [...CLIENT_CONTRACT_STATUSES] }, deletedAt: null };
@@ -252,10 +247,10 @@ export async function issueClientSigningLink(
       'Este documento no espera su firma ahora. Si cree que es un error, escríbanos por Soporte.',
     );
   }
-  const token = randomBytes(32).toString('base64url');
+  const token = newSecret();
   await tx.sigSigner.update({
     where: { id: signer.id },
-    data: { linkTokenHash: sha256(token), linkExpiresAt: envelope.expiresAt },
+    data: { linkTokenHash: linkTokenHash(token), linkExpiresAt: envelope.expiresAt },
   });
   await auditSignature(tx, actor, 'signature.link.issue', envelope, {
     signer_id: signer.id,
