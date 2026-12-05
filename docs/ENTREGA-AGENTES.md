@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**B50, 05/12/2026 (Claude Code).** Rama `feat/b50-llave-de-firma-electronica` en la copia aislada `.claude/worktrees/b50-llave`, con commits locales sin push. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:
+**B50, 05/12/2026 (Claude Code).** Fusionado en `main` con el PR #130 (`6c4dfa5f`), CI en verde; falta la revisión externa. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:
 
 1. Toda escritura en `sig_events` pasa por `appendSignatureEvent` (`contract/application/signature-records.ts`), que calcula el sello con `signatureKeys()`. La llave se fija al arrancar con `configureSignatureKeys` (API: `contract.module.ts`; worker: `worker.module.ts`). Un proceso que escriba en la cadena sin haberla fijado se detiene con error.
 2. Las huellas del enlace, el código y la confirmación se calculan solo con `contract/application/signature-secrets.ts`. No vuelva a usar SHA-256 simple para ellas.
