@@ -80,6 +80,38 @@ export function chainSealMessage(seal: ChainSealContent): string {
   ].join('\n');
 }
 
+/** Lo que cubre el sello del final de la cadena, guardado en el proceso. */
+interface ChainHeadContent {
+  readonly envelopeId: string;
+  readonly eventCount: number;
+  readonly lastEventHash: string;
+}
+
+export function chainHeadMessage(head: ChainHeadContent): string {
+  return ['head', head.envelopeId, String(head.eventCount), head.lastEventHash].join('\n');
+}
+
+/** Lo que cubre la constancia de que la empresa ya selló sus cadenas anteriores. */
+interface KeyCheckpointContent {
+  readonly tenantId: string;
+  readonly checkedAt: Date;
+}
+
+export function keyCheckpointMessage(checkpoint: KeyCheckpointContent): string {
+  return ['checkpoint', checkpoint.tenantId, checkpoint.checkedAt.toISOString()].join('\n');
+}
+
+export interface StoredKeyCheckpoint extends KeyCheckpointContent {
+  readonly keyId: string;
+  readonly mac: string;
+}
+
+/** El sello del final de la cadena guardado en el proceso; vacío si nunca se hizo. */
+export interface StoredChainHead {
+  readonly mac: string | null;
+  readonly keyId: string | null;
+}
+
 export interface KeyedLink extends StoredLink {
   readonly mac: string | null;
   readonly macKeyId: string | null;
@@ -121,29 +153,53 @@ function sealMatches(seal: StoredChainSeal, links: readonly KeyedLink[], check: 
   return check(chainSealMessage(seal), seal);
 }
 
+/** El sello del final cubre la cadena tal como está: cuántos eventos tiene y cuál es el último. */
+function headMatches(input: ChainProtectionInput, check: MacCheck): boolean {
+  const { head, links, genesis, envelopeId } = input;
+  if (head.mac === null || head.keyId === null) return false;
+  const lastEventHash = links.at(-1)?.hash ?? genesis;
+  const message = chainHeadMessage({ envelopeId, eventCount: links.length, lastEventHash });
+  return check(message, { mac: head.mac, keyId: head.keyId });
+}
+
+interface ChainProtectionInput {
+  readonly envelopeId: string;
+  readonly genesis: string;
+  readonly links: readonly KeyedLink[];
+  readonly seals: readonly StoredChainSeal[];
+  readonly head: StoredChainHead;
+  /** Constancias de la empresa de que ya selló sus cadenas anteriores. */
+  readonly checkpoints: readonly StoredKeyCheckpoint[];
+  readonly intact: boolean;
+}
+
+/** Lo que hace que una cadena no coincida con la llave, sin mirar todavía su parte anterior. */
+function keyedPartMismatch(input: ChainProtectionInput, check: MacCheck): boolean {
+  const { genesis, links, seals, intact } = input;
+  if (!intact || !eventMacsValid(genesis, links, check)) return true;
+  if (!seals.every((seal) => sealMatches(seal, links, check))) return true;
+  // Una cadena con algo sellado lleva el sello de su final: quitarle eventos del final no coincide.
+  const keyed = seals.length > 0 || links.some((link) => link.mac !== null);
+  return keyed && !headMatches(input, check);
+}
+
 /**
  * Qué tan protegida está la cadena (decisión 8). Supone la cadena ya revisada con chainIntact; una
- * cadena que no está íntegra no coincide con la llave.
+ * cadena que no está íntegra no coincide con la llave. Una cadena sin sello en una empresa que ya
+ * selló sus cadenas anteriores tampoco coincide: ninguna cadena legítima queda así.
  */
-export function chainProtection(
-  input: {
-    readonly genesis: string;
-    readonly links: readonly KeyedLink[];
-    readonly seals: readonly StoredChainSeal[];
-    readonly intact: boolean;
-  },
-  check: MacCheck,
-): ChainProtection {
-  const { genesis, links, seals, intact } = input;
-  if (!intact || !eventMacsValid(genesis, links, check)) return { status: 'mismatch' };
-  if (!seals.every((seal) => sealMatches(seal, links, check))) return { status: 'mismatch' };
+export function chainProtection(input: ChainProtectionInput, check: MacCheck): ChainProtection {
+  if (keyedPartMismatch(input, check)) return { status: 'mismatch' };
+  const { links, seals, checkpoints } = input;
   const firstKeyed = links.findIndex((link) => link.mac !== null);
   const legacy = firstKeyed === -1 ? links.length : firstKeyed;
   if (legacy === 0) return { status: 'protected' };
   const covering = seals
     .filter((seal) => seal.eventCount >= legacy)
     .sort((a, b) => a.sealedAt.getTime() - b.sealedAt.getTime())[0];
-  return covering === undefined
-    ? { status: 'unkeyed' }
-    : { status: 'protected_since', since: covering.sealedAt };
+  if (covering !== undefined) return { status: 'protected_since', since: covering.sealedAt };
+  const checkpointed = checkpoints.some((checkpoint) =>
+    check(keyCheckpointMessage(checkpoint), checkpoint),
+  );
+  return checkpointed ? { status: 'mismatch' } : { status: 'unkeyed' };
 }

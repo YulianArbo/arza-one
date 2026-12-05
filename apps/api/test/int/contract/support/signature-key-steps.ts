@@ -4,7 +4,12 @@ import type pg from 'pg';
 
 import type { ChainProtectionView } from '@arza/contracts';
 
+import {
+  chainSealMessage,
+  keyCheckpointMessage,
+} from '../../../../src/modules/contract/domain/signature-chain.js';
 import { runTenantExportWork, runTenantPurgeWork } from '../../../../src/modules/tenancy/index.js';
+import { signatureKeys } from '../../../../src/platform/crypto/signature-keys.js';
 import { testEnv } from '../../../support/test-env.js';
 import type { Person } from '../../iam/support/access-scenario.js';
 import { tenantScope } from '../../iam/support/iam-fixtures.js';
@@ -60,7 +65,10 @@ async function asSchemaOwner(
  * Cambia eventos saltándose las reglas de la evidencia (solo se agregan; todo evento nuevo lleva
  * sello) y las vuelve a dejar como estaban, en la misma transacción.
  */
-async function alterEvents(tenantId: string, sql: string, params: unknown[]): Promise<void> {
+async function alterEvents(
+  tenantId: string,
+  work: (client: pg.Client) => Promise<unknown>,
+): Promise<void> {
   await asSchemaOwner(tenantId, async (client) => {
     const { rows } = await client.query<{ def: string }>(
       `SELECT pg_get_constraintdef(oid) AS def FROM pg_constraint
@@ -68,7 +76,7 @@ async function alterEvents(tenantId: string, sql: string, params: unknown[]): Pr
     );
     await client.query('ALTER TABLE sig_events DROP CONSTRAINT sig_events_mac_check');
     await client.query('ALTER TABLE sig_events DISABLE TRIGGER sig_events_append_only');
-    await client.query(sql, params);
+    await work(client);
     await client.query('ALTER TABLE sig_events ENABLE TRIGGER sig_events_append_only');
     await client.query(
       `ALTER TABLE sig_events ADD CONSTRAINT sig_events_mac_check ${rows[0]?.def ?? ''}`,
@@ -76,13 +84,18 @@ async function alterEvents(tenantId: string, sql: string, params: unknown[]): Pr
   });
 }
 
-/** Deja los eventos del proceso sin sello, como los anteriores al bloque. */
+/** Deja el proceso sin ningún sello, como los anteriores al bloque. */
 export async function makeLegacy(tenantId: string, envelopeId: string): Promise<void> {
-  await alterEvents(
-    tenantId,
-    'UPDATE sig_events SET mac = NULL, mac_key_id = NULL WHERE envelope_id = $1::uuid',
-    [envelopeId],
-  );
+  await alterEvents(tenantId, async (client) => {
+    await client.query(
+      'UPDATE sig_events SET mac = NULL, mac_key_id = NULL WHERE envelope_id = $1::uuid',
+      [envelopeId],
+    );
+    await client.query(
+      'UPDATE sig_envelopes SET head_mac = NULL, head_mac_key_id = NULL WHERE id = $1::uuid',
+      [envelopeId],
+    );
+  });
 }
 
 /** Cambia la IP de un evento. */
@@ -91,11 +104,63 @@ export async function tamperEvent(
   envelopeId: string,
   sequence: number,
 ): Promise<void> {
-  await alterEvents(
-    tenantId,
-    `UPDATE sig_events SET ip = '10.9.9.9' WHERE envelope_id = $1::uuid AND sequence = $2`,
-    [envelopeId, sequence],
+  await alterEvents(tenantId, (client) =>
+    client.query(
+      `UPDATE sig_events SET ip = '10.9.9.9' WHERE envelope_id = $1::uuid AND sequence = $2`,
+      [envelopeId, sequence],
+    ),
   );
+}
+
+/** Quita los eventos del final y deja el proceso como si la cadena terminara en `keep`. */
+export async function truncateChain(
+  tenantId: string,
+  envelopeId: string,
+  keep: number,
+): Promise<void> {
+  await alterEvents(tenantId, async (client) => {
+    await client.query('DELETE FROM sig_events WHERE envelope_id = $1::uuid AND sequence > $2', [
+      envelopeId,
+      keep,
+    ]);
+    await client.query(
+      `UPDATE sig_envelopes SET event_count = $2,
+              last_event_hash = (SELECT hash FROM sig_events
+                                  WHERE envelope_id = $1::uuid AND sequence = $2)
+        WHERE id = $1::uuid`,
+      [envelopeId, keep],
+    );
+  });
+}
+
+/**
+ * Sella una cadena y deja la constancia de la empresa como lo hace el comando, sin recorrer las
+ * demás empresas de la base de pruebas.
+ */
+export async function sealDirectly(scenario: SignatureScenario, envelopeId: string): Promise<void> {
+  const keys = signatureKeys();
+  const at = scenario.clock.now();
+  const tenantId = scenario.tenant.id;
+  await tenantScope(
+    scenario.db,
+    tenantId,
+  )(async (tx) => {
+    const envelope = await tx.sigEnvelope.findUniqueOrThrow({ where: { id: envelopeId } });
+    const content = {
+      envelopeId,
+      eventCount: envelope.eventCount,
+      lastEventHash: envelope.lastEventHash,
+      sealedAt: at,
+    };
+    // El comando de signature-key.int.test.ts pudo sellarla ya (la base de pruebas es compartida).
+    if ((await tx.sigChainSeal.count({ where: { envelopeId, keyId: keys.keyId } })) === 0) {
+      const seal = keys.chainMac(chainSealMessage(content));
+      await tx.sigChainSeal.create({ data: { ...content, tenantId, ...seal } });
+    }
+    if ((await tx.sigKeyCheckpoint.count({ where: { keyId: keys.keyId } })) > 0) return;
+    const checkpoint = keys.chainMac(keyCheckpointMessage({ tenantId, checkedAt: at }));
+    await tx.sigKeyCheckpoint.create({ data: { tenantId, checkedAt: at, ...checkpoint } });
+  });
 }
 
 /** Guarda en el firmante huellas hechas a mano, sin la llave. */

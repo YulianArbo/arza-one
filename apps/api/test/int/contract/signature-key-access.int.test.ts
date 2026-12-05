@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { sealSignatureChains } from '../../../src/modules/contract/application/signature-chain-seals.js';
 import { tenantScope } from '../iam/support/iam-fixtures.js';
-import { makeLegacy, purgeTenant } from './support/signature-key-steps.js';
+import { makeLegacy, purgeTenant, sealDirectly } from './support/signature-key-steps.js';
 import { SignatureScenario } from './support/signature-scenario.js';
 
 // Llave de la firma electrónica (B50, ADR-030): permiso denegado, aislamiento entre empresas y
-// eliminación de empresas para los sellos de las cadenas. Datos ficticios.
+// eliminación de empresas para los sellos de las cadenas y las constancias. Datos ficticios. Los
+// sellos se hacen con sealDirectly: el comando recorre todas las empresas de la base de pruebas y lo
+// prueba solo signature-key.int.test.ts.
 
 const scenario = new SignatureScenario('firma llave acceso');
 /** Empresa que se elimina al final, con una cadena sellada. */
@@ -39,7 +40,7 @@ describe('aislamiento entre empresas', () => {
   it('otra empresa no ve los sellos de esta; nadie los cambia ni los borra', async () => {
     const prepared = await scenario.sentEnvelope(await scenario.sales());
     await makeLegacy(scenario.tenant.id, prepared.envelopeId);
-    await sealSignatureChains(scenario.db, scenario.clock);
+    await sealDirectly(scenario, prepared.envelopeId);
     const foreign = await tenantScope(
       scenario.db,
       scenario.otherTenant.id,
@@ -69,15 +70,16 @@ describe('aislamiento entre empresas', () => {
 });
 
 describe('eliminación de la empresa', () => {
-  it('borrar una empresa borra también los sellos de sus cadenas', async () => {
+  it('borrar una empresa borra también los sellos de sus cadenas y su constancia', async () => {
     const prepared = await doomed.sentEnvelope(await doomed.sales());
     // Una cadena anterior al bloque en la empresa que se elimina, para que tenga sello.
     await makeLegacy(doomed.tenant.id, prepared.envelopeId);
-    await sealSignatureChains(doomed.db, doomed.clock);
+    await sealDirectly(doomed, prepared.envelopeId);
     const scope = tenantScope(doomed.db, doomed.tenant.id);
-    const count = (): Promise<number> =>
-      scope((tx) => tx.sigChainSeal.count({ where: { envelopeId: prepared.envelopeId } }));
-    expect(await count()).toBe(1);
+    const count = async (): Promise<number> =>
+      (await scope((tx) => tx.sigChainSeal.count({ where: { envelopeId: prepared.envelopeId } }))) +
+      (await scope((tx) => tx.sigKeyCheckpoint.count()));
+    expect(await count()).toBe(2);
 
     // Las áreas de la empresa de prueba quedan sin cargo responsable: este caso revisa los sellos;
     // la eliminación con la estructura completa la revisa tenant-purge.int.test.ts.

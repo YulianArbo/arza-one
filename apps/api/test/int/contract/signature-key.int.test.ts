@@ -16,6 +16,7 @@ import {
   protectionOf,
   tamperEvent,
   TEST_KEY,
+  truncateChain,
 } from './support/signature-key-steps.js';
 import { SignatureScenario } from './support/signature-scenario.js';
 
@@ -154,6 +155,13 @@ describe('cadenas anteriores al bloque', () => {
     expect(seals.map((seal) => seal.keyId)).toEqual([original.keyId]);
     const actions = await auditActions(scenario.db, scenario.tenant.id, prepared.envelopeId);
     expect(actions.filter((action) => action === 'signature.chain.seal:success')).toHaveLength(1);
+    const checkpoints = await tenantScope(
+      scenario.db,
+      scenario.tenant.id,
+    )((tx) => tx.sigKeyCheckpoint.findMany());
+    expect(checkpoints.map((checkpoint) => checkpoint.keyId)).toEqual([original.keyId]);
+    const checked = await auditActions(scenario.db, scenario.tenant.id, checkpoints[0]?.id ?? '');
+    expect(checked).toEqual(['signature.key.checkpoint:success']);
     expect(await protectionOf(scenario, prepared)).toEqual({
       status: 'protected_since',
       since: sealedAt.toISOString(),
@@ -177,6 +185,26 @@ describe('cadenas anteriores alteradas', () => {
       scenario.tenant.id,
     )((tx) => tx.sigChainSeal.findMany({ where: { envelopeId: prepared.envelopeId } }));
     expect(seals).toEqual([]);
+    expect(await protectionOf(scenario, prepared)).toEqual({ status: 'mismatch', since: null });
+  });
+});
+
+describe('cadenas recortadas o sin sellos', () => {
+  it('quitar eventos del final de una cadena sellada no coincide con la llave', async () => {
+    const prepared = await scenario.sentEnvelope(await scenario.sales());
+    await scenario.clientSigns(clientEmail(prepared));
+    const before = await scenario.envelope(prepared.director, prepared.contractId);
+    expect(before.chain_protection?.status).toBe('protected');
+    await truncateChain(scenario.tenant.id, prepared.envelopeId, before.events.length - 1);
+    const after = await scenario.envelope(prepared.director, prepared.contractId);
+    expect(after.chain_intact).toBe(true);
+    expect(after.chain_protection).toEqual({ status: 'mismatch', since: null });
+  });
+
+  it('después de la constancia de la empresa, una cadena sin sellos no coincide', async () => {
+    // La constancia de esta empresa la dejó el comando en «cadenas anteriores al bloque».
+    const prepared = await scenario.sentEnvelope(await scenario.sales());
+    await makeLegacy(scenario.tenant.id, prepared.envelopeId);
     expect(await protectionOf(scenario, prepared)).toEqual({ status: 'mismatch', since: null });
   });
 });

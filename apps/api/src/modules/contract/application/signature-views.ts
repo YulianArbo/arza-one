@@ -7,7 +7,7 @@ import {
   type Envelope,
 } from '@arza/contracts';
 
-import type { SigChainSeal, SigEvent } from '../../../generated/prisma/client.js';
+import type { SigChainSeal, SigEvent, SigKeyCheckpoint } from '../../../generated/prisma/client.js';
 import { signatureKeys } from '../../../platform/crypto/signature-keys.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { chainIntact, chainProtection, type KeyedLink } from '../domain/signature-chain.js';
@@ -60,6 +60,18 @@ export async function envelopeSeals(
   return tx.sigChainSeal.findMany({ where: { envelopeId }, orderBy: { sealedAt: 'asc' } });
 }
 
+/** Constancias de la empresa de que ya selló sus cadenas anteriores al B50. */
+export async function keyCheckpoints(tx: TenantTransaction): Promise<SigKeyCheckpoint[]> {
+  return tx.sigKeyCheckpoint.findMany({ orderBy: { checkedAt: 'asc' } });
+}
+
+/** Lo que se necesita para saber qué tan protegida está la cadena de un proceso. */
+export interface EnvelopeChain {
+  readonly events: readonly SigEvent[];
+  readonly seals: readonly SigChainSeal[];
+  readonly checkpoints: readonly SigKeyCheckpoint[];
+}
+
 /** La cadena del proceso, desde la huella del documento, está completa y sin cambios. */
 function envelopeChainIntact(
   envelope: Pick<EnvelopeWithSigners, 'documentSha256' | 'lastEventHash' | 'eventCount'>,
@@ -75,14 +87,21 @@ function envelopeChainIntact(
 
 /** Protección de la cadena con la llave (B50): con la llave actual o una anterior configurada. */
 function protectionView(
-  envelope: Pick<EnvelopeWithSigners, 'id' | 'documentSha256'>,
-  events: readonly SigEvent[],
-  seals: readonly SigChainSeal[],
+  envelope: Pick<EnvelopeWithSigners, 'id' | 'documentSha256' | 'headMac' | 'headMacKeyId'>,
+  chain: EnvelopeChain,
   intact: boolean,
 ): ChainProtectionView {
   const keys = signatureKeys();
   const protection = chainProtection(
-    { genesis: envelope.documentSha256, links: linksOf(events), seals, intact },
+    {
+      envelopeId: envelope.id,
+      genesis: envelope.documentSha256,
+      links: linksOf(chain.events),
+      seals: chain.seals,
+      head: { mac: envelope.headMac, keyId: envelope.headMacKeyId },
+      checkpoints: chain.checkpoints,
+      intact,
+    },
     (message, seal) => keys.chainMacValid(message, seal),
   );
   return {
@@ -131,10 +150,10 @@ function eventView(event: SigEvent, names: ReadonlyMap<string, string>, viewer: 
 
 export function envelopeView(
   envelope: EnvelopeWithSigners,
-  chain: { readonly events: readonly SigEvent[]; readonly seals: readonly SigChainSeal[] },
+  chain: EnvelopeChain,
   viewer: Viewer,
 ): Envelope {
-  const { events, seals } = chain;
+  const { events } = chain;
   const intact = envelopeChainIntact(envelope, events);
   const names = new Map(envelope.signers.map((signer) => [signer.id, signer.name]));
   return {
@@ -164,7 +183,7 @@ export function envelopeView(
     signers: envelope.signers.map((signer) => signerView(signer, viewer)),
     events: events.map((event) => eventView(event, names, viewer)),
     chain_intact: intact,
-    chain_protection: viewer.seesEvidence ? protectionView(envelope, events, seals, intact) : null,
+    chain_protection: viewer.seesEvidence ? protectionView(envelope, chain, intact) : null,
     created_at: envelope.createdAt.toISOString(),
     version: envelope.version,
   };

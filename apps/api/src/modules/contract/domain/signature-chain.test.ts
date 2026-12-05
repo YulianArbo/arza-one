@@ -5,13 +5,17 @@ import { describe, expect, it } from 'vitest';
 import { SignatureKeys } from '../../../platform/crypto/signature-keys.js';
 import {
   chainIntact,
+  chainHeadMessage,
   chainProtection,
   chainSealMessage,
   eventMacMessage,
+  keyCheckpointMessage,
   linkHash,
   type ChainLink,
   type KeyedLink,
+  type StoredChainHead,
   type StoredChainSeal,
+  type StoredKeyCheckpoint,
   type StoredLink,
 } from './signature-chain.js';
 
@@ -100,9 +104,42 @@ function sealOf(chain: readonly StoredLink[], count: number, keys = KEYS): Store
   return { ...content, mac, keyId };
 }
 
-function protection(links: readonly KeyedLink[], seals: readonly StoredChainSeal[] = []) {
+const ENVELOPE = event(1, 'created').envelopeId;
+const TENANT = '0195f3a2-7c41-7b9e-9d2a-000000000001';
+
+/** El sello del final de la cadena tal como la deja la plataforma. */
+function headOf(links: readonly StoredLink[], keys = KEYS): StoredChainHead {
+  const lastEventHash = links.at(-1)?.hash ?? GENESIS;
+  const message = chainHeadMessage({
+    envelopeId: ENVELOPE,
+    eventCount: links.length,
+    lastEventHash,
+  });
+  const { mac, keyId } = keys.chainMac(message);
+  return { mac, keyId };
+}
+
+function checkpointOf(keys = KEYS, tenantId = TENANT): StoredKeyCheckpoint {
+  const content = { tenantId, checkedAt: new Date(Date.UTC(2026, 11, 8, 3, 35)) };
+  const { mac, keyId } = keys.chainMac(keyCheckpointMessage(content));
+  return { ...content, mac, keyId };
+}
+
+function protection(
+  links: readonly KeyedLink[],
+  seals: readonly StoredChainSeal[] = [],
+  extra: { head?: StoredChainHead; checkpoints?: readonly StoredKeyCheckpoint[] } = {},
+) {
   return chainProtection(
-    { genesis: GENESIS, links, seals, intact: chainIntact(GENESIS, links) },
+    {
+      envelopeId: ENVELOPE,
+      genesis: GENESIS,
+      links,
+      seals,
+      head: extra.head ?? headOf(links),
+      checkpoints: extra.checkpoints ?? [],
+      intact: chainIntact(GENESIS, links),
+    },
     check,
   );
 }
@@ -163,8 +200,51 @@ describe('protección de la cadena con la llave: alteraciones (B50)', () => {
   });
 
   it('una cadena que no está íntegra no coincide con la llave', () => {
-    expect(
-      chainProtection({ genesis: GENESIS, links: keyed(CHAIN), seals: [], intact: false }, check),
-    ).toEqual({ status: 'mismatch' });
+    const links = keyed(CHAIN);
+    const input = { envelopeId: ENVELOPE, genesis: GENESIS, links, seals: [], checkpoints: [] };
+    expect(chainProtection({ ...input, head: headOf(links), intact: false }, check)).toEqual({
+      status: 'mismatch',
+    });
+  });
+});
+
+describe('final de la cadena y constancia de la empresa (B50)', () => {
+  it('quitar eventos del final no coincide, aunque los que quedan estén sellados', () => {
+    const links = keyed(CHAIN);
+    const cut = links.slice(0, 2);
+    expect(chainIntact(GENESIS, cut)).toBe(true);
+    expect(protection(cut, [], { head: headOf(links) })).toEqual({ status: 'mismatch' });
+    expect(protection(cut, [], { head: { mac: null, keyId: null } })).toEqual({
+      status: 'mismatch',
+    });
+    expect(protection(links, [], { head: headOf(links, OTHER) })).toEqual({ status: 'mismatch' });
+  });
+
+  it('una cadena anterior sellada lleva el sello de su final', () => {
+    const legacy = keyed(CHAIN, 3);
+    const seal = sealOf(CHAIN, 3);
+    expect(protection(legacy, [seal]).status).toBe('protected_since');
+    expect(protection(legacy, [seal], { head: { mac: null, keyId: null } })).toEqual({
+      status: 'mismatch',
+    });
+  });
+
+  it('sin constancia, una cadena sin sello es anterior al bloque; con ella, no coincide', () => {
+    const legacy = keyed(CHAIN, 3);
+    const none = { mac: null, keyId: null };
+    expect(protection(legacy, [], { head: none })).toEqual({ status: 'unkeyed' });
+    expect(protection(legacy, [], { head: none, checkpoints: [checkpointOf()] })).toEqual({
+      status: 'mismatch',
+    });
+    // Una constancia que no coincide con la llave no cuenta.
+    const forged = { ...checkpointOf(), tenantId: '0195f3a2-7c41-7b9e-9d2a-000000000002' };
+    expect(protection(legacy, [], { head: none, checkpoints: [forged] })).toEqual({
+      status: 'unkeyed',
+    });
+    // Las cadenas selladas siguen protegidas desde su sello.
+    const seal = sealOf(CHAIN, 3);
+    expect(protection(legacy, [seal], { checkpoints: [checkpointOf()] }).status).toBe(
+      'protected_since',
+    );
   });
 });
