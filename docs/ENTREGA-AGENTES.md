@@ -1,5 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
+**Mantenimiento, 05/12/2026 (Claude Code).** Para quien continúe:
+
+1. El plan de limpieza tiene lotes L0 a L5. L0 (acceso a archivos) y L1 (respaldos) están hechos; L2 es el PR #126; L3 es este cambio. Quedan L4 (carpetas viejas) y L5 (variables y exportaciones sin uso), cada uno con aprobación propia.
+2. **El repositorio es público.** No escriba en commits, PR ni documentos detalles de fallas sin corregir, datos de usuarios ni rutas del equipo del propietario. No registre un runner propio ni active `CI_RUNNER` sin una decisión nueva del propietario.
+3. La ADR-025, su referencia en la ADR-024 y su fila en `docs/adr/README.md` siguen sin commit en la carpeta principal, hasta que el propietario decida.
+4. La carpeta principal está en la rama `feat/b49-e4-organigrama`, 30 commits por detrás de `main`. Tiene cambios sin guardar del propietario: no la cambie de rama ni descarte nada. Trabaje en copias aisladas desde `origin/main`.
+5. Sus notas locales viejas de `docs/ESTADO-PROYECTO.md` y `docs/ENTREGA-AGENTES.md` quedaron fuera de este cambio porque reemplazaban texto más reciente de `main`.
+
 **B49 E5, 28/11/2026 (Codex).** La rama codex/b49-e5-talento-certificados está en el árbol aislado .codex-b49-e5. Conserva separados los cambios del propietario en el árbol principal. Los certificados se renderizan mediante Documentos, pero se entregan por Talento Humano. Consulte [B49](bloques/B49.md) para la configuración de FT-GTH-096, las comprobaciones y lo que sigue pendiente.
 
 **B48, 27/11/2026 (Claude Code).** Rama `feat/b48-multiempresa`. Decisiones en `docs/bloques/B48-cierre.md`; ficha del módulo en `docs/manual/datos/multiempresa.md`; ADR-028. Puntos para quien continúe:
