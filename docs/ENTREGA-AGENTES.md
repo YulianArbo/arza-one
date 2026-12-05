@@ -3,8 +3,8 @@
 **Mantenimiento, 05/12/2026 (Claude Code).** Para quien continúe:
 
 1. El plan de limpieza tiene lotes L0 a L5. L0 (acceso a archivos) y L1 (respaldos) están hechos; L2 es el PR #126; L3 es este cambio. Quedan L4 (carpetas viejas) y L5 (variables y exportaciones sin uso), cada uno con aprobación propia.
-2. **El repositorio es público.** No escriba en commits, PR ni documentos detalles de fallas sin corregir, datos de usuarios ni rutas del equipo del propietario. No registre un runner propio ni active `CI_RUNNER` sin una decisión nueva del propietario.
-3. La ADR-025, su referencia en la ADR-024 y su fila en `docs/adr/README.md` siguen sin commit en la carpeta principal, hasta que el propietario decida.
+2. **El repositorio estaba público;** el propietario decidió el 05/12/2026 que sea privado. Confirme la visibilidad con `gh repo view --json visibility`. Mientras sea público, no escriba en commits, PR ni documentos detalles de fallas sin corregir, datos de usuarios ni rutas del equipo del propietario. No registre un runner propio ni active `CI_RUNNER` sin una decisión nueva del propietario.
+3. La ADR-025 y sus referencias entraron con el PR del lote L3. Su supuesto de repositorio privado vuelve a cumplirse cuando el propietario cambie la visibilidad. La guía que cita, `docs/runbooks/runner-propio-wsl2.md`, no existe en ninguna rama: falta escribirla antes de volver a usar el runner.
 4. La carpeta principal está en la rama `feat/b49-e4-organigrama`, 30 commits por detrás de `main`. Tiene cambios sin guardar del propietario: no la cambie de rama ni descarte nada. Trabaje en copias aisladas desde `origin/main`.
 5. Sus notas locales viejas de `docs/ESTADO-PROYECTO.md` y `docs/ENTREGA-AGENTES.md` quedaron fuera de este cambio porque reemplazaban texto más reciente de `main`.
 
