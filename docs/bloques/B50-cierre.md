@@ -12,18 +12,19 @@ evidencia». Desde este bloque la plataforma la usa: lo que respalda un enlace d
 una cadena de eventos solo lo puede producir la plataforma, que es la única que tiene la llave.
 Usted aprobó las once decisiones del bloque y los tres puntos del plan; están al final.
 
-| Pieza                         | Qué hace, en palabras sencillas                                                                                                                                                                                                                                                               |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| La llave al arrancar          | La API y el worker no arrancan si falta la llave, si tiene menos de 32 caracteres o si dice «REEMPLAZAR». La API además exige que sea distinta de las llaves de antifalsificación y de cifrado. En el registro aparece solo un identificador, nunca la llave                                  |
-| Enlace, código y confirmación | Lo que la base guarda de cada enlace, código de seis números y confirmación del código se calcula con la llave. Se emiten igual desde el correo (worker) y desde el portal del cliente                                                                                                        |
-| Sello de cada evento          | Cada paso nuevo de la cadena (abrió, pidió el código, firmó…) queda con su huella de siempre **y** con un sello hecho con la llave. La base de datos rechaza un paso nuevo sin sello                                                                                                          |
-| Cadenas anteriores            | Los procesos firmados antes de este bloque **no se reescriben**. El comando `pnpm firmas:sellar-cadenas` les pone un sello con fecha; se puede correr varias veces sin duplicar nada y deja auditoría. Una cadena alterada no se sella: el comando lo avisa                                   |
-| Rotación                      | La llave nueva va en `SIGNATURE_HMAC_KEY` y las anteriores en `SIGNATURE_HMAC_KEY_PREVIOUS`, solo para comprobar. Lo emitido con una llave anterior sigue sirviendo mientras esté configurada                                                                                                 |
-| Pestaña **Firmas**            | Junto a «Cadena de eventos intacta» aparece, solo para quien puede ver las evidencias, uno de cuatro textos: «Cadena íntegra y protegida con la llave de la plataforma», «Íntegra; protegida desde el dd/mm/aaaa», «Íntegra, sin llave (anterior a este bloque)» o «No coincide con la llave» |
-| Certificado de evidencia      | Sin cambios: sigue mostrando la huella SHA-256 de cada paso, que cualquiera puede recalcular                                                                                                                                                                                                  |
+| Pieza                         | Qué hace, en palabras sencillas                                                                                                                                                                                                                                                                                                           |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| La llave al arrancar          | La API y el worker no arrancan si falta la llave, si tiene menos de 32 caracteres o si dice «REEMPLAZAR». La API además exige que sea distinta de las llaves de antifalsificación y de cifrado. En el registro aparece solo un identificador, nunca la llave                                                                              |
+| Enlace, código y confirmación | Lo que la base guarda de cada enlace, código de seis números y confirmación del código se calcula con la llave. Se emiten igual desde el correo (worker) y desde el portal del cliente                                                                                                                                                    |
+| Sello de cada evento          | Cada paso nuevo de la cadena (abrió, pidió el código, firmó…) queda con su huella de siempre **y** con un sello hecho con la llave. La base de datos rechaza un paso nuevo sin sello. El proceso guarda además un sello de cuántos pasos tiene y cuál es el último                                                                        |
+| Cadenas anteriores            | Los procesos firmados antes de este bloque **no se reescriben**. El comando `pnpm firmas:sellar-cadenas` les pone un sello con fecha; se puede correr varias veces sin duplicar nada y deja auditoría. Una cadena alterada no se sella: el comando lo avisa. Deja en cada empresa una constancia con la llave de que ya selló sus cadenas |
+| Rotación                      | La llave nueva va en `SIGNATURE_HMAC_KEY` y las anteriores en `SIGNATURE_HMAC_KEY_PREVIOUS`, solo para comprobar. Lo emitido con una llave anterior sigue sirviendo mientras esté configurada                                                                                                                                             |
+| Pestaña **Firmas**            | Junto a «Cadena de eventos intacta» aparece, solo para quien puede ver las evidencias, uno de cuatro textos: «Cadena íntegra y protegida con la llave de la plataforma», «Íntegra; protegida desde el dd/mm/aaaa», «Íntegra, sin llave (anterior a este bloque)» o «No coincide con la llave»                                             |
+| Certificado de evidencia      | Sin cambios: sigue mostrando la huella SHA-256 de cada paso, que cualquiera puede recalcular                                                                                                                                                                                                                                              |
 
 **Migración nueva:** `20261207000000_sig_signature_key` (columnas `mac` y `mac_key_id` en
-`sig_events`, tabla `sig_chain_seals`). Diccionario en [`sig.md`](../manual/datos/sig.md).
+`sig_events`, `head_mac` y `head_mac_key_id` en `sig_envelopes`, tablas `sig_chain_seals` y
+`sig_key_checkpoints`). Diccionario en [`sig.md`](../manual/datos/sig.md).
 **Decisión técnica:** [ADR-030](../adr/030-llave-de-la-firma-electronica.md). **Rutas nuevas de la
 API:** ninguna; el listado de procesos trae el campo nuevo `chain_protection` (OpenAPI actualizado).
 
@@ -75,10 +76,10 @@ API:** ninguna; el listado de procesos trae el campo nuevo `chain_protection` (O
 Todo con datos y llaves ficticias, el 05/12/2026, en la copia aislada de la rama:
 
 - **Unitarias:** derivación de la llave, sello y estado de protección, y validación al arrancar:
-  29/29 (`signature-keys.test.ts`, `signature-chain.test.ts`, `load-config.test.ts`) más las del
+  32/32 (`signature-keys.test.ts`, `signature-chain.test.ts`, `load-config.test.ts`) más las del
   worker (`load-worker-config.test.ts`). Pantalla de Firmas: 15/15.
 - **Integración** (PostgreSQL y Valkey en contenedores desechables, migraciones desde cero):
-  `signature-key` y `signature-key-access` 9/9 en una sola corrida. Las del B25 (`signature-journey`,
+  `signature-key` y `signature-key-access` 11/11 en una sola corrida. Las del B25 (`signature-journey`,
   `signature-rules`, `signature-access`, `signature-edges`, `signature-amendment`) junto con
   `migrations`, `database-permissions` y `tenant-isolation`: 58/60 en una corrida seguida; los dos
   casos que agotaron el tiempo de espera para abrir una transacción (falta de memoria del equipo)
@@ -86,9 +87,10 @@ Todo con datos y llaves ficticias, el 05/12/2026, en la copia aislada de la rama
 - **Análisis:** formato (`prettier`) y ESLint sin errores en todos los archivos cambiados; tipado
   (`tsc`) de todos los paquetes y dependencias entre módulos (`pnpm boundaries`).
 - **Revisión interna de seguridad** del cambio (comparaciones en tiempo constante, separación de
-  mensajes, rotación, función de la base, permisos y registros), sin hallazgos que bloqueen. Se
-  ajustó la función de sellado para fijar su ruta de búsqueda como las demás funciones del sistema.
-  No reemplaza la revisión externa.
+  mensajes, rotación, función de la base, permisos y registros), sin hallazgos que bloqueen. A raíz
+  de ella se fijó la ruta de búsqueda de la función de sellado como en las demás funciones del
+  sistema, y con su aprobación del 05/12/2026 se agregaron el sello del final de la cadena y la
+  constancia de sellado por empresa. No reemplaza la revisión externa.
 - **No se corrió en este equipo:** la migración sobre la versión anterior
   (`infra/scripts/ci/migrations-upgrade.sh`, instala y compila la versión anterior aparte), la
   revisión de código sin uso (`knip`), la suite completa de integración, la del navegador
@@ -128,6 +130,10 @@ Decisiones técnicas que tomé y que quedan en la ADR-030:
   para no dar por buena una alteración.
 - El sello de cada evento se calcula sobre su contenido, no solo sobre su huella: así cambiar un
   byte de un evento da «No coincide con la llave» aunque alguien recalcule las huellas.
+- Aprobado por usted el 05/12/2026 («Sí, hágalos»): el proceso guarda un sello con la llave de
+  cuántos pasos tiene su cadena y cuál es el último, y el comando deja en cada empresa una
+  constancia con la llave de que ya selló sus cadenas. Desde esa constancia, una cadena de la
+  empresa sin ningún sello dice «No coincide con la llave».
 
 ## Qué quedó pendiente
 

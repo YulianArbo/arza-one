@@ -3,7 +3,7 @@
 **B50 construido y en revisión, 05/12/2026 (Claude Code).** El propietario aprobó el plan y tres puntos («Apruebo todo»). Rama `feat/b50-llave-de-firma-electronica` desde `origin/main` (`38afbc11`), con commits locales y sin push. **Bloque crítico: requiere revisión externa.**
 
 - `SIGNATURE_HMAC_KEY` ya se usa: huellas con llave del enlace, el código y la confirmación; sello con llave en cada evento nuevo de la cadena; sello de las cadenas anteriores con `pnpm firmas:sellar-cadenas`; rotación con `SIGNATURE_HMAC_KEY_PREVIOUS`. ADR-030.
-- Migración `20261207000000_sig_signature_key` (columnas `mac` y `mac_key_id` en `sig_events`, tabla `sig_chain_seals`). La API y el worker no arrancan sin la llave.
+- Migración `20261207000000_sig_signature_key` (columnas `mac` y `mac_key_id` en `sig_events`, `head_mac` y `head_mac_key_id` en `sig_envelopes`, tablas `sig_chain_seals` y `sig_key_checkpoints`). La API y el worker no arrancan sin la llave.
 - Pestaña Firmas: texto de protección de la cadena, solo con `signature.evidence.read`.
 - Verificado en este equipo: unitarias, pantalla de Firmas, integración de la llave 9/9 y del B25 con migraciones, permisos y aislamiento; formato, ESLint de los archivos cambiados y tipado. Detalle en `docs/bloques/B50-cierre.md`. La migración sobre la versión anterior y la suite completa las confirma la CI.
 - Pendientes: autorización de push y PR, revisión externa, generar y guardar la llave en cada servidor y sellar las cadenas al desplegar.

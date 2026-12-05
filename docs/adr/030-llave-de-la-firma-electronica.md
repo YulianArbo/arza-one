@@ -23,10 +23,16 @@ reescribe.
    una con su prefijo. Las emiten la API, el worker y el portal del cliente con la misma pieza.
 3. Cada evento nuevo de `sig_events` guarda `mac` (HMAC-SHA256 con la llave de la cadena sobre la
    huella anterior y el contenido canónico del evento) y `mac_key_id`. La base rechaza un evento
-   nuevo sin sello (regla `NOT VALID`: no revisa las filas anteriores).
+   nuevo sin sello (regla `NOT VALID`: no revisa las filas anteriores). Cada proceso guarda además
+   el sello con la llave del final de su cadena (`head_mac`): cuántos eventos tiene y la huella del
+   último. Se renueva con cada evento nuevo y al sellar una cadena anterior; una cadena con algo
+   sellado cuyo final no coincide con ese sello no coincide con la llave.
 4. Las cadenas anteriores al bloque se sellan con `pnpm firmas:sellar-cadenas` en
    `sig_chain_seals` (solo inserción, uno por cadena y por llave). El sello cubre la cadena hasta
-   su último evento y su fecha; protege desde esa fecha y no prueba nada anterior.
+   su último evento y su fecha; protege desde esa fecha y no prueba nada anterior. El comando deja
+   además en cada empresa una constancia con la llave (`sig_key_checkpoints`): desde ella, una
+   cadena de esa empresa sin ningún sello no coincide con la llave, porque ninguna cadena legítima
+   queda así.
 5. Rotación: la llave nueva va en `SIGNATURE_HMAC_KEY`; las anteriores en
    `SIGNATURE_HMAC_KEY_PREVIOUS`, solo para comprobar. Las llaves anteriores se conservan mientras se
    conserve la evidencia (mínimo diez años, numeral 19.3).
@@ -69,4 +75,5 @@ Pruebas unitarias de la derivación, del sello y del estado de protección
 validación al arrancar en la API y el worker, y de integración en
 `test/int/contract/signature-key.int.test.ts` (huellas sin llave rechazadas, rotación, evento sin
 sello rechazado, alteración y sellado repetible con auditoría) y
-`signature-key-access.int.test.ts` (permiso denegado, aislamiento y eliminación de empresas).
+`signature-key-access.int.test.ts` (permiso denegado, aislamiento y eliminación de empresas). Los
+casos de cadena recortada y de cadena sin sellos después de la constancia están en ambos niveles.

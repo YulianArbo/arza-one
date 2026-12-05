@@ -67,6 +67,7 @@ Tipos exactos, restricciones e índices de las tablas de la firma electrónica (
 | `seal_status`               | text        | No   | `none`, `pending` (el worker arma el firmado) o `ready`                    |
 | `signed_file_id`, `_sha256` |             | Sí   | El PDF firmado (original + página de firmas + certificado) y su huella     |
 | `seal_certificate_sha256`   | text        | Sí   | Huella del certificado que selló el PDF (B43); no cambia una vez escrita   |
+| `head_mac`, `head_mac_key_id` | text      | Sí   | Sello con la llave del final de la cadena: cantidad de eventos y huella del último (`chainHeadMessage()`, B50). Se renueva con cada evento y al sellar una cadena anterior |
 | `evidence_file_id`          | uuid        | Sí   | El certificado de evidencia, aparte                                        |
 | `verification_code`         | text        | Sí   | `XXXX-XXXX-XXXX`, único; para la verificación pública                      |
 | control                     |             |      | Columnas de control                                                        |
@@ -119,8 +120,10 @@ registrados no cambian.
 La huella de cada evento se calcula sobre sus datos y la huella anterior; la primera parte de la
 huella del documento. `chainIntact()` comprueba que la cadena esté completa y sin cambios. El sello
 (`eventMacMessage()`) es un HMAC-SHA256 sobre lo mismo, con la llave de la cadena que se deriva de
-`SIGNATURE_HMAC_KEY`: solo la plataforma lo puede calcular. `chainProtection()` dice si la cadena
-está protegida, protegida desde una fecha, sin llave (anterior al B50) o si no coincide con la llave.
+`SIGNATURE_HMAC_KEY`: solo la plataforma lo puede calcular. El sello del final de la cadena, en
+`sig_envelopes`, cubre cuántos eventos tiene y cuál es el último. `chainProtection()` dice si la
+cadena está protegida, protegida desde una fecha, sin llave (anterior al B50) o si no coincide con
+la llave.
 
 ## sig_chain_seals · Sellos de las cadenas anteriores (B50)
 
@@ -137,6 +140,20 @@ Las escribe `pnpm firmas:sellar-cadenas` después del despliegue del B50 y de ca
 llave. Solo se agregan (`sig_append_only`); seguridad por fila forzada, política `_purge` para la
 eliminación de la empresa y `SELECT`, `INSERT` para `app_user`. El sello protege desde su fecha; no
 prueba nada anterior.
+
+## sig_key_checkpoints · Constancias de sellado por empresa (B50)
+
+| Columna               | Tipo        | Nulo | Regla                                                             |
+| --------------------- | ----------- | ---- | ----------------------------------------------------------------- |
+| `id`, `tenant_id`     | uuid        | No   | Llave primaria y empresa                                          |
+| `key_id`              | text        | No   | Identificador de la llave; único por empresa                      |
+| `mac`                 | text        | No   | HMAC-SHA256 de empresa y fecha (`keyCheckpointMessage()`)         |
+| `checked_at`          | timestamptz | No   | Cuándo el comando terminó de sellar las cadenas de la empresa     |
+
+La escribe `pnpm firmas:sellar-cadenas` en cada empresa activa, una vez por llave, con auditoría
+`signature.key.checkpoint`. Desde ella, una cadena de la empresa sin ningún sello ya no puede ser
+anterior al B50. Solo se agregan; seguridad por fila forzada, política `_purge` y `SELECT`,
+`INSERT` para `app_user`.
 
 ## sig_verifications · Consultas a la verificación pública
 
@@ -156,7 +173,8 @@ pertenece a ninguna empresa.
 Son de `migration_user` (`SECURITY DEFINER`) y solo devuelven identificadores:
 `sig_find_signer_link(huella)` (la página de firma), `sig_find_signed_document(código, huella)` (la
 verificación pública), `sig_tenants_with_work()` y `sig_tenants_with_follow_up()` (el worker) y
-`sig_tenants_with_unsealed_chains(llave)` (el comando de sellado, B50).
+`sig_tenants_to_seal(llave)` (el comando de sellado, B50: empresas sin constancia de esa llave o
+con cadenas anteriores sin su sello).
 
 ## Cambios en Contratos
 
