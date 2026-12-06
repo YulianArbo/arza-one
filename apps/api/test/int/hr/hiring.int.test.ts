@@ -106,12 +106,17 @@ async function activatedEmployee(context: HiringContext): Promise<LinkedEmployee
   expect(linked.onboardingTasks.map(({ kind }) => kind)).toEqual(
     expect.arrayContaining(['induction', 'medical_exam', 'equipment']),
   );
-  expect(linked.fileChecklist).toHaveLength(13);
+  // La vinculación deja recibidos el contrato y la autorización de datos; el resto de RE-GTH-002
+  // queda pendiente sin fila hasta que alguien lo toca (B51, E3).
+  expect(linked.fileChecklist.map(({ item }) => item).sort()).toEqual([
+    'data_authorization',
+    'signed_contract',
+  ]);
   const detail = await scenario.get(
     `/v1/hr/employees/${context.employee.id}`,
     context.recruiter.session,
   );
-  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(13);
+  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(20);
   expect((await activation(context.recruiter.session, context.employee.id)).status).toBe(204);
   return linked;
 }
@@ -125,7 +130,7 @@ async function supportDownloads(context: HiringContext): Promise<void> {
     );
   const colleague = await scenario.person('colega-th', ['TALENTO_HUMANO']);
   expect((await link(colleague, 'signed_contract')).status).toBe(200);
-  expect((await link(colleague, 'education')).status).toBe(404);
+  expect((await link(colleague, 'resume')).status).toBe(404);
   expect((await link(context.director, 'signed_contract')).status).toBe(403);
   expect((await link(context.contributor, 'signed_contract')).status).toBe(403);
   const outsider = await scenario.person('otra-th', ['TALENTO_HUMANO'], {
@@ -137,7 +142,7 @@ async function supportDownloads(context: HiringContext): Promise<void> {
 /** Expediente e inducción: permisos del archivo y cierre de una tarea. */
 async function fileAndInduction(context: HiringContext, linked: LinkedEmployee): Promise<void> {
   const recordPath = `/v1/hr/employees/${context.employee.id}`;
-  const updatePath = `${recordPath}/file/education`;
+  const updatePath = `${recordPath}/file/resume`;
   const denied = await putVersioned(
     scenario,
     updatePath,
@@ -167,7 +172,7 @@ async function fileAndInduction(context: HiringContext, linked: LinkedEmployee):
     (await scenario.get(recordPath, context.recruiter.session)).body,
   );
   expect(updated.file).toContainEqual(
-    expect.objectContaining({ item: 'education', status: 'received', version: 2 }),
+    expect.objectContaining({ item: 'resume', status: 'received', version: 2 }),
   );
   expect(updated.onboarding).toContainEqual(
     expect.objectContaining({ id: induction.id, done_on: doneOn, version: 2 }),

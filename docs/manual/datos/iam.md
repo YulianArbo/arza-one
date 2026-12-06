@@ -174,7 +174,7 @@ modificar, pero no borrar. Ninguna búsqueda sin empresa las necesita.
 
 ## iam_permissions · Catálogo de permisos (B10)
 
-Los 228 permisos del anexo G. **Es el mismo para todas las empresas**: no lleva `tenant_id` ni
+Los 229 permisos del anexo G. **Es el mismo para todas las empresas**: no lleva `tenant_id` ni
 seguridad por fila, porque no tiene datos de ninguna. Lo mantiene igual a `packages/contracts` la
 semilla (`pnpm db:seed`); la API solo lo lee. Un permiso que sale del catálogo queda con
 `deleted_at`. La tabla legible de qué tiene cada rol está en

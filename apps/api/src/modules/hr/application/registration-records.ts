@@ -1,11 +1,11 @@
-import { FILE_ITEMS, type RegisterEmployee } from '@arza/contracts';
+import type { RegisterEmployee } from '@arza/contracts';
 
 import { Prisma, type HrContract } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { fromCalendarDate } from '../../core/index.js';
 
 // Registros que acompañan la ficha del personal que ya trabajaba (B51, E1): el contrato vigente
-// «registrado», sin firma electrónica, y la lista del expediente con lo que ya se recibió.
+// «registrado», sin firma electrónica.
 
 /** El contrato vigente queda registrado, con su PDF si se adjuntó. */
 export async function createRegisteredContract(
@@ -29,27 +29,6 @@ export async function createRegisteredContract(
       sentBy: actor.userId,
       requestKey: key,
     },
-  });
-}
-
-/** La autorización de datos se recibe al registrar; el contrato, si se adjuntó su PDF. */
-export async function createChecklist(
-  tx: TenantTransaction,
-  tenantId: string,
-  employeeId: string,
-  contractFileId: string | null,
-): Promise<void> {
-  await tx.hrFileChecklistItem.createMany({
-    data: Object.keys(FILE_ITEMS).map((item) => {
-      const contract = item === 'signed_contract' && contractFileId !== null;
-      return {
-        tenantId,
-        employeeId,
-        item,
-        status: contract || item === 'data_authorization' ? 'received' : 'pending',
-        documentId: contract ? contractFileId : null,
-      };
-    }),
   });
 }
 

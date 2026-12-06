@@ -1,5 +1,6 @@
 export * from './selection.js';
 export * from './employees.js';
+export * from './employee-file.js';
 export * from './labor-rules.js';
 export * from './absences.js';
 export * from './payroll.js';

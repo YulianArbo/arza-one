@@ -16,36 +16,36 @@ datasource db {
 
 /// Empresas inquilinas (M00). La fila de una empresa solo es visible dentro de su propio contexto.
 model Tenant {
-  id                       String                    @id @default(uuid(7)) @db.Uuid
-  legalName                String                    @map("legal_name")
-  tradeName                String?                   @map("trade_name")
-  taxId                    String                    @unique @map("tax_id")
-  status                   String                    @default("active")
-  settings                 Json                      @default("{}")
-  createdAt                DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy                String?                   @map("created_by") @db.Uuid
-  updatedAt                DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy                String?                   @map("updated_by") @db.Uuid
-  version                  Int                       @default(1)
-  deletedAt                DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  id                       String                      @id @default(uuid(7)) @db.Uuid
+  legalName                String                      @map("legal_name")
+  tradeName                String?                     @map("trade_name")
+  taxId                    String                      @unique @map("tax_id")
+  status                   String                      @default("active")
+  settings                 Json                        @default("{}")
+  createdAt                DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                String?                     @map("created_by") @db.Uuid
+  updatedAt                DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy                String?                     @map("updated_by") @db.Uuid
+  version                  Int                         @default(1)
+  deletedAt                DateTime?                   @map("deleted_at") @db.Timestamptz(6)
   /// Plan y límites que rigen (B48). null en usuarios es «sin tope».
-  plan                     String                    @default("professional")
-  limitInternalUsers       Int?                      @default(50) @map("limit_internal_users")
-  limitPortalUsers         Int?                      @default(200) @map("limit_portal_users")
-  limitStorageMb           Int                       @default(51200) @map("limit_storage_mb")
-  limitAiAssistant         Boolean                   @default(true) @map("limit_ai_assistant")
-  brandDisplayName         String?                   @map("brand_display_name")
-  brandColor               String?                   @map("brand_color")
-  brandLogoFileId          String?                   @map("brand_logo_file_id") @db.Uuid
-  suspendedAt              DateTime?                 @map("suspended_at") @db.Timestamptz(6)
-  suspensionReason         String?                   @map("suspension_reason")
-  deletionRequestedAt      DateTime?                 @map("deletion_requested_at") @db.Timestamptz(6)
-  deletionDueOn            DateTime?                 @map("deletion_due_on") @db.Date
-  deletionReason           String?                   @map("deletion_reason")
-  deletionExportId         String?                   @map("deletion_export_id") @db.Uuid
-  closedAt                 DateTime?                 @map("closed_at") @db.Timestamptz(6)
-  filesPurgedAt            DateTime?                 @map("files_purged_at") @db.Timestamptz(6)
-  closingManifestSha256    String?                   @map("closing_manifest_sha256")
+  plan                     String                      @default("professional")
+  limitInternalUsers       Int?                        @default(50) @map("limit_internal_users")
+  limitPortalUsers         Int?                        @default(200) @map("limit_portal_users")
+  limitStorageMb           Int                         @default(51200) @map("limit_storage_mb")
+  limitAiAssistant         Boolean                     @default(true) @map("limit_ai_assistant")
+  brandDisplayName         String?                     @map("brand_display_name")
+  brandColor               String?                     @map("brand_color")
+  brandLogoFileId          String?                     @map("brand_logo_file_id") @db.Uuid
+  suspendedAt              DateTime?                   @map("suspended_at") @db.Timestamptz(6)
+  suspensionReason         String?                     @map("suspension_reason")
+  deletionRequestedAt      DateTime?                   @map("deletion_requested_at") @db.Timestamptz(6)
+  deletionDueOn            DateTime?                   @map("deletion_due_on") @db.Date
+  deletionReason           String?                     @map("deletion_reason")
+  deletionExportId         String?                     @map("deletion_export_id") @db.Uuid
+  closedAt                 DateTime?                   @map("closed_at") @db.Timestamptz(6)
+  filesPurgedAt            DateTime?                   @map("files_purged_at") @db.Timestamptz(6)
+  closingManifestSha256    String?                     @map("closing_manifest_sha256")
   tenantExports            TenantExport[]
   outboxEvents             OutboxEvent[]
   users                    User[]
@@ -75,6 +75,7 @@ model Tenant {
   hrEmployeeChanges        HrEmployeeChange[]
   hrEmploymentCertificates HrEmploymentCertificate[]
   hrPositionAssignments    HrPositionAssignment[]
+  hrFileRequirements       HrPositionFileRequirement[]
   hrPositionReviews        HrPositionReview[]
   parameters               Parameter[]
   holidays                 Holiday[]
@@ -153,6 +154,7 @@ model Tenant {
   hrContracts              HrContract[]
   hrOnboardingTasks        HrOnboardingTask[]
   hrFileChecklist          HrFileChecklistItem[]
+  hrFileSupports           HrFileSupport[]
   hrLeaveRequests          HrLeaveRequest[]
   hrOvertime               HrOvertime[]
   hrPayrollPeriods         HrPayrollPeriod[]
@@ -760,25 +762,26 @@ model OrgUnit {
 
 /// Cargos del organigrama (DC-SGC-001): a qué proceso pertenecen y a qué cargo reportan.
 model Position {
-  id           String                 @id @default(uuid(7)) @db.Uuid
-  tenantId     String                 @map("tenant_id") @db.Uuid
-  orgUnitId    String                 @map("org_unit_id") @db.Uuid
-  name         String
-  reportsToId  String?                @map("reports_to_id") @db.Uuid
-  isActive     Boolean                @default(true) @map("is_active")
-  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy    String?                @map("created_by") @db.Uuid
-  updatedAt    DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy    String?                @map("updated_by") @db.Uuid
-  version      Int                    @default(1)
-  deletedAt    DateTime?              @map("deleted_at") @db.Timestamptz(6)
-  tenant       Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  orgUnit      OrgUnit                @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
-  reportsTo    Position?              @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
-  subordinates Position[]             @relation("PositionTree")
-  ledUnits     OrgUnit[]              @relation("OrgUnitOwner")
-  users        User[]
-  assignments  HrPositionAssignment[]
+  id               String                      @id @default(uuid(7)) @db.Uuid
+  tenantId         String                      @map("tenant_id") @db.Uuid
+  orgUnitId        String                      @map("org_unit_id") @db.Uuid
+  name             String
+  reportsToId      String?                     @map("reports_to_id") @db.Uuid
+  isActive         Boolean                     @default(true) @map("is_active")
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?                     @map("created_by") @db.Uuid
+  updatedAt        DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?                     @map("updated_by") @db.Uuid
+  version          Int                         @default(1)
+  deletedAt        DateTime?                   @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  orgUnit          OrgUnit                     @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
+  reportsTo        Position?                   @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
+  subordinates     Position[]                  @relation("PositionTree")
+  ledUnits         OrgUnit[]                   @relation("OrgUnitOwner")
+  users            User[]
+  assignments      HrPositionAssignment[]
+  fileRequirements HrPositionFileRequirement[]
 
   @@unique([tenantId, id])
   @@index([tenantId, orgUnitId])
@@ -4413,6 +4416,7 @@ model HrEmployee {
   contracts        HrContract[]
   onboardingTasks  HrOnboardingTask[]
   fileChecklist    HrFileChecklistItem[]
+  fileSupports     HrFileSupport[]
   leaveRequests    HrLeaveRequest[]
   overtime         HrOvertime[]
   novelties        HrPayrollNovelty[]
@@ -4605,13 +4609,46 @@ model HrOnboardingTask {
 
 /// Lista de chequeo de la historia laboral: información restringida.
 model HrFileChecklistItem {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  tenantId        String     @map("tenant_id") @db.Uuid
+  employeeId      String     @map("employee_id") @db.Uuid
+  item            String
+  status          String     @default("pending")
+  documentId      String?    @map("document_id") @db.Uuid
+  note            String?
+  /// Motivo del último rechazo del soporte (B51, E3); el ítem vuelve a quedar pendiente.
+  rejectionReason String?    @map("rejection_reason")
+  /// Última decisión de Talento Humano sobre el ítem: quién y cuándo verificó.
+  reviewedBy      String?    @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?  @map("reviewed_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?    @map("created_by") @db.Uuid
+  updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?    @map("updated_by") @db.Uuid
+  version         Int        @default(1)
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee        HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, employeeId, item])
+  @@map("hr_file_checklist")
+}
+
+/// Versiones del soporte de cada ítem de la historia laboral (B51, E3): reemplazar conserva el anterior.
+model HrFileSupport {
   id         String     @id @default(uuid(7)) @db.Uuid
   tenantId   String     @map("tenant_id") @db.Uuid
   employeeId String     @map("employee_id") @db.Uuid
   item       String
-  status     String     @default("pending")
-  documentId String?    @map("document_id") @db.Uuid
-  note       String?
+  fileId     String     @map("file_id") @db.Uuid
+  source     String
+  state      String
+  uploadedBy String?    @map("uploaded_by") @db.Uuid
+  uploadedAt DateTime   @map("uploaded_at") @db.Timestamptz(6)
+  decidedBy  String?    @map("decided_by") @db.Uuid
+  decidedAt  DateTime?  @map("decided_at") @db.Timestamptz(6)
+  reason     String?
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy  String?    @map("created_by") @db.Uuid
   updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -4619,11 +4656,34 @@ model HrFileChecklistItem {
   version    Int        @default(1)
   deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_file_supports_employee_fkey")
 
   @@unique([tenantId, id])
-  @@unique([tenantId, employeeId, item])
-  @@map("hr_file_checklist")
+  @@index([tenantId, employeeId, item])
+  @@index([tenantId, fileId])
+  @@map("hr_file_supports")
+}
+
+/// Soportes del expediente según el cargo (B51, E3): ítems que no aplican y soportes adicionales.
+model HrPositionFileRequirement {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  positionId    String    @map("position_id") @db.Uuid
+  item          String
+  kind          String
+  justification String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  position      Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_file_requirements_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("hr_position_file_requirements")
 }
 
 /// Permisos, licencias y vacaciones (B36, ficha 17.13): radicada → aprobada o rechazada → disfrutada.

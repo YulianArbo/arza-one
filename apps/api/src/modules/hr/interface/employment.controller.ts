@@ -7,7 +7,6 @@ import {
   HttpStatus,
   Inject,
   Param,
-  ParseEnumPipe,
   ParseUUIDPipe,
   Post,
 } from '@nestjs/common';
@@ -18,9 +17,8 @@ import {
   downloadLinkResponseSchema,
   employeeDetailResponseSchema,
   employeeListResponseSchema,
-  fileItemSchema,
   signHiringSchema,
-  type FileItem,
+  type FileItemCode,
 } from '@arza/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -37,6 +35,7 @@ import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors
 import { Hiring } from '../application/hiring.js';
 import { EmployeeChecklists } from '../application/employee-checklists.js';
 import { EmployeeRecords } from '../application/employee-records.js';
+import { FileItemPipe } from './file-item.pipe.js';
 
 class SignHiringBody extends createZodDto(signHiringSchema) {}
 class CancelHiringBody extends createZodDto(cancelHiringSchema) {}
@@ -45,7 +44,6 @@ class EmployeeDetailResponse extends createZodDto(employeeDetailResponseSchema) 
 class ContractDownloadLinkResponse extends createZodDto(downloadLinkResponseSchema) {}
 class CompanySignerListResponse extends createZodDto(companySignerListResponseSchema) {}
 const UUID = new ParseUUIDPipe({ version: '7' });
-const ITEM = new ParseEnumPipe(fileItemSchema.enum);
 
 @ApiTags('Talento Humano')
 @Controller('v1/hr/employees')
@@ -145,7 +143,7 @@ export class EmploymentController {
     @CurrentPrincipal() principal: Principal,
     @Meta() meta: RequestMeta,
     @Param('id', UUID) employeeId: string,
-    @Param('item', ITEM) item: FileItem,
+    @Param('item', FileItemPipe) item: FileItemCode,
   ): Promise<ContractDownloadLinkResponse> {
     return this.checklists.supportLink(principal, meta, { employeeId, item });
   }

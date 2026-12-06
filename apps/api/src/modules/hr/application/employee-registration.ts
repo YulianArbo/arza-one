@@ -28,7 +28,8 @@ import { registerEmployeeParty } from '../../party/index.js';
 import { publishedNotices } from '../../privacy/index.js';
 import { SALARY_BANDS } from './employee-records.js';
 import { assertAssignablePosition, auditPosition, openFirstPrimary } from './position-records.js';
-import { createChecklist, createRegisteredContract } from './registration-records.js';
+import { openEmployeeFile } from './employee-file-store.js';
+import { createRegisteredContract } from './registration-records.js';
 
 // Ficha del personal que ya trabajaba al llegar la plataforma (B51, E1, decisión 2). No pasa por
 // selección ni por la firma electrónica: el contrato vigente queda «registrado», con su PDF si se
@@ -221,7 +222,10 @@ async function createRecords(
   await createRegisteredContract(tx, actor, employee.id, input, key);
   const account = await accountFor(tx, actor, input, partyId);
   await activateRegistered(tx, actor, employee.id, account);
-  await createChecklist(tx, actor.tenantId, employee.id, input.contract_file_id);
+  await openEmployeeFile(tx, actor, {
+    employeeId: employee.id,
+    contractFileId: input.contract_file_id,
+  });
   const first = { id: employee.id, userId: account.userId, positionId: input.position_id };
   await openFirstPrimary(tx, actor, { ...first, hireDate: input.hire_date }, FIRST_REASON);
   return { id: employee.id, userId: account.userId, invited: account.invited };

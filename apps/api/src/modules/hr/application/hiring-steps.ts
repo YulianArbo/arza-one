@@ -15,7 +15,8 @@ import {
 import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
 import type { InvitationUseCase } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
-import { announceHiring, createFileChecklist, createOnboardingTasks } from './hiring-onboarding.js';
+import { openEmployeeFile } from './employee-file-store.js';
+import { announceHiring, createOnboardingTasks } from './hiring-onboarding.js';
 import { openFirstPrimary } from './position-records.js';
 import {
   personNotReady,
@@ -190,7 +191,7 @@ async function finalizeActivation(
   const { tenantId, userId: actorId, at } = actor;
   const start = { tenantId, employeeId: employee.id, hireDate: employee.hireDate, actorId, at };
   const tasks = await createOnboardingTasks(tx, { ...start, positionId: employee.positionId });
-  await createFileChecklist(tx, tenantId, employee.id, signed.fileId);
+  await openEmployeeFile(tx, actor, { employeeId: employee.id, contractFileId: signed.fileId });
   // La cuenta ya nació con el cargo; aquí empieza su historial (B51).
   await openFirstPrimary(
     tx,

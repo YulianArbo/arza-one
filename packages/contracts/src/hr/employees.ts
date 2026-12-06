@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { moneySchema } from '../finance/money.js';
+import { fileEntrySchema, fileResultSchema } from './employee-file.js';
 import { contractTypeSchema, hrRefSchema, workModeSchema } from './selection.js';
 
 // Colaboradores, contrato laboral con firma, inducción e historia laboral (B35, ficha 17.13). El
@@ -83,36 +84,6 @@ export const ONBOARDING_TASKS = {
 export type OnboardingTaskKind = keyof typeof ONBOARDING_TASKS;
 export const onboardingTaskKindSchema = enumOf(ONBOARDING_TASKS);
 
-/**
- * Lista de chequeo de la historia laboral (decisión 10 del B35): propuesta por validar contra el
- * formato RE-GTH-002, que no está en el repositorio y se cargará en otro bloque.
- */
-export const FILE_ITEMS = {
-  id_document: 'Documento de identidad',
-  resume: 'Hoja de vida',
-  education: 'Certificados de estudio',
-  work_certificates: 'Certificados laborales anteriores',
-  background_checks: 'Antecedentes disciplinarios, fiscales y judiciales',
-  medical_concept: 'Concepto de aptitud del examen médico de ingreso',
-  health_affiliation: 'Afiliación a salud (EPS)',
-  pension_affiliation: 'Afiliación a pensión',
-  risk_affiliation: 'Afiliación a riesgos laborales (ARL)',
-  compensation_fund: 'Afiliación a caja de compensación',
-  bank_certificate: 'Certificación bancaria',
-  signed_contract: 'Contrato laboral firmado',
-  data_authorization: 'Autorización de tratamiento de datos',
-} as const;
-export type FileItem = keyof typeof FILE_ITEMS;
-export const fileItemSchema = enumOf(FILE_ITEMS);
-
-export const FILE_ITEM_STATUS = {
-  pending: 'Pendiente',
-  received: 'Recibido',
-  not_applicable: 'No aplica',
-} as const;
-export type FileItemStatus = keyof typeof FILE_ITEM_STATUS;
-export const fileItemStatusSchema = enumOf(FILE_ITEM_STATUS);
-
 export const employeeSchema = z.object({
   id: idSchema,
   name: z.string(),
@@ -159,14 +130,6 @@ export const employmentContractSchema = z.object({
   version: z.number().int().positive(),
 });
 
-export const fileEntrySchema = z.object({
-  item: fileItemSchema,
-  status: fileItemStatusSchema,
-  file_id: idSchema.nullable(),
-  note: z.string().nullable(),
-  version: z.number().int().positive(),
-});
-
 export const onboardingTaskSchema = z.object({
   id: idSchema,
   employee: hrRefSchema,
@@ -183,8 +146,9 @@ export const employeeDetailResponseSchema = z.object({
   employee: employeeSchema,
   email: z.string().nullable().describe('Correo de trabajo de la cuenta'),
   contract: employmentContractSchema.nullable(),
-  /** La historia laboral: null para quien no tiene el permiso restringido. */
+  /** La historia laboral (RE-GTH-002): null para quien no tiene el permiso restringido. */
   file: z.array(fileEntrySchema).nullable(),
+  file_result: fileResultSchema.nullable(),
   onboarding: z.array(onboardingTaskSchema),
 });
 
@@ -210,17 +174,6 @@ export const onboardingTaskListQuerySchema = z.strictObject({
 
 export const cancelHiringSchema = z.strictObject({ reason: textSchema(3, 1000) });
 
-export const updateFileEntrySchema = z
-  .strictObject({
-    status: fileItemStatusSchema,
-    file_id: idSchema.nullable().default(null).describe('Soporte ya revisado por el antivirus'),
-    note: optionalText(500),
-  })
-  .refine((entry) => entry.status === 'received' || entry.file_id === null, {
-    path: ['file_id'],
-    message: 'Solo un documento recibido lleva soporte.',
-  });
-
 export const completeOnboardingTaskSchema = z.strictObject({
   done_on: dateSchema,
   note: optionalText(1000),
@@ -235,12 +188,10 @@ export const rejectHiringSchema = z.strictObject({ reason: textSchema(3, 1000) }
 export type Employee = z.infer<typeof employeeSchema>;
 export type ContractSigner = z.infer<typeof contractSignerSchema>;
 export type EmploymentContract = z.infer<typeof employmentContractSchema>;
-export type FileEntry = z.infer<typeof fileEntrySchema>;
 export type OnboardingTask = z.infer<typeof onboardingTaskSchema>;
 export type EmployeeDetail = z.infer<typeof employeeDetailResponseSchema>;
 export type CompanySignerOption = z.infer<typeof companySignerOptionSchema>;
 export type OnboardingTaskListQuery = z.infer<typeof onboardingTaskListQuerySchema>;
 export type CancelHiring = z.infer<typeof cancelHiringSchema>;
-export type UpdateFileEntry = z.infer<typeof updateFileEntrySchema>;
 export type CompleteOnboardingTask = z.infer<typeof completeOnboardingTaskSchema>;
 export type RejectHiring = z.infer<typeof rejectHiringSchema>;

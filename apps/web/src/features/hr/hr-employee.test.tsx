@@ -135,26 +135,34 @@ it('muestra cada tarea de inducción con su responsable', async () => {
 });
 
 it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene archivo', async () => {
-  const entry = { status: 'received', note: null, version: 1 } as const;
+  const entry = {
+    section: 'identification',
+    status: 'received',
+    note: null,
+    rejection_reason: null,
+    default_source: null,
+    editable: true,
+    version: 1,
+  } as const;
   const record: EmployeeDetail = {
     ...employeeDetail({ status: 'active' }),
     file: [
-      { ...entry, item: 'education', file_id: '01999a00-0000-7000-8000-0000000fd401' },
-      { ...entry, item: 'resume', file_id: null },
+      { ...entry, item: 'resume', number: 3, label: 'Hoja de vida', has_support: true },
+      { ...entry, item: 'id_document', number: 1, label: 'Documento', has_support: false },
     ],
   };
   const open = vi.fn();
   vi.stubGlobal('open', open);
   serve(record, HR, {
-    [`POST ${PATH}/file/education/download-link`]: () =>
+    [`POST ${PATH}/file/resume/download-link`]: () =>
       json({ url: 'http://api.test/enlace', expires_at: '2026-12-04T20:00:00.000Z' }),
   });
   show();
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Abrir Certificados de estudio' }),
+    await screen.findByRole('button', { name: 'Abrir soporte de Hoja de vida' }),
   );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/enlace', '_self');
   });
-  expect(screen.queryByRole('button', { name: 'Abrir Hoja de vida' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Abrir soporte de Documento' })).toBeNull();
 });

@@ -149,3 +149,55 @@ it('quien solo consulta ve los cargos sin acciones', async () => {
   expect(screen.queryByRole('button', { name: 'Asignar cargo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Terminar cargo' })).toBeNull();
 });
+
+const RUT = 'RUT actualizado, cuando el cargo o la vinculación lo requiera';
+const EXTRAS = {
+  key: 'hr_file_extra_items',
+  name: 'Soportes adicionales del expediente',
+  description: null,
+  item_count: 2,
+  items: [
+    {
+      id: '01999a00-0000-7000-8000-0000000fd305',
+      code: 'TARJETA_PROFESIONAL',
+      label: 'Tarjeta profesional',
+      sort_order: 10,
+      is_active: true,
+      version: 1,
+    },
+    {
+      id: '01999a00-0000-7000-8000-0000000fd306',
+      code: 'RETIRADO',
+      label: 'Soporte retirado',
+      sort_order: 20,
+      is_active: false,
+      version: 1,
+    },
+  ],
+};
+
+it('define los soportes del cargo y exige justificar lo que no aplica', async () => {
+  const path = `/v1/hr/positions/${OTHER_POSITION}/file-requirements`;
+  const sent = serve(HR, history(), {
+    ['GET ' + path]: () => json({ not_applicable: [], additional: [] }),
+    ['PUT ' + path]: () => noContent(),
+    'GET /v1/catalogs/hr_file_extra_items': () => json(EXTRAS),
+  });
+  show();
+  await userEvent.click(
+    await screen.findByRole('button', { name: 'Soportes del expediente del cargo Brigadista' }),
+  );
+  await userEvent.click(await screen.findByLabelText(`2. ${RUT}: no aplica`));
+  expect(screen.queryByLabelText('Soporte retirado')).toBeNull();
+  await userEvent.click(await screen.findByLabelText('Tarjeta profesional'));
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar soportes' }));
+  expect(await screen.findByText(/Justifique cada ítem/)).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('Justificación'), 'El cargo no factura');
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar soportes' }));
+  await vi.waitFor(() => {
+    expect(sentTo(sent, '/file-requirements')?.body).toEqual({
+      not_applicable: [{ item: 'rut', justification: 'El cargo no factura' }],
+      additional: ['TARJETA_PROFESIONAL'],
+    });
+  });
+});

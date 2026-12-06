@@ -6,8 +6,6 @@ import {
   employeeDetailResponseSchema,
   EMPLOYMENT_CONTRACT_STATUS,
   EMPLOYEE_STATUS,
-  FILE_ITEMS,
-  FILE_ITEM_STATUS,
   type EmployeeDetail,
 } from '@arza/contracts';
 import { Button } from '@arza/ui';
@@ -22,9 +20,10 @@ import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
-import { CompleteTask, EditFileEntry, OpenFileEntry } from './employee-checklists';
+import { CompleteTask } from './employee-checklists';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
+import { EmployeeFileSection } from './employee-file';
 import { EmployeePositions } from './employee-positions';
 import { useHrAction, useHrQuery } from './hr-queries';
 import { HrForm } from './hr-form';
@@ -54,7 +53,13 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
       </p>
       {record.contract === null ? null : <Contract record={record} contract={record.contract} />}
       {employee.status === 'pending' ? null : <EmployeePositions record={record} />}
-      <FileHistory record={record} allowed={canManage && canAll('hr.file.read')} />
+      <EmployeeFileSection
+        record={record}
+        rights={{
+          manage: canManage && canAll('hr.file.read'),
+          withdraw: canAll('hr.file.withdraw'),
+        }}
+      />
       {canManage && canAll('hr.file.read') && employee.status === 'active' ? (
         <>
           <EmployeeChanges employeeId={employee.id} />
@@ -63,34 +68,6 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
       ) : null}
       <Onboarding record={record} allowed={canManage} />
     </div>
-  );
-}
-
-function FileHistory(props: {
-  readonly record: EmployeeDetail;
-  readonly allowed: boolean;
-}): JSX.Element | null {
-  if (props.record.file === null) return null;
-  return (
-    <section aria-labelledby="file-title" className="space-y-3">
-      <h2 id="file-title" className="text-lg font-semibold">
-        Historia laboral
-      </h2>
-      <ul className="divide-y rounded-md border">
-        {props.record.file.map((entry) => (
-          <li key={entry.item} className="p-3">
-            <strong>{FILE_ITEMS[entry.item]}</strong> · {FILE_ITEM_STATUS[entry.status]}
-            {entry.note === null ? null : <p className="mt-1 text-sm">{entry.note}</p>}
-            <OpenFileEntry employeeId={props.record.employee.id} entry={entry} />
-            <EditFileEntry
-              employeeId={props.record.employee.id}
-              entry={entry}
-              allowed={props.allowed}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
 

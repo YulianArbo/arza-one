@@ -1,3 +1,4 @@
+import { FILE_ITEMS, type EmployeeDetail, type FileEntry } from '@arza/contracts';
 import type { Page } from '@playwright/test';
 
 import { fulfillJson, mockApi } from './support/api-mock';
@@ -5,7 +6,7 @@ import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
 
 const id = '01999a00-0000-7000-8000-0000000fd101';
-const employee = {
+const employee: EmployeeDetail['employee'] = {
   id,
   name: 'Ana Prueba',
   position: { id, name: 'Analista' },
@@ -21,8 +22,54 @@ const employee = {
 const path = `/v1/hr/employees/${id}`;
 
 interface SupportState {
-  status: string;
+  status: FileEntry['status'];
   version: number;
+}
+
+const resume: FileEntry = {
+  item: 'resume',
+  number: 3,
+  section: 'identification',
+  label: FILE_ITEMS.resume,
+  status: 'pending',
+  has_support: false,
+  note: null,
+  rejection_reason: null,
+  default_source: null,
+  editable: true,
+  version: 1,
+};
+const signedContract: FileEntry = {
+  item: 'signed_contract',
+  number: 13,
+  section: 'contractual',
+  label: FILE_ITEMS.signed_contract,
+  status: 'received',
+  has_support: true,
+  note: null,
+  rejection_reason: null,
+  default_source: null,
+  editable: false,
+  version: 1,
+};
+
+function recordOf(state: SupportState): EmployeeDetail {
+  return {
+    employee,
+    email: 'ana@ejemplo.test',
+    contract: null,
+    file: [{ ...resume, status: state.status, version: state.version }, signedContract],
+    file_result: {
+      total: 2,
+      received: state.status === 'received' ? 2 : 1,
+      missing: state.status === 'received' ? 0 : 1,
+      not_applicable: 0,
+      conforming: state.status === 'received',
+      verified_by: null,
+      verified_on: null,
+    },
+    onboarding: [],
+  };
 }
 
 /** Ficha del colaborador y la ruta que registra el estado del soporte. */
@@ -35,25 +82,9 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
     [path + '/change-requests']: { body: { data: [] } },
     [path + '/certificates']: { body: { data: [] } },
     [path + '/positions']: { body: { data: [], review: null } },
-    [path]: () => ({
-      body: {
-        employee,
-        email: 'ana@ejemplo.test',
-        contract: null,
-        file: [
-          {
-            item: 'education',
-            status: state.status,
-            file_id: null,
-            note: null,
-            version: state.version,
-          },
-        ],
-        onboarding: [],
-      },
-    }),
+    [path]: () => ({ body: recordOf(state) }),
   });
-  await page.route(`${E2E_API_URL}${path}/file/education`, async (route) => {
+  await page.route(`${E2E_API_URL}${path}/file/resume`, async (route) => {
     expect(route.request().method()).toBe('PUT');
     expect(route.request().headers()['if-match']).toBe('"1"');
     expect(route.request().postDataJSON()).toMatchObject({ status: 'received' });
@@ -72,14 +103,18 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   await page.goto('/app/talento-y-sst');
   await expect(page.getByRole('heading', { name: 'Talento y SST', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: 'Ana Prueba' }).click();
-  await expect(page.getByRole('heading', { name: 'Historia laboral' })).toBeVisible();
-  await page.getByRole('button', { name: 'Editar Certificados de estudio' }).click();
+  await expect(page.getByRole('heading', { name: 'Historia laboral (RE-GTH-002)' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
+  ).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: `Marcar estado de ${FILE_ITEMS.resume}` }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await dialog.getByLabel('Estado').selectOption('received');
   await dialog.getByRole('button', { name: 'Guardar estado' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(/Certificados de estudio.*Recibido/u)).toBeVisible();
+  await expect(page.getByText('Conforme: 2 recibidos y 0 no aplican, de 2.')).toBeVisible();
   expect(consoleErrors).toEqual([]);
 });

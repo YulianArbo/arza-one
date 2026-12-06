@@ -10,6 +10,7 @@ import { EmployeeChanges } from '../hr/employee-changes';
 import { useHrQuery } from '../hr/hr-queries';
 import { usePermissions } from '../session/permissions';
 import { ProfileContact } from './profile-contact';
+import { ProfileFile } from './profile-file';
 
 export function ProfileEmployment(): JSX.Element | null {
   const allowed = usePermissions().can('hr.employee.read');
@@ -28,6 +29,7 @@ export function ProfileEmployment(): JSX.Element | null {
             <div className="grid gap-4">
               <EmploymentCard employment={employment} />
               <ProfileContact />
+              <ProfileFile />
               <EmployeeChanges />
               <EmployeeCertificates />
             </div>
