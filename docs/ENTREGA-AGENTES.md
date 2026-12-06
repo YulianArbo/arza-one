@@ -1,5 +1,26 @@
 # Entrega entre agentes — ARZA ONE
 
+**Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
+
+**Seguimiento H4, 05/12/2026 (Codex).** La consulta pública de PQRSF devuelve `response: null` y solo selecciona estado, fechas y los identificadores necesarios para la auditoría. La respuesta aprobada sigue en el correo registrado. Se actualizaron el contrato y los recorridos de API y pantalla. El cambio se incorpora en la rama `fix/b49-site-daily-quota`. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
+**H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó acotar el cambio al cupo
+del chat público. La reserva se toma antes del proveedor, por empresa y día de Bogotá, con
+auditoría y outbox en la misma transacción. Un intento interrumpido consume su reserva hasta
+el cambio de día y la búsqueda permanece disponible al agotarse el cupo.
+
+- El PR borrador #134 está actualizado sobre origin/main en cbf86ca6. La migración de B49 se ordenó después de la de B51 E1.
+- La prueba focalizada vive en `apps/api/test/int/site/site-chat.int.test.ts`. Use contenedores
+  desechables y ejecute Prisma con su cliente regenerado y sin cargar el archivo de entorno local.
+- Verificación: siete casos seleccionados en tres archivos de integración (chat público,
+  límite diario del asistente y política de eliminación). Pasó el tipado de la API.
+- En PostgreSQL desechable, la actualización sobre `57945f8a` conservó un uso previo con B50
+  aplicado y lo contó al reservar el cupo. El contador permaneció aislado por empresa.
+  La comparación del esquema contra la base requiere repetición en CI (`P1001` local).
+- Pendientes de cierre: CI de la versión que incorpore la corrección, dictamen independiente de
+  H4, informe de intrusión y verificaciones operativas. Los archivos sin seguimiento previos del
+  propietario quedaron fuera del cambio.
+
 **B51, 05/12/2026 (Claude Code).** Bloque aprobado; decisiones en `docs/bloques/B51.md`. Se trabaja una etapa a la vez, cada una en una copia aislada desde `origin/main` y con su propio PR. E1, E2 y E3 requieren revisión externa. No empiece E3 sin la lista RE-GTH-002 del propietario ni E4 sin su decisión sobre CT-GTH-001. E1 está fusionada (PR #133). E2 está en la rama `feat/b51-e2-estados-de-cuenta`. Puntos para quien continúe:
 
 1. El cargo principal vigente vive en `hr_position_assignments` y se copia en `hr_employees.position_id` y en `iam_users.position_id` (`position_managed = true`). Cambie cargos solo con `position-records.ts` (`createAssignment`, `syncAccountPosition`, `closeAssignmentsOnTermination`).

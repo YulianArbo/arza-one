@@ -1,5 +1,25 @@
 # Estado del proyecto ARZA ONE
 
+**Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
+
+**Seguimiento H4, 05/12/2026 (Codex).** Dirección aprobó limitar la consulta pública de PQRSF al estado y las fechas. El cambio se incorpora en la rama del PR #134 y queda sujeto a su CI. La API responde `response: null` por compatibilidad con `/v1` y la pantalla remite al correo registrado para leer la respuesta. El envío al titular y la auditoría se conservan. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
+**H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó corregir la reserva del
+cupo diario del chat público. La migración `20261208010000_ai_site_daily_quota` y el cambio en la
+pasarela están en el PR borrador #134, actualizado sobre `cbf86ca6`.
+La revisión externa de H4, el informe de intrusión, el ensayo operativo de restauración y el de alertas siguen
+pendientes de evidencia. Véase [cierre B49](bloques/B49-cierre.md).
+
+- Antes de modificar B49, pasaron 44 casos de integración focalizados de H4 en ocho archivos
+  al regenerar el cliente Prisma. Abarcaron retención de candidatos, sitio, chat, privacidad,
+  preparación de salida y gobierno del asistente. Se usaron contenedores desechables y se
+  bloqueó la carga del archivo de entorno local en la repetición.
+- Con la corrección de B49 pasaron siete casos seleccionados del chat, el límite del asistente
+  interno y la política de eliminación por empresa. La migración se aplicó desde cero en
+  PostgreSQL desechable. El ensayo de actualización sobre `57945f8a`, con B50 aplicado,
+  conservó el uso ficticio previo y el aislamiento del contador. Falta repetir en la CI la
+  comparación de Prisma contra la base actualizada, interrumpida por `P1001`.
+
 **B51 aprobado, 05/12/2026 (Claude Code).** El propietario aprobó el bloque y siete decisiones («Apruebo todo»). Talento Humano y SST: ficha del personal actual, cargos con historial, estados de cuenta, expediente, contratación, certificados, disciplina y SST, en siete etapas con un PR cada una. Detalle en `docs/bloques/B51.md`. E1 (ficha y cargos) fusionada en `main` con el PR #133 (`cbf86ca6`), CI en verde; la revisión externa no quedó registrada en el PR. E2 (estados de cuenta) construida el 05/12/2026 en la rama `feat/b51-e2-estados-de-cuenta`: inactivar y reactivar cuentas desde Usuarios, y reingreso con la misma cuenta. Falta PR, CI y revisión externa; avance en `docs/bloques/B51.md`. Pendientes del propietario: lista RE-GTH-002 antes de E3, decisión sobre CT-GTH-001 antes de E4 y validación jurídica para E6.
 
 **B50 fusionado y en revisión, 05/12/2026 (Claude Code).** El propietario aprobó el plan y tres puntos («Apruebo todo»). PR #130 fusionado en `main` el 05/12/2026 (`6c4dfa5f`), con todas las verificaciones de la CI en verde. **Bloque crítico: requiere revisión externa.**

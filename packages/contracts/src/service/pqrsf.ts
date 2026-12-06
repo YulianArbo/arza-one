@@ -182,7 +182,10 @@ export const publicPqrsfStatusSchema = z.object({
   received_at: dateTimeSchema,
   due_on: calendarDateSchema,
   responded_at: dateTimeSchema.nullable(),
-  response: z.string().nullable().describe('La respuesta aprobada, cuando ya se envió'),
+  response: z
+    .string()
+    .nullable()
+    .describe('Campo de compatibilidad. La consulta pública devuelve siempre null.'),
 });
 
 // Registro y recorrido internos ----------------------------------------------------------------

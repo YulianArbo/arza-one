@@ -116999,7 +116999,7 @@
             ]
           },
           "response": {
-            "description": "La respuesta aprobada, cuando ya se envió",
+            "description": "Campo de compatibilidad. La consulta pública devuelve siempre null.",
             "type": [
               "string",
               "null"

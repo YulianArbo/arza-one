@@ -22,7 +22,7 @@ Los pasos siguen los criterios de la ficha 17.9 del Manual Maestro.
 | N.º | Paso                                                               | Resultado esperado                                                         | ¿Cumple? (Sí/No) | Observación |
 | --- | ------------------------------------------------------------------ | -------------------------------------------------------------------------- | ---------------- | ----------- |
 | 1   | Radique una PQRSF en el sitio público.                             | Recibe el radicado en pantalla y por correo, con la fecha límite.          |                  |             |
-| 2   | Consulte el estado con el radicado.                                | Muestra el estado actual.                                                  |                  |             |
+| 2   | Consulte el estado con el radicado y el correo registrado.         | Muestra el estado y las fechas. La respuesta llega al correo.              |                  |             |
 | 3   | Cree un tiquete desde el portal y póngalo «en espera del cliente». | El reloj del acuerdo de servicio se detiene.                               |                  |             |
 | 4   | Deje pasar el 80 % del plazo de un tiquete de prueba.              | El responsable y el líder reciben la alerta.                               |                  |             |
 | 5   | Resuelva el tiquete.                                               | Se envía la encuesta y la respuesta alimenta el indicador de satisfacción. |                  |             |

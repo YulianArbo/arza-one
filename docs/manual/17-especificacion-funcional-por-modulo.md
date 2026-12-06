@@ -402,7 +402,7 @@ Tiquete: nuevo → asignado → en curso → en espera del cliente → resuelto 
 
 - Un incidente de nivel crítico activa el protocolo PT-TEC-003 y notifica de inmediato.
 
-- La respuesta final de una PQRSF la aprueba el líder del proceso.
+- La respuesta final de una PQRSF la aprueba el líder del proceso y se entrega al correo registrado. La consulta pública con radicado y correo muestra el estado y las fechas sin entregar el texto de la respuesta.
 
 **Criterios de aceptación**
 
