@@ -1,5 +1,22 @@
 # Entrega entre agentes — ARZA ONE
 
+**H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó acotar el cambio al cupo
+del chat público. La reserva se toma antes del proveedor, por empresa y día de Bogotá, con
+auditoría y outbox en la misma transacción. Un intento interrumpido consume su reserva hasta
+el cambio de día y la búsqueda permanece disponible al agotarse el cupo.
+
+- La rama de la corrección parte de origin/main en 57945f8a e incluye B50.
+- La prueba focalizada vive en `apps/api/test/int/site/site-chat.int.test.ts`. Use contenedores
+  desechables y ejecute Prisma con su cliente regenerado y sin cargar el archivo de entorno local.
+- Verificación: siete casos seleccionados en tres archivos de integración (chat público,
+  límite diario del asistente y política de eliminación). Pasó el tipado de la API.
+- En PostgreSQL desechable, la actualización sobre `57945f8a` conservó un uso previo con B50
+  aplicado y lo contó al reservar el cupo. El contador permaneció aislado por empresa.
+  La comparación del esquema contra la base requiere repetición en CI (`P1001` local).
+- Pendientes de cierre: CI de la versión que incorpore la corrección, dictamen independiente de
+  H4, informe de intrusión y verificaciones operativas. Los archivos sin seguimiento previos del
+  propietario quedaron fuera del cambio.
+
 **B51, 05/12/2026 (Claude Code).** Bloque aprobado; decisiones en `docs/bloques/B51.md`. Se trabaja una etapa a la vez, cada una en una copia aislada desde `origin/main` y con su propio PR. E1, E2 y E3 requieren revisión externa. No empiece E3 sin la lista RE-GTH-002 del propietario ni E4 sin su decisión sobre CT-GTH-001.
 
 **B50, 05/12/2026 (Claude Code).** Fusionado en `main` con el PR #130 (`6c4dfa5f`), CI en verde; falta la revisión externa. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:

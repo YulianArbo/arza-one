@@ -1,5 +1,22 @@
 # Estado del proyecto ARZA ONE
 
+**H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó corregir la reserva del
+cupo diario del chat público. La migración `20261208000000_ai_site_daily_quota` y el cambio en la
+pasarela se prepararon en la rama `fix/b49-site-daily-quota` desde `57945f8a`. No se fusionaron ni se desplegaron.
+La revisión
+externa de H4, el informe de intrusión, el ensayo operativo de restauración y el de alertas siguen
+pendientes de evidencia. Véase [cierre B49](bloques/B49-cierre.md).
+
+- Antes de modificar B49, pasaron 44 casos de integración focalizados de H4 en ocho archivos
+  al regenerar el cliente Prisma. Abarcaron retención de candidatos, sitio, chat, privacidad,
+  preparación de salida y gobierno del asistente. Se usaron contenedores desechables y se
+  bloqueó la carga del archivo de entorno local en la repetición.
+- Con la corrección de B49 pasaron siete casos seleccionados del chat, el límite del asistente
+  interno y la política de eliminación por empresa. La migración se aplicó desde cero en
+  PostgreSQL desechable. El ensayo de actualización sobre `57945f8a`, con B50 aplicado,
+  conservó el uso ficticio previo y el aislamiento del contador. Falta repetir en la CI la
+  comparación de Prisma contra la base actualizada, interrumpida por `P1001`.
+
 **B51 aprobado, 05/12/2026 (Claude Code).** El propietario aprobó el bloque y siete decisiones («Apruebo todo»). Talento Humano y SST: ficha del personal actual, cargos con historial, estados de cuenta, expediente, contratación, certificados, disciplina y SST, en siete etapas con un PR cada una. Detalle en `docs/bloques/B51.md`. E1 (ficha y cargos) en construcción en la rama `feat/b51-e1-ficha-y-cargos`. Pendientes del propietario: lista RE-GTH-002 antes de E3, decisión sobre CT-GTH-001 antes de E4 y validación jurídica para E6.
 
 **B50 fusionado y en revisión, 05/12/2026 (Claude Code).** El propietario aprobó el plan y tres puntos («Apruebo todo»). PR #130 fusionado en `main` el 05/12/2026 (`6c4dfa5f`), con todas las verificaciones de la CI en verde. **Bloque crítico: requiere revisión externa.**

@@ -21,8 +21,9 @@ El módulo M20 apoya a las personas con búsqueda, resúmenes, borradores y clas
 | `ai_prompts` | Instrucciones con versiones. Rige la última aprobada; sin ninguna, la de fábrica (`domain/default-prompts.ts`). La base de datos no deja aprobar a quien la escribió. |
 | `ai_requests` | Registro de cada uso. Guarda la persona, el uso, el proveedor, el modelo, la versión de la instrucción, la clase de lo enviado, los tamaños y tokens, los datos borrados, el resultado, el registro de destino, las fuentes citadas y lo que la persona decidió. **No guarda la pregunta, el texto enviado ni la respuesta** (decisión 5). La aplicación solo puede leer, agregar y cambiar la decisión. |
 | `ai_index_chunks` | Fragmentos de hasta 1.500 caracteres del texto vigente de documentos públicos, internos y confidenciales, con índice de búsqueda en español. Quién puede leerlos se decide al consultar; no guarda permisos. |
+| `ai_site_daily_quotas` | Una fila por empresa con el día de Bogotá y el número de cupos reservados para el chat público. PostgreSQL reserva cada cupo antes de la llamada al proveedor. Si la llamada se interrumpe, el cupo sigue consumido hasta el día siguiente. La fila no guarda contenido ni identifica al visitante. |
 
-Todas llevan `tenant_id` y RLS. Migración `20261129000000_ai_assistant_gateway`. También agrega la función `doc_tenants_with_ready_texts()` para el worker.
+Todas llevan `tenant_id` y RLS. La migración `20261129000000_ai_assistant_gateway` crea las tablas iniciales y la función `doc_tenants_with_ready_texts()` para el worker. La migración `20261208000000_ai_site_daily_quota` agrega el contador del chat y su política de eliminación por empresa. Al abrir el contador de un día, se tienen en cuenta los usos públicos ya registrados para ese día.
 
 ## Usos (decisión 4)
 

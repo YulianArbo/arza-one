@@ -116,11 +116,30 @@ Cada etapa tiene sus pruebas en [B49.md](B49.md). En E8:
 - **E3 (ejecuciones 484 a 486):** exportaciones sin uso, una ruta ausente del recorrido de auditoría y pruebas que dependían de datos de otras. Se aislaron por empresa.
 - **E4 (ejecuciones 489 y 490):** faltaban la política de borrado del organigrama, dos rutas en la auditoría y cobertura de pruebas. Se agregaron.
 
+## Corrección del cupo diario del chat público
+
+La pasarela reserva el cupo en PostgreSQL antes de llamar al proveedor. La tabla
+`ai_site_daily_quotas` mantiene una fila por empresa con el día de Bogotá y el número de
+reservas. Si una llamada se interrumpe después de reservar, conserva la reserva hasta el
+cambio de día. Cuando se agota el cupo, el visitante sigue recibiendo resultados de búsqueda.
+La migración conserva el consumo que ya se había registrado para el día al abrir su contador.
+Cada reserva deja auditoría y un evento en la bandeja de salida, sin identificar al visitante.
+
+La verificación local aplicó la migración desde cero en PostgreSQL desechable. Pasaron siete
+casos focalizados. Incluyen dos solicitudes simultáneas para un último cupo, una reserva sin
+respuesta, el cambio de día, el aislamiento por empresa y la política de eliminación.
+
+También se aplicó la migración sobre una base desechable creada desde `origin/main` en
+`57945f8a`, con B50 y un uso ficticio del chat ya registrado. El registro se conservó,
+contó para el cupo del día y la segunda empresa no pudo leer el contador de la primera.
+La comparación del esquema contra la base quedó sin resultado por un error de conexión
+de Prisma (`P1001`). Debe repetirse en la CI de integración de la corrección.
+
 ## Pendientes
 
 Del propietario:
 
-- **Revisión externa del chat público**, antes de producción. Puntos a revisar: si el radicado y el correo bastan para consultar una PQRSF, los intentos de manipular la IA y el tope diario con preguntas simultáneas.
+- **Revisión externa del chat público**, antes de producción. Incluya la identificación de quien consulta una PQRSF, las entradas que puedan manipular al asistente y la reserva del cupo diario ante solicitudes simultáneas.
 - **Aceptar el ADR-029.**
 - **Evaluación de impacto y contrato con el proveedor**, antes de usar IA real.
 - **Desactivar las tres cuentas de prueba** `e8-` de la base local.
