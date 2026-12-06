@@ -10,6 +10,7 @@ export {
   dropCandidateRole,
   eraseRecruitmentIdentity,
   registerCandidateParty,
+  registerEmployeeParty,
 } from './application/recruitment-parties.js';
 export { seedPartyDemo } from './application/party-demo-seed.js';
 export { visiblePartyName } from './application/party-records.js';

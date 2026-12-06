@@ -82,6 +82,7 @@ export function detail(overrides: Record<string, unknown> = {}): Record<string, 
     created_at: '2026-10-01T14:00:00.000Z',
     version: 3,
     position: null,
+    position_managed: false,
     assignments: [
       {
         id: ASSIGNMENT_ID,

@@ -11,7 +11,8 @@ async function certificateSource(tx: TenantTransaction, employee: HrEmployee, is
     candidateParties(tx, [employee.partyId]),
     positionsById(tx, [employee.positionId]),
     tx.hrContract.findFirst({
-      where: { employeeId: employee.id, status: 'signed', deletedAt: null },
+      // El contrato registrado del personal que ya trabajaba también respalda el certificado (B51).
+      where: { employeeId: employee.id, status: { in: ['signed', 'registered'] }, deletedAt: null },
       orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
     }),
     tx.hrEmployee.findFirst({

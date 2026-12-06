@@ -26,11 +26,19 @@ export const EMPLOYEE_STATUS = {
 export type EmployeeStatus = keyof typeof EMPLOYEE_STATUS;
 export const employeeStatusSchema = enumOf(EMPLOYEE_STATUS);
 
+export const EMPLOYEE_ORIGIN = {
+  hiring: 'Selección y firma',
+  existing: 'Personal que ya trabajaba',
+} as const;
+export type EmployeeOrigin = keyof typeof EMPLOYEE_ORIGIN;
+export const employeeOriginSchema = enumOf(EMPLOYEE_ORIGIN);
+
 export const EMPLOYMENT_CONTRACT_STATUS = {
   preparing: 'Preparando el contrato',
   in_signature: 'En firma',
   signed: 'Firmado',
   cancelled: 'Anulado',
+  registered: 'Registrado, firmado antes de la plataforma',
 } as const;
 export type EmploymentContractStatus = keyof typeof EMPLOYMENT_CONTRACT_STATUS;
 export const employmentContractStatusSchema = enumOf(EMPLOYMENT_CONTRACT_STATUS);
@@ -113,6 +121,8 @@ export const employeeSchema = z.object({
   contract_type: contractTypeSchema,
   work_mode: workModeSchema,
   status: employeeStatusSchema,
+  /** hiring: candidatura con firma; existing: personal que ya trabajaba (B51). */
+  origin: employeeOriginSchema,
   /** La cuenta del colaborador; existe desde que se vincula. */
   user_id: idSchema.nullable(),
   candidate_id: idSchema.nullable(),
@@ -138,7 +148,8 @@ export const employmentContractSchema = z.object({
   salary: moneySchema.nullable(),
   status: employmentContractStatusSchema,
   signers: z.array(contractSignerSchema),
-  sign_by: dateSchema,
+  /** Fecha límite de firma; null en un contrato registrado (B51). */
+  sign_by: dateSchema.nullable(),
   signed_on: dateSchema.nullable(),
   closed_reason: z.string().nullable(),
   /** A quien consulta le toca firmar por la empresa. */

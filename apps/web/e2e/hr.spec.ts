@@ -13,6 +13,7 @@ const employee = {
   contract_type: 'indefinite',
   work_mode: 'on_site',
   status: 'active',
+  origin: 'hiring',
   user_id: id,
   candidate_id: null,
   version: 2,
@@ -29,9 +30,11 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
   await mockApi(page, {
     '/v1/hr/vacancies': { body: { data: [] } },
     '/v1/hr/candidates': { body: { data: [] } },
+    '/v1/hr/position-reviews': { body: { data: [] } },
     '/v1/hr/employees': { body: { data: [employee] } },
     [path + '/change-requests']: { body: { data: [] } },
     [path + '/certificates']: { body: { data: [] } },
+    [path + '/positions']: { body: { data: [], review: null } },
     [path]: () => ({
       body: {
         employee,

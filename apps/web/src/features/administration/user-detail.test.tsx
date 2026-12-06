@@ -248,6 +248,15 @@ describe('cargo de la persona: avisos y permisos', () => {
     expect(screen.queryByLabelText('Cargo')).toBeNull();
   });
 
+  it('si Talento Humano administra el cargo, Usuarios lo muestra sin poder cambiarlo (B51)', async () => {
+    const position = { id: DIRECTOR_POSITION, name: 'Director General', is_active: true };
+    serve(ADMIN_PERMISSIONS, detail({ position, position_managed: true }));
+    renderWithApi(<Screen />);
+    expect(await screen.findByText(/lo administra Talento Humano/)).toBeVisible();
+    expect(screen.queryByLabelText('Cargo')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Guardar el cargo' })).toBeNull();
+  });
+
   it('las cuentas del portal no tienen cargo', async () => {
     serve(ADMIN_PERMISSIONS, detail({ kind: 'portal' }));
     renderWithApi(<Screen />);

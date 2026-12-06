@@ -15,6 +15,8 @@ import { DisciplinaryCases } from '../application/disciplinary-cases.js';
 import { VacanciesUseCase } from '../application/vacancies.js';
 import { Hiring } from '../application/hiring.js';
 import { EmployeeRecords } from '../application/employee-records.js';
+import { EmployeeRegistration } from '../application/employee-registration.js';
+import { PositionAssignments } from '../application/position-assignments.js';
 import { EmployeeChecklists } from '../application/employee-checklists.js';
 import { EmployeeContacts } from '../application/employee-contact.js';
 import { EmploymentCertificates } from '../application/employment-certificates.js';
@@ -35,6 +37,7 @@ import { CandidateStageController } from './candidate-stage.controller.js';
 import { DevelopmentController } from './development.controller.js';
 import { DisciplineController } from './discipline.controller.js';
 import { EmploymentController } from './employment.controller.js';
+import { PositionsController } from './positions.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
 import { MySpaceController } from './my-space.controller.js';
 import { MyContactController } from './my-contact.controller.js';
@@ -54,6 +57,7 @@ import { VacanciesController } from './vacancies.controller.js';
     VacanciesController,
     CandidateStageController,
     EmploymentController,
+    PositionsController,
     EmployeeChecklistsController,
     AbsencesController,
     OvertimeController,
@@ -76,6 +80,8 @@ import { VacanciesController } from './vacancies.controller.js';
     CandidateEvaluations,
     Hiring,
     EmployeeRecords,
+    EmployeeRegistration,
+    PositionAssignments,
     EmployeeChecklists,
     EmployeeContacts,
     EmployeeChanges,

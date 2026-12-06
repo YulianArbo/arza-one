@@ -30,21 +30,29 @@ export interface CandidatePrivacy {
   readonly consentId: string;
 }
 
-function consentInput(person: CandidatePerson, consent: ConsentGrant): CreatePartyRequest {
+/** Papel de la persona que registra Talento Humano: candidato o colaborador (B51). */
+type PeopleRole = 'candidate' | 'employee';
+
+function consentInput(
+  person: CandidatePerson,
+  consent: ConsentGrant,
+  role: PeopleRole,
+): CreatePartyRequest {
   return createPartyRequestSchema.parse({
     kind: 'person',
     status: 'active',
     ...person,
-    roles: ['candidate'],
+    roles: [role],
     consent,
   });
 }
 
-/** Crea el tercero con su papel de candidato; la autorización se guarda aparte. */
-async function createCandidateParty(
+/** Crea el tercero con su papel; la autorización se guarda aparte. */
+async function createPersonParty(
   tx: TenantTransaction,
   actor: PartyActor,
   input: CreatePartyRequest,
+  role: PeopleRole,
 ): Promise<Party> {
   const { tenantId } = actor.principal;
   const party = await tx.party
@@ -54,7 +62,7 @@ async function createCandidateParty(
     data: {
       tenantId,
       partyId: party.id,
-      role: 'candidate',
+      role,
       since: fromCalendarDate(bogotaToday(actor.at)),
     },
   });
@@ -62,21 +70,23 @@ async function createCandidateParty(
     action: 'party.create',
     entityType: 'party',
     entityId: party.id,
-    changes: { kind: 'person', roles: ['candidate'] },
+    changes: { kind: 'person', roles: [role] },
   });
   return party;
 }
 
-async function grantCandidateConsent(
+async function grantPeopleConsent(
   tx: TenantTransaction,
   actor: PartyActor,
   partyId: string,
   consent: ConsentGrant,
+  role: PeopleRole,
 ): Promise<string> {
   return grantConsent(tx, actorOf(actor.principal, actor.meta, actor.at), {
     partyId,
     grant: consent,
-    source: 'hr_candidate',
+    // La autorización del colaborador se toma al registrar su ficha, como en el alta del tercero.
+    source: role === 'candidate' ? 'hr_candidate' : 'party_create',
   });
 }
 
@@ -95,21 +105,22 @@ async function existingPerson(tx: TenantTransaction, input: CreatePartyRequest) 
   });
 }
 
-/** Le agrega (o le devuelve) el papel de candidato a una persona que ya está en Terceros. */
-async function ensureCandidateRole(
+/** Le agrega (o le devuelve) el papel a una persona que ya está en Terceros. */
+async function ensurePeopleRole(
   tx: TenantTransaction,
   actor: PartyActor,
   partyId: string,
+  role: PeopleRole,
 ): Promise<void> {
   const { tenantId } = actor.principal;
   const since = fromCalendarDate(bogotaToday(actor.at));
-  const role = await tx.partyRole.findFirst({ where: { partyId, role: 'candidate' } });
-  if (role !== null && role.deletedAt === null && role.status === 'active') return;
-  if (role === null) {
-    await tx.partyRole.create({ data: { tenantId, partyId, role: 'candidate', since } });
+  const current = await tx.partyRole.findFirst({ where: { partyId, role } });
+  if (current !== null && current.deletedAt === null && current.status === 'active') return;
+  if (current === null) {
+    await tx.partyRole.create({ data: { tenantId, partyId, role, since } });
   } else {
     await tx.partyRole.update({
-      where: { id: role.id },
+      where: { id: current.id },
       data: { status: 'active', deletedAt: null, since },
     });
   }
@@ -117,7 +128,7 @@ async function ensureCandidateRole(
     action: 'party.role.add',
     entityType: 'party',
     entityId: partyId,
-    changes: { role: 'candidate' },
+    changes: { role },
   });
 }
 
@@ -132,14 +143,41 @@ export async function registerCandidateParty(
   person: CandidatePerson,
   consent: ConsentGrant,
 ): Promise<CandidatePrivacy> {
-  const input = consentInput(person, consent);
+  return registerPeopleParty(tx, actor, { person, consent, role: 'candidate' });
+}
+
+/**
+ * Registra la persona de una ficha de colaborador que ya trabajaba en la empresa (B51). Igual que
+ * con la candidatura, si ya está en Terceros con ese documento se usa su ficha sin cambiar sus
+ * datos: solo gana el papel de colaborador y la nueva autorización.
+ */
+export async function registerEmployeeParty(
+  tx: TenantTransaction,
+  actor: PartyActor,
+  person: CandidatePerson,
+  consent: ConsentGrant,
+): Promise<CandidatePrivacy> {
+  return registerPeopleParty(tx, actor, { person, consent, role: 'employee' });
+}
+
+async function registerPeopleParty(
+  tx: TenantTransaction,
+  actor: PartyActor,
+  entry: {
+    readonly person: CandidatePerson;
+    readonly consent: ConsentGrant;
+    readonly role: PeopleRole;
+  },
+): Promise<CandidatePrivacy> {
+  const { person, consent, role } = entry;
+  const input = consentInput(person, consent, role);
   await assertCatalogs(tx, input, null);
   const existing = await existingPerson(tx, input);
   if (existing === null) await assertUniqueId(tx, input, null);
   const partyId =
-    existing === null ? (await createCandidateParty(tx, actor, input)).id : existing.id;
-  if (existing !== null) await ensureCandidateRole(tx, actor, partyId);
-  const consentId = await grantCandidateConsent(tx, actor, partyId, consent);
+    existing === null ? (await createPersonParty(tx, actor, input, role)).id : existing.id;
+  if (existing !== null) await ensurePeopleRole(tx, actor, partyId, role);
+  const consentId = await grantPeopleConsent(tx, actor, partyId, consent, role);
   return { partyId, consentId };
 }
 

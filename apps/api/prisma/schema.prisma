@@ -74,6 +74,8 @@ model Tenant {
   sequences                Sequence[]
   hrEmployeeChanges        HrEmployeeChange[]
   hrEmploymentCertificates HrEmploymentCertificate[]
+  hrPositionAssignments    HrPositionAssignment[]
+  hrPositionReviews        HrPositionReview[]
   parameters               Parameter[]
   holidays                 Holiday[]
   parties                  Party[]
@@ -320,6 +322,8 @@ model User {
   partyId             String?        @map("party_id") @db.Uuid
   photoFileId         String?        @map("photo_file_id") @db.Uuid
   positionId          String?        @map("position_id") @db.Uuid
+  /// El cargo lo administra Talento Humano desde la ficha del colaborador (B51).
+  positionManaged     Boolean        @default(false) @map("position_managed")
   mfaRequired         Boolean        @default(true) @map("mfa_required")
   lastLoginAt         DateTime?      @map("last_login_at") @db.Timestamptz(6)
   lockedUntil         DateTime?      @map("locked_until") @db.Timestamptz(6)
@@ -755,24 +759,25 @@ model OrgUnit {
 
 /// Cargos del organigrama (DC-SGC-001): a qué proceso pertenecen y a qué cargo reportan.
 model Position {
-  id           String     @id @default(uuid(7)) @db.Uuid
-  tenantId     String     @map("tenant_id") @db.Uuid
-  orgUnitId    String     @map("org_unit_id") @db.Uuid
+  id           String                 @id @default(uuid(7)) @db.Uuid
+  tenantId     String                 @map("tenant_id") @db.Uuid
+  orgUnitId    String                 @map("org_unit_id") @db.Uuid
   name         String
-  reportsToId  String?    @map("reports_to_id") @db.Uuid
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy    String?    @map("created_by") @db.Uuid
-  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy    String?    @map("updated_by") @db.Uuid
-  version      Int        @default(1)
-  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
-  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  orgUnit      OrgUnit    @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
-  reportsTo    Position?  @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
-  subordinates Position[] @relation("PositionTree")
-  ledUnits     OrgUnit[]  @relation("OrgUnitOwner")
+  reportsToId  String?                @map("reports_to_id") @db.Uuid
+  isActive     Boolean                @default(true) @map("is_active")
+  createdAt    DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?                @map("created_by") @db.Uuid
+  updatedAt    DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?                @map("updated_by") @db.Uuid
+  version      Int                    @default(1)
+  deletedAt    DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  orgUnit      OrgUnit                @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
+  reportsTo    Position?              @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
+  subordinates Position[]             @relation("PositionTree")
+  ledUnits     OrgUnit[]              @relation("OrgUnitOwner")
   users        User[]
+  assignments  HrPositionAssignment[]
 
   @@unique([tenantId, id])
   @@index([tenantId, orgUnitId])
@@ -4376,32 +4381,34 @@ model HrSelectionEvaluation {
 
 /// Colaboradores: «por vincular» mientras se firma el contrato; «activo» desde que se vincula.
 model HrEmployee {
-  id               String                 @id @default(uuid(7)) @db.Uuid
-  tenantId         String                 @map("tenant_id") @db.Uuid
-  partyId          String                 @map("party_id") @db.Uuid
-  candidateId      String?                @map("candidate_id") @db.Uuid
-  positionId       String                 @map("position_id") @db.Uuid
-  hireDate         DateTime               @map("hire_date") @db.Date
-  terminationDate  DateTime?              @map("termination_date") @db.Date
-  contractType     String                 @map("contract_type")
-  workMode         String                 @map("work_mode")
-  status           String                 @default("pending")
-  workEmail        String                 @map("work_email")
-  personalContact  String?                @map("personal_contact")
+  id               String                    @id @default(uuid(7)) @db.Uuid
+  tenantId         String                    @map("tenant_id") @db.Uuid
+  partyId          String                    @map("party_id") @db.Uuid
+  candidateId      String?                   @map("candidate_id") @db.Uuid
+  positionId       String                    @map("position_id") @db.Uuid
+  hireDate         DateTime                  @map("hire_date") @db.Date
+  terminationDate  DateTime?                 @map("termination_date") @db.Date
+  contractType     String                    @map("contract_type")
+  workMode         String                    @map("work_mode")
+  status           String                    @default("pending")
+  /// hiring: nació de una candidatura con firma; existing: personal que ya trabajaba (B51).
+  origin           String                    @default("hiring")
+  workEmail        String                    @map("work_email")
+  personalContact  String?                   @map("personal_contact")
   /// La cuenta del colaborador (Identidad); la crea la vinculación.
-  userId           String?                @map("user_id") @db.Uuid
-  activatedAt      DateTime?              @map("activated_at") @db.Timestamptz(6)
-  activatedBy      String?                @map("activated_by") @db.Uuid
-  closedReason     String?                @map("closed_reason")
-  requestKey       String                 @map("request_key")
-  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy        String?                @map("created_by") @db.Uuid
-  updatedAt        DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy        String?                @map("updated_by") @db.Uuid
-  version          Int                    @default(1)
-  deletedAt        DateTime?              @map("deleted_at") @db.Timestamptz(6)
-  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  candidate        HrCandidate?           @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  userId           String?                   @map("user_id") @db.Uuid
+  activatedAt      DateTime?                 @map("activated_at") @db.Timestamptz(6)
+  activatedBy      String?                   @map("activated_by") @db.Uuid
+  closedReason     String?                   @map("closed_reason")
+  requestKey       String                    @map("request_key")
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?                   @map("created_by") @db.Uuid
+  updatedAt        DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?                   @map("updated_by") @db.Uuid
+  version          Int                       @default(1)
+  deletedAt        DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  candidate        HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
   contracts        HrContract[]
   onboardingTasks  HrOnboardingTask[]
   fileChecklist    HrFileChecklistItem[]
@@ -4418,12 +4425,63 @@ model HrEmployee {
   sstPpeDeliveries SstPpeDelivery[]
   changeRequests   HrEmployeeChange[]
   certificates     HrEmploymentCertificate[]
+  positions        HrPositionAssignment[]
+  positionReviews  HrPositionReview[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
   @@index([tenantId, status])
   @@index([tenantId, userId])
   @@map("hr_employees")
+}
+
+/// Asignaciones de cargo del colaborador (B51): principal o adicional, con fechas y motivo.
+model HrPositionAssignment {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  tenantId   String     @map("tenant_id") @db.Uuid
+  employeeId String     @map("employee_id") @db.Uuid
+  positionId String     @map("position_id") @db.Uuid
+  kind       String
+  startsOn   DateTime   @map("starts_on") @db.Date
+  endsOn     DateTime?  @map("ends_on") @db.Date
+  reason     String
+  endReason  String?    @map("end_reason")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?    @map("created_by") @db.Uuid
+  updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?    @map("updated_by") @db.Uuid
+  version    Int        @default(1)
+  deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_assignments_employee_fkey")
+  position   Position   @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_assignments_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, startsOn])
+  @@index([tenantId, positionId])
+  @@map("hr_position_assignments")
+}
+
+/// Fichas cuyo cargo no coincidía con el de la cuenta al migrar (B51); Talento Humano las confirma.
+model HrPositionReview {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  tenantId          String     @map("tenant_id") @db.Uuid
+  employeeId        String     @map("employee_id") @db.Uuid
+  accountPositionId String?    @map("account_position_id") @db.Uuid
+  status            String     @default("open")
+  confirmedBy       String?    @map("confirmed_by") @db.Uuid
+  confirmedAt       DateTime?  @map("confirmed_at") @db.Timestamptz(6)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?    @map("created_by") @db.Uuid
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?    @map("updated_by") @db.Uuid
+  version           Int        @default(1)
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee          HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_reviews_employee_fkey")
+
+  @@unique([tenantId, id])
+  @@map("hr_position_reviews")
 }
 
 model HrEmployeeChange {
@@ -4474,7 +4532,6 @@ model HrEmploymentCertificate {
   @@map("hr_employment_certificates")
 }
 
-
 /// Contrato laboral CT-GTH-001 con firma electrónica: primero el colaborador y luego la empresa.
 model HrContract {
   id              String     @id @default(uuid(7)) @db.Uuid
@@ -4486,10 +4543,11 @@ model HrContract {
   salaryBand      String     @map("salary_band")
   /// Información restringida: solo la ven Talento humano, la Dirección y el Contador.
   salary          Decimal    @db.Decimal(18, 2)
+  /// preparing, in_signature, signed, cancelled o registered (firmado fuera de la plataforma, B51).
   status          String     @default("preparing")
-  signBy          DateTime   @map("sign_by") @db.Date
-  /// Persona de la Dirección que firma por la empresa.
-  companySignerId String     @map("company_signer_id") @db.Uuid
+  signBy          DateTime?  @map("sign_by") @db.Date
+  /// Persona de la Dirección que firma por la empresa; vacía en un contrato registrado.
+  companySignerId String?    @map("company_signer_id") @db.Uuid
   message         String?
   formRecordId    String?    @map("form_record_id") @db.Uuid
   recordCode      String?    @map("record_code")

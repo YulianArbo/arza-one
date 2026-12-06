@@ -25,6 +25,7 @@ import { usePermissions } from '../session/permissions';
 import { CompleteTask, EditFileEntry, OpenFileEntry } from './employee-checklists';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
+import { EmployeePositions } from './employee-positions';
 import { useHrAction, useHrQuery } from './hr-queries';
 import { HrForm } from './hr-form';
 
@@ -52,6 +53,7 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
         {record.email === null ? null : ` · ${record.email}`}
       </p>
       {record.contract === null ? null : <Contract record={record} contract={record.contract} />}
+      {employee.status === 'pending' ? null : <EmployeePositions record={record} />}
       <FileHistory record={record} allowed={canManage && canAll('hr.file.read')} />
       {canManage && canAll('hr.file.read') && employee.status === 'active' ? (
         <>

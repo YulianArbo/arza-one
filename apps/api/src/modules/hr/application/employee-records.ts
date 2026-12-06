@@ -26,6 +26,7 @@ import { bogotaToday, catalogLabels, positionsById, toCalendarDate } from '../..
 import { AttachedFileLinks } from '../../doc/index.js';
 import { peopleById } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
+import { OWN_CONTRACTS, registeredPdf } from './registration-records.js';
 
 interface Viewer {
   readonly principal: Principal;
@@ -92,6 +93,7 @@ async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employe
       contract_type: row.contractType,
       work_mode: row.workMode,
       status: row.status,
+      origin: row.origin,
       user_id: row.userId,
       candidate_id: row.candidateId,
       version: row.version,
@@ -177,7 +179,7 @@ function contractView(
     salary: seesSalary ? contract.salary.toFixed(2) : null,
     status: sealedAt === null ? contract.status : 'signed',
     signers: signature?.signers.map(({ name, role, status }) => ({ name, role, status })) ?? [],
-    sign_by: toCalendarDate(contract.signBy),
+    sign_by: contract.signBy === null ? null : toCalendarDate(contract.signBy),
     signed_on:
       sealedAt === null
         ? contract.signedOn === null
@@ -190,7 +192,7 @@ function contractView(
       signature.signers.some(
         (signer) => signer.userId === viewer.principal.userId && signer.status === 'pending',
       ),
-    document_available: signature !== null,
+    document_available: signature !== null || registeredPdf(contract) !== null,
     version: contract.version,
   };
 }
@@ -275,6 +277,9 @@ export class EmployeeRecords {
   async contractLink(viewer: Viewer, meta: RequestMeta, id: string): Promise<DownloadLinkResponse> {
     return this.database.withTenant(viewer.principal, async (tx) => {
       const { contract, envelopeId } = await downloadableContract(tx, viewer, id);
+      const pdf = registeredPdf(contract);
+      if (pdf !== null) return this.links.issue(tx, viewer.principal, pdf, meta);
+      if (envelopeId === null) throw notFound();
       const signature = await employmentSignatureSnapshot(tx, {
         contractId: contract.id,
         envelopeId,
@@ -295,7 +300,7 @@ async function downloadableContract(
   tx: TenantTransaction,
   viewer: Viewer,
   id: string,
-): Promise<{ readonly contract: HrContract; readonly envelopeId: string }> {
+): Promise<{ readonly contract: HrContract; readonly envelopeId: string | null }> {
   const employee = await tx.hrEmployee.findFirst({
     where: { ...scope(viewer), id },
     select: { id: true, userId: true },
@@ -304,10 +309,10 @@ async function downloadableContract(
   const contract = await latestContract(tx, id);
   if (contract === null) throw notFound();
   const envelopeId = contract.envelopeId;
-  if (envelopeId === null) throw notFound();
+  if (envelopeId === null && contract.status !== 'registered') throw notFound();
   // Lo descargan Talento humano, quien firma por la empresa y el propio colaborador (B36,
   // decisión 11): el contrato firmado es suyo.
-  const own = employee.userId === viewer.principal.userId && contract.status === 'signed';
+  const own = employee.userId === viewer.principal.userId && OWN_CONTRACTS.has(contract.status);
   if (
     !own &&
     !hasUnconditionalPermission(viewer.ability, 'hr.file.read') &&

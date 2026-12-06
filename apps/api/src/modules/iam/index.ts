@@ -21,6 +21,15 @@ export { peopleById, usersInPosition } from './infrastructure/user-directory-sto
 export { findLoginUser, type IdentityRef } from './infrastructure/identity-lookup.js';
 export { linkUserToPerson, type PersonLink } from './application/person-link.js';
 export {
+  linkableAccount,
+  linkableAccounts,
+  releaseManagedPosition,
+  setManagedPosition,
+  type LinkableAccount,
+  type ManagedPositionChange,
+  type ManagedPositionRelease,
+} from './application/managed-position.js';
+export {
   activeCollaborators,
   activeOccupants,
   activeInternalUserByEmail,
