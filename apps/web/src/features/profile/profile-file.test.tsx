@@ -88,9 +88,9 @@ it('muestra el rechazo y sube el soporte con la versión que vio', async () => {
   show();
   expect(await screen.findByText('Rechazado: El documento está vencido')).toBeInTheDocument();
   expect(
-    screen.queryByRole('button', { name: 'Subir el soporte de Contrato firmado' }),
+    screen.queryByRole('button', { name: 'Subir soporte de Contrato firmado' }),
   ).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Subir el soporte de RUT' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Subir soporte de RUT' }));
   const dialog = await screen.findByRole('dialog');
   const pdf = new File(['x'], 'rut.pdf', { type: 'application/pdf' });
   await userEvent.upload(within(dialog).getByLabelText('Soporte (PDF o imagen)'), pdf);

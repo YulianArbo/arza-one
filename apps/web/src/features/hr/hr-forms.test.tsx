@@ -241,7 +241,7 @@ it('rechaza el soporte que subió el colaborador con el motivo', async () => {
     </Screen>,
   );
   const review = await screen.findByRole('button', { name: `Revisar el soporte de ${RESUME}` });
-  expect(screen.getByRole('button', { name: `Abrir el soporte de ${RESUME}` })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: `Abrir soporte de ${RESUME}` })).toBeInTheDocument();
   expect(
     screen.queryByRole('button', { name: `Adjuntar el soporte de ${RESUME}` }),
   ).not.toBeInTheDocument();

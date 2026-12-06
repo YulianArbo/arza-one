@@ -57,12 +57,13 @@ function OpenOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element
 
 function SubmitOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element {
   const api = useApiClient();
+  const label = entry.status === 'in_review' ? 'Cambiar soporte' : 'Subir soporte';
   return (
     <NewRecord
       allowed={entry.can_submit}
       variant="outline"
-      label={entry.status === 'in_review' ? 'Cambiar soporte' : 'Subir soporte'}
-      ariaLabel={`Subir el soporte de ${entry.label}`}
+      label={label}
+      ariaLabel={`${label} de ${entry.label}`}
       title={entry.label}
       description="Talento Humano lo revisará. Si lo rechaza, verá aquí el motivo."
     >

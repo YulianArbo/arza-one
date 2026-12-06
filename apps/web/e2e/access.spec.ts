@@ -146,6 +146,23 @@ async function mockLaborProfile(page: Page): Promise<void> {
     '/v1/hr/me': { body: MY_SPACE },
     '/v1/hr/me/change-requests': { body: { data: [] } },
     '/v1/hr/me/certificates': { body: { data: [] } },
+    '/v1/hr/me/file': {
+      body: {
+        data: [
+          {
+            item: 'resume',
+            number: 3,
+            section: 'identification',
+            label: 'Hoja de vida',
+            status: 'in_review',
+            rejection_reason: null,
+            version: 2,
+            can_submit: true,
+            own_support: true,
+          },
+        ],
+      },
+    },
     '/v1/hr/me/contact': {
       body: {
         version: 1,
@@ -176,6 +193,7 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
   ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
   await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
+  await expect(page.getByRole('button', { name: 'Cambiar soporte de Hoja de vida' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
   await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');

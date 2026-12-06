@@ -66,7 +66,7 @@ export function OpenCurrentSupport(props: {
         type="button"
         size="sm"
         variant="outline"
-        aria-label={`Abrir el soporte de ${props.entry.label}`}
+        aria-label={`Abrir soporte de ${props.entry.label}`}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
