@@ -8,3 +8,4 @@ export * from './discipline.js';
 export * from './offboarding.js';
 export * from './self-service.js';
 export * from './payroll-file.js';
+export * from './positions.js';

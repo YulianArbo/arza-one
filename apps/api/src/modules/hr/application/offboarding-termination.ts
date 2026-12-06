@@ -9,6 +9,7 @@ import { toCalendarDate } from '../../core/index.js';
 import { revokeEmployeeAccess } from '../../iam/index.js';
 import { periodOf } from '../domain/leave-days.js';
 import { addAutomaticNovelty } from './payroll-sync.js';
+import { closeAssignmentsOnTermination } from './position-records.js';
 
 // Fin del último día laborado (numerales 13.3 «employee.terminated» y 15.1 «Retiro», decisión 9):
 // la cuenta queda inactiva y sin sesiones, el colaborador pasa a «Retirado», la novedad de retiro
@@ -110,6 +111,7 @@ export async function applyTermination(
     where: { id: offboarding.id },
     data: { accountDeactivatedAt: actor.at },
   });
+  await closeAssignmentsOnTermination(tx, actor, employee, lastDay);
   await terminationNovelty(tx, actor, offboarding, lastDay);
   await recordTermination(tx, actor, offboarding, { employee, lastDay, sessions });
 }

@@ -28,6 +28,7 @@ it('muestra la ficha propia sin consultar vacantes ni candidaturas', async () =>
             contract_type: 'indefinite',
             work_mode: 'on_site',
             status: 'active',
+            origin: 'hiring',
             user_id: id,
             candidate_id: null,
             version: 1,

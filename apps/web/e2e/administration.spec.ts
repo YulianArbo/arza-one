@@ -48,6 +48,7 @@ const ADMIN_API: ApiRoutes = {
       created_at: '2026-10-01T14:00:00.000Z',
       version: 2,
       position: { id: POSITION, name: 'Director General', is_active: true },
+      position_managed: false,
       assignments: [],
       security: { second_factor: true, mfa_required: true, active_sessions: 1, locked_until: null },
     },

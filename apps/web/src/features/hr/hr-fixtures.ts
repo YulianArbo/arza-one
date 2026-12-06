@@ -65,6 +65,7 @@ export function employeeDetail(
       contract_type: 'indefinite',
       work_mode: 'on_site',
       status: overrides.status ?? 'pending',
+      origin: 'hiring',
       user_id: null,
       candidate_id: CANDIDATE_ID,
       version: 4,

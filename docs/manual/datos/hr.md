@@ -34,6 +34,45 @@ Cada tarea de inducción tiene su responsable (decisión 6):
 
 Si no hay nadie con ese rol o cargo, responde quien vincula. El evento `employee.hired` lleva las tareas (sin datos personales) y cada responsable recibe el aviso `hr_onboarding_task`; quien vincula no recibe aviso de sus propias tareas. Talento humano marca las tareas como hechas.
 
+## Personal que ya trabajaba y cargos con historial (B51, E1)
+
+**Registrar colaborador actual** crea la ficha de quien ya trabajaba en la empresa sin pasar por
+selección ni por la firma electrónica (`POST /v1/hr/employees`, con `Idempotency-Key`). Exige la
+autorización del colaborador publicada (`GET /v1/hr/employee-authorization-notices`), un cargo
+activo, la banda de la lista, el salario y la fecha de ingreso (no futura). El contrato vigente
+queda con estado `registered` («Registrado, firmado antes de la plataforma») y, si se adjunta su
+PDF, se descarga como el firmado y marca recibido el ítem del expediente. La cuenta se vincula a una
+interna vigente que aún no tenga ficha (`GET /v1/hr/linkable-accounts`) o se crea con invitación
+al correo de trabajo. La ficha queda activa con `origin = existing`; las de selección quedan con
+`origin = hiring`.
+
+Cada colaborador tiene un **cargo principal** y puede tener **cargos adicionales**
+(`hr_position_assignments`), con fecha de inicio, fecha de terminación y motivo:
+
+- El cargo principal vigente se copia en la ficha y en la cuenta (`iam_users.position_id` con
+  `position_managed = true`). De él sale el jefe inmediato que aprueba las solicitudes. Desde
+  entonces **Usuarios** muestra el cargo pero no lo cambia.
+- Un cargo principal nuevo empieza en su fecha y el anterior termina el día antes. Los adicionales
+  no cambian quién aprueba y se terminan con fecha y motivo.
+- Al retiro, los cargos vigentes terminan el último día y la cuenta deja de estar administrada
+  por Talento Humano.
+
+La migración `20261208000000_hr_position_assignments` crea el historial con el cargo de cada ficha
+activa o retirada. Si el cargo de la cuenta era distinto al de la ficha, rige el de la ficha y la
+diferencia queda **por confirmar** (`hr_position_reviews`): Talento Humano la ve en
+`GET /v1/hr/position-reviews` y la confirma desde la ficha o asigna otro cargo principal.
+
+| Ruta | Permiso |
+| --- | --- |
+| `GET /v1/hr/employees/{id}/positions` | `hr.employee.read` (el colaborador ve los suyos) |
+| `POST /v1/hr/employees/{id}/positions` (`If-Match` de la ficha) | `hr.employee.manage` |
+| `POST /v1/hr/employees/{id}/positions/{assignment}/actions/end` | `hr.employee.manage` |
+| `POST /v1/hr/employees/{id}/position-review/actions/confirm` | `hr.employee.manage` |
+
+Auditoría: `hr.employee.register`, `hr.position.assign`, `hr.position.end`,
+`hr.position.review_confirm`, y en la cuenta `iam.user.position` (con `managed_by: hr`) e
+`iam.user.position_release`. La auditoría del registro no lleva el salario ni datos personales.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.

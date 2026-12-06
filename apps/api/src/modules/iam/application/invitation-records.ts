@@ -91,7 +91,7 @@ export async function linkEmployeeAccount(
   const { principal, meta, id, input, now } = target;
   await tx.user.update({
     where: { id },
-    data: { partyId: input.partyId, positionId: input.positionId },
+    data: { partyId: input.partyId, positionId: input.positionId, positionManaged: true },
   });
   await recordAuditEvent(tx, {
     tenantId: principal.tenantId,

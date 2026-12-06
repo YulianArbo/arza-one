@@ -5,7 +5,7 @@ del chat público. La reserva se toma antes del proveedor, por empresa y día de
 auditoría y outbox en la misma transacción. Un intento interrumpido consume su reserva hasta
 el cambio de día y la búsqueda permanece disponible al agotarse el cupo.
 
-- La rama de la corrección parte de origin/main en 57945f8a e incluye B50.
+- El PR borrador #134 está actualizado sobre origin/main en cbf86ca6. La migración de B49 se ordenó después de la de B51 E1.
 - La prueba focalizada vive en `apps/api/test/int/site/site-chat.int.test.ts`. Use contenedores
   desechables y ejecute Prisma con su cliente regenerado y sin cargar el archivo de entorno local.
 - Verificación: siete casos seleccionados en tres archivos de integración (chat público,
@@ -17,7 +17,11 @@ el cambio de día y la búsqueda permanece disponible al agotarse el cupo.
   H4, informe de intrusión y verificaciones operativas. Los archivos sin seguimiento previos del
   propietario quedaron fuera del cambio.
 
-**B51, 05/12/2026 (Claude Code).** Bloque aprobado; decisiones en `docs/bloques/B51.md`. Se trabaja una etapa a la vez, cada una en una copia aislada desde `origin/main` y con su propio PR. E1, E2 y E3 requieren revisión externa. No empiece E3 sin la lista RE-GTH-002 del propietario ni E4 sin su decisión sobre CT-GTH-001.
+**B51, 05/12/2026 (Claude Code).** Bloque aprobado; decisiones en `docs/bloques/B51.md`. Se trabaja una etapa a la vez, cada una en una copia aislada desde `origin/main` y con su propio PR. E1, E2 y E3 requieren revisión externa. No empiece E3 sin la lista RE-GTH-002 del propietario ni E4 sin su decisión sobre CT-GTH-001. E1 está en la rama `feat/b51-e1-ficha-y-cargos`. Puntos para quien continúe:
+
+1. El cargo principal vigente vive en `hr_position_assignments` y se copia en `hr_employees.position_id` y en `iam_users.position_id` (`position_managed = true`). Cambie cargos solo con `position-records.ts` (`createAssignment`, `syncAccountPosition`, `closeAssignmentsOnTermination`).
+2. Un contrato `registered` no tiene sobre de firma; su PDF es `hr_contracts.document_id`. Los lectores del contrato aceptan `signed` o `registered`; el enlace con innovación sigue exigiendo el contrato firmado electrónicamente.
+3. Las pruebas de integración de E1 están en `test/int/hr/employee-registration.int.test.ts` y `employee-positions.int.test.ts`, con apoyo en `test/int/hr/support/position-fixture.ts`.
 
 **B50, 05/12/2026 (Claude Code).** Fusionado en `main` con el PR #130 (`6c4dfa5f`), CI en verde; falta la revisión externa. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:
 
