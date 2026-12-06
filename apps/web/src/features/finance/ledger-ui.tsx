@@ -215,6 +215,8 @@ export function NewRecord(props: {
   readonly startOpen?: boolean;
   /** «outline» cuando la pantalla ya tiene otra acción principal (una sola, B22A). */
   readonly variant?: 'primary' | 'outline';
+  /** Nombre accesible cuando el botón visible es corto y se repite en una lista. */
+  readonly ariaLabel?: string;
   readonly children: (close: () => void) => ReactNode;
 }): JSX.Element | null {
   if (!props.allowed) return null;
@@ -226,6 +228,7 @@ export function NewRecord(props: {
         description={props.description}
         {...(props.startOpen === undefined ? {} : { startOpen: props.startOpen })}
         {...(props.variant === undefined ? {} : { variant: props.variant })}
+        {...(props.ariaLabel === undefined ? {} : { triggerAriaLabel: props.ariaLabel })}
       >
         {props.children}
       </RecordDialog>

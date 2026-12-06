@@ -13,16 +13,16 @@ permisos de una persona son la suma de sus roles vigentes.
 
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
-| Dirección | `DIRECCION` | Interno | 84 | 1 |
+| Dirección | `DIRECCION` | Interno | 85 | 1 |
 | Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 41 | 1 |
-| Calidad | `CALIDAD` | Interno | 72 | 1 |
+| Calidad | `CALIDAD` | Interno | 74 | 1 |
 | Comercial | `COMERCIAL` | Interno | 57 | 10 |
 | Líder técnico | `LIDER_TECNICO` | Interno | 51 | 9 |
 | Equipo de proyecto | `EQUIPO_PROYECTO` | Interno | 24 | 18 |
 | Servicio al cliente | `SERVICIO` | Interno | 48 | 10 |
 | Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 65 | 6 |
 | Contador | `CONTADOR` | Interno | 22 | 2 |
-| Talento humano | `TALENTO_HUMANO` | Interno | 44 | 10 |
+| Talento humano | `TALENTO_HUMANO` | Interno | 45 | 10 |
 | Seguridad y salud en el trabajo | `SST` | Interno | 34 | 9 |
 | Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 41 | 6 |
 | Colaborador | `COLABORADOR` | Interno | 27 | 21 |
@@ -33,7 +33,7 @@ permisos de una persona son la suma de sus roles vigentes.
 
 ## Dirección (`DIRECCION`)
 
-Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 84 permisos.
+Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 85 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema · Administrar los comunicados del acceso · Exportar todos los datos de la empresa
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -51,7 +51,7 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Ver presupuestos · Aprobar presupuestos · Aprobar gastos · Ver gastos, caja menor y conciliaciones
 - **Compras y activos (M11):** Aprobar solicitudes de compra · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Aprobar compras del tramo alto
-- **Talento humano (M12):** Ver colaboradores · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver salarios
+- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver salarios
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Cerrar no conformidades · Verificar la eficacia de las acciones · Aprobar el acta de revisión por la dirección · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Evaluar ideas · Aprobar ideas
@@ -73,7 +73,7 @@ Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acc
 
 ## Calidad (`CALIDAD`)
 
-Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 72 permisos.
+Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 74 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
@@ -89,6 +89,7 @@ Coordinador de Calidad e Innovación. Control documental, riesgos, no conformida
 - **Proyectos (M07):** Ver todos los proyectos · Ver los proyectos donde es miembro
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Compras y activos (M11):** Ver compras, proveedores y viajes · Ver activos
+- **Talento humano (M12):** Ver colaboradores · Ver la historia laboral
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Administrar procesos y su contexto · Gestionar riesgos · Reportar no conformidades · Gestionar no conformidades · Cerrar no conformidades · Gestionar acciones de mejora · Verificar la eficacia de las acciones · Planear auditorías internas · Ejecutar auditorías internas · Administrar indicadores · Registrar mediciones de indicadores · Gestionar la revisión por la dirección · Administrar la matriz de requisitos legales · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Proponer ideas · Evaluar ideas · Aprobar ideas · Administrar la hoja de ruta · Administrar la propiedad intelectual · Gestionar la vigilancia tecnológica
@@ -201,7 +202,7 @@ Contador Público externo. Lectura financiera, exportaciones contables, parámet
 
 ## Talento humano (`TALENTO_HUMANO`)
 
-Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 44 permisos.
+Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 45 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -212,7 +213,7 @@ Coordinador de talento humano. Colaboradores, selección, novedades, formación,
 - **Contratos y firma (M06):** Ver contratos (solo lo propio)
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
-- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver la historia laboral · Ver salarios
+- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver la historia laboral · Ver salarios
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 

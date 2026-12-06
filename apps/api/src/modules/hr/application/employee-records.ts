@@ -8,12 +8,7 @@ import {
   type EmployeeDetail,
 } from '@arza/contracts';
 
-import type {
-  HrContract,
-  HrEmployee,
-  HrFileChecklistItem,
-  HrOnboardingTask,
-} from '../../../generated/prisma/client.js';
+import type { HrContract, HrEmployee, HrOnboardingTask } from '../../../generated/prisma/client.js';
 import { hasUnconditionalPermission, type AppAbility } from '../../../platform/access/ability.js';
 import type { Principal } from '../../../platform/access/principal.js';
 import { permissionDenied } from '../../../platform/access/permission-denied.js';
@@ -26,6 +21,7 @@ import { bogotaToday, catalogLabels, positionsById, toCalendarDate } from '../..
 import { AttachedFileLinks } from '../../doc/index.js';
 import { peopleById } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
+import { fileOverview } from './employee-file-store.js';
 import { OWN_CONTRACTS, registeredPdf } from './registration-records.js';
 
 interface Viewer {
@@ -43,7 +39,7 @@ interface DetailSource {
   readonly employee: Employee | undefined;
   readonly contract: HrContract | null;
   readonly signature: SignatureSnapshot | null;
-  readonly entries: readonly HrFileChecklistItem[] | null;
+  readonly file: Awaited<ReturnType<typeof fileOverview>> | null;
   readonly tasks: readonly HrOnboardingTask[];
   readonly people: Awaited<ReturnType<typeof peopleById>>;
   readonly seesFile: boolean;
@@ -140,12 +136,7 @@ async function detailSource(
   const [employee] = await views(tx, [row]);
   const contract = await latestContract(tx, id);
   const signature = await readableSignature(tx, viewer, contract, seesFile);
-  const entries = seesFile
-    ? await tx.hrFileChecklistItem.findMany({
-        where: { employeeId: id, deletedAt: null },
-        orderBy: { item: 'asc' },
-      })
-    : null;
+  const file = seesFile ? await fileOverview(tx, row) : null;
   const tasks = seesFile
     ? await tx.hrOnboardingTask.findMany({
         where: { employeeId: id, deletedAt: null },
@@ -157,7 +148,7 @@ async function detailSource(
     tasks.flatMap(({ responsibleId }) => (responsibleId === null ? [] : [responsibleId])),
   );
   const bands = await catalogLabels(tx, SALARY_BANDS);
-  return { row, employee, contract, signature, entries, tasks, people, seesFile, bands };
+  return { row, employee, contract, signature, file, tasks, people, seesFile, bands };
 }
 
 function contractView(
@@ -197,18 +188,6 @@ function contractView(
   };
 }
 
-function fileView(entries: readonly HrFileChecklistItem[] | null) {
-  return (
-    entries?.map((entry) => ({
-      item: entry.item,
-      status: entry.status,
-      file_id: entry.documentId,
-      note: entry.note,
-      version: entry.version,
-    })) ?? null
-  );
-}
-
 function onboardingView(source: DetailSource, id: string) {
   return source.tasks.map((task) => ({
     id: task.id,
@@ -245,7 +224,8 @@ function detailPayload(viewer: Viewer, source: DetailSource) {
             salary_band_label:
               source.bands.get(source.contract.salaryBand) ?? source.contract.salaryBand,
           },
-    file: fileView(source.entries),
+    file: source.file?.entries ?? null,
+    file_result: source.file?.result ?? null,
     onboarding: onboardingView(source, source.row.id),
   };
 }

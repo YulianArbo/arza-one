@@ -18,6 +18,10 @@ import { EmployeeRecords } from '../application/employee-records.js';
 import { EmployeeRegistration } from '../application/employee-registration.js';
 import { PositionAssignments } from '../application/position-assignments.js';
 import { EmployeeChecklists } from '../application/employee-checklists.js';
+import { EmployeeFile } from '../application/employee-file.js';
+import { EmployeeFileHistory } from '../application/employee-file-history.js';
+import { MyFile } from '../application/my-file.js';
+import { PositionFileRequirementsUseCase } from '../application/position-file-requirements.js';
 import { EmployeeContacts } from '../application/employee-contact.js';
 import { EmploymentCertificates } from '../application/employment-certificates.js';
 import { EmployeeChanges } from '../application/employee-changes.js';
@@ -39,6 +43,9 @@ import { DisciplineController } from './discipline.controller.js';
 import { EmploymentController } from './employment.controller.js';
 import { PositionsController } from './positions.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
+import { EmployeeFileController } from './employee-file.controller.js';
+import { MyFileController } from './my-file.controller.js';
+import { PositionFileRequirementsController } from './position-file-requirements.controller.js';
 import { MySpaceController } from './my-space.controller.js';
 import { MyContactController } from './my-contact.controller.js';
 import { HrSupportLinks } from '../application/support-links.js';
@@ -59,6 +66,9 @@ import { VacanciesController } from './vacancies.controller.js';
     EmploymentController,
     PositionsController,
     EmployeeChecklistsController,
+    EmployeeFileController,
+    MyFileController,
+    PositionFileRequirementsController,
     AbsencesController,
     OvertimeController,
     PayrollController,
@@ -83,6 +93,10 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeRegistration,
     PositionAssignments,
     EmployeeChecklists,
+    EmployeeFile,
+    EmployeeFileHistory,
+    MyFile,
+    PositionFileRequirementsUseCase,
     EmployeeContacts,
     EmployeeChanges,
     EmploymentCertificates,

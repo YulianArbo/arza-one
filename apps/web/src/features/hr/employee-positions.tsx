@@ -22,6 +22,7 @@ import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { HrForm } from './hr-form';
 import { useHrAction, useHrQuery } from './hr-queries';
+import { PositionFileRequirementsDialog } from './position-file-requirements';
 
 // Cargos del colaborador con su historial (B51, E1). La ficha manda: el cargo principal vigente
 // pasa a la cuenta y de él sale el jefe inmediato. Los adicionales no cambian quién aprueba.
@@ -102,11 +103,18 @@ function PositionRow(props: {
       {row.end_reason === null ? null : (
         <p className="text-sm">Motivo de terminación: {row.end_reason}</p>
       )}
-      <EndPosition
-        employeeId={props.employeeId}
-        row={row}
-        allowed={props.manage && row.kind === 'additional' && row.ends_on === null}
-      />
+      <div className="flex flex-wrap gap-2">
+        <EndPosition
+          employeeId={props.employeeId}
+          row={row}
+          allowed={props.manage && row.kind === 'additional' && row.ends_on === null}
+        />
+        <PositionFileRequirementsDialog
+          positionId={row.position.id}
+          positionName={row.position.name}
+          allowed={props.manage && row.current}
+        />
+      </div>
     </li>
   );
 }

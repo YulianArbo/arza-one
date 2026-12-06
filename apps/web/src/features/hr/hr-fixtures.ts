@@ -73,6 +73,7 @@ export function employeeDetail(
     email: 'ana.prueba@empresa.test',
     contract: { ...CONTRACT, ...overrides.contract },
     file: [],
+    file_result: null,
     onboarding: [],
   };
 }

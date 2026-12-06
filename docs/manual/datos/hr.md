@@ -21,7 +21,7 @@ El banco de hojas de vida no conserva los datos indefinidamente: Talento humano 
 
 Talento Humano carga el PDF en **Archivos** y espera el resultado del antivirus. Después selecciona el PDF disponible y a la persona de Dirección que firmará. Primero firma la persona seleccionada mediante el enlace de su correo. Dirección abre la ficha laboral, revisa el documento y firma con verificación reciente.
 
-El sistema habilita la vinculación cuando el PDF firmado está sellado. Vincular crea la cuenta interna y la invitación, registra la fecha de ingreso, emite `employee.hired` y abre las tareas de inducción, evaluación médica de ingreso y asignación de equipo. El expediente se inicia con 13 ítems. La evaluación médica registra la realización de la tarea. El concepto de aptitud corresponde al módulo de SST.
+El sistema habilita la vinculación cuando el PDF firmado está sellado. Vincular crea la cuenta interna y la invitación, registra la fecha de ingreso, emite `employee.hired` y abre las tareas de inducción, evaluación médica de ingreso y asignación de equipo. La historia laboral sigue la lista RE-GTH-002 (ver más abajo). La evaluación médica registra la realización de la tarea. El concepto de aptitud corresponde al módulo de SST.
 
 Cada tarea de inducción tiene su responsable (decisión 6):
 
@@ -79,6 +79,61 @@ diferencia queda **por confirmar** (`hr_position_reviews`): Talento Humano la ve
 Auditoría: `hr.employee.register`, `hr.position.assign`, `hr.position.end`,
 `hr.position.review_confirm`, y en la cuenta `iam.user.position` (con `managed_by: hr`) e
 `iam.user.position_release`. La auditoría del registro no lleva el salario ni datos personales.
+
+## Historia laboral según RE-GTH-002 (B51, E3)
+
+La historia laboral de cada colaborador sigue la **Lista de chequeo para la conformación de la
+historia laboral digital (RE-GTH-002)**: 19 ítems en cinco secciones (identificación y formación
+1–4, selección 5–8, seguridad social 9–12, contractuales 13–16 e inducción 17–19). La
+autorización de tratamiento de datos va aparte, como soporte complementario.
+
+- **Estados:** pendiente, por revisar, recibido y no aplica. Un ítem sin registro cuenta como
+  pendiente; la fila se crea con la primera acción (`hr_file_checklist`).
+- **Resultado:** conforme cuando cada ítem está recibido o no aplica; si falta alguno, no
+  conforme. La ficha muestra cuántos faltan y la última verificación (quién y cuándo).
+- **Soportes con versiones** (`hr_file_supports`): adjuntar o reemplazar deja la versión anterior
+  como reemplazada; rechazar y retirar también quedan en el historial con su motivo. Ningún soporte
+  se borra desde la ficha; la eliminación definitiva sigue la retención.
+- **Talento Humano** adjunta el soporte desde la ficha (pasa por el antivirus, sin ir a Archivos),
+  marca el estado (no aplica exige justificación), revisa lo que sube el colaborador (recibido o
+  rechazado con motivo; el rechazo devuelve el ítem a pendiente) y consulta las versiones.
+- **El colaborador**, en Mi perfil → «Mi historia laboral», ve sus ítems y el motivo de un
+  rechazo, sube sus soportes (quedan por revisar) y abre solo los que él mismo subió.
+  Pide el enlace de subida por la historia laboral, sin el permiso general de Archivos; el
+  archivo pasa por el antivirus como cualquier otro.
+- **Retirar un soporte** exige `hr.file.withdraw` (Talento Humano y Dirección), un motivo de 10 a
+  500 caracteres y confirmar la identidad. El ítem vuelve a pendiente.
+- **Soportes según el cargo** (`hr_position_file_requirements`): el cargo principal marca qué
+  ítems no aplican, con justificación; cada cargo vigente suma soportes adicionales de la lista de
+  la empresa «Soportes adicionales del expediente» (`hr_file_extra_items`). El contrato firmado y
+  la autorización de datos siempre aplican.
+- **Personal que ya trabajaba** (`origin = existing`): los ítems 5 y 6 (requisición y resultado de
+  la selección) quedan en «no aplica» con el motivo «Vinculado antes de la plataforma», mientras
+  nadie los haya tocado.
+- **Vinculación:** el expediente se abre con el contrato firmado y la autorización de datos
+  recibidos, cada uno con su soporte del sistema.
+- **Migración** `20261210000000_hr_employee_file`: los documentos que ya estaban en la historia
+  laboral pasan a ser la primera versión de su ítem; los «certificados de estudio» se unen a la
+  hoja de vida (ítem 3), como lo hace RE-GTH-002.
+
+| Ruta | Permiso |
+| --- | --- |
+| `PUT /v1/hr/employees/{id}/file/{item}` (`If-Match`) | `hr.employee.manage` y `hr.file.read` |
+| `POST /v1/hr/employees/{id}/file/{item}/supports` (`If-Match`) | `hr.employee.manage` y `hr.file.read` |
+| `POST /v1/hr/employees/{id}/file/{item}/actions/review` (`If-Match`) | `hr.employee.manage` y `hr.file.read` |
+| `POST /v1/hr/employees/{id}/file/{item}/actions/withdraw` (`If-Match`) | `hr.file.withdraw`, identidad reciente |
+| `GET /v1/hr/employees/{id}/file/{item}/supports` | `hr.file.read` |
+| `POST /v1/hr/employees/{id}/file/supports/{supportId}/download-link` | `hr.file.read` |
+| `GET /v1/hr/me/file` | `hr.employee.read` (solo la propia) |
+| `POST /v1/hr/me/file/uploads` | `hr.employee.read` (solo con ficha propia) |
+| `POST /v1/hr/me/file/{item}/supports` (`If-Match`) | `hr.employee.read` (solo la propia) |
+| `POST /v1/hr/me/file/{item}/download-link` | `hr.employee.read` (solo lo que subió) |
+| `GET` y `PUT /v1/hr/positions/{id}/file-requirements` | `hr.employee.manage` |
+
+Calidad tiene `hr.file.read` y `hr.employee.read` para verificar la lista sin cambiarla.
+
+Auditoría: `hr.file.attach`, `hr.file.update`, `hr.file.review`, `hr.file.submit`,
+`hr.file.withdraw` y `hr.position.file_requirements`. Ninguna lleva el contenido del soporte.
 
 ## Acceso y auditoría
 

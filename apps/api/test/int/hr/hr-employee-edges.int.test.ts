@@ -32,16 +32,18 @@ it('protege la historia laboral y las tareas de inducción', async () => {
     (
       await putVersioned(
         scenario,
-        `/v1/hr/employees/${MISSING}/file/education`,
+        `/v1/hr/employees/${MISSING}/file/resume`,
         recruiter,
         { status: 'received' },
         1,
       )
     ).status,
   ).toBe(404);
-  expect((await put('education', { status: 'received' }, 7)).status).toBe(409);
+  expect((await put('resume', { status: 'received' }, 7)).status).toBe(409);
   expect((await put('signed_contract', { status: 'received' }, 1)).status).toBe(409);
-  const foreign = await put('education', { status: 'received', file_id: uuidv7() }, 1);
+  const foreign = await scenario
+    .post(`${path}/file/resume/supports`, recruiter.session, { file_id: uuidv7() })
+    .set('If-Match', '"1"');
   expect(foreign.status).toBe(422);
   const complete = (taskId: string, body: object, version: number) =>
     scenario

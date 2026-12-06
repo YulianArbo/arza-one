@@ -7,12 +7,8 @@ import {
   needsEndDate,
   registerCandidateSchema,
 } from './selection.js';
-import {
-  FILE_ITEMS,
-  ONBOARDING_TASKS,
-  onboardingTaskListQuerySchema,
-  updateFileEntrySchema,
-} from './employees.js';
+import { FILE_ITEMS, updateFileEntrySchema } from './employee-file.js';
+import { ONBOARDING_TASKS, onboardingTaskListQuerySchema } from './employees.js';
 
 const ID = '01900000-0000-7000-8000-000000000001';
 
@@ -101,10 +97,10 @@ describe('vinculación e historia laboral', () => {
     expect(FILE_ITEMS.data_authorization).toBeDefined();
   });
 
-  it('solo un documento recibido lleva soporte', () => {
-    const pending = { status: 'pending', file_id: ID };
-    expect(updateFileEntrySchema.safeParse(pending).success).toBe(false);
-    expect(updateFileEntrySchema.parse({ status: 'received', file_id: ID }).note).toBeNull();
+  it('el soporte no viaja con el estado: se adjunta con su propia acción', () => {
+    const withFile = { status: 'received', file_id: ID };
+    expect(updateFileEntrySchema.safeParse(withFile).success).toBe(false);
+    expect(updateFileEntrySchema.parse({ status: 'received' }).note).toBeNull();
   });
 
   it('el filtro de tareas pendientes llega como texto', () => {

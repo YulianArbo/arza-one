@@ -57,7 +57,22 @@ async function expectRegisteredRecord(hr: Person, id: string, fileId: string): P
   });
   expect(detail.file?.find(({ item }) => item === 'signed_contract')).toMatchObject({
     status: 'received',
-    file_id: fileId,
+    has_support: true,
+  });
+  // El PDF del contrato queda como primera versión del ítem 13 (B51, E3); quien ya trabajaba no
+  // pasó por selección: los ítems 5 y 6 no aplican (decisión 14).
+  const supports = await scenario.get(
+    `/v1/hr/employees/${id}/file/signed_contract/supports`,
+    hr.session,
+  );
+  expect(supports.body).toMatchObject({ data: [{ source: 'system', state: 'received' }] });
+  const support = await scenario.inTenant((tx) =>
+    tx.hrFileSupport.findFirstOrThrow({ where: { employeeId: id, item: 'signed_contract' } }),
+  );
+  expect(support.fileId).toBe(fileId);
+  expect(detail.file?.find(({ item }) => item === 'selection_report')).toMatchObject({
+    status: 'not_applicable',
+    default_source: 'origin',
   });
   const link = await scenario.post(`/v1/hr/employees/${id}/contract/download-link`, hr.session);
   expect(link.status, link.text).toBe(200);

@@ -11,6 +11,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.employee.read', 'read', 'Ver colaboradores', OWN],
       ['hr.employee.manage', 'write', 'Administrar colaboradores'],
       ['hr.file.read', 'restricted', 'Ver la historia laboral'],
+      ['hr.file.withdraw', 'approve', 'Retirar soportes de la historia laboral'],
       ['hr.salary.read', 'restricted', 'Ver salarios'],
       ['hr.vacancy.manage', 'write', 'Gestionar vacantes'],
       ['hr.candidate.manage', 'write', 'Gestionar candidatos'],

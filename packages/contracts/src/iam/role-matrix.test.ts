@@ -115,6 +115,10 @@ describe('permisos limitados y sensibles', () => {
     // Ficha 17.13: el salario exacto solo lo ven Talento humano, la Dirección y el Contador.
     expect(holders('hr.salary.read')).toEqual(['DIRECCION', 'CONTADOR', 'TALENTO_HUMANO']);
     expect(holders('sst.medical.read')).toEqual(['SST']);
+    // RE-GTH-002 lo verifica Calidad con Talento humano; el retiro de soportes lo autorizan Talento
+    // humano y la Dirección (B51, decisiones 13 y 16).
+    expect(holders('hr.file.read')).toEqual(['CALIDAD', 'TALENTO_HUMANO']);
+    expect(holders('hr.file.withdraw')).toEqual(['DIRECCION', 'TALENTO_HUMANO']);
     expect(holders('finance.export')).toEqual(['ADMIN_FINANCIERO', 'CONTADOR']);
   });
 

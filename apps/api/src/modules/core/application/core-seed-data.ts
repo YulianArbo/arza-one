@@ -125,6 +125,17 @@ export const CATALOGS: readonly SeedCatalog[] = [
     ],
   },
   {
+    key: 'hr_file_extra_items',
+    name: 'Soportes adicionales del expediente',
+    description:
+      'Soportes que un cargo pide además de los 19 ítems de RE-GTH-002 (B51, E3). Se asignan en la ficha de soportes de cada cargo. Valores de ejemplo por ajustar.',
+    items: [
+      ['TARJETA_PROFESIONAL', 'Tarjeta o matrícula profesional'],
+      ['LICENCIA_CONDUCCION', 'Licencia de conducción vigente'],
+      ['CURSO_ALTURAS', 'Certificado de trabajo seguro en alturas'],
+    ],
+  },
+  {
     key: 'hr_leave_types',
     name: 'Tipos de ausencia',
     description:

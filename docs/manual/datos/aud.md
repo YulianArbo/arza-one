@@ -186,3 +186,7 @@ o fue un reingreso, y cuántos roles se retiraron; cada rol deja además su `iam
 | --- | --- | --- |
 | `iam.account.deactivated_by_admin` | high | Un administrador inactivó la cuenta y cerró sus sesiones |
 | `iam.account.reactivated` | high | Una cuenta inactiva volvió invitada, sin roles (por Administración o por reingreso) |
+
+Acciones de B51 (E3, historia laboral): `hr.file.attach`, `hr.file.update`, `hr.file.review`,
+`hr.file.submit` y `hr.file.withdraw` (sobre la fila del ítem, con el estado anterior y el nuevo, y
+el motivo de un rechazo o un retiro), y `hr.position.file_requirements` sobre el cargo (`core_position`).

@@ -37,13 +37,17 @@ function useFileStatus(fileId: string | null) {
 }
 
 /** Sube el archivo por el enlace de un solo uso y entrega su identificador. */
-function useUpload(onUploaded: (id: string) => void, onError: (message: string | null) => void) {
+function useUpload(
+  uploadPath: string,
+  onUploaded: (id: string) => void,
+  onError: (message: string | null) => void,
+) {
   const api = useApiClient();
   const { session } = useSession();
   return async (file: File) => {
     onError(null);
     try {
-      const link = await api.post('/v1/files', {
+      const link = await api.post(uploadPath, {
         body: { file_name: file.name, mime_type: file.type, size_bytes: file.size },
         schema: uploadLinkResponseSchema,
         csrfToken: session.csrf_token,
@@ -80,6 +84,8 @@ export function EvidencePicker(props: {
   readonly label: string;
   readonly accept: string;
   readonly onChange: (state: EvidenceState) => void;
+  /** Dónde pedir el enlace de subida; por defecto, Archivos. */
+  readonly uploadPath?: string | undefined;
 }): JSX.Element {
   const [fileId, setFileId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +95,7 @@ export function EvidencePicker(props: {
     const done = status === 'available' || status === 'rejected';
     onChange({ fileId: status === 'available' ? fileId : null, busy: fileId !== null && !done });
   }, [fileId, status, onChange]);
-  const upload = useUpload(setFileId, setError);
+  const upload = useUpload(props.uploadPath ?? '/v1/files', setFileId, setError);
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={props.id} className="text-sm font-medium">

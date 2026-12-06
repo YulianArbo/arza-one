@@ -94,6 +94,9 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'hr.salary.read',
   ],
   TALENTO_HUMANO: ['hr.file.read', 'hr.salary.read'],
+  // La Coordinación de Calidad diligencia la verificación de RE-GTH-002: consulta las fichas y su
+  // historia laboral, sin salario (B51, decisión 13).
+  CALIDAD: ['hr.employee.read', 'hr.file.read'],
   // «Incluidos los conceptos de aptitud; nunca diagnósticos».
   SST: ['sst.medical.read', 'sst.medical.manage'],
   // «Solo lectura de evidencias y auditoría». El registro de usos del asistente es evidencia (B47).

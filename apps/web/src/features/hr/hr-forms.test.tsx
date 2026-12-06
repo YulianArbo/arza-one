@@ -1,4 +1,4 @@
-import type { EmployeeDetail, PermissionCode } from '@arza/contracts';
+import type { EmployeeDetail, FileEntry, PermissionCode } from '@arza/contracts';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -137,14 +137,51 @@ it('prepara el contrato con la banda de la lista y abre la ficha nueva', async (
   });
 });
 
+const RUT = 'RUT actualizado, cuando el cargo o la vinculación lo requiera';
+const RESUME = 'Hoja de vida y soportes de formación académica';
+const CONTRACT_ITEM = 'Contrato de trabajo firmado por ambas partes (Ley 527 de 1999)';
+
+const PLACES = {
+  rut: [2, RUT],
+  resume: [3, RESUME],
+  signed_contract: [13, CONTRACT_ITEM],
+} as const;
+
+function fileEntry(item: keyof typeof PLACES, overrides: Partial<FileEntry>): FileEntry {
+  const [number, label] = PLACES[item];
+  return {
+    item,
+    number,
+    section: item === 'signed_contract' ? 'contractual' : 'identification',
+    label,
+    status: 'pending',
+    has_support: false,
+    note: null,
+    rejection_reason: null,
+    default_source: null,
+    editable: item !== 'signed_contract',
+    version: 1,
+    ...overrides,
+  };
+}
+
 function withFile(): EmployeeDetail {
   return {
     ...employeeDetail({ status: 'active' }),
     file: [
-      { item: 'education', status: 'pending', file_id: null, note: null, version: 2 },
-      { item: 'resume', status: 'received', file_id: ID(7), note: 'Copia', version: 1 },
-      { item: 'signed_contract', status: 'received', file_id: ID(8), note: null, version: 1 },
+      fileEntry('rut', { version: 2 }),
+      fileEntry('resume', { status: 'in_review', has_support: true, version: 3 }),
+      fileEntry('signed_contract', { status: 'received', has_support: true }),
     ],
+    file_result: {
+      total: 19,
+      received: 1,
+      missing: 18,
+      not_applicable: 0,
+      conforming: false,
+      verified_by: null,
+      verified_on: null,
+    },
     onboarding: [
       {
         id: ID(9),
@@ -161,58 +198,65 @@ function withFile(): EmployeeDetail {
   };
 }
 
-it('registra un documento recibido con su soporte y la versión que vio', async () => {
+it('marca un ítem como no aplica con su justificación y la versión que vio', async () => {
   const sent = serve({
     [`GET ${PATH}`]: () => json(withFile()),
-    [`PUT ${PATH}/file/education`]: () => noContent(),
+    [`PUT ${PATH}/file/rut`]: () => noContent(),
   });
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
-  expect(await screen.findByText('Copia')).toBeInTheDocument();
-  const edit = await screen.findByRole('button', { name: 'Editar Certificados de estudio' });
+  expect(await screen.findByText(/No conforme: faltan 18 de 19/)).toBeInTheDocument();
+  const mark = await screen.findByRole('button', { name: `Marcar estado de ${RUT}` });
   expect(
-    screen.queryByRole('button', { name: 'Editar Contrato laboral firmado' }),
+    screen.queryByRole('button', { name: `Marcar estado de ${CONTRACT_ITEM}` }),
   ).not.toBeInTheDocument();
-  await userEvent.click(edit);
+  await userEvent.click(mark);
   const dialog = await screen.findByRole('dialog');
-  await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'received');
-  await userEvent.selectOptions(await within(dialog).findByLabelText('Soporte'), ID(1));
+  await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'not_applicable');
+  await userEvent.type(
+    within(dialog).getByLabelText('Observación o justificación'),
+    'El cargo no lo exige',
+  );
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar estado' }));
   await vi.waitFor(() => {
-    expect(sentTo(sent, '/file/education')?.body).toEqual({
-      status: 'received',
-      note: null,
-      file_id: ID(1),
+    expect(sentTo(sent, '/file/rut')?.body).toEqual({
+      status: 'not_applicable',
+      note: 'El cargo no lo exige',
     });
   });
-  expect(sentTo(sent, '/file/education')?.headers['If-Match']).toBe('"2"');
+  expect(sentTo(sent, '/file/rut')?.headers['If-Match']).toBe('"2"');
 });
 
-it('conserva el soporte actual y lo quita si el documento deja de estar recibido', async () => {
+it('rechaza el soporte que subió el colaborador con el motivo', async () => {
   const sent = serve({
     [`GET ${PATH}`]: () => json(withFile()),
-    [`PUT ${PATH}/file/resume`]: () => noContent(),
+    [`POST ${PATH}/file/resume/actions/review`]: () => noContent(),
   });
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
-  await userEvent.click(await screen.findByRole('button', { name: 'Editar Hoja de vida' }));
+  const review = await screen.findByRole('button', { name: `Revisar el soporte de ${RESUME}` });
+  expect(screen.getByRole('button', { name: `Abrir el soporte de ${RESUME}` })).toBeInTheDocument();
+  expect(
+    screen.queryByRole('button', { name: `Adjuntar el soporte de ${RESUME}` }),
+  ).not.toBeInTheDocument();
+  await userEvent.click(review);
   const dialog = await screen.findByRole('dialog');
-  expect(await within(dialog).findByText('Conservar el soporte actual')).toBeInTheDocument();
-  await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'not_applicable');
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar estado' }));
+  await userEvent.selectOptions(within(dialog).getByLabelText('Decisión'), 'rejected');
+  await userEvent.type(within(dialog).getByLabelText('Motivo del rechazo'), 'Archivo ilegible');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar revisión' }));
   await vi.waitFor(() => {
-    expect(sentTo(sent, '/file/resume')?.body).toEqual({
-      status: 'not_applicable',
-      note: 'Copia',
-      file_id: null,
+    expect(sentTo(sent, '/actions/review')?.body).toEqual({
+      decision: 'rejected',
+      reason: 'Archivo ilegible',
     });
   });
+  expect(sentTo(sent, '/actions/review')?.headers['If-Match']).toBe('"3"');
 });
 
 it('completa una tarea de inducción con su fecha y observación', async () => {
