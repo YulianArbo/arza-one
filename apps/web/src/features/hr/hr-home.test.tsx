@@ -31,6 +31,7 @@ it('muestra la ficha propia sin consultar vacantes ni candidaturas', async () =>
             origin: 'hiring',
             user_id: id,
             candidate_id: null,
+            has_photo: false,
             version: 1,
           },
         ],

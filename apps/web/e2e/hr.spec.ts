@@ -17,6 +17,7 @@ const employee: EmployeeDetail['employee'] = {
   origin: 'hiring',
   user_id: id,
   candidate_id: null,
+  has_photo: false,
   version: 2,
 };
 const path = `/v1/hr/employees/${id}`;

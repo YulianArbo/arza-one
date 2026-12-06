@@ -4401,6 +4401,8 @@ model HrEmployee {
   personalContact  String?                   @map("personal_contact")
   /// La cuenta del colaborador (Identidad); la crea la vinculación.
   userId           String?                   @map("user_id") @db.Uuid
+  /// Foto puesta por Talento Humano, independiente de la foto de la cuenta (B51, decisión 17).
+  photoFileId      String?                   @map("photo_file_id") @db.Uuid
   activatedAt      DateTime?                 @map("activated_at") @db.Timestamptz(6)
   activatedBy      String?                   @map("activated_by") @db.Uuid
   closedReason     String?                   @map("closed_reason")

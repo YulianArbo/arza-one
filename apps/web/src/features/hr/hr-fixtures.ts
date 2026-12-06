@@ -68,6 +68,7 @@ export function employeeDetail(
       origin: 'hiring',
       user_id: null,
       candidate_id: CANDIDATE_ID,
+      has_photo: false,
       version: 4,
     },
     email: 'ana.prueba@empresa.test',

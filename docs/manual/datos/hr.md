@@ -135,6 +135,26 @@ Calidad tiene `hr.file.read` y `hr.employee.read` para verificar la lista sin ca
 Auditoría: `hr.file.attach`, `hr.file.update`, `hr.file.review`, `hr.file.submit`,
 `hr.file.withdraw` y `hr.position.file_requirements`. Ninguna lleva el contenido del soporte.
 
+### Foto de la ficha y soportes en los registros (B51, E3.2)
+
+- **Foto de la ficha** (`hr_employees.photo_file_id`): Talento Humano la pone o la quita desde la
+  ficha, con una imagen PNG o JPG de hasta 2 MB que subió y que pasó el antivirus. Es independiente
+  de la foto de la cuenta (decisión 17): cambiar una no cambia la otra. Quien solo ve lo propio ve
+  solo la suya. Migración `20261211000000_hr_employee_photo`.
+- **Soportes en la misma pantalla:** al registrar una ausencia (soporte), la asistencia a una
+  formación (lista firmada) o una candidatura (hoja de vida, PDF), el archivo se sube en el mismo
+  formulario, pasa por el antivirus y solo cuando queda disponible viaja con el registro. Mientras
+  el antivirus revisa, el formulario pide esperar. Sigue siendo opcional.
+
+| Ruta | Permiso |
+| --- | --- |
+| `POST /v1/hr/employees/{id}/photo/uploads` | `hr.employee.manage` |
+| `PUT` y `DELETE /v1/hr/employees/{id}/photo` | `hr.employee.manage` |
+| `GET /v1/hr/employees/{id}/photo` | `hr.employee.read` (solo la propia para quien ve lo propio) |
+
+Auditoría: `hr.employee.photo_update` y `hr.employee.photo_remove`, con el archivo anterior y el
+nuevo.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.

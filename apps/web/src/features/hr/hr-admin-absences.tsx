@@ -59,6 +59,7 @@ function RegisterLeave(): JSX.Element {
         { key: 'ends_on', label: 'Hasta', type: 'date', value: bogotaToday() },
         { key: 'note', label: 'Observación (opcional)' },
       ]}
+      attachment={{ key: 'support_file_id', label: 'Soporte (opcional): PDF o imagen' }}
       schema={registerLeaveSchema}
       prepare={(values) => ({ ...values, note: orNull(values['note']) })}
       run={(body, csrfToken) =>

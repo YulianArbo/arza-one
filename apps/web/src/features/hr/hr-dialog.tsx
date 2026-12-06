@@ -7,6 +7,7 @@ import type { z } from 'zod';
 
 import { FormError } from '../access/form-alert';
 import { NewRecord } from '../finance/ledger-ui';
+import type { HrAttachment } from './hr-attachment';
 import { HrForm, type HrField } from './hr-form';
 import { useHrAction } from './hr-queries';
 
@@ -32,6 +33,8 @@ export function HrDialogForm<T>(props: {
   readonly title: string;
   readonly description: string;
   readonly fields: readonly HrField[];
+  /** Soporte que se sube en la misma pantalla (B51, E3). */
+  readonly attachment?: HrAttachment;
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
   readonly run: (input: T, csrfToken: string) => Promise<unknown>;
@@ -48,6 +51,7 @@ export function HrDialogForm<T>(props: {
       {(close) => (
         <HrForm
           fields={props.fields}
+          attachment={props.attachment}
           schema={props.schema}
           {...(props.prepare === undefined ? {} : { prepare: props.prepare })}
           run={props.run}
