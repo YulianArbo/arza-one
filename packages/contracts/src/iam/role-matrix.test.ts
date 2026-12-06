@@ -152,6 +152,13 @@ describe('operador de la plataforma (B48, decisiones 1 a 3)', () => {
   });
 });
 
+describe('estados de cuenta del B51', () => {
+  it('solo Administración de la plataforma reactiva cuentas inactivas (decisión 6)', () => {
+    const holders = ALL_ROLES.filter((role) => codesOf(role).includes('iam.user.reactivate'));
+    expect(holders).toEqual(['ADMIN_PLATAFORMA']);
+  });
+});
+
 describe('documento de permisos por rol', () => {
   it('coincide con docs/manual/datos/permisos-por-rol.md', async () => {
     // Si cambia la matriz, regénerelo con: pnpm --filter @arza/contracts test -u

@@ -1,5 +1,6 @@
 import { CORE_PATHS } from './api-paths-core.js';
 import { FINANCE_PATHS } from './api-paths-finance.js';
+import { USER_PATHS } from './api-paths-iam.js';
 import { PEOPLE_PATHS } from './api-paths-hr.js';
 import { PORTAL_PATHS } from './api-paths-portal.js';
 import { PURCHASE_PATHS } from './api-paths-purchase.js';
@@ -275,15 +276,6 @@ const PLATFORM_PATHS = [
   '/v1/tenant',
   '/v1/time-entries/mine',
   '/v1/time-entries/options',
-  '/v1/users',
-  '/v1/users/{id}',
-  '/v1/users/{id}/actions/invite',
-  '/v1/users/{id}/actions/lock',
-  '/v1/users/{id}/actions/reset-mfa',
-  '/v1/users/{id}/actions/revoke-sessions',
-  '/v1/users/{id}/actions/unlock',
-  '/v1/users/{id}/roles',
-  '/v1/users/{id}/roles/{assignmentId}/actions/revoke',
   '/v1/versions/{id}',
   '/v1/versions/{id}/actions/approve',
   '/v1/versions/{id}/actions/obsolete',
@@ -301,6 +293,13 @@ const PLATFORM_PATHS = [
   '/version',
 ];
 
-const MODULE_PATHS = [FINANCE_PATHS, SERVICE_PATHS, PORTAL_PATHS, PURCHASE_PATHS, PEOPLE_PATHS];
+const MODULE_PATHS = [
+  FINANCE_PATHS,
+  SERVICE_PATHS,
+  PORTAL_PATHS,
+  PURCHASE_PATHS,
+  PEOPLE_PATHS,
+  USER_PATHS,
+];
 
 export const API_PATHS = PLATFORM_PATHS.concat(...MODULE_PATHS, CORE_PATHS).sort();

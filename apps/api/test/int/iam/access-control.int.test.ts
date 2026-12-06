@@ -77,6 +77,8 @@ const GUARDED: readonly (readonly ['get' | 'post', string])[] = [
   ['post', `/v1/users/${UNKNOWN_ID}/actions/invite`],
   ['post', `/v1/users/${UNKNOWN_ID}/actions/lock`],
   ['post', `/v1/users/${UNKNOWN_ID}/actions/unlock`],
+  ['post', `/v1/users/${UNKNOWN_ID}/actions/deactivate`],
+  ['post', `/v1/users/${UNKNOWN_ID}/actions/reactivate`],
   ['post', `/v1/users/${UNKNOWN_ID}/actions/reset-mfa`],
   ['post', `/v1/users/${UNKNOWN_ID}/actions/revoke-sessions`],
   ['post', '/v1/sessions/actions/revoke-all'],

@@ -114,6 +114,11 @@ export const updateUserRequestSchema = z.strictObject({
   position_id: z.uuid().nullable().describe('Cargo activo del organigrama; null para quitarlo'),
 });
 
+/** Motivo de inactivar o reactivar una cuenta (B51, E2): queda en la auditoría. */
+export const userStatusChangeRequestSchema = z.strictObject({
+  reason: z.string().trim().min(10).max(500).describe('Motivo, para la auditoría'),
+});
+
 export const delegationStatusSchema = z
   .enum(['scheduled', 'active', 'ended', 'revoked'])
   .describe('Programada, vigente, terminada o retirada');
@@ -176,6 +181,7 @@ export type UserSecurity = z.infer<typeof userSecuritySchema>;
 export type UserPosition = z.infer<typeof userPositionSchema>;
 export type UserDetailResponse = z.infer<typeof userDetailResponseSchema>;
 export type UpdateUserRequest = z.infer<typeof updateUserRequestSchema>;
+export type UserStatusChangeRequest = z.infer<typeof userStatusChangeRequestSchema>;
 export type InviteUserRequest = z.infer<typeof inviteUserRequestSchema>;
 export type InviteUserResponse = z.infer<typeof inviteUserResponseSchema>;
 export type AssignRoleRequest = z.infer<typeof assignRoleRequestSchema>;

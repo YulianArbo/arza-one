@@ -47,6 +47,8 @@ interface RegistrationActor {
   readonly meta: RequestMeta;
   /** Crea la cuenta invitada en la misma transacción del registro. */
   readonly invite: Inviter;
+  /** Reactiva, invitada y sin roles, la cuenta inactiva elegida (reingreso, B51 E2). */
+  readonly reactivate: (tx: TenantTransaction, userId: string) => Promise<void>;
 }
 
 const FIRST_REASON = 'Registro de la ficha del personal que ya trabajaba';
@@ -80,7 +82,7 @@ export class EmployeeRegistration {
     );
   }
 
-  /** Cuentas internas vigentes que todavía no tienen ficha. */
+  /** Cuentas internas que todavía no tienen ficha; las inactivas se reactivan al vincularlas. */
   async accounts(principal: Principal): Promise<LinkableAccountView[]> {
     return this.database.withTenant(principal, async (tx) =>
       (await linkableAccounts(tx)).map((account) => ({
@@ -88,6 +90,7 @@ export class EmployeeRegistration {
         name: account.displayName ?? account.email,
         email: account.email,
         account_number: account.accountNumber,
+        inactive: account.status === 'inactive',
       })),
     );
   }
@@ -105,6 +108,8 @@ export class EmployeeRegistration {
       at: this.clock.now(),
       meta,
       invite: (tx, entry) => this.invitations.createEmployeeInvitation(tx, principal, meta, entry),
+      reactivate: (tx, userId) =>
+        this.invitations.reactivateEmployeeAccount(tx, principal, meta, userId),
     };
     const result = await this.database.withTenant(principal, (tx) =>
       registerInTransaction(tx, actor, key, input),
@@ -270,16 +275,18 @@ async function accountFor(
   }
   const account = await linkableAccount(tx, input.account.user_id);
   if (account === null) {
-    throw conflict('La cuenta debe ser interna, estar vigente y no tener ficha de colaborador.');
+    throw conflict('La cuenta debe ser interna y no tener ficha de colaborador activa.');
   }
   if (account.partyId !== null && account.partyId !== partyId) {
     throw conflict('La cuenta pertenece a otra persona.');
   }
+  const reactivated = account.status === 'inactive';
+  if (reactivated) await actor.reactivate(tx, account.id);
   await linkUserToPerson(tx, {
     tenantId: actor.tenantId,
     userId: account.id,
     partyId,
     at: actor.at,
   });
-  return { userId: account.id, invited: false, email: account.email };
+  return { userId: account.id, invited: reactivated, email: account.email };
 }

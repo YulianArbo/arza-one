@@ -27,6 +27,8 @@ const SECURITY_ALERT_ROLES = ['ADMIN_PLATAFORMA', 'DIRECCION'] as const;
 const SECURITY_ALERT_LABELS: Readonly<Record<string, string>> = {
   'iam.account.locked': 'una cuenta se bloqueó por intentos fallidos',
   'iam.account.locked_by_admin': 'un administrador bloqueó una cuenta',
+  'iam.account.deactivated_by_admin': 'un administrador inactivó una cuenta',
+  'iam.account.reactivated': 'se reactivó una cuenta inactiva',
   'iam.sessions.revoked': 'se cerraron las sesiones de una persona',
   'iam.sessions.revoked_all': 'se cerraron todas las sesiones de la empresa',
   'iam.permissions.changed': 'cambiaron los permisos de un rol o de una persona',
