@@ -135,11 +135,18 @@ contó para el cupo del día y la segunda empresa no pudo leer el contador de la
 La comparación del esquema contra la base quedó sin resultado por un error de conexión
 de Prisma (`P1001`). Debe repetirse en la CI de integración de la corrección.
 
+## Consulta pública del estado de una PQRSF
+
+Dirección aprobó limitar la consulta pública por radicado y correo al estado y las fechas.
+La API ya no selecciona ni devuelve el texto de la respuesta y la pantalla remite al correo
+registrado. El campo `response` devuelve `null` por compatibilidad con /v1. El envío al titular
+por correo y la auditoría de la consulta se conservan. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
 ## Pendientes
 
 Del propietario:
 
-- **Revisión externa del chat público**, antes de producción. Incluya la identificación de quien consulta una PQRSF, las entradas que puedan manipular al asistente y la reserva del cupo diario ante solicitudes simultáneas.
+- **Revisión externa del chat público**, antes de producción. Incluya la separación entre el estado público y la entrega de la respuesta de PQRSF, las entradas que puedan manipular al asistente y la reserva del cupo diario ante solicitudes simultáneas.
 - **Aceptar el ADR-029.**
 - **Evaluación de impacto y contrato con el proveedor**, antes de usar IA real.
 - **Desactivar las tres cuentas de prueba** `e8-` de la base local.

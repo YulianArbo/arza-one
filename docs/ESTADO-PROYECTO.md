@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Seguimiento H4, 05/12/2026 (Codex).** Dirección aprobó limitar la consulta pública de PQRSF al estado y las fechas. El cambio se incorpora en la rama del PR #134 y queda sujeto a su CI. La API responde `response: null` por compatibilidad con `/v1` y la pantalla remite al correo registrado para leer la respuesta. El envío al titular y la auditoría se conservan. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
 **H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó corregir la reserva del
 cupo diario del chat público. La migración `20261208010000_ai_site_daily_quota` y el cambio en la
 pasarela están en el PR borrador #134, actualizado sobre `cbf86ca6`.

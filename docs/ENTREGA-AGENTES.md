@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Seguimiento H4, 05/12/2026 (Codex).** La consulta pública de PQRSF devuelve `response: null` y solo selecciona estado, fechas y los identificadores necesarios para la auditoría. La respuesta aprobada sigue en el correo registrado. Se actualizaron el contrato y los recorridos de API y pantalla. El cambio se incorpora en la rama `fix/b49-site-daily-quota`. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
 **H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó acotar el cambio al cupo
 del chat público. La reserva se toma antes del proveedor, por empresa y día de Bogotá, con
 auditoría y outbox en la misma transacción. Un intento interrumpido consume su reserva hasta

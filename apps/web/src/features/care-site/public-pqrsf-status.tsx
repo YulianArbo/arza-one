@@ -49,19 +49,14 @@ function StatusCard({ status }: { readonly status: PublicPqrsfStatus }): JSX.Ele
       <CardContent className="flex flex-col gap-2 text-sm">
         <p>Radicada el {formatDateTime(status.received_at)}.</p>
         <p>Fecha límite de respuesta: {formatDate(status.due_on)}.</p>
-        {status.response === null ? (
-          <p className="text-muted-foreground">
-            Todavía la estamos tramitando. Cuando la respondamos, le llegará la respuesta al correo.
-          </p>
-        ) : (
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">
-              Respuesta del{' '}
-              {status.responded_at === null ? '' : formatDateTime(status.responded_at)}:
-            </p>
-            <p className="whitespace-pre-line">{status.response}</p>
-          </div>
+        {status.responded_at !== null && (
+          <p>Respuesta aprobada el {formatDateTime(status.responded_at)}.</p>
         )}
+        <p className="text-muted-foreground">
+          {done
+            ? 'Para ver la respuesta, consulte el correo con el que radicó.'
+            : 'Todavía la estamos tramitando. Cuando la respondamos, le llegará la respuesta al correo.'}
+        </p>
       </CardContent>
     </Card>
   );
