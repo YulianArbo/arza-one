@@ -29,7 +29,9 @@ async function contractSummary(tx: TenantTransaction, employeeId: string) {
   const bands = await catalogLabels(tx, SALARY_BANDS);
   return {
     band: contract === null ? null : (bands.get(contract.salaryBand) ?? contract.salaryBand),
-    available: contract?.status === 'signed' && contract.documentId !== null,
+    available:
+      (contract?.status === 'signed' || contract?.status === 'registered') &&
+      contract.documentId !== null,
   };
 }
 

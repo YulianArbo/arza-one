@@ -66,6 +66,7 @@ const EMPLOYEES = {
       contract_type: 'indefinite',
       work_mode: 'on_site',
       status: 'active',
+      origin: 'hiring',
       user_id: B36_ID(1),
       candidate_id: null,
       version: 2,

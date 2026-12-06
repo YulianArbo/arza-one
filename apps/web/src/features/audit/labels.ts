@@ -61,6 +61,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'iam.user.lock': 'Bloqueó una cuenta',
   'iam.user.unlock': 'Desbloqueó una cuenta',
   'iam.user.position': 'Cambió el cargo de una persona',
+  'iam.user.position_release': 'Talento Humano dejó de administrar el cargo de una cuenta',
   'iam.user.reset_mfa': 'Reinició el segundo factor de una cuenta',
   'iam.role.create': 'Creó un rol',
   'iam.role.update': 'Editó un rol',

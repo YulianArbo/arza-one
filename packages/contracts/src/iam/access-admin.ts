@@ -75,6 +75,9 @@ export const userDetailResponseSchema = userSummarySchema.extend({
   position: userPositionSchema
     .nullable()
     .describe('Cargo del organigrama que ocupa; de él sale su jefe inmediato. Null si no tiene'),
+  position_managed: z
+    .boolean()
+    .describe('El cargo lo administra Talento Humano desde la ficha; Usuarios solo lo muestra'),
   assignments: z.array(roleAssignmentSchema),
   security: userSecuritySchema.nullable().describe('Null si su rol no puede verlos'),
 });

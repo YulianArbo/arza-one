@@ -47,6 +47,7 @@ corren como su dueño (`migration_user`), que tiene políticas de **solo lectura
 | `status`              | text        | No   | `invited`   | `invited`, `active`, `locked` o `inactive` (ficha 17.2)                        |
 | `party_id`            | uuid        | Sí   |             | Tercero de la persona (M02, B13)                                               |
 | `position_id`         | uuid        | Sí   |             | Cargo (M00, B12); solo internas y activo al asignarlo. Da el jefe inmediato     |
+| `position_managed`    | boolean     | No   | false       | Talento Humano administra el cargo desde la ficha del colaborador (B51); Usuarios no lo cambia |
 | `mfa_required`        | boolean     | No   | true        | Segundo factor obligatorio (B09)                                               |
 | `last_login_at`       | timestamptz | Sí   |             | Último inicio de sesión                                                        |
 | `locked_until`        | timestamptz | Sí   |             | Bloqueo temporal de 15 minutos tras cinco fallos                               |

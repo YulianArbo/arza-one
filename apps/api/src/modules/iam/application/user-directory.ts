@@ -92,6 +92,7 @@ export class UserDirectoryQuery {
         created_at: user.createdAt.toISOString(),
         version: user.version,
         position: await this.positionOf(tx, user),
+        position_managed: user.positionManaged,
         assignments: await this.assignmentsOf(tx, user),
         security: seesSecurity(ability) ? await this.securityOf(tx, user, now) : null,
       };

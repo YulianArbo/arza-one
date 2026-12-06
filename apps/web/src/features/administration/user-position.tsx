@@ -107,7 +107,13 @@ export function UserPositionCard({ user, canEdit }: PositionCardProps): JSX.Elem
         </p>
         {save.error === null ? null : <FormError error={save.error} />}
         {saved ? <FormSuccess message="Guardamos el cargo." /> : null}
-        {canEdit ? (
+        {user.position_managed ? (
+          <p>
+            Este cargo lo administra Talento Humano desde la ficha del colaborador. Para cambiarlo,
+            use Talento y SST › Colaboradores › Cargos.
+          </p>
+        ) : null}
+        {canEdit && !user.position_managed ? (
           <PositionForm key={user.version} user={user} onSave={execute} pending={save.pending} />
         ) : null}
         {save.dialog}

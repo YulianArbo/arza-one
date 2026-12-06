@@ -8,6 +8,7 @@ import { candidateFixture, registrationBody } from '../../hr/support/candidate-f
 import { hiringFixture } from '../../hr/support/hiring-fixture.js';
 import { staffFixture } from '../../hr/support/people-fixture.js';
 import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
+import { HR_POSITION_ROUTE_CALLS } from './hr-position-route-calls.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
 /** La petición va dentro de un objeto: una función async que la devolviera sola la enviaría. */
@@ -78,6 +79,7 @@ async function activationCall(scenario: AccessScenario) {
 
 export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_CERTIFICATE_ROUTE_CALLS,
+  ...HR_POSITION_ROUTE_CALLS,
   'PUT /v1/hr/me/contact': async (scenario) => {
     const { worker } = await staffFixture(scenario, 'contacto-auditoria');
     const path = '/v1/hr/me/contact';

@@ -20,6 +20,8 @@ import { usePermissions } from '../session/permissions';
 import { useHrQuery } from './hr-queries';
 import { CandidateActions, NewCandidate } from './candidate-forms';
 import { CloseVacancy, NewVacancy } from './vacancy-forms';
+import { PositionReviews } from './position-reviews';
+import { RegisterEmployee } from './register-employee';
 
 // Mi espacio no es parte de Talento, pero quien ve colaboradores lo usa a diario (B36).
 const MY_SPACE: QuickLink = { href: '/app/mi-espacio', label: 'Mi espacio' };
@@ -120,6 +122,8 @@ function Employees(): JSX.Element {
   const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema);
   return (
     <HighlightCard title="Colaboradores">
+      <RegisterEmployee />
+      <PositionReviews />
       <QueryState query={query} loadingLabel="Cargando colaboradores">
         {({ data }) =>
           data.length === 0 ? (

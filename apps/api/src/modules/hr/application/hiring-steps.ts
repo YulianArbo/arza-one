@@ -12,10 +12,11 @@ import {
   sealedEmploymentContract,
   signEmploymentAsCompany,
 } from '../../contract/index.js';
-import { bogotaToday, fromCalendarDate } from '../../core/index.js';
+import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
 import type { InvitationUseCase } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
 import { announceHiring, createFileChecklist, createOnboardingTasks } from './hiring-onboarding.js';
+import { openFirstPrimary } from './position-records.js';
 import {
   personNotReady,
   recordNotFound,
@@ -190,6 +191,18 @@ async function finalizeActivation(
   const start = { tenantId, employeeId: employee.id, hireDate: employee.hireDate, actorId, at };
   const tasks = await createOnboardingTasks(tx, { ...start, positionId: employee.positionId });
   await createFileChecklist(tx, tenantId, employee.id, signed.fileId);
+  // La cuenta ya nació con el cargo; aquí empieza su historial (B51).
+  await openFirstPrimary(
+    tx,
+    actor,
+    {
+      id: employee.id,
+      userId: accountId,
+      positionId: employee.positionId,
+      hireDate: toCalendarDate(employee.hireDate),
+    },
+    'Vinculación por selección',
+  );
   await announceHiring(tx, actor, { employeeId: employee.id, accountId }, tasks);
 }
 
