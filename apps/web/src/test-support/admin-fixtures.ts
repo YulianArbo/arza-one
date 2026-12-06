@@ -29,6 +29,7 @@ export const ADMIN_PERMISSIONS = {
     'iam.user.invite',
     'iam.user.update',
     'iam.user.lock',
+    'iam.user.reactivate',
     'iam.user.reset_mfa',
     'iam.role.read',
     'iam.role.manage',

@@ -30,7 +30,9 @@ export const CORE_PERMISSION_GROUPS = [
       ['iam.user.read', 'read', 'Ver los usuarios y sus roles'],
       ['iam.user.invite', 'write', 'Invitar usuarios'],
       ['iam.user.update', 'write', 'Cambiar los datos de un usuario'],
-      ['iam.user.lock', 'write', 'Bloquear y desbloquear usuarios'],
+      ['iam.user.lock', 'write', 'Bloquear, desbloquear e inactivar usuarios'],
+      // B51, decisión 6: la cuenta inactiva vuelve sin roles; solo Administración la reactiva.
+      ['iam.user.reactivate', 'write', 'Reactivar cuentas inactivas'],
       ['iam.user.reset_mfa', 'write', 'Reiniciar el segundo factor de otra persona'],
       ['iam.role.read', 'read', 'Ver los roles y sus permisos'],
       ['iam.role.manage', 'write', 'Crear y editar roles personalizados'],

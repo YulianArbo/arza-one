@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
+
 **Seguimiento H4, 05/12/2026 (Codex).** Dirección aprobó limitar la consulta pública de PQRSF al estado y las fechas. El cambio se incorpora en la rama del PR #134 y queda sujeto a su CI. La API responde `response: null` por compatibilidad con `/v1` y la pantalla remite al correo registrado para leer la respuesta. El envío al titular y la auditoría se conservan. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
 
 **H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó corregir la reserva del
@@ -18,7 +20,7 @@ pendientes de evidencia. Véase [cierre B49](bloques/B49-cierre.md).
   conservó el uso ficticio previo y el aislamiento del contador. Falta repetir en la CI la
   comparación de Prisma contra la base actualizada, interrumpida por `P1001`.
 
-**B51 aprobado, 05/12/2026 (Claude Code).** El propietario aprobó el bloque y siete decisiones («Apruebo todo»). Talento Humano y SST: ficha del personal actual, cargos con historial, estados de cuenta, expediente, contratación, certificados, disciplina y SST, en siete etapas con un PR cada una. Detalle en `docs/bloques/B51.md`. E1 (ficha y cargos) construida el 05/12/2026 en la rama `feat/b51-e1-ficha-y-cargos`: registro del personal que ya trabajaba, cargos principal y adicionales con historial, y cargos por confirmar después de la migración. Falta PR, CI y revisión externa; avance en `docs/bloques/B51.md`. Pendientes del propietario: lista RE-GTH-002 antes de E3, decisión sobre CT-GTH-001 antes de E4 y validación jurídica para E6.
+**B51 aprobado, 05/12/2026 (Claude Code).** El propietario aprobó el bloque y siete decisiones («Apruebo todo»). Talento Humano y SST: ficha del personal actual, cargos con historial, estados de cuenta, expediente, contratación, certificados, disciplina y SST, en siete etapas con un PR cada una. Detalle en `docs/bloques/B51.md`. E1 (ficha y cargos) fusionada en `main` con el PR #133 (`cbf86ca6`), CI en verde; la revisión externa no quedó registrada en el PR. E2 (estados de cuenta) construida el 05/12/2026 en la rama `feat/b51-e2-estados-de-cuenta`: inactivar y reactivar cuentas desde Usuarios, y reingreso con la misma cuenta. Falta PR, CI y revisión externa; avance en `docs/bloques/B51.md`. Pendientes del propietario: lista RE-GTH-002 antes de E3, decisión sobre CT-GTH-001 antes de E4 y validación jurídica para E6.
 
 **B50 fusionado y en revisión, 05/12/2026 (Claude Code).** El propietario aprobó el plan y tres puntos («Apruebo todo»). PR #130 fusionado en `main` el 05/12/2026 (`6c4dfa5f`), con todas las verificaciones de la CI en verde. **Bloque crítico: requiere revisión externa.**
 

@@ -59,6 +59,8 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'iam.user.invite': 'Invitó a una persona',
   'iam.invitation.accept': 'Activó su cuenta',
   'iam.user.lock': 'Bloqueó una cuenta',
+  'iam.user.deactivate': 'Inactivó una cuenta',
+  'iam.user.reactivate': 'Reactivó una cuenta inactiva',
   'iam.user.unlock': 'Desbloqueó una cuenta',
   'iam.user.position': 'Cambió el cargo de una persona',
   'iam.user.position_release': 'Talento Humano dejó de administrar el cargo de una cuenta',
