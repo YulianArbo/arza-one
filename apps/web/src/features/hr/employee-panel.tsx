@@ -24,6 +24,7 @@ import { CompleteTask } from './employee-checklists';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
 import { EmployeeFileSection } from './employee-file';
+import { EmployeePhoto } from './employee-photo';
 import { EmployeePositions } from './employee-positions';
 import { useHrAction, useHrQuery } from './hr-queries';
 import { HrForm } from './hr-form';
@@ -51,6 +52,7 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
         Fecha de ingreso {formatDate(employee.hire_date)}
         {record.email === null ? null : ` · ${record.email}`}
       </p>
+      <EmployeePhoto employee={employee} editable={canManage} />
       {record.contract === null ? null : <Contract record={record} contract={record.contract} />}
       {employee.status === 'pending' ? null : <EmployeePositions record={record} />}
       <EmployeeFileSection

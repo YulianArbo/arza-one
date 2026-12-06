@@ -138,6 +138,10 @@ function TrainingActions({ training }: { readonly training: Training }): JSX.Ele
         title={`Asistencia a ${training.title}`}
         description="Indique si cada persona asistió y, si asistió, su calificación."
         fields={attendanceFields(training)}
+        attachment={{
+          key: 'evidence_file_id',
+          label: 'Lista de asistencia firmada (opcional): PDF o imagen',
+        }}
         schema={recordAttendanceSchema}
         prepare={(values) => attendanceBody(training, values)}
         run={(body, csrfToken) => post('attendance', body, csrfToken)}

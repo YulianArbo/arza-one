@@ -97,6 +97,8 @@ export const employeeSchema = z.object({
   /** La cuenta del colaborador; existe desde que se vincula. */
   user_id: idSchema.nullable(),
   candidate_id: idSchema.nullable(),
+  /** Tiene la foto que puso Talento Humano (B51); la de la cuenta es aparte. */
+  has_photo: z.boolean(),
   version: z.number().int().positive(),
 });
 

@@ -92,6 +92,7 @@ async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employe
       origin: row.origin,
       user_id: row.userId,
       candidate_id: row.candidateId,
+      has_photo: row.photoFileId !== null,
       version: row.version,
     });
   });

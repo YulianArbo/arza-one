@@ -13,6 +13,7 @@ import {
   SELECTION_EVALUATION_KINDS,
   vacancyListResponseSchema,
   type Candidate,
+  type RegisterCandidate,
   type Vacancy,
 } from '@arza/contracts';
 import { useState, type JSX } from 'react';
@@ -105,6 +106,26 @@ function NewCandidateForm({ onDone }: { readonly onDone: () => void }): JSX.Elem
   );
 }
 
+/** La hoja de vida se sube en el mismo formulario (B51, E3); solo PDF. */
+const RESUME = {
+  key: 'resume_file_id',
+  label: 'Hoja de vida (opcional): PDF',
+  accept: 'application/pdf',
+} as const;
+
+/** Registra la candidatura con una sola llave de idempotencia por formulario. */
+function useRegisterCandidate() {
+  const api = useApiClient();
+  const [key] = useState(() => crypto.randomUUID());
+  return (body: RegisterCandidate, csrfToken: string) =>
+    api.post('/v1/hr/candidates', {
+      body,
+      csrfToken,
+      schema: hrCreatedResponseSchema,
+      idempotencyKey: key,
+    });
+}
+
 function CandidateRegistration({
   vacancies,
   notices,
@@ -114,23 +135,16 @@ function CandidateRegistration({
   readonly notices: Parameters<typeof ConsentFields>[0]['notices'];
   readonly onDone: () => void;
 }): JSX.Element {
-  const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const [consent, setConsent] = useState(EMPTY_CONSENT);
   const [talentBank, setTalentBank] = useState(false);
+  const register = useRegisterCandidate();
   return (
     <HrForm
       fields={candidateFields(vacancies)}
+      attachment={RESUME}
       schema={registerCandidateSchema}
       prepare={(values) => registrationBody(values, consent, talentBank)}
-      run={(body, csrfToken) =>
-        api.post('/v1/hr/candidates', {
-          body,
-          csrfToken,
-          schema: hrCreatedResponseSchema,
-          idempotencyKey: key,
-        })
-      }
+      run={register}
       label="Registrar candidatura"
       onDone={onDone}
     >

@@ -9,6 +9,7 @@ import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { problemsOf } from '../finance/ledger-ui';
+import { ATTACHMENT_BUSY, useAttachment, type HrAttachment } from './hr-attachment';
 import { useHrAction } from './hr-queries';
 
 export interface HrField {
@@ -52,37 +53,60 @@ function HrFieldControl(props: {
   );
 }
 
-export function HrForm<T>(props: {
+interface HrFormProps<T> {
   readonly fields: readonly HrField[];
   readonly children?: ReactNode;
+  /** Soporte que se sube en la misma pantalla (B51, E3). */
+  readonly attachment?: HrAttachment | undefined;
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
   readonly run: (input: T, csrfToken: string) => Promise<unknown>;
   readonly label: string;
   readonly onDone: () => void;
   readonly refresh?: readonly QueryKey[];
-}): JSX.Element {
+}
+
+/** Valida y envía; con un archivo todavía en el antivirus, pide esperar. */
+function useHrSubmit<T>(props: HrFormProps<T>) {
   const [problems, setProblems] = useState<Record<string, string>>({});
   const action = useHrAction(props.run, props.onDone, props.refresh);
+  const attachment = useAttachment(props.attachment);
+  const submit = (form: HTMLFormElement): void => {
+    if (props.attachment !== undefined && attachment.busy) {
+      setProblems({ [props.attachment.key]: ATTACHMENT_BUSY });
+      return;
+    }
+    const values = formValues(new FormData(form), props.fields);
+    const input = props.schema.safeParse(attachment.attach(props.prepare?.(values) ?? values));
+    setProblems(input.success ? {} : problemsOf(input.error));
+    if (input.success) action.execute(input.data);
+  };
+  return { problems, action, picker: attachment.picker, submit };
+}
+
+function summaryFields(list: readonly HrField[], extra: HrAttachment | undefined) {
+  const fields = list.map(({ key, label }) => ({ field: key, id: `hr-${key}`, label }));
+  return extra === undefined
+    ? fields
+    : [...fields, { field: extra.key, id: `hr-${extra.key}`, label: extra.label }];
+}
+
+export function HrForm<T>(props: HrFormProps<T>): JSX.Element {
+  const { problems, action, picker, submit } = useHrSubmit(props);
   return (
     <form
       noValidate
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        const values = formValues(new FormData(event.currentTarget), props.fields);
-        const input = props.schema.safeParse(props.prepare?.(values) ?? values);
-        setProblems(input.success ? {} : problemsOf(input.error));
-        if (input.success) action.execute(input.data);
+        submit(event.currentTarget);
       }}
     >
-      <FormSummary
-        problems={problems}
-        fields={props.fields.map(({ key, label }) => ({ field: key, id: `hr-${key}`, label }))}
-      />
+      <FormSummary problems={problems} fields={summaryFields(props.fields, props.attachment)} />
       {props.fields.map((field) => (
         <HrFieldControl key={field.key} field={field} error={problems[field.key] ?? null} />
       ))}
+      {picker}
       {props.children}
       {action.error === null ? null : <FormError error={action.error} />}
       <SubmitButton pending={action.pending} pendingLabel="Guardando…" label={props.label} />
