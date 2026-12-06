@@ -147,13 +147,20 @@ export class PqrsfIntakeUseCase {
     return this.database.withTenant({ tenantId, userId: null }, async (tx) => {
       const pqrsf = await tx.svcPqrsf.findFirst({
         where: { code: input.code, requesterEmail: input.email, deletedAt: null },
+        select: {
+          id: true,
+          code: true,
+          type: true,
+          status: true,
+          receivedAt: true,
+          dueOn: true,
+          respondedAt: true,
+        },
       });
-      if (pqrsf === null) {
+      if (pqrsf === null)
         throw serviceMissing(
           'No encontramos una PQRSF con ese radicado y ese correo. Revise que coincidan con el acuse.',
         );
-      }
-      const responded = pqrsf.responseSentAt !== null || pqrsf.status === 'closed';
       // Queda registrado que se consultó, como cuando el cliente abre una cotización.
       await recordServiceAudit(tx, actor, {
         action: 'service.pqrsf.consult',
@@ -168,7 +175,7 @@ export class PqrsfIntakeUseCase {
         received_at: pqrsf.receivedAt.toISOString(),
         due_on: toCalendarDate(pqrsf.dueOn),
         responded_at: pqrsf.respondedAt?.toISOString() ?? null,
-        response: responded ? pqrsf.response : null,
+        response: null,
       };
     });
   }

@@ -2,8 +2,9 @@ import { siteAnswerSchema, type SaveEntry, type SiteAnswer } from '@arza/contrac
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 
-import { WEB_ORIGIN, freshIp } from '../iam/support/iam-fixtures.js';
+import { reserveSiteUse } from '../../../src/modules/ai/infrastructure/site-quota.js';
 import { enable } from '../ai/support/ai-fixture.js';
+import { WEB_ORIGIN, freshIp, tenantScope } from '../iam/support/iam-fixtures.js';
 import {
   approvedEntry,
   createEntry,
@@ -93,32 +94,79 @@ const spent = {
   outcome: 'answered',
 };
 
+async function expectAnonymousUse(): Promise<void> {
+  const rows = await scenario.inTenant((tx) =>
+    tx.aiRequest.findMany({ where: { useCase: 'site_answer', redactions: 1 } }),
+  );
+  expect(rows).toMatchObject([{ userId: null, inputClass: 'public', redactions: 1 }]);
+  const events = await scenario.inTenant((tx) =>
+    tx.auditEvent.findMany({ where: { entityId: rows[0]?.id ?? '' } }),
+  );
+  expect(events).toMatchObject([{ action: 'ai.request.create', ip: null }]);
+  expect(JSON.stringify([rows, events.map((event) => event.changes)])).not.toContain('rubimetro');
+  const reservations = await scenario.inTenant((tx) =>
+    tx.auditEvent.findMany({ where: { action: 'ai.site_quota.reserve' } }),
+  );
+  expect(reservations).toMatchObject([{ ip: null }]);
+}
+
+async function expectQuotaIsolated(): Promise<void> {
+  const quota = await scenario.inTenant((tx) => tx.aiSiteDailyQuota.findMany());
+  expect(quota).toMatchObject([{ reserved: 200 }]);
+  const otherQuota = await tenantScope(
+    scenario.db,
+    scenario.otherTenant.id,
+  )((tx) => tx.aiSiteDailyQuota.findMany());
+  expect(otherQuota).toEqual([]);
+}
+
+async function expectQuotaResets(id: string): Promise<void> {
+  scenario.clock.advance(DAY);
+  const answer = await ask('¿Cómo funciona el rubimetro?');
+  expect(answer.rehearsal).toBe(true);
+  expect(answer.results.some((result) => result.id === id)).toBe(true);
+  expect(await scenario.inTenant((tx) => tx.aiSiteDailyQuota.findMany())).toMatchObject([
+    { reserved: 1 },
+  ]);
+}
+
 describe('chat público con IA', () => {
   it('redacta con lo publicado, registra el uso sin persona y respeta el tope del día', async () => {
     const id = await published(await staff(), 'rubimetro');
     const officer = await scenario.person('oficial-chat', ['OFICIAL_DATOS']);
     await enable(scenario, officer, ['site_answer']);
+    await scenario.inTenant((tx) =>
+      tx.aiRequest.createMany({
+        data: Array.from({ length: 198 }, () => ({ ...spent, tenantId: scenario.tenant.id })),
+      }),
+    );
     const answer = await ask('¿Cómo funciona el rubimetro? Escríbame a ana@ejemplo.test');
     expect(answer).toMatchObject({ rehearsal: true, results: [{ id }] });
     expect(answer.text).toContain('rubimetro');
     expect(answer.text).not.toMatch(/\[F\d/u);
-    const rows = await scenario.inTenant((tx) =>
-      tx.aiRequest.findMany({ where: { useCase: 'site_answer' } }),
-    );
-    expect(rows).toMatchObject([{ userId: null, inputClass: 'public', redactions: 1 }]);
-    const events = await scenario.inTenant((tx) =>
-      tx.auditEvent.findMany({ where: { entityId: rows[0]?.id ?? '' } }),
-    );
-    expect(events).toMatchObject([{ action: 'ai.request.create', ip: null }]);
-    expect(JSON.stringify([rows, events.map((event) => event.changes)])).not.toContain('rubimetro');
-    await scenario.inTenant((tx) =>
-      tx.aiRequest.createMany({
-        data: Array.from({ length: 199 }, () => ({ ...spent, tenantId: scenario.tenant.id })),
-      }),
-    );
+    await expectAnonymousUse();
+    const results = await Promise.all([
+      ask('¿Cómo funciona el rubimetro?'),
+      ask('¿Cómo funciona el rubimetro?'),
+    ]);
+    expect(results.filter((result) => result.rehearsal)).toHaveLength(1);
+    expect(results.find((result) => !result.rehearsal)).toMatchObject({
+      text: null,
+      results: [{ id }],
+    });
+    await expectQuotaIsolated();
     expect(await ask('¿Cómo funciona el rubimetro?')).toMatchObject({
       text: null,
       results: [{ id }],
     });
+    await expectQuotaResets(id);
+  });
+
+  it('conserva una reserva sin respuesta durante el día', async () => {
+    const tenant = scenario.otherTenant.id;
+    const inOtherTenant = tenantScope(scenario.db, tenant);
+    const now = scenario.clock.now();
+    expect(await inOtherTenant((tx) => reserveSiteUse(tx, tenant, now, 1))).toBe(true);
+    expect(await inOtherTenant((tx) => reserveSiteUse(tx, tenant, now, 1))).toBe(false);
   });
 });

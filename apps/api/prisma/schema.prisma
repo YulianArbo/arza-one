@@ -196,6 +196,7 @@ model Tenant {
   aiUseCases               AiUseCase[]
   aiPrompts                AiPrompt[]
   aiRequests               AiRequest[]
+  aiSiteDailyQuota         AiSiteDailyQuota?
   aiIndexChunks            AiIndexChunk[]
   innIdeas                 InnIdea[]
   innRoadmapItems          InnRoadmapItem[]
@@ -6413,6 +6414,16 @@ model AiRequest {
   @@index([tenantId, userId, createdAt])
   @@index([tenantId, createdAt])
   @@map("ai_requests")
+}
+
+/// Cupo reservado del día vigente para el chat público (B49).
+model AiSiteDailyQuota {
+  tenantId String   @id @map("tenant_id") @db.Uuid
+  day      DateTime @db.Date
+  reserved Int
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("ai_site_daily_quotas")
 }
 
 /// Fragmento del texto vigente de un documento para la búsqueda del asistente (B47, decisión 3).

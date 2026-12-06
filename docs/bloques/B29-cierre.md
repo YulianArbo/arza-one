@@ -15,7 +15,7 @@ los clientes. Usted aprobó el plan con las trece recomendaciones; están al fin
 | Pieza                 | Qué hace, en palabras sencillas                                                                                                                                                                                                                                                                                                                            |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Radicar en el sitio   | Página pública **/pqrsf** (enlazada desde la vitrina y el pie de página). La persona elige el tipo, escribe sus datos y lo que pasó, y acepta el tratamiento de sus datos. Al enviar ve en pantalla su **radicado** (`PQRSF-2026-0001`) y la **fecha límite**; en minutos le llega el **acuse por correo** con lo mismo                                    |
-| Consultar el estado   | Página pública **/pqrsf/consulta**: con el radicado **y** el correo con que se radicó (los dos deben coincidir) ve el estado y, si ya se respondió, la respuesta                                                                                                                                                                                           |
+| Consultar el estado   | Página pública **/pqrsf/consulta**: con el radicado **y** el correo con que se radicó (los dos deben coincidir) ve el estado y las fechas. El texto de la respuesta se entrega al correo registrado, según la decisión posterior de H4                                                                                                                     |
 | Plazo en días hábiles | Cuenta desde el día hábil siguiente al radicado, sin fines de semana ni festivos. Petición, queja y reclamo: 15 días; sugerencia y felicitación: 30; consulta sobre datos personales: 10; reclamo sobre datos personales: 15. Se cambian en **Administración → Parámetros → Plazos de respuesta de PQRSF**                                                 |
 | Bandeja de PQRSF      | **Servicio → PQRSF**. Vistas: abiertas, mías, por clasificar, **por aprobar**, **por vencer**, **vencidas**, respondidas y cerradas. La que vence primero, arriba                                                                                                                                                                                          |
 | Registro interno      | **«Registrar una PQRSF»** para lo que llegó por teléfono, correo o en persona. Pide un correo o un teléfono                                                                                                                                                                                                                                                |
@@ -154,7 +154,7 @@ prueba de ARZA TECH): así el formulario público sabe a qué empresa llegan las
 ### 4. Consultar el estado
 
 1. Sin sesión, abra **http://localhost:3000/pqrsf/consulta**. Escriba el radicado y el correo: ve
-   «Respondida» y la respuesta.
+   «Respondida» y las fechas. La pantalla lo remite al correo registrado para leer la respuesta.
 2. Cambie una letra del correo: le dice que no encontró una PQRSF con esos datos.
 
 ### 5. Datos personales
