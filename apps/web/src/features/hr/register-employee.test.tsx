@@ -47,6 +47,7 @@ const ACCOUNT = {
   name: 'Mario Prueba',
   email: 'mario.prueba@empresa.test',
   account_number: null,
+  inactive: false,
 };
 
 function serve(permissions: readonly PermissionCode[], extra: object = {}): SentRequest[] {

@@ -14,7 +14,7 @@ permisos de una persona son la suma de sus roles vigentes.
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
 | Dirección | `DIRECCION` | Interno | 84 | 1 |
-| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 40 | 1 |
+| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 41 | 1 |
 | Calidad | `CALIDAD` | Interno | 72 | 1 |
 | Comercial | `COMERCIAL` | Interno | 57 | 10 |
 | Líder técnico | `LIDER_TECNICO` | Interno | 51 | 9 |
@@ -58,10 +58,10 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 
 ## Administrador de plataforma (`ADMIN_PLATAFORMA`)
 
-Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 40 permisos.
+Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 41 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Cambiar los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Administrar sedes, procesos, cargos y centros de costo · Administrar los catálogos · Ver los parámetros y el estado del sistema · Cambiar los parámetros · Administrar los consecutivos · Administrar los comunicados del acceso
-- **Identidad y acceso (M01):** Ver los usuarios y sus roles · Invitar usuarios · Cambiar los datos de un usuario · Bloquear y desbloquear usuarios · Reiniciar el segundo factor de otra persona · Ver los roles y sus permisos · Crear y editar roles personalizados · Asignar y retirar roles · Cerrar las sesiones de otras personas · Delegar aprobaciones · Ver el informe de revisión de accesos
+- **Identidad y acceso (M01):** Ver los usuarios y sus roles · Invitar usuarios · Cambiar los datos de un usuario · Bloquear, desbloquear e inactivar usuarios · Reactivar cuentas inactivas · Reiniciar el segundo factor de otra persona · Ver los roles y sus permisos · Crear y editar roles personalizados · Asignar y retirar roles · Cerrar las sesiones de otras personas · Delegar aprobaciones · Ver el informe de revisión de accesos
 - **Terceros (M02):** Ver terceros
 - **Gestión documental (M03):** Ver documentos
 - **Flujos y tareas (M04):** Administrar flujos · Ver las tareas de todas las personas · Reasignar tareas · Atender sus tareas (solo lo propio) · Administrar plantillas de avisos

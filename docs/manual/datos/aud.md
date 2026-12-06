@@ -177,3 +177,12 @@ Eventos de seguridad de B11:
 | Tipo | Gravedad | Cuándo |
 | --- | --- | --- |
 | `audit.chain.broken` | critical | La verificación encontró un evento alterado, faltante o de más; `detail` dice el lugar y el problema |
+
+Acciones y eventos de seguridad de B51 (E2, estados de cuenta): `iam.user.deactivate` (con el
+motivo y las sesiones cerradas) e `iam.user.reactivate` (con el motivo, si la pidió Administración
+o fue un reingreso, y cuántos roles se retiraron; cada rol deja además su `iam.role.revoke`).
+
+| Tipo | Gravedad | Cuándo |
+| --- | --- | --- |
+| `iam.account.deactivated_by_admin` | high | Un administrador inactivó la cuenta y cerró sus sesiones |
+| `iam.account.reactivated` | high | Una cuenta inactiva volvió invitada, sin roles (por Administración o por reingreso) |

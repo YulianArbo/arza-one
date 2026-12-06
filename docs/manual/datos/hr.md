@@ -46,6 +46,13 @@ interna vigente que aún no tenga ficha (`GET /v1/hr/linkable-accounts`) o se cr
 al correo de trabajo. La ficha queda activa con `origin = existing`; las de selección quedan con
 `origin = hiring`.
 
+**Reingreso (B51, E2):** la lista de cuentas incluye las internas inactivas (`inactive = true`).
+Si Talento Humano elige una, o vincula o invita con el correo de una cuenta inactiva de la misma
+persona, se recupera esa cuenta: vuelve invitada, sin contraseña, sin segundo factor y sin roles, y
+recibe la invitación. La vinculación por selección hace lo mismo. Si la persona tiene una cuenta
+inactiva con otro correo, el registro responde 409 y pide usar ese correo. Los roles los asigna
+Administración.
+
 Cada colaborador tiene un **cargo principal** y puede tener **cargos adicionales**
 (`hr_position_assignments`), con fecha de inicio, fecha de terminación y motivo:
 

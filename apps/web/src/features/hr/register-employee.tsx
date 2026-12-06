@@ -138,9 +138,11 @@ function accountFields(accounts: readonly LinkableAccount[]): readonly HrField[]
     {
       key: 'user_id',
       label: 'Cuenta existente (déjela vacía para invitar)',
-      options: accounts.map(({ id, name, email, account_number }) => ({
+      options: accounts.map(({ id, name, email, account_number, inactive }) => ({
         value: id,
-        label: `${name} · ${email}${account_number === null ? '' : ` · ${account_number}`}`,
+        label: `${name} · ${email}${account_number === null ? '' : ` · ${account_number}`}${
+          inactive ? ' · inactiva: vuelve invitada y sin roles' : ''
+        }`,
       })),
     },
     { key: 'work_email', label: 'Correo de trabajo para la invitación', type: 'email' },

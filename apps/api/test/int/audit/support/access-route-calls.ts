@@ -24,7 +24,7 @@ function admin(scenario: AccessScenario): Promise<Person> {
 }
 
 /** Usuaria en un estado concreto, para las acciones que solo aplican a ese estado. */
-async function userWithStatus(scenario: AccessScenario, status: 'invited' | 'locked') {
+async function userWithStatus(scenario: AccessScenario, status: 'invited' | 'locked' | 'inactive') {
   const email = uniqueEmail(status);
   const id = await createUser(scenario.db, { tenantId: scenario.tenant.id, email, status });
   return { email, id };
@@ -95,12 +95,17 @@ const ACCESS_CALLS: Record<string, RouteCall> = {
 function onUser(
   action: string,
   prepare: (s: AccessScenario) => Promise<{ id: string }>,
+  body: object = {},
 ): RouteCall {
   return async (s) => {
     const target = await prepare(s);
-    return final(s.post(`/v1/users/${target.id}/actions/${action}`, (await admin(s)).session));
+    const path = `/v1/users/${target.id}/actions/${action}`;
+    return final(s.post(path, (await admin(s)).session, body));
   };
 }
+
+/** Motivo de inactivar o reactivar una cuenta (B51, E2). */
+const STATUS_REASON = { reason: 'Recorrido de auditoría con datos ficticios' };
 
 const USER_CALLS: Record<string, RouteCall> = {
   'POST /v1/users': async (s) =>
@@ -127,6 +132,16 @@ const USER_CALLS: Record<string, RouteCall> = {
   'POST /v1/users/{id}/actions/invite': onUser('invite', (s) => userWithStatus(s, 'invited')),
   'POST /v1/users/{id}/actions/lock': onUser('lock', (s) => s.newUser('bloquear')),
   'POST /v1/users/{id}/actions/unlock': onUser('unlock', (s) => userWithStatus(s, 'locked')),
+  'POST /v1/users/{id}/actions/deactivate': onUser(
+    'deactivate',
+    (s) => s.newUser('inactivar'),
+    STATUS_REASON,
+  ),
+  'POST /v1/users/{id}/actions/reactivate': onUser(
+    'reactivate',
+    (s) => userWithStatus(s, 'inactive'),
+    STATUS_REASON,
+  ),
   'POST /v1/users/{id}/actions/reset-mfa': onUser('reset-mfa', (s) => s.newUser('reinicia')),
   'POST /v1/users/{id}/actions/revoke-sessions': onUser('revoke-sessions', async (s) => {
     const target = await s.newUser('cierra');

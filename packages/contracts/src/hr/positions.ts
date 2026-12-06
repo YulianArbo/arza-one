@@ -80,6 +80,7 @@ export const linkableAccountSchema = z.object({
   name: z.string(),
   email: z.string(),
   account_number: z.string().nullable(),
+  inactive: z.boolean().describe('Cuenta inactiva: al vincularla vuelve invitada y sin roles'),
 });
 export const linkableAccountListResponseSchema = z.object({
   data: z.array(linkableAccountSchema),

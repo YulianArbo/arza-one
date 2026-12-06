@@ -32,9 +32,11 @@ export interface LinkableAccount {
   readonly email: string;
   readonly accountNumber: string | null;
   readonly partyId: string | null;
+  /** Una cuenta inactiva se reactiva al vincularla: es el reingreso de la persona (B51, E2). */
+  readonly status: string;
 }
 
-const LINKABLE_STATUS = ['invited', 'active', 'locked'];
+const LINKABLE_STATUS = ['invited', 'active', 'locked', 'inactive'];
 
 function actorOf(actorId: string | null) {
   return actorId === null
@@ -99,7 +101,7 @@ export async function releaseManagedPosition(
   });
 }
 
-/** Cuentas internas vigentes cuyo cargo no administra ninguna ficha. */
+/** Cuentas internas cuyo cargo no administra ninguna ficha, incluidas las inactivas. */
 export async function linkableAccounts(tx: TenantTransaction): Promise<LinkableAccount[]> {
   return tx.user.findMany({
     where: {
@@ -108,7 +110,14 @@ export async function linkableAccounts(tx: TenantTransaction): Promise<LinkableA
       positionManaged: false,
       deletedAt: null,
     },
-    select: { id: true, displayName: true, email: true, accountNumber: true, partyId: true },
+    select: {
+      id: true,
+      displayName: true,
+      email: true,
+      accountNumber: true,
+      partyId: true,
+      status: true,
+    },
     orderBy: [{ displayName: 'asc' }, { id: 'asc' }],
     take: 500,
   });
@@ -127,6 +136,13 @@ export async function linkableAccount(
       positionManaged: false,
       deletedAt: null,
     },
-    select: { id: true, displayName: true, email: true, accountNumber: true, partyId: true },
+    select: {
+      id: true,
+      displayName: true,
+      email: true,
+      accountNumber: true,
+      partyId: true,
+      status: true,
+    },
   });
 }

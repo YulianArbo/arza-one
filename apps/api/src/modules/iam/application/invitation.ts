@@ -9,6 +9,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { consumeLink, loadUser } from '../infrastructure/accounts-store.js';
+import { lockUser } from '../infrastructure/assignment-store.js';
 import { findLink, type LinkRef } from '../infrastructure/identity-lookup.js';
 import { hashSecretToken } from '../infrastructure/secret-token.js';
 import { userNotFound, userStateInvalid } from './access-messages.js';
@@ -22,6 +23,7 @@ import {
   type EmployeeInvitationInput,
 } from './invitation-records.js';
 import { PasswordSetter } from './password-setter.js';
+import { inactiveAccountFor, reactivateForRehire } from './rehire-account.js';
 import { CLIENT_COMPANIES, type ClientCompanies } from './profile-ports.js';
 
 export interface InviteUserInput {
@@ -104,22 +106,33 @@ export class InvitationUseCase {
     input: EmployeeInvitationInput,
   ): Promise<string> {
     const now = this.clock.now();
-    const id = await this.createInvited(
-      tx,
-      {
-        tenantId: principal.tenantId,
-        actorId: principal.userId,
-        kind: 'internal',
-        email: input.email,
-        displayName: input.displayName,
-        meta,
-      },
-      now,
-    ).catch((error: unknown) => {
-      throw isUniqueViolation(error) ? emailTaken() : error;
-    });
+    const previous = await inactiveAccountFor(tx, input);
+    const by = { tenantId: principal.tenantId, actorId: principal.userId, meta, at: now };
+    const id =
+      previous === null
+        ? await this.createInvited(
+            tx,
+            { ...by, kind: 'internal', email: input.email, displayName: input.displayName },
+            now,
+          ).catch((error: unknown) => {
+            throw isUniqueViolation(error) ? emailTaken() : error;
+          })
+        : await reactivateForRehire(tx, previous, by);
     await linkEmployeeAccount(tx, { principal, meta, id, input, now });
     return id;
+  }
+
+  /** Reingreso con una cuenta inactiva elegida por Talento Humano: vuelve invitada y sin roles. */
+  async reactivateEmployeeAccount(
+    tx: TenantTransaction,
+    principal: Principal,
+    meta: RequestMeta,
+    userId: string,
+  ): Promise<void> {
+    const user = await lockUser(tx, userId);
+    if (user?.kind !== 'internal') throw userNotFound();
+    const by = { tenantId: principal.tenantId, actorId: principal.userId, meta };
+    await reactivateForRehire(tx, user, { ...by, at: this.clock.now() });
   }
 
   async notifyEmployeeInvitation(

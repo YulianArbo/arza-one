@@ -15,6 +15,7 @@ import { QueryState } from './query-state';
 import { UserActionsCard } from './user-actions';
 import { UserPositionCard } from './user-position';
 import { UserRolesCard } from './user-roles';
+import { UserStatusCard } from './user-status';
 
 function Row({ label, value }: { readonly label: string; readonly value: string }): JSX.Element {
   return (
@@ -88,6 +89,7 @@ function UserDetail({ user }: { readonly user: UserDetailResponse }): JSX.Elemen
         ) : null}
       </div>
       {own ? null : <UserActionsCard user={user} />}
+      {own ? null : <UserStatusCard user={user} />}
       <EntityHistory entityType="iam_user" entityId={user.id} />
     </>
   );
