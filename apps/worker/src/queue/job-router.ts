@@ -1,6 +1,11 @@
 import { refreshAiIndex } from '@arza/api/ai';
 import { JOBS } from '@arza/api/platform';
-import { expireRecruitmentData, followAmendments, runHrDailyWork } from '@arza/api/hr';
+import {
+  expireRecruitmentData,
+  followAmendments,
+  mailRetireeCertificates,
+  runHrDailyWork,
+} from '@arza/api/hr';
 import { runInnDailyWork } from '@arza/api/inn';
 import { renderQualityPdfs, runQmsDailyWork, runQmsIndicatorWork } from '@arza/api/qms';
 import { serviceQualityFigures } from '@arza/api/service';
@@ -129,12 +134,13 @@ function innovationAndAiHandlers(deps: JobDependencies): [string, JobHandler][] 
   ];
 }
 
-/** Talento Humano: retención de selección, trabajo diario y prórrogas y otrosíes (B51). */
+/** Talento Humano: retención, trabajo diario, prórrogas y otrosíes, certificados de retirados. */
 function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
   return [
     [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
     [JOBS.hrDailyWork.name, withoutData(async () => runHrDailyWork(deps))],
     [JOBS.hrAmendmentWork.name, withoutData(async () => followAmendments(deps))],
+    [JOBS.hrCertificateMail.name, withoutData(async () => mailRetireeCertificates(deps))],
   ];
 }
 

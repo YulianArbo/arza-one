@@ -228,6 +228,45 @@ Auditoría: `hr.contract.amendment_prepare` y `hr.contract.amendment_cancel` (Ta
 `hr.contract.amendment_signed`, `hr.contract.amendment_apply` y `hr.contract.amendment_close`
 (sistema); el cambio de cargo deja además `hr.position.assign`.
 
+### Certificados laborales (B51, E5.1)
+
+- **Expedición directa (decisión 33):** Talento Humano expide desde la ficha, sin solicitud, con o
+  sin salario y con un destinatario opcional. Sin destinatario, el certificado dice «A quien
+  interese». Se llena el Word oficial FT-GTH-096 con el código CER-aaaa-nnnn, los datos de la
+  ficha y la tabla de cargos desempeñados (cargo principal, desde y hasta).
+- **Quién lo pidió:** el colaborador cuando viene de su solicitud o de una expedición directa;
+  «Terminación del contrato» cuando hay un retiro en curso.
+- **Retirados (decisión 34):** la ficha retirada se puede certificar; el texto va en pasado
+  («laboró») y trae la fecha de retiro. Con correo personal en la ficha, el certificado se
+  entrega por correo: un trabajo del worker (cada minuto) espera el PDF, crea un enlace que vence a
+  los 30 días y lo envía. Cada envío reemplaza el enlace anterior. Sin correo personal, se entrega
+  en la cuenta y Talento Humano lo descarga para entregarlo.
+- **Página del enlace** (`/certificado-laboral`): sin sesión. La llave va después de `#`, nunca en
+  la dirección que llega al servidor, y se envía en el cuerpo de la petición. La API guarda solo su
+  huella (HMAC con la llave de firmas y prefijo propio).
+- **Retiro en curso (decisión 35):** expedir, o aprobar la solicitud del colaborador, marca el ítem
+  «Certificado laboral entregado» de la lista del retiro con el código del certificado.
+- **Descarga de Talento Humano:** cualquier certificado de la ficha; el que incluye salario exige
+  `hr.salary.read`.
+
+Columnas nuevas de `hr_employment_certificates` (migración `20261213000000_hr_certificate_issue`):
+`origin` (`request`, `direct`, `offboarding`), `addressee`, `past`, `delivery` (`account`,
+`email`), `mail_pending`, `mailed_at`, `link_token_hash` (única) y `link_expires_at`. Las funciones
+`hr_tenants_with_certificate_mail()` y `hr_find_certificate_link(hash)` corren como dueñas del
+esquema, con la política de solo lectura `hr_employment_certificates_worker_lookup`.
+
+| Ruta | Permiso |
+| --- | --- |
+| `POST /v1/hr/employees/{id}/certificates` | `hr.employee.manage` y `hr.file.read`; con salario, además `hr.salary.read` |
+| `POST /v1/hr/employees/{id}/certificates/{requestId}/download-link` | `hr.employee.manage` y `hr.file.read`; con salario, además `hr.salary.read` |
+| `POST /v1/public/hr/certificates/open` | Pública, con la llave del enlace; 20 por minuto |
+| `POST /v1/public/hr/certificates/document` | Pública, con la llave del enlace; 20 por minuto |
+
+Auditoría: `hr.employment_certificate.issue` (Talento Humano); `hr.employment_certificate.link_issue`
+y `hr.employment_certificate.mail` (sistema); `hr.employment_certificate.link_open` y
+`hr.employment_certificate.link_download` (anónimo, con IP y navegador); marcar el retiro deja
+`hr.offboarding.item`.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.

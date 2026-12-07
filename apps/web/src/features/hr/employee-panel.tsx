@@ -4,6 +4,7 @@ import {
   employeeDetailResponseSchema,
   EMPLOYEE_STATUS,
   type EmployeeDetail,
+  type EmployeeStatus,
 } from '@arza/contracts';
 import type { JSX } from 'react';
 
@@ -20,6 +21,9 @@ import { EmployeeFileSection } from './employee-file';
 import { EmployeePhoto } from './employee-photo';
 import { EmployeePositions } from './employee-positions';
 import { useHrQuery } from './hr-queries';
+
+/** Fichas que reciben certificado laboral: las activas y, en pasado, las retiradas (B51, E5.1). */
+const CERTIFIED: ReadonlySet<EmployeeStatus> = new Set(['active', 'terminated']);
 
 export function EmployeePanel({ id }: { readonly id: string }): JSX.Element {
   const query = useHrQuery(`/v1/hr/employees/${id}`, employeeDetailResponseSchema);
@@ -60,10 +64,10 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
         }}
       />
       {canManage && canAll('hr.file.read') && employee.status === 'active' ? (
-        <>
-          <EmployeeChanges employeeId={employee.id} />
-          <EmployeeCertificates employeeId={employee.id} />
-        </>
+        <EmployeeChanges employeeId={employee.id} />
+      ) : null}
+      {canManage && canAll('hr.file.read') && CERTIFIED.has(employee.status) ? (
+        <EmployeeCertificates employeeId={employee.id} retired={employee.status === 'terminated'} />
       ) : null}
       <Onboarding record={record} allowed={canManage} />
     </div>

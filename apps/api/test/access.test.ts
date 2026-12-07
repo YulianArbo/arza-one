@@ -41,7 +41,7 @@ const PUBLIC_ENTRY_PATHS = new Set([
 // cotización, la elección de cookies y la baja con la llave del correo en el cuerpo.
 // Derechos del titular (B42): presentar la solicitud y consultarla con código y correo.
 const OTHER_PUBLIC_PATHS =
-  /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer)|v1\/public\/announcements(\/:id\/image)?|v1\/public\/pages(\/:slug)?|v1\/public\/legal\/(privacy-policy|:key)|v1\/public\/forms\/(notice|contact|quote)|v1\/public\/(cookie-consent|unsubscribe)|v1\/public\/privacy-requests(\/status)?)$/;
+  /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/hr\/certificates\/(open|document)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer)|v1\/public\/announcements(\/:id\/image)?|v1\/public\/pages(\/:slug)?|v1\/public\/legal\/(privacy-policy|:key)|v1\/public\/forms\/(notice|contact|quote)|v1\/public\/(cookie-consent|unsubscribe)|v1\/public\/privacy-requests(\/status)?)$/;
 
 function publicPaths(routes: readonly RouteDeclaration[]): string[] {
   return routes.filter((route) => route.access === 'public').map((route) => route.path);

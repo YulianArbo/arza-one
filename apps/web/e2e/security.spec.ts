@@ -34,7 +34,8 @@ test('la aplicación interna y el portal no se indexan', async ({ page }) => {
 });
 
 test('las páginas con enlace personal no se indexan ni se guardan en caché', async ({ page }) => {
-  for (const path of ['/firmar', '/cotizacion', '/encuesta', '/baja', '/segundo-factor']) {
+  const personal = ['/firmar', '/cotizacion', '/encuesta', '/baja', '/certificado-laboral'];
+  for (const path of [...personal, '/segundo-factor']) {
     const response = await page.request.get(path);
     expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow');
     expect(response.headers()['cache-control'], path).toBe('no-store');

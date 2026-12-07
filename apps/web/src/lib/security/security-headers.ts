@@ -23,7 +23,7 @@ export const STATIC_SECURITY_HEADERS: Header[] = [
 
 /**
  * Páginas con datos personales o de negocio fuera de /app y /portal (B43): acceso, firma,
- * cotización, encuesta y baja. Llegan con un enlace personal: ni se indexan ni se guardan en caché.
+ * cotización, encuesta, baja y certificado laboral. Llegan con un enlace personal: ni se indexan ni se guardan en caché.
  */
 export const PRIVATE_PAGES = [
   '/iniciar-sesion',
@@ -36,6 +36,7 @@ export const PRIVATE_PAGES = [
   '/cotizacion',
   '/encuesta',
   '/baja',
+  '/certificado-laboral',
 ] as const;
 
 /** Aplicación interna y portal: sin indexación y sin copias en caché. */

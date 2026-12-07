@@ -1,59 +1,99 @@
 import { Inject, Injectable } from '@nestjs/common';
-import {
-  employmentCertificateListSchema,
-  type DownloadLinkResponse,
-  type EmploymentCertificateList,
+import type {
+  DownloadLinkResponse,
+  EmploymentCertificateList,
+  IssueEmploymentCertificate,
 } from '@arza/contracts';
 import { v7 as uuidv7 } from 'uuid';
 
 import type { Principal } from '../../../platform/access/principal.js';
-import type { HrEmployee } from '../../../generated/prisma/client.js';
+import type { HrEmployee, HrEmploymentCertificate } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { permissionDenied } from '../../../platform/access/permission-denied.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { AttachedFileLinks } from '../../doc/index.js';
 import {
-  AttachedFileLinks,
-  EMPLOYMENT_CERTIFICATE_CODE,
-  recordSystemForm,
-  systemFormPdf,
-} from '../../doc/index.js';
-import { certificateData } from './certificate-data.js';
+  completeCertificateItem,
+  issueCertificate,
+  openOffboarding,
+  requireEmployeeOnRecord,
+  type IssuedCertificate,
+} from './certificate-issue.js';
+import { certificateList, certificatePdf } from './certificate-views.js';
 import {
   auditHr,
   hrConflict,
   hrNotFound,
   lockKey,
-  requireActiveEmployee,
   requireOwnEmployee,
+  type HrActor,
 } from './hr-support.js';
 
-async function issueWord(
+// Certificados laborales (B36; B51, E5.1, decisiones 33 a 35). El colaborador activo los pide y ve
+// los suyos; Talento Humano los revisa, los expide sin solicitud al personal activo o retirado y
+// los descarga desde la ficha.
+
+interface Target {
+  readonly employeeId: string;
+  readonly id: string;
+}
+
+interface DirectIssue {
+  readonly employee: HrEmployee;
+  readonly id: string;
+  readonly origin: 'direct' | 'offboarding';
+  readonly input: IssueEmploymentCertificate;
+}
+
+async function storeIssued(
   tx: TenantTransaction,
-  employee: HrEmployee,
-  actor: Parameters<typeof recordSystemForm>[1] & { userId: string },
-  row: { id: string; includeSalary: boolean },
-  mayReadSalary: boolean,
-): Promise<{ recordId: string; code: string }> {
-  if (row.includeSalary && !mayReadSalary) throw permissionDenied();
-  const { code, data } = await certificateData(
-    tx,
-    employee,
-    actor.userId,
-    row.includeSalary,
-    actor.at,
-  );
-  const record = await recordSystemForm(tx, actor, {
-    templateCode: EMPLOYMENT_CERTIFICATE_CODE,
-    entityType: 'hr_employee_certificate',
-    entityId: row.id,
-    data,
+  actor: HrActor,
+  direct: DirectIssue,
+  issued: IssuedCertificate,
+): Promise<void> {
+  await tx.hrEmploymentCertificate.create({
+    data: {
+      id: direct.id,
+      tenantId: actor.tenantId,
+      employeeId: direct.employee.id,
+      includeSalary: direct.input.include_salary,
+      status: 'issued',
+      origin: direct.origin,
+      addressee: direct.input.addressee,
+      decidedBy: actor.userId,
+      decidedAt: actor.at,
+      ...issued,
+    },
   });
-  if (record === null)
-    throw hrConflict('Publique FT-GTH-096 con el Word oficial antes de expedir.');
-  return { recordId: record.id, code };
+  await auditHr(tx, actor, {
+    action: 'hr.employment_certificate.issue',
+    entityType: 'hr_employment_certificate',
+    entityId: direct.id,
+    changes: {
+      origin: direct.origin,
+      include_salary: direct.input.include_salary,
+      past: issued.past,
+      delivery: issued.delivery,
+    },
+  });
+}
+
+/** Expide lo que pidió el colaborador, con o sin salario, dirigido «A quien interese». */
+function issueRequested(
+  tx: TenantTransaction,
+  actor: HrActor,
+  input: {
+    readonly employee: HrEmployee;
+    readonly row: HrEmploymentCertificate;
+    readonly mayReadSalary: boolean;
+  },
+): Promise<IssuedCertificate> {
+  const { employee, row, mayReadSalary } = input;
+  const options = { includeSalary: row.includeSalary, origin: 'request', addressee: null } as const;
+  return issueCertificate(tx, actor, { employee, id: row.id, mayReadSalary }, options);
 }
 
 @Injectable()
@@ -64,42 +104,19 @@ export class EmploymentCertificates {
     @Inject(AttachedFileLinks) private readonly links: AttachedFileLinks,
   ) {}
 
+  private actor(principal: Principal, meta: RequestMeta): HrActor {
+    return { tenantId: principal.tenantId, userId: principal.userId, meta, at: this.clock.now() };
+  }
+
+  /** Los propios, o los de una ficha (activa o retirada) para Talento Humano. */
   async list(principal: Principal, employeeId?: string): Promise<EmploymentCertificateList> {
     return this.database.withTenant(principal, async (tx) => {
       const employee =
         employeeId === undefined
           ? await requireOwnEmployee(tx, principal.userId)
-          : await requireActiveEmployee(tx, employeeId);
-      const rows = await tx.hrEmploymentCertificate.findMany({
-        where: {
-          employeeId: employee.id,
-          deletedAt: null,
-          ...(employeeId === undefined && { createdBy: principal.userId }),
-        },
-        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        take: 50,
-      });
-      return employmentCertificateListSchema.parse({
-        data: await Promise.all(
-          rows.map(async (row) => ({
-            id: row.id,
-            status: row.status,
-            include_salary: row.includeSalary,
-            pdf_status:
-              row.recordId === null
-                ? null
-                : ((await systemFormPdf(tx, row.recordId))?.status ?? null),
-            code: row.code,
-            created_at: row.createdAt.toISOString(),
-            version: row.version,
-          })),
-        ),
-      });
+          : await requireEmployeeOnRecord(tx, employeeId);
+      return certificateList(tx, employee.id);
     });
-  }
-
-  private actor(principal: Principal, meta: RequestMeta) {
-    return { tenantId: principal.tenantId, userId: principal.userId, meta, at: this.clock.now() };
   }
 
   async request(principal: Principal, meta: RequestMeta, includeSalary: boolean): Promise<string> {
@@ -133,12 +150,12 @@ export class EmploymentCertificates {
   async decide(
     principal: Principal,
     meta: RequestMeta,
-    target: { employeeId: string; id: string; version: number },
-    decision: { issue: boolean; mayReadSalary: boolean },
+    target: Target & { readonly version: number },
+    decision: { readonly issue: boolean; readonly mayReadSalary: boolean },
   ): Promise<void> {
     const actor = this.actor(principal, meta);
     await this.database.withTenant(principal, async (tx) => {
-      const employee = await requireActiveEmployee(tx, target.employeeId);
+      const employee = await requireEmployeeOnRecord(tx, target.employeeId);
       await lockKey(tx, 'hr.certificate:' + employee.id);
       const where = {
         id: target.id,
@@ -149,10 +166,10 @@ export class EmploymentCertificates {
       };
       const row = await tx.hrEmploymentCertificate.findFirst({ where });
       if (row === null) throw versionConflict();
-      const status = decision.issue ? 'issued' : 'rejected';
       const issued = decision.issue
-        ? await issueWord(tx, employee, actor, row, decision.mayReadSalary)
+        ? await issueRequested(tx, actor, { employee, row, mayReadSalary: decision.mayReadSalary })
         : null;
+      const status = issued === null ? 'rejected' : 'issued';
       await tx.hrEmploymentCertificate.updateMany({
         where,
         data: { status, decidedBy: principal.userId, decidedAt: actor.at, ...issued },
@@ -163,9 +180,36 @@ export class EmploymentCertificates {
         entityId: row.id,
         changes: { status },
       });
+      if (issued !== null) await completeCertificateItem(tx, actor, employee.id, issued.code);
     });
   }
 
+  /** Expedición directa, sin solicitud (decisión 33); durante un retiro, «Terminación del contrato». */
+  async issue(
+    principal: Principal,
+    meta: RequestMeta,
+    target: { readonly employeeId: string; readonly mayReadSalary: boolean },
+    input: IssueEmploymentCertificate,
+  ): Promise<string> {
+    const actor = this.actor(principal, meta);
+    return this.database.withTenant(principal, async (tx) => {
+      const employee = await requireEmployeeOnRecord(tx, target.employeeId);
+      await lockKey(tx, 'hr.certificate:' + employee.id);
+      const origin = (await openOffboarding(tx, employee.id)) === null ? 'direct' : 'offboarding';
+      const id = uuidv7();
+      const issued = await issueCertificate(
+        tx,
+        actor,
+        { employee, id, mayReadSalary: target.mayReadSalary },
+        { includeSalary: input.include_salary, origin, addressee: input.addressee },
+      );
+      await storeIssued(tx, actor, { employee, id, origin, input }, issued);
+      await completeCertificateItem(tx, actor, employee.id, issued.code);
+      return id;
+    });
+  }
+
+  /** El PDF de un certificado propio. */
   async download(
     principal: Principal,
     meta: RequestMeta,
@@ -173,21 +217,37 @@ export class EmploymentCertificates {
   ): Promise<DownloadLinkResponse> {
     return this.database.withTenant(principal, async (tx) => {
       const employee = await requireOwnEmployee(tx, principal.userId);
-      const row = await tx.hrEmploymentCertificate.findFirst({
-        where: {
-          id,
-          employeeId: employee.id,
-          createdBy: principal.userId,
-          status: 'issued',
-          deletedAt: null,
-        },
-      });
-      const recordId = row?.recordId ?? null;
-      if (recordId === null) throw hrNotFound('No se encontró el certificado.');
-      const pdf = await systemFormPdf(tx, recordId);
-      const fileId = pdf?.fileId ?? null;
-      if (fileId === null) throw hrConflict('El certificado todavía no está disponible.');
-      return this.links.issue(tx, principal, fileId, meta);
+      return this.link(tx, { principal, meta }, { employeeId: employee.id, id }, true);
     });
+  }
+
+  /** El PDF desde la ficha: el certificado con salario exige ver el salario. */
+  async staffDownload(
+    principal: Principal,
+    meta: RequestMeta,
+    target: Target,
+    mayReadSalary: boolean,
+  ): Promise<DownloadLinkResponse> {
+    return this.database.withTenant(principal, async (tx) => {
+      const employee = await requireEmployeeOnRecord(tx, target.employeeId);
+      const own = { employeeId: employee.id, id: target.id };
+      return this.link(tx, { principal, meta }, own, mayReadSalary);
+    });
+  }
+
+  private async link(
+    tx: TenantTransaction,
+    viewer: { readonly principal: Principal; readonly meta: RequestMeta },
+    target: Target,
+    mayReadSalary: boolean,
+  ): Promise<DownloadLinkResponse> {
+    const row = await tx.hrEmploymentCertificate.findFirst({
+      where: { id: target.id, employeeId: target.employeeId, status: 'issued', deletedAt: null },
+    });
+    if (row === null) throw hrNotFound('No se encontró el certificado.');
+    if (row.includeSalary && !mayReadSalary) throw permissionDenied();
+    const fileId = await certificatePdf(tx, row);
+    if (fileId === null) throw hrConflict('El certificado todavía no está disponible.');
+    return this.links.issue(tx, viewer.principal, fileId, viewer.meta);
   }
 }

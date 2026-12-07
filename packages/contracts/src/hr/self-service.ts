@@ -135,22 +135,3 @@ export type MySpace = z.infer<typeof mySpaceResponseSchema>;
 export type MyTask = z.infer<typeof myTaskSchema>;
 export type TeamMember = z.infer<typeof teamMemberSchema>;
 export type CompleteMyTask = z.infer<typeof completeMyTaskSchema>;
-
-export const employmentCertificateRequestSchema = z.strictObject({ include_salary: z.boolean() });
-export const employmentCertificateDecisionSchema = z.strictObject({
-  decision: z.enum(['issue', 'reject']),
-});
-export const employmentCertificateListSchema = z.strictObject({
-  data: z.array(
-    z.strictObject({
-      id: z.uuid(),
-      include_salary: z.boolean(),
-      status: z.enum(['requested', 'issued', 'rejected']),
-      pdf_status: z.enum(['pending', 'ready', 'failed']).nullable(),
-      code: z.string().nullable(),
-      created_at: z.iso.datetime(),
-      version: z.int().positive(),
-    }),
-  ),
-});
-export type EmploymentCertificateList = z.infer<typeof employmentCertificateListSchema>;

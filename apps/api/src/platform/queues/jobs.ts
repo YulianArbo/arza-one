@@ -144,6 +144,8 @@ const hrDailyWorkJobSchema = z.object({});
  * se aplica cuando llega su fecha; la rechazada, vencida o anulada se cierra. Del sistema.
  */
 const hrAmendmentWorkJobSchema = z.object({});
+/** Certificados laborales de los retirados, por correo personal (B51, decisión 34). Del sistema. */
+const hrCertificateMailJobSchema = z.object({});
 const sstDailyWorkJobSchema = z.object({});
 const qmsDailyWorkJobSchema = z.object({});
 /** Alertas de renovación de marcas y dominios de Innovación (B40, decisión 6). Del sistema. */
@@ -294,6 +296,11 @@ export const JOBS = {
     queue: QUEUES.platform,
     name: 'hr.amendment-work',
     schema: hrAmendmentWorkJobSchema,
+  },
+  hrCertificateMail: {
+    queue: QUEUES.platform,
+    name: 'hr.certificate-mail',
+    schema: hrCertificateMailJobSchema,
   },
   sstDailyWork: {
     queue: QUEUES.platform,
