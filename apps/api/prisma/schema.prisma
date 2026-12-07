@@ -4526,6 +4526,17 @@ model HrEmploymentCertificate {
   status        String     @default("requested")
   recordId      String?    @map("record_id") @db.Uuid
   code          String?
+  /// request: la pidió el colaborador; direct u offboarding: la expidió Talento Humano (B51, E5.1).
+  origin        String     @default("request")
+  addressee     String?
+  /// Texto en pasado («laboró»): la persona ya se había retirado al expedirlo.
+  past          Boolean    @default(false)
+  /// account: Mi perfil; email: enlace al correo personal del retirado, por 30 días.
+  delivery      String     @default("account")
+  mailPending   Boolean    @default(false) @map("mail_pending")
+  mailedAt      DateTime?  @map("mailed_at") @db.Timestamptz(6)
+  linkTokenHash String?    @unique @map("link_token_hash")
+  linkExpiresAt DateTime?  @map("link_expires_at") @db.Timestamptz(6)
   decidedBy     String?    @map("decided_by") @db.Uuid
   decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
   createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)

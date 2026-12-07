@@ -1,117 +1,28 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
-  employmentCertificateDecisionSchema,
+  CERTIFICATE_ORIGINS,
   employmentCertificateListSchema,
-  employmentCertificateRequestSchema,
-  type EmploymentCertificateList,
+  type EmploymentCertificate,
 } from '@arza/contracts';
 import { HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
-import { useApiClient } from '../../lib/api/api-provider';
-import { formatDayOf } from '../../lib/format/date-time';
+import { formatDateTime, formatDayOf } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
-import { HrActionButton, HrDialogForm } from './hr-dialog';
+import {
+  DecideCertificate,
+  DownloadCertificate,
+  IssueCertificate,
+  RequestCertificate,
+} from './certificate-actions';
 import { useHrQuery } from './hr-queries';
 
-type Certificate = EmploymentCertificateList['data'][number];
+// Certificados laborales en Mi perfil y en la ficha (B36; B51, E5.1). Talento Humano los expide
+// también sin solicitud y al personal retirado; al retirado le llegan a su correo personal.
 
-function RequestCertificate({ path }: { readonly path: string }): JSX.Element {
-  const api = useApiClient();
-  return (
-    <HrDialogForm
-      allowed
-      label="Solicitar certificado"
-      title="Solicitar certificado laboral"
-      description="Talento Humano revisará la solicitud. Podrá descargar el PDF desde su perfil cuando esté listo."
-      fields={[
-        {
-          key: 'include_salary',
-          label: 'Tipo de certificado',
-          options: [
-            { value: 'without', label: 'Sin salario' },
-            { value: 'with', label: 'Con salario' },
-          ],
-        },
-      ]}
-      prepare={(values) => ({
-        include_salary:
-          values['include_salary'] === '' ? undefined : values['include_salary'] === 'with',
-      })}
-      schema={employmentCertificateRequestSchema}
-      run={(body, csrfToken) => api.post(path, { body, csrfToken })}
-      submitLabel="Radicar solicitud"
-    />
-  );
-}
-
-function DecideCertificate({
-  path,
-  item,
-}: {
-  readonly path: string;
-  readonly item: Certificate;
-}): JSX.Element {
-  const api = useApiClient();
-  const canIssue = usePermissions().canAll('hr.salary.read') || !item.include_salary;
-  return (
-    <HrDialogForm
-      allowed
-      label="Revisar certificado"
-      title="Revisar solicitud de certificado"
-      description="Verifique los datos de vinculación y nómina antes de expedir el certificado."
-      fields={[
-        {
-          key: 'decision',
-          label: 'Decisión',
-          options: [
-            ...(canIssue ? [{ value: 'issue', label: 'Expedir certificado' }] : []),
-            { value: 'reject', label: 'Rechazar solicitud' },
-          ],
-        },
-      ]}
-      schema={employmentCertificateDecisionSchema}
-      run={(body, csrfToken) =>
-        api.post(path + '/' + item.id + '/actions/decide', {
-          body,
-          csrfToken,
-          version: item.version,
-        })
-      }
-      submitLabel="Guardar decisión"
-    />
-  );
-}
-
-function DownloadCertificate({
-  path,
-  id,
-}: {
-  readonly path: string;
-  readonly id: string;
-}): JSX.Element {
-  const api = useApiClient();
-  return (
-    <HrActionButton
-      label="Descargar PDF"
-      pendingLabel="Preparando…"
-      ariaLabel="Descargar certificado laboral en PDF"
-      run={async (csrfToken) => {
-        const link = await api.post(path + '/' + id + '/download-link', {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
-    />
-  );
-}
-
-function certificateStatus(item: Certificate): string {
+function certificateStatus(item: EmploymentCertificate): string {
   if (item.status === 'requested') return 'Radicado';
   if (item.status === 'rejected') return 'Rechazado';
   if (item.pdf_status === 'ready') return 'Disponible';
@@ -119,34 +30,50 @@ function certificateStatus(item: Certificate): string {
   return 'Generando PDF';
 }
 
-function CertificateRow({
-  item,
-  own,
-  path,
-}: {
-  readonly item: Certificate;
+function deliveryNote(item: EmploymentCertificate): string | null {
+  if (item.past && item.delivery === 'account') {
+    return 'La ficha no tiene correo personal: descárguelo y entrégueselo a la persona.';
+  }
+  if (item.delivery !== 'email') return null;
+  return item.mailed_at === null
+    ? 'Se enviará al correo personal cuando el PDF esté listo.'
+    : `Enviado al correo personal el ${formatDateTime(item.mailed_at)}.`;
+}
+
+function CertificateRow(props: {
+  readonly item: EmploymentCertificate;
   readonly own: boolean;
   readonly path: string;
 }): JSX.Element {
+  const { item, own, path } = props;
+  const canReadSalary = usePermissions().canAll('hr.salary.read');
+  const downloadable =
+    item.pdf_status === 'ready' && (own || canReadSalary || !item.include_salary);
+  const note = deliveryNote(item);
   return (
     <li className="space-y-1">
       <p>
         {item.include_salary ? 'Con salario' : 'Sin salario'} · {certificateStatus(item)}
+        {item.past ? ' · Texto en pasado' : ''}
       </p>
       <p>
-        {formatDayOf(item.created_at)}
+        {formatDayOf(item.created_at)} · {CERTIFICATE_ORIGINS[item.origin]}
         {item.code === null ? '' : ' · ' + item.code}
+        {item.addressee === null ? '' : ' · Dirigido a ' + item.addressee}
       </p>
+      {note === null ? null : <p className="text-sm text-muted-foreground">{note}</p>}
       {!own && item.status === 'requested' ? <DecideCertificate path={path} item={item} /> : null}
-      {own && item.pdf_status === 'ready' ? <DownloadCertificate path={path} id={item.id} /> : null}
+      {downloadable ? <DownloadCertificate path={path} item={item} /> : null}
     </li>
   );
 }
 
 export function EmployeeCertificates({
   employeeId,
+  retired = false,
 }: {
   readonly employeeId?: string;
+  readonly retired?: boolean;
 }): JSX.Element {
   const own = employeeId === undefined;
   const path = own ? '/v1/hr/me/certificates' : '/v1/hr/employees/' + employeeId + '/certificates';
@@ -154,11 +81,15 @@ export function EmployeeCertificates({
   return (
     <div id="certificados-laborales" className="scroll-mt-20">
       <HighlightCard title="Certificados laborales">
-        {own ? <RequestCertificate path={path} /> : null}
+        {own ? (
+          <RequestCertificate path={path} />
+        ) : (
+          <IssueCertificate path={path} retired={retired} />
+        )}
         <QueryState query={query} loadingLabel="Cargando certificados laborales">
           {({ data }) =>
             data.length === 0 ? (
-              <p>Todavía no hay certificados solicitados.</p>
+              <p>Todavía no hay certificados.</p>
             ) : (
               <ul className="space-y-3">
                 {data.map((item) => (

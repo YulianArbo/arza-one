@@ -1,69 +1,17 @@
-import {
-  createdResponseSchema,
-  employmentCertificateListSchema,
-  hrCreatedResponseSchema,
-} from '@arza/contracts';
+import { employmentCertificateListSchema, hrCreatedResponseSchema } from '@arza/contracts';
 import { expect, it } from 'vitest';
 
 import { seedNotificationTemplates } from '../../../src/modules/ntf/index.js';
 import { publishTenantEvents } from '../../../src/modules/ntf/application/publisher.js';
 import { samplePdf } from '../doc/support/file-scenario.js';
-import { CHECKLIST_DATA, FormScenario } from '../doc/support/form-scenario.js';
-import { wordTemplate, wordText } from '../doc/support/word-template.js';
+import { FormScenario } from '../doc/support/form-scenario.js';
+import { wordText } from '../doc/support/word-template.js';
 import type { Person } from '../iam/support/access-scenario.js';
+import { publishCertificateWord } from './support/certificate-word.js';
 import { staffFixture } from './support/people-fixture.js';
 
 const scenario = new FormScenario('certificados laborales');
 const PATH = '/v1/hr/me/certificates';
-
-async function publishWordVersion(
-  author: Person,
-  reviewer: Person,
-  document: string,
-): Promise<void> {
-  const latest = () => scenario.latest(reviewer, document);
-  const version = await latest();
-  expect((await scenario.step(author, version, 'submit')).status).toBe(204);
-  const checklist = await scenario.fill(reviewer, 'FT-SGC-002', CHECKLIST_DATA, {
-    type: 'doc_version',
-    id: version.id,
-  });
-  expect((await scenario.recordStep(reviewer, checklist, 'submit')).status).toBe(204);
-  expect((await scenario.step(reviewer, await latest(), 'approve')).status).toBe(204);
-  const director = await scenario.director();
-  expect((await scenario.step(director, await latest(), 'approve')).status).toBe(204);
-  expect((await scenario.step(reviewer, await latest(), 'publish')).status).toBe(204);
-}
-
-async function publishCertificateWord(): Promise<void> {
-  const author = await scenario.quality('certificado-word');
-  const approver = await scenario.quality('certificado-aprueba');
-  const source = wordTemplate('Cabecera oficial de prueba {numero} / {nombre} / {salario}');
-  const document = await scenario.createDocument(author, {
-    source_file_id: await scenario.sourceFile(author, source),
-  });
-  await scenario.render((await scenario.latest(author, document)).id);
-  await publishWordVersion(author, approver, document);
-  const created = await scenario.post('/v1/output-templates/from-document', author.session, {
-    document_id: document,
-    code: 'FT-GTH-096',
-  });
-  expect(created.status, created.text).toBe(201);
-  const output = createdResponseSchema.parse(created.body).id;
-  const published = await scenario
-    .post('/v1/output-templates/' + output + '/actions/publish', author.session)
-    .set('If-Match', '"1"');
-  expect(published.status, published.text).toBe(204);
-  const template = await scenario.publishedTemplate(author, 'FT-GTH-096');
-  const templateId = await scenario.publishNewVersion(author, template, {
-    output_template_id: output,
-  });
-  const manual = await scenario.post('/v1/form-records', author.session, {
-    template_id: templateId,
-    data: {},
-  });
-  expect(manual.status, manual.text).toBe(404);
-}
 
 async function assertPrivatePdf(input: {
   id: string;
@@ -156,7 +104,7 @@ it('expide desde el Word, oculta el PDF a terceros y encola un único aviso al q
   expect((await decide()).status).toBe(409);
   expect((await scenario.get(hrPath, peer.session)).status).toBe(403);
   expect((await scenario.get(PATH, peer.session)).body).toEqual({ data: [] });
-  await publishCertificateWord();
+  await publishCertificateWord(scenario);
   const issued = await decide();
   expect(issued.status, issued.text).toBe(204);
   expect((await decide()).status).toBe(409);

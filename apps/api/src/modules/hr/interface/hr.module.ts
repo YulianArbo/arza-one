@@ -27,6 +27,7 @@ import { MyFile } from '../application/my-file.js';
 import { PositionFileRequirementsUseCase } from '../application/position-file-requirements.js';
 import { EmployeeContacts } from '../application/employee-contact.js';
 import { EmploymentCertificates } from '../application/employment-certificates.js';
+import { PublicCertificates } from '../application/certificate-public.js';
 import { EmployeeChanges } from '../application/employee-changes.js';
 import { LeaveDecisions } from '../application/leave-decisions.js';
 import { LeaveRequests } from '../application/leave-requests.js';
@@ -57,6 +58,7 @@ import { MyContactController } from './my-contact.controller.js';
 import { HrSupportLinks } from '../application/support-links.js';
 import { HrSupportLinksController } from './support-links.controller.js';
 import { EmploymentCertificatesController } from './employment-certificates.controller.js';
+import { PublicCertificatesController } from './public-certificates.controller.js';
 import { EmployeeChangesController } from './employee-changes.controller.js';
 import { MyTeamController } from './my-team.controller.js';
 import { OffboardingController } from './offboarding.controller.js';
@@ -89,6 +91,7 @@ import { VacanciesController } from './vacancies.controller.js';
     MyContactController,
     EmployeeChangesController,
     EmploymentCertificatesController,
+    PublicCertificatesController,
     HrSupportLinksController,
   ],
   providers: [
@@ -112,6 +115,7 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeContacts,
     EmployeeChanges,
     EmploymentCertificates,
+    PublicCertificates,
     LeaveRequests,
     LeaveDecisions,
     OvertimeRequests,

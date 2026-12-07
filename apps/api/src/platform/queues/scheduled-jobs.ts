@@ -54,6 +54,13 @@ export const SCHEDULED_JOBS = [
   // Cada minuto: la prórroga u otrosí firmado se aplica poco después de la firma o, si su fecha de
   // efecto es posterior, en la primera pasada de ese día.
   { id: 'hr.amendment-work.every-minute', job: JOBS.hrAmendmentWork, pattern: '0 * * * * *' },
+  // Cada minuto: el certificado laboral de un retirado sale a su correo personal apenas su PDF
+  // queda listo (B51, decisión 34).
+  {
+    id: 'hr.certificate-mail.every-minute',
+    job: JOBS.hrCertificateMail,
+    pattern: '30 * * * * *',
+  },
   // Cada día a las 6:00: SST recibe el recordatorio de cada accidente sin reportar a la ARL, las
   // evaluaciones médicas que vencen en 30 días y las actividades vencidas del plan (B37).
   { id: 'sst.daily-work.daily', job: JOBS.sstDailyWork, pattern: '0 6 * * *' },

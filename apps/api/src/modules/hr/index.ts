@@ -2,6 +2,7 @@ export { HrModule } from './interface/hr.module.js';
 export { expireRecruitmentData } from './application/candidate-retention.js';
 export { runHrDailyWork } from './application/daily-work.js';
 export { followAmendments } from './application/amendment-work.js';
+export { mailRetireeCertificates } from './application/certificate-mail-work.js';
 export {
   activeEmployeeForSst,
   activeEmployeesForSst,

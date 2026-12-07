@@ -15,6 +15,7 @@ import {
   employmentCertificateListSchema,
   employmentCertificateRequestSchema,
   downloadLinkResponseSchema,
+  issueEmploymentCertificateSchema,
   hrCreatedResponseSchema,
 } from '@arza/contracts';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
@@ -33,6 +34,7 @@ import { EmploymentCertificates } from '../application/employment-certificates.j
 class CertificatesResponse extends createZodDto(employmentCertificateListSchema) {}
 class CertificateRequestBody extends createZodDto(employmentCertificateRequestSchema) {}
 class CertificateDecisionBody extends createZodDto(employmentCertificateDecisionSchema) {}
+class IssueCertificateBody extends createZodDto(issueEmploymentCertificateSchema) {}
 class RequestedCertificate extends createZodDto(hrCreatedResponseSchema) {}
 class CertificateLink extends createZodDto(downloadLinkResponseSchema) {}
 const UUID = new ParseUUIDPipe({ version: '7' });
@@ -85,6 +87,51 @@ export class EmploymentCertificatesController {
   ): Promise<CertificatesResponse> {
     if (!hasUnconditionalPermission(ability, 'hr.file.read')) throw permissionDenied();
     return this.certificates.list(principal, employeeId);
+  }
+
+  @Post('employees/:id/certificates')
+  @RequirePermission('hr.employee.manage')
+  @ZodResponse({
+    status: HttpStatus.CREATED,
+    type: RequestedCertificate,
+    description: 'Certificado expedido sin solicitud, también al personal retirado',
+  })
+  async issue(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) employeeId: string,
+    @Body() body: IssueCertificateBody,
+  ): Promise<RequestedCertificate> {
+    if (!hasUnconditionalPermission(ability, 'hr.file.read')) throw permissionDenied();
+    const mayReadSalary = hasUnconditionalPermission(ability, 'hr.salary.read');
+    return {
+      id: await this.certificates.issue(principal, meta, { employeeId, mayReadSalary }, body),
+    };
+  }
+
+  @Post('employees/:id/certificates/:requestId/download-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.employee.manage')
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: CertificateLink,
+    description: 'Descarga privada del certificado desde la ficha',
+  })
+  async staffDownload(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) employeeId: string,
+    @Param('requestId', UUID) id: string,
+  ): Promise<CertificateLink> {
+    if (!hasUnconditionalPermission(ability, 'hr.file.read')) throw permissionDenied();
+    return this.certificates.staffDownload(
+      principal,
+      meta,
+      { employeeId, id },
+      hasUnconditionalPermission(ability, 'hr.salary.read'),
+    );
   }
 
   @Post('employees/:id/certificates/:requestId/actions/decide')

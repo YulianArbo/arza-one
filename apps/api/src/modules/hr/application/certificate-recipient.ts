@@ -1,6 +1,9 @@
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 
-/** Cuenta vigente a la que le corresponde el aviso, sin datos del PDF. */
+/**
+ * Cuenta vigente del colaborador al que le corresponde el aviso, sin datos del PDF. Al retirado no
+ * se le avisa en la plataforma: le llega el enlace a su correo personal (B51, decisión 34).
+ */
 export async function employmentCertificateRecipient(
   tx: TenantTransaction,
   id: string,
@@ -9,10 +12,11 @@ export async function employmentCertificateRecipient(
     where: {
       id,
       status: 'issued',
+      delivery: 'account',
       deletedAt: null,
       employee: { status: 'active', deletedAt: null },
     },
-    select: { createdBy: true, employee: { select: { userId: true } } },
+    select: { employee: { select: { userId: true } } },
   });
-  return row === null || row.createdBy !== row.employee.userId ? null : row.createdBy;
+  return row?.employee.userId ?? null;
 }

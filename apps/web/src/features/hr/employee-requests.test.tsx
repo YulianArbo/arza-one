@@ -15,7 +15,17 @@ vi.mock('next/navigation', () => ({
 const EMPLOYEE = '01999a00-0000-7000-8000-0000000aa001';
 const ITEM = '01999a00-0000-7000-8000-0000000aa010';
 const CREATED = '2026-11-28T23:00:00.000Z';
-const CERT = { id: ITEM, created_at: CREATED, version: 1, include_salary: true };
+const CERT = {
+  id: ITEM,
+  created_at: CREATED,
+  version: 1,
+  include_salary: true,
+  origin: 'request',
+  addressee: null,
+  past: false,
+  delivery: 'account',
+  mailed_at: null,
+};
 const CERTIFICATE_STATES = [
   { ...CERT, code: 'CER-2026-0001', status: 'issued', pdf_status: 'ready' },
   { ...CERT, id: EMPLOYEE, code: 'CER-2026-0002', status: 'issued', pdf_status: 'failed' },
@@ -83,7 +93,9 @@ it('distingue estado y entrega el PDF al colaborador desde su perfil', async () 
   expect(await screen.findByText(/Error al generar el PDF/u)).toBeVisible();
   expect(screen.getByText(/Generando PDF/u)).toBeVisible();
   expect(screen.getByText(/Rechazado/u)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Descargar certificado laboral en PDF' }));
+  await user.click(
+    screen.getByRole('button', { name: 'Descargar certificado laboral CER-2026-0001 en PDF' }),
+  );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith(url, '_self');
   });

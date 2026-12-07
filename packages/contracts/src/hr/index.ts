@@ -11,3 +11,4 @@ export * from './self-service.js';
 export * from './payroll-file.js';
 export * from './positions.js';
 export * from './amendments.js';
+export * from './certificates.js';

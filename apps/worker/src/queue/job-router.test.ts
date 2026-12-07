@@ -127,6 +127,7 @@ describe('enrutador de trabajos de documentos y avisos', () => {
       JOBS.hrRetention,
       JOBS.hrDailyWork,
       JOBS.hrAmendmentWork,
+      JOBS.hrCertificateMail,
       JOBS.sstDailyWork,
       JOBS.qmsDailyWork,
       JOBS.qmsIndicatorWork,
