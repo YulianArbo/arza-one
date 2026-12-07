@@ -130,6 +130,28 @@ export class EmploymentController {
     return this.records.contractLink({ principal, ability }, meta, id);
   }
 
+  @Post(':id/contract/evidence-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.employee.read')
+  @ApiOperation({
+    summary: 'Obtener el enlace del certificado de evidencias de la firma del contrato',
+    description:
+      'Solo para Talento Humano y para quien firmó por la empresa; el colaborador recibe su copia por correo.',
+  })
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: ContractDownloadLinkResponse,
+    description: 'Enlace temporal',
+  })
+  async evidence(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) id: string,
+  ): Promise<ContractDownloadLinkResponse> {
+    return this.records.evidenceLink({ principal, ability }, meta, id);
+  }
+
   @Post(':id/file/:item/download-link')
   @HttpCode(HttpStatus.OK)
   @RequirePermission('hr.file.read')

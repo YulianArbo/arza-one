@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { Readable } from 'node:stream';
 
-import { hrCreatedResponseSchema, type HireCandidate } from '@arza/contracts';
+import { FILE_ITEM_PLACES, hrCreatedResponseSchema, type HireCandidate } from '@arza/contracts';
 import type request from 'supertest';
 import { expect } from 'vitest';
 
@@ -135,4 +135,23 @@ export async function hiringFixture(s: AccessScenario): Promise<HiringFixture> {
   const fileId = await contractFile(s, recruiter);
   const body = hiringBody(s, position.id, candidate.id, fileId, director.id);
   return { recruiter, director, body, prepare: preparation(s, recruiter, candidate, body) };
+}
+
+/** Ítems 1 a 8 de RE-GTH-002, que la Dirección exige antes de firmar el contrato (B51, E4). */
+const BEFORE_SIGNING = Object.entries(FILE_ITEM_PLACES)
+  .filter(([, place]) => place.number !== null && place.number <= 8)
+  .map(([item]) => item);
+
+/** Talento Humano deja los ítems 1 a 8 en «No aplica» para que la Dirección pueda firmar. */
+export async function readyToSign(s: AccessScenario, employeeId: string): Promise<void> {
+  const tenantId = s.tenant.id;
+  await s.inTenant(async (tx) => {
+    for (const item of BEFORE_SIGNING) {
+      await tx.hrFileChecklistItem.upsert({
+        where: { tenantId_employeeId_item: { tenantId, employeeId, item } },
+        create: { tenantId, employeeId, item, status: 'not_applicable', note: 'Prueba ficticia.' },
+        update: { status: 'not_applicable', note: 'Prueba ficticia.' },
+      });
+    }
+  });
 }

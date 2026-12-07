@@ -19,6 +19,7 @@ import { EmployeeRegistration } from '../application/employee-registration.js';
 import { PositionAssignments } from '../application/position-assignments.js';
 import { EmployeeChecklists } from '../application/employee-checklists.js';
 import { EmployeeFile } from '../application/employee-file.js';
+import { ContractDocument } from '../application/contract-document.js';
 import { EmployeePhoto } from '../application/employee-photo.js';
 import { EmployeeFileHistory } from '../application/employee-file-history.js';
 import { MyFile } from '../application/my-file.js';
@@ -45,6 +46,7 @@ import { EmploymentController } from './employment.controller.js';
 import { PositionsController } from './positions.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
 import { EmployeeFileController } from './employee-file.controller.js';
+import { ContractDocumentController } from './contract-document.controller.js';
 import { EmployeePhotoController } from './employee-photo.controller.js';
 import { MyFileController } from './my-file.controller.js';
 import { PositionFileRequirementsController } from './position-file-requirements.controller.js';
@@ -70,6 +72,7 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeChecklistsController,
     EmployeeFileController,
     EmployeePhotoController,
+    ContractDocumentController,
     MyFileController,
     PositionFileRequirementsController,
     AbsencesController,
@@ -98,6 +101,7 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeChecklists,
     EmployeeFile,
     EmployeePhoto,
+    ContractDocument,
     EmployeeFileHistory,
     MyFile,
     PositionFileRequirementsUseCase,

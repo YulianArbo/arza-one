@@ -117,7 +117,8 @@ describe('permisos limitados y sensibles', () => {
     expect(holders('sst.medical.read')).toEqual(['SST']);
     // RE-GTH-002 lo verifica Calidad con Talento humano; el retiro de soportes lo autorizan Talento
     // humano y la Dirección (B51, decisiones 13 y 16).
-    expect(holders('hr.file.read')).toEqual(['CALIDAD', 'TALENTO_HUMANO']);
+    // La Dirección también la ve, porque autoriza retiros (decisión 25).
+    expect(holders('hr.file.read')).toEqual(['DIRECCION', 'CALIDAD', 'TALENTO_HUMANO']);
     expect(holders('hr.file.withdraw')).toEqual(['DIRECCION', 'TALENTO_HUMANO']);
     expect(holders('finance.export')).toEqual(['ADMIN_FINANCIERO', 'CONTADOR']);
   });

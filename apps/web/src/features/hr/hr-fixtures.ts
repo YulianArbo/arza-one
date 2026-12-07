@@ -96,5 +96,7 @@ const CONTRACT: NonNullable<EmployeeDetail['contract']> = {
   closed_reason: null,
   my_turn: false,
   document_available: true,
+  evidence_available: false,
+  pending_before_signing: [],
   version: 2,
 };

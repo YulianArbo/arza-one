@@ -24,6 +24,7 @@ import {
   statusInvalid,
   type HiringActor,
 } from './hiring-errors.js';
+import { assertReadyToSign } from './signature-readiness.js';
 
 export type { HiringActor };
 
@@ -276,6 +277,7 @@ export async function signPendingContract(
       'El contrato laboral no está disponible.',
     );
   }
+  await assertReadyToSign(tx, employeeId);
   await signEmploymentAsCompany(tx, { tenantId, userId, at, meta }, principal, {
     contractId: contract.id,
     envelopeId,

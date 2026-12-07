@@ -129,6 +129,16 @@ export const employmentContractSchema = z.object({
   my_turn: z.boolean(),
   /** Se puede descargar el PDF: lo ve Talento humano y quien firma por la empresa. */
   document_available: z.boolean(),
+  /**
+   * Se puede descargar el certificado de evidencias de la firma electrónica: lo ven Talento
+   * Humano y quien firma por la empresa (B51, decisión 26).
+   */
+  evidence_available: z.boolean(),
+  /**
+   * Ítems 1 a 8 de RE-GTH-002 que faltan antes de que la Dirección firme el contrato inicial
+   * (B51, decisión 23), como «1. Cédula…». Vacío si no falta nada o si no se está firmando.
+   */
+  pending_before_signing: z.array(z.string()),
   version: z.number().int().positive(),
 });
 
@@ -186,6 +196,14 @@ export const signHiringSchema = z.strictObject({
 });
 
 export const rejectHiringSchema = z.strictObject({ reason: textSchema(3, 1000) });
+
+/** PDF de un contrato registrado que no lo tenía (B51, decisión 24). */
+export const attachContractDocumentSchema = z.strictObject({
+  file_id: idSchema.describe(
+    'PDF del contrato vigente, cargado por usted y revisado por el antivirus',
+  ),
+});
+export type AttachContractDocument = z.infer<typeof attachContractDocumentSchema>;
 
 export type Employee = z.infer<typeof employeeSchema>;
 export type ContractSigner = z.infer<typeof contractSignerSchema>;
