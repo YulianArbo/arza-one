@@ -1,27 +1,34 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { Readable } from 'node:stream';
+
 import { formDefinitionSchema } from '@arza/contracts';
 
 import type { TenantTransaction } from '../../../../src/platform/database/tenant-context.js';
+import { pdfFile, storage, type SampleFile } from '../../doc/support/file-scenario.js';
+import { wordTemplate } from '../../doc/support/word-template.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
-// Certificados laborales listos para el recorrido de escrituras: FT-GTH-096 publicado con un Word
-// (sin él no se expide) y un certificado con su PDF, sembrados directo en la base.
-
-async function pdfFile(
+// El recorrido comparte la empresa con otros módulos que renderizan todos los PDF pendientes.
+// Al sembrar un archivo, guardar también sus bytes reales en Garage.
+async function storeFile(
   tx: TenantTransaction,
   tenantId: string,
   at: Date,
-  storageKey: string,
+  sample: SampleFile,
 ): Promise<string> {
+  const storageKey = `certificate-audit/${tenantId}/${randomUUID()}`;
+  const object = { key: storageKey, contentType: sample.type, sizeBytes: sample.content.length };
+  await storage().put(object, Readable.from([sample.content]));
   const file = await tx.file.create({
     data: {
       tenantId,
       storageKey,
-      fileName: 'Certificado de prueba.pdf',
-      mimeType: 'application/pdf',
-      sizeBytes: 100,
+      fileName: sample.name,
+      mimeType: sample.type,
+      sizeBytes: sample.content.length,
       scanStatus: 'available',
       scannedAt: at,
-      sha256: 'a'.repeat(64),
+      sha256: createHash('sha256').update(sample.content).digest('hex'),
     },
   });
   return file.id;
@@ -80,7 +87,7 @@ async function wordVersion(tx: TenantTransaction, tenantId: string, at: Date, fi
       status: 'current',
       origin: 'import',
       sourceFileId: file,
-      pdfFileId: file,
+      pdfFileId: await storeFile(tx, tenantId, at, pdfFile()),
       renderStatus: 'ready',
       title: 'Certificado laboral',
       classification: 'internal',
@@ -94,7 +101,8 @@ async function wordVersion(tx: TenantTransaction, tenantId: string, at: Date, fi
 }
 
 async function wordOutput(tx: TenantTransaction, tenantId: string, at: Date): Promise<string> {
-  const file = await pdfFile(tx, tenantId, at, 'certificate-word-audit');
+  const sample = wordTemplate('Certificado de prueba {numero} / {nombre}', 'FT-GTH-096.docx');
+  const file = await storeFile(tx, tenantId, at, sample);
   const version = await wordVersion(tx, tenantId, at, file);
   const output = await tx.docOutputTemplate.create({
     data: {
@@ -150,7 +158,7 @@ async function storedCertificate(
 ): Promise<string> {
   const { tenantId, at, id } = input;
   const template = await certificateTemplate(tx, tenantId, at);
-  const file = await pdfFile(tx, tenantId, at, 'certificate-audit-' + id);
+  const file = await storeFile(tx, tenantId, at, pdfFile());
   const record = await tx.docFormRecord.create({
     data: {
       tenantId,

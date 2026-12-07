@@ -75,3 +75,14 @@ describe('la página del certificado laboral', () => {
     expect(await screen.findByText(/El enlace no está completo/u)).toBeVisible();
   });
 });
+
+it('explica si no puede descargar un certificado que ya abrió', async () => {
+  mockApi({
+    'POST /v1/public/hr/certificates/open': () => json(CERTIFICATE),
+    'POST /v1/public/hr/certificates/document': () =>
+      apiError(404, 'NOT_FOUND', 'El certificado ya no está disponible.'),
+  });
+  renderWithApi(<ClientCertificate />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Descargar el certificado' }));
+  expect(await screen.findByText('El certificado ya no está disponible.')).toBeVisible();
+});

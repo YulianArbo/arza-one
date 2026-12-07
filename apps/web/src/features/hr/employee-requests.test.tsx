@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, renderWithApi, SESSION } from '../../test-support/fake-api';
+import { permissionsOf } from '../../test-support/party-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
@@ -124,6 +125,120 @@ it('ofrece rechazar pero restringe el certificado con salario si falta el permis
     expect(sent.find((call) => call.method === 'POST')?.headers['If-Match']).toBe('"1"');
   });
 });
+
+const STAFF_CERTIFICATES = '/v1/hr/employees/' + EMPLOYEE + '/certificates';
+
+function renderStaffCertificates(retired: boolean): void {
+  renderWithApi(
+    <RequireSession kind="internal">
+      <EmployeeCertificates employeeId={EMPLOYEE} retired={retired} />
+    </RequireSession>,
+  );
+}
+
+it('expide para una persona retirada con salario y destinatario solo con permiso', async () => {
+  const user = userEvent.setup();
+  const sent = mockApi({
+    ...SESSION_ROUTE,
+    'GET /v1/me/permissions': () => json(permissionsOf(['hr.salary.read'])),
+    ['GET ' + STAFF_CERTIFICATES]: () => json({ data: [] }),
+    ['POST ' + STAFF_CERTIFICATES]: () => json({ id: ITEM }, 201),
+  });
+  renderStaffCertificates(true);
+  await user.click(await screen.findByRole('button', { name: 'Expedir certificado' }));
+  expect(screen.getByText(/enlace que vale 30 días/u)).toBeVisible();
+  await screen.findByRole('option', { name: 'Con salario' });
+  await user.selectOptions(screen.getByLabelText('Tipo de certificado'), 'with');
+  await user.type(screen.getByLabelText(/Dirigido a/u), 'Entidad de prueba');
+  await user.click(screen.getByRole('button', { name: 'Expedir' }));
+  await vi.waitFor(() => {
+    expect(sent.find((call) => call.method === 'POST')?.body).toEqual({
+      include_salary: true,
+      addressee: 'Entidad de prueba',
+    });
+  });
+});
+
+it('oculta descarga y expedición con salario si falta el permiso', async () => {
+  const user = userEvent.setup();
+  const restricted = { ...CERTIFICATE_STATES[0], code: 'CER-2026-0100' };
+  const permitted = {
+    ...CERTIFICATE_STATES[0],
+    id: EMPLOYEE,
+    code: 'CER-2026-0101',
+    include_salary: false,
+  };
+  mockApi({
+    ...SESSION_ROUTE,
+    'GET /v1/me/permissions': () => json(permissionsOf([])),
+    ['GET ' + STAFF_CERTIFICATES]: () => json({ data: [restricted, permitted] }),
+  });
+  renderStaffCertificates(false);
+  const download = (code: string) => ({
+    name: 'Descargar certificado laboral ' + code + ' en PDF',
+  });
+  expect(await screen.findByRole('button', download(permitted.code))).toBeVisible();
+  expect(screen.queryByRole('button', download(restricted.code))).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Expedir certificado' }));
+  expect(screen.queryByRole('option', { name: 'Con salario' })).toBeNull();
+  expect(screen.getByRole('option', { name: 'Sin salario' })).toBeVisible();
+});
+
+it('exige el tipo al expedir y admite un destinatario vacío', async () => {
+  const user = userEvent.setup();
+  const sent = mockApi({
+    ...SESSION_ROUTE,
+    'GET /v1/me/permissions': () => json(permissionsOf([])),
+    ['GET ' + STAFF_CERTIFICATES]: () => json({ data: [] }),
+    ['POST ' + STAFF_CERTIFICATES]: () => json({ id: ITEM }, 201),
+  });
+  renderStaffCertificates(false);
+  await user.click(await screen.findByRole('button', { name: 'Expedir certificado' }));
+  const submit = screen.getByRole('button', { name: 'Expedir' });
+  await user.click(submit);
+  expect(await screen.findByText('Escoja el tipo de certificado.')).toBeVisible();
+  expect(sent.some((call) => call.method === 'POST')).toBe(false);
+  await user.selectOptions(screen.getByLabelText('Tipo de certificado'), 'without');
+  await user.click(submit);
+  await vi.waitFor(() => {
+    expect(sent.find((call) => call.method === 'POST')?.body).toEqual({
+      include_salary: false,
+      addressee: null,
+    });
+  });
+});
+
+it.each([
+  ['account', null, /no tiene correo personal/u],
+  ['email', null, /Se enviará al correo personal/u],
+  ['email', CREATED, /Enviado al correo personal el/u],
+] as const)(
+  'muestra cómo entregar un certificado retirado (%s, %s)',
+  async (delivery, mailed, text) => {
+    const item = {
+      ...CERTIFICATE_STATES[0],
+      origin: 'offboarding',
+      past: true,
+      addressee: 'Entidad de prueba',
+      delivery,
+      mailed_at: mailed,
+    };
+    mockApi({
+      ...SESSION_ROUTE,
+      'GET /v1/me/permissions': () => json(permissionsOf(['hr.salary.read'])),
+      ['GET ' + STAFF_CERTIFICATES]: () => json({ data: [item] }),
+    });
+    renderStaffCertificates(true);
+    expect(await screen.findByText(text)).toBeVisible();
+    expect(screen.getByText(/Texto en pasado/u)).toBeVisible();
+    expect(screen.getByText(/Retiro.*Dirigido a Entidad de prueba/u)).toBeVisible();
+    expect(
+      await screen.findByRole('button', {
+        name: 'Descargar certificado laboral CER-2026-0001 en PDF',
+      }),
+    ).toBeVisible();
+  },
+);
 
 it('mantiene la respuesta y radica un cambio sin modificar el expediente', async () => {
   const user = userEvent.setup();

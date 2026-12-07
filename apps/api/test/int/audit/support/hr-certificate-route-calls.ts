@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { Readable } from 'node:stream';
 
 import { hrCreatedResponseSchema } from '@arza/contracts';
 import request from 'supertest';
@@ -8,7 +7,6 @@ import {
   certificateExpiry,
   certificateLinkHash,
 } from '../../../../src/modules/hr/application/certificate-mail.js';
-import { FileStorage } from '../../../../src/modules/doc/index.js';
 import { staffFixture } from '../../hr/support/people-fixture.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
 import { WEB_ORIGIN, freshIp } from '../../iam/support/iam-fixtures.js';
@@ -25,10 +23,7 @@ function final(test: request.Test): PendingRequest {
 }
 
 /** Un certificado del colaborador, listo, con su enlace de correo vigente. */
-async function linkedCertificate(
-  scenario: AccessScenario,
-  slug: string,
-): Promise<{ readonly id: string; readonly token: string }> {
+async function linkedCertificate(scenario: AccessScenario, slug: string): Promise<string> {
   const { worker } = await staffFixture(scenario, slug);
   const requested = await scenario.post('/v1/hr/me/certificates', worker.session, {
     include_salary: false,
@@ -42,7 +37,7 @@ async function linkedCertificate(
     linkTokenHash: certificateLinkHash(token),
     linkExpiresAt: certificateExpiry(scenario.clock.now()),
   });
-  return { id, token };
+  return token;
 }
 
 function publicCall(scenario: AccessScenario, path: string, token: string): request.Test {
@@ -111,17 +106,11 @@ export const HR_CERTIFICATE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     return final(scenario.post(path, hr.session));
   },
   'POST /v1/public/hr/certificates/open': async (scenario) => {
-    const { token } = await linkedCertificate(scenario, 'certificado-enlace');
+    const token = await linkedCertificate(scenario, 'certificado-enlace');
     return final(publicCall(scenario, '/v1/public/hr/certificates/open', token));
   },
   'POST /v1/public/hr/certificates/document': async (scenario) => {
-    const { id, token } = await linkedCertificate(scenario, 'certificado-pdf');
-    await scenario.app
-      .get(FileStorage)
-      .put(
-        { key: 'certificate-audit-' + id, contentType: 'application/pdf', sizeBytes: 100 },
-        Readable.from([Buffer.alloc(100)]),
-      );
+    const token = await linkedCertificate(scenario, 'certificado-pdf');
     return final(publicCall(scenario, '/v1/public/hr/certificates/document', token));
   },
 };
