@@ -5,9 +5,10 @@ import { v7 as uuidv7 } from 'uuid';
 import { bogotaToday, fromCalendarDate } from '../../../../src/modules/core/index.js';
 import { putVersioned } from '../../fin/support/ledger-steps.js';
 import { candidateFixture, registrationBody } from '../../hr/support/candidate-fixture.js';
-import { hiringFixture } from '../../hr/support/hiring-fixture.js';
+import { hiringFixture, readyToSign } from '../../hr/support/hiring-fixture.js';
 import { staffFixture } from '../../hr/support/people-fixture.js';
 import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
+import { HR_CONTRACT_ROUTE_CALLS } from './hr-contract-route-calls.js';
 import { HR_FILE_ROUTE_CALLS } from './hr-file-route-calls.js';
 import { HR_PHOTO_ROUTE_CALLS } from './hr-photo-route-calls.js';
 import { HR_POSITION_ROUTE_CALLS } from './hr-position-route-calls.js';
@@ -84,6 +85,7 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_POSITION_ROUTE_CALLS,
   ...HR_FILE_ROUTE_CALLS,
   ...HR_PHOTO_ROUTE_CALLS,
+  ...HR_CONTRACT_ROUTE_CALLS,
   'PUT /v1/hr/me/contact': async (scenario) => {
     const { worker } = await staffFixture(scenario, 'contacto-auditoria');
     const path = '/v1/hr/me/contact';
@@ -198,6 +200,7 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
         data: { status: 'pending' },
       });
     });
+    await readyToSign(scenario, id);
     return final(
       scenario.post(`/v1/hr/employees/${id}/contract/actions/sign`, director.session, {
         accept: true,

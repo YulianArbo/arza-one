@@ -13,7 +13,7 @@ permisos de una persona son la suma de sus roles vigentes.
 
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
-| Dirección | `DIRECCION` | Interno | 85 | 1 |
+| Dirección | `DIRECCION` | Interno | 86 | 1 |
 | Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 41 | 1 |
 | Calidad | `CALIDAD` | Interno | 74 | 1 |
 | Comercial | `COMERCIAL` | Interno | 57 | 10 |
@@ -33,7 +33,7 @@ permisos de una persona son la suma de sus roles vigentes.
 
 ## Dirección (`DIRECCION`)
 
-Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 85 permisos.
+Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 86 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema · Administrar los comunicados del acceso · Exportar todos los datos de la empresa
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -51,7 +51,7 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Ver presupuestos · Aprobar presupuestos · Aprobar gastos · Ver gastos, caja menor y conciliaciones
 - **Compras y activos (M11):** Aprobar solicitudes de compra · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Aprobar compras del tramo alto
-- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver salarios
+- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver salarios · Ver la historia laboral
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Cerrar no conformidades · Verificar la eficacia de las acciones · Aprobar el acta de revisión por la dirección · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Evaluar ideas · Aprobar ideas

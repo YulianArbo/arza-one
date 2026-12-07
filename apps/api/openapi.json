@@ -56440,6 +56440,78 @@
         ]
       }
     },
+    "/v1/hr/employees/{id}/contract/evidence-link": {
+      "post": {
+        "description": "Solo para Talento Humano y para quien firmó por la empresa; el colaborador recibe su copia por correo.",
+        "operationId": "EmploymentController_evidence",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace temporal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContractDownloadLinkResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Obtener el enlace del certificado de evidencias de la firma del contrato",
+        "tags": [
+          "Talento Humano"
+        ]
+      }
+    },
     "/v1/hr/employees/{id}/file/{item}/download-link": {
       "post": {
         "operationId": "EmploymentController_downloadSupport",
@@ -58048,6 +58120,110 @@
           }
         },
         "summary": "Foto del colaborador",
+        "tags": [
+          "Talento Humano"
+        ]
+      }
+    },
+    "/v1/hr/employees/{id}/contract/document": {
+      "put": {
+        "description": "Queda como el documento del contrato y como el soporte recibido del ítem 13 de la historia laboral.",
+        "operationId": "ContractDocumentController_attach",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Versión del contrato",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachContractDocumentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "PDF adjunto"
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El contrato no es registrado, ya tiene PDF o cambió la versión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "El PDF no lo cargó quien actúa o no ha pasado el antivirus",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Adjuntar el PDF de un contrato registrado",
         "tags": [
           "Talento Humano"
         ]
@@ -124179,6 +124355,15 @@
                   "document_available": {
                     "type": "boolean"
                   },
+                  "evidence_available": {
+                    "type": "boolean"
+                  },
+                  "pending_before_signing": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
                   "version": {
                     "type": "integer",
                     "exclusiveMinimum": 0,
@@ -124202,6 +124387,8 @@
                   "closed_reason",
                   "my_turn",
                   "document_available",
+                  "evidence_available",
+                  "pending_before_signing",
                   "version"
                 ],
                 "additionalProperties": false
@@ -125567,6 +125754,21 @@
         "required": [
           "url",
           "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "AttachContractDocumentRequest": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "PDF del contrato vigente, cargado por usted y revisado por el antivirus"
+          }
+        },
+        "required": [
+          "file_id"
         ],
         "additionalProperties": false
       },

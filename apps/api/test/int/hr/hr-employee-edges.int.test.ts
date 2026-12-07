@@ -78,7 +78,9 @@ it('muestra a cada rol solo lo que le corresponde de la ficha laboral', async ()
     document_available: false,
   });
   const board = await detail(director, preparing.id);
-  expect(board).toMatchObject({ email: null, file: null });
+  // La Dirección ve la historia laboral desde B51 (decisión 25), y con ella el correo de trabajo.
+  expect(board.file).toHaveLength(20);
+  expect(board.email).not.toBeNull();
   expect(board.contract?.salary).toBe('2500000.00');
   const link = (person: Person, id: string) =>
     scenario.post(`/v1/hr/employees/${id}/contract/download-link`, person.session, {});

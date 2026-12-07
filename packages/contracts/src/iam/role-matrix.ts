@@ -75,6 +75,9 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'hr.salary.read',
     'core.announcement.manage',
     'core.tenant.export',
+    // Autoriza el retiro de soportes de la historia laboral; para eso debe poder verla (B51,
+    // decisión 25).
+    'hr.file.read',
   ],
   // Quien administra la plataforma vigila el uso del asistente (B47, decisión 6).
   ADMIN_PLATAFORMA: ['ai.request.read'],

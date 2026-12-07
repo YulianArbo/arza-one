@@ -67,8 +67,11 @@ it('arma la lista de RE-GTH-002 con su resultado de verificación', async () => 
   );
   expect(detail.file?.at(-1)).toMatchObject({ item: 'data_authorization', number: null });
   expect(detail.file_result).toMatchObject({ total: 19, conforming: false, verified_by: null });
+  // La Dirección ve la lista para autorizar retiros y firmar contratos (B51, decisión 25).
   const director = await scenario.person('lista-direccion', ['DIRECCION']);
-  expect((await hrFile(staff, director)).file).toBeNull();
+  expect((await hrFile(staff, director)).file).toHaveLength(20);
+  const worker = await hrFile(staff, staff.worker);
+  expect(worker.file).toBeNull();
   // Calidad diligencia la verificación de RE-GTH-002 (decisión 13): ve la lista, no el salario.
   const quality = await scenario.person('lista-calidad', ['CALIDAD']);
   const seen = await hrFile(staff, quality);

@@ -155,11 +155,36 @@ Auditoría: `hr.file.attach`, `hr.file.update`, `hr.file.review`, `hr.file.submi
 Auditoría: `hr.employee.photo_update` y `hr.employee.photo_remove`, con el archivo anterior y el
 nuevo.
 
+### Documentos y firma del contrato (B51, E4.1)
+
+- **Requisito para la firma de la Dirección (decisión 23):** la Dirección solo firma el contrato
+  inicial cuando los ítems 1 a 8 de RE-GTH-002 (identificación, formación y selección) están
+  recibidos o en «No aplica». Mientras falte alguno, la firma responde 409 con la lista, y la ficha
+  la muestra en `contract.pending_before_signing` a quien ve la historia laboral, sin el botón de
+  firmar. Las prórrogas y los otrosíes (E4.2) no tienen este requisito.
+- **Certificado de evidencias (decisión 26):** cuando la firma queda sellada, Talento Humano y la
+  persona que firmó por la empresa lo descargan desde la ficha (`contract.evidence_available`). El
+  colaborador no lo descarga aquí: recibe su copia por correo.
+- **PDF de un contrato registrado (decisión 24):** si el contrato registrado no tiene PDF, Talento
+  Humano lo adjunta en la ficha, con un PDF que cargó y que pasó el antivirus. Queda como el
+  documento del contrato y como el soporte recibido del ítem 13. Un contrato con PDF no se
+  reemplaza por esta vía.
+- **Dirección ve la historia laboral (decisión 25):** el rol DIRECCION tiene `hr.file.read`, porque
+  autoriza los retiros de soportes y firma los contratos.
+
+| Ruta | Permiso |
+| --- | --- |
+| `POST /v1/hr/employees/{id}/contract/evidence-link` | `hr.employee.read`, y además `hr.file.read` o ser quien firma por la empresa con `hr.salary.read` |
+| `PUT /v1/hr/employees/{id}/contract/document` (`If-Match` del contrato) | `hr.employee.manage` |
+
+Auditoría: `hr.contract.document_attach`, con el contrato y el archivo; el enlace del certificado
+deja el evento del enlace de descarga.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.
 - La ficha aplica `hr.employee.read` y limita las consultas a la cuenta propia cuando el permiso tiene ese alcance. El expediente exige `hr.file.read`. El valor exacto del salario exige `hr.salary.read`.
-- La firma de la empresa se limita a la persona de Dirección designada. La descarga del PDF se entrega mediante un enlace temporal a Talento Humano o a la persona designada para la firma.
+- La firma de la empresa se limita a la persona de Dirección designada y exige los ítems 1 a 8 de la historia laboral (B51, decisión 23). La descarga del PDF y del certificado de evidencias se entrega mediante un enlace temporal a Talento Humano o a la persona designada para la firma; el PDF también al propio colaborador.
 - Las escrituras quedan auditadas dentro de la transacción. Las modificaciones de vacantes, candidaturas, expedientes y tareas controlan la versión con `If-Match`.
 
 # Talento Humano · B36: novedades, desempeño y retiro

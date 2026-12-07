@@ -1,33 +1,33 @@
-import { HttpStatus, Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   employeeDetailResponseSchema,
   employeeSchema,
-  HR_ERROR_CODES,
   type DownloadLinkResponse,
   type Employee,
   type EmployeeDetail,
 } from '@arza/contracts';
 
 import type { HrContract, HrEmployee, HrOnboardingTask } from '../../../generated/prisma/client.js';
-import { hasUnconditionalPermission, type AppAbility } from '../../../platform/access/ability.js';
-import type { Principal } from '../../../platform/access/principal.js';
-import { permissionDenied } from '../../../platform/access/permission-denied.js';
+import { hasUnconditionalPermission } from '../../../platform/access/ability.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { AppError } from '../../../platform/errors/app-error.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { employmentSignatureSnapshot } from '../../contract/index.js';
 import { bogotaToday, catalogLabels, positionsById, toCalendarDate } from '../../core/index.js';
 import { AttachedFileLinks } from '../../doc/index.js';
 import { peopleById } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
+import { missingBeforeSigning } from '../domain/signature-readiness.js';
+import {
+  downloadableContract,
+  latestContract,
+  managesContract,
+  notFound,
+  scope,
+  type Viewer,
+} from './contract-access.js';
 import { fileOverview } from './employee-file-store.js';
-import { OWN_CONTRACTS, registeredPdf } from './registration-records.js';
-
-interface Viewer {
-  readonly principal: Principal;
-  readonly ability: AppAbility;
-}
+import { registeredPdf } from './registration-records.js';
 
 type SignatureSnapshot = NonNullable<Awaited<ReturnType<typeof employmentSignatureSnapshot>>>;
 
@@ -44,24 +44,6 @@ interface DetailSource {
   readonly people: Awaited<ReturnType<typeof peopleById>>;
   readonly seesFile: boolean;
   readonly bands: ReadonlyMap<string, string>;
-}
-
-function scope(viewer: Viewer) {
-  return {
-    tenantId: viewer.principal.tenantId,
-    deletedAt: null,
-    ...(hasUnconditionalPermission(viewer.ability, 'hr.employee.read')
-      ? {}
-      : { userId: viewer.principal.userId }),
-  };
-}
-
-function notFound(): AppError {
-  return new AppError(
-    HttpStatus.NOT_FOUND,
-    HR_ERROR_CODES.recordNotFound,
-    'El registro laboral no está disponible.',
-  );
 }
 
 async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employee[]> {
@@ -98,30 +80,16 @@ async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employe
   });
 }
 
-/** Contrato vigente del colaborador, si lo tiene. */
-async function latestContract(
-  tx: TenantTransaction,
-  employeeId: string,
-): Promise<HrContract | null> {
-  return tx.hrContract.findFirst({
-    where: { employeeId, deletedAt: null },
-    orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
-  });
-}
-
 /** Firma visible para quien puede ver el expediente o firma el contrato como empresa. */
 async function readableSignature(
   tx: TenantTransaction,
   viewer: Viewer,
   contract: HrContract | null,
-  seesFile: boolean,
 ): Promise<SignatureSnapshot | null> {
   if (contract === null) return null;
   const envelopeId = contract.envelopeId;
   if (envelopeId === null) return null;
-  const seesSalary = hasUnconditionalPermission(viewer.ability, 'hr.salary.read');
-  const allowed = seesFile || (seesSalary && contract.companySignerId === viewer.principal.userId);
-  if (!allowed) return null;
+  if (!managesContract(viewer, contract)) return null;
   return employmentSignatureSnapshot(tx, { contractId: contract.id, envelopeId });
 }
 
@@ -136,7 +104,7 @@ async function detailSource(
   if (row === null) throw notFound();
   const [employee] = await views(tx, [row]);
   const contract = await latestContract(tx, id);
-  const signature = await readableSignature(tx, viewer, contract, seesFile);
+  const signature = await readableSignature(tx, viewer, contract);
   const file = seesFile ? await fileOverview(tx, row) : null;
   const tasks = seesFile
     ? await tx.hrOnboardingTask.findMany({
@@ -185,6 +153,7 @@ function contractView(
         (signer) => signer.userId === viewer.principal.userId && signer.status === 'pending',
       ),
     document_available: signature !== null || registeredPdf(contract) !== null,
+    evidence_available: (signature?.evidenceFileId ?? null) !== null,
     version: contract.version,
   };
 }
@@ -209,6 +178,12 @@ function onboardingView(source: DetailSource, id: string) {
   }));
 }
 
+/** Lo que falta para la firma de la Dirección, para quien ve la historia laboral (decisión 23). */
+function pendingBeforeSigning(source: DetailSource): string[] {
+  if (source.file === null || source.contract?.status !== 'in_signature') return [];
+  return missingBeforeSigning(source.file.entries);
+}
+
 function detailPayload(viewer: Viewer, source: DetailSource) {
   const seesSalary = hasUnconditionalPermission(viewer.ability, 'hr.salary.read');
   return {
@@ -224,6 +199,7 @@ function detailPayload(viewer: Viewer, source: DetailSource) {
             ...contractView(source.contract, source.signature, seesSalary, viewer),
             salary_band_label:
               source.bands.get(source.contract.salaryBand) ?? source.contract.salaryBand,
+            pending_before_signing: pendingBeforeSigning(source),
           },
     file: source.file?.entries ?? null,
     file_result: source.file?.result ?? null,
@@ -257,7 +233,9 @@ export class EmployeeRecords {
 
   async contractLink(viewer: Viewer, meta: RequestMeta, id: string): Promise<DownloadLinkResponse> {
     return this.database.withTenant(viewer.principal, async (tx) => {
-      const { contract, envelopeId } = await downloadableContract(tx, viewer, id);
+      const { contract, envelopeId } = await downloadableContract(tx, viewer, id, {
+        ownerToo: true,
+      });
       const pdf = registeredPdf(contract);
       if (pdf !== null) return this.links.issue(tx, viewer.principal, pdf, meta);
       if (envelopeId === null) throw notFound();
@@ -274,35 +252,21 @@ export class EmployeeRecords {
       );
     });
   }
-}
 
-/** Contrato descargable, con la verificación de permisos del expediente. */
-async function downloadableContract(
-  tx: TenantTransaction,
-  viewer: Viewer,
-  id: string,
-): Promise<{ readonly contract: HrContract; readonly envelopeId: string | null }> {
-  const employee = await tx.hrEmployee.findFirst({
-    where: { ...scope(viewer), id },
-    select: { id: true, userId: true },
-  });
-  if (employee === null) throw notFound();
-  const contract = await latestContract(tx, id);
-  if (contract === null) throw notFound();
-  const envelopeId = contract.envelopeId;
-  if (envelopeId === null && contract.status !== 'registered') throw notFound();
-  // Lo descargan Talento humano, quien firma por la empresa y el propio colaborador (B36,
-  // decisión 11): el contrato firmado es suyo.
-  const own = employee.userId === viewer.principal.userId && OWN_CONTRACTS.has(contract.status);
-  if (
-    !own &&
-    !hasUnconditionalPermission(viewer.ability, 'hr.file.read') &&
-    !(
-      hasUnconditionalPermission(viewer.ability, 'hr.salary.read') &&
-      contract.companySignerId === viewer.principal.userId
-    )
-  ) {
-    throw permissionDenied();
+  /** Certificado de evidencias de la firma electrónica del contrato (B51, decisión 26). */
+  async evidenceLink(viewer: Viewer, meta: RequestMeta, id: string): Promise<DownloadLinkResponse> {
+    return this.database.withTenant(viewer.principal, async (tx) => {
+      const { contract, envelopeId } = await downloadableContract(tx, viewer, id, {
+        ownerToo: false,
+      });
+      if (envelopeId === null) throw notFound();
+      const signature = await employmentSignatureSnapshot(tx, {
+        contractId: contract.id,
+        envelopeId,
+      });
+      const evidence = signature?.evidenceFileId ?? null;
+      if (evidence === null) throw notFound();
+      return this.links.issue(tx, viewer.principal, evidence, meta);
+    });
   }
-  return { contract, envelopeId };
 }

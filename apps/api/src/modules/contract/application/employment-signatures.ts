@@ -48,6 +48,7 @@ const EMPLOYMENT_SNAPSHOT_SELECT = {
   sealStatus: true,
   documentFileId: true,
   signedFileId: true,
+  evidenceFileId: true,
   completedAt: true,
   closedReason: true,
   signers: {
