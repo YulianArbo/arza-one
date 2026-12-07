@@ -13,12 +13,22 @@ import {
   recordSignatureChange,
 } from './signature-records.js';
 import { afterSignature } from './signature-progress.js';
-import { EMPLOYMENT_SOURCE } from './signature-sources.js';
+import { EMPLOYMENT_AMENDMENT_SOURCE, EMPLOYMENT_SOURCE } from './signature-sources.js';
 import type { ContractActor } from './contract-support.js';
+
+/** La prórroga u otrosí que se firma en lugar del contrato inicial (B51, E4.2). */
+export interface EmploymentAmendmentDocument {
+  readonly id: string;
+  /** Código de negocio que ve quien firma (OTR-…), nunca el identificador interno. */
+  readonly code: string;
+  readonly title: string;
+}
 
 /** Datos que Talento Humano ya validó para enviar el contrato laboral a firma. */
 export interface EmploymentSignatureRequest {
   readonly contractId: string;
+  /** Solo para una prórroga u otrosí; sin él se firma el contrato inicial. */
+  readonly amendment?: EmploymentAmendmentDocument;
   readonly personId: string;
   readonly email: string;
   readonly companySignerId: string;
@@ -51,30 +61,42 @@ async function employmentPerson(
   return { name: person.name, document: person.document };
 }
 
-/** Proceso creado ya enviado: la persona firma primero y la empresa de última. */
+function sourceOf(input: EmploymentSignatureRequest): { source: string; sourceId: string } {
+  return input.amendment === undefined
+    ? { source: EMPLOYMENT_SOURCE, sourceId: input.contractId }
+    : { source: EMPLOYMENT_AMENDMENT_SOURCE, sourceId: input.amendment.id };
+}
+
+/**
+ * Proceso creado ya enviado: la persona firma primero y la empresa de última. El correo muestra
+ * un código de negocio (decisión 32): el de la modificación o, en el contrato inicial, el del
+ * propio proceso de firma.
+ */
 async function createEmploymentEnvelope(
   tx: TenantTransaction,
   actor: ContractActor,
   input: EmploymentSignatureRequest,
 ) {
+  const code = await nextBusinessCode(tx, ENVELOPE_SEQUENCE, actor.at, ENVELOPES);
+  const { source, sourceId } = sourceOf(input);
   return tx.sigEnvelope.create({
     data: {
       tenantId: actor.tenantId,
-      code: await nextBusinessCode(tx, ENVELOPE_SEQUENCE, actor.at, ENVELOPES),
-      source: EMPLOYMENT_SOURCE,
-      sourceId: input.contractId,
+      code,
+      source,
+      sourceId,
       partyId: input.personId,
       documentFileId: input.pdf.id,
       documentSha256: input.pdf.sha256,
-      documentCode: input.contractId,
-      documentTitle: 'Contrato laboral',
+      documentCode: input.amendment?.code ?? code,
+      documentTitle: input.amendment?.title ?? 'Contrato laboral',
       message: input.message,
       expiresAt: endOfBogotaDay(input.expiresOn),
       lastEventHash: input.pdf.sha256,
       status: 'sent',
       sentAt: actor.at,
       sentBy: actor.userId,
-      sendKey: `${EMPLOYMENT_SOURCE}:${input.contractId}`,
+      sendKey: `${source}:${sourceId}`,
     },
   });
 }
@@ -136,7 +158,7 @@ async function announceEmploymentSignature(
     event: 'signature.envelope.sent',
     envelope,
     changes: { status: [null, 'sent'], signers: 2, expires_on: input.expiresOn },
-    payload: { source_id: input.contractId, party_id: input.personId },
+    payload: { source_id: sourceOf(input).sourceId, party_id: input.personId },
   });
 }
 

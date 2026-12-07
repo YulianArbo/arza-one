@@ -1,6 +1,6 @@
 import { refreshAiIndex } from '@arza/api/ai';
 import { JOBS } from '@arza/api/platform';
-import { expireRecruitmentData, runHrDailyWork } from '@arza/api/hr';
+import { expireRecruitmentData, followAmendments, runHrDailyWork } from '@arza/api/hr';
 import { runInnDailyWork } from '@arza/api/inn';
 import { renderQualityPdfs, runQmsDailyWork, runQmsIndicatorWork } from '@arza/api/qms';
 import { serviceQualityFigures } from '@arza/api/service';
@@ -129,6 +129,15 @@ function innovationAndAiHandlers(deps: JobDependencies): [string, JobHandler][] 
   ];
 }
 
+/** Talento Humano: retención de selección, trabajo diario y prórrogas y otrosíes (B51). */
+function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
+  return [
+    [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
+    [JOBS.hrDailyWork.name, withoutData(async () => runHrDailyWork(deps))],
+    [JOBS.hrAmendmentWork.name, withoutData(async () => followAmendments(deps))],
+  ];
+}
+
 /** Procesadores de cada trabajo, por su nombre. Cada bloque agrega los suyos. */
 function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
   return new Map<string, JobHandler>([
@@ -152,8 +161,7 @@ function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
     [JOBS.sigFollowUp.name, withoutData(async () => processSignatureFollowUp(deps))],
     [JOBS.prjAcceptanceWork.name, withoutData(async () => processAcceptanceWork(deps))],
     [JOBS.astLoanWork.name, withoutData(async () => processLoanWork(deps))],
-    [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
-    [JOBS.hrDailyWork.name, withoutData(async () => runHrDailyWork(deps))],
+    ...talentHandlers(deps),
     [JOBS.sstDailyWork.name, withoutData(async () => runSstDailyWork(deps))],
     [JOBS.qmsDailyWork.name, withoutData(async () => runQmsDailyWork(deps))],
     [

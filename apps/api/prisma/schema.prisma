@@ -75,6 +75,7 @@ model Tenant {
   hrEmployeeChanges        HrEmployeeChange[]
   hrEmploymentCertificates HrEmploymentCertificate[]
   hrPositionAssignments    HrPositionAssignment[]
+  hrContractAmendments     HrContractAmendment[]
   hrFileRequirements       HrPositionFileRequirement[]
   hrPositionReviews        HrPositionReview[]
   parameters               Parameter[]
@@ -782,6 +783,7 @@ model Position {
   users            User[]
   assignments      HrPositionAssignment[]
   fileRequirements HrPositionFileRequirement[]
+  contractChanges  HrContractAmendment[]
 
   @@unique([tenantId, id])
   @@index([tenantId, orgUnitId])
@@ -4434,6 +4436,7 @@ model HrEmployee {
   certificates     HrEmploymentCertificate[]
   positions        HrPositionAssignment[]
   positionReviews  HrPositionReview[]
+  amendments       HrContractAmendment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
@@ -4574,12 +4577,69 @@ model HrContract {
   deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
   tenant          Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   employee        HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  amendments      HrContractAmendment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
   @@index([tenantId, employeeId])
   @@index([tenantId, status])
   @@map("hr_contracts")
+}
+
+/// Prórroga u otrosí del contrato laboral (B51, E4.2): sale a firma y, firmada, cambia la fecha de
+/// terminación, el cargo con su salario o la modalidad de trabajo. Guarda lo anterior y lo nuevo.
+model HrContractAmendment {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  tenantId           String     @map("tenant_id") @db.Uuid
+  employeeId         String     @map("employee_id") @db.Uuid
+  contractId         String     @map("contract_id") @db.Uuid
+  code               String
+  /// extension, position_salary o work_mode.
+  kind               String
+  /// Desde cuándo rige; vacío en la prórroga, que rige al firmarse.
+  effectiveOn        DateTime?  @map("effective_on") @db.Date
+  newEndsOn          DateTime?  @map("new_ends_on") @db.Date
+  newPositionId      String?    @map("new_position_id") @db.Uuid
+  newSalaryBand      String?    @map("new_salary_band")
+  /// Información restringida, como el salario del contrato.
+  newSalary          Decimal?   @map("new_salary") @db.Decimal(18, 2)
+  newWorkMode        String?    @map("new_work_mode")
+  previousEndsOn     DateTime?  @map("previous_ends_on") @db.Date
+  previousPositionId String?    @map("previous_position_id") @db.Uuid
+  previousSalaryBand String?    @map("previous_salary_band")
+  previousSalary     Decimal?   @map("previous_salary") @db.Decimal(18, 2)
+  previousWorkMode   String?    @map("previous_work_mode")
+  /// in_signature, signed (firmada, espera la fecha), applied, rejected, expired o cancelled.
+  status             String     @default("in_signature")
+  documentId         String     @map("document_id") @db.Uuid
+  envelopeId         String?    @map("envelope_id") @db.Uuid
+  envelopeCode       String?    @map("envelope_code")
+  companySignerId    String     @map("company_signer_id") @db.Uuid
+  signBy             DateTime   @map("sign_by") @db.Date
+  message            String?
+  signedFileId       String?    @map("signed_file_id") @db.Uuid
+  signedOn           DateTime?  @map("signed_on") @db.Date
+  appliedAt          DateTime?  @map("applied_at") @db.Timestamptz(6)
+  closedReason       String?    @map("closed_reason")
+  sentBy             String     @map("sent_by") @db.Uuid
+  requestKey         String     @map("request_key")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?    @map("created_by") @db.Uuid
+  updatedAt          DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?    @map("updated_by") @db.Uuid
+  version            Int        @default(1)
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant             Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee           HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_employee_fkey")
+  contract           HrContract @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_contract_fkey")
+  newPosition        Position?  @relation(fields: [tenantId, newPositionId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_position_fkey")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@index([tenantId, status])
+  @@map("hr_contract_amendments")
 }
 
 /// Tareas de inducción que crea la vinculación, con su responsable y su fecha.

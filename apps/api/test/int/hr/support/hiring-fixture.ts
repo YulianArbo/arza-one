@@ -22,7 +22,7 @@ export interface HiringFixture {
 }
 
 /** Persona de la Dirección con ficha de tercero: firma por la empresa. */
-async function directorParty(s: AccessScenario): Promise<string> {
+export async function directorParty(s: AccessScenario): Promise<string> {
   const sales = await s.person('terceros', ['COMERCIAL']);
   const party = await s.post('/v1/parties', sales.session, {
     ...personBody(),
@@ -67,7 +67,7 @@ async function selectedCandidate(
 }
 
 /** PDF del contrato ya cargado y aprobado por el antivirus. */
-async function contractFile(s: AccessScenario, recruiter: Person): Promise<string> {
+export async function contractFile(s: AccessScenario, recruiter: Person): Promise<string> {
   const tenantId = s.tenant.id;
   const content = samplePdf('Contrato laboral de prueba');
   const storageKey = `${tenantId}/${crypto.randomUUID()}`;

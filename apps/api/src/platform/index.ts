@@ -14,7 +14,6 @@ export {
   DEFAULT_JOB_OPTIONS,
   JOBS,
   QUEUES,
-  SCHEDULED_JOBS,
   type AccountEmailJob,
   type ExampleEmailJob,
   type FileScanJob,
@@ -22,4 +21,5 @@ export {
   type JobDefinition,
   type TenantJob,
 } from './queues/jobs.js';
+export { SCHEDULED_JOBS } from './queues/scheduled-jobs.js';
 export { errorReporterFor, NO_ERROR_REPORTER, type ErrorReporter } from './ops/error-reporter.js';

@@ -7,31 +7,48 @@ import { envelopeNotFound, signatureStatusInvalid } from './signature-messages.j
 import { closeCompanyTask, closeEnvelope } from './signature-progress.js';
 import { findEnvelope } from './signature-records.js';
 import { recordSignature } from './signature-signing.js';
-import { EMPLOYMENT_SOURCE } from './signature-sources.js';
+import { EMPLOYMENT_AMENDMENT_SOURCE, EMPLOYMENT_SOURCE } from './signature-sources.js';
+
+/** El proceso de firma del contrato laboral inicial o de una de sus modificaciones (E4.2). */
+export type EmploymentTarget =
+  | { readonly envelopeId: string; readonly contractId: string }
+  | { readonly envelopeId: string; readonly amendmentId: string };
+
+function sourceOf(target: EmploymentTarget): { source: string; sourceId: string } {
+  return 'amendmentId' in target
+    ? { source: EMPLOYMENT_AMENDMENT_SOURCE, sourceId: target.amendmentId }
+    : { source: EMPLOYMENT_SOURCE, sourceId: target.contractId };
+}
+
+function belongsTo(
+  envelope: { readonly source: string; readonly sourceId: string | null },
+  target: EmploymentTarget,
+): boolean {
+  const { source, sourceId } = sourceOf(target);
+  return envelope.source === source && envelope.sourceId === sourceId;
+}
 
 export async function cancelEmploymentSignature(
   tx: TenantTransaction,
   actor: ContractActor,
-  target: { readonly envelopeId: string; readonly contractId: string; readonly reason: string },
+  target: EmploymentTarget & { readonly reason: string },
 ): Promise<void> {
   const envelope = await findEnvelope(tx, target.envelopeId);
-  if (envelope.source !== EMPLOYMENT_SOURCE || envelope.sourceId !== target.contractId)
-    throw envelopeNotFound();
+  if (!belongsTo(envelope, target)) throw envelopeNotFound();
   if (envelope.status === 'completed')
-    throw signatureStatusInvalid('El contrato laboral ya fue firmado.');
+    throw signatureStatusInvalid('El documento laboral ya fue firmado.');
   if (envelope.status === 'sent')
     await closeEnvelope(tx, actor, envelope, { status: 'cancelled', reason: target.reason });
 }
 
 export async function sealedEmploymentContract(
   tx: TenantTransaction,
-  target: { readonly envelopeId: string; readonly contractId: string },
+  target: EmploymentTarget,
 ): Promise<{ fileId: string; signedAt: Date } | null> {
   const envelope = await tx.sigEnvelope.findFirst({
     where: {
       id: target.envelopeId,
-      source: EMPLOYMENT_SOURCE,
-      sourceId: target.contractId,
+      ...sourceOf(target),
       status: 'completed',
       sealStatus: 'ready',
       deletedAt: null,
@@ -65,13 +82,12 @@ export type EmploymentSignatureSnapshot = Prisma.SigEnvelopeGetPayload<{
 
 export async function employmentSignatureSnapshot(
   tx: TenantTransaction,
-  target: { readonly envelopeId: string; readonly contractId: string },
+  target: EmploymentTarget,
 ): Promise<EmploymentSignatureSnapshot | null> {
   return tx.sigEnvelope.findFirst({
     where: {
       id: target.envelopeId,
-      source: EMPLOYMENT_SOURCE,
-      sourceId: target.contractId,
+      ...sourceOf(target),
       deletedAt: null,
     },
     select: EMPLOYMENT_SNAPSHOT_SELECT,
@@ -83,7 +99,7 @@ export async function signEmploymentAsCompany(
   tx: TenantTransaction,
   actor: ContractActor,
   principal: Principal,
-  target: { readonly envelopeId: string; readonly contractId: string },
+  target: EmploymentTarget,
 ): Promise<void> {
   if (
     !principal.signInComplete ||
@@ -94,9 +110,7 @@ export async function signEmploymentAsCompany(
     throw permissionDenied();
   }
   const envelope = await findEnvelope(tx, target.envelopeId);
-  if (envelope.source !== EMPLOYMENT_SOURCE || envelope.sourceId !== target.contractId) {
-    throw envelopeNotFound();
-  }
+  if (!belongsTo(envelope, target)) throw envelopeNotFound();
   const signer = envelope.signers.find(
     (candidate) => candidate.kind === 'company' && candidate.userId === actor.userId,
   );

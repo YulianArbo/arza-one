@@ -180,6 +180,54 @@ nuevo.
 Auditoría: `hr.contract.document_attach`, con el contrato y el archivo; el enlace del certificado
 deja el evento del enlace de descarga.
 
+### Prórrogas y otrosíes (B51, E4.2)
+
+Talento Humano prepara la modificación del contrato laboral desde la ficha, con su PDF, y elige a
+la persona de la Dirección que firma por la empresa. Firma primero el colaborador, con su correo de
+trabajo, y luego la Dirección, en el mismo proceso de firma electrónica del contrato inicial. No
+exige los ítems 1 a 8 de la historia laboral.
+
+- **Tipos (decisiones 20 y 29):**
+  - prórroga de un contrato a término fijo, con una fecha de terminación posterior a la actual;
+  - otrosí de cargo y salario: nuevo cargo principal, banda y salario;
+  - otrosí de modalidad de trabajo: presencial, teletrabajo, trabajo en casa o trabajo remoto.
+- **Cuándo rige (decisión 28):** la prórroga, al quedar firmada. Los otrosíes, en la fecha de efecto
+  que escribe Talento Humano (hoy o después) o al quedar firmados, lo que ocurra de último.
+- **Aplicación (decisión 21):** un trabajo del worker revisa cada minuto las modificaciones abiertas.
+  - Cuando todos firman y el PDF queda sellado, la modificación pasa a «firmada».
+  - Al llegar su fecha, se aplica y queda «aplicada», con los valores anteriores y los nuevos.
+  - El cambio de cargo cierra el cargo principal vigente el día anterior, abre el nuevo y lo copia
+    en la cuenta, de donde sale el jefe inmediato.
+  - Si a esa fecha la persona ya no está vinculada, la modificación se anula sin aplicarse.
+  - La rechazada, la vencida o la anulada en la firma se cierra con su motivo.
+- **Una abierta a la vez (decisión 31):** mientras una modificación esté en firma o firmada sin
+  aplicar, no se prepara otra para el mismo colaborador. Talento Humano anula la que sigue en firma.
+  Una modificación firmada no se anula.
+- **Quién ve qué (decisión 30):**
+  - Talento Humano y quien firma por la empresa ven todas las modificaciones, su PDF y el
+    certificado de evidencias.
+  - El colaborador ve solo las suyas ya firmadas y abre su PDF. Su certificado le llega por correo.
+  - El salario solo lo ve quien tiene `hr.salary.read`.
+- **Código en el correo (decisión 32):** cada modificación tiene su código OTR-aaaa-nnnn y el correo
+  de firma lo muestra. En el contrato inicial, el correo muestra el código del proceso de firma.
+
+Tabla `hr_contract_amendments` (migración `20261212000000_hr_contract_amendments`), con
+`tenant_id`, seguridad por fila y su política `hr_contract_amendments_purge`. El proceso de firma
+usa el origen `hr_contract_amendment`.
+
+| Ruta | Permiso |
+| --- | --- |
+| `GET /v1/hr/employees/{id}/contract/amendments` | `hr.employee.read` (el colaborador, solo las suyas firmadas) |
+| `POST /v1/hr/employees/{id}/contract/amendments` (`Idempotency-Key`) | `hr.employee.manage` |
+| `POST …/amendments/{amendmentId}/actions/sign` | `hr.salary.read`, ser quien firma por la empresa y verificación reciente |
+| `POST …/amendments/{amendmentId}/actions/cancel` (`If-Match`) | `hr.employee.manage` |
+| `POST …/amendments/{amendmentId}/download-link` | `hr.employee.read`; el colaborador, solo firmadas |
+| `POST …/amendments/{amendmentId}/evidence-link` | `hr.employee.read`, y además `hr.file.read` o ser quien firma por la empresa con `hr.salary.read` |
+
+Auditoría: `hr.contract.amendment_prepare` y `hr.contract.amendment_cancel` (Talento Humano);
+`hr.contract.amendment_signed`, `hr.contract.amendment_apply` y `hr.contract.amendment_close`
+(sistema); el cambio de cargo deja además `hr.position.assign`.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.

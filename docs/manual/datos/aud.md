@@ -189,4 +189,4 @@ o fue un reingreso, y cuántos roles se retiraron; cada rol deja además su `iam
 
 Acciones de B51 (E3, historia laboral): `hr.file.attach`, `hr.file.update`, `hr.file.review`,
 `hr.file.submit` y `hr.file.withdraw` (sobre la fila del ítem, con el estado anterior y el nuevo, y
-el motivo de un rechazo o un retiro), y `hr.position.file_requirements` sobre el cargo (`core_position`). En E3.2, `hr.employee.photo_update` y `hr.employee.photo_remove` sobre la ficha (`hr_employee`). En E4.1, `hr.contract.document_attach` sobre la ficha, con el contrato y el archivo.
+el motivo de un rechazo o un retiro), y `hr.position.file_requirements` sobre el cargo (`core_position`). En E3.2, `hr.employee.photo_update` y `hr.employee.photo_remove` sobre la ficha (`hr_employee`). En E4.1, `hr.contract.document_attach` sobre la ficha, con el contrato y el archivo. En E4.2, sobre la modificación (`hr_contract_amendment`): `hr.contract.amendment_prepare` y `hr.contract.amendment_cancel` de Talento Humano, y `hr.contract.amendment_signed`, `hr.contract.amendment_apply` y `hr.contract.amendment_close` del sistema.
