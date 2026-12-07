@@ -40,6 +40,7 @@ export {
 export { employmentCompanySigners } from './application/signature-company-signers.js';
 export {
   sendEmploymentSignature,
+  type EmploymentAmendmentDocument,
   type EmploymentSignatureRequest,
 } from './application/employment-signature-send.js';
 export {
@@ -47,6 +48,8 @@ export {
   employmentSignatureSnapshot,
   sealedEmploymentContract,
   signEmploymentAsCompany,
+  type EmploymentSignatureSnapshot,
+  type EmploymentTarget,
 } from './application/employment-signatures.js';
 export {
   processSignatureWork,

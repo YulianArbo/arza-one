@@ -14,23 +14,24 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import {
-  addDays,
-  bogotaToday,
-  fromCalendarDate,
-  positionsById,
-  toCalendarDate,
-} from '../../core/index.js';
+import { bogotaToday, positionsById, toCalendarDate } from '../../core/index.js';
 import { candidateParties } from '../../party/index.js';
 import { recordNotFound } from './hiring-errors.js';
 import { requireActiveEmployee } from './hr-support.js';
+import {
+  closeAssignment,
+  confirmOpenReview,
+  lockEmployee,
+  newAssignment,
+  openAssignments,
+  replacePrimary,
+} from './position-changes.js';
 import {
   assertAssignablePosition,
   auditPosition,
   createAssignment,
   positionConflict,
   positionInvalid,
-  syncAccountPosition,
   type PositionActor,
 } from './position-records.js';
 
@@ -238,81 +239,4 @@ async function historyView(
             version: review.version,
           },
   };
-}
-
-function newAssignment(employeeId: string, input: AssignPosition) {
-  return {
-    employeeId,
-    positionId: input.position_id,
-    kind: input.kind,
-    startsOn: input.starts_on,
-    reason: input.reason,
-  };
-}
-
-async function lockEmployee(tx: TenantTransaction, tenantId: string, employeeId: string) {
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`hr.position:${tenantId}:${employeeId}`}, 0))`;
-}
-
-async function openAssignments(tx: TenantTransaction, employeeId: string) {
-  return tx.hrPositionAssignment.findMany({
-    where: { employeeId, endsOn: null, deletedAt: null },
-  });
-}
-
-async function closeAssignment(
-  tx: TenantTransaction,
-  row: HrPositionAssignment,
-  endsOn: string,
-  reason: string,
-  version: number,
-): Promise<void> {
-  const { count } = await tx.hrPositionAssignment.updateMany({
-    where: { id: row.id, version, endsOn: null },
-    data: { endsOn: fromCalendarDate(endsOn), endReason: reason },
-  });
-  if (count !== 1) throw versionConflict();
-}
-
-/** El nuevo principal empieza en la fecha; el anterior termina el día antes. */
-async function replacePrimary(
-  tx: TenantTransaction,
-  actor: PositionActor,
-  employee: { readonly id: string; readonly userId: string | null; readonly version: number },
-  open: readonly HrPositionAssignment[],
-  input: AssignPosition,
-): Promise<string> {
-  const current = open.find(({ kind }) => kind === 'primary');
-  if (current !== undefined) {
-    if (input.starts_on <= toCalendarDate(current.startsOn)) {
-      throw positionInvalid('El nuevo cargo principal debe empezar después del actual.');
-    }
-    await closeAssignment(tx, current, addDays(input.starts_on, -1), input.reason, current.version);
-  }
-  const id = await createAssignment(tx, actor, newAssignment(employee.id, input));
-  const { count } = await tx.hrEmployee.updateMany({
-    where: { id: employee.id, version: employee.version, deletedAt: null },
-    data: { positionId: input.position_id },
-  });
-  if (count !== 1) throw versionConflict();
-  await syncAccountPosition(tx, actor, employee, input.position_id);
-  await confirmOpenReview(tx, actor, employee.id);
-  return id;
-}
-
-/** Cierra la revisión pendiente: Talento Humano ya decidió el cargo. */
-async function confirmOpenReview(
-  tx: TenantTransaction,
-  actor: PositionActor,
-  employeeId: string,
-): Promise<void> {
-  if (actor.userId === null) return;
-  const { count } = await tx.hrPositionReview.updateMany({
-    where: { employeeId, status: 'open', deletedAt: null },
-    data: { status: 'confirmed', confirmedBy: actor.userId, confirmedAt: actor.at },
-  });
-  if (count === 0) return;
-  await auditPosition(tx, actor, 'hr.position.review_confirm', employeeId, {
-    status: 'confirmed',
-  });
 }

@@ -12,6 +12,7 @@ import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
 import { CompleteTask } from './employee-checklists';
+import { EmployeeAmendments } from './employee-amendments';
 import { EmployeeContract } from './employee-contract';
 import { EmployeeCertificates } from './employee-certificates';
 import { EmployeeChanges } from './employee-changes';
@@ -46,6 +47,9 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
       <EmployeePhoto employee={employee} editable={canManage} />
       {record.contract === null ? null : (
         <EmployeeContract record={record} contract={record.contract} />
+      )}
+      {record.contract === null || employee.status === 'pending' ? null : (
+        <EmployeeAmendments record={record} />
       )}
       {employee.status === 'pending' ? null : <EmployeePositions record={record} />}
       <EmployeeFileSection

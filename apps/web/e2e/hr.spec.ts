@@ -83,6 +83,7 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
     [path + '/change-requests']: { body: { data: [] } },
     [path + '/certificates']: { body: { data: [] } },
     [path + '/positions']: { body: { data: [], review: null } },
+    [path + '/contract/amendments']: { body: { data: [] } },
     [path]: () => ({ body: recordOf(state) }),
   });
   await page.route(`${E2E_API_URL}${path}/file/resume`, async (route) => {

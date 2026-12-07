@@ -1,0 +1,273 @@
+'use client';
+
+import {
+  cancelContractAmendmentSchema,
+  CONTRACT_AMENDMENT_KINDS,
+  CONTRACT_AMENDMENT_STATUS,
+  contractAmendmentListResponseSchema,
+  downloadLinkResponseSchema,
+  WORK_MODES,
+  type ContractAmendment,
+  type ContractAmendmentKind,
+  type ContractAmendmentTerms,
+  type EmployeeDetail,
+} from '@arza/contracts';
+import { Button } from '@arza/ui';
+import { Fragment, type JSX } from 'react';
+
+import { useApiClient } from '../../lib/api/api-provider';
+import { formatDate } from '../../lib/format/date-time';
+import { FormError } from '../access/form-alert';
+import type { AdminAction } from '../administration/admin-action';
+import { QueryState } from '../administration/query-state';
+import { formatPesos } from '../crm/labels';
+import { NewRecord } from '../finance/ledger-ui';
+import { usePermissions } from '../session/permissions';
+import { PrepareAmendment } from './amendment-forms';
+import { HrForm } from './hr-form';
+import { useHrAction, useHrQuery } from './hr-queries';
+
+// Prórrogas y otrosíes del contrato laboral en la ficha (B51, E4.2). Talento Humano los prepara y
+// los anula mientras siguen en firma; la Dirección firma por la empresa; el colaborador ve los
+// suyos ya firmados y abre su PDF (decisión 30).
+
+const OPEN: readonly string[] = ['in_signature', 'signed'];
+const SIGNED_CONTRACTS: readonly string[] = ['signed', 'registered'];
+
+function pathOf(employeeId: string): string {
+  return `/v1/hr/employees/${employeeId}/contract/amendments`;
+}
+
+/** El cambio en palabras: «Terminación 30/06/2027», «Cargo …, banda …, $…», «Modalidad …». */
+function termsText(kind: ContractAmendmentKind, terms: ContractAmendmentTerms): string {
+  if (kind === 'extension') return `Terminación ${formatDate(terms.ends_on)}`;
+  if (kind === 'work_mode') {
+    return `Modalidad ${terms.work_mode === null ? '—' : WORK_MODES[terms.work_mode]}`;
+  }
+  const salary = terms.salary === null ? '' : ` · ${formatPesos(terms.salary)}`;
+  return `${terms.position?.name ?? 'Cargo'} · banda ${terms.salary_band_label ?? '—'}${salary}`;
+}
+
+function AmendmentSummary({ row }: { readonly row: ContractAmendment }): JSX.Element {
+  return (
+    <>
+      <p>
+        <strong>{row.code}</strong> · {CONTRACT_AMENDMENT_KINDS[row.kind]} ·{' '}
+        {CONTRACT_AMENDMENT_STATUS[row.status]}
+      </p>
+      <p className="text-sm">
+        {termsText(row.kind, row.new_terms)}
+        {row.effective_on === null ? null : ` · rige desde el ${formatDate(row.effective_on)}`}
+      </p>
+      {row.previous_terms === null ? null : (
+        <p className="text-sm">Antes: {termsText(row.kind, row.previous_terms)}</p>
+      )}
+      {row.status === 'in_signature' ? (
+        <p className="text-sm">
+          Firma antes del {formatDate(row.sign_by)}:{' '}
+          {row.signers.map(({ name, status }) => `${name} (${signerLabel(status)})`).join(', ')}
+        </p>
+      ) : null}
+      {row.closed_reason === null ? null : <p className="text-sm">{row.closed_reason}</p>}
+    </>
+  );
+}
+
+function signerLabel(status: ContractAmendment['signers'][number]['status']): string {
+  const labels = {
+    waiting: 'en espera',
+    pending: 'pendiente',
+    signed: 'firmó',
+    rejected: 'rechazó',
+  };
+  return labels[status];
+}
+
+interface RowActions {
+  readonly download: AdminAction<undefined, { url: string }>;
+  readonly evidence: AdminAction<undefined, { url: string }>;
+  readonly sign: AdminAction<undefined, unknown>;
+}
+
+function useRowActions(path: string): RowActions {
+  const api = useApiClient();
+  const link = (target: string) => (_: undefined, csrfToken: string) =>
+    api.post(`${path}/${target}`, { body: {}, csrfToken, schema: downloadLinkResponseSchema });
+  const open = ({ url }: { readonly url: string }): void => {
+    window.open(url, '_self');
+  };
+  return {
+    download: useHrAction<undefined, { url: string }>(link('download-link'), open),
+    evidence: useHrAction<undefined, { url: string }>(link('evidence-link'), open),
+    sign: useHrAction<undefined>((_, csrfToken) =>
+      api.post(`${path}/actions/sign`, { csrfToken, body: { accept: true } }),
+    ),
+  };
+}
+
+function ActionButton(props: {
+  readonly label: string;
+  readonly ariaLabel: string;
+  readonly variant?: 'outline';
+  readonly action: AdminAction<undefined, unknown>;
+}): JSX.Element {
+  return (
+    <Button
+      type="button"
+      variant={props.variant}
+      aria-label={props.ariaLabel}
+      disabled={props.action.pending}
+      onClick={() => {
+        props.action.execute(undefined);
+      }}
+    >
+      {props.label}
+    </Button>
+  );
+}
+
+function CancelAmendment(props: {
+  readonly path: string;
+  readonly row: ContractAmendment;
+  readonly allowed: boolean;
+}): JSX.Element {
+  const api = useApiClient();
+  return (
+    <NewRecord
+      allowed={props.allowed && props.row.status === 'in_signature'}
+      variant="outline"
+      label="Anular"
+      ariaLabel={`Anular ${props.row.code}`}
+      title={`Anular ${props.row.code}`}
+      description="La firma pendiente se cancela. Puede preparar otra modificación."
+    >
+      {(close) => (
+        <HrForm
+          fields={[{ key: 'reason', label: 'Motivo' }]}
+          schema={cancelContractAmendmentSchema}
+          run={(body, csrfToken) =>
+            api.post(`${props.path}/actions/cancel`, {
+              body,
+              csrfToken,
+              version: props.row.version,
+            })
+          }
+          label="Anular"
+          onDone={close}
+        />
+      )}
+    </NewRecord>
+  );
+}
+
+function RowButtons(props: {
+  readonly row: ContractAmendment;
+  readonly actions: RowActions;
+}): JSX.Element {
+  const { row, actions } = props;
+  return (
+    <>
+      {row.document_available ? (
+        <ActionButton
+          label="Abrir documento"
+          ariaLabel={`Abrir documento ${row.code}`}
+          variant="outline"
+          action={actions.download}
+        />
+      ) : null}
+      {row.evidence_available ? (
+        <ActionButton
+          label="Certificado de evidencias"
+          ariaLabel={`Certificado de evidencias ${row.code}`}
+          variant="outline"
+          action={actions.evidence}
+        />
+      ) : null}
+      {row.my_turn ? (
+        <ActionButton
+          label="Confirmar y firmar por la empresa"
+          ariaLabel={`Confirmar y firmar ${row.code} por la empresa`}
+          action={actions.sign}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function RowFeedback({ actions }: { readonly actions: RowActions }): JSX.Element {
+  const list: readonly AdminAction<undefined, unknown>[] = [
+    actions.download,
+    actions.evidence,
+    actions.sign,
+  ];
+  return (
+    <>
+      {list.map((action, index) => (
+        <Fragment key={index}>
+          {action.error === null ? null : <FormError error={action.error} />}
+          {action.dialog}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function AmendmentRow(props: {
+  readonly employeeId: string;
+  readonly row: ContractAmendment;
+  readonly manages: boolean;
+}): JSX.Element {
+  const path = `${pathOf(props.employeeId)}/${props.row.id}`;
+  const actions = useRowActions(path);
+  return (
+    <li className="space-y-2 p-3">
+      <AmendmentSummary row={props.row} />
+      <div className="flex flex-wrap gap-3">
+        <RowButtons row={props.row} actions={actions} />
+        <CancelAmendment path={path} row={props.row} allowed={props.manages} />
+      </div>
+      <RowFeedback actions={actions} />
+    </li>
+  );
+}
+
+/** Tipos que Talento Humano puede preparar ahora: ninguno si ya hay una modificación abierta. */
+function preparableKinds(record: EmployeeDetail, rows: readonly ContractAmendment[]) {
+  const contract = record.contract;
+  if (record.employee.status !== 'active' || contract === null) return [];
+  if (!SIGNED_CONTRACTS.includes(contract.status)) return [];
+  if (rows.some(({ status }) => OPEN.includes(status))) return [];
+  const kinds: ContractAmendmentKind[] = ['position_salary', 'work_mode'];
+  return contract.type === 'fixed' ? ['extension' as const, ...kinds] : kinds;
+}
+
+export function EmployeeAmendments({ record }: { readonly record: EmployeeDetail }): JSX.Element {
+  const employeeId = record.employee.id;
+  const query = useHrQuery(pathOf(employeeId), contractAmendmentListResponseSchema);
+  const manages = usePermissions().can('hr.employee.manage');
+  return (
+    <section aria-labelledby="amendments-title" className="space-y-3">
+      <h2 id="amendments-title" className="text-lg font-semibold">
+        Prórrogas y otrosíes
+      </h2>
+      <QueryState query={query} loadingLabel="Cargando prórrogas y otrosíes">
+        {({ data }) => (
+          <>
+            {manages ? (
+              <PrepareAmendment record={record} kinds={preparableKinds(record, data)} />
+            ) : null}
+            {data.length === 0 ? (
+              <p className="text-sm">No hay prórrogas ni otrosíes del contrato.</p>
+            ) : (
+              <ul className="divide-y rounded-md border">
+                {data.map((row) => (
+                  <AmendmentRow key={row.id} employeeId={employeeId} row={row} manages={manages} />
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </QueryState>
+    </section>
+  );
+}

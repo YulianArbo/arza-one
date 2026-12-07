@@ -75,19 +75,24 @@ export const LOAN_SOURCE = 'asset_loan';
 /** El contrato laboral lo prepara Talento Humano y Contratos gestiona su firma. */
 export const EMPLOYMENT_SOURCE = 'hr_contract';
 
+/** La prórroga u otrosí del contrato laboral (B51, E4.2): Talento Humano la prepara y la aplica. */
+export const EMPLOYMENT_AMENDMENT_SOURCE = 'hr_contract_amendment';
+
+const STANDALONE_KINDS: Readonly<Record<string, string>> = {
+  [ACCEPTANCE_SOURCE]: 'Acta de entrega técnica',
+  [LOAN_SOURCE]: 'Contrato de comodato',
+  [EMPLOYMENT_SOURCE]: 'Contrato laboral',
+  [EMPLOYMENT_AMENDMENT_SOURCE]: 'Modificación del contrato laboral',
+};
+
 /** El proceso firma un documento de otro módulo. */
 export function isStandalone(envelope: { readonly source: string }): boolean {
-  return (
-    envelope.source === ACCEPTANCE_SOURCE ||
-    envelope.source === LOAN_SOURCE ||
-    envelope.source === EMPLOYMENT_SOURCE
-  );
+  return Object.hasOwn(STANDALONE_KINDS, envelope.source);
 }
 
 /** Cómo se llama el documento de otro módulo ante quien lo firma. */
 export function standaloneKind(envelope: { readonly source: string }): string {
-  if (envelope.source === EMPLOYMENT_SOURCE) return 'Contrato laboral';
-  return envelope.source === LOAN_SOURCE ? 'Contrato de comodato' : 'Acta de entrega técnica';
+  return STANDALONE_KINDS[envelope.source] ?? 'Acta de entrega técnica';
 }
 
 /** El documento de un proceso: el contrato y, si lo es, el otrosí. */
