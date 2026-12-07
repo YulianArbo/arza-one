@@ -17,8 +17,10 @@
   "internalChecksFilter": "strict",
   "automerge": false,
   "labels": ["dependencias"],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Panel de actualizaciones de dependencias (Renovate)",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Panel de actualizaciones de dependencias (Renovate)"
+  },
   "osvVulnerabilityAlerts": true,
   "vulnerabilityAlerts": {
     "labels": ["dependencias", "seguridad"],
@@ -35,6 +37,13 @@
       "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dependencias menores"
+    },
+    {
+      "description": "typescript-eslint puede cambiar reglas de lint en versiones menores; validar por separado (PR #141).",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript-eslint", "@typescript-eslint/**"],
+      "groupName": "typescript-eslint",
+      "dependencyDashboardApproval": true
     },
     {
       "description": "Acciones de GitHub e imágenes Docker: una propuesta semanal, fijadas por huella.",
