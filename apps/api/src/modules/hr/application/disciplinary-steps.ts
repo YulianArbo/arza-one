@@ -1,149 +1,157 @@
-import type { CiteDisciplinary, DecideDisciplinary, RecordHearing } from '@arza/contracts';
+import type { DecideDisciplinary, RecordHearing, SubmitDisciplinaryDefense } from '@arza/contracts';
 
-import type { HrDisciplinaryCase, Prisma } from '../../../generated/prisma/client.js';
-import type { Principal } from '../../../platform/access/principal.js';
-import type { FieldCipher } from '../../../platform/crypto/field-cipher.js';
-import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { versionConflict } from '../../../platform/http/if-match.js';
-import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
+import { businessDeadline, fromCalendarDate, toCalendarDate } from '../../core/index.js';
+import { hrConflict, hrInvalid } from './hr-support.js';
 import {
-  bogotaToday,
-  businessDeadline,
-  fromCalendarDate,
-  laborRulesOn,
-  toCalendarDate,
-} from '../../core/index.js';
-import { isAttachableFile } from '../../doc/index.js';
-import { auditHr, hrConflict, hrInvalid, type HrActor } from './hr-support.js';
-import { disciplinaryContext } from './disciplinary-views.js';
+  addEvidence,
+  assertOwnFile,
+  assertStatus,
+  earliestHearing,
+  sealed,
+  shown,
+  store,
+  today,
+  type StepContext,
+} from './disciplinary-step-support.js';
+import { stageDocument } from './disciplinary-staging.js';
 
-// Pasos del proceso disciplinario con debido proceso (B36, decisión 8; RIT-001): citación con al
-// menos los días hábiles del parámetro antes de los descargos, descargos con su acta firmada y
-// decisión motivada. Cada paso exige el anterior. El colaborador recibe el aviso de la citación sin
-// el contenido del caso: lo consulta en «Mi espacio».
+// Defensa y decisión del proceso disciplinario (B51, E6.1, decisiones 49 a 52). El colaborador
+// puede enviar sus descargos por escrito hasta el día de la diligencia. La diligencia se registra
+// desde su fecha y solo si el término de defensa se cumplió desde la notificación. La decisión
+// motivada solo da por probadas faltas imputadas y solo impone una sanción que el reglamento prevé
+// para ellas; la suspensión no pasa de 8 días la primera vez ni de dos meses si reincide (art. 112).
 
-export interface StepContext {
-  readonly tx: TenantTransaction;
-  readonly principal: Principal;
-  readonly actor: HrActor;
-  readonly cipher: FieldCipher;
-  readonly row: HrDisciplinaryCase;
+const SANCTIONS = new Set(['warning', 'suspension', 'dismissal']);
+const FIRST_SUSPENSION_MAX = 8;
+/** Días hábiles para impugnar la decisión (decisión 55). */
+const APPEAL_DAYS = 5;
+
+function hearingOf(ctx: StepContext): string {
+  if (ctx.row.hearingOn === null) throw hrConflict('El caso no tiene diligencia citada.');
+  return toCalendarDate(ctx.row.hearingOn);
 }
 
-function assertStatus(row: HrDisciplinaryCase, status: string, message: string): void {
-  if (row.status !== status) throw hrConflict(message);
-}
-
-async function assertFile(ctx: StepContext, fileId: string | null): Promise<void> {
-  if (fileId === null || (await isAttachableFile(ctx.tx, ctx.principal, fileId))) return;
-  throw hrInvalid('El documento adjunto no está disponible.');
-}
-
-async function store(
+/** Descargos escritos del colaborador desde «Mi espacio», con sus pruebas (decisión 49). */
+export async function submitDefense(
   ctx: StepContext,
-  from: string,
-  data: Record<string, unknown>,
-  audit: { readonly action: string; readonly changes: Prisma.InputJsonObject },
+  input: SubmitDisciplinaryDefense,
 ): Promise<void> {
-  const updated = await ctx.tx.hrDisciplinaryCase.updateMany({
-    where: { id: ctx.row.id, version: ctx.row.version, status: from },
-    data,
-  });
-  if (updated.count !== 1) throw versionConflict();
-  await auditHr(ctx.tx, ctx.actor, {
-    action: audit.action,
-    entityType: 'hr_disciplinary_case',
-    entityId: ctx.row.id,
-    changes: audit.changes,
-  });
-}
-
-/** dd/mm/aaaa, como se muestran las fechas en Colombia. */
-function shown(date: string): string {
-  const [year = '', month = '', day = ''] = date.split('-');
-  return `${day}/${month}/${year}`;
-}
-
-/** La diligencia cae al menos N días hábiles después de hoy (parámetro «Reglas laborales»). */
-async function assertHearingDate(ctx: StepContext, hearingOn: string, today: string) {
-  const rules = await laborRulesOn(ctx.tx, today);
-  const earliest = await businessDeadline(ctx.tx, today, rules.disciplinary_notice_days);
-  if (hearingOn >= earliest) return;
-  throw hrInvalid(
-    `Entre la citación y los descargos deben pasar al menos ${String(rules.disciplinary_notice_days)} días hábiles: la fecha más próxima es el ${shown(earliest)}.`,
-  );
-}
-
-/** El aviso al colaborador, sin el contenido del caso. */
-async function announceCitation(ctx: StepContext, hearingOn: string): Promise<void> {
-  const employee = await ctx.tx.hrEmployee.findFirst({
-    where: { id: ctx.row.employeeId },
-    select: { userId: true },
-  });
-  const userId = employee?.userId ?? null;
-  await addOutboxEvent(ctx.tx, {
-    tenantId: ctx.actor.tenantId,
-    actorId: ctx.actor.userId,
-    occurredAt: ctx.actor.at,
-    eventType: 'hr.disciplinary.cited',
-    payload: {
-      case_id: ctx.row.id,
-      hearing_on: hearingOn,
-      recipients: userId === null ? [] : [userId],
-    },
-  });
-}
-
-/** Cita a descargos y avisa al colaborador. */
-export async function citeCase(ctx: StepContext, input: CiteDisciplinary): Promise<void> {
-  assertStatus(ctx.row, 'opened', 'El caso ya fue citado.');
-  const today = bogotaToday(ctx.actor.at);
-  await assertHearingDate(ctx, input.hearing_on, today);
-  await assertFile(ctx, input.citation_file_id);
+  assertStatus(ctx.row, 'cited', 'El caso no está esperando descargos.');
+  if (ctx.row.notifiedOn === null) throw hrConflict('Primero confirme que recibió la citación.');
+  if (today(ctx) > hearingOf(ctx)) {
+    throw hrConflict('El término para enviar descargos escritos ya terminó.');
+  }
+  if (ctx.row.writtenDefenseEncrypted !== null) throw hrConflict('Ya envió sus descargos.');
+  await addEvidence(ctx, input.evidence_file_ids, 'employee');
   await store(
     ctx,
-    'opened',
+    'cited',
     {
-      status: 'cited',
-      citedOn: fromCalendarDate(today),
-      hearingOn: fromCalendarDate(input.hearing_on),
-      citationFileId: input.citation_file_id,
+      writtenDefenseEncrypted: sealed(ctx, 'written_defense', input.defense),
+      defenseSubmittedOn: fromCalendarDate(today(ctx)),
     },
-    {
-      action: 'hr.disciplinary.cite',
-      changes: { status: { from: 'opened', to: 'cited' }, hearing_on: input.hearing_on },
-    },
+    { action: 'hr.disciplinary.defense', changes: { evidence: input.evidence_file_ids.length } },
   );
-  await announceCitation(ctx, input.hearing_on);
 }
 
-/** Registra los descargos con el acta firmada, desde el día de la diligencia. */
+/** La diligencia solo se registra si el término de defensa se cumplió desde la notificación. */
+async function assertDefenseTerm(ctx: StepContext): Promise<void> {
+  const hearingOn = hearingOf(ctx);
+  if (ctx.row.notifiedOn === null) {
+    throw hrConflict('El colaborador aún no ha recibido la citación.');
+  }
+  if (hearingOn > today(ctx)) throw hrInvalid('Los descargos se registran desde el día citado.');
+  const notifiedOn = toCalendarDate(ctx.row.notifiedOn);
+  const earliest = await earliestHearing(ctx.tx, notifiedOn);
+  if (hearingOn >= earliest.date) return;
+  throw hrConflict(
+    `La citación se notificó el ${shown(notifiedOn)}: el colaborador no tuvo ${String(earliest.days)} días hábiles completos para su defensa. Cite de nuevo con una fecha desde el ${shown(earliest.date)}.`,
+  );
+}
+
+/** La diligencia: descargos verbales con acta, escritos o inasistencia (decisiones 49 y 50). */
 export async function recordHearing(ctx: StepContext, input: RecordHearing): Promise<void> {
   assertStatus(ctx.row, 'cited', 'Primero se cita a descargos.');
-  const hearingOn = ctx.row.hearingOn === null ? null : toCalendarDate(ctx.row.hearingOn);
-  if (hearingOn === null || hearingOn > bogotaToday(ctx.actor.at)) {
-    throw hrInvalid('Los descargos se registran desde el día de la diligencia.');
+  await assertDefenseTerm(ctx);
+  if (input.mode === 'written' && ctx.row.writtenDefenseEncrypted === null) {
+    throw hrInvalid('El colaborador no envió descargos escritos.');
   }
-  await assertFile(ctx, input.hearing_record_file_id);
+  await assertOwnFile(ctx, input.hearing_record_file_id);
+  await addEvidence(ctx, input.evidence_file_ids, 'employee');
   await store(
     ctx,
     'cited',
     {
       status: 'heard',
-      statementEncrypted: ctx.cipher.encrypt(
-        input.statement,
-        disciplinaryContext(ctx.actor.tenantId, ctx.row.id, 'statement'),
-      ),
+      hearingMode: input.mode,
+      statementEncrypted: sealed(ctx, 'statement', input.statement),
       hearingRecordFileId: input.hearing_record_file_id,
+      unionRepresentativesEncrypted: sealed(ctx, 'union', input.union_representatives),
+      adjustmentsEncrypted: sealed(ctx, 'adjustments', input.adjustments),
     },
-    { action: 'hr.disciplinary.hearing', changes: { status: { from: 'cited', to: 'heard' } } },
+    {
+      action: 'hr.disciplinary.hearing',
+      changes: {
+        status: { from: 'cited', to: 'heard' },
+        mode: input.mode,
+        union_present: input.union_representatives !== null,
+        adjustments: input.adjustments !== null,
+      },
+    },
   );
 }
 
-/** Decisión motivada; cierra el caso. */
+/** Las faltas probadas son imputadas en el caso; la sanción, una que el reglamento prevé. */
+async function assertSanction(ctx: StepContext, input: DecideDisciplinary): Promise<void> {
+  const imputed = await ctx.tx.hrDisciplinaryCaseFault.findMany({
+    where: { caseId: ctx.row.id, faultId: { in: input.proven_fault_ids }, deletedAt: null },
+    include: { fault: { select: { sanctions: true } } },
+  });
+  if (imputed.length !== input.proven_fault_ids.length) {
+    throw hrInvalid('Solo se pueden dar por probadas las faltas imputadas en la citación.');
+  }
+  if (!SANCTIONS.has(input.decision)) return;
+  const allowed = new Set(imputed.flatMap((row) => row.fault.sanctions));
+  if (!allowed.has(input.decision)) {
+    throw hrInvalid('El reglamento no prevé esa sanción para las faltas probadas (art. 114).');
+  }
+}
+
+/** Art. 112 del CST: 8 días la primera vez; hasta dos meses con una sanción anterior. */
+async function assertSuspension(ctx: StepContext, input: DecideDisciplinary): Promise<void> {
+  if (input.suspension_days === null || input.suspension_starts_on === null) return;
+  // La sanción no se aplica mientras corre el término para impugnar (decisión 55).
+  const firm = await businessDeadline(ctx.tx, today(ctx), APPEAL_DAYS + 1);
+  if (input.suspension_starts_on < firm) {
+    throw hrInvalid(
+      `La suspensión empieza después del término para impugnar: desde el ${shown(firm)}.`,
+    );
+  }
+  if (input.suspension_days <= FIRST_SUSPENSION_MAX) return;
+  const previous = await ctx.tx.hrDisciplinaryCase.count({
+    where: {
+      employeeId: ctx.row.employeeId,
+      id: { not: ctx.row.id },
+      status: 'decided',
+      decision: { in: [...SANCTIONS] },
+      deletedAt: null,
+    },
+  });
+  if (previous > 0) return;
+  throw hrInvalid(
+    'Es la primera sanción del colaborador: la suspensión no puede pasar de 8 días (art. 112 del CST).',
+  );
+}
+
+/** Decisión motivada; cierra el caso y el worker genera su PDF. */
 export async function decideCase(ctx: StepContext, input: DecideDisciplinary): Promise<void> {
-  assertStatus(ctx.row, 'heard', 'La decisión exige los descargos registrados.');
-  await assertFile(ctx, input.decision_file_id);
+  assertStatus(ctx.row, 'heard', 'La decisión exige la diligencia de descargos registrada.');
+  await assertSanction(ctx, input);
+  await assertSuspension(ctx, input);
+  await ctx.tx.hrDisciplinaryCaseFault.updateMany({
+    where: { caseId: ctx.row.id, faultId: { in: input.proven_fault_ids }, deletedAt: null },
+    data: { proven: true },
+  });
   await store(
     ctx,
     'heard',
@@ -151,16 +159,21 @@ export async function decideCase(ctx: StepContext, input: DecideDisciplinary): P
       status: 'decided',
       decision: input.decision,
       suspensionDays: input.suspension_days,
-      reasoningEncrypted: ctx.cipher.encrypt(
-        input.reasoning,
-        disciplinaryContext(ctx.actor.tenantId, ctx.row.id, 'reasoning'),
-      ),
-      decisionFileId: input.decision_file_id,
-      decidedOn: fromCalendarDate(bogotaToday(ctx.actor.at)),
+      suspensionStartsOn:
+        input.suspension_starts_on === null ? null : fromCalendarDate(input.suspension_starts_on),
+      reasoningEncrypted: sealed(ctx, 'reasoning', input.reasoning),
+      decidedOn: fromCalendarDate(today(ctx)),
+      decisionPdfStatus: 'pending',
+      decisionFileId: null,
     },
     {
       action: 'hr.disciplinary.decide',
-      changes: { status: { from: 'heard', to: 'decided' }, decision: input.decision },
+      changes: {
+        status: { from: 'heard', to: 'decided' },
+        decision: input.decision,
+        proven: input.proven_fault_ids.length,
+      },
     },
   );
+  await stageDocument(ctx.tx, ctx, ctx.row.id, 'decision');
 }

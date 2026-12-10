@@ -4,6 +4,7 @@ import {
   expireRecruitmentData,
   followAmendments,
   mailRetireeCertificates,
+  renderDisciplinaryPdfs,
   runHrDailyWork,
 } from '@arza/api/hr';
 import { runInnDailyWork } from '@arza/api/inn';
@@ -134,13 +135,14 @@ function innovationAndAiHandlers(deps: JobDependencies): [string, JobHandler][] 
   ];
 }
 
-/** Talento Humano: retención, trabajo diario, prórrogas y otrosíes, certificados de retirados. */
+/** Talento Humano: retención, trabajo diario, otrosíes, certificados y PDF disciplinarios. */
 function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
   return [
     [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
     [JOBS.hrDailyWork.name, withoutData(async () => runHrDailyWork(deps))],
     [JOBS.hrAmendmentWork.name, withoutData(async () => followAmendments(deps))],
     [JOBS.hrCertificateMail.name, withoutData(async () => mailRetireeCertificates(deps))],
+    [JOBS.hrDisciplinaryPdf.name, withoutData(async () => renderDisciplinaryPdfs(deps))],
   ];
 }
 

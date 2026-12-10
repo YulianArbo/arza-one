@@ -27,7 +27,7 @@ const RULES = {
   overtime_daily_max: 2,
   overtime_weekly_max: 12,
   vacation_days_per_year: 15,
-  disciplinary_notice_days: 3,
+  disciplinary_notice_days: 5,
 };
 
 const PARAMETER = {

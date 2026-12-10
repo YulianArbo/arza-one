@@ -147,8 +147,8 @@ it('oculta el acceso sin adjunto y usa el código cuando no hay número fiscal',
   expect(screen.queryByRole('button', { name: 'Ver soportes de FAC-2026-0002' })).toBeNull();
 });
 
-it('abre los documentos que tiene un proceso disciplinario', async () => {
-  const summary = {
+function disciplinaryCase(overrides: Partial<DisciplinaryCase>): DisciplinaryCase {
+  return {
     id: ID,
     code: 'DIS-2026-0001',
     employee: { id: OTHER_ID, name: 'Ana Prueba' },
@@ -158,69 +158,82 @@ it('abre los documentos que tiene un proceso disciplinario', async () => {
     decision: null,
     decided_on: null,
     version: 2,
-  };
-  const detail = {
-    ...summary,
     facts: 'Hechos ficticios',
+    faults: [],
     cited_on: '2026-11-02',
-    citation_file_id: OTHER_ID,
-    statement: null,
-    hearing_record_file_id: null,
+    hearing_time: '09:30',
+    hearing_place: 'Sala de juntas',
+    notified_on: null,
+    notified_via: null,
+    written_defense: null,
+    hearing_mode: null,
+    evidence: [],
+    documents: ['citation'],
     suspension_days: null,
+    suspension_starts_on: null,
     reasoning: null,
-    decision_file_id: null,
-  } as DisciplinaryCase;
+    statement: null,
+    union_representatives: null,
+    adjustments: null,
+    ...overrides,
+  };
+}
+
+function showCase(detail: DisciplinaryCase, links: Record<string, ReturnType<typeof link>>): void {
   const path = `/v1/hr/disciplinary-cases/${ID}`;
   show(<DisciplineAdmin />, ['hr.disciplinary.manage'], {
-    'GET /v1/hr/disciplinary-cases': () => json({ data: [summary] }),
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [detail] }),
+    'GET /v1/hr/disciplinary-faults': () => json({ data: [] }),
     'GET /v1/hr/employees': () => json({ data: [] }),
     [`POST ${path}/read`]: () => json(detail),
-    [`POST ${path}/documents/citation/download-link`]: link('citacion'),
+    ...Object.fromEntries(
+      Object.entries(links).map(([key, handler]) => [`POST ${path}/${key}/download-link`, handler]),
+    ),
+  });
+}
+
+it('abre la citación y las pruebas de un proceso disciplinario', async () => {
+  const proof = {
+    id: OTHER_ID,
+    party: 'company',
+    file_name: 'control.pdf',
+    added_on: '2026-11-02',
+  } as const;
+  showCase(disciplinaryCase({ evidence: [proof] }), {
+    'documents/citation': link('citacion'),
+    [`evidence/${OTHER_ID}`]: link('prueba'),
   });
   await click('Ver el caso DIS-2026-0001');
   await click('Abrir citación: DIS-2026-0001');
   await expectOpened('citacion');
-  expect(screen.queryByRole('button', { name: /Abrir acta de descargos/u })).toBeNull();
+  await click('Prueba de la empresa: control.pdf: DIS-2026-0001');
+  await expectOpened('prueba');
+  expect(screen.queryByRole('button', { name: /Abrir acta/u })).toBeNull();
 });
 
-it('abre el acta y la decisión de un proceso cerrado, aunque no tenga citación adjunta', async () => {
-  const summary = {
-    id: ID,
+it('abre el acta y la decisión de un proceso cerrado', async () => {
+  const detail = disciplinaryCase({
     code: 'DIS-2026-0002',
-    employee: { id: OTHER_ID, name: 'Ana Prueba' },
     status: 'decided',
-    opened_on: '2026-11-01',
-    hearing_on: '2026-11-20',
     decision: 'archive',
     decided_on: '2026-11-25',
-    version: 5,
-  };
-  const path = `/v1/hr/disciplinary-cases/${ID}`;
-  show(<DisciplineAdmin />, ['hr.disciplinary.manage'], {
-    'GET /v1/hr/disciplinary-cases': () => json({ data: [summary] }),
-    'GET /v1/hr/employees': () => json({ data: [] }),
-    [`POST ${path}/read`]: () =>
-      json({
-        ...summary,
-        facts: 'Hechos ficticios',
-        cited_on: '2026-11-02',
-        citation_file_id: null,
-        statement: 'Explicación de la colaboradora',
-        hearing_record_file_id: ID,
-        suspension_days: null,
-        reasoning: 'Se archiva el caso',
-        decision_file_id: OTHER_ID,
-      }),
-    [`POST ${path}/documents/hearing_record/download-link`]: link('acta'),
-    [`POST ${path}/documents/decision/download-link`]: link('decision'),
+    hearing_mode: 'verbal',
+    statement: 'Explicación de la colaboradora',
+    reasoning: 'Se archiva el caso',
+    documents: ['citation', 'hearing_record', 'decision'],
+  });
+  showCase(detail, {
+    'documents/hearing_record': link('acta'),
+    'documents/decision': link('decision'),
   });
   await click('Ver el caso DIS-2026-0002');
-  await click('Abrir acta de descargos: DIS-2026-0002');
+  await click('Abrir acta de la diligencia: DIS-2026-0002');
   await expectOpened('acta');
   await click('Abrir decisión: DIS-2026-0002');
   await expectOpened('decision');
-  expect(screen.queryByRole('button', { name: /^Abrir citación/u })).toBeNull();
-  expect(screen.getByText('Descargos: Explicación de la colaboradora')).toBeInTheDocument();
+  expect(
+    screen.getByText('Descargos verbales: Explicación de la colaboradora'),
+  ).toBeInTheDocument();
   expect(screen.getByText('Motivación: Se archiva el caso')).toBeInTheDocument();
 });
 

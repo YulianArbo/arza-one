@@ -19,7 +19,6 @@ import {
   mySpaceResponseSchema,
   noveltyListResponseSchema,
   overtimeListResponseSchema,
-  ownDisciplinaryListResponseSchema,
   performanceReviewListResponseSchema,
   requestLeaveSchema,
   trainingListResponseSchema,
@@ -34,7 +33,6 @@ import { ApiIdempotencyKey, idempotencyKeyFrom } from '../../../platform/http/id
 import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors.js';
-import { DisciplinaryCases } from '../application/disciplinary-cases.js';
 import { LeaveDecisions } from '../application/leave-decisions.js';
 import { LeaveRequests } from '../application/leave-requests.js';
 import { MySpaceQueries } from '../application/my-space.js';
@@ -49,7 +47,6 @@ class OvertimeListResponse extends createZodDto(overtimeListResponseSchema) {}
 class NoveltyListResponse extends createZodDto(noveltyListResponseSchema) {}
 class ReviewListResponse extends createZodDto(performanceReviewListResponseSchema) {}
 class TrainingListResponse extends createZodDto(trainingListResponseSchema) {}
-class OwnCaseListResponse extends createZodDto(ownDisciplinaryListResponseSchema) {}
 class TaskListResponse extends createZodDto(myTaskListResponseSchema) {}
 class RequestLeaveBody extends createZodDto(requestLeaveSchema) {}
 class CompleteTaskBody extends createZodDto(completeMyTaskSchema) {}
@@ -72,7 +69,6 @@ export class MySpaceController {
     @Inject(OvertimeDecisions) private readonly overtime: OvertimeDecisions,
     @Inject(PerformanceReviews) private readonly reviews: PerformanceReviews,
     @Inject(Trainings) private readonly trainings: Trainings,
-    @Inject(DisciplinaryCases) private readonly cases: DisciplinaryCases,
     @Inject(MyTasks) private readonly tasks: MyTasks,
   ) {}
 
@@ -157,17 +153,6 @@ export class MySpaceController {
   @ZodResponse({ status: HttpStatus.OK, type: TrainingListResponse, description: 'Formación' })
   async myTrainings(@CurrentPrincipal() principal: Principal): Promise<TrainingListResponse> {
     return { data: await this.trainings.mine(principal) };
-  }
-
-  @Post('disciplinary-cases/read')
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Mis citaciones y decisiones; la consulta queda registrada' })
-  @ZodResponse({ status: HttpStatus.OK, type: OwnCaseListResponse, description: 'Casos' })
-  async myCases(
-    @CurrentPrincipal() principal: Principal,
-    @Meta() meta: RequestMeta,
-  ): Promise<OwnCaseListResponse> {
-    return { data: await this.cases.mine(principal, meta) };
   }
 
   @Get('tasks')

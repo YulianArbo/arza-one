@@ -18,7 +18,10 @@ const FIELDS: readonly { readonly key: keyof LaborRules; readonly label: string 
   { key: 'overtime_daily_max', label: 'Tope de horas extras por día' },
   { key: 'overtime_weekly_max', label: 'Tope de horas extras por semana' },
   { key: 'vacation_days_per_year', label: 'Días hábiles de vacaciones por año' },
-  { key: 'disciplinary_notice_days', label: 'Días hábiles entre citación y descargos' },
+  {
+    key: 'disciplinary_notice_days',
+    label: 'Días hábiles entre la notificación y los descargos (mínimo 5)',
+  },
 ];
 
 /** «Jornada de 40 h · horas extras hasta 2 al día y 12 a la semana · …». */
@@ -27,7 +30,7 @@ export function describeLaborRules(rules: LaborRules): string {
     `Jornada de ${String(rules.weekly_hours)} horas a la semana`,
     `horas extras hasta ${String(rules.overtime_daily_max)} al día y ${String(rules.overtime_weekly_max)} a la semana`,
     `${String(rules.vacation_days_per_year)} días hábiles de vacaciones por año`,
-    `${String(rules.disciplinary_notice_days)} días hábiles entre citación y descargos.`,
+    `${String(rules.disciplinary_notice_days)} días hábiles entre la notificación y los descargos.`,
   ].join(' · ');
 }
 

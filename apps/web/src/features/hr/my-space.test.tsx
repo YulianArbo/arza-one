@@ -12,7 +12,16 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
-import { B36_ID, LEAVE, MY_SPACE, NOVELTY, OVERTIME, REVIEW, TRAINING } from './hr-b36-fixtures';
+import {
+  B36_ID,
+  LEAVE,
+  MY_SPACE,
+  NOVELTY,
+  OVERTIME,
+  REVIEW,
+  TRAINING,
+  disciplinaryCaseOf,
+} from './hr-b36-fixtures';
 import { MySpace } from './my-space';
 
 // «Mi espacio» (B36): saldo de vacaciones, banda salarial (nunca el valor), solicitudes propias,
@@ -38,21 +47,7 @@ const TASK = {
   version: 1,
 };
 
-const CITATION = {
-  id: B36_ID(22),
-  code: 'DIS-2026-0001',
-  employee: { id: B36_ID(1), name: 'Ana Prueba' },
-  status: 'cited',
-  opened_on: '2026-11-10',
-  hearing_on: '2026-11-25',
-  decided_on: null,
-  decision: null,
-  facts: 'Llegó tarde cinco veces en el mes.',
-  cited_on: '2026-11-18',
-  suspension_days: null,
-  reasoning: null,
-  version: 2,
-};
+const CITATION = disciplinaryCaseOf({ id: B36_ID(22) });
 
 function serve(overrides: object = {}): SentRequest[] {
   return mockApi({
@@ -99,7 +94,7 @@ it('muestra el saldo, la banda y la citación, sin el valor del salario', async 
   show();
   expect(await screen.findByText('13,04 días')).toBeInTheDocument();
   expect(screen.getByText('Banda 2')).toBeInTheDocument();
-  expect(await screen.findByText('Llegó tarde cinco veces en el mes.')).toBeInTheDocument();
+  expect(await screen.findByText('Hechos: Llegó tarde cinco veces en el mes.')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Ir a Mi equipo' })).toHaveAttribute(
     'href',
     '/app/mi-espacio/equipo',

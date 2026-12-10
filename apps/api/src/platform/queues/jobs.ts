@@ -146,6 +146,8 @@ const hrDailyWorkJobSchema = z.object({});
 const hrAmendmentWorkJobSchema = z.object({});
 /** Certificados laborales de los retirados, por correo personal (B51, decisión 34). Del sistema. */
 const hrCertificateMailJobSchema = z.object({});
+/** Citaciones y decisiones del proceso disciplinario en PDF (B51, decisión 56). Del sistema. */
+const hrDisciplinaryPdfJobSchema = z.object({});
 const sstDailyWorkJobSchema = z.object({});
 const qmsDailyWorkJobSchema = z.object({});
 /** Alertas de renovación de marcas y dominios de Innovación (B40, decisión 6). Del sistema. */
@@ -301,6 +303,11 @@ export const JOBS = {
     queue: QUEUES.platform,
     name: 'hr.certificate-mail',
     schema: hrCertificateMailJobSchema,
+  },
+  hrDisciplinaryPdf: {
+    queue: QUEUES.platform,
+    name: 'hr.disciplinary-pdf',
+    schema: hrDisciplinaryPdfJobSchema,
   },
   sstDailyWork: {
     queue: QUEUES.platform,

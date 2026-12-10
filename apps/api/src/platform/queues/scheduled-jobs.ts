@@ -61,6 +61,14 @@ export const SCHEDULED_JOBS = [
     job: JOBS.hrCertificateMail,
     pattern: '30 * * * * *',
   },
+  // Cada 20 segundos: la citación y la decisión de un proceso disciplinario quedan en PDF poco
+  // después de que Talento humano cita o decide; el colaborador confirma la citación con su PDF
+  // listo (B51, decisión 56).
+  {
+    id: 'hr.disciplinary-pdf.every-20-seconds',
+    job: JOBS.hrDisciplinaryPdf,
+    pattern: '*/20 * * * * *',
+  },
   // Cada día a las 6:00: SST recibe el recordatorio de cada accidente sin reportar a la ARL, las
   // evaluaciones médicas que vencen en 30 días y las actividades vencidas del plan (B37).
   { id: 'sst.daily-work.daily', job: JOBS.sstDailyWork, pattern: '0 6 * * *' },

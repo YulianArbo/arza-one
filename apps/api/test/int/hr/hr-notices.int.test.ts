@@ -7,6 +7,7 @@ import { seedNotificationTemplates } from '../../../src/modules/ntf/index.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { apiDatabase } from '../support/integration-database.js';
 import { staffFixture, weekdayAfter, type Staff } from './support/people-fixture.js';
+import { citation as citationBody, fault } from './support/discipline-fixture.js';
 
 // Avisos del B36 de punta a punta: cada acción deja su evento en la bandeja de salida y, al
 // publicarse, la persona correcta recibe su aviso; quien hace la acción no se avisa a sí mismo y
@@ -104,7 +105,7 @@ it('avisa la evaluación lista, la citación sin contenido y las tareas del reti
       })
       .set('Idempotency-Key', uuidv7()),
   );
-  const hearing = { hearing_on: weekdayAfter(scenario, 12) };
+  const hearing = citationBody([await fault(scenario, staff.hr)], weekdayAfter(scenario, 12));
   await at(staff.hr, `/v1/hr/disciplinary-cases/${caseId}/actions/cite`, 1, hearing);
   await scenario
     .post('/v1/hr/offboardings', staff.hr.session, {

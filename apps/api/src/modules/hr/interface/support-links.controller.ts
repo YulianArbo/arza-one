@@ -85,4 +85,18 @@ export class HrSupportLinksController {
   ): Promise<HrLinkResponse> {
     return this.supports.disciplinaryDocument(principal, meta, { id, document });
   }
+
+  @Post('disciplinary-cases/:id/evidence/:evidenceId/download-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.disciplinary.manage')
+  @ApiOperation({ summary: 'Abrir una prueba del proceso disciplinario' })
+  @ZodResponse({ status: HttpStatus.OK, type: HrLinkResponse, description: 'Enlace temporal' })
+  async disciplinaryEvidence(
+    @CurrentPrincipal() principal: Principal,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) id: string,
+    @Param('evidenceId', UUID) evidenceId: string,
+  ): Promise<HrLinkResponse> {
+    return this.supports.disciplinaryEvidence(principal, meta, { id, evidenceId });
+  }
 }

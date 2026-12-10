@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  DISCIPLINARY_DECISIONS,
   NOVELTY_UNITS,
   PERFORMANCE_REVIEW_STATUS,
   TRAINING_KINDS,
@@ -9,13 +8,11 @@ import {
   completeMyTaskSchema,
   myTaskListResponseSchema,
   noveltyListResponseSchema,
-  ownDisciplinaryListResponseSchema,
   performanceReviewListResponseSchema,
   trainingListResponseSchema,
   type MyTask,
   type PerformanceReview,
 } from '@arza/contracts';
-import { useQuery } from '@tanstack/react-query';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -25,9 +22,8 @@ import { bogotaToday } from '../crm/labels';
 import { HrDialogForm, HrList, HrSection, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
-// «Mi espacio» (B36): novedades de nómina, evaluaciones, formación, citaciones y las tareas de
-// inducción o retiro a cargo de la persona. Del proceso disciplinario solo ve la citación y la
-// decisión de su propio caso.
+// «Mi espacio» (B36): novedades de nómina, evaluaciones, formación y las tareas de inducción o
+// retiro a cargo de la persona. Las citaciones disciplinarias están en my-discipline.tsx.
 
 export function MyNovelties(): JSX.Element {
   const query = useHrQuery('/v1/hr/me/novelties', noveltyListResponseSchema);
@@ -133,46 +129,6 @@ export function MyTrainings(): JSX.Element {
 }
 
 /** Las citaciones se leen con POST: cada consulta queda en la auditoría. */
-export function MyCitations(): JSX.Element | null {
-  const api = useApiClient();
-  const query = useQuery({
-    queryKey: ['hr', 'me', 'disciplinary'],
-    queryFn: () =>
-      api.post('/v1/hr/me/disciplinary-cases/read', {
-        body: {},
-        schema: ownDisciplinaryListResponseSchema,
-      }),
-  });
-  const cases = query.data?.data ?? [];
-  if (cases.length === 0) return null;
-  return (
-    <HrSection id="mis-citaciones" title="Citaciones de Talento humano">
-      <HrList
-        items={cases}
-        empty=""
-        keyOf={(item) => item.id}
-        render={(item) => (
-          <div className="flex flex-col gap-1">
-            <strong>
-              {item.code}
-              {item.hearing_on === null ? null : ` · Descargos el ${formatDate(item.hearing_on)}`}
-            </strong>
-            <span>{item.facts}</span>
-            {item.decision === null ? null : (
-              <span>
-                Decisión: {DISCIPLINARY_DECISIONS[item.decision]}
-                {item.suspension_days === null
-                  ? null
-                  : ` (${String(item.suspension_days)} días)`}. {item.reasoning}
-              </span>
-            )}
-          </div>
-        )}
-      />
-    </HrSection>
-  );
-}
-
 function taskPath(task: MyTask): string {
   return task.kind === 'onboarding'
     ? `/v1/hr/me/tasks/onboarding/${task.id}/actions/complete`
