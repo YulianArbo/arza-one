@@ -9,7 +9,9 @@ import { hrRefSchema } from './selection.js';
 // defensa no menor a cinco días hábiles desde la notificación, descargos escritos o verbales con
 // acta, decisión motivada y sanción proporcional prevista en el reglamento. Es información
 // restringida: va cifrada, solo la gestiona Talento humano, cada consulta queda registrada y nunca
-// sale en exportaciones. El colaborador ve su caso desde la citación, con las pruebas.
+// sale en exportaciones. El colaborador ve su caso desde la citación, con las pruebas. La decisión
+// se puede impugnar dentro de cinco días hábiles y la impugnación la resuelve la Dirección, nunca
+// quien decidió (E6.2, decisión 55).
 
 const idSchema = z.uuid();
 const dateSchema = z.iso.date();
@@ -36,6 +38,24 @@ export const DISCIPLINARY_DECISIONS = {
 export type DisciplinaryDecision = keyof typeof DISCIPLINARY_DECISIONS;
 export const disciplinaryDecisionSchema = enumOf(DISCIPLINARY_DECISIONS);
 
+/** La impugnación de la decisión (decisión 55). */
+export const APPEAL_STATUS = {
+  none: 'Sin impugnar',
+  pending: 'Impugnada: la sanción está en espera',
+  resolved: 'Impugnación resuelta',
+} as const;
+export type AppealStatus = keyof typeof APPEAL_STATUS;
+export const appealStatusSchema = enumOf(APPEAL_STATUS);
+
+/** Cómo se resolvió la impugnación: nunca agrava la sanción impugnada. */
+export const REVIEW_OUTCOMES = {
+  confirmed: 'Confirma la decisión',
+  modified: 'Cambia la sanción por una más leve',
+  revoked: 'Revoca la sanción y archiva el proceso',
+} as const;
+export type ReviewOutcome = keyof typeof REVIEW_OUTCOMES;
+export const reviewOutcomeSchema = enumOf(REVIEW_OUTCOMES);
+
 /** Cómo se defendió el colaborador (decisión 49). */
 export const HEARING_MODES = {
   verbal: 'Descargos verbales, con acta',
@@ -52,12 +72,16 @@ export const NOTICE_CHANNELS = {
 export type NoticeChannel = keyof typeof NOTICE_CHANNELS;
 export const noticeChannelSchema = enumOf(NOTICE_CHANNELS);
 
-/** Documentos del proceso: citación y decisión (generados), acta y recibido de la notificación. */
+/**
+ * Documentos del proceso: citación, decisión y respuesta a la impugnación (generados), acta y
+ * recibido de la notificación.
+ */
 export const disciplinaryDocumentSchema = z.enum([
   'citation',
   'hearing_record',
   'decision',
   'notice_receipt',
+  'review',
 ]);
 export type DisciplinaryDocument = z.infer<typeof disciplinaryDocumentSchema>;
 
@@ -86,6 +110,7 @@ export const disciplinarySummarySchema = z.object({
   hearing_on: dateSchema.nullable(),
   decided_on: dateSchema.nullable(),
   decision: disciplinaryDecisionSchema.nullable(),
+  appeal_status: appealStatusSchema,
   version: z.number().int().positive(),
 });
 export const disciplinaryListResponseSchema = z.object({
@@ -108,6 +133,14 @@ const citedCaseFields = {
   suspension_days: z.number().int().nullable(),
   suspension_starts_on: dateSchema.nullable(),
   reasoning: z.string().nullable(),
+  appeal_until: dateSchema.nullable().describe('Último día para impugnar la decisión'),
+  appeal: z.string().nullable(),
+  appealed_on: dateSchema.nullable(),
+  appealed_decision: disciplinaryDecisionSchema.nullable(),
+  appealed_suspension_days: z.number().int().nullable(),
+  review_outcome: reviewOutcomeSchema.nullable(),
+  reviewed_on: dateSchema.nullable(),
+  review_reasoning: z.string().nullable(),
 };
 
 /** El caso completo para Talento humano. Cada consulta queda en la auditoría. */

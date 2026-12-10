@@ -16,6 +16,7 @@ import {
 import { availableFile, staffFixture, weekdayAfter } from './support/people-fixture.js';
 
 const s = new AccessScenario('documentos del proceso disciplinario');
+const NOTHING = { citations: 0, decisions: 0, reviews: 0, memos: 0 };
 
 function jobs() {
   return { database: tenantWorkerDatabase(s.tenant.id), clock: systemClock, storage: storage() };
@@ -40,7 +41,7 @@ it('descarta la citación vieja si se vuelve a citar durante la conversión', as
       return samplePdf('Citación reemplazada');
     },
   });
-  expect(stale).toEqual({ citations: 0, decisions: 0 });
+  expect(stale).toEqual(NOTHING);
   expect(await row(id)).toMatchObject({ citationPdfStatus: 'pending', citationFileId: null });
   const convertHtml = vi.fn(async ({ index }: { index: string }) => {
     expect(index).toContain(next.hearing_place);
@@ -48,10 +49,7 @@ it('descarta la citación vieja si se vuelve a citar durante la conversión', as
   });
   expect(await renderDisciplinaryPdfs({ ...jobs(), convertHtml })).toMatchObject({ citations: 1 });
   expect(await row(id)).toMatchObject({ citationPdfStatus: 'ready' });
-  expect(await renderDisciplinaryPdfs({ ...jobs(), convertHtml })).toEqual({
-    citations: 0,
-    decisions: 0,
-  });
+  expect(await renderDisciplinaryPdfs({ ...jobs(), convertHtml })).toEqual(NOTHING);
   expect(convertHtml).toHaveBeenCalledTimes(1);
 });
 

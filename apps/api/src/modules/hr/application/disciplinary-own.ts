@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
+  AppealDisciplinary,
   DisciplinaryDocument,
   DownloadLinkResponse,
   OwnDisciplinaryCase,
@@ -14,6 +15,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { AttachedFileLinks, FileStorage } from '../../doc/index.js';
+import { fileAppeal } from './disciplinary-appeals.js';
 import { acknowledgeCitation } from './disciplinary-citation.js';
 import type { StepContext } from './disciplinary-step-support.js';
 import { submitDefense } from './disciplinary-steps.js';
@@ -28,8 +30,9 @@ import {
 
 // El proceso disciplinario visto por el colaborador (B36; B51, E6.1, decisiones 47 a 49): desde la
 // citación ve su caso, confirma que la recibió (desde ahí corre el término), descarga la citación,
-// todas las pruebas y la decisión, y envía sus descargos por escrito con sus pruebas. Cada
-// consulta y cada descarga quedan en la auditoría.
+// todas las pruebas y la decisión, y envía sus descargos por escrito con sus pruebas. Desde la
+// decisión puede impugnarla dentro del término (E6.2, decisión 55). Cada consulta y cada descarga
+// quedan en la auditoría.
 
 const NOT_FOUND = 'No tiene un proceso disciplinario con ese identificador.';
 
@@ -79,6 +82,15 @@ export class OwnDisciplinaryCases {
     input: SubmitDisciplinaryDefense,
   ): Promise<void> {
     await this.step(principal, meta, id, (ctx) => submitDefense(ctx, input));
+  }
+
+  async appeal(
+    principal: Principal,
+    meta: RequestMeta,
+    id: string,
+    input: AppealDisciplinary,
+  ): Promise<void> {
+    await this.step(principal, meta, id, (ctx) => fileAppeal(ctx, input));
   }
 
   async documentLink(

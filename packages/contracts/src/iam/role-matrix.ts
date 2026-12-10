@@ -78,6 +78,9 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     // Autoriza el retiro de soportes de la historia laboral; para eso debe poder verla (B51,
     // decisión 25).
     'hr.file.read',
+    // Resuelve las impugnaciones de las decisiones disciplinarias: alguien distinto de Talento
+    // humano, que decide el caso (B51, decisión 55).
+    'hr.disciplinary.review',
   ],
   // Quien administra la plataforma vigila el uso del asistente (B47, decisión 6).
   ADMIN_PLATAFORMA: ['ai.request.read'],

@@ -165,6 +165,7 @@ model Tenant {
   hrTrainingAttendance     HrTrainingAttendance[]
   hrDisciplinaryCases      HrDisciplinaryCase[]
   hrDisciplinaryFaults     HrDisciplinaryFault[]
+  hrDisciplinaryMemos      HrDisciplinaryMemo[]
   hrDisciplinaryCaseFaults HrDisciplinaryCaseFault[]
   hrDisciplinaryEvidence   HrDisciplinaryEvidence[]
   hrOffboardings           HrOffboarding[]
@@ -4390,56 +4391,57 @@ model HrSelectionEvaluation {
 
 /// Colaboradores: «por vincular» mientras se firma el contrato; «activo» desde que se vincula.
 model HrEmployee {
-  id               String                    @id @default(uuid(7)) @db.Uuid
-  tenantId         String                    @map("tenant_id") @db.Uuid
-  partyId          String                    @map("party_id") @db.Uuid
-  candidateId      String?                   @map("candidate_id") @db.Uuid
-  positionId       String                    @map("position_id") @db.Uuid
-  hireDate         DateTime                  @map("hire_date") @db.Date
-  terminationDate  DateTime?                 @map("termination_date") @db.Date
-  contractType     String                    @map("contract_type")
-  workMode         String                    @map("work_mode")
-  status           String                    @default("pending")
+  id                String                    @id @default(uuid(7)) @db.Uuid
+  tenantId          String                    @map("tenant_id") @db.Uuid
+  partyId           String                    @map("party_id") @db.Uuid
+  candidateId       String?                   @map("candidate_id") @db.Uuid
+  positionId        String                    @map("position_id") @db.Uuid
+  hireDate          DateTime                  @map("hire_date") @db.Date
+  terminationDate   DateTime?                 @map("termination_date") @db.Date
+  contractType      String                    @map("contract_type")
+  workMode          String                    @map("work_mode")
+  status            String                    @default("pending")
   /// hiring: nació de una candidatura con firma; existing: personal que ya trabajaba (B51).
-  origin           String                    @default("hiring")
-  workEmail        String                    @map("work_email")
-  personalContact  String?                   @map("personal_contact")
+  origin            String                    @default("hiring")
+  workEmail         String                    @map("work_email")
+  personalContact   String?                   @map("personal_contact")
   /// La cuenta del colaborador (Identidad); la crea la vinculación.
-  userId           String?                   @map("user_id") @db.Uuid
+  userId            String?                   @map("user_id") @db.Uuid
   /// Foto puesta por Talento Humano, independiente de la foto de la cuenta (B51, decisión 17).
-  photoFileId      String?                   @map("photo_file_id") @db.Uuid
-  activatedAt      DateTime?                 @map("activated_at") @db.Timestamptz(6)
-  activatedBy      String?                   @map("activated_by") @db.Uuid
-  closedReason     String?                   @map("closed_reason")
-  requestKey       String                    @map("request_key")
-  createdAt        DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy        String?                   @map("created_by") @db.Uuid
-  updatedAt        DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy        String?                   @map("updated_by") @db.Uuid
-  version          Int                       @default(1)
-  deletedAt        DateTime?                 @map("deleted_at") @db.Timestamptz(6)
-  tenant           Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  candidate        HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
-  contracts        HrContract[]
-  onboardingTasks  HrOnboardingTask[]
-  fileChecklist    HrFileChecklistItem[]
-  fileSupports     HrFileSupport[]
-  leaveRequests    HrLeaveRequest[]
-  overtime         HrOvertime[]
-  novelties        HrPayrollNovelty[]
-  reviews          HrPerformanceReview[]
-  trainings        HrTrainingAttendance[]
-  disciplinary     HrDisciplinaryCase[]
-  offboardings     HrOffboarding[]
-  sstIncidents     SstIncident[]
-  sstInspections   SstInspection[]
-  sstMedicalExams  SstMedicalExam[]
-  sstPpeDeliveries SstPpeDelivery[]
-  changeRequests   HrEmployeeChange[]
-  certificates     HrEmploymentCertificate[]
-  positions        HrPositionAssignment[]
-  positionReviews  HrPositionReview[]
-  amendments       HrContractAmendment[]
+  photoFileId       String?                   @map("photo_file_id") @db.Uuid
+  activatedAt       DateTime?                 @map("activated_at") @db.Timestamptz(6)
+  activatedBy       String?                   @map("activated_by") @db.Uuid
+  closedReason      String?                   @map("closed_reason")
+  requestKey        String                    @map("request_key")
+  createdAt         DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?                   @map("created_by") @db.Uuid
+  updatedAt         DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?                   @map("updated_by") @db.Uuid
+  version           Int                       @default(1)
+  deletedAt         DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  candidate         HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  contracts         HrContract[]
+  onboardingTasks   HrOnboardingTask[]
+  fileChecklist     HrFileChecklistItem[]
+  fileSupports      HrFileSupport[]
+  leaveRequests     HrLeaveRequest[]
+  overtime          HrOvertime[]
+  novelties         HrPayrollNovelty[]
+  reviews           HrPerformanceReview[]
+  trainings         HrTrainingAttendance[]
+  disciplinary      HrDisciplinaryCase[]
+  disciplinaryMemos HrDisciplinaryMemo[]
+  offboardings      HrOffboarding[]
+  sstIncidents      SstIncident[]
+  sstInspections    SstInspection[]
+  sstMedicalExams   SstMedicalExam[]
+  sstPpeDeliveries  SstPpeDelivery[]
+  changeRequests    HrEmployeeChange[]
+  certificates      HrEmploymentCertificate[]
+  positions         HrPositionAssignment[]
+  positionReviews   HrPositionReview[]
+  amendments        HrContractAmendment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
@@ -5007,6 +5009,19 @@ model HrDisciplinaryCase {
   adjustmentsEncrypted          String?                   @map("adjustments_encrypted")
   suspensionStartsOn            DateTime?                 @map("suspension_starts_on") @db.Date
   decisionPdfStatus             String                    @default("none") @map("decision_pdf_status")
+  /// Impugnación de la decisión y su respuesta (B51, E6.2, decisión 55).
+  decidedBy                     String?                   @map("decided_by") @db.Uuid
+  appealStatus                  String                    @default("none") @map("appeal_status")
+  appealEncrypted               String?                   @map("appeal_encrypted")
+  appealedOn                    DateTime?                 @map("appealed_on") @db.Date
+  appealedDecision              String?                   @map("appealed_decision")
+  appealedSuspensionDays        Int?                      @map("appealed_suspension_days")
+  reviewOutcome                 String?                   @map("review_outcome")
+  reviewReasoningEncrypted      String?                   @map("review_reasoning_encrypted")
+  reviewedOn                    DateTime?                 @map("reviewed_on") @db.Date
+  reviewedBy                    String?                   @map("reviewed_by") @db.Uuid
+  reviewPdfStatus               String                    @default("none") @map("review_pdf_status")
+  reviewFileId                  String?                   @map("review_file_id") @db.Uuid
   requestKey                    String                    @map("request_key")
   createdAt                     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy                     String?                   @map("created_by") @db.Uuid
@@ -5024,6 +5039,37 @@ model HrDisciplinaryCase {
   @@unique([tenantId, requestKey])
   @@index([tenantId, employeeId])
   @@map("hr_disciplinary_cases")
+}
+
+/// Memorando de instrucción: no es una sanción (B51, E6.2, decisión 54).
+model HrDisciplinaryMemo {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  tenantId         String     @map("tenant_id") @db.Uuid
+  code             String
+  employeeId       String     @map("employee_id") @db.Uuid
+  subjectEncrypted String     @map("subject_encrypted")
+  bodyEncrypted    String     @map("body_encrypted")
+  issuedOn         DateTime   @map("issued_on") @db.Date
+  pdfStatus        String     @default("pending") @map("pdf_status")
+  fileId           String?    @map("file_id") @db.Uuid
+  readOn           DateTime?  @map("read_on") @db.Date
+  replyEncrypted   String?    @map("reply_encrypted")
+  repliedOn        DateTime?  @map("replied_on") @db.Date
+  requestKey       String     @map("request_key")
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?    @map("created_by") @db.Uuid
+  updatedAt        DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?    @map("updated_by") @db.Uuid
+  version          Int        @default(1)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee         HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("hr_disciplinary_memos")
 }
 
 /// Faltas del Reglamento Interno de Trabajo con las sanciones que prevé (B51, decisión 51).

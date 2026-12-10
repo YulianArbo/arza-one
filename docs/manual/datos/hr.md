@@ -410,6 +410,36 @@ abogado.
 - Auditoría: `hr.disciplinary.fault_create`, `fault_update`, `cite`, `notify`, `defense`,
   `hearing`, `decide`, `read`, `read_own`, `citation_render` y `decision_render`.
 
+### Impugnación (B51, E6.2, decisión 55)
+
+- El colaborador impugna la decisión de una sanción (no un archivo) desde **Mi espacio**, una sola
+  vez y hasta el quinto día hábil después de la decisión, con sus argumentos (cifrados) y pruebas
+  nuevas. Mientras está pendiente, la sanción no se aplica y no cuenta como sanción anterior.
+- La resuelve la **Dirección** con el permiso restringido `hr.disciplinary.review`, en
+  `/app/talento-y-sst/impugnaciones`. Quien decidió el caso (`decided_by`) nunca la resuelve; la
+  base lo impide (`review_check`). Los casos decididos antes de la E6.2 no tienen `decided_by`.
+- La respuesta motivada **confirma**, cambia por una sanción **más leve** o **revoca** (archivo);
+  nunca agrava. Si queda una suspensión, empieza después del día de la respuesta.
+- Columnas nuevas del caso: `appeal_status` (sin impugnar, pendiente, resuelta), `appeal_encrypted`,
+  `appealed_on`, `appealed_decision`, `appealed_suspension_days`, `review_outcome`,
+  `review_reasoning_encrypted`, `reviewed_on`, `reviewed_by`, `review_pdf_status` y
+  `review_file_id`. El worker genera la respuesta en PDF.
+- Auditoría: `hr.disciplinary.appeal`, `review` y `review_render`.
+
+### Memorando de instrucción (B51, E6.2, decisión 54)
+
+- Talento humano (`hr.disciplinary.manage`) emite un memorando con asunto e instrucción; código
+  MEM-AAAA-NNNN; tabla `hr_disciplinary_memos` con `tenant_id`, seguridad por fila y su política de
+  borrado. **No es una sanción**: no imputa faltas ni cuenta como antecedente; si hay una falta, se
+  abre un proceso disciplinario.
+- Asunto, texto y respuesta van cifrados. El worker genera el PDF (FT-GTH-001); el colaborador lo
+  ve en **Mi espacio** cuando está listo, confirma la lectura y puede responder una vez.
+- Auditoría: `hr.disciplinary.memo_issue`, `memo_read`, `memo_read_own`, `memo_ack`, `memo_reply` y
+  `memo_render`.
+- Aviso `hr_disciplinary_update` (sin el contenido): memorando emitido, impugnación presentada (a
+  la Dirección, sin quien decidió) y respuesta a la impugnación (al colaborador). Migración
+  `20261216000000_hr_disciplinary_memos_appeals`.
+
 ## Retiro y paz y salvo
 
 - Talento humano registra motivo y último día laborado. La lista de chequeo reparte:

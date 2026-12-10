@@ -86,6 +86,7 @@ const CASE = {
   hearing_on: null,
   decided_on: null,
   decision: null,
+  appeal_status: 'none' as const,
   version: 1,
 };
 
@@ -105,6 +106,7 @@ function serve(routes: object): SentRequest[] {
     'GET /v1/auth/session': () => json(SESSION),
     'GET /v1/me/permissions': () => json(permissionsOf(HR)),
     'GET /v1/hr/employees': () => json(EMPLOYEES),
+    'GET /v1/hr/disciplinary-memos': () => json({ data: [] }),
     ...routes,
   });
 }

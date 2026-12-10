@@ -118,6 +118,12 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: 'Talento humano le envió una citación para el {{fecha}}. Consúltela en ARZA ONE › Mi espacio.',
     urgent: false,
   },
+  // B51, E6.2: memorando, impugnación y su respuesta; tampoco lleva el contenido.
+  hr_disciplinary_update: {
+    subject: 'Talento humano: {{novedad}}',
+    body: '{{novedad}}. Consúltelo en ARZA ONE.',
+    urgent: false,
+  },
   hr_offboarding_task: {
     subject: 'Tarea de un retiro: {{tarea}}',
     body: 'Un colaborador se retira y a usted le corresponde «{{tarea}}», con último día laborado el {{fecha}}. Márquela como hecha en ARZA ONE › Mi espacio.',

@@ -23,6 +23,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.performance.manage', 'write', 'Gestionar evaluaciones de desempeño'],
       ['hr.training.manage', 'write', 'Gestionar formación'],
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
+      ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],
     ],
   },

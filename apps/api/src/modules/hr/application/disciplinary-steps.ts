@@ -14,17 +14,13 @@ import {
   type StepContext,
 } from './disciplinary-step-support.js';
 import { stageDocument } from './disciplinary-staging.js';
+import { APPEAL_DAYS, SANCTIONS, assertSuspensionLength } from './disciplinary-sanctions.js';
 
 // Defensa y decisión del proceso disciplinario (B51, E6.1, decisiones 49 a 52). El colaborador
 // puede enviar sus descargos por escrito hasta el día de la diligencia. La diligencia se registra
 // desde su fecha y solo si el término de defensa se cumplió desde la notificación. La decisión
 // motivada solo da por probadas faltas imputadas y solo impone una sanción que el reglamento prevé
 // para ellas; la suspensión no pasa de 8 días la primera vez ni de dos meses si reincide (art. 112).
-
-const SANCTIONS = new Set(['warning', 'suspension', 'dismissal']);
-const FIRST_SUSPENSION_MAX = 8;
-/** Días hábiles para impugnar la decisión (decisión 55). */
-const APPEAL_DAYS = 5;
 
 function hearingOf(ctx: StepContext): string {
   if (ctx.row.hearingOn === null) throw hrConflict('El caso no tiene diligencia citada.');
@@ -127,20 +123,7 @@ async function assertSuspension(ctx: StepContext, input: DecideDisciplinary): Pr
       `La suspensión empieza después del término para impugnar: desde el ${shown(firm)}.`,
     );
   }
-  if (input.suspension_days <= FIRST_SUSPENSION_MAX) return;
-  const previous = await ctx.tx.hrDisciplinaryCase.count({
-    where: {
-      employeeId: ctx.row.employeeId,
-      id: { not: ctx.row.id },
-      status: 'decided',
-      decision: { in: [...SANCTIONS] },
-      deletedAt: null,
-    },
-  });
-  if (previous > 0) return;
-  throw hrInvalid(
-    'Es la primera sanción del colaborador: la suspensión no puede pasar de 8 días (art. 112 del CST).',
-  );
+  await assertSuspensionLength(ctx, input.suspension_days);
 }
 
 /** Decisión motivada; cierra el caso y el worker genera su PDF. */
@@ -163,6 +146,7 @@ export async function decideCase(ctx: StepContext, input: DecideDisciplinary): P
         input.suspension_starts_on === null ? null : fromCalendarDate(input.suspension_starts_on),
       reasoningEncrypted: sealed(ctx, 'reasoning', input.reasoning),
       decidedOn: fromCalendarDate(today(ctx)),
+      decidedBy: ctx.actor.userId,
       decisionPdfStatus: 'pending',
       decisionFileId: null,
     },

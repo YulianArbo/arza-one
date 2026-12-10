@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
+  appealDisciplinarySchema,
   disciplinaryDocumentSchema,
   downloadLinkResponseSchema,
   ownDisciplinaryListResponseSchema,
@@ -27,12 +28,13 @@ import { OwnDisciplinaryCases } from '../application/disciplinary-own.js';
 
 class OwnCaseListResponse extends createZodDto(ownDisciplinaryListResponseSchema) {}
 class DefenseBody extends createZodDto(submitDisciplinaryDefenseSchema) {}
+class AppealBody extends createZodDto(appealDisciplinarySchema) {}
 class LinkResponse extends createZodDto(downloadLinkResponseSchema) {}
 const UUID = new ParseUUIDPipe({ version: '7' });
 
 // El proceso disciplinario visto por el colaborador (B36; B51, E6.1): su caso desde la citación,
-// la confirmación de que la recibió, sus descargos escritos y la descarga de los documentos y de
-// todas las pruebas. Solo su propio caso; cada consulta y descarga queda registrada.
+// la confirmación de que la recibió, sus descargos escritos, la impugnación de la decisión (E6.2) y
+// la descarga de los documentos y de todas las pruebas. Solo su propio caso; cada consulta y descarga queda registrada.
 
 @ApiTags('Talento Humano')
 @Controller('v1/hr/me/disciplinary-cases')
@@ -73,6 +75,18 @@ export class MyDisciplineController {
     @Body() input: DefenseBody,
   ): Promise<void> {
     await this.cases.defend(principal, meta, id, input);
+  }
+
+  @Post(':id/actions/appeal')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Impugnar la decisión dentro de los cinco días hábiles siguientes' })
+  async appeal(
+    @CurrentPrincipal() principal: Principal,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) id: string,
+    @Body() input: AppealBody,
+  ): Promise<void> {
+    await this.cases.appeal(principal, meta, id, input);
   }
 
   @Post(':id/documents/:document/download-link')
