@@ -8,7 +8,11 @@ import {
   requestOvertimeSchema,
 } from './absences.js';
 import { createReviewSchema, recordAttendanceSchema, scoreReviewSchema } from './development.js';
-import { decideDisciplinarySchema, openDisciplinarySchema } from './discipline.js';
+import {
+  decideDisciplinarySchema,
+  openDisciplinarySchema,
+  recordHearingSchema,
+} from './discipline-steps.js';
 import { DEFAULT_LABOR_RULES, laborRulesSchema } from './labor-rules.js';
 import { OFFBOARDING_ITEMS, startOffboardingSchema } from './offboarding.js';
 import { registerNoveltySchema } from './payroll.js';
@@ -17,14 +21,20 @@ import { NOVELTY_FILE_COLUMNS, noveltiesCsv, noveltiesFileName } from './payroll
 const ID = '01900000-0000-7000-8000-000000000001';
 
 describe('reglas laborales (decisiones 4, 5 y 8 del B36)', () => {
-  it('trae 40 horas, 2 y 12 horas extras, 15 días de vacaciones y 3 días de citación', () => {
+  it('trae 40 horas, 2 y 12 horas extras, 15 días de vacaciones y 5 días de defensa', () => {
     expect(laborRulesSchema.parse(DEFAULT_LABOR_RULES)).toEqual({
       weekly_hours: 40,
       overtime_daily_max: 2,
       overtime_weekly_max: 12,
       vacation_days_per_year: 15,
-      disciplinary_notice_days: 3,
+      disciplinary_notice_days: 5,
     });
+  });
+
+  it('no deja un término de defensa menor a cinco días (art. 115 del CST)', () => {
+    expect(
+      laborRulesSchema.safeParse({ ...DEFAULT_LABOR_RULES, disciplinary_notice_days: 4 }).success,
+    ).toBe(false);
   });
 
   it('no deja un tope diario mayor que el semanal', () => {
@@ -109,19 +119,36 @@ describe('proceso disciplinario (debido proceso)', () => {
     );
   });
 
-  it('solo la suspensión lleva días', () => {
-    const reasoning = 'Se comprobó el incumplimiento reiterado del horario.';
-    expect(decideDisciplinarySchema.safeParse({ decision: 'suspension', reasoning }).success).toBe(
-      false,
-    );
+  it('solo la suspensión lleva días y fecha de inicio, y el archivo no da faltas por probadas', () => {
+    const reasoning =
+      'Se comprobó el incumplimiento reiterado del horario con el control de acceso.';
+    const proven = { proven_fault_ids: [ID], reasoning };
+    const parse = (input: object) => decideDisciplinarySchema.safeParse(input).success;
+    expect(parse({ decision: 'suspension', ...proven, suspension_days: 2 })).toBe(false);
+    expect(parse({ decision: 'warning', ...proven, suspension_days: 2 })).toBe(false);
+    expect(parse({ decision: 'warning', reasoning })).toBe(false);
+    expect(parse({ decision: 'archive', ...proven })).toBe(false);
+    expect(parse({ decision: 'archive', reasoning })).toBe(true);
     expect(
-      decideDisciplinarySchema.safeParse({ decision: 'warning', suspension_days: 2, reasoning })
-        .success,
-    ).toBe(false);
-    expect(
-      decideDisciplinarySchema.safeParse({ decision: 'suspension', suspension_days: 2, reasoning })
-        .success,
+      parse({
+        decision: 'suspension',
+        ...proven,
+        suspension_days: 2,
+        suspension_starts_on: '2026-12-21',
+      }),
     ).toBe(true);
+  });
+
+  it('los descargos verbales llevan resumen y acta; la inasistencia, su constancia', () => {
+    const parse = (input: object) => recordHearingSchema.safeParse(input).success;
+    expect(parse({ mode: 'verbal', statement: 'Reconoce los retrasos.' })).toBe(false);
+    expect(
+      parse({ mode: 'verbal', statement: 'Reconoce los retrasos.', hearing_record_file_id: ID }),
+    ).toBe(true);
+    expect(parse({ mode: 'absent' })).toBe(false);
+    expect(parse({ mode: 'absent', hearing_record_file_id: ID })).toBe(true);
+    expect(parse({ mode: 'written', statement: 'Texto que no aplica.' })).toBe(false);
+    expect(parse({ mode: 'written' })).toBe(true);
   });
 });
 

@@ -5,7 +5,8 @@ import { v7 as uuidv7 } from 'uuid';
 
 import { createdId, expenseBody, keyed, ledgerBasics } from '../../fin/support/ledger-steps.js';
 import { candidateFixture } from '../../hr/support/candidate-fixture.js';
-import { availableFile, staffFixture, weekdayAfter } from '../../hr/support/people-fixture.js';
+import { citedWithEvidence } from '../../hr/support/discipline-fixture.js';
+import { availableFile, staffFixture } from '../../hr/support/people-fixture.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
 import { consentFor, organizationBody, personBody } from '../../party/support/party-scenario.js';
 import {
@@ -266,16 +267,17 @@ const HR: Record<string, SupportLink> = {
     denied: 'DIRECCION',
     prepare: async (s) => {
       const staff = await staffFixture(s, `soporte-descargos-${uuidv7().slice(-6)}`);
-      const facts = 'Incumplió el horario cinco veces en el mes, según el control de acceso.';
-      const opened = { employee_id: staff.workerEmployeeId, facts };
-      const id = await createdId(keyed(s, staff.hr, '/v1/hr/disciplinary-cases', opened));
-      const cite = {
-        hearing_on: weekdayAfter(s, 12),
-        citation_file_id: await availableFile(s, staff.hr),
-      };
-      const path = `/v1/hr/disciplinary-cases/${id}`;
-      await at(s, `${path}/actions/cite`, staff.hr, 1, cite).expect(204);
-      return `${path}/documents/citation/download-link`;
+      const { id } = await citedWithEvidence(s, staff);
+      return `/v1/hr/disciplinary-cases/${id}/documents/citation/download-link`;
+    },
+  },
+  '/v1/hr/disciplinary-cases/{id}/evidence/{evidenceId}/download-link': {
+    reader: 'TALENTO_HUMANO',
+    denied: 'DIRECCION',
+    prepare: async (s) => {
+      const staff = await staffFixture(s, `prueba-descargos-${uuidv7().slice(-6)}`);
+      const { id, evidenceId } = await citedWithEvidence(s, staff);
+      return `/v1/hr/disciplinary-cases/${id}/evidence/${evidenceId}/download-link`;
     },
   },
 };

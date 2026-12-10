@@ -4,8 +4,8 @@ import type {
   DecideDisciplinary,
   DisciplinaryCase,
   DisciplinarySummary,
+  NotifyDisciplinary,
   OpenDisciplinary,
-  OwnDisciplinaryCase,
   RecordHearing,
 } from '@arza/contracts';
 
@@ -20,26 +20,23 @@ import { idempotencyKeyReused } from '../../../platform/http/idempotency-key.js'
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { bogotaToday, fromCalendarDate, nextBusinessCode } from '../../core/index.js';
+import { FileStorage } from '../../doc/index.js';
 import {
   auditHr,
-  employeeOfUser,
   employeeRefsById,
   hrNotFound,
   lockKey,
   requireActiveEmployee,
   type HrActor,
 } from './hr-support.js';
-import { citeCase, decideCase, recordHearing, type StepContext } from './disciplinary-steps.js';
-import {
-  disciplinaryContext,
-  disciplinarySummaries,
-  fullCase,
-  ownCase,
-} from './disciplinary-views.js';
+import { citeCase, notifyOnPaper } from './disciplinary-citation.js';
+import type { StepContext } from './disciplinary-step-support.js';
+import { decideCase, recordHearing } from './disciplinary-steps.js';
+import { disciplinaryContext, disciplinarySummaries, fullCase } from './disciplinary-views.js';
 
-// Proceso disciplinario (B36, ficha 17.13, decisión 8). Información restringida: solo Talento
-// humano lo gestiona (hr.disciplinary.manage), cada lectura del caso completo queda en la auditoría
-// y nunca sale en exportaciones. El colaborador ve su caso desde la citación.
+// Proceso disciplinario (B36, ficha 17.13, decisión 8; B51, E6.1). Información restringida: solo
+// Talento humano lo gestiona (hr.disciplinary.manage), cada lectura del caso completo queda en la
+// auditoría y nunca sale en exportaciones. Lo que ve y hace el colaborador está en disciplinary-own.
 
 const CASES = { name: 'Procesos disciplinarios', prefix: 'DIS', padding: 4 } as const;
 
@@ -60,6 +57,7 @@ export class DisciplinaryCases {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(FieldCipher) private readonly cipher: FieldCipher,
+    @Inject(FileStorage) private readonly storage: FileStorage,
   ) {}
 
   async open(
@@ -138,30 +136,7 @@ export class DisciplinaryCases {
         entityId: row.id,
         changes: { code: row.code },
       });
-      return fullCase(this.cipher, row, name ?? 'Colaborador');
-    });
-  }
-
-  /** Los casos propios desde la citación; la consulta también queda registrada. */
-  async mine(principal: Principal, meta: RequestMeta): Promise<OwnDisciplinaryCase[]> {
-    const actor: HrActor = { ...principal, at: this.clock.now(), meta };
-    return this.database.withTenant(principal, async (tx) => {
-      const own = await employeeOfUser(tx, principal.userId);
-      if (own === null) return [];
-      const rows = await tx.hrDisciplinaryCase.findMany({
-        where: { employeeId: own.id, deletedAt: null, status: { not: 'opened' } },
-        orderBy: [{ openedOn: 'desc' }, { id: 'asc' }],
-      });
-      for (const row of rows) {
-        await auditHr(tx, actor, {
-          action: 'hr.disciplinary.read_own',
-          entityType: 'hr_disciplinary_case',
-          entityId: row.id,
-          changes: { code: row.code },
-        });
-      }
-      const name = (await employeeRefsById(tx, [own.id])).get(own.id)?.name ?? 'Colaborador';
-      return rows.map((row) => ownCase(this.cipher, row, name));
+      return fullCase(tx, this.cipher, row, name ?? 'Colaborador');
     });
   }
 
@@ -172,6 +147,15 @@ export class DisciplinaryCases {
     input: CiteDisciplinary,
   ): Promise<void> {
     await this.step(principal, meta, target, (ctx) => citeCase(ctx, input));
+  }
+
+  async notify(
+    principal: Principal,
+    meta: RequestMeta,
+    target: CaseTarget,
+    input: NotifyDisciplinary,
+  ): Promise<void> {
+    await this.step(principal, meta, target, (ctx) => notifyOnPaper(ctx, input));
   }
 
   async hearing(
@@ -202,7 +186,7 @@ export class DisciplinaryCases {
     await this.database.withTenant(principal, async (tx) => {
       const row = await requireCase(tx, target.id);
       if (row.version !== target.version) throw versionConflict();
-      await run({ tx, principal, actor, cipher: this.cipher, row });
+      await run({ tx, principal, actor, cipher: this.cipher, storage: this.storage, row });
     });
   }
 }

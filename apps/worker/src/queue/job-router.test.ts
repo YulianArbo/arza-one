@@ -128,6 +128,7 @@ describe('enrutador de trabajos de documentos y avisos', () => {
       JOBS.hrDailyWork,
       JOBS.hrAmendmentWork,
       JOBS.hrCertificateMail,
+      JOBS.hrDisciplinaryPdf,
       JOBS.sstDailyWork,
       JOBS.qmsDailyWork,
       JOBS.qmsIndicatorWork,

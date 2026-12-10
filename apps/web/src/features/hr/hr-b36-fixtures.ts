@@ -1,4 +1,6 @@
 import type {
+  DisciplinaryCase,
+  DisciplinaryFault,
   LeaveRequest,
   MySpace,
   Offboarding,
@@ -150,3 +152,47 @@ export const OFFBOARDING: Offboarding = {
   can_clear: true,
   version: 3,
 };
+
+/** Una falta ficticia del reglamento interno (B51, E6.1). */
+export const FAULT: DisciplinaryFault = {
+  id: B36_ID(90),
+  article: 'Artículo 45, numeral 3',
+  description: 'Llegar tarde sin justificación.',
+  severity: 'minor',
+  sanctions: ['warning', 'suspension'],
+  active: true,
+  version: 1,
+};
+
+/** Un proceso disciplinario ficticio, citado y con la citación lista. */
+export function disciplinaryCaseOf(overrides: Partial<DisciplinaryCase> = {}): DisciplinaryCase {
+  return {
+    id: B36_ID(50),
+    code: 'DIS-2026-0001',
+    employee: ANA,
+    status: 'cited',
+    opened_on: '2026-11-10',
+    hearing_on: '2026-11-25',
+    decided_on: null,
+    decision: null,
+    version: 2,
+    facts: 'Llegó tarde cinco veces en el mes.',
+    faults: [{ ...FAULT, proven: false }],
+    cited_on: '2026-11-18',
+    hearing_time: '09:30',
+    hearing_place: 'Sala de juntas',
+    notified_on: null,
+    notified_via: null,
+    written_defense: null,
+    hearing_mode: null,
+    evidence: [],
+    documents: ['citation'],
+    suspension_days: null,
+    suspension_starts_on: null,
+    reasoning: null,
+    statement: null,
+    union_representatives: null,
+    adjustments: null,
+    ...overrides,
+  };
+}

@@ -21,6 +21,7 @@ import { OffboardingAdmin } from './hr-admin-offboarding';
 import { PayrollAdmin } from './hr-admin-payroll';
 import {
   B36_ID,
+  FAULT,
   LEAVE,
   NOVELTY,
   OFFBOARDING,
@@ -28,6 +29,7 @@ import {
   OVERTIME,
   REVIEW,
   TRAINING,
+  disciplinaryCaseOf,
 } from './hr-b36-fixtures';
 
 // Pantallas de Talento humano del B36: ausencias de la empresa, novedades por mes con su cierre,
@@ -87,17 +89,16 @@ const CASE = {
   version: 1,
 };
 
-const CASE_DETAIL = {
+const CASE_DETAIL = disciplinaryCaseOf({
   ...CASE,
+  status: 'opened',
   facts: 'Llegó tarde cinco veces.',
+  faults: [],
   cited_on: null,
-  citation_file_id: null,
-  statement: null,
-  hearing_record_file_id: null,
-  suspension_days: null,
-  reasoning: null,
-  decision_file_id: null,
-};
+  hearing_time: null,
+  hearing_place: null,
+  documents: [],
+});
 
 function serve(routes: object): SentRequest[] {
   return mockApi({
@@ -185,29 +186,55 @@ it('registra y retira una novedad y cierra el mes', async () => {
   expect(sentTo(sent, '/actions/withdraw')?.headers['If-Match']).toBe('"1"');
 });
 
-it('abre un proceso, muestra el caso descifrado y cita a descargos', async () => {
+it('muestra el caso descifrado, cita a descargos y cierra el detalle viejo', async () => {
+  let cited = false;
   const sent = serve({
-    'GET /v1/hr/disciplinary-cases': () => json({ data: [CASE] }),
-    'POST /v1/hr/disciplinary-cases': () => json({ id: B36_ID(62) }, 201),
+    'GET /v1/hr/disciplinary-cases': () =>
+      json({ data: [cited ? { ...CASE, version: CASE.version + 1 } : CASE] }),
+    'GET /v1/hr/disciplinary-faults': () => json({ data: [FAULT] }),
     [`POST /v1/hr/disciplinary-cases/${CASE.id}/read`]: () => json(CASE_DETAIL),
-    [`POST /v1/hr/disciplinary-cases/${CASE.id}/actions/cite`]: () => noContent(),
+    [`POST /v1/hr/disciplinary-cases/${CASE.id}/actions/cite`]: () => {
+      cited = true;
+      return noContent();
+    },
   });
   show(<DisciplineAdmin />);
   await userEvent.click(await screen.findByRole('button', { name: 'Ver el caso DIS-2026-0001' }));
   expect(await screen.findByText('Hechos: Llegó tarde cinco veces.')).toBeInTheDocument();
-  let dialog = await openDialog('Citar a descargos');
-  await userEvent.type(within(dialog).getByLabelText('Fecha de los descargos'), '2026-12-01');
+  const dialog = await openDialog('Citar a descargos');
+  const field = (label: string) => within(dialog).getByLabelText(label);
+  await userEvent.type(field('Fecha de la diligencia de descargos'), '2026-12-01');
+  await userEvent.type(field('Hora (por ejemplo 09:30)'), '09:30');
+  await userEvent.type(field('Lugar o enlace de la diligencia'), 'Sala de juntas');
+  await userEvent.click(field(FAULT.article));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Citar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/cite')?.body).toEqual({
       hearing_on: '2026-12-01',
-      citation_file_id: null,
+      hearing_time: '09:30',
+      hearing_place: 'Sala de juntas',
+      fault_ids: [FAULT.id],
+      evidence_file_ids: [],
     });
   });
-  dialog = await openDialog('Abrir proceso');
+  // Con la nueva versión del caso, el detalle abierto se cierra para no mostrar datos viejos.
+  await vi.waitFor(() => {
+    expect(screen.queryByText('Hechos: Llegó tarde cinco veces.')).not.toBeInTheDocument();
+  });
+  expect(screen.getByRole('button', { name: 'Ver el caso DIS-2026-0001' })).toBeEnabled();
+});
+
+it('abre un proceso disciplinario con los hechos', async () => {
+  const sent = serve({
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [CASE] }),
+    'GET /v1/hr/disciplinary-faults': () => json({ data: [FAULT] }),
+    'POST /v1/hr/disciplinary-cases': () => json({ id: B36_ID(62) }, 201),
+  });
+  show(<DisciplineAdmin />);
+  const dialog = await openDialog('Abrir proceso');
   await userEvent.selectOptions(within(dialog).getByLabelText('Colaborador'), B36_ID(1));
   await userEvent.type(
-    within(dialog).getByLabelText('Hechos'),
+    within(dialog).getByLabelText('Hechos, conductas u omisiones'),
     'Incumplió el horario cinco veces.',
   );
   await userEvent.click(within(dialog).getByRole('button', { name: 'Abrir proceso' }));

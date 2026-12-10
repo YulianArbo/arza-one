@@ -35,6 +35,7 @@ export function HrDialogForm<T>(props: {
   readonly fields: readonly HrField[];
   /** Soporte que se sube en la misma pantalla (B51, E3). */
   readonly attachment?: HrAttachment;
+  readonly attachments?: readonly HrAttachment[];
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
   readonly run: (input: T, csrfToken: string) => Promise<unknown>;
@@ -52,6 +53,7 @@ export function HrDialogForm<T>(props: {
         <HrForm
           fields={props.fields}
           attachment={props.attachment}
+          attachments={props.attachments}
           schema={props.schema}
           {...(props.prepare === undefined ? {} : { prepare: props.prepare })}
           run={props.run}

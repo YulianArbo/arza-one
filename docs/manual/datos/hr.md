@@ -374,15 +374,41 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 
 ## Proceso disciplinario (información restringida)
 
+Artículo 115 del CST, modificado por el artículo 7 de la Ley 2466 de 2025 (B51, E6.1, decisiones
+45 a 53 y 56). Los textos de la citación y la decisión los aprobó el propietario; no los validó un
+abogado.
+
 - Solo Talento humano (`hr.disciplinary.manage`). Código DIS-AAAA-NNNN.
-- Pasos en orden: apertura con los hechos → citación (la diligencia, al menos 3 días hábiles
-  después) → descargos con el acta firmada → decisión motivada (llamado de atención, suspensión
-  de 1 a 60 días, terminación con justa causa o archivo).
-- Hechos, descargos y motivación van **cifrados** en la base. Ver el caso completo queda
-  registrado en la auditoría (`hr.disciplinary.read`); nada de esto sale en exportaciones.
+- **Faltas del reglamento** (`hr_disciplinary_faults`): artículo y numeral, texto, gravedad (leve,
+  grave, gravísima) y sanciones previstas (llamado de atención, suspensión, terminación). Un
+  artículo no se repite; una falta inactiva no se imputa.
+- Pasos en orden: apertura con los hechos → **citación** (comunicación formal de apertura con
+  fecha, hora y lugar de la diligencia, faltas imputadas y pruebas) → **notificación** → diligencia
+  → **decisión motivada**.
+- **Término**: la diligencia queda al menos 5 días hábiles completos después de la notificación
+  (regla laboral `disciplinary_notice_days`, mínimo 5). Citar de nuevo exige notificar de nuevo.
+- **Notificación**: el colaborador confirma en Mi espacio que recibió la citación (solo cuando su
+  PDF ya existe), o Talento humano registra la entrega impresa con el recibido firmado.
+- **Pruebas** (`hr_disciplinary_evidence`): de la empresa al citar, del colaborador con sus
+  descargos o en la diligencia. Ambas partes las ven y descargan; cada descarga queda auditada.
+- **Diligencia**: descargos verbales con acta firmada, escritos (enviados desde Mi espacio hasta el
+  día citado) o inasistencia con constancia firmada; se registran los representantes sindicales y
+  los ajustes razonables.
+- **Decisión**: marca las faltas probadas (`hr_disciplinary_case_faults`) y solo impone una sanción
+  prevista para ellas (art. 114); sin faltas probadas, archivo. Suspensión de hasta 8 días la
+  primera vez y hasta 60 con una sanción anterior (art. 112), desde el día siguiente al término de
+  5 días hábiles para impugnar.
+- **Documentos**: el worker genera en PDF la citación (FT-GTH-001) y la decisión
+  (`citation_pdf_status`, `decision_pdf_status`); la API deja el documento armado en el
+  almacenamiento privado y el worker solo lo convierte, sin la llave de cifrado.
+- Hechos, descargos, defensa escrita, representantes, ajustes y motivación van **cifrados** en la
+  base. Ver el caso completo queda registrado en la auditoría (`hr.disciplinary.read`); nada de
+  esto sale en exportaciones.
 - El colaborador recibe un aviso de citación sin el contenido y, en **Mi espacio**, ve la
-  citación, los hechos y la decisión de su caso (no el resumen de descargos). Su consulta también
-  queda registrada.
+  citación, las faltas, las pruebas y la decisión de su caso (no el resumen de los descargos
+  verbales). Su consulta también queda registrada.
+- Auditoría: `hr.disciplinary.fault_create`, `fault_update`, `cite`, `notify`, `defense`,
+  `hearing`, `decide`, `read`, `read_own`, `citation_render` y `decision_render`.
 
 ## Retiro y paz y salvo
 

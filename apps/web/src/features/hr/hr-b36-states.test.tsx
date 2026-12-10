@@ -19,8 +19,10 @@ import { OffboardingAdmin } from './hr-admin-offboarding';
 import { PayrollAdmin } from './hr-admin-payroll';
 import {
   B36_ID,
+  FAULT,
   LEAVE,
   MY_SPACE,
+  disciplinaryCaseOf,
   OFFBOARDING,
   OPEN_PERIOD,
   OVERTIME,
@@ -67,10 +69,9 @@ function show(ui: ReactNode): void {
   renderWithApi(<Screen>{ui}</Screen>);
 }
 
-const DECIDED_CASE = {
+const DECIDED_CASE = disciplinaryCaseOf({
   id: B36_ID(70),
   code: 'DIS-2026-0002',
-  employee: { id: B36_ID(1), name: 'Ana Prueba' },
   status: 'decided',
   opened_on: '2026-11-01',
   hearing_on: '2026-11-10',
@@ -78,10 +79,15 @@ const DECIDED_CASE = {
   decision: 'suspension',
   facts: 'Faltó tres días sin aviso.',
   cited_on: '2026-11-03',
+  notified_on: '2026-11-03',
+  notified_via: 'platform',
+  hearing_mode: 'verbal',
+  documents: ['citation', 'decision'],
   suspension_days: 2,
+  suspension_starts_on: '2026-11-20',
   reasoning: 'Se comprobaron las faltas.',
   version: 4,
-};
+});
 
 const SPACE_ROUTES = {
   'GET /v1/hr/leave-types': () => json({ data: [] }),
@@ -225,43 +231,59 @@ it('el retiro con activos pendientes no ofrece paz y salvo y se puede anular', a
   });
 });
 
-it('registra los descargos y la decisión de suspensión', async () => {
+it('decide con las faltas probadas y la suspensión', async () => {
   const heard = { ...DECIDED_CASE, status: 'heard', decision: null, decided_on: null, version: 3 };
-  const cited = { ...heard, id: B36_ID(74), code: 'DIS-2026-0003', status: 'cited', version: 2 };
   const sent = serve({
-    'GET /v1/hr/disciplinary-cases': () => json({ data: [heard, cited] }),
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [heard] }),
+    'GET /v1/hr/disciplinary-faults': () => json({ data: [] }),
+    [`POST /v1/hr/disciplinary-cases/${heard.id}/read`]: () => json(heard),
     [`POST /v1/hr/disciplinary-cases/${heard.id}/actions/decide`]: () => noContent(),
-    [`POST /v1/hr/disciplinary-cases/${cited.id}/actions/hearing`]: () => noContent(),
   });
   show(<DisciplineAdmin />);
+  expect(await screen.findByText('Abra el caso para valorar las pruebas y decidir.')).toBeVisible();
+  await userEvent.click(screen.getByRole('button', { name: 'Ver el caso DIS-2026-0002' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Decidir' }));
-  let dialog = await screen.findByRole('dialog');
-  await userEvent.selectOptions(within(dialog).getByLabelText('Decisión'), 'suspension');
-  await userEvent.type(within(dialog).getByLabelText('Días de suspensión'), '2');
+  const dialog = await screen.findByRole('dialog');
+  const field = (label: string) => within(dialog).getByLabelText(label);
+  await userEvent.click(field(FAULT.article));
+  await userEvent.selectOptions(field('Decisión'), 'suspension');
+  await userEvent.type(field('Días de suspensión'), '2');
+  await userEvent.type(field('Inicio de la suspensión'), '2026-12-15');
   await userEvent.type(
-    within(dialog).getByLabelText('Motivación'),
-    'Se comprobaron las faltas reiteradas.',
+    field('Motivación'),
+    'Se comprobaron las faltas reiteradas con el control de acceso.',
   );
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar decisión' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/decide')?.body).toMatchObject({
       decision: 'suspension',
+      proven_fault_ids: [FAULT.id],
       suspension_days: 2,
-      decision_file_id: null,
+      suspension_starts_on: '2026-12-15',
     });
   });
-  await userEvent.click(await screen.findByRole('button', { name: 'Registrar descargos' }));
-  dialog = await screen.findByRole('dialog');
-  await userEvent.type(
-    within(dialog).getByLabelText('Resumen de los descargos'),
-    'Reconoce las faltas.',
-  );
-  await userEvent.type(within(dialog).getByLabelText('Identificador del acta firmada'), B36_ID(75));
+});
+
+it('registra la diligencia con descargos escritos', async () => {
+  const cited = { ...DECIDED_CASE, status: 'cited', decision: null, decided_on: null, version: 2 };
+  const sent = serve({
+    'GET /v1/hr/disciplinary-cases': () => json({ data: [cited] }),
+    'GET /v1/hr/disciplinary-faults': () => json({ data: [] }),
+    [`POST /v1/hr/disciplinary-cases/${cited.id}/actions/hearing`]: () => noContent(),
+  });
+  show(<DisciplineAdmin />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Registrar diligencia' }));
+  const dialog = await screen.findByRole('dialog');
+  await userEvent.selectOptions(within(dialog).getByLabelText('Cómo se defendió'), 'written');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/hearing')?.body).toEqual({
-      statement: 'Reconoce las faltas.',
-      hearing_record_file_id: B36_ID(75),
+      mode: 'written',
+      statement: null,
+      hearing_record_file_id: null,
+      union_representatives: null,
+      adjustments: null,
+      evidence_file_ids: [],
     });
   });
 });

@@ -11,7 +11,8 @@ import { useHrQuery } from './hr-queries';
 import { MyLeaves, MyOvertime } from './my-space-absences';
 import { MyAudits, MyIndicators, MyQualityActions } from '../quality/my-quality';
 import { MySst } from '../sst/my-sst';
-import { MyCitations, MyNovelties, MyReviews, MyTasks, MyTrainings } from './my-space-records';
+import { MyCitations } from './my-discipline';
+import { MyNovelties, MyReviews, MyTasks, MyTrainings } from './my-space-records';
 
 // «Mi espacio» (B36, autoservicio del colaborador, ficha 17.13). Del salario solo se muestra la
 // banda (decisión 11); el contrato firmado se descarga con un enlace temporal.

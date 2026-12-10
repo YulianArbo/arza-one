@@ -1,17 +1,18 @@
 import { z } from 'zod';
 
+import { disciplinaryFaultSchema } from './discipline-faults.js';
 import { hrRefSchema } from './selection.js';
 
-// Proceso disciplinario con debido proceso (B36, ficha 17.13, decisión 8; Código Sustantivo del
-// Trabajo y RIT-001). Los pasos van en orden y ninguno se salta: apertura → citación → descargos →
-// decisión motivada. Entre la citación y la diligencia de descargos pasan al menos los días
-// hábiles del parámetro «Reglas laborales». Es información restringida: va cifrada, solo la
-// gestiona Talento humano, cada consulta queda registrada y nunca sale en exportaciones. El
-// colaborador ve en «Mi espacio» la citación y la decisión de su caso, no las notas internas.
+// Proceso disciplinario con debido proceso (B36, decisión 8; B51, E6.1, decisiones 45 a 53 y 56).
+// Sigue el artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7 de la Ley
+// 2466 de 2025: apertura con los hechos por escrito, traslado de todas las pruebas, un término de
+// defensa no menor a cinco días hábiles desde la notificación, descargos escritos o verbales con
+// acta, decisión motivada y sanción proporcional prevista en el reglamento. Es información
+// restringida: va cifrada, solo la gestiona Talento humano, cada consulta queda registrada y nunca
+// sale en exportaciones. El colaborador ve su caso desde la citación, con las pruebas.
 
 const idSchema = z.uuid();
 const dateSchema = z.iso.date();
-const textSchema = (min: number, max: number) => z.string().trim().min(min).max(max);
 
 function enumOf<T extends Record<string, unknown>>(labels: T) {
   return z.enum(Object.keys(labels) as [keyof T & string, ...(keyof T & string)[]]);
@@ -35,6 +36,46 @@ export const DISCIPLINARY_DECISIONS = {
 export type DisciplinaryDecision = keyof typeof DISCIPLINARY_DECISIONS;
 export const disciplinaryDecisionSchema = enumOf(DISCIPLINARY_DECISIONS);
 
+/** Cómo se defendió el colaborador (decisión 49). */
+export const HEARING_MODES = {
+  verbal: 'Descargos verbales, con acta',
+  written: 'Descargos por escrito',
+  absent: 'No se presentó ni envió descargos',
+} as const;
+export type HearingMode = keyof typeof HEARING_MODES;
+export const hearingModeSchema = enumOf(HEARING_MODES);
+
+export const NOTICE_CHANNELS = {
+  platform: 'En la plataforma',
+  paper: 'Entregada impresa',
+} as const;
+export type NoticeChannel = keyof typeof NOTICE_CHANNELS;
+export const noticeChannelSchema = enumOf(NOTICE_CHANNELS);
+
+/** Documentos del proceso: citación y decisión (generados), acta y recibido de la notificación. */
+export const disciplinaryDocumentSchema = z.enum([
+  'citation',
+  'hearing_record',
+  'decision',
+  'notice_receipt',
+]);
+export type DisciplinaryDocument = z.infer<typeof disciplinaryDocumentSchema>;
+
+/** Una prueba del proceso: de la empresa (trasladada al colaborador) o aportada por él. */
+export const disciplinaryEvidenceSchema = z.object({
+  id: idSchema,
+  party: z.enum(['company', 'employee']),
+  file_name: z.string(),
+  added_on: dateSchema,
+});
+export type DisciplinaryEvidence = z.infer<typeof disciplinaryEvidenceSchema>;
+
+/** Falta imputada en el proceso; `proven` se fija al decidir. */
+export const caseFaultSchema = disciplinaryFaultSchema
+  .pick({ id: true, article: true, description: true, severity: true, sanctions: true })
+  .extend({ proven: z.boolean() });
+export type CaseFault = z.infer<typeof caseFaultSchema>;
+
 /** Lo que cualquiera con acceso al caso puede ver de él. */
 export const disciplinarySummarySchema = z.object({
   id: idSchema,
@@ -51,70 +92,38 @@ export const disciplinaryListResponseSchema = z.object({
   data: z.array(disciplinarySummarySchema),
 });
 
-/** El caso completo para Talento humano. Cada consulta queda en la auditoría. */
-/** Documentos firmados del proceso: citación, acta de descargos y decisión. */
-export const disciplinaryDocumentSchema = z.enum(['citation', 'hearing_record', 'decision']);
-export type DisciplinaryDocument = z.infer<typeof disciplinaryDocumentSchema>;
-
-export const disciplinaryCaseSchema = disciplinarySummarySchema.extend({
+/** Lo que el colaborador y Talento humano ven del caso desde la citación. */
+const citedCaseFields = {
   facts: z.string(),
+  faults: z.array(caseFaultSchema),
   cited_on: dateSchema.nullable(),
-  citation_file_id: idSchema.nullable(),
-  statement: z.string().nullable().describe('Resumen de los descargos'),
-  hearing_record_file_id: idSchema.nullable().describe('Acta de descargos firmada'),
+  hearing_time: z.string().nullable(),
+  hearing_place: z.string().nullable(),
+  notified_on: dateSchema.nullable(),
+  notified_via: noticeChannelSchema.nullable(),
+  written_defense: z.string().nullable(),
+  hearing_mode: hearingModeSchema.nullable(),
+  evidence: z.array(disciplinaryEvidenceSchema),
+  documents: z.array(disciplinaryDocumentSchema),
   suspension_days: z.number().int().nullable(),
+  suspension_starts_on: dateSchema.nullable(),
   reasoning: z.string().nullable(),
-  decision_file_id: idSchema.nullable(),
+};
+
+/** El caso completo para Talento humano. Cada consulta queda en la auditoría. */
+export const disciplinaryCaseSchema = disciplinarySummarySchema.extend({
+  ...citedCaseFields,
+  statement: z.string().nullable().describe('Resumen de los descargos verbales'),
+  union_representatives: z.string().nullable(),
+  adjustments: z.string().nullable().describe('Ajustes razonables por discapacidad'),
 });
 
 /** Lo que ve el colaborador de su propio caso, desde la citación. */
-export const ownDisciplinaryCaseSchema = disciplinarySummarySchema.extend({
-  facts: z.string(),
-  cited_on: dateSchema.nullable(),
-  suspension_days: z.number().int().nullable(),
-  reasoning: z.string().nullable(),
-});
+export const ownDisciplinaryCaseSchema = disciplinarySummarySchema.extend(citedCaseFields);
 export const ownDisciplinaryListResponseSchema = z.object({
   data: z.array(ownDisciplinaryCaseSchema),
 });
 
-export const openDisciplinarySchema = z.strictObject({
-  employee_id: idSchema,
-  facts: textSchema(20, 8000).describe('Hechos que motivan el proceso'),
-});
-
-export const citeDisciplinarySchema = z.strictObject({
-  hearing_on: dateSchema.describe('Fecha de la diligencia de descargos'),
-  citation_file_id: idSchema.nullable().default(null).describe('Citación firmada'),
-});
-
-export const recordHearingSchema = z.strictObject({
-  statement: textSchema(10, 8000).describe('Resumen de lo que dijo el colaborador'),
-  hearing_record_file_id: idSchema.describe('Acta de descargos firmada, ya revisada'),
-});
-
-export const decideDisciplinarySchema = z
-  .strictObject({
-    decision: disciplinaryDecisionSchema,
-    suspension_days: z
-      .number()
-      .int('Escriba días enteros.')
-      .min(1, 'La suspensión es de al menos un día.')
-      .max(60, 'La suspensión es de máximo 60 días.')
-      .nullable()
-      .default(null),
-    reasoning: textSchema(20, 8000).describe('Decisión motivada'),
-    decision_file_id: idSchema.nullable().default(null),
-  })
-  .refine((input) => (input.decision === 'suspension') === (input.suspension_days !== null), {
-    path: ['suspension_days'],
-    message: 'Indique los días solo cuando la decisión es suspensión.',
-  });
-
 export type DisciplinarySummary = z.infer<typeof disciplinarySummarySchema>;
 export type DisciplinaryCase = z.infer<typeof disciplinaryCaseSchema>;
 export type OwnDisciplinaryCase = z.infer<typeof ownDisciplinaryCaseSchema>;
-export type OpenDisciplinary = z.infer<typeof openDisciplinarySchema>;
-export type CiteDisciplinary = z.infer<typeof citeDisciplinarySchema>;
-export type RecordHearing = z.infer<typeof recordHearingSchema>;
-export type DecideDisciplinary = z.infer<typeof decideDisciplinarySchema>;

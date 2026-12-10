@@ -24,22 +24,26 @@ export const laborRulesSchema = z
     vacation_days_per_year: wholeNumber('Vacaciones por año', 1, 60).describe(
       'Días hábiles de vacaciones por año trabajado',
     ),
-    disciplinary_notice_days: wholeNumber('Días entre citación y descargos', 1, 30).describe(
-      'Días hábiles mínimos entre la citación y los descargos',
-    ),
+    // Art. 115 del CST (Ley 2466 de 2025): el término de defensa no puede ser inferior a 5 días;
+    // se cuentan hábiles, la lectura más protectora (B51, decisión 45).
+    disciplinary_notice_days: wholeNumber(
+      'Días entre la notificación y los descargos',
+      5,
+      30,
+    ).describe('Días hábiles mínimos entre la notificación de la citación y los descargos'),
   })
   .refine((rules) => rules.overtime_daily_max <= rules.overtime_weekly_max, {
     path: ['overtime_daily_max'],
     message: 'El tope diario no puede superar el semanal.',
   });
 
-/** Valores iniciales (decisiones 4, 5 y 8 del B36); se cambian en Organización › Parámetros. */
+/** Valores iniciales (decisiones 4, 5 y 8 del B36; B51, decisión 45); se cambian en Organización › Parámetros. */
 export const DEFAULT_LABOR_RULES = {
   weekly_hours: 40,
   overtime_daily_max: 2,
   overtime_weekly_max: 12,
   vacation_days_per_year: 15,
-  disciplinary_notice_days: 3,
+  disciplinary_notice_days: 5,
 } as const satisfies z.input<typeof laborRulesSchema>;
 
 export type LaborRules = z.infer<typeof laborRulesSchema>;

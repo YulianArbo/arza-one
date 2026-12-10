@@ -3,15 +3,10 @@ import type request from 'supertest';
 import { v7 as uuidv7 } from 'uuid';
 
 import { addDays, bogotaToday, fromCalendarDate } from '../../../../src/modules/core/index.js';
-import {
-  availableFile,
-  staffFixture,
-  weekdayAfter,
-  type Staff,
-} from '../../hr/support/people-fixture.js';
+import { staffFixture, weekdayAfter, type Staff } from '../../hr/support/people-fixture.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
-// Rutas de desempeño, formación, disciplinario, retiro y tareas del B36 para el recorrido de
+// Rutas de desempeño, formación, retiro y tareas del B36 para el recorrido de
 // auditoría.
 
 interface PendingRequest {
@@ -20,7 +15,6 @@ interface PendingRequest {
 
 type RouteCall = (scenario: AccessScenario) => Promise<PendingRequest>;
 
-const FACTS = 'Incumplió el horario cinco veces en el mes, según el control de acceso.';
 const OBJECTIVES = [{ title: 'Entregar a tiempo', weight: 100 }];
 
 function final(test: request.Test): PendingRequest {
@@ -63,33 +57,6 @@ async function training(s: AccessScenario, staff: Staff): Promise<string> {
   return created(
     await s.post('/v1/hr/trainings', staff.hr.session, body).set('Idempotency-Key', uuidv7()),
   );
-}
-
-async function openCase(s: AccessScenario, staff: Staff): Promise<string> {
-  const body = { employee_id: staff.workerEmployeeId, facts: FACTS };
-  return created(
-    await s
-      .post('/v1/hr/disciplinary-cases', staff.hr.session, body)
-      .set('Idempotency-Key', uuidv7()),
-  );
-}
-
-/** Caso citado con la diligencia ayer, listo para los descargos. */
-async function citedYesterday(s: AccessScenario, staff: Staff): Promise<string> {
-  const id = await openCase(s, staff);
-  const yesterday = addDays(bogotaToday(s.clock.now()), -1);
-  await s.inTenant((tx) =>
-    tx.hrDisciplinaryCase.update({
-      where: { id },
-      data: {
-        status: 'cited',
-        openedOn: fromCalendarDate(addDays(yesterday, -8)),
-        citedOn: fromCalendarDate(addDays(yesterday, -7)),
-        hearingOn: fromCalendarDate(yesterday),
-      },
-    }),
-  );
-  return id;
 }
 
 async function offboarding(s: AccessScenario, staff: Staff, lastDay: string): Promise<string> {
@@ -158,55 +125,6 @@ export const HR_PEOPLE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     return final(
       at(s, `/v1/hr/trainings/${id}/actions/cancel`, staff.hr, 1, { reason: 'Sin cupo' }),
     );
-  },
-  'POST /v1/hr/disciplinary-cases': async (s) => {
-    const staff = await staffOf(s, 'disciplinario');
-    const body = { employee_id: staff.workerEmployeeId, facts: FACTS };
-    return final(
-      s.post('/v1/hr/disciplinary-cases', staff.hr.session, body).set('Idempotency-Key', uuidv7()),
-    );
-  },
-  'POST /v1/hr/disciplinary-cases/{id}/read': async (s) => {
-    const staff = await staffOf(s, 'leer-caso');
-    const id = await openCase(s, staff);
-    return final(s.post(`/v1/hr/disciplinary-cases/${id}/read`, staff.hr.session));
-  },
-  'POST /v1/hr/disciplinary-cases/{id}/actions/cite': async (s) => {
-    const staff = await staffOf(s, 'citar');
-    const id = await openCase(s, staff);
-    const body = { hearing_on: weekdayAfter(s, 12) };
-    return final(at(s, `/v1/hr/disciplinary-cases/${id}/actions/cite`, staff.hr, 1, body));
-  },
-  'POST /v1/hr/disciplinary-cases/{id}/actions/hearing': async (s) => {
-    const staff = await staffOf(s, 'descargos');
-    const id = await citedYesterday(s, staff);
-    const body = {
-      statement: 'Explica los retrasos.',
-      hearing_record_file_id: await availableFile(s, staff.hr),
-    };
-    return final(at(s, `/v1/hr/disciplinary-cases/${id}/actions/hearing`, staff.hr, 2, body));
-  },
-  'POST /v1/hr/disciplinary-cases/{id}/actions/decide': async (s) => {
-    const staff = await staffOf(s, 'decidir');
-    const id = await citedYesterday(s, staff);
-    const hearing = {
-      statement: 'Explica los retrasos.',
-      hearing_record_file_id: await availableFile(s, staff.hr),
-    };
-    await at(s, `/v1/hr/disciplinary-cases/${id}/actions/hearing`, staff.hr, 2, hearing);
-    const body = {
-      decision: 'warning',
-      reasoning: 'Se comprobaron los hechos y se valoraron los descargos.',
-    };
-    return final(at(s, `/v1/hr/disciplinary-cases/${id}/actions/decide`, staff.hr, 3, body));
-  },
-  'POST /v1/hr/me/disciplinary-cases/read': async (s) => {
-    const staff = await staffOf(s, 'mi-citacion');
-    const id = await openCase(s, staff);
-    await at(s, `/v1/hr/disciplinary-cases/${id}/actions/cite`, staff.hr, 1, {
-      hearing_on: weekdayAfter(s, 12),
-    });
-    return final(s.post('/v1/hr/me/disciplinary-cases/read', staff.worker.session));
   },
   'POST /v1/hr/me/tasks/onboarding/{id}/actions/complete': async (s) => {
     const staff = await staffOf(s, 'tarea-induccion');

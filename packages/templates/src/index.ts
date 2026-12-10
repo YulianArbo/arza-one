@@ -55,3 +55,11 @@ export {
   type ManagementReviewDocument,
 } from './quality-documents.js';
 export { personalDataReportBody, type PersonalDataDocument } from './personal-data-report.js';
+export {
+  citationBody,
+  decisionBody,
+  type CitationDocument,
+  type DecisionDocument,
+  type DisciplinaryFaultLine,
+  type DisciplinaryParty,
+} from './disciplinary-documents.js';

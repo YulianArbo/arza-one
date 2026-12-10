@@ -1,6 +1,6 @@
 'use client';
 
-import { FormField, SelectField } from '@arza/ui';
+import { Checkbox, FormField, SelectField, TextareaField } from '@arza/ui';
 import type { QueryKey } from '@tanstack/react-query';
 import { useState, type JSX, type ReactNode } from 'react';
 import type { z } from 'zod';
@@ -9,13 +9,14 @@ import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { problemsOf } from '../finance/ledger-ui';
-import { ATTACHMENT_BUSY, useAttachment, type HrAttachment } from './hr-attachment';
+import { ATTACHMENT_BUSY, useAttachments, type HrAttachment } from './hr-attachment';
 import { useHrAction } from './hr-queries';
 
 export interface HrField {
   readonly key: string;
   readonly label: string;
-  readonly type?: 'text' | 'date' | 'email' | 'number';
+  /** «textarea» para textos largos; «checkboxes» elige varias opciones (B51, E6.1). */
+  readonly type?: 'text' | 'date' | 'email' | 'number' | 'textarea' | 'checkboxes' | 'time';
   readonly options?: readonly { readonly value: string; readonly label: string }[];
   readonly value?: string;
 }
@@ -26,8 +27,47 @@ function fieldValue(form: FormData, key: string): string {
   return typeof entry === 'string' ? entry : '';
 }
 
+/** Las opciones marcadas de una lista de casillas, una por línea. */
+function checkedValues(form: FormData, key: string): string {
+  return form
+    .getAll(key)
+    .filter((entry): entry is string => typeof entry === 'string')
+    .join('\n');
+}
+
 function formValues(form: FormData, fields: readonly HrField[]): Record<string, string> {
-  return Object.fromEntries(fields.map((field) => [field.key, fieldValue(form, field.key)]));
+  return Object.fromEntries(
+    fields.map((field) => [
+      field.key,
+      field.type === 'checkboxes' ? checkedValues(form, field.key) : fieldValue(form, field.key),
+    ]),
+  );
+}
+
+/** Casillas para elegir varias opciones; el error se anuncia con el grupo. */
+function HrCheckboxes(props: { readonly field: HrField; readonly error: string | null }) {
+  const { key, label, options = [] } = props.field;
+  return (
+    <fieldset
+      id={`hr-${key}`}
+      className="flex flex-col gap-2"
+      aria-invalid={props.error === null ? undefined : true}
+      aria-describedby={props.error === null ? undefined : `hr-${key}-error`}
+    >
+      <legend className="text-sm font-medium">{label}</legend>
+      {options.map((option) => (
+        <label key={option.value} className="flex min-h-11 items-center gap-2 text-sm">
+          <Checkbox name={key} value={option.value} />
+          {option.label}
+        </label>
+      ))}
+      {props.error === null ? null : (
+        <p id={`hr-${key}-error`} className="text-sm text-destructive">
+          {props.error}
+        </p>
+      )}
+    </fieldset>
+  );
 }
 
 /** Campo de texto o lista según tenga opciones. */
@@ -41,6 +81,8 @@ function HrFieldControl(props: {
     label: props.field.label,
     defaultValue: props.field.value ?? '',
   };
+  if (props.field.type === 'checkboxes') return <HrCheckboxes {...props} />;
+  if (props.field.type === 'textarea') return <TextareaField {...common} error={props.error} />;
   if (props.field.options === undefined) {
     return <FormField {...common} type={props.field.type ?? 'text'} error={props.error} />;
   }
@@ -58,6 +100,8 @@ interface HrFormProps<T> {
   readonly children?: ReactNode;
   /** Soporte que se sube en la misma pantalla (B51, E3). */
   readonly attachment?: HrAttachment | undefined;
+  /** Varios soportes o listas de pruebas (B51, E6.1). */
+  readonly attachments?: readonly HrAttachment[] | undefined;
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
   readonly run: (input: T, csrfToken: string) => Promise<unknown>;
@@ -70,10 +114,10 @@ interface HrFormProps<T> {
 function useHrSubmit<T>(props: HrFormProps<T>) {
   const [problems, setProblems] = useState<Record<string, string>>({});
   const action = useHrAction(props.run, props.onDone, props.refresh);
-  const attachment = useAttachment(props.attachment);
+  const attachment = useAttachments(attachmentsOf(props));
   const submit = (form: HTMLFormElement): void => {
-    if (props.attachment !== undefined && attachment.busy) {
-      setProblems({ [props.attachment.key]: ATTACHMENT_BUSY });
+    if (attachment.busyKey !== null) {
+      setProblems({ [attachment.busyKey]: ATTACHMENT_BUSY });
       return;
     }
     const values = formValues(new FormData(form), props.fields);
@@ -81,18 +125,22 @@ function useHrSubmit<T>(props: HrFormProps<T>) {
     setProblems(input.success ? {} : problemsOf(input.error));
     if (input.success) action.execute(input.data);
   };
-  return { problems, action, picker: attachment.picker, submit };
+  return { problems, action, pickers: attachment.pickers, submit };
 }
 
-function summaryFields(list: readonly HrField[], extra: HrAttachment | undefined) {
-  const fields = list.map(({ key, label }) => ({ field: key, id: `hr-${key}`, label }));
-  return extra === undefined
-    ? fields
-    : [...fields, { field: extra.key, id: `hr-${extra.key}`, label: extra.label }];
+function attachmentsOf<T>(props: HrFormProps<T>): readonly HrAttachment[] {
+  return [
+    ...(props.attachment === undefined ? [] : [props.attachment]),
+    ...(props.attachments ?? []),
+  ];
+}
+
+function summaryFields(list: readonly HrField[], extra: readonly HrAttachment[]) {
+  return [...list, ...extra].map(({ key, label }) => ({ field: key, id: `hr-${key}`, label }));
 }
 
 export function HrForm<T>(props: HrFormProps<T>): JSX.Element {
-  const { problems, action, picker, submit } = useHrSubmit(props);
+  const { problems, action, pickers, submit } = useHrSubmit(props);
   return (
     <form
       noValidate
@@ -102,11 +150,11 @@ export function HrForm<T>(props: HrFormProps<T>): JSX.Element {
         submit(event.currentTarget);
       }}
     >
-      <FormSummary problems={problems} fields={summaryFields(props.fields, props.attachment)} />
+      <FormSummary problems={problems} fields={summaryFields(props.fields, attachmentsOf(props))} />
       {props.fields.map((field) => (
         <HrFieldControl key={field.key} field={field} error={problems[field.key] ?? null} />
       ))}
-      {picker}
+      {pickers}
       {props.children}
       {action.error === null ? null : <FormError error={action.error} />}
       <SubmitButton pending={action.pending} pendingLabel="Guardando…" label={props.label} />
