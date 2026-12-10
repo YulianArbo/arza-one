@@ -62,44 +62,6 @@ export const myEmployeeContactSchema = z.object({
 export type EmployeeContact = z.infer<typeof employeeContactSchema>;
 export type MyEmployeeContact = z.infer<typeof myEmployeeContactSchema>;
 
-export const EMPLOYEE_CHANGE_FIELDS = {
-  name: 'Nombre',
-  identification: 'Identificación',
-  bank_account: 'Cuenta bancaria',
-  position: 'Cargo',
-  salary: 'Salario',
-} as const;
-
-const changeFieldSchema = z.enum(['name', 'identification', 'bank_account', 'position', 'salary']);
-
-export const requestEmployeeChangeSchema = z.strictObject({
-  field: changeFieldSchema,
-  reason: textSchema(8, 800),
-});
-
-export const decideEmployeeChangeSchema = z.strictObject({
-  decision: z.enum(['resolved', 'rejected']),
-  response: textSchema(8, 800),
-});
-
-export const employeeChangeListSchema = z.object({
-  data: z.array(
-    z.object({
-      id: idSchema,
-      field: changeFieldSchema,
-      status: z.enum(['requested', 'resolved', 'rejected']),
-      reason: z.string(),
-      response: z.string().nullable(),
-      created_at: z.iso.datetime(),
-      version: z.number().int().positive(),
-    }),
-  ),
-});
-
-export type RequestEmployeeChange = z.infer<typeof requestEmployeeChangeSchema>;
-export type DecideEmployeeChange = z.infer<typeof decideEmployeeChangeSchema>;
-export type EmployeeChangeList = z.infer<typeof employeeChangeListSchema>;
-
 export const MY_TASK_KINDS = { onboarding: 'Inducción', offboarding: 'Retiro' } as const;
 export type MyTaskKind = keyof typeof MY_TASK_KINDS;
 export const myTaskKindSchema = z.enum(['onboarding', 'offboarding']);

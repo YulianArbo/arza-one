@@ -13,6 +13,8 @@ export interface HrAttachment {
   readonly key: string;
   readonly label: string;
   readonly accept?: string;
+  /** Dónde pedir el enlace de subida; por defecto, Archivos. */
+  readonly uploadPath?: string;
 }
 
 /** PDF o imagen, como los soportes de la historia laboral. */
@@ -41,6 +43,7 @@ export function useAttachment(attachment: HrAttachment | undefined): AttachmentS
       label={attachment.label}
       accept={attachment.accept ?? SUPPORT_TYPES}
       onChange={onChange}
+      uploadPath={attachment.uploadPath}
     />
   );
   const attach = (prepared: unknown): unknown =>

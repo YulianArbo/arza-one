@@ -4502,6 +4502,10 @@ model HrEmployeeChange {
   status     String     @default("requested")
   reason     String
   response   String?
+  /// Valor pedido, cifrado (B51, E5.2); se borra al decidir.
+  newValue      String?    @map("new_value")
+  supportFileId String?    @map("support_file_id") @db.Uuid
+  appliedAt     DateTime?  @map("applied_at") @db.Timestamptz(6)
   decidedBy  String?    @map("decided_by") @db.Uuid
   decidedAt  DateTime?  @map("decided_at") @db.Timestamptz(6)
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)

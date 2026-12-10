@@ -7,6 +7,7 @@ import { putVersioned } from '../../fin/support/ledger-steps.js';
 import { candidateFixture, registrationBody } from '../../hr/support/candidate-fixture.js';
 import { hiringFixture, readyToSign } from '../../hr/support/hiring-fixture.js';
 import { staffFixture } from '../../hr/support/people-fixture.js';
+import { HR_CHANGE_ROUTE_CALLS } from './hr-change-route-calls.js';
 import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
 import { HR_AMENDMENT_ROUTE_CALLS } from './hr-amendment-route-calls.js';
 import { HR_CONTRACT_ROUTE_CALLS } from './hr-contract-route-calls.js';
@@ -86,6 +87,7 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_POSITION_ROUTE_CALLS,
   ...HR_FILE_ROUTE_CALLS,
   ...HR_PHOTO_ROUTE_CALLS,
+  ...HR_CHANGE_ROUTE_CALLS,
   ...HR_CONTRACT_ROUTE_CALLS,
   ...HR_AMENDMENT_ROUTE_CALLS,
   'PUT /v1/hr/me/contact': async (scenario) => {
@@ -95,35 +97,6 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     const { contact, version } = myEmployeeContactSchema.parse(current.body);
     return final(
       putVersioned(scenario, path, worker, { ...contact, address: 'Dirección ficticia' }, version),
-    );
-  },
-  'POST /v1/hr/me/change-requests': async (scenario) => {
-    const { worker } = await staffFixture(scenario, 'solicitud-auditoria');
-    return final(
-      scenario.post('/v1/hr/me/change-requests', worker.session, {
-        field: 'position',
-        reason: 'Solicito revisar el cargo registrado.',
-      }),
-    );
-  },
-  'POST /v1/hr/employees/{id}/change-requests/{requestId}/actions/decide': async (scenario) => {
-    const { worker, hr, workerEmployeeId } = await staffFixture(scenario, 'decision-auditoria');
-    const requested = await scenario.post('/v1/hr/me/change-requests', worker.session, {
-      field: 'salary',
-      reason: 'Solicito revisar la información registrada.',
-    });
-    const { id } = hrCreatedResponseSchema.parse(requested.body);
-    return final(
-      scenario
-        .post(
-          `/v1/hr/employees/${workerEmployeeId}/change-requests/${id}/actions/decide`,
-          hr.session,
-          {
-            decision: 'resolved',
-            response: 'Talento Humano verificó la solicitud.',
-          },
-        )
-        .set('If-Match', '"1"'),
     );
   },
   'PUT /v1/hr/employees/{id}/file/{item}': async (scenario) => {
