@@ -3,13 +3,18 @@ import {
   disciplinaryListResponseSchema,
   ownDisciplinaryListResponseSchema,
 } from '@arza/contracts';
+import { v7 as uuidv7 } from 'uuid';
 import { expect, it } from 'vitest';
 
+import { bogotaToday } from '../../../src/modules/core/index.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import {
   decidedCase,
+  heardCase,
+  REASONING,
   renderPdfs,
   settleDecision,
+  step,
   versionOf,
 } from './support/discipline-fixture.js';
 import { availableFile, staffFixture, weekdayAfter, type Staff } from './support/people-fixture.js';
@@ -183,4 +188,82 @@ it('revocar archiva el caso; otra empresa no ve las impugnaciones', async () => 
   const result = await own(staff.worker, id);
   expect(result).toMatchObject({ decision: 'archive', review_outcome: 'revoked' });
   expect(result?.faults.every((item) => !item.proven)).toBe(true);
+});
+
+it('no resuelve una impugnación inexistente ni con una versión desactualizada', async () => {
+  const { director, id } = await appealedSuspension('version');
+  const attempt = (target: string, version: number) =>
+    s
+      .post(`${APPEALS}/${target}/actions/resolve`, director.session, {
+        outcome: 'revoked',
+        reasoning: REVIEW,
+      })
+      .set('If-Match', String(version));
+  expect((await attempt(uuidv7(), 1)).status).toBe(404);
+  expect((await attempt(id, (await versionOf(s, id)) - 1)).status).toBe(409);
+  const read = await s.post(`${APPEALS}/${id}/read`, director.session);
+  expect(disciplinaryCaseSchema.parse(read.body).appeal_status).toBe('pending');
+});
+
+it('la Dirección puede descargar la decisión original, pero no un documento sin emitir', async () => {
+  const { director, id } = await appealedSuspension('documentos');
+  await renderPdfs(s);
+  const root = `${APPEALS}/${id}`;
+  const link = (path: string) => s.post(`${root}/${path}/download-link`, director.session);
+  expect((await link('documents/decision')).status).toBe(200);
+  expect((await link('documents/review')).status).toBe(404);
+  expect((await link(`evidence/${uuidv7()}`)).status).toBe(404);
+});
+
+it('reduce los días de suspensión solo con un nuevo inicio posterior a la respuesta', async () => {
+  const { staff, director, id } = await appealedSuspension('reduce-dias');
+  const shorter = { outcome: 'modified', decision: 'suspension', suspension_days: 2 };
+  const early = await resolve(director, id, {
+    ...shorter,
+    suspension_starts_on: bogotaToday(s.clock.now()),
+  });
+  expect(early.status, early.text).toBe(422);
+  expect(early.text).toContain('después de esta respuesta');
+  const start = weekdayAfter(s, 5);
+  const done = await resolve(director, id, { ...shorter, suspension_starts_on: start });
+  expect(done.status, done.text).toBe(204);
+  expect(await own(staff.worker, id)).toMatchObject({
+    review_outcome: 'modified',
+    appealed_suspension_days: 5,
+    suspension_days: 2,
+    suspension_starts_on: start,
+  });
+});
+
+it('rechaza una prueba que no está disponible sin registrar la impugnación', async () => {
+  const staff = await staffFixture(s, 'prueba-no-disponible');
+  const { id } = await decidedCase(s, staff, staff.hr, { decision: 'warning' });
+  const missing = await appeal(staff.worker, id, [uuidv7()]);
+  expect(missing.status, missing.text).toBe(422);
+  expect(missing.text).toContain('no está disponible');
+  expect(await own(staff.worker, id)).toMatchObject({ appeal_status: 'none' });
+});
+
+it('una sanción todavía impugnable o pendiente no habilita suspensiones de más de ocho días', async () => {
+  const staff = await staffFixture(s, 'firmeza');
+  const director = await s.person('firmeza-dir', ['DIRECCION']);
+  const warning = await decidedCase(s, staff, staff.hr, { decision: 'warning' });
+  const record = await availableFile(s, staff.hr);
+  const next = await heardCase(s, staff, record);
+  const longSuspension = {
+    decision: 'suspension',
+    suspension_days: 9,
+    suspension_starts_on: weekdayAfter(s, 14),
+    proven_fault_ids: [next.faultId],
+    reasoning: REASONING,
+  };
+  const decide = () => step(s, staff.hr, next.id, 'decide', longSuspension);
+  const notFirm = await decide();
+  expect(notFirm.status).toBe(422);
+  expect(notFirm.text).toContain('no puede pasar de 8 días');
+  expect((await appeal(staff.worker, warning.id)).status).toBe(204);
+  expect((await decide()).status).toBe(422);
+  expect((await resolve(director, warning.id, { outcome: 'confirmed' })).status).toBe(204);
+  const firm = await decide();
+  expect(firm.status, firm.text).toBe(204);
 });

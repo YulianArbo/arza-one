@@ -114,3 +114,36 @@ it('el memorando no cuenta como sanción y otra empresa no lo ve', async () => {
   expect((await s.post(`${MEMOS}/${id}/read`, stranger.session)).status).toBe(404);
   expect((await s.post(`${MEMOS}/${uuidv7()}/read`, staff.hr.session)).status).toBe(404);
 });
+
+it('reintenta la emisión sin duplicar el memorando ni reutilizar la clave para otra persona', async () => {
+  const staff = await staffFixture(s, 'memo-clave');
+  const key = uuidv7();
+  const request = (employee_id: string) =>
+    s.post(MEMOS, staff.hr.session, { employee_id, ...MEMO }).set('Idempotency-Key', key);
+  const first = await request(staff.workerEmployeeId);
+  expect(first.status, first.text).toBe(201);
+  const repeat = await request(staff.workerEmployeeId);
+  expect(repeat.status, repeat.text).toBe(201);
+  expect(repeat.body).toEqual(first.body);
+  expect((await request(staff.peerEmployeeId)).status).toBe(409);
+  const count = await s.inTenant((tx) =>
+    tx.hrDisciplinaryMemo.count({ where: { employeeId: staff.workerEmployeeId } }),
+  );
+  expect(count).toBe(1);
+});
+
+it('el memorando en preparación no ofrece descarga ni recibido al colaborador', async () => {
+  const staff = await staffFixture(s, 'memo-pendiente');
+  const { id } = hrCreatedResponseSchema.parse((await issue(staff)).body);
+  const result = await s.post(`${MEMOS}/${id}/read`, staff.hr.session);
+  expect(disciplinaryMemoSchema.parse(result.body)).toMatchObject({
+    pdf_ready: false,
+    reply: null,
+  });
+  expect((await s.post(`${MEMOS}/${id}/download-link`, staff.hr.session)).status).toBe(404);
+  expect((await s.post(`${OWN}/${id}/download-link`, staff.worker.session)).status).toBe(404);
+  const acknowledge = `${OWN}/${id}/actions/acknowledge`;
+  expect((await s.post(acknowledge, staff.worker.session)).status).toBe(404);
+  expect((await s.post(acknowledge, staff.hr.session)).status).toBe(404);
+  expect(await mine(staff.hr)).toEqual([]);
+});
