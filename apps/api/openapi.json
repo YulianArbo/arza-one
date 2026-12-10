@@ -63355,6 +63355,85 @@
         ]
       }
     },
+    "/v1/hr/employees/{id}/change-requests/{requestId}/support-link": {
+      "post": {
+        "operationId": "EmployeeChangesController_supportLink",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "requestId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Enlace temporal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeSupportLink_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Abrir el soporte de una solicitud de cambio",
+        "tags": [
+          "Talento Humano"
+        ]
+      }
+    },
     "/v1/hr/me/certificates": {
       "get": {
         "operationId": "EmploymentCertificatesController_mine",
@@ -130480,6 +130559,104 @@
                     "null"
                   ]
                 },
+                "requested_value": {
+                  "anyOf": [
+                    {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "const": "name"
+                            },
+                            "first_name": {
+                              "type": "string"
+                            },
+                            "last_name": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "first_name",
+                            "last_name"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "const": "identification"
+                            },
+                            "id_type": {
+                              "type": "string"
+                            },
+                            "id_number": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "id_type",
+                            "id_number"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "field": {
+                              "type": "string",
+                              "const": "bank_account"
+                            },
+                            "bank": {
+                              "type": "string"
+                            },
+                            "account_type": {
+                              "type": "string",
+                              "enum": [
+                                "savings",
+                                "checking"
+                              ],
+                              "description": "Ahorros o corriente"
+                            },
+                            "last4": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "field",
+                            "bank",
+                            "account_type",
+                            "last4"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "has_support": {
+                  "type": "boolean"
+                },
+                "applied_at": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
                 "created_at": {
                   "type": "string",
                   "format": "date-time",
@@ -130497,6 +130674,9 @@
                 "status",
                 "reason",
                 "response",
+                "requested_value",
+                "has_support",
+                "applied_at",
                 "created_at",
                 "version"
               ],
@@ -130512,15 +130692,96 @@
       "RequestChangeBody": {
         "type": "object",
         "properties": {
-          "field": {
-            "type": "string",
-            "enum": [
-              "name",
-              "identification",
-              "bank_account",
-              "position",
-              "salary"
+          "value": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "const": "name"
+                  },
+                  "first_name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  },
+                  "last_name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "field",
+                  "first_name",
+                  "last_name"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "const": "identification"
+                  },
+                  "id_type": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9_-]{0,19}$",
+                    "description": "Código del catálogo «Tipos de documento de identidad»"
+                  },
+                  "id_number": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9]{3,20}$"
+                  }
+                },
+                "required": [
+                  "field",
+                  "id_type",
+                  "id_number"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string",
+                    "const": "bank_account"
+                  },
+                  "bank": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9_-]{0,19}$",
+                    "description": "Código del catálogo «Bancos»"
+                  },
+                  "account_type": {
+                    "type": "string",
+                    "enum": [
+                      "savings",
+                      "checking"
+                    ],
+                    "description": "Ahorros o corriente"
+                  },
+                  "account_number": {
+                    "type": "string",
+                    "pattern": "^\\d{6,20}$"
+                  }
+                },
+                "required": [
+                  "field",
+                  "bank",
+                  "account_type",
+                  "account_number"
+                ],
+                "additionalProperties": false
+              }
             ]
+          },
+          "support_file_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "reason": {
             "type": "string",
@@ -130529,7 +130790,8 @@
           }
         },
         "required": [
-          "field",
+          "value",
+          "support_file_id",
           "reason"
         ],
         "additionalProperties": false
@@ -130567,6 +130829,26 @@
         "required": [
           "decision",
           "response"
+        ],
+        "additionalProperties": false
+      },
+      "ChangeSupportLink_Output": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "Enlace de descarga (GET), válido cinco minutos"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
         ],
         "additionalProperties": false
       },

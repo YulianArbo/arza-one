@@ -2,65 +2,76 @@
 
 import {
   decideEmployeeChangeSchema,
+  downloadLinkResponseSchema,
   employeeChangeListSchema,
   EMPLOYEE_CHANGE_FIELDS,
-  requestEmployeeChangeSchema,
   type EmployeeChangeList,
+  type RequestedValue,
 } from '@arza/contracts';
-import { HighlightCard } from '@arza/ui';
+import { Button, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, optionsOf } from './hr-dialog';
-import { useHrQuery } from './hr-queries';
+import { useCatalog } from '../organization/queries';
+import { ACCOUNT_TYPE_LABELS } from '../parties/labels';
+import { RequestChanges } from './employee-change-requests';
+import { HrDialogForm, HrList } from './hr-dialog';
+import { useHrAction, useHrQuery } from './hr-queries';
 
 const STATUS = { requested: 'Radicada', resolved: 'Resuelta', rejected: 'Rechazada' } as const;
 type Change = EmployeeChangeList['data'][number];
 
-function RequestChange({ path }: { readonly path: string }): JSX.Element {
-  const api = useApiClient();
-  return (
-    <HrDialogForm
-      allowed
-      label="Solicitar un cambio protegido"
-      title="Solicitar un cambio a Talento Humano"
-      description="Seleccione el dato y explique el motivo. Use el canal que Talento Humano le indique para entregar números de documento o datos bancarios."
-      fields={[
-        {
-          key: 'field',
-          label: 'Dato que desea actualizar',
-          options: optionsOf(EMPLOYEE_CHANGE_FIELDS),
-        },
-        { key: 'reason', label: 'Motivo de la solicitud' },
-      ]}
-      schema={requestEmployeeChangeSchema}
-      run={(body, csrfToken) => api.post(path, { body, csrfToken })}
-      submitLabel="Radicar solicitud"
-    />
-  );
+function useLabel(key: string): (code: string) => string {
+  const items = useCatalog(key).data?.items ?? [];
+  return (code) => items.find((item) => item.code === code)?.label ?? code;
 }
 
-function DecideChange({
-  path,
-  change,
-}: {
-  readonly path: string;
-  readonly change: Change;
-}): JSX.Element {
+/** El valor pedido en palabras; de la cuenta, solo los cuatro últimos dígitos. */
+function RequestedLine({ value }: { readonly value: RequestedValue }): JSX.Element {
+  const typeLabel = useLabel('identification_types');
+  const bankLabel = useLabel('banks');
+  const text =
+    value.field === 'name'
+      ? `${value.first_name} ${value.last_name}`
+      : value.field === 'identification'
+        ? `${typeLabel(value.id_type)} ${value.id_number}`
+        : `${bankLabel(value.bank)} · ${ACCOUNT_TYPE_LABELS[value.account_type]} •••• ${value.last4}`;
+  return <p>Valor pedido: {text}</p>;
+}
+
+function decisionNote(change: Change): string {
+  if (change.requested_value === null) {
+    return 'Antes de marcarla resuelta, compruebe que la actualización quedó registrada en el sistema correspondiente.';
+  }
+  if (change.requested_value.field === 'bank_account') {
+    return 'Al aprobar, la cuenta nueva queda registrada en Terceros, pendiente de revisión: Finanzas debe aprobarla antes de usarla para pagos.';
+  }
+  return 'Al aprobar, el dato se actualiza en Terceros. Revise antes el soporte.';
+}
+
+function appliedNote(change: Change): string {
+  return change.field === 'bank_account'
+    ? 'La cuenta quedó registrada en Terceros, pendiente de la revisión de Finanzas.'
+    : 'El cambio quedó aplicado en Terceros.';
+}
+
+function DecideChange(props: { readonly path: string; readonly change: Change }): JSX.Element {
   const api = useApiClient();
+  const { change } = props;
   return (
     <HrDialogForm
       allowed
       label="Registrar decisión"
       title="Resolver solicitud de cambio"
-      description="Antes de marcarla resuelta, compruebe que la actualización quedó registrada en el sistema correspondiente."
+      description={decisionNote(change)}
       fields={[
         {
           key: 'decision',
           label: 'Decisión',
           options: [
-            { value: 'resolved', label: 'Resuelta' },
+            { value: 'resolved', label: change.requested_value === null ? 'Resuelta' : 'Aprobada' },
             { value: 'rejected', label: 'Rechazada' },
           ],
         },
@@ -68,7 +79,7 @@ function DecideChange({
       ]}
       schema={decideEmployeeChangeSchema}
       run={(body, csrfToken) =>
-        api.post(`${path}/${change.id}/actions/decide`, {
+        api.post(`${props.path}/${change.id}/actions/decide`, {
           body,
           csrfToken,
           version: change.version,
@@ -79,33 +90,80 @@ function DecideChange({
   );
 }
 
+function OpenSupport(props: { readonly path: string; readonly change: Change }): JSX.Element {
+  const api = useApiClient();
+  const label = EMPLOYEE_CHANGE_FIELDS[props.change.field];
+  const open = useHrAction<undefined, { url: string }>(
+    (_, csrfToken) =>
+      api.post(`${props.path}/${props.change.id}/support-link`, {
+        body: {},
+        csrfToken,
+        schema: downloadLinkResponseSchema,
+      }),
+    ({ url }) => {
+      window.open(url, '_self');
+    },
+  );
+  return (
+    <div className="flex flex-col gap-1">
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        aria-label={`Abrir soporte del cambio de ${label.toLowerCase()}`}
+        disabled={open.pending}
+        onClick={() => {
+          open.execute(undefined);
+        }}
+      >
+        Abrir soporte
+      </Button>
+      {open.error === null ? null : <FormError error={open.error} />}
+      {open.dialog}
+    </div>
+  );
+}
+
+function ChangeItem(props: {
+  readonly path: string;
+  readonly change: Change;
+  readonly own: boolean;
+}): JSX.Element {
+  const { change, own } = props;
+  const open = change.status === 'requested';
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="font-medium">
+        {EMPLOYEE_CHANGE_FIELDS[change.field]} · {STATUS[change.status]}
+      </p>
+      {change.requested_value === null ? null : <RequestedLine value={change.requested_value} />}
+      <p>{change.reason}</p>
+      {change.applied_at === null ? null : <p>{appliedNote(change)}</p>}
+      {change.response === null ? null : <p>Respuesta de Talento Humano: {change.response}</p>}
+      {own || !open ? null : (
+        <div className="flex flex-wrap gap-2">
+          {change.has_support ? <OpenSupport path={props.path} change={change} /> : null}
+          <DecideChange path={props.path} change={change} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function EmployeeChanges({ employeeId }: { readonly employeeId?: string }): JSX.Element {
   const own = employeeId === undefined;
   const path = own ? '/v1/hr/me/change-requests' : `/v1/hr/employees/${employeeId}/change-requests`;
   const query = useHrQuery(path, employeeChangeListSchema);
   return (
     <HighlightCard title="Solicitudes de cambios protegidos">
-      {own ? <RequestChange path={path} /> : null}
+      {own ? <RequestChanges path={path} /> : null}
       <QueryState query={query} loadingLabel="Cargando las solicitudes de cambio">
         {({ data }) => (
           <HrList
             items={data}
             empty="Todavía no hay solicitudes de cambio."
             keyOf={(change) => change.id}
-            render={(change) => (
-              <div className="flex flex-col gap-2">
-                <p className="font-medium">
-                  {EMPLOYEE_CHANGE_FIELDS[change.field]} · {STATUS[change.status]}
-                </p>
-                <p>{change.reason}</p>
-                {change.response === null ? null : (
-                  <p>Respuesta de Talento Humano: {change.response}</p>
-                )}
-                {own || change.status !== 'requested' ? null : (
-                  <DecideChange path={path} change={change} />
-                )}
-              </div>
-            )}
+            render={(change) => <ChangeItem path={path} change={change} own={own} />}
           />
         )}
       </QueryState>

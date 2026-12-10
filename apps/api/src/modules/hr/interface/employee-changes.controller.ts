@@ -12,11 +12,12 @@ import {
 } from '@nestjs/common';
 import {
   decideEmployeeChangeSchema,
+  downloadLinkResponseSchema,
   employeeChangeListSchema,
   hrCreatedResponseSchema,
   requestEmployeeChangeSchema,
 } from '@arza/contracts';
-import { ApiHeader, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequirePermission } from '../../../platform/access/access.decorators.js';
@@ -33,6 +34,7 @@ class ChangesResponse extends createZodDto(employeeChangeListSchema) {}
 class RequestChangeBody extends createZodDto(requestEmployeeChangeSchema) {}
 class DecideChangeBody extends createZodDto(decideEmployeeChangeSchema) {}
 class RequestedChange extends createZodDto(hrCreatedResponseSchema) {}
+class ChangeSupportLink extends createZodDto(downloadLinkResponseSchema) {}
 const UUID = new ParseUUIDPipe({ version: '7' });
 
 @ApiTags('Talento Humano')
@@ -99,5 +101,21 @@ export class EmployeeChangesController {
       { employeeId, id, version: versionFromIfMatch(version) },
       body,
     );
+  }
+
+  @Post('employees/:id/change-requests/:requestId/support-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.employee.manage')
+  @ApiOperation({ summary: 'Abrir el soporte de una solicitud de cambio' })
+  @ZodResponse({ status: HttpStatus.OK, type: ChangeSupportLink, description: 'Enlace temporal' })
+  async supportLink(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) employeeId: string,
+    @Param('requestId', UUID) id: string,
+  ): Promise<ChangeSupportLink> {
+    if (!hasUnconditionalPermission(ability, 'hr.file.read')) throw permissionDenied();
+    return this.changes.support(principal, meta, { employeeId, id });
   }
 }

@@ -60,6 +60,7 @@ const HR_PATHS = [
   '/v1/hr/me/change-requests',
   '/v1/hr/employees/{id}/change-requests',
   '/v1/hr/employees/{id}/change-requests/{requestId}/actions/decide',
+  '/v1/hr/employees/{id}/change-requests/{requestId}/support-link',
   '/v1/hr/me/contact',
   '/v1/hr/me/certificates',
   '/v1/hr/me/certificates/{id}/download-link',

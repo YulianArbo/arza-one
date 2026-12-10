@@ -267,6 +267,45 @@ y `hr.employment_certificate.mail` (sistema); `hr.employment_certificate.link_op
 `hr.employment_certificate.link_download` (anónimo, con IP y navegador); marcar el retiro deja
 `hr.offboarding.item`.
 
+### Cambios de datos protegidos (B51, E5.2)
+
+- **Qué se pide:** desde «Mi perfil › Información laboral», el colaborador pide el cambio de su
+  nombre, su identificación o su cuenta de nómina con el valor nuevo, el motivo y un soporte en PDF
+  que él mismo subió y que pasó el antivirus (decisiones 36 y 40): documento de identidad o
+  soporte del cambio de nombre, documento de identidad, o certificación bancaria. El tipo de
+  documento y el banco salen de sus catálogos. Una sola solicitud abierta por dato.
+- **Cargo y salario (decisión 38):** ya no se piden aquí; cambian por otrosí. Las solicitudes
+  abiertas de antes se responden como hasta ahora, sin cambiar ningún dato.
+- **Valor cifrado (decisiones 39 y 41):** `new_value` guarda el valor completo cifrado y atado a su
+  fila, solo mientras la solicitud está abierta; al decidir se borra. La auditoría nunca guarda el
+  valor.
+- **Quién ve qué (decisión 42):** el colaborador y Talento Humano ven el nombre y el documento
+  pedidos; de la cuenta, solo el banco, el tipo y los cuatro últimos dígitos.
+- **Aprobar aplica el cambio en la misma transacción:** el nombre y el documento quedan en la ficha
+  del tercero (Terceros) con su `party.update`; si otro tercero ya tiene ese documento, la
+  aprobación se rechaza y no cambia nada. La cuenta nueva queda en Terceros pendiente de revisión
+  y reemplaza la aprobada más reciente: sirve para pagos solo cuando otra persona la aprueba
+  (decisión 37). El soporte del documento pasa a la historia laboral como versión recibida del
+  ítem 1 y la certificación bancaria del ítem 18 (decisión 43). `applied_at` registra cuándo se
+  aplicó. Rechazar no cambia ningún dato.
+- **Cuenta de usuario (decisión 44):** el nombre de la cuenta no cambia; la ficha, los
+  certificados y los contratos toman el nombre de Terceros. Los documentos ya expedidos conservan
+  el dato con que se expidieron.
+
+Columnas nuevas de `hr_employee_changes` (migración `20261214000000_hr_employee_change_values`):
+`new_value` (cifrado), `support_file_id` y `applied_at`. Una restricción impide guardar un valor
+en una solicitud decidida o en una de cargo o salario.
+
+| Ruta | Permiso |
+| --- | --- |
+| `POST /v1/hr/me/change-requests` | `hr.employee.read`, con ficha propia |
+| `POST /v1/hr/employees/{id}/change-requests/{requestId}/actions/decide` | `hr.employee.manage` y `hr.file.read` |
+| `POST /v1/hr/employees/{id}/change-requests/{requestId}/support-link` | `hr.employee.manage` y `hr.file.read` |
+
+Auditoría: `hr.employee.change.request` y `hr.employee.change.decide` (con `applied`); al aplicar,
+`party.update` o `party.bank_account.create` sobre el tercero; abrir el soporte deja
+`doc.file.download_link`.
+
 ## Acceso y auditoría
 
 - Las vacantes y candidaturas exigen `hr.vacancy.manage` y `hr.candidate.manage`, respectivamente.

@@ -139,12 +139,26 @@ test.describe('perfil y salida', () => {
   });
 });
 
+function choiceCatalog(key: string, code: string, label: string) {
+  return {
+    body: {
+      key,
+      name: key,
+      description: null,
+      item_count: 1,
+      items: [{ id: ME.id, code, label, sort_order: 0, is_active: true, version: 1 }],
+    },
+  };
+}
+
 async function mockLaborProfile(page: Page): Promise<void> {
   await mockApi(page, {
     '/v1/me': { body: ME },
     '/v1/me/mfa': { body: MFA },
     '/v1/hr/me': { body: MY_SPACE },
     '/v1/hr/me/change-requests': { body: { data: [] } },
+    '/v1/catalogs/identification_types': choiceCatalog('identification_types', 'CC', 'Cédula'),
+    '/v1/catalogs/banks': choiceCatalog('banks', 'BANCOLOMBIA', 'Bancolombia'),
     '/v1/hr/me/certificates': { body: { data: [] } },
     '/v1/hr/me/file': {
       body: {
@@ -197,10 +211,15 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
   await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');
-  await page.getByRole('button', { name: 'Solicitar un cambio protegido' }).click();
+  await page.getByRole('button', { name: 'Cambiar mi nombre', exact: true }).click();
+  const change = page.getByRole('dialog', { name: 'Cambiar mi nombre' });
+  await expect(change).toBeVisible();
+  await expect(change.getByLabel('Nombres', { exact: true })).toBeVisible();
+  await expect(change.getByLabel('Apellidos', { exact: true })).toBeVisible();
   await expect(
-    page.getByRole('dialog', { name: 'Solicitar un cambio a Talento Humano' }),
-  ).toBeVisible();
+    change.getByLabel('Documento de identidad o soporte del cambio, en PDF'),
+  ).toHaveAttribute('accept', 'application/pdf');
+  expect(await accessibilityViolations(page)).toEqual([]);
   await page.keyboard.press('Escape');
   expect(consoleErrors).toEqual([]);
 });

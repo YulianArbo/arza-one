@@ -160,14 +160,17 @@ export async function addSupport(
     readonly fileId: string;
     readonly source: 'hr' | 'employee' | 'system';
     readonly state: 'in_review' | 'received';
+    /** Quién subió el archivo, si no es quien lo registra (B51, E5.2). */
+    readonly uploadedBy?: string;
   },
 ): Promise<void> {
   const decided = support.state === 'received';
+  const { uploadedBy, ...row } = support;
   await tx.hrFileSupport.create({
     data: {
       tenantId: actor.tenantId,
-      ...support,
-      uploadedBy: actor.userId,
+      ...row,
+      uploadedBy: uploadedBy ?? actor.userId,
       uploadedAt: actor.at,
       decidedBy: decided ? actor.userId : null,
       decidedAt: decided ? actor.at : null,
@@ -200,5 +203,32 @@ export async function openEmployeeFile(
     fileId: contractFileId,
     source: 'system',
     state: 'received',
+  });
+}
+
+/**
+ * Soporte que llega aprobado por otro camino, como un cambio de dato protegido (B51, E5.2): queda
+ * recibido, el anterior pasa al historial y el ítem queda verificado por quien decidió.
+ */
+export async function receiveSupport(
+  tx: TenantTransaction,
+  actor: FileActor,
+  owner: FileOwner,
+  support: { readonly item: FileItem; readonly fileId: string; readonly uploadedBy: string },
+): Promise<void> {
+  const { item, fileId } = support;
+  const employeeId = owner.id;
+  await ensureFileRow(tx, actor.tenantId, owner, item);
+  await closeCurrentSupport(tx, actor, { employeeId, item }, { state: 'replaced', reason: null });
+  await addSupport(tx, actor, { ...support, employeeId, source: 'employee', state: 'received' });
+  await tx.hrFileChecklistItem.updateMany({
+    where: { employeeId, item, deletedAt: null },
+    data: {
+      status: 'received',
+      documentId: fileId,
+      rejectionReason: null,
+      reviewedBy: actor.userId,
+      reviewedAt: actor.at,
+    },
   });
 }

@@ -3,7 +3,8 @@
 // registra aquí la persona de un prospecto y vuelve cliente al ganador de una oportunidad;
 // Contratos (B24) pide aquí el cliente con sus firmantes autorizados. Finanzas (B32) pide los
 // proveedores y el documento de cada tercero para el archivo contable. Compras (B33) pide los
-// proveedores con el estado de su conocimiento del tercero.
+// proveedores con el estado de su conocimiento del tercero. Talento Humano (B51) aplica aquí los
+// cambios de nombre, documento y cuenta bancaria que aprueba.
 export { PartyModule } from './interface/party.module.js';
 export {
   candidateParties,
@@ -12,6 +13,11 @@ export {
   registerCandidateParty,
   registerEmployeeParty,
 } from './application/recruitment-parties.js';
+export {
+  changeEmployeeDocument,
+  renameEmployeeParty,
+  replaceEmployeeBankAccount,
+} from './application/employee-data-changes.js';
 export { seedPartyDemo } from './application/party-demo-seed.js';
 export { visiblePartyName } from './application/party-records.js';
 export { addCompany, hasCompanyWithNit } from './application/company-load.js';

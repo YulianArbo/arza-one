@@ -6,7 +6,6 @@ import { json, mockApi, noContent, renderWithApi, SESSION } from '../../test-sup
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { EmployeeCertificates } from './employee-certificates';
-import { EmployeeChanges } from './employee-changes';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace: vi.fn() }),
@@ -239,42 +238,3 @@ it.each([
     ).toBeVisible();
   },
 );
-
-it('mantiene la respuesta y radica un cambio sin modificar el expediente', async () => {
-  const user = userEvent.setup();
-  const path = '/v1/hr/me/change-requests';
-  const sent = mockApi({
-    ...SESSION_ROUTE,
-    ['GET ' + path]: () =>
-      json({
-        data: [
-          {
-            id: ITEM,
-            field: 'position',
-            status: 'resolved',
-            reason: 'Texto ficticio',
-            response: 'Cargo confirmado',
-            created_at: CREATED,
-            version: 2,
-          },
-        ],
-      }),
-    ['POST ' + path]: () => json({ id: EMPLOYEE }, 201),
-  });
-  renderWithApi(
-    <RequireSession kind="internal">
-      <EmployeeChanges />
-    </RequireSession>,
-  );
-  expect(await screen.findByText(/Cargo confirmado/u)).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Solicitar un cambio protegido' }));
-  await user.selectOptions(screen.getByLabelText('Dato que desea actualizar'), 'salary');
-  await user.type(
-    screen.getByLabelText('Motivo de la solicitud'),
-    'Verificar el salario registrado.',
-  );
-  await user.click(screen.getByRole('button', { name: 'Radicar solicitud' }));
-  await vi.waitFor(() => {
-    expect(sent.find((call) => call.method === 'POST')?.body).toMatchObject({ field: 'salary' });
-  });
-});
