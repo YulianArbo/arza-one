@@ -120,6 +120,7 @@ describe('permisos limitados y sensibles', () => {
     // La Dirección también la ve, porque autoriza retiros (decisión 25).
     expect(holders('hr.file.read')).toEqual(['DIRECCION', 'CALIDAD', 'TALENTO_HUMANO']);
     expect(holders('hr.file.withdraw')).toEqual(['DIRECCION', 'TALENTO_HUMANO']);
+    expect(holders('hr.disciplinary.review')).toEqual(['DIRECCION']);
     expect(holders('finance.export')).toEqual(['ADMIN_FINANCIERO', 'CONTADOR']);
   });
 

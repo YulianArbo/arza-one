@@ -13,6 +13,7 @@ import {
   FilePlus,
   FileText,
   Filter,
+  Gavel,
   Handshake,
   Inbox,
   KeyRound,
@@ -215,6 +216,7 @@ const TALENT = [
     'hr.training.manage',
   ),
   sub('/app/talento-y-sst/disciplinarios', 'Disciplinarios', Scale, 'hr.disciplinary.manage'),
+  sub('/app/talento-y-sst/impugnaciones', 'Impugnaciones', Gavel, 'hr.disciplinary.review'),
   sub('/app/talento-y-sst/retiros', 'Retiros', UserCheck, 'hr.offboarding.manage'),
   // Seguridad y salud en el trabajo (B37): la portada lleva a cada parte del SG-SST.
   sub('/app/talento-y-sst/sst', 'Seguridad y salud', HardHat, 'sst.read'),

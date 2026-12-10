@@ -76,6 +76,35 @@ const onCited: Handler = (_tx, event) => {
   );
 };
 
+/** Memorando, impugnación y su respuesta (B51, E6.2): el aviso dice qué pasó, no el contenido. */
+const DISCIPLINARY_NEWS: Readonly<Record<string, { novedad: string; link: string }>> = {
+  memo_issued: {
+    novedad: 'Tiene un memorando de instrucción por leer',
+    link: '/app/mi-espacio',
+  },
+  appealed: {
+    novedad: 'Un colaborador impugnó una decisión disciplinaria que usted debe resolver',
+    link: '/app/talento-y-sst/impugnaciones',
+  },
+  appeal_resolved: {
+    novedad: 'Se resolvió la impugnación de su proceso disciplinario',
+    link: '/app/mi-espacio',
+  },
+};
+
+const onDisciplinaryUpdate: Handler = (_tx, event) => {
+  const payload = recipientsSchema.extend({ news: z.string() }).parse(event.payload);
+  const news = DISCIPLINARY_NEWS[payload.news];
+  if (news === undefined) return Promise.resolve([]);
+  return Promise.resolve(
+    toEach(payload.recipients, event.actorId, {
+      kind: 'hr_disciplinary_update',
+      values: { novedad: news.novedad },
+      link: news.link,
+    }),
+  );
+};
+
 const offboardingSchema = z.object({
   last_day: z.iso.date(),
   tasks: z.array(z.object({ item: offboardingItemSchema, responsible_id: z.uuid().nullable() })),
@@ -103,5 +132,6 @@ export const HR_PEOPLE_HANDLERS: Readonly<Record<string, Handler>> = {
   'hr.overtime.decided': newsHandler('hr_overtime_update', OVERTIME_NEWS),
   'hr.review.scored': onReviewScored,
   'hr.disciplinary.cited': onCited,
+  'hr.disciplinary.updated': onDisciplinaryUpdate,
   'hr.offboarding.started': onOffboardingStarted,
 };

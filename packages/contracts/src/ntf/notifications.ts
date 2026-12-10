@@ -98,6 +98,10 @@ export const NOTIFICATION_KINDS = {
     label: 'Citación de Talento humano',
     variables: ['nombre', 'fecha'],
   },
+  hr_disciplinary_update: {
+    label: 'Memorando o impugnación disciplinaria',
+    variables: ['nombre', 'novedad'],
+  },
   hr_offboarding_task: {
     label: 'Le corresponde una tarea de un retiro',
     variables: ['nombre', 'tarea', 'fecha'],

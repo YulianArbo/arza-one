@@ -11,6 +11,7 @@ import {
   heardCase,
   openCase,
   REASONING,
+  settleDecision,
   step,
 } from './support/discipline-fixture.js';
 import { availableFile, staffFixture, weekdayAfter } from './support/people-fixture.js';
@@ -182,11 +183,16 @@ it('la primera suspensión no pasa de 8 días ni empieza antes del término para
   });
   expect(ok.status, ok.text).toBe(204);
   const second = await heardCase(scenario, staff, await availableFile(scenario, staff.hr));
-  const repeat = await step(scenario, staff.hr, second.id, 'decide', {
+  const repeated = {
     ...base,
     proven_fault_ids: [second.faultId],
     suspension_days: 20,
     suspension_starts_on: start,
-  });
+  };
+  // La primera sanción aún se puede impugnar: no está en firme (B51, E6.2).
+  const early = await step(scenario, staff.hr, second.id, 'decide', repeated);
+  expect(early.status).toBe(422);
+  await settleDecision(scenario, id);
+  const repeat = await step(scenario, staff.hr, second.id, 'decide', repeated);
   expect(repeat.status, repeat.text).toBe(204);
 });

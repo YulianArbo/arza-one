@@ -88,3 +88,30 @@ describe('avisos de desempeño, citación y retiro', () => {
     ]);
   });
 });
+
+describe('avisos del memorando y la impugnación (B51, E6.2)', () => {
+  it('el memorando, la impugnación y su respuesta avisan sin el contenido', async () => {
+    const appealed = await run('hr.disciplinary.updated', {
+      news: 'appealed',
+      recipients: [BOSS, ACTOR],
+    });
+    expect(appealed).toEqual([
+      {
+        userId: BOSS,
+        kind: 'hr_disciplinary_update',
+        values: {
+          novedad: 'Un colaborador impugnó una decisión disciplinaria que usted debe resolver',
+        },
+        link: '/app/talento-y-sst/impugnaciones',
+      },
+    ]);
+    const memo = await run('hr.disciplinary.updated', {
+      news: 'memo_issued',
+      recipients: [WORKER],
+    });
+    expect(memo[0]?.link).toBe('/app/mi-espacio');
+    expect(await run('hr.disciplinary.updated', { news: 'otra', recipients: [WORKER] })).toEqual(
+      [],
+    );
+  });
+});

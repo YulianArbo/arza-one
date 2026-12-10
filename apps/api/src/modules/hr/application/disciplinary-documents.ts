@@ -47,11 +47,14 @@ const DECISION_FORMAT = {
   date: '—',
 };
 
-function shownDate(value: Date | null): string {
+export function shownDate(value: Date | null): string {
   return value === null ? '—' : printedDate(toCalendarDate(value));
 }
 
-async function partyOf(tx: TenantTransaction, employeeId: string): Promise<DisciplinaryParty> {
+export async function partyOf(
+  tx: TenantTransaction,
+  employeeId: string,
+): Promise<DisciplinaryParty> {
   const employee = await tx.hrEmployee.findFirstOrThrow({
     where: { id: employeeId },
     select: { partyId: true, positionId: true },
@@ -75,9 +78,10 @@ async function signerOf(tx: TenantTransaction, row: HrDisciplinaryCase): Promise
     : (refs.get(row.updatedBy)?.name ?? 'Talento humano');
 }
 
-async function page(
+/** La página con el marco institucional; `code` es el del caso o el del memorando. */
+export async function page(
   tx: TenantTransaction,
-  row: HrDisciplinaryCase,
+  row: { readonly code: string },
   format: typeof CITATION_FORMAT,
   body: string,
 ): Promise<DisciplinaryHtml> {
@@ -133,15 +137,25 @@ function hearingText(row: HrDisciplinaryCase): string {
   return HEARING_TEXT[mode].replace('{fecha}', shownDate(row.hearingOn));
 }
 
-function outcomeOf(row: HrDisciplinaryCase): string {
-  const decision = disciplinaryDecisionSchema.parse(row.decision);
+/** La sanción en una frase; sin fecha de inicio, la suspensión no la menciona. */
+export function sanctionSentence(
+  value: string | null,
+  days: number | null,
+  startsOn: Date | null,
+): string {
+  const decision = disciplinaryDecisionSchema.parse(value);
   if (decision === 'warning') return 'Se impone llamado de atención escrito.';
   if (decision === 'suspension') {
-    return `Se impone suspensión del contrato de trabajo, sin remuneración, por ${String(row.suspensionDays ?? 0)} días a partir del ${shownDate(row.suspensionStartsOn)} (artículo 112 del Código Sustantivo del Trabajo).`;
+    const from = startsOn === null ? '' : ` a partir del ${shownDate(startsOn)}`;
+    return `Se impone suspensión del contrato de trabajo, sin remuneración, por ${String(days ?? 0)} días${from} (artículo 112 del Código Sustantivo del Trabajo).`;
   }
   if (decision === 'dismissal')
     return 'Se da por terminado el contrato de trabajo con justa causa.';
   return DISCIPLINARY_DECISIONS.archive;
+}
+
+function outcomeOf(row: HrDisciplinaryCase): string {
+  return sanctionSentence(row.decision, row.suspensionDays, row.suspensionStartsOn);
 }
 
 export async function decisionHtml(

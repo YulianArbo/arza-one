@@ -63,3 +63,9 @@ export {
   type DisciplinaryFaultLine,
   type DisciplinaryParty,
 } from './disciplinary-documents.js';
+export {
+  memoBody,
+  reviewBody,
+  type MemoDocument,
+  type ReviewDocument,
+} from './disciplinary-followup.js';

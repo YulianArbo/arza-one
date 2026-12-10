@@ -193,6 +193,15 @@ export function disciplinaryCaseOf(overrides: Partial<DisciplinaryCase> = {}): D
     statement: null,
     union_representatives: null,
     adjustments: null,
+    appeal_status: 'none',
+    appeal_until: null,
+    appeal: null,
+    appealed_on: null,
+    appealed_decision: null,
+    appealed_suspension_days: null,
+    review_outcome: null,
+    reviewed_on: null,
+    review_reasoning: null,
     ...overrides,
   };
 }

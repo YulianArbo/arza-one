@@ -5,10 +5,15 @@ import type { DatabaseService } from '../../../platform/database/database.servic
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { storeGeneratedPdf, type FileStorage } from '../../doc/index.js';
 import type { DisciplinaryHtml } from './disciplinary-documents.js';
-import { readStaged, sourceKey, type DisciplinaryKind } from './disciplinary-staging.js';
+import {
+  memoSourceKey,
+  readStaged,
+  sourceKey,
+  type DisciplinaryKind,
+} from './disciplinary-staging.js';
 
-// PDF del proceso disciplinario en el worker (B51, E6.1, decisión 56): convierte la citación y la
-// decisión que la API dejó listas al citar o decidir. Cada pocos segundos toma lo pendiente;
+// PDF del proceso disciplinario en el worker (B51, decisión 56): convierte la citación, la decisión,
+// la respuesta a la impugnación y el memorando que la API dejó listos. Cada pocos segundos toma lo pendiente;
 // repetirlo no cambia nada, y si Gotenberg o el almacenamiento fallan, queda para la otra pasada.
 // El colaborador solo puede confirmar que recibió la citación cuando su PDF está listo.
 
@@ -22,6 +27,8 @@ export interface DisciplinaryPdfDependencies {
 export interface DisciplinaryPdfResult {
   readonly citations: number;
   readonly decisions: number;
+  readonly reviews: number;
+  readonly memos: number;
 }
 
 const BATCH = 10;
@@ -46,12 +53,25 @@ const KINDS: Record<DisciplinaryKind, KindSpec> = {
     action: 'hr.disciplinary.decision_render',
     prefix: 'Decision',
   },
+  review: {
+    pending: { reviewPdfStatus: 'pending' },
+    ready: (fileId) => ({ reviewPdfStatus: 'ready', reviewFileId: fileId }),
+    action: 'hr.disciplinary.review_render',
+    prefix: 'Respuesta-impugnacion',
+  },
 };
+
+interface AuditTarget {
+  readonly tenantId: string;
+  readonly id: string;
+  readonly code: string;
+  readonly entityType?: string;
+}
 
 async function audit(
   tx: TenantTransaction,
   at: Date,
-  target: { readonly tenantId: string; readonly id: string; readonly code: string },
+  target: AuditTarget,
   action: string,
   fileId: string,
 ): Promise<void> {
@@ -60,7 +80,7 @@ async function audit(
     occurredAt: at,
     actor: { kind: 'system' },
     action,
-    entityType: 'hr_disciplinary_case',
+    entityType: target.entityType ?? 'hr_disciplinary_case',
     entityId: target.id,
     result: 'success',
     changes: { code: target.code, file_id: fileId },
@@ -101,6 +121,37 @@ async function render(
   return stored;
 }
 
+/** Convierte un memorando pendiente; repetirlo no cambia nada. */
+async function renderMemo(
+  deps: DisciplinaryPdfDependencies,
+  tenantId: string,
+  id: string,
+): Promise<boolean> {
+  const where = { id, deletedAt: null, pdfStatus: 'pending' };
+  const row = await deps.database.withTenant({ tenantId, userId: null }, (tx) =>
+    tx.hrDisciplinaryMemo.findFirst({ where, select: { code: true, version: true } }),
+  );
+  if (row === null) return false;
+  const key = memoSourceKey(tenantId, id);
+  const content = await deps.convertHtml(await readStaged(deps.storage, key));
+  const stored = await storeGeneratedPdf(
+    deps,
+    { tenantId, fileName: `Memorando-${row.code}.pdf`, content },
+    async (tx, fileId, at) => {
+      const { count } = await tx.hrDisciplinaryMemo.updateMany({
+        where: { ...where, version: row.version },
+        data: { pdfStatus: 'ready', fileId },
+      });
+      if (count === 0) return false;
+      const target = { tenantId, id, code: row.code, entityType: 'hr_disciplinary_memo' };
+      await audit(tx, at, target, 'hr.disciplinary.memo_render', fileId);
+      return true;
+    },
+  );
+  if (stored) await deps.storage.delete(key);
+  return stored;
+}
+
 async function pendingOf(deps: DisciplinaryPdfDependencies, tenantId: string) {
   return deps.database.withTenant({ tenantId, userId: null }, async (tx) => {
     const ids = async (kind: DisciplinaryKind) =>
@@ -110,26 +161,49 @@ async function pendingOf(deps: DisciplinaryPdfDependencies, tenantId: string) {
         orderBy: { id: 'asc' },
         take: BATCH,
       });
-    return { citation: await ids('citation'), decision: await ids('decision') };
+    const memos = await tx.hrDisciplinaryMemo.findMany({
+      where: { deletedAt: null, pdfStatus: 'pending' },
+      select: { id: true },
+      orderBy: { id: 'asc' },
+      take: BATCH,
+    });
+    return {
+      citation: await ids('citation'),
+      decision: await ids('decision'),
+      review: await ids('review'),
+      memos,
+    };
   });
 }
 
-/** Convierte las citaciones y decisiones pendientes de todas las empresas. */
+/** Convierte cada pendiente y cuenta los que quedaron listos. */
+async function renderAll(
+  rows: readonly { readonly id: string }[],
+  run: (id: string) => Promise<boolean>,
+): Promise<number> {
+  let done = 0;
+  for (const { id } of rows) if (await run(id)) done += 1;
+  return done;
+}
+
+const TOTAL_OF = { citation: 'citations', decision: 'decisions', review: 'reviews' } as const;
+
+/** Convierte los documentos y memorandos pendientes de todas las empresas. */
 export async function renderDisciplinaryPdfs(
   deps: DisciplinaryPdfDependencies,
 ): Promise<DisciplinaryPdfResult> {
   const tenants = await deps.database.withoutTenant(
     (tx) => tx.$queryRaw<{ id: string }[]>`SELECT hr_tenants_with_disciplinary_pdfs()::text AS id`,
   );
-  const totals = { citations: 0, decisions: 0 };
+  const totals = { citations: 0, decisions: 0, reviews: 0, memos: 0 };
   for (const { id: tenantId } of tenants) {
     const pending = await pendingOf(deps, tenantId);
-    for (const { id } of pending.citation) {
-      if (await render(deps, tenantId, 'citation', id)) totals.citations += 1;
+    for (const kind of ['citation', 'decision', 'review'] as const) {
+      totals[TOTAL_OF[kind]] += await renderAll(pending[kind], (id) =>
+        render(deps, tenantId, kind, id),
+      );
     }
-    for (const { id } of pending.decision) {
-      if (await render(deps, tenantId, 'decision', id)) totals.decisions += 1;
-    }
+    totals.memos += await renderAll(pending.memos, (id) => renderMemo(deps, tenantId, id));
   }
   return totals;
 }

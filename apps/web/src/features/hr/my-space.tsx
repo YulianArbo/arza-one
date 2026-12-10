@@ -12,6 +12,7 @@ import { MyLeaves, MyOvertime } from './my-space-absences';
 import { MyAudits, MyIndicators, MyQualityActions } from '../quality/my-quality';
 import { MySst } from '../sst/my-sst';
 import { MyCitations } from './my-discipline';
+import { MyMemos } from './my-memos';
 import { MyNovelties, MyReviews, MyTasks, MyTrainings } from './my-space-records';
 
 // «Mi espacio» (B36, autoservicio del colaborador, ficha 17.13). Del salario solo se muestra la
@@ -61,6 +62,7 @@ export function MySpace(): JSX.Element {
               <MyAudits />
               <MyIndicators />
               <MyCitations />
+              <MyMemos />
               <MyTasks />
               <MyLeaves />
               <MyOvertime />

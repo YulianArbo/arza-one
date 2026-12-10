@@ -13,7 +13,10 @@ import { CandidateEvaluations } from '../application/candidate-evaluations.js';
 import { CandidateRegistration } from '../application/candidate-registration.js';
 import { DisciplinaryCases } from '../application/disciplinary-cases.js';
 import { DisciplinaryFaults } from '../application/disciplinary-faults.js';
+import { DisciplinaryMemos } from '../application/disciplinary-memos.js';
+import { OwnDisciplinaryMemos } from '../application/disciplinary-memos-own.js';
 import { OwnDisciplinaryCases } from '../application/disciplinary-own.js';
+import { DisciplinaryReviews } from '../application/disciplinary-reviews.js';
 import { VacanciesUseCase } from '../application/vacancies.js';
 import { Hiring } from '../application/hiring.js';
 import { EmployeeRecords } from '../application/employee-records.js';
@@ -46,8 +49,11 @@ import { AbsencesController } from './absences.controller.js';
 import { CandidateStageController } from './candidate-stage.controller.js';
 import { DevelopmentController } from './development.controller.js';
 import { DisciplineController } from './discipline.controller.js';
+import { DisciplineAppealsController } from './discipline-appeals.controller.js';
 import { DisciplineFaultsController } from './discipline-faults.controller.js';
+import { DisciplineMemosController } from './discipline-memos.controller.js';
 import { MyDisciplineController } from './my-discipline.controller.js';
+import { MyMemosController } from './my-memos.controller.js';
 import { EmploymentController } from './employment.controller.js';
 import { PositionsController } from './positions.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
@@ -90,7 +96,10 @@ import { VacanciesController } from './vacancies.controller.js';
     DevelopmentController,
     DisciplineController,
     DisciplineFaultsController,
+    DisciplineAppealsController,
+    DisciplineMemosController,
     MyDisciplineController,
+    MyMemosController,
     OffboardingController,
     MyTeamController,
     MySpaceController,
@@ -132,7 +141,10 @@ import { VacanciesController } from './vacancies.controller.js';
     Trainings,
     DisciplinaryCases,
     DisciplinaryFaults,
+    DisciplinaryMemos,
+    DisciplinaryReviews,
     OwnDisciplinaryCases,
+    OwnDisciplinaryMemos,
     Offboardings,
     MyTasks,
     MySpaceQueries,

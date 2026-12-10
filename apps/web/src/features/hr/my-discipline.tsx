@@ -1,9 +1,12 @@
 'use client';
 
 import {
+  APPEAL_STATUS,
   DISCIPLINARY_DECISIONS,
   FAULT_SANCTIONS,
   NOTICE_CHANNELS,
+  REVIEW_OUTCOMES,
+  appealDisciplinarySchema,
   ownDisciplinaryListResponseSchema,
   submitDisciplinaryDefenseSchema,
   type OwnDisciplinaryCase,
@@ -13,6 +16,7 @@ import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
+import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { useSession } from '../session/session-provider';
 import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
@@ -20,19 +24,27 @@ import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
 // Las citaciones del colaborador en «Mi espacio» (B51, E6.1, decisiones 47 a 49): ve los hechos,
 // las faltas, las pruebas y la citación en PDF; confirma que la recibió, y desde ahí corre su
 // término de defensa; envía sus descargos por escrito con sus pruebas hasta el día de la diligencia.
+// Desde la decisión puede impugnarla dentro de cinco días hábiles y ver la respuesta (E6.2).
 
 const OWN_PATH = '/v1/hr/me/disciplinary-cases';
 
+/** Los documentos que el colaborador abre; el acta y el recibido los tiene firmados. */
+const OWN_DOCUMENTS: Readonly<Partial<Record<string, string>>> = {
+  citation: 'Abrir la citación',
+  decision: 'Abrir la decisión',
+  review: 'Abrir la respuesta a la impugnación',
+};
+
 function Files({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element {
   const base = `${OWN_PATH}/${item.id}`;
-  const documents = item.documents.filter((doc) => doc === 'citation' || doc === 'decision');
+  const documents = item.documents.filter((doc) => doc in OWN_DOCUMENTS);
   return (
     <div className="flex flex-wrap gap-2">
       {documents.map((doc) => (
         <SupportButton
           key={doc}
           path={`${base}/documents/${doc}`}
-          label={doc === 'citation' ? 'Abrir la citación' : 'Abrir la decisión'}
+          label={OWN_DOCUMENTS[doc] ?? ''}
           context={item.code}
         />
       ))}
@@ -97,11 +109,55 @@ function Defense({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element 
 function Outcome({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element | null {
   if (item.decision === null) return null;
   const days = item.suspension_days === null ? '' : ` (${String(item.suspension_days)} días)`;
+  const start =
+    item.suspension_starts_on === null || item.appeal_status === 'pending'
+      ? ''
+      : ` desde el ${formatDate(item.suspension_starts_on)}`;
   return (
     <span>
       Decisión: {DISCIPLINARY_DECISIONS[item.decision]}
-      {days}. {item.reasoning}
+      {days}
+      {start}. {item.reasoning}
     </span>
+  );
+}
+
+/** La impugnación: dentro del término, una sola vez; luego su estado y la respuesta. */
+function Appeal({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element | null {
+  const api = useApiClient();
+  if (item.appeal_status !== 'none') {
+    return (
+      <span>
+        {APPEAL_STATUS[item.appeal_status]}
+        {item.review_outcome === null
+          ? '.'
+          : `: ${REVIEW_OUTCOMES[item.review_outcome]}. ${item.review_reasoning ?? ''}`}
+      </span>
+    );
+  }
+  const until = item.appeal_until;
+  if (until === null || bogotaToday() > until) return null;
+  return (
+    <HrDialogForm
+      allowed
+      label="Impugnar la decisión"
+      title={`Impugnación · ${item.code}`}
+      description={`Puede impugnarla una sola vez, hasta el ${formatDate(until)}. La resolverá la Dirección, una persona distinta de quien decidió; mientras tanto, la sanción no se aplica.`}
+      fields={[{ key: 'reasons', label: 'Por qué no está de acuerdo', type: 'textarea' }]}
+      attachments={[
+        {
+          key: 'evidence_file_ids',
+          label: 'Pruebas nuevas (opcional)',
+          max: 10,
+          uploadPath: '/v1/hr/me/file/uploads',
+        },
+      ]}
+      schema={appealDisciplinarySchema}
+      run={(body, csrfToken) =>
+        api.post(`${OWN_PATH}/${item.id}/actions/appeal`, { body, csrfToken })
+      }
+      submitLabel="Enviar impugnación"
+    />
   );
 }
 
@@ -136,6 +192,7 @@ function Citation({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element
       <Acknowledge item={item} />
       <Defense item={item} />
       <Outcome item={item} />
+      <Appeal item={item} />
     </div>
   );
 }

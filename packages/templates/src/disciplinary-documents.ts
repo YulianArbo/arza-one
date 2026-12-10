@@ -51,11 +51,11 @@ export interface DecisionDocument {
   readonly signer: string;
 }
 
-function p(text: string): string {
+export function p(text: string): string {
   return `<p>${escapeHtml(text)}</p>`;
 }
 
-function paragraphs(text: string): string {
+export function paragraphs(text: string): string {
   return text
     .split(/\n+/u)
     .filter((line) => line.trim() !== '')
@@ -63,7 +63,7 @@ function paragraphs(text: string): string {
     .join('');
 }
 
-function list(items: readonly string[], empty: string): string {
+export function list(items: readonly string[], empty: string): string {
   if (items.length === 0) return p(empty);
   return `<ul>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
 }
@@ -72,14 +72,14 @@ function faultLines(faults: readonly DisciplinaryFaultLine[]): string[] {
   return faults.map((fault) => `${fault.article}: ${fault.description}`);
 }
 
-function addressee(party: DisciplinaryParty): string {
+export function addressee(party: DisciplinaryParty): string {
   return [
     `<p><strong>Señor(a) ${escapeHtml(party.name)}</strong><br>`,
     `${escapeHtml(party.document)}<br>${escapeHtml(party.position)}</p>`,
   ].join('');
 }
 
-function signature(signer: string, role: string): string {
+export function signature(signer: string, role: string): string {
   return `<p style="margin-top:36px">${escapeHtml(signer)}<br>${escapeHtml(role)}</p>`;
 }
 

@@ -150,3 +150,44 @@ export async function citedWithEvidence(
   );
   return { id, evidenceId: evidence.id };
 }
+
+/** La decisión quedó en firme: todas las fechas del caso se corren al pasado. */
+export async function settleDecision(s: AccessScenario, id: string): Promise<void> {
+  const today = bogotaToday(s.clock.now());
+  const daysAgo = (days: number) => fromCalendarDate(addDays(today, -days));
+  const row = await s.inTenant((tx) =>
+    tx.hrDisciplinaryCase.findFirstOrThrow({ where: { id }, select: { decision: true } }),
+  );
+  await s.inTenant((tx) =>
+    tx.hrDisciplinaryCase.update({
+      where: { id },
+      data: {
+        openedOn: daysAgo(40),
+        citedOn: daysAgo(39),
+        notifiedOn: daysAgo(38),
+        hearingOn: daysAgo(20),
+        decidedOn: daysAgo(15),
+        suspensionStartsOn: row.decision === 'suspension' ? daysAgo(15) : null,
+      },
+    }),
+  );
+}
+
+/** Un caso decidido por `judge` con la sanción dada, la falta probada y sin PDF todavía. */
+export async function decidedCase(
+  s: AccessScenario,
+  staff: Staff,
+  judge: Person,
+  decision: Record<string, unknown>,
+): Promise<{ id: string; faultId: string }> {
+  const record = await availableFile(s, staff.hr);
+  const heard = await heardCase(s, staff, record, ['warning', 'suspension', 'dismissal']);
+  const proven = decision['decision'] === 'archive' ? [] : [heard.faultId];
+  const result = await step(s, judge, heard.id, 'decide', {
+    proven_fault_ids: proven,
+    reasoning: REASONING,
+    ...decision,
+  });
+  if (result.status !== 204) throw new Error(result.text);
+  return heard;
+}

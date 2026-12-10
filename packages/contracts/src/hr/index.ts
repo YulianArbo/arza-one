@@ -8,6 +8,8 @@ export * from './development.js';
 export * from './discipline.js';
 export * from './discipline-faults.js';
 export * from './discipline-steps.js';
+export * from './discipline-appeals.js';
+export * from './discipline-memos.js';
 export * from './offboarding.js';
 export * from './self-service.js';
 export * from './payroll-file.js';

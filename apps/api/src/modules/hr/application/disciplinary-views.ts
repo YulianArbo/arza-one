@@ -17,6 +17,7 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import { toCalendarDate } from '../../core/index.js';
 import { attachedFiles } from '../../doc/index.js';
 import { employeeRefsById } from './hr-support.js';
+import { appealDeadline } from './disciplinary-sanctions.js';
 
 // Lo que se muestra de un proceso disciplinario (B36, decisión 8; B51, E6.1). Los hechos, los
 // descargos, la motivación, el acompañamiento y los ajustes van cifrados en la base: se descifran
@@ -35,6 +36,7 @@ export const DOCUMENT_FILES = {
   hearing_record: 'hearingRecordFileId',
   decision: 'decisionFileId',
   notice_receipt: 'noticeReceiptFileId',
+  review: 'reviewFileId',
 } as const satisfies Record<DisciplinaryDocument, keyof HrDisciplinaryCase>;
 
 function dateOrNull(value: Date | null): string | null {
@@ -51,6 +53,7 @@ function summaryOf(row: HrDisciplinaryCase, name: string): DisciplinarySummary {
     hearing_on: dateOrNull(row.hearingOn),
     decided_on: dateOrNull(row.decidedOn),
     decision: row.decision,
+    appeal_status: row.appealStatus,
     version: row.version,
   });
 }
@@ -142,6 +145,21 @@ async function citedFields(tx: TenantTransaction, cipher: FieldCipher, row: HrDi
     suspension_days: row.suspensionDays,
     suspension_starts_on: dateOrNull(row.suspensionStartsOn),
     reasoning: reveal(cipher, row, 'reasoning', row.reasoningEncrypted),
+    ...(await appealFields(tx, cipher, row)),
+  };
+}
+
+/** La impugnación y su respuesta (B51, E6.2, decisión 55). */
+async function appealFields(tx: TenantTransaction, cipher: FieldCipher, row: HrDisciplinaryCase) {
+  return {
+    appeal_until: row.appealStatus === 'none' ? await appealDeadline(tx, row) : null,
+    appeal: reveal(cipher, row, 'appeal', row.appealEncrypted),
+    appealed_on: dateOrNull(row.appealedOn),
+    appealed_decision: row.appealedDecision,
+    appealed_suspension_days: row.appealedSuspensionDays,
+    review_outcome: row.reviewOutcome,
+    reviewed_on: dateOrNull(row.reviewedOn),
+    review_reasoning: reveal(cipher, row, 'review_reasoning', row.reviewReasoningEncrypted),
   };
 }
 
