@@ -1,4 +1,5 @@
 import {
+  createdResponseSchema,
   downloadLinkResponseSchema,
   employeeChangeListSchema,
   hrCreatedResponseSchema,
@@ -35,13 +36,13 @@ async function filed(staff: Staff, value: object): Promise<string> {
   return hrCreatedResponseSchema.parse(response.body).id;
 }
 
-function decide(staff: Staff, id: string, decision: 'resolved' | 'rejected') {
+function decide(staff: Staff, id: string, decision: 'resolved' | 'rejected', version = 1) {
   return scenario
     .post(`${hrPath(staff)}/${id}/actions/decide`, staff.hr.session, {
       decision,
       response: 'Talento Humano revisó el soporte.',
     })
-    .set('If-Match', '"1"');
+    .set('If-Match', '"' + String(version) + '"');
 }
 
 async function hrList(staff: Staff) {
@@ -166,6 +167,26 @@ describe('cambio de identificación', () => {
   });
 });
 
+function approveAccount(person: Person, accountsPath: string, id: string) {
+  return scenario.post(accountsPath + '/' + id + '/actions/approve', person.session, {});
+}
+
+async function existingPayrollAccount(staff: Staff) {
+  const registrar = await scenario.person('registro-cuenta-anterior', ['ADMIN_FINANCIERO']);
+  const reviewer = await scenario.person('revision-nomina', ['ADMIN_FINANCIERO']);
+  const party = await partyOf(staff.workerEmployeeId);
+  const accountsPath = '/v1/parties/' + party.id + '/bank-accounts';
+  const registered = await scenario.post(accountsPath, registrar.session, {
+    bank: 'DAVIVIENDA',
+    account_type: 'savings',
+    account_number: '00123456789',
+  });
+  expect(registered.status, registered.text).toBe(201);
+  const { id } = createdResponseSchema.parse(registered.body);
+  expect((await approveAccount(reviewer, accountsPath, id)).status).toBe(204);
+  return { id, reviewer, accountsPath, partyId: party.id };
+}
+
 describe('cambio de cuenta de nómina', () => {
   it('muestra solo los cuatro últimos y deja la cuenta pendiente en Terceros', async () => {
     const staff = await staffFixture(scenario, 'cambio-cuenta');
@@ -199,6 +220,34 @@ describe('cambio de cuenta de nómina', () => {
   });
 });
 
+it('mantiene la cuenta aprobada hasta que Finanzas verifica su reemplazo', async () => {
+  const staff = await staffFixture(scenario, 'reemplazo-cuenta');
+  const previous = await existingPayrollAccount(staff);
+  const id = await filed(staff, {
+    field: 'bank_account',
+    bank: 'BANCOLOMBIA',
+    account_type: 'savings',
+    account_number: '00123450987',
+  });
+  expect((await decide(staff, id, 'resolved')).status).toBe(204);
+  const accounts = () =>
+    scenario.inTenant((tx) => tx.bankAccount.findMany({ where: { partyId: previous.partyId } }));
+  const pending = await accounts();
+  const replacement = pending.find((account) => account.replacesId === previous.id);
+  expect(replacement).toMatchObject({ status: 'pending', createdBy: staff.hr.id });
+  if (replacement === undefined) throw new Error('Falta la cuenta pendiente de nómina.');
+  expect(pending.find((account) => account.id === previous.id)?.status).toBe('approved');
+
+  const approved = await approveAccount(previous.reviewer, previous.accountsPath, replacement.id);
+  expect(approved.status, approved.text).toBe(204);
+  const after = await accounts();
+  expect(after.find((account) => account.id === previous.id)?.status).toBe('replaced');
+  expect(after.find((account) => account.id === replacement.id)).toMatchObject({
+    status: 'approved',
+    reviewedBy: previous.reviewer.id,
+  });
+});
+
 describe('acceso y solicitudes anteriores', () => {
   it('limita la lectura a la persona y a Talento Humano de su empresa', async () => {
     const staff = await staffFixture(scenario, 'cambios-acceso');
@@ -214,20 +263,30 @@ describe('acceso y solicitudes anteriores', () => {
     expect((await scenario.post(support, outsider.session, {})).status).toBe(404);
     expect((await decide({ ...staff, hr: outsider }, id, 'resolved')).status).toBe(404);
   });
+});
 
-  it('ya no recibe cargo ni salario y responde sin cambios una solicitud abierta de antes', async () => {
-    const staff = await staffFixture(scenario, 'cambio-antiguo');
-    const legacy = { field: 'position', reason: 'Solicito revisar el cargo de mi ficha.' };
-    expect((await scenario.post(path, staff.worker.session, legacy)).status).toBe(422);
-    const id = await legacyChange(staff);
-    const before = await scenario.inTenant((tx) =>
-      tx.hrEmployee.findUniqueOrThrow({ where: { id: staff.workerEmployeeId } }),
-    );
-    expect((await decide(staff, id, 'resolved')).status).toBe(204);
-    expect(await storedChange(id)).toMatchObject({ status: 'resolved', appliedAt: null });
-    const after = await scenario.inTenant((tx) =>
-      tx.hrEmployee.findUniqueOrThrow({ where: { id: staff.workerEmployeeId } }),
-    );
-    expect(after.positionId).toBe(before.positionId);
-  });
+it('ya no recibe cargo ni salario y responde sin cambios una solicitud abierta de antes', async () => {
+  const staff = await staffFixture(scenario, 'cambio-antiguo');
+  const legacy = { field: 'position', reason: 'Solicito revisar el cargo de mi ficha.' };
+  expect((await scenario.post(path, staff.worker.session, legacy)).status).toBe(422);
+  const id = await legacyChange(staff);
+  const noSupport = await scenario.post(
+    hrPath(staff) + '/' + id + '/support-link',
+    staff.hr.session,
+    {},
+  );
+  expect(noSupport.status).toBe(404);
+  expect((await decide(staff, uuidv7(), 'resolved')).status).toBe(404);
+  expect((await decide(staff, id, 'resolved', 2)).status).toBe(409);
+  expect((await storedChange(id)).status).toBe('requested');
+  const before = await scenario.inTenant((tx) =>
+    tx.hrEmployee.findUniqueOrThrow({ where: { id: staff.workerEmployeeId } }),
+  );
+  expect((await decide(staff, id, 'resolved')).status).toBe(204);
+  expect(await storedChange(id)).toMatchObject({ status: 'resolved', appliedAt: null });
+  expect((await decide(staff, id, 'resolved')).status).toBe(409);
+  const after = await scenario.inTenant((tx) =>
+    tx.hrEmployee.findUniqueOrThrow({ where: { id: staff.workerEmployeeId } }),
+  );
+  expect(after.positionId).toBe(before.positionId);
 });
