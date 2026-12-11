@@ -10,7 +10,7 @@ import {
   type Offboarding,
 } from '@arza/contracts';
 import { PageHeader } from '@arza/ui';
-import { useState, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
@@ -26,7 +26,6 @@ import { useHrQuery } from './hr-queries';
 
 function StartOffboarding(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   return (
     <HrDialogForm
@@ -42,7 +41,7 @@ function StartOffboarding(): JSX.Element {
       ]}
       schema={startOffboardingSchema}
       prepare={(values) => ({ ...values, note: orNull(values['note']) })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/offboardings', {
           body,
           csrfToken,

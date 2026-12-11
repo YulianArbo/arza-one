@@ -13,7 +13,7 @@ import {
   type Training,
 } from '@arza/contracts';
 import { PageHeader } from '@arza/ui';
-import { useState, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
@@ -68,7 +68,6 @@ function trainingBody(values: Record<string, string>, employees: readonly Option
 
 function NewTraining(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   return (
     <HrDialogForm
@@ -79,7 +78,7 @@ function NewTraining(): JSX.Element {
       fields={trainingFields(employees)}
       schema={saveTrainingSchema}
       prepare={(values) => trainingBody(values, employees)}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/trainings', {
           body,
           csrfToken,

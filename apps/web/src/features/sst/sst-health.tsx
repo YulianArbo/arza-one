@@ -88,7 +88,6 @@ const EXAM_FIELDS = [
 function NewExam(): JSX.Element | null {
   const api = useApiClient();
   const { canAll } = usePermissions();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useSstEmployees();
   return (
     <HrDialogForm
@@ -103,7 +102,7 @@ function NewExam(): JSX.Element | null {
         restrictions: orNull(values['restrictions']),
         next_due_on: orNull(values['next_due_on']),
       })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/sst/medical-exams', {
           body,
           csrfToken,
@@ -147,7 +146,6 @@ function usePpeItems(enabled: boolean) {
 
 function NewDelivery({ allowed }: { readonly allowed: boolean }): JSX.Element | null {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useSstEmployees(allowed);
   const items = usePpeItems(allowed);
   return (
@@ -169,7 +167,7 @@ function NewDelivery({ allowed }: { readonly allowed: boolean }): JSX.Element | 
         quantity: Number(values['quantity']),
         note: orNull(values['note']),
       })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/sst/ppe-deliveries', {
           body,
           csrfToken,

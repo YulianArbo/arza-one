@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Corrección web, 10/12/2026 (Claude Code).** Rama `fix/web-sst-refresh-idempotency`. Para quien continúe: (1) las consultas de SST viven bajo la raíz de Talento Humano (`SST_KEY = [...HR_QUERY_ROOT, 'sst']` en `features/sst/sst-queries.ts`), así que los formularios de Talento Humano las refrescan al guardar; no hace falta pasar `refresh`. (2) `HrForm` crea la llave de idempotencia y la entrega como tercer argumento de `run` (`run={(body, csrfToken, key) => …}`); la renueva tras un envío exitoso. No cree la llave con `useState` en un componente que siga montado después de cerrar el diálogo.
+
 **Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
 
 **Seguimiento H4, 05/12/2026 (Codex).** La consulta pública de PQRSF devuelve `response: null` y solo selecciona estado, fechas y los identificadores necesarios para la auditoría. La respuesta aprobada sigue en el correo registrado. Se actualizaron el contrato y los recorridos de API y pantalla. El cambio se incorpora en la rama `fix/b49-site-daily-quota`. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.

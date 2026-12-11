@@ -104,7 +104,8 @@ interface HrFormProps<T> {
   readonly attachments?: readonly HrAttachment[] | undefined;
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
-  readonly run: (input: T, csrfToken: string) => Promise<unknown>;
+  /** `idempotencyKey` es el mismo en los reintentos de un envío y cambia tras cada envío exitoso. */
+  readonly run: (input: T, csrfToken: string, idempotencyKey: string) => Promise<unknown>;
   readonly label: string;
   readonly onDone: () => void;
   readonly refresh?: readonly QueryKey[];
@@ -113,7 +114,15 @@ interface HrFormProps<T> {
 /** Valida y envía; con un archivo todavía en el antivirus, pide esperar. */
 function useHrSubmit<T>(props: HrFormProps<T>) {
   const [problems, setProblems] = useState<Record<string, string>>({});
-  const action = useHrAction(props.run, props.onDone, props.refresh);
+  const [key, setKey] = useState(() => crypto.randomUUID());
+  const action = useHrAction<T>(
+    (input, csrfToken) => props.run(input, csrfToken, key),
+    () => {
+      setKey(crypto.randomUUID());
+      props.onDone();
+    },
+    props.refresh,
+  );
   const attachment = useAttachments(attachmentsOf(props));
   const submit = (form: HTMLFormElement): void => {
     if (attachment.busyKey !== null) {

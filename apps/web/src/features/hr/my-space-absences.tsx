@@ -14,7 +14,7 @@ import {
   type LeaveRequest,
   type Overtime,
 } from '@arza/contracts';
-import { useState, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
@@ -29,7 +29,6 @@ import { useHrQuery } from './hr-queries';
 
 function LeaveRequestButton(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const types = useHrQuery('/v1/hr/leave-types', leaveTypeListResponseSchema);
   const options = (types.data?.data ?? [])
     .filter((type) => !type.hr_only)
@@ -48,7 +47,7 @@ function LeaveRequestButton(): JSX.Element {
       ]}
       schema={requestLeaveSchema}
       prepare={(values) => ({ ...values, note: orNull(values['note']) })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/me/leave-requests', {
           body,
           csrfToken,
@@ -112,7 +111,6 @@ export function MyLeaves(): JSX.Element {
 
 function OvertimeRequestButton(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   return (
     <HrDialogForm
       allowed
@@ -127,7 +125,7 @@ function OvertimeRequestButton(): JSX.Element {
       ]}
       schema={requestOvertimeSchema}
       prepare={(values) => ({ ...values, hours: Number(values['hours']) })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/overtime', {
           body,
           csrfToken,

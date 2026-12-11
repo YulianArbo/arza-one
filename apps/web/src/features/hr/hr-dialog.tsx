@@ -38,7 +38,8 @@ export function HrDialogForm<T>(props: {
   readonly attachments?: readonly HrAttachment[];
   readonly schema: z.ZodType<T>;
   readonly prepare?: (values: Record<string, string>) => unknown;
-  readonly run: (input: T, csrfToken: string) => Promise<unknown>;
+  /** Recibe la llave de idempotencia del formulario, nueva en cada apertura y tras cada envío. */
+  readonly run: (input: T, csrfToken: string, idempotencyKey: string) => Promise<unknown>;
   readonly submitLabel: string;
   readonly refresh?: readonly QueryKey[];
 }): JSX.Element | null {

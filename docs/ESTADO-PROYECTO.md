@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Corrección web, 10/12/2026 (Claude Code).** Rama `fix/web-sst-refresh-idempotency`, aparte de B51. Al guardar en las pantallas de SST, la lista se actualiza sin recargar la página. Los formularios de Talento Humano y SST que abren en un diálogo usan una llave de idempotencia nueva por cada registro y la conservan en el reintento de un envío fallido. Verificado en este equipo: ESLint de los archivos cambiados, tipado de la web y suite de pantalla completa (210 archivos, 1176 pruebas) con las nuevas `sst-save-refresh.test.tsx` y `hr-form-idempotency.test.tsx`. Falta autorización para commit y PR.
+
 **Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
 
 **Seguimiento H4, 05/12/2026 (Codex).** Dirección aprobó limitar la consulta pública de PQRSF al estado y las fechas. El cambio se incorpora en la rama del PR #134 y queda sujeto a su CI. La API responde `response: null` por compatibilidad con `/v1` y la pantalla remite al correo registrado para leer la respuesta. El envío al titular y la auditoría se conservan. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.

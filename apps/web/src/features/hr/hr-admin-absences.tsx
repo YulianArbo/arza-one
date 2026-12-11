@@ -12,7 +12,7 @@ import {
   registerLeaveSchema,
 } from '@arza/contracts';
 import { PageHeader } from '@arza/ui';
-import { useState, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
@@ -39,7 +39,6 @@ export function useActiveEmployees(
 
 function RegisterLeave(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   const types = useHrQuery('/v1/hr/leave-types', leaveTypeListResponseSchema);
   return (
@@ -62,7 +61,7 @@ function RegisterLeave(): JSX.Element {
       attachment={{ key: 'support_file_id', label: 'Soporte (opcional): PDF o imagen' }}
       schema={registerLeaveSchema}
       prepare={(values) => ({ ...values, note: orNull(values['note']) })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/leave-requests', {
           body,
           csrfToken,
