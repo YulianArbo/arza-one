@@ -19,13 +19,16 @@ Los pasos siguen los criterios de la ficha 17.14 del Manual Maestro.
 
 ## Pasos
 
-| N.º | Paso                                                                     | Resultado esperado                                                   | ¿Cumple? (Sí/No) | Observación |
-| --- | ------------------------------------------------------------------------ | -------------------------------------------------------------------- | ---------------- | ----------- |
-| 1   | Desde el celular, como colaborador, reporte una condición insegura.      | Lo logra en menos de un minuto.                                      |                  |             |
-| 2   | Registre un accidente de trabajo de prueba.                              | Alerta el plazo de dos días hábiles para reportarlo a la ARL.        |                  |             |
-| 3   | Registre un examen médico.                                               | Solo admite concepto de aptitud y restricciones, nunca diagnósticos. |                  |             |
-| 4   | Haga la autoevaluación de estándares mínimos y compárela con RE-SST-003. | El puntaje coincide.                                                 |                  |             |
-| 5   | Revise el plan anual.                                                    | Muestra el porcentaje de cumplimiento con sus evidencias.            |                  |             |
+| N.º | Paso                                                                            | Resultado esperado                                                                                                 | ¿Cumple? (Sí/No) | Observación |
+| --- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------- | ----------- |
+| 1   | Desde el celular, como colaborador, reporte una condición insegura.             | Lo logra en menos de un minuto.                                                                                    |                  |             |
+| 2   | Registre un accidente de trabajo de prueba.                                     | Alerta el plazo de dos días hábiles para reportarlo a la ARL.                                                      |                  |             |
+| 3   | Registre un examen médico.                                                      | Solo admite concepto de aptitud y restricciones, nunca diagnósticos.                                               |                  |             |
+| 4   | Haga la autoevaluación de estándares mínimos y compárela con RE-SST-003.        | El puntaje coincide.                                                                                               |                  |             |
+| 5   | Revise el plan anual.                                                           | Muestra el porcentaje de cumplimiento con sus evidencias.                                                          |                  |             |
+| 6   | Registre un peligro con un cargo y una sede.                                    | Un colaborador de ese cargo y esa sede lo ve en Mi espacio; uno de otra sede no.                                   |                  |             |
+| 7   | Defina el EPP del cargo y registre la entrega a un colaborador.                 | Antes de entregar muestra lo pendiente; después, Mi espacio dice «Entregado».                                      |                  |             |
+| 8   | Abra el resumen de SST en la ficha, primero con SST y luego con Talento humano. | Con SST ve el concepto y las restricciones; con Talento humano no. Solo la consulta con SST queda en la auditoría. |                  |             |
 
 ## Resultado
 

@@ -20,16 +20,18 @@ Los pasos siguen los criterios de la ficha 17.2 del Manual Maestro.
 
 ## Pasos
 
-| N.º | Paso                                                                           | Resultado esperado                                                                                      | ¿Cumple? (Sí/No) | Observación |
-| --- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
-| 1   | En Administración › Usuarios invite a una persona de prueba con un rol.        | Llega el correo de invitación; el enlace vence en 72 horas.                                             |                  |             |
-| 2   | Active la cuenta desde el enlace y elija contraseña.                           | Antes de entrar exige configurar el segundo factor; sin él no entra.                                    |                  |             |
-| 3   | Escriba mal la contraseña cinco veces seguidas.                                | La cuenta se bloquea un tiempo y aparece en Auditoría › Eventos de seguridad.                           |                  |             |
-| 4   | Intente asignarse a sí mismo un rol desde su propia ficha.                     | La plataforma no lo permite.                                                                            |                  |             |
-| 5   | Cree una delegación de aprobaciones por unos días.                             | La persona delegada ve las aprobaciones solo en esas fechas.                                            |                  |             |
-| 6   | Abra Administración › Revisión de accesos.                                     | Lista usuarios, roles, segundo factor, último ingreso y cuentas sin uso en 60 días; se descarga en CSV. |                  |             |
-| 7   | Con una cuenta de EQUIPO_PROYECTO consulte un proyecto en el que no participa. | La plataforma responde que no existe.                                                                   |                  |             |
-| 8   | Abra la ficha de un usuario y búsquelo en la auditoría.                        | Ambas muestran su número de cuenta (por ejemplo, U-0007).                                               |                  |             |
+| N.º | Paso                                                                                 | Resultado esperado                                                                                      | ¿Cumple? (Sí/No) | Observación |
+| --- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ---------------- | ----------- |
+| 1   | En Administración › Usuarios invite a una persona de prueba con un rol.              | Llega el correo de invitación; el enlace vence en 72 horas.                                             |                  |             |
+| 2   | Active la cuenta desde el enlace y elija contraseña.                                 | Antes de entrar exige configurar el segundo factor; sin él no entra.                                    |                  |             |
+| 3   | Escriba mal la contraseña cinco veces seguidas.                                      | La cuenta se bloquea un tiempo y aparece en Auditoría › Eventos de seguridad.                           |                  |             |
+| 4   | Intente asignarse a sí mismo un rol desde su propia ficha.                           | La plataforma no lo permite.                                                                            |                  |             |
+| 5   | Cree una delegación de aprobaciones por unos días.                                   | La persona delegada ve las aprobaciones solo en esas fechas.                                            |                  |             |
+| 6   | Abra Administración › Revisión de accesos.                                           | Lista usuarios, roles, segundo factor, último ingreso y cuentas sin uso en 60 días; se descarga en CSV. |                  |             |
+| 7   | Con una cuenta de EQUIPO_PROYECTO consulte un proyecto en el que no participa.       | La plataforma responde que no existe.                                                                   |                  |             |
+| 8   | Abra la ficha de un usuario y búsquelo en la auditoría.                              | Ambas muestran su número de cuenta (por ejemplo, U-0007).                                               |                  |             |
+| 9   | Inactive con motivo una cuenta de prueba sin ficha activa e intente entrar con ella. | No entra y sus sesiones quedaron cerradas.                                                              |                  |             |
+| 10  | Reactive esa cuenta.                                                                 | Vuelve invitada, con el mismo número y correo, sin roles; llega una invitación nueva.                   |                  |             |
 
 ## Resultado
 
