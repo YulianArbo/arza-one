@@ -201,3 +201,29 @@ it('define los soportes del cargo y exige justificar lo que no aplica', async ()
     });
   });
 });
+
+it('indica la sede de trabajo con la versión de la ficha', async () => {
+  const siteId = '01999a00-0000-7000-8000-0000000fd401';
+  const site = { name: 'Sede norte', city: 'Bogotá', address: 'Calle 1', is_main: true };
+  const sent = serve(HR, history(), {
+    'GET /v1/sites': () => json({ data: [{ id: siteId, ...site, is_active: true, version: 1 }] }),
+    [`PUT ${PATH}/site`]: () => noContent(),
+  });
+  show();
+  expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
+  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar sede' }));
+  await userEvent.selectOptions(await screen.findByLabelText('Sede'), siteId);
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+  await vi.waitFor(() => {
+    const request = sentTo(sent, '/site');
+    expect(request?.headers['If-Match']).toBe('"4"');
+    expect(request?.body).toEqual({ site_id: siteId });
+  });
+});
+
+it('quien solo consulta ve la sede pero no la cambia', async () => {
+  serve(['hr.employee.read'], history());
+  show();
+  expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Cambiar sede' })).not.toBeInTheDocument();
+});

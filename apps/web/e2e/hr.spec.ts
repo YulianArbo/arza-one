@@ -18,6 +18,7 @@ const employee: EmployeeDetail['employee'] = {
   user_id: id,
   candidate_id: null,
   has_photo: false,
+  site: null,
   version: 2,
 };
 const path = `/v1/hr/employees/${id}`;

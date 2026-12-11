@@ -32,6 +32,7 @@ it('muestra la ficha propia sin consultar vacantes ni candidaturas', async () =>
             user_id: id,
             candidate_id: null,
             has_photo: false,
+            site: null,
             version: 1,
           },
         ],

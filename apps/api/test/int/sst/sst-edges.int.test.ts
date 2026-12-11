@@ -15,6 +15,7 @@ import {
   at,
   created,
   hazardBody,
+  positionOf,
   homeRequest,
   plannedIncident,
   processId,
@@ -125,7 +126,8 @@ it('un reporte atendido no se vuelve a atender y la versión vieja no pasa', asy
 
 it('el peligro y el plan rechazan lo que no existe, lo repetido y las fechas fuera del año', async () => {
   const f = await sstFixture(scenario, 'bordes-plan');
-  const body = hazardBody(await processId(scenario), today(scenario));
+  const position = await positionOf(scenario, f.workerEmployeeId);
+  const body = hazardBody(await processId(scenario), today(scenario), position);
   expect((await scenario.patch(`/v1/sst/hazards/${MISSING}`, f.sst.session, body, 1)).status).toBe(
     404,
   );

@@ -204,3 +204,15 @@ it('Mi espacio vacío lo dice sin inventar datos', async () => {
   const none = 'No tiene evaluaciones médicas registradas.';
   expect(await screen.findByText(none)).toBeInTheDocument();
 });
+
+it('en Mi espacio ve el EPP de su cargo con su estado y los peligros de su cargo', async () => {
+  serveSst(SPACE, OWN);
+  show(<MySst />);
+  const ppe = await screen.findByRole('region', { name: 'Elementos de protección de mi cargo' });
+  expect(within(ppe).getByText(/Guantes de protección × 2/u)).toBeInTheDocument();
+  expect(within(ppe).getByText('Pendiente de entrega')).toBeInTheDocument();
+  expect(within(ppe).getByText('Aún no se le ha entregado.')).toBeInTheDocument();
+  const risks = screen.getByRole('region', { name: 'Peligros de mi cargo' });
+  expect(within(risks).getByText(/Trabajo en computador/u)).toBeInTheDocument();
+  expect(within(risks).getByText(/Nivel I · No aceptable/u)).toBeInTheDocument();
+});

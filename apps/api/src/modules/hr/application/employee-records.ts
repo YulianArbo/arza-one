@@ -13,7 +13,14 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { employmentSignatureSnapshot } from '../../contract/index.js';
-import { bogotaToday, catalogLabels, positionsById, toCalendarDate } from '../../core/index.js';
+import {
+  bogotaToday,
+  catalogLabels,
+  positionsById,
+  sitesById,
+  toCalendarDate,
+  type SiteSummary,
+} from '../../core/index.js';
 import { AttachedFileLinks } from '../../doc/index.js';
 import { peopleById } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
@@ -46,6 +53,11 @@ interface DetailSource {
   readonly bands: ReadonlyMap<string, string>;
 }
 
+function siteRef(sites: ReadonlyMap<string, SiteSummary>, siteId: string | null): Employee['site'] {
+  if (siteId === null) return null;
+  return { id: siteId, name: sites.get(siteId)?.name ?? 'Sede no disponible' };
+}
+
 async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employee[]> {
   const people = await candidateParties(
     tx,
@@ -54,6 +66,10 @@ async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employe
   const positions = await positionsById(
     tx,
     rows.map(({ positionId }) => positionId),
+  );
+  const sites = await sitesById(
+    tx,
+    rows.flatMap(({ siteId }) => (siteId === null ? [] : [siteId])),
   );
   return rows.map((row) => {
     const person = people.get(row.partyId);
@@ -75,6 +91,7 @@ async function views(tx: TenantTransaction, rows: HrEmployee[]): Promise<Employe
       user_id: row.userId,
       candidate_id: row.candidateId,
       has_photo: row.photoFileId !== null,
+      site: siteRef(sites, row.siteId),
       version: row.version,
     });
   });

@@ -41,6 +41,8 @@ export function HrDialogForm<T>(props: {
   readonly run: (input: T, csrfToken: string) => Promise<unknown>;
   readonly submitLabel: string;
   readonly refresh?: readonly QueryKey[];
+  /** Nombre accesible del botón cuando su texto se repite en una lista. */
+  readonly ariaLabel?: string;
 }): JSX.Element | null {
   return (
     <NewRecord
@@ -48,6 +50,7 @@ export function HrDialogForm<T>(props: {
       label={props.label}
       title={props.title}
       description={props.description}
+      {...(props.ariaLabel === undefined ? {} : { ariaLabel: props.ariaLabel })}
     >
       {(close) => (
         <HrForm

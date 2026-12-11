@@ -24,6 +24,7 @@ import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { HrActionButton, HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
 import { HomeInspectionForm } from './my-sst-home';
+import { MyRisks, PositionPpe } from './my-sst-position';
 import { useSstQuery } from './sst-queries';
 
 // Lo de SST en «Mi espacio» (B37): reportar desde el celular, el estado de lo reportado, los
@@ -248,7 +249,9 @@ export function MySst(): JSX.Element {
           <ReportCard committees={data.committees} />
           <Actions data={data} />
           <Reports data={data} />
+          <PositionPpe data={data} />
           <Ppe data={data} />
+          <MyRisks data={data} />
           <MyExams />
           <Complaints data={data} />
         </>
