@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Vitrina pública, 11/12/2026 (Claude Code).** Rama `feat/site-showcase-refresh` en la copia `C:\Users\yeaze\arza-one-vitrina`, sin commit. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos). Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
+**Vitrina pública, 11/12/2026 (Claude Code).** Fusionada en `main` con el PR #150 (`b9a5c7b3`), CI en verde; no hay trabajo de la vitrina sin fusionar. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos) y su `main` local está detrás de `origin/main`. Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
 
 1. Menú, sección actual y línea de avance: `features/site/site-nav.tsx` (cliente) con `use-site-scroll.ts`. La línea cambia solo su `transform` en cada cuadro; no cause re-renderizados por desplazamiento. La altura del encabezado se publica en `--site-header-height` y la usa `scroll-padding-top` en `app/globals.css`.
 2. Campañas: `SITE_CAMPAIGNS` en `site-content.ts`. Vacía, no hay barra, sección ni enlace. Publique solo contenido aprobado por Comercial.
