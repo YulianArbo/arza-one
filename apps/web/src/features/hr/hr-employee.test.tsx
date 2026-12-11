@@ -125,6 +125,8 @@ it('muestra cada tarea de inducción con su responsable', async () => {
         due_on: '2026-12-01',
         done_on: null,
         note: null,
+        support_required: false,
+        has_support: false,
         version: 1,
       },
     ],

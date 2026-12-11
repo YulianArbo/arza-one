@@ -44,6 +44,7 @@ const TASK = {
   title: 'Entrenamiento en el cargo',
   employee: { id: B36_ID(21), name: 'Luis Nuevo' },
   due_on: '2026-12-01',
+  support_required: false,
   version: 1,
 };
 

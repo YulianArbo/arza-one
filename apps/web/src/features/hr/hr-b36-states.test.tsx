@@ -112,6 +112,7 @@ const SPACE_ROUTES = {
           title: 'Examen médico ocupacional de egreso',
           employee: { id: B36_ID(1), name: 'Ana Prueba' },
           due_on: null,
+          support_required: false,
           version: 2,
         },
       ],

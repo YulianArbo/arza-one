@@ -12,7 +12,8 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
-import { CompleteTask } from './employee-checklists';
+import { EmployeeSstSummary } from '../sst/employee-sst-summary';
+import { OnboardingSection } from './employee-checklists';
 import { EmployeeAmendments } from './employee-amendments';
 import { EmployeeContract } from './employee-contract';
 import { EmployeeCertificates } from './employee-certificates';
@@ -35,12 +36,10 @@ export function EmployeePanel({ id }: { readonly id: string }): JSX.Element {
   );
 }
 
-function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
+function RecordHeader({ record }: { readonly record: EmployeeDetail }): JSX.Element {
   const employee = record.employee;
-  const { can, canAll } = usePermissions();
-  const canManage = can('hr.employee.manage');
   return (
-    <div className="flex flex-col gap-8">
+    <>
       <PageHeader
         title={employee.name}
         description={`${employee.position.name} · ${EMPLOYEE_STATUS[employee.status]}`}
@@ -49,6 +48,17 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
         Fecha de ingreso {formatDate(employee.hire_date)}
         {record.email === null ? null : ` · ${record.email}`}
       </p>
+    </>
+  );
+}
+
+function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
+  const employee = record.employee;
+  const { can, canAll } = usePermissions();
+  const canManage = can('hr.employee.manage');
+  return (
+    <div className="flex flex-col gap-8">
+      <RecordHeader record={record} />
       <EmployeePhoto employee={employee} editable={canManage} />
       <EmployeeSite employee={employee} editable={canManage && employee.status !== 'terminated'} />
       {record.contract === null ? null : (
@@ -71,35 +81,8 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
       {canManage && canAll('hr.file.read') && CERTIFIED.has(employee.status) ? (
         <EmployeeCertificates employeeId={employee.id} retired={employee.status === 'terminated'} />
       ) : null}
-      <Onboarding record={record} allowed={canManage} />
+      <OnboardingSection record={record} allowed={canManage} />
+      {employee.status === 'active' ? <EmployeeSstSummary employeeId={employee.id} /> : null}
     </div>
-  );
-}
-
-function Onboarding(props: {
-  readonly record: EmployeeDetail;
-  readonly allowed: boolean;
-}): JSX.Element | null {
-  if (props.record.onboarding.length === 0) return null;
-  return (
-    <section aria-labelledby="onboarding-title" className="space-y-3">
-      <h2 id="onboarding-title" className="text-lg font-semibold">
-        Inducción
-      </h2>
-      <ul className="divide-y rounded-md border">
-        {props.record.onboarding.map((task) => (
-          <li key={task.id} className="p-3">
-            <strong>{task.title}</strong>
-            <p className="text-sm">
-              {task.done_on === null
-                ? `Pendiente · vence ${formatDate(task.due_on)}`
-                : `Realizada el ${formatDate(task.done_on)}`}
-              {task.responsible === null ? null : ` · Responsable: ${task.responsible.name}`}
-            </p>
-            <CompleteTask task={task} allowed={props.allowed} />
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

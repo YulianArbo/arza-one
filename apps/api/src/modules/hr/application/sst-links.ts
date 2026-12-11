@@ -95,6 +95,30 @@ export async function sstScopeOfEmployee(
   return { positionIds: [...new Set(positionIds)], siteId: row.siteId };
 }
 
+/** La tarea «Inducción en SST» de la ficha (B51, E7.2, decisión 62). */
+export interface SstInductionTask {
+  readonly dueOn: string;
+  readonly doneOn: string | null;
+  readonly hasSupport: boolean;
+}
+
+/** La inducción de SST del colaborador, o null si su ficha no tiene esa tarea. */
+export async function sstInductionOfEmployee(
+  tx: TenantTransaction,
+  employeeId: string,
+): Promise<SstInductionTask | null> {
+  const task = await tx.hrOnboardingTask.findFirst({
+    where: { employeeId, kind: 'sst_induction', deletedAt: null },
+    select: { dueOn: true, doneOn: true, supportFileId: true },
+  });
+  if (task === null) return null;
+  return {
+    dueOn: toCalendarDate(task.dueOn),
+    doneOn: task.doneOn === null ? null : toCalendarDate(task.doneOn),
+    hasSupport: task.supportFileId !== null,
+  };
+}
+
 export interface ExamLink {
   readonly tenantId: string;
   readonly userId: string;

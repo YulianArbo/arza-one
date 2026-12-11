@@ -37,6 +37,7 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safet
 - **Elementos de protección.** El catálogo es `sst_ppe_items`. SST registra la entrega y el colaborador confirma el recibo desde Mi espacio.
 - **Riesgos por cargo (B51, E7.1, decisiones 57 y 58).** Cada peligro de la matriz indica los cargos expuestos (al menos uno) y, si se quiere, las sedes donde aplica; sin sedes, aplica en todas. Los peligros registrados antes del B51 no tienen cargos: SST debe completarlos. A una persona le aplican los peligros de sus cargos vigentes (principal y adicionales) en su sede de trabajo; si Talento Humano no ha indicado la sede, le aplican los de todas las sedes. SST recibe los cargos y la sede de Talento Humano por su interfaz y nunca lee las tablas `hr_` (decisión 63).
 - **EPP por cargo (B51, E7.1, decisiones 59 y 60).** SST define para cada cargo los elementos del catálogo, la cantidad y cada cuántos meses se renuevan (vacío: no se renueva). Si dos cargos de la persona piden el mismo elemento, manda la mayor cantidad y la renovación más frecuente. El estado sale de la última entrega de ese elemento: **pendiente de entrega** si nunca se le ha entregado; **por renovar** desde la fecha de la última entrega más los meses del periodo (si el mes no tiene ese día, el último día del mes); **entregado** en otro caso. SST consulta el estado de cada colaborador en Salud y protección antes de registrar una entrega, y la persona lo ve en Mi espacio junto con los peligros de su cargo.
+- **Resumen de SST en la ficha (B51, E7.2, decisión 62).** Quien tiene `sst.read` abre a pedido, en la ficha de un colaborador activo, sus peligros con el nivel de riesgo, el estado de sus elementos de protección, la tarea de inducción en SST (fecha, si se hizo y si tiene soporte) y la última y la próxima evaluación médica. El concepto de aptitud y las restricciones solo llegan con `sst.medical.read`, y esa consulta queda registrada (`sst.medical.read`). El resumen nunca muestra incidentes ni quejas. SST lee la inducción por la interfaz de Talento Humano (`sstInductionOfEmployee`).
 - Los valores de la GTC 45 y las listas de EPP por cargo deben validarse con el profesional de SST con licencia.
 - **Comités.** SST registra a los integrantes y sus periodos; el periodo incluye su último día.
   - Las actas del COPASST las ven sus integrantes y quien tiene `sst.committee.read`.
@@ -56,6 +57,8 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safet
 | `sst.medical.read` · `sst.medical.manage` | SST | Conceptos de aptitud |
 
 Rutas del B51 (E7.1): `GET /v1/sst/position-ppe` y `GET /v1/sst/employees/{id}/ppe-status` piden `sst.read`; `POST /v1/sst/position-ppe`, `PATCH` y `DELETE /v1/sst/position-ppe/{id}` piden `sst.ppe.manage` (las dos últimas con `If-Match`). Auditoría: `sst.position_ppe.create`, `sst.position_ppe.update` y `sst.position_ppe.remove`; `sst.hazard.create` y `sst.hazard.update` registran además los cargos y sedes (`position_ids`, `site_ids`).
+
+Ruta del B51 (E7.2): `POST /v1/sst/employees/{id}/summary` pide `sst.read` y responde 404 si la ficha no existe, no está activa o es de otra empresa. Se pide con `POST` porque, con `sst.medical.read`, la consulta queda en la auditoría.
 
 Toda ruta que escribe deja su evento de auditoría en la misma transacción.
 

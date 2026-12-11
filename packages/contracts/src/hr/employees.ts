@@ -84,6 +84,12 @@ export const ONBOARDING_TASKS = {
 export type OnboardingTaskKind = keyof typeof ONBOARDING_TASKS;
 export const onboardingTaskKindSchema = enumOf(ONBOARDING_TASKS);
 
+/** Las inducciones se cierran con un soporte revisado por el antivirus (B51, decisión 61). */
+const SUPPORTED_TASKS: readonly string[] = ['induction', 'sst_induction'];
+export function onboardingSupportRequired(kind: string): boolean {
+  return SUPPORTED_TASKS.includes(kind);
+}
+
 export const employeeSchema = z.object({
   id: idSchema,
   name: z.string(),
@@ -159,6 +165,8 @@ export const onboardingTaskSchema = z.object({
   due_on: dateSchema,
   done_on: dateSchema.nullable(),
   note: z.string().nullable(),
+  support_required: z.boolean().describe('Se cierra con un soporte (decisión 61)'),
+  has_support: z.boolean(),
   version: z.number().int().positive(),
 });
 
@@ -197,6 +205,10 @@ export const cancelHiringSchema = z.strictObject({ reason: textSchema(3, 1000) }
 export const completeOnboardingTaskSchema = z.strictObject({
   done_on: dateSchema,
   note: optionalText(1000),
+  support_file_id: idSchema
+    .nullable()
+    .default(null)
+    .describe('Soporte ya revisado por el antivirus; obligatorio en las inducciones'),
 });
 
 export const signHiringSchema = z.strictObject({

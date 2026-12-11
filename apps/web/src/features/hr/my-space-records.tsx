@@ -6,6 +6,7 @@ import {
   TRAINING_KINDS,
   agreeReviewSchema,
   completeMyTaskSchema,
+  completeOffboardingItemSchema,
   myTaskListResponseSchema,
   noveltyListResponseSchema,
   performanceReviewListResponseSchema,
@@ -19,6 +20,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { taskSupport } from './employee-checklists';
 import { HrDialogForm, HrList, HrSection, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
@@ -135,30 +137,67 @@ function taskPath(task: MyTask): string {
     : `/v1/hr/offboardings/${task.id}/items/${task.item ?? ''}/actions/complete`;
 }
 
-function TaskRow({ task }: { readonly task: MyTask }): JSX.Element {
+const TASK_FIELDS = [
+  { key: 'done_on', label: 'Fecha de realización', type: 'date' as const },
+  { key: 'note', label: 'Observación (opcional)' },
+];
+
+/** Inducción: con su soporte, obligatorio en las inducciones (B51, decisión 61). */
+function CompleteOnboarding({ task }: { readonly task: MyTask }): JSX.Element {
   const api = useApiClient();
+  return (
+    <HrDialogForm
+      allowed
+      label="Marcar hecha"
+      title="Marcar la tarea como hecha"
+      description={task.title}
+      fields={TASK_FIELDS.map((field) =>
+        field.key === 'done_on' ? { ...field, value: bogotaToday() } : field,
+      )}
+      attachment={{ ...taskSupport(task.support_required), uploadPath: '/v1/hr/me/file/uploads' }}
+      schema={completeMyTaskSchema}
+      prepare={(values) => ({ ...values, note: orNull(values['note']) })}
+      run={(body, csrfToken) =>
+        api.post(taskPath(task), { body, csrfToken, version: task.version })
+      }
+      submitLabel="Guardar"
+    />
+  );
+}
+
+function CompleteOffboarding({ task }: { readonly task: MyTask }): JSX.Element {
+  const api = useApiClient();
+  return (
+    <HrDialogForm
+      allowed
+      label="Marcar hecha"
+      title="Marcar la tarea como hecha"
+      description={task.title}
+      fields={TASK_FIELDS.map((field) =>
+        field.key === 'done_on' ? { ...field, value: bogotaToday() } : field,
+      )}
+      schema={completeOffboardingItemSchema}
+      prepare={(values) => ({ ...values, note: orNull(values['note']) })}
+      run={(body, csrfToken) =>
+        api.post(taskPath(task), { body, csrfToken, version: task.version })
+      }
+      submitLabel="Guardar"
+    />
+  );
+}
+
+function TaskRow({ task }: { readonly task: MyTask }): JSX.Element {
   return (
     <>
       <span>
         <strong>{task.title}</strong> · {task.employee.name}
       </span>
       <span>{task.due_on === null ? null : `Fecha: ${formatDate(task.due_on)}`}</span>
-      <HrDialogForm
-        allowed
-        label="Marcar hecha"
-        title="Marcar la tarea como hecha"
-        description={task.title}
-        fields={[
-          { key: 'done_on', label: 'Fecha de realización', type: 'date', value: bogotaToday() },
-          { key: 'note', label: 'Observación (opcional)' },
-        ]}
-        schema={completeMyTaskSchema}
-        prepare={(values) => ({ ...values, note: orNull(values['note']) })}
-        run={(body, csrfToken) =>
-          api.post(taskPath(task), { body, csrfToken, version: task.version })
-        }
-        submitLabel="Guardar"
-      />
+      {task.kind === 'onboarding' ? (
+        <CompleteOnboarding task={task} />
+      ) : (
+        <CompleteOffboarding task={task} />
+      )}
     </>
   );
 }

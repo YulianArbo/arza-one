@@ -34,6 +34,8 @@ Cada tarea de inducción tiene su responsable (decisión 6):
 
 Si no hay nadie con ese rol o cargo, responde quien vincula. El evento `employee.hired` lleva las tareas (sin datos personales) y cada responsable recibe el aviso `hr_onboarding_task`; quien vincula no recibe aviso de sus propias tareas. Talento humano marca las tareas como hechas.
 
+Soporte de la inducción (B51, E7.2, decisión 61): la inducción institucional y la de SST solo se completan con un soporte (PDF o imagen) que el antivirus dejó «Disponible» y que subió la misma persona que marca la tarea; en las demás tareas el soporte es opcional. La columna `hr_onboarding_tasks.support_file_id` guarda el archivo y la auditoría `hr.onboarding.complete` registra `with_support`. Talento Humano abre el soporte desde la ficha con `POST /v1/hr/employees/{id}/onboarding/{taskId}/support/download-link` (`hr.employee.manage`). El responsable que marca la tarea desde Mis tareas sube el soporte por la ruta de su propia historia laboral, así que necesita tener ficha.
+
 ## Personal que ya trabajaba y cargos con historial (B51, E1)
 
 **Registrar colaborador actual** crea la ficha de quien ya trabajaba en la empresa sin pasar por

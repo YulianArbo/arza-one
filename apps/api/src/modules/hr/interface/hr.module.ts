@@ -58,6 +58,7 @@ import { MyMemosController } from './my-memos.controller.js';
 import { EmploymentController } from './employment.controller.js';
 import { PositionsController } from './positions.controller.js';
 import { EmployeeChecklistsController } from './employee-checklists.controller.js';
+import { OnboardingSupportController } from './onboarding-support.controller.js';
 import { EmployeeFileController } from './employee-file.controller.js';
 import { ContractDocumentController } from './contract-document.controller.js';
 import { ContractAmendmentsController } from './contract-amendments.controller.js';
@@ -86,6 +87,7 @@ import { VacanciesController } from './vacancies.controller.js';
     EmploymentController,
     PositionsController,
     EmployeeChecklistsController,
+    OnboardingSupportController,
     EmployeeFileController,
     EmployeePhotoController,
     EmployeeSiteController,

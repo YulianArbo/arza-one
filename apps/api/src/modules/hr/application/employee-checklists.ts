@@ -15,6 +15,7 @@ import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { bogotaToday, fromCalendarDate } from '../../core/index.js';
 import { AttachedFileLinks } from '../../doc/index.js';
+import { assertTaskSupport } from './onboarding-support.js';
 
 interface ChecklistActor {
   readonly tenantId: string;
@@ -85,7 +86,12 @@ async function storeTaskCompletion(
 ): Promise<void> {
   const updated = await tx.hrOnboardingTask.updateMany({
     where: { ...scope, version: target.version, doneOn: null },
-    data: { doneOn: fromCalendarDate(input.done_on), doneBy: actor.userId, note: input.note },
+    data: {
+      doneOn: fromCalendarDate(input.done_on),
+      doneBy: actor.userId,
+      note: input.note,
+      supportFileId: input.support_file_id,
+    },
   });
   if (updated.count !== 1) throw versionConflict();
   await recordAuditEvent(tx, {
@@ -96,7 +102,12 @@ async function storeTaskCompletion(
     entityType: 'hr_employee',
     entityId: target.employeeId,
     result: 'success',
-    changes: { task_id: task.id, kind: task.kind, done_on: input.done_on },
+    changes: {
+      task_id: task.id,
+      kind: task.kind,
+      done_on: input.done_on,
+      with_support: input.support_file_id !== null,
+    },
     meta: actor.meta,
   });
 }
@@ -108,6 +119,34 @@ export class EmployeeChecklists {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(AttachedFileLinks) private readonly links: AttachedFileLinks,
   ) {}
+
+  /** Soporte con el que se completó una tarea de inducción (decisión 61). */
+  async taskSupportLink(
+    principal: Principal,
+    meta: RequestMeta,
+    target: { readonly employeeId: string; readonly taskId: string },
+  ): Promise<DownloadLinkResponse> {
+    return this.database.withTenant(principal, async (tx) => {
+      const task = await tx.hrOnboardingTask.findFirst({
+        where: {
+          id: target.taskId,
+          employeeId: target.employeeId,
+          deletedAt: null,
+          employee: { deletedAt: null },
+        },
+        select: { supportFileId: true },
+      });
+      const fileId = task?.supportFileId ?? null;
+      if (fileId === null) {
+        throw new AppError(
+          HttpStatus.NOT_FOUND,
+          HR_ERROR_CODES.recordNotFound,
+          'La tarea no tiene un soporte para abrir.',
+        );
+      }
+      return this.links.issue(tx, principal, fileId, meta);
+    });
+  }
 
   /** Soporte de un ítem de la historia laboral; la ruta exige el permiso de verla. */
   async supportLink(
@@ -145,6 +184,8 @@ export class EmployeeChecklists {
       if (task.version !== target.version) throw versionConflict();
       assertPendingTask(task);
       assertRealizedDate(input.done_on, actor.at);
+      const support = { kind: task.kind, supportFileId: input.support_file_id };
+      await assertTaskSupport(tx, principal, support);
       await storeTaskCompletion(tx, actor, scope, target, task, input);
     });
   }

@@ -73,7 +73,7 @@ export function HrDialogForm<T>(props: {
 export function HrActionButton(props: {
   readonly label: string;
   readonly pendingLabel: string;
-  readonly ariaLabel: string;
+  readonly ariaLabel?: string;
   readonly run: (csrfToken: string) => Promise<unknown>;
   readonly refresh?: readonly QueryKey[];
 }): JSX.Element {

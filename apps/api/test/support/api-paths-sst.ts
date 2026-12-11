@@ -9,6 +9,7 @@ export const SST_PATHS = [
   '/v1/sst/complaints/{id}/actions/handle',
   '/v1/sst/employees',
   '/v1/sst/employees/{id}/ppe-status',
+  '/v1/sst/employees/{id}/summary',
   '/v1/sst/hazards',
   '/v1/sst/hazards/{id}',
   '/v1/sst/incidents',

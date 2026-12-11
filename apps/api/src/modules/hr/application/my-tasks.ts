@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
   OFFBOARDING_ITEMS,
+  onboardingSupportRequired,
   type CompleteMyTask,
   type CompleteOffboardingItem,
   type MyTask,
@@ -25,6 +26,7 @@ import {
   type HrActor,
   type HrViewer,
 } from './hr-support.js';
+import { assertTaskSupport } from './onboarding-support.js';
 import { requireOffboarding } from './offboardings.js';
 import { checklistOf, heldAssets } from './offboarding-views.js';
 
@@ -58,6 +60,7 @@ async function onboardingTasks(tx: TenantTransaction, userId: string): Promise<M
     title: row.task,
     employee: names.get(row.employeeId) ?? { id: row.employeeId, name: 'Colaborador' },
     due_on: toCalendarDate(row.dueOn),
+    support_required: onboardingSupportRequired(row.kind),
     version: row.version,
   }));
 }
@@ -81,9 +84,45 @@ async function offboardingTasks(tx: TenantTransaction, userId: string): Promise<
         title: OFFBOARDING_ITEMS[entry.item].label,
         employee: names.get(row.employeeId) ?? { id: row.employeeId, name: 'Colaborador' },
         due_on: toCalendarDate(row.lastDay),
+        support_required: false,
         version: row.version,
       })),
   );
+}
+
+async function storeMyCompletion(
+  tx: TenantTransaction,
+  actor: HrActor,
+  task: {
+    readonly id: string;
+    readonly employeeId: string;
+    readonly kind: string;
+    readonly version: number;
+  },
+  input: CompleteMyTask,
+): Promise<void> {
+  const updated = await tx.hrOnboardingTask.updateMany({
+    where: { id: task.id, version: task.version, doneOn: null },
+    data: {
+      doneOn: fromCalendarDate(input.done_on),
+      doneBy: actor.userId,
+      note: input.note,
+      supportFileId: input.support_file_id,
+    },
+  });
+  if (updated.count !== 1) throw versionConflict();
+  await auditHr(tx, actor, {
+    action: 'hr.onboarding.complete',
+    entityType: 'hr_employee',
+    entityId: task.employeeId,
+    changes: {
+      task_id: task.id,
+      kind: task.kind,
+      done_on: input.done_on,
+      by: 'responsible',
+      with_support: input.support_file_id !== null,
+    },
+  });
 }
 
 async function assertItemDoable(
@@ -135,17 +174,9 @@ export class MyTasks {
       });
       if (task === null) throw hrNotFound('La tarea de inducción no existe.');
       if (task.doneOn !== null) throw hrConflict('La tarea ya se completó.');
-      const updated = await tx.hrOnboardingTask.updateMany({
-        where: { id: task.id, version: target.version, doneOn: null },
-        data: { doneOn: fromCalendarDate(input.done_on), doneBy: actor.userId, note: input.note },
-      });
-      if (updated.count !== 1) throw versionConflict();
-      await auditHr(tx, actor, {
-        action: 'hr.onboarding.complete',
-        entityType: 'hr_employee',
-        entityId: task.employeeId,
-        changes: { task_id: task.id, kind: task.kind, done_on: input.done_on, by: 'responsible' },
-      });
+      const support = { kind: task.kind, supportFileId: input.support_file_id };
+      await assertTaskSupport(tx, viewer.principal, support);
+      await storeMyCompletion(tx, actor, { ...task, version: target.version }, input);
     });
   }
 

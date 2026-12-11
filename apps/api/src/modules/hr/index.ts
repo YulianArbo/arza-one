@@ -10,6 +10,7 @@ export {
   employeeIdOfUser,
   employeeNamesForSst,
   linkOccupationalExam,
+  sstInductionOfEmployee,
   sstScopeOfEmployee,
   type SstEmployee,
   type SstScope,
