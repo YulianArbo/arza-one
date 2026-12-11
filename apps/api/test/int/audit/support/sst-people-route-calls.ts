@@ -5,12 +5,16 @@ import type { AccessScenario } from '../../iam/support/access-scenario.js';
 import {
   addMember,
   at,
+  created,
   examFor,
   fileComplaint,
+  positionOf,
   ppeFor,
   put,
+  removeAt,
   sstFixture,
   today,
+  type SstStaff,
 } from '../../sst/support/sst-fixture.js';
 
 // Rutas de SST del B37 que escriben o se consultan con registro (salud, elementos de protección,
@@ -24,6 +28,12 @@ type RouteCall = (scenario: AccessScenario) => Promise<PendingRequest>;
 
 function final(test: request.Test): PendingRequest {
   return { test };
+}
+
+/** Un elemento para el cargo del colaborador de prueba (B51, E7). */
+async function ppeNeed(s: AccessScenario, f: SstStaff): Promise<Record<string, unknown>> {
+  const position = await positionOf(s, f.workerEmployeeId);
+  return { position_id: position, item: 'TAPABOCAS', quantity: 1, renewal_months: null };
 }
 
 const MINUTE = { meeting_on: '2026-01-15', summary: 'Se revisaron los reportes del mes.' };
@@ -63,6 +73,21 @@ export const SST_PEOPLE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     const f = await sstFixture(s, 'auditoria-epp-recibo');
     const id = await ppeFor(s, f);
     return final(at(s, `/v1/sst/me/ppe-deliveries/${id}/actions/acknowledge`, f.worker, 1));
+  },
+  'POST /v1/sst/position-ppe': async (s) => {
+    const f = await sstFixture(s, 'auditoria-epp-cargo');
+    return final(s.post('/v1/sst/position-ppe', f.sst.session, await ppeNeed(s, f)));
+  },
+  'PATCH /v1/sst/position-ppe/{id}': async (s) => {
+    const f = await sstFixture(s, 'auditoria-epp-cargo-cambio');
+    const id = created(await s.post('/v1/sst/position-ppe', f.sst.session, await ppeNeed(s, f)));
+    const body = { quantity: 2, renewal_months: 6 };
+    return final(s.patch(`/v1/sst/position-ppe/${id}`, f.sst.session, body, 1));
+  },
+  'DELETE /v1/sst/position-ppe/{id}': async (s) => {
+    const f = await sstFixture(s, 'auditoria-epp-cargo-quitar');
+    const id = created(await s.post('/v1/sst/position-ppe', f.sst.session, await ppeNeed(s, f)));
+    return final(removeAt(s, `/v1/sst/position-ppe/${id}`, f.sst, 1));
   },
   'POST /v1/sst/committee-members': async (s) => {
     const f = await sstFixture(s, 'auditoria-integrante');

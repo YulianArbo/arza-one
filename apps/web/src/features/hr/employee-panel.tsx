@@ -20,6 +20,7 @@ import { EmployeeChanges } from './employee-changes';
 import { EmployeeFileSection } from './employee-file';
 import { EmployeePhoto } from './employee-photo';
 import { EmployeePositions } from './employee-positions';
+import { EmployeeSite } from './employee-site';
 import { useHrQuery } from './hr-queries';
 
 /** Fichas que reciben certificado laboral: las activas y, en pasado, las retiradas (B51, E5.1). */
@@ -49,6 +50,7 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
         {record.email === null ? null : ` · ${record.email}`}
       </p>
       <EmployeePhoto employee={employee} editable={canManage} />
+      <EmployeeSite employee={employee} editable={canManage && employee.status !== 'terminated'} />
       {record.contract === null ? null : (
         <EmployeeContract record={record} contract={record.contract} />
       )}

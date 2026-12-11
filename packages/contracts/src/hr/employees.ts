@@ -99,8 +99,16 @@ export const employeeSchema = z.object({
   candidate_id: idSchema.nullable(),
   /** Tiene la foto que puso Talento Humano (B51); la de la cuenta es aparte. */
   has_photo: z.boolean(),
+  /** Sede de trabajo (B51, E7, decisión 58); null si no se ha indicado. */
+  site: hrRefSchema.nullable(),
   version: z.number().int().positive(),
 });
+
+/** Talento Humano indica la sede de trabajo, o la quita (B51, E7, decisión 58). */
+export const setEmployeeSiteSchema = z.strictObject({
+  site_id: idSchema.nullable().describe('Sede de trabajo; null para quitarla'),
+});
+export type SetEmployeeSite = z.infer<typeof setEmployeeSiteSchema>;
 
 export const contractSignerSchema = z.object({
   name: z.string(),

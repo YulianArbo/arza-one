@@ -69,6 +69,7 @@ const EMPLOYEE = {
   user_id: B36_ID(1),
   candidate_id: null,
   has_photo: false,
+  site: null,
   version: 2,
 };
 

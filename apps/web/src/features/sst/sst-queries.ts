@@ -10,7 +10,7 @@ import { HR_QUERY_ROOT } from '../hr/hr-queries';
 // Consultas de Seguridad y salud en el trabajo (B37). Cada acción refresca también lo de Talento
 // humano, porque un examen de ingreso o de egreso cierra una tarea de allá.
 
-const SST_KEY = ['sst'] as const;
+export const SST_KEY = ['sst'] as const;
 
 export function useSstQuery<T>(
   path: string,

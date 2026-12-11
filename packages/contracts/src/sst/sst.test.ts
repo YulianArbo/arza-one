@@ -18,6 +18,19 @@ import { workPlanCompliance } from './work-plan.js';
 
 const ID = '01900000-0000-7000-8000-000000000001';
 
+const HAZARD = {
+  process_id: ID,
+  position_ids: [ID],
+  activity: 'Trabajo en computador',
+  hazard_class: 'biomechanical',
+  hazard: 'Postura prolongada sentado',
+  effects: 'Dolor lumbar',
+  deficiency: 6,
+  exposure: 4,
+  consequence: 10,
+  review_on: '2027-01-31',
+};
+
 describe('matriz de peligros GTC 45 (decisión 3)', () => {
   it('calcula probabilidad, riesgo y nivel en los bordes de cada rango', () => {
     expect(valueRisk(10, 4, 100)).toEqual({ probability: 40, risk: 4000, level: 'I' });
@@ -44,20 +57,20 @@ describe('matriz de peligros GTC 45 (decisión 3)', () => {
   });
 
   it('solo admite los valores de la guía', () => {
-    const base = {
-      process_id: ID,
-      activity: 'Trabajo en computador',
-      hazard_class: 'biomechanical',
-      hazard: 'Postura prolongada sentado',
-      effects: 'Dolor lumbar',
-      deficiency: 6,
-      exposure: 4,
-      consequence: 10,
-      review_on: '2027-01-31',
-    };
-    expect(saveHazardSchema.safeParse(base).success).toBe(true);
-    expect(saveHazardSchema.safeParse({ ...base, deficiency: 5 }).success).toBe(false);
-    expect(saveHazardSchema.safeParse({ ...base, consequence: 50 }).success).toBe(false);
+    expect(saveHazardSchema.safeParse(HAZARD).success).toBe(true);
+    expect(saveHazardSchema.safeParse({ ...HAZARD, deficiency: 5 }).success).toBe(false);
+    expect(saveHazardSchema.safeParse({ ...HAZARD, consequence: 50 }).success).toBe(false);
+  });
+});
+
+describe('cargos y sedes del peligro (decisión 57)', () => {
+  it('pide al menos un cargo y no admite cargos ni sedes repetidos', () => {
+    const messageOf = (input: object): string | undefined =>
+      saveHazardSchema.safeParse(input).error?.issues[0]?.message;
+    expect(messageOf({ ...HAZARD, position_ids: [] })).toBe('Marque al menos un cargo expuesto.');
+    expect(messageOf({ ...HAZARD, position_ids: [ID, ID] })).toBe('No repita cargos.');
+    expect(messageOf({ ...HAZARD, site_ids: [ID, ID] })).toBe('No repita sedes.');
+    expect(saveHazardSchema.parse(HAZARD).site_ids).toEqual([]);
   });
 });
 

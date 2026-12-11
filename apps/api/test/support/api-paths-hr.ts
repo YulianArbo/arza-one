@@ -58,6 +58,7 @@ const HR_PATHS = [
   '/v1/hr/employees/{id}/file/{item}/supports',
   '/v1/hr/employees/{id}/onboarding/{taskId}/actions/complete',
   '/v1/hr/employees/{id}/photo',
+  '/v1/hr/employees/{id}/site',
   '/v1/hr/employees/{id}/photo/uploads',
   '/v1/hr/employees/{id}/position-review/actions/confirm',
   '/v1/hr/employees/{id}/positions',

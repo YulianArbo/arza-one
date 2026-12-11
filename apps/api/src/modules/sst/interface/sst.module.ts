@@ -7,6 +7,7 @@ import { FieldCipher } from '../../../platform/crypto/field-cipher.js';
 import { Committees } from '../application/committees.js';
 import { Complaints } from '../application/complaints.js';
 import { Hazards } from '../application/hazards.js';
+import { PositionPpeRequirements } from '../application/position-ppe.js';
 import { Incidents } from '../application/incidents.js';
 import { Inspections } from '../application/inspections.js';
 import { MedicalExams } from '../application/medical-exams.js';
@@ -24,6 +25,7 @@ import { SstSupportLinks } from '../application/support-links.js';
 import { SstSupportLinksController } from './support-links.controller.js';
 import { MySstController } from './my-sst.controller.js';
 import { PlanningController } from './planning.controller.js';
+import { PositionPpeController } from './position-ppe.controller.js';
 import { StandardsController } from './standards.controller.js';
 
 // Seguridad y salud en el trabajo (M13, B37).
@@ -32,6 +34,7 @@ import { StandardsController } from './standards.controller.js';
   imports: [DocModule],
   controllers: [
     PlanningController,
+    PositionPpeController,
     IncidentsController,
     InspectionsController,
     HealthController,
@@ -42,6 +45,7 @@ import { StandardsController } from './standards.controller.js';
   ],
   providers: [
     Hazards,
+    PositionPpeRequirements,
     WorkPlan,
     QuickReports,
     UnsafeReports,

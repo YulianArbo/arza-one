@@ -170,6 +170,9 @@ model Tenant {
   hrDisciplinaryEvidence   HrDisciplinaryEvidence[]
   hrOffboardings           HrOffboarding[]
   sstHazards               SstHazard[]
+  sstHazardPositions       SstHazardPosition[]
+  sstHazardSites           SstHazardSite[]
+  sstPositionPpe           SstPositionPpe[]
   sstWorkPlanItems         SstWorkPlanItem[]
   sstIncidents             SstIncident[]
   sstInvestigations        SstInvestigation[]
@@ -715,21 +718,24 @@ model SecurityEvent {
 
 /// Sedes de la empresa (M00). Solo una es la principal: la API lo garantiza al guardar.
 model Site {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
+  id        String          @id @default(uuid(7)) @db.Uuid
+  tenantId  String          @map("tenant_id") @db.Uuid
   name      String
   city      String
   address   String
-  isMain    Boolean   @default(false) @map("is_main")
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String?   @map("created_by") @db.Uuid
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  version   Int       @default(1)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  isMain    Boolean         @default(false) @map("is_main")
+  isActive  Boolean         @default(true) @map("is_active")
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?         @map("created_by") @db.Uuid
+  updatedAt DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?         @map("updated_by") @db.Uuid
+  version   Int             @default(1)
+  deletedAt DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employees HrEmployee[]
+  hazards   SstHazardSite[]
 
+  @@unique([tenantId, id])
   @@index([tenantId])
   @@map("core_sites")
 }
@@ -788,6 +794,8 @@ model Position {
   assignments      HrPositionAssignment[]
   fileRequirements HrPositionFileRequirement[]
   contractChanges  HrContractAmendment[]
+  hazards          SstHazardPosition[]
+  ppe              SstPositionPpe[]
 
   @@unique([tenantId, id])
   @@index([tenantId, orgUnitId])
@@ -4409,6 +4417,8 @@ model HrEmployee {
   userId            String?                   @map("user_id") @db.Uuid
   /// Foto puesta por Talento Humano, independiente de la foto de la cuenta (B51, decisión 17).
   photoFileId       String?                   @map("photo_file_id") @db.Uuid
+  /// Sede de trabajo que indica Talento Humano; vacía = todas las sedes (B51, E7, decisión 58).
+  siteId            String?                   @map("site_id") @db.Uuid
   activatedAt       DateTime?                 @map("activated_at") @db.Timestamptz(6)
   activatedBy       String?                   @map("activated_by") @db.Uuid
   closedReason      String?                   @map("closed_reason")
@@ -4421,6 +4431,7 @@ model HrEmployee {
   deletedAt         DateTime?                 @map("deleted_at") @db.Timestamptz(6)
   tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   candidate         HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  site              Site?                     @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "hr_employees_site_fkey")
   contracts         HrContract[]
   onboardingTasks   HrOnboardingTask[]
   fileChecklist     HrFileChecklistItem[]
@@ -4447,6 +4458,7 @@ model HrEmployee {
   @@unique([tenantId, requestKey])
   @@index([tenantId, status])
   @@index([tenantId, userId])
+  @@index([tenantId, siteId])
   @@map("hr_employees")
 }
 
@@ -5171,34 +5183,78 @@ model HrOffboarding {
 }
 
 model SstHazard {
-  id               String    @id @default(uuid(7)) @db.Uuid
-  tenantId         String    @map("tenant_id") @db.Uuid
-  processId        String    @map("process_id") @db.Uuid
+  id               String              @id @default(uuid(7)) @db.Uuid
+  tenantId         String              @map("tenant_id") @db.Uuid
+  processId        String              @map("process_id") @db.Uuid
   activity         String
-  routine          Boolean   @default(true)
-  hazardClass      String    @map("hazard_class")
+  routine          Boolean             @default(true)
+  hazardClass      String              @map("hazard_class")
   hazard           String
   effects          String
-  existingControls String?   @map("existing_controls")
+  existingControls String?             @map("existing_controls")
   deficiency       Int
   exposure         Int
   consequence      Int
   probability      Int
   risk             Int
-  riskLevel        String    @map("risk_level")
-  proposedControls String?   @map("proposed_controls")
-  reviewOn         DateTime  @map("review_on") @db.Date
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy        String?   @map("created_by") @db.Uuid
-  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy        String?   @map("updated_by") @db.Uuid
-  version          Int       @default(1)
-  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
-  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  riskLevel        String              @map("risk_level")
+  proposedControls String?             @map("proposed_controls")
+  reviewOn         DateTime            @map("review_on") @db.Date
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?             @map("created_by") @db.Uuid
+  updatedAt        DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?             @map("updated_by") @db.Uuid
+  version          Int                 @default(1)
+  deletedAt        DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  positions        SstHazardPosition[]
+  sites            SstHazardSite[]
 
   @@unique([tenantId, id])
   @@index([tenantId, risk(sort: Desc)])
   @@map("sst_hazards")
+}
+
+/// Cargos expuestos a un peligro de la matriz (B51, E7, decisión 57).
+model SstHazardPosition {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  hazardId   String    @map("hazard_id") @db.Uuid
+  positionId String    @map("position_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  hazard     SstHazard @relation(fields: [tenantId, hazardId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_positions_hazard_fkey")
+  position   Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_positions_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("sst_hazard_positions")
+}
+
+/// Sedes donde aplica un peligro; sin filas, aplica a todas (B51, E7, decisión 57).
+model SstHazardSite {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  hazardId  String    @map("hazard_id") @db.Uuid
+  siteId    String    @map("site_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  hazard    SstHazard @relation(fields: [tenantId, hazardId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_sites_hazard_fkey")
+  site      Site      @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_sites_site_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, siteId])
+  @@map("sst_hazard_sites")
 }
 
 model SstWorkPlanItem {
@@ -5421,6 +5477,29 @@ model SstPpeDelivery {
   @@unique([tenantId, requestKey])
   @@index([tenantId, employeeId])
   @@map("sst_ppe_deliveries")
+}
+
+/// Elementos de protección que necesita un cargo (B51, E7, decisión 59).
+model SstPositionPpe {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  positionId    String    @map("position_id") @db.Uuid
+  item          String
+  quantity      Int       @default(1)
+  /// Meses entre entregas; vacío si no se renueva.
+  renewalMonths Int?      @map("renewal_months")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  position      Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "sst_position_ppe_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("sst_position_ppe")
 }
 
 model SstCommitteeMember {

@@ -10,7 +10,9 @@ export {
   employeeIdOfUser,
   employeeNamesForSst,
   linkOccupationalExam,
+  sstScopeOfEmployee,
   type SstEmployee,
+  type SstScope,
 } from './application/sst-links.js';
 export { signedEmploymentContractOfUser } from './application/innovation-links.js';
 export { employmentCertificateRecipient } from './application/certificate-recipient.js';

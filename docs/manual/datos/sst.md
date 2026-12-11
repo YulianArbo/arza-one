@@ -14,11 +14,13 @@ El módulo M13 ejecuta y evidencia el SG-SST (ficha 17.14). En la web está en *
 | `sst_inspections` | Inspecciones de instalaciones, emergencias y puesto en casa, con las respuestas de su lista de chequeo. |
 | `sst_medical_exams` | Concepto de aptitud, restricciones cifradas y próxima fecha. |
 | `sst_ppe_deliveries` | Entregas de elementos de protección y la confirmación del colaborador. |
+| `sst_hazard_positions` · `sst_hazard_sites` | Cargos expuestos a cada peligro y, si se indican, las sedes donde aplica (B51, E7.1). |
+| `sst_position_ppe` | Elementos de protección que necesita cada cargo: cantidad y meses de renovación (B51, E7.1). |
 | `sst_committee_members` · `sst_committee_minutes` | Integrantes del COPASST (o Vigía) y del Comité de Convivencia; actas con el resumen cifrado. |
 | `sst_coexistence_complaints` | Quejas de convivencia (`CCL-AAAA-NNNN`) con los hechos y la gestión cifrados. |
 | `sst_standards_assessments` | Un registro por estándar y año de la autoevaluación (Resolución 0312 de 2019). |
 
-Todas llevan `tenant_id` y RLS, y las crea la migración `20261121000000_sst_safety_and_health`.
+Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safety_and_health`; las tres del B51 (E7.1), la migración `20261217000000_sst_position_risks_ppe`, que también agrega `hr_employees.site_id`. Quitar un cargo o una sede de un peligro, o un elemento de un cargo, marca la fila como borrada (`deleted_at`) y queda en la auditoría.
 
 ## Reglas
 
@@ -33,6 +35,9 @@ Todas llevan `tenant_id` y RLS, y las crea la migración `20261121000000_sst_saf
   - SST recibe el aviso `sst_exam_due` una vez, 30 días antes de la próxima evaluación.
   - El examen de ingreso da por hecha la tarea de inducción «evaluación médica» de Talento humano, y el de egreso, el ítem del retiro.
 - **Elementos de protección.** El catálogo es `sst_ppe_items`. SST registra la entrega y el colaborador confirma el recibo desde Mi espacio.
+- **Riesgos por cargo (B51, E7.1, decisiones 57 y 58).** Cada peligro de la matriz indica los cargos expuestos (al menos uno) y, si se quiere, las sedes donde aplica; sin sedes, aplica en todas. Los peligros registrados antes del B51 no tienen cargos: SST debe completarlos. A una persona le aplican los peligros de sus cargos vigentes (principal y adicionales) en su sede de trabajo; si Talento Humano no ha indicado la sede, le aplican los de todas las sedes. SST recibe los cargos y la sede de Talento Humano por su interfaz y nunca lee las tablas `hr_` (decisión 63).
+- **EPP por cargo (B51, E7.1, decisiones 59 y 60).** SST define para cada cargo los elementos del catálogo, la cantidad y cada cuántos meses se renuevan (vacío: no se renueva). Si dos cargos de la persona piden el mismo elemento, manda la mayor cantidad y la renovación más frecuente. El estado sale de la última entrega de ese elemento: **pendiente de entrega** si nunca se le ha entregado; **por renovar** desde la fecha de la última entrega más los meses del periodo (si el mes no tiene ese día, el último día del mes); **entregado** en otro caso. SST consulta el estado de cada colaborador en Salud y protección antes de registrar una entrega, y la persona lo ve en Mi espacio junto con los peligros de su cargo.
+- Los valores de la GTC 45 y las listas de EPP por cargo deben validarse con el profesional de SST con licencia.
 - **Comités.** SST registra a los integrantes y sus periodos; el periodo incluye su último día.
   - Las actas del COPASST las ven sus integrantes y quien tiene `sst.committee.read`.
   - Las actas y las quejas del Comité de Convivencia solo las ven y gestionan sus **integrantes vigentes**. Ningún rol da ese acceso: ni SST, ni la Dirección, ni el administrador lo tienen si no integran el comité.
@@ -49,6 +54,8 @@ Todas llevan `tenant_id` y RLS, y las crea la migración `20261121000000_sst_saf
 | `sst.hazard.manage` · `sst.plan.manage` · `sst.incident.investigate` · `sst.inspection.manage` · `sst.committee.manage` · `sst.ppe.manage` | SST | Gestionar cada parte |
 | `sst.incident.close` · `sst.standards.manage` | SST | Cerrar incidentes y evaluar estándares |
 | `sst.medical.read` · `sst.medical.manage` | SST | Conceptos de aptitud |
+
+Rutas del B51 (E7.1): `GET /v1/sst/position-ppe` y `GET /v1/sst/employees/{id}/ppe-status` piden `sst.read`; `POST /v1/sst/position-ppe`, `PATCH` y `DELETE /v1/sst/position-ppe/{id}` piden `sst.ppe.manage` (las dos últimas con `If-Match`). Auditoría: `sst.position_ppe.create`, `sst.position_ppe.update` y `sst.position_ppe.remove`; `sst.hazard.create` y `sst.hazard.update` registran además los cargos y sedes (`position_ids`, `site_ids`).
 
 Toda ruta que escribe deja su evento de auditoría en la misma transacción.
 

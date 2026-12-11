@@ -11,6 +11,7 @@ import {
   hazardBody,
   homeRequest,
   plannedIncident,
+  positionOf,
   processId,
   quickReport,
   sstFixture,
@@ -39,12 +40,12 @@ const CONDITION = {
 export const SST_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   'POST /v1/sst/hazards': async (s) => {
     const f = await sstFixture(s, 'auditoria-peligro');
-    const body = hazardBody(await processId(s), today(s));
+    const body = hazardBody(await processId(s), today(s), await positionOf(s, f.workerEmployeeId));
     return final(s.post('/v1/sst/hazards', f.sst.session, body));
   },
   'PATCH /v1/sst/hazards/{id}': async (s) => {
     const f = await sstFixture(s, 'auditoria-peligro-cambio');
-    const body = hazardBody(await processId(s), today(s));
+    const body = hazardBody(await processId(s), today(s), await positionOf(s, f.workerEmployeeId));
     const id = created(await s.post('/v1/sst/hazards', f.sst.session, body));
     return final(s.patch(`/v1/sst/hazards/${id}`, f.sst.session, { ...body, exposure: 1 }, 1));
   },

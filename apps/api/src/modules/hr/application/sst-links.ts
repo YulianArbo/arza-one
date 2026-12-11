@@ -70,6 +70,31 @@ export async function employeeNamesForSst(
   return employeeRefs(tx, rows);
 }
 
+/** Cargos vigentes (principal y adicionales) y sede de trabajo de un colaborador (B51, E7). */
+export interface SstScope {
+  readonly positionIds: readonly string[];
+  /** null: la sede no se ha indicado y le aplican todas. */
+  readonly siteId: string | null;
+}
+
+/** Cargos vigentes y sede del colaborador, o null si no existe (decisión 58). */
+export async function sstScopeOfEmployee(
+  tx: TenantTransaction,
+  employeeId: string,
+): Promise<SstScope | null> {
+  const row = await tx.hrEmployee.findFirst({
+    where: { id: employeeId, deletedAt: null },
+    select: { positionId: true, siteId: true },
+  });
+  if (row === null) return null;
+  const additional = await tx.hrPositionAssignment.findMany({
+    where: { employeeId, kind: 'additional', endsOn: null, deletedAt: null },
+    select: { positionId: true },
+  });
+  const positionIds = [row.positionId, ...additional.map(({ positionId }) => positionId)];
+  return { positionIds: [...new Set(positionIds)], siteId: row.siteId };
+}
+
 export interface ExamLink {
   readonly tenantId: string;
   readonly userId: string;
