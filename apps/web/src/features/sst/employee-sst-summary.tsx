@@ -89,7 +89,6 @@ export function EmployeeSstSummary({
       <HrActionButton
         label="Ver resumen de SST"
         pendingLabel="Abriendo…"
-        ariaLabel="Ver el resumen de seguridad y salud en el trabajo"
         run={async (csrfToken) => {
           const result = await api.post(`/v1/sst/employees/${employeeId}/summary`, {
             body: {},

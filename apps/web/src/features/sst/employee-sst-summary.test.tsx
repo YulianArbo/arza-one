@@ -55,9 +55,7 @@ function render(permissions: readonly PermissionCode[], medical: boolean): void 
 it('muestra riesgos, EPP, inducción y próxima evaluación sin el concepto', async () => {
   render(['sst.read'], false);
   expect(await screen.findByText(/Sin el concepto de aptitud/)).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Ver el resumen de seguridad y salud en el trabajo' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Ver resumen de SST', exact: true }));
   expect(await screen.findByText(/Realizada el 09\/12\/2026 · con soporte/)).toBeInTheDocument();
   expect(screen.getByText(/próxima: 01\/12\/2026 \(vence pronto\)/)).toBeInTheDocument();
   expect(screen.getByText(/Guantes de protección/)).toBeInTheDocument();
@@ -69,9 +67,7 @@ it('muestra riesgos, EPP, inducción y próxima evaluación sin el concepto', as
 it('con permiso médico avisa que la consulta queda registrada y muestra el concepto', async () => {
   render(['sst.read', 'sst.medical.read'], true);
   expect(await screen.findByText(/la consulta queda registrada/)).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Ver el resumen de seguridad y salud en el trabajo' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Ver resumen de SST', exact: true }));
   expect(await screen.findByText('Apto con restricciones')).toBeInTheDocument();
   expect(screen.getByText('Restricciones: Evitar levantar más de 10 kilos.')).toBeInTheDocument();
 });

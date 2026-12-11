@@ -111,6 +111,7 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   await expect(
     page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
   ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver resumen de SST', exact: true })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByRole('button', { name: `Marcar estado de ${FILE_ITEMS.resume}` }).click();
   const dialog = page.getByRole('dialog');
