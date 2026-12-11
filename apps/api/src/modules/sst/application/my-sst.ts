@@ -1,23 +1,17 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  Hazard,
-  MyInvestigationAction,
-  MySst,
-  PendingHomeInspection,
-  SstRef,
-} from '@arza/contracts';
+import type { MyInvestigationAction, MySst, PendingHomeInspection, SstRef } from '@arza/contracts';
 
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { bogotaToday, toCalendarDate } from '../../core/index.js';
-import { activeEmployeesForSst, employeeIdOfUser, sstScopeOfEmployee } from '../../hr/index.js';
+import { activeEmployeesForSst, employeeIdOfUser } from '../../hr/index.js';
 import { activeCollaborators } from '../../iam/index.js';
 import { committeesOf } from './committee-membership.js';
 import { ownComplaints } from './complaints.js';
 import { checklistOf, inspectionViews } from './inspection-views.js';
-import { hazardIdsFor, hazardViews } from './hazards.js';
+import { risksOfEmployee } from './hazards.js';
 import { ppeViews } from './ppe.js';
 import { ppeStatusFor } from './ppe-status.js';
 import { ownReports } from './quick-reports.js';
@@ -54,14 +48,6 @@ async function myActions(tx: TenantTransaction, userId: string): Promise<MyInves
   }));
 }
 
-/** Peligros de los cargos de la persona en su sede (decisión 58). */
-async function ownRisks(tx: TenantTransaction, employeeId: string): Promise<Hazard[]> {
-  const scope = await sstScopeOfEmployee(tx, employeeId);
-  if (scope === null) return [];
-  const ids = await hazardIdsFor(tx, scope);
-  return ids.length === 0 ? [] : hazardViews(tx, ids);
-}
-
 @Injectable()
 export class MySstQueries {
   constructor(
@@ -87,7 +73,7 @@ export class MySstQueries {
         complaints: await ownComplaints(tx, principal.userId),
         ppe: await ppeViews(tx, ppe),
         position_ppe: own === null ? [] : await ppeStatusFor(tx, own, today),
-        risks: own === null ? [] : await ownRisks(tx, own),
+        risks: own === null ? [] : await risksOfEmployee(tx, own),
         home_inspections: own === null ? [] : await pendingHome(tx, own),
         actions: await myActions(tx, principal.userId),
         committees: await committeesOf(tx, principal.userId, today),

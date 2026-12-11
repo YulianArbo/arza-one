@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   employeeDetailResponseSchema,
   employeeSchema,
+  onboardingSupportRequired,
   type DownloadLinkResponse,
   type Employee,
   type EmployeeDetail,
@@ -191,6 +192,8 @@ function onboardingView(source: DetailSource, id: string) {
     due_on: toCalendarDate(task.dueOn),
     done_on: task.doneOn === null ? null : toCalendarDate(task.doneOn),
     note: task.note,
+    support_required: onboardingSupportRequired(task.kind),
+    has_support: task.supportFileId !== null,
     version: task.version,
   }));
 }

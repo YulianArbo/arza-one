@@ -10,6 +10,7 @@ import { putVersioned } from '../fin/support/ledger-steps.js';
 import type { Person } from '../iam/support/access-scenario.js';
 import { apiDatabase } from '../support/integration-database.js';
 import { hiringFixture, readyToSign, type HiringBody } from './support/hiring-fixture.js';
+import { availableFile } from './support/people-fixture.js';
 
 const scenario = new SignatureScenario('contrato laboral');
 
@@ -207,6 +208,7 @@ async function fileAndInduction(context: HiringContext, linked: LinkedEmployee):
   const done = await scenario
     .post(`${recordPath}/onboarding/${induction.id}/actions/complete`, context.recruiter.session, {
       done_on: doneOn,
+      support_file_id: await availableFile(scenario, context.recruiter),
     })
     .set('If-Match', '"1"');
   expect(done.status, done.text).toBe(204);

@@ -15,6 +15,7 @@ import {
   orgUnitsById,
   toCalendarDate,
 } from '../../core/index.js';
+import { sstScopeOfEmployee } from '../../hr/index.js';
 import {
   assertScope,
   hazardIdsFor,
@@ -95,7 +96,7 @@ async function assertInput(tx: TenantTransaction, input: SaveHazard): Promise<vo
 }
 
 /** Los peligros con su proceso, cargos y sedes, del riesgo más alto al más bajo. */
-export async function hazardViews(
+async function hazardViews(
   tx: TenantTransaction,
   ids: readonly string[] | null,
 ): Promise<Hazard[]> {
@@ -114,7 +115,16 @@ export async function hazardViews(
   );
 }
 
-export { hazardIdsFor };
+/** Los peligros de los cargos vigentes del colaborador en su sede (decisiones 57 y 58). */
+export async function risksOfEmployee(
+  tx: TenantTransaction,
+  employeeId: string,
+): Promise<Hazard[]> {
+  const scope = await sstScopeOfEmployee(tx, employeeId);
+  if (scope === null) return [];
+  const ids = await hazardIdsFor(tx, scope);
+  return ids.length === 0 ? [] : hazardViews(tx, ids);
+}
 
 @Injectable()
 export class Hazards {

@@ -62,6 +62,11 @@ export const SST_PEOPLE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     await examFor(s, f);
     return final(s.post('/v1/sst/me/medical-exams/read', f.worker.session));
   },
+  'POST /v1/sst/employees/{id}/summary': async (s) => {
+    const f = await sstFixture(s, 'auditoria-resumen-ficha');
+    await examFor(s, f);
+    return final(s.post(`/v1/sst/employees/${f.workerEmployeeId}/summary`, f.sst.session));
+  },
   'POST /v1/sst/ppe-deliveries': async (s) => {
     const f = await sstFixture(s, 'auditoria-epp');
     const body = { employee_id: f.workerEmployeeId, item: 'DIADEMA', delivered_on: today(s) };

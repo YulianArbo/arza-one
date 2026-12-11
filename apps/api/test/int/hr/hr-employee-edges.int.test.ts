@@ -6,6 +6,7 @@ import { bogotaToday } from '../../../src/modules/core/index.js';
 import { putVersioned } from '../fin/support/ledger-steps.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { pendingEmployee as employeeFixture } from './support/employee-fixture.js';
+import { availableFile } from './support/people-fixture.js';
 
 // Casos límite de la ficha del colaborador (B35): historia laboral, tareas de inducción,
 // vinculación y anulación, y lo que ve cada rol de la ficha y del contrato.
@@ -53,7 +54,9 @@ it('protege la historia laboral y las tareas de inducción', async () => {
   expect((await complete(employee.taskId, { done_on: today() }, 5)).status).toBe(409);
   const future = new Date(scenario.clock.now().getTime() + 3 * DAY).toISOString().slice(0, 10);
   expect((await complete(employee.taskId, { done_on: future }, 1)).status).toBe(422);
-  expect((await complete(employee.taskId, { done_on: today() }, 1)).status).toBe(204);
+  const support = await availableFile(scenario, recruiter);
+  const done = await complete(employee.taskId, { done_on: today(), support_file_id: support }, 1);
+  expect(done.status, done.text).toBe(204);
   expect((await complete(employee.taskId, { done_on: today() }, 2)).status).toBe(409);
 });
 

@@ -6,7 +6,8 @@ import { bogotaToday, fromCalendarDate } from '../../../../src/modules/core/inde
 import { putVersioned } from '../../fin/support/ledger-steps.js';
 import { candidateFixture, registrationBody } from '../../hr/support/candidate-fixture.js';
 import { hiringFixture, readyToSign } from '../../hr/support/hiring-fixture.js';
-import { staffFixture } from '../../hr/support/people-fixture.js';
+import { pendingEmployee } from '../../hr/support/employee-fixture.js';
+import { availableFile, staffFixture } from '../../hr/support/people-fixture.js';
 import { HR_CHANGE_ROUTE_CALLS } from './hr-change-route-calls.js';
 import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
 import { HR_AMENDMENT_ROUTE_CALLS } from './hr-amendment-route-calls.js';
@@ -129,9 +130,20 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
       scenario
         .post(`/v1/hr/employees/${id}/onboarding/${task.id}/actions/complete`, recruiter.session, {
           done_on: bogotaToday(scenario.clock.now()),
+          support_file_id: await availableFile(scenario, recruiter),
         })
         .set('If-Match', '"1"'),
     );
+  },
+  'POST /v1/hr/employees/{id}/onboarding/{taskId}/support/download-link': async (scenario) => {
+    const recruiter = await scenario.person('auditoria-soporte-induccion', ['TALENTO_HUMANO']);
+    const { id, taskId } = await pendingEmployee(scenario, { contract: false });
+    const supportFileId = await availableFile(scenario, recruiter);
+    await scenario.inTenant((tx) =>
+      tx.hrOnboardingTask.update({ where: { id: taskId }, data: { supportFileId } }),
+    );
+    const path = `/v1/hr/employees/${id}/onboarding/${taskId}/support/download-link`;
+    return final(scenario.post(path, recruiter.session));
   },
   'POST /v1/hr/employees/{id}/actions/cancel-hiring': async (scenario) => {
     const { prepare, recruiter } = await hiringFixture(scenario);

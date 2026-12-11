@@ -192,6 +192,8 @@ function withFile(): EmployeeDetail {
         due_on: '2026-12-06',
         done_on: null,
         note: null,
+        support_required: true,
+        has_support: false,
         version: 1,
       },
     ],
@@ -282,6 +284,7 @@ it('completa una tarea de inducción con su fecha y observación', async () => {
     expect(sentTo(sent, '/actions/complete')?.body).toEqual({
       done_on: '2026-12-05',
       note: 'Asistió completa',
+      support_file_id: null,
     });
   });
   expect(sentTo(sent, '/actions/complete')?.headers['If-Match']).toBe('"1"');

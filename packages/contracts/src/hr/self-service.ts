@@ -75,6 +75,8 @@ export const myTaskSchema = z.object({
   title: z.string(),
   employee: hrRefSchema,
   due_on: dateSchema.nullable(),
+  /** La tarea exige un soporte revisado por el antivirus (B51, decisión 61). */
+  support_required: z.boolean(),
   version: z.number().int().positive(),
 });
 export const myTaskListResponseSchema = z.object({ data: z.array(myTaskSchema) });
@@ -90,6 +92,10 @@ export const teamResponseSchema = z.object({ data: z.array(teamMemberSchema) });
 export const completeMyTaskSchema = z.strictObject({
   done_on: dateSchema,
   note: textSchema(1, 1000).nullable().default(null),
+  support_file_id: idSchema
+    .nullable()
+    .default(null)
+    .describe('Soporte ya revisado por el antivirus; obligatorio en las inducciones'),
 });
 
 export type MyEmployment = z.infer<typeof myEmploymentSchema>;

@@ -36,7 +36,11 @@ import {
 const TABLE = 'sst_medical_exams';
 const DUE_SOON_DAYS = 30;
 
-function examSummary(row: SstMedicalExam, employeeName: string, today: string): MedicalExamSummary {
+export function examSummary(
+  row: SstMedicalExam,
+  employeeName: string,
+  today: string,
+): MedicalExamSummary {
   const next = dateOf(row.nextDueOn);
   return {
     id: row.id,
@@ -53,7 +57,7 @@ function examSummary(row: SstMedicalExam, employeeName: string, today: string): 
 }
 
 /** El registro completo con las restricciones; quien lo llama deja la consulta en la auditoría. */
-function fullExam(
+export function fullExam(
   cipher: FieldCipher,
   row: SstMedicalExam,
   employeeName: string,
@@ -81,7 +85,7 @@ function recordedChanges(input: RecordMedicalExam, linked: boolean) {
   };
 }
 
-async function auditRead(
+export async function auditExamRead(
   tx: TenantTransaction,
   actor: SstActor,
   row: SstMedicalExam,
@@ -127,7 +131,7 @@ export class MedicalExams {
     return this.database.withTenant(principal, async (tx) => {
       const row = await tx.sstMedicalExam.findFirst({ where: { id, deletedAt: null } });
       if (row === null) throw sstNotFound('La evaluación médica no existe.');
-      await auditRead(tx, actor, row, 'sst.medical.read');
+      await auditExamRead(tx, actor, row, 'sst.medical.read');
       const name = refOf(await employeeNamesForSst(tx, [row.employeeId]), row.employeeId).name;
       return fullExam(this.cipher, row, name, bogotaToday(actor.at));
     });
@@ -145,7 +149,7 @@ export class MedicalExams {
         take: 20,
       });
       const name = refOf(await employeeNamesForSst(tx, [own]), own).name;
-      for (const row of rows) await auditRead(tx, actor, row, 'sst.medical.read_own');
+      for (const row of rows) await auditExamRead(tx, actor, row, 'sst.medical.read_own');
       return rows.map((row) => fullExam(this.cipher, row, name, bogotaToday(actor.at)));
     });
   }
