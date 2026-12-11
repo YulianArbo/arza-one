@@ -26,7 +26,6 @@ const MEMOS = '/v1/hr/disciplinary-memos';
 
 function IssueMemo(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   return (
     <HrDialogForm
@@ -40,7 +39,7 @@ function IssueMemo(): JSX.Element {
         { key: 'body', label: 'Instrucción u orientación', type: 'textarea' },
       ]}
       schema={issueDisciplinaryMemoSchema}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post(MEMOS, { body, csrfToken, schema: hrCreatedResponseSchema, idempotencyKey: key })
       }
       submitLabel="Emitir"

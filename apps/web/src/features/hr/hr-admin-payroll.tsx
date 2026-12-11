@@ -57,7 +57,6 @@ function noveltyFields(
 
 function RegisterNovelty({ period }: { readonly period: string }): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   const concepts = useHrQuery(
     '/v1/hr/payroll-novelties/concepts',
@@ -78,7 +77,7 @@ function RegisterNovelty({ period }: { readonly period: string }): JSX.Element {
         amount: orNull(values['amount']?.replace(',', '.')),
         note: orNull(values['note']),
       })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/payroll-novelties', {
           body,
           csrfToken,

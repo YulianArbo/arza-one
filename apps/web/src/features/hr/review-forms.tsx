@@ -7,7 +7,7 @@ import {
   type HrRef,
   type PerformanceReview,
 } from '@arza/contracts';
-import { useState, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import type { HrField } from './hr-form';
@@ -40,7 +40,6 @@ function objectivesOf(values: Record<string, string>) {
 
 export function NewReview(props: { readonly employees: readonly HrRef[] }): JSX.Element | null {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   return (
     <HrDialogForm
       allowed={props.employees.length > 0}
@@ -62,7 +61,7 @@ export function NewReview(props: { readonly employees: readonly HrRef[] }): JSX.
         period: values['period'],
         objectives: objectivesOf(values),
       })}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/performance-reviews', {
           body,
           csrfToken,

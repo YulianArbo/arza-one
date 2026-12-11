@@ -202,7 +202,6 @@ function MyExams(): JSX.Element {
 
 function Complaints({ data }: { readonly data: MySstData }): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   return (
     <HrSection id="mi-convivencia" title="Comité de Convivencia Laboral">
       <p className="text-muted-foreground">
@@ -215,7 +214,7 @@ function Complaints({ data }: { readonly data: MySstData }): JSX.Element {
         description="Cuente qué pasó, cuándo y quiénes estuvieron."
         fields={[{ key: 'facts', label: 'Qué pasó' }]}
         schema={fileComplaintSchema}
-        run={(body, csrfToken) =>
+        run={(body, csrfToken, key) =>
           api.post('/v1/sst/complaints', {
             body,
             csrfToken,

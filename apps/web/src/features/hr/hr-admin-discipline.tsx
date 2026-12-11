@@ -36,7 +36,6 @@ import { useHrQuery } from './hr-queries';
 
 function OpenCase(): JSX.Element {
   const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const employees = useActiveEmployees();
   return (
     <HrDialogForm
@@ -49,7 +48,7 @@ function OpenCase(): JSX.Element {
         { key: 'facts', label: 'Hechos, conductas u omisiones', type: 'textarea' },
       ]}
       schema={openDisciplinarySchema}
-      run={(body, csrfToken) =>
+      run={(body, csrfToken, key) =>
         api.post('/v1/hr/disciplinary-cases', {
           body,
           csrfToken,
