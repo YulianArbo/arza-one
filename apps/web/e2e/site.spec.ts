@@ -35,7 +35,7 @@ for (const theme of ['light', 'dark'] as const) {
     await mockSession(page, 'none');
     await mockApi(page, { '/v1/public/forms/notice': { body: NOTICE } });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Innovando el presente');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestione su operación');
     await expect(page.getByRole('region', { name: 'Usamos cookies' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Solicitar cotización' })).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
@@ -57,8 +57,15 @@ test('sin proyectos ni noticias lo dice; cotizar y contactar ya funcionan', asyn
   ).toBeVisible();
   const verify = page.locator('#verificar').getByRole('link', { name: 'Verificar un documento' });
   await expect(verify).toHaveAttribute('href', '/verificar');
-  const pqrsf = page.locator('#pqrsf').getByRole('link', { name: 'Radicar o consultar una PQRSF' });
-  await expect(pqrsf).toHaveAttribute('href', '/pqrsf');
+  const pqrsf = page.locator('#pqrsf');
+  await expect(pqrsf.getByRole('link', { name: 'Radicar una PQRSF' })).toHaveAttribute(
+    'href',
+    '/pqrsf',
+  );
+  await expect(pqrsf.getByRole('link', { name: 'Consultar una PQRSF' })).toHaveAttribute(
+    'href',
+    '/pqrsf/consulta',
+  );
 });
 
 test('el botón «Iniciar sesión» lleva al acceso', async ({ page }) => {
@@ -75,7 +82,7 @@ test('los textos legales del pie muestran lo publicado o que no se ha publicado'
   await mockApi(page, { '/v1/public/legal/privacy-policy': NOT_PUBLISHED });
   await page.goto('/');
   await page
-    .getByRole('navigation', { name: 'Legal' })
+    .getByRole('navigation', { name: 'Legal y privacidad' })
     .getByRole('link', { name: 'Política de tratamiento de datos' })
     .click();
   await expect(page).toHaveURL(/\/legal\/privacidad$/);
@@ -100,7 +107,8 @@ test('con las cookies rechazadas, el navegador solo tiene las necesarias (ficha 
   const banner = page.getByRole('region', { name: 'Usamos cookies' });
   await banner.getByRole('button', { name: 'Rechazar las no necesarias' }).click();
   await expect(banner).toBeHidden();
-  await page.getByRole('button', { name: 'Oscuro' }).first().click();
+  await page.getByRole('banner').getByLabel('Apariencia').selectOption('dark');
+  await expect(page.locator('html')).toHaveClass('dark');
   await page.reload();
   await expect(page.getByRole('region', { name: 'Usamos cookies' })).toBeHidden();
   const names = (await context.cookies()).map((cookie) => cookie.name);
@@ -115,7 +123,10 @@ test('al aceptar las preferencias, el sitio recuerda el modo oscuro', async ({ p
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Aceptar todas' }).click();
-  await page.getByRole('button', { name: 'Oscuro' }).first().click();
+  await page.getByRole('banner').getByLabel('Apariencia').selectOption('dark');
   const names = (await context.cookies()).map((cookie) => cookie.name).sort();
   expect(names).toEqual(['arza_cookie_consent', 'arza_theme']);
+  await page.reload();
+  await expect(page.locator('html')).toHaveClass('dark');
+  await expect(page.getByRole('banner').getByLabel('Apariencia')).toHaveValue('dark');
 });

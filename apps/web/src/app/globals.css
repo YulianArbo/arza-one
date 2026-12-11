@@ -25,3 +25,42 @@
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 3rem);
 }
+
+/*
+ * Vitrina (ajuste de 12/2026): los anclajes y el foco quedan debajo del encabezado fijo con su
+ * altura real (con campaña o con el texto ampliado). La mide use-site-scroll.ts.
+ */
+html:has(#inicio > header) {
+  scroll-padding-top: calc(var(--site-header-height, 4.5rem) + 1rem);
+}
+
+/* Cambio de pestaña del explorador: breve y sin desplazamiento si se pide menos movimiento. */
+@utility animate-swap {
+  animation: site-swap 0.2s ease-out backwards;
+}
+
+@keyframes site-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/*
+ * Vitrina: mientras llega Montserrat se usa Arial ajustada a sus medidas, así el título de la
+ * portada no cambia de líneas al cargar la fuente (evita el desplazamiento de diseño, CLS).
+ */
+@font-face {
+  font-family: 'Montserrat Fallback';
+  src: local('Arial');
+  size-adjust: 113.38%;
+  ascent-override: 85.29%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+}
+
+#inicio {
+  --font-sans: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
+  --font-heading: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
+  font-family: var(--font-sans);
+}

@@ -10,6 +10,10 @@ import { LegalTextView } from './public-content';
 import { ContactForm, QuoteForm } from './site-forms';
 import { UnsubscribeView } from './unsubscribe-view';
 
+// La dirección puede traer el servicio elegido (/?servicio=saas#cotizar).
+const address = vi.hoisted(() => ({ search: new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => address.search }));
+
 // Sitio público del B41: aviso y centro de preferencias de cookies, formularios de contacto y
 // cotización, textos legales publicados y baja de comunicaciones. Sin sesión. Datos ficticios.
 
@@ -169,6 +173,18 @@ it('la cotización envía el servicio y el plazo', async () => {
     service: 'cloud',
     timeframe: 'quarter',
   });
+});
+
+it('la cotización llega con el servicio que trae la dirección e ignora uno desconocido', async () => {
+  mockApi({ 'GET /v1/public/forms/notice': () => json({ available: true, notice: NOTICE }) });
+  address.search = new URLSearchParams('servicio=saas');
+  const view = renderWithApi(<QuoteForm />);
+  expect(await screen.findByLabelText('Servicio que le interesa')).toHaveValue('saas');
+  view.unmount();
+  address.search = new URLSearchParams('servicio=otro');
+  renderWithApi(<QuoteForm />);
+  expect(await screen.findByLabelText('Servicio que le interesa')).toHaveValue('custom_software');
+  address.search = new URLSearchParams();
 });
 
 it('sin aviso publicado dice que el formulario no está disponible', async () => {

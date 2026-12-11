@@ -1,5 +1,14 @@
 # Entrega entre agentes — ARZA ONE
 
+**Vitrina pública, 11/12/2026 (Claude Code).** Rama `feat/site-showcase-refresh` en la copia `C:\Users\yeaze\arza-one-vitrina`, sin commit. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos). Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
+
+1. Menú, sección actual y línea de avance: `features/site/site-nav.tsx` (cliente) con `use-site-scroll.ts`. La línea cambia solo su `transform` en cada cuadro; no cause re-renderizados por desplazamiento. La altura del encabezado se publica en `--site-header-height` y la usa `scroll-padding-top` en `app/globals.css`.
+2. Campañas: `SITE_CAMPAIGNS` en `site-content.ts`. Vacía, no hay barra, sección ni enlace. Publique solo contenido aprobado por Comercial.
+3. Apariencia del sitio: `site-theme-select.tsx` usa `useTheme`. `ThemeMenu` sigue en la aplicación, el acceso y el portal. En E2E: `page.getByRole('banner').getByLabel('Apariencia').selectOption('dark')`.
+4. La franja del explorador usa los tokens `brand-panel`. No use `scheme-dark` para forzar oscuro: LightningCSS resuelve `light-dark()` de los tokens en `:root` y el contraste falla en modo claro.
+5. Cotizar con servicio: `quoteHref(clave)` y `ServiceFromAddress` en `site-forms.tsx` (`useSearchParams` dentro de `Suspense`). Las pruebas unitarias simulan `next/navigation`.
+6. El sitio usa `Montserrat Fallback` (Arial con `size-adjust`) en `#inicio` para evitar el CLS al cargar la fuente. Si cambia la fuente, recalcule esas medidas.
+
 **B51 cerrado, 11/12/2026 (Claude Code).** Las siete etapas están en `main` (último PR #148, `7801e48d`) y el cierre está en `docs/bloques/B51-cierre.md`, con lo pendiente agrupado por responsable. No hay trabajo de B51 sin fusionar. Quien continúe: no hay un bloque siguiente confirmado; pregunte al propietario. Lo que queda de B51 no es código: revisión externa de E1 a E3, faltas del reglamento, validación jurídica de los textos disciplinarios, validación de SST de la GTC 45 y del EPP, guiones de aceptación y pasos de despliegue. Los trabajos para bloques posteriores (contrato desde CT-GTH, certificado «con funciones», avisos de la historia laboral) necesitan su propio bloque aprobado.
 
 **Corrección web, 10/12/2026 (Claude Code).** Rama `fix/web-sst-refresh-idempotency`, fusionada con el PR #147. Para quien continúe: (1) las consultas de SST viven bajo la raíz de Talento Humano (`SST_KEY = [...HR_QUERY_ROOT, 'sst']` en `features/sst/sst-queries.ts`), así que los formularios de Talento Humano las refrescan al guardar; no hace falta pasar `refresh`. (2) `HrForm` crea la llave de idempotencia y la entrega como tercer argumento de `run` (`run={(body, csrfToken, key) => …}`); la renueva tras un envío exitoso. No cree la llave con `useState` en un componente que siga montado después de cerrar el diálogo.

@@ -6,10 +6,20 @@ import {
   formReceiptSchema,
   type FormNotice,
   type FormReceipt,
+  type SiteService,
 } from '@arza/contracts';
 import { Alert, AlertDescription, LoadingState, SelectField, TextareaField } from '@arza/ui';
 import { useMutation } from '@tanstack/react-query';
-import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
+import { useSearchParams } from 'next/navigation';
+import {
+  Suspense,
+  useEffect,
+  useEffectEvent,
+  useState,
+  type JSX,
+  type ReactNode,
+  type SubmitEvent,
+} from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
@@ -26,6 +36,7 @@ import {
   visitorSummary,
   type VisitorValues,
 } from './site-form-parts';
+import { QUOTE_SERVICE_PARAM } from './site-content';
 
 // Formularios de contacto y cotización del sitio (B41, ficha 17.18; decisión 7). Al enviarlos, la
 // referencia aparece en pantalla y la confirmación llega al correo; un consultor de Comercial
@@ -105,12 +116,39 @@ function useSiteForm(kind: Kind) {
   return { values, problems, set, submit, send };
 }
 
+function isSiteService(value: string | null): value is SiteService {
+  return value !== null && Object.hasOwn(SITE_SERVICES, value);
+}
+
+/**
+ * Deja elegido el servicio que trae la dirección (/?servicio=saas#cotizar), desde las tarjetas de
+ * servicios o «Solicitar una presentación». Un valor desconocido se ignora; la persona puede
+ * cambiarlo y el envío no cambia.
+ */
+function ServiceFromAddress(props: { readonly onService: (service: SiteService) => void }): null {
+  const wanted = useSearchParams().get(QUOTE_SERVICE_PARAM);
+  const choose = useEffectEvent((service: SiteService) => {
+    props.onService(service);
+  });
+  useEffect(() => {
+    if (isSiteService(wanted)) choose(wanted);
+  }, [wanted]);
+  return null;
+}
+
 function QuoteChoices(props: {
   readonly values: Values;
   readonly set: (patch: Partial<Values>) => void;
 }): JSX.Element {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
+      <Suspense fallback={null}>
+        <ServiceFromAddress
+          onService={(service) => {
+            props.set({ service });
+          }}
+        />
+      </Suspense>
       <SelectField
         id="cotizar-servicio"
         label="Servicio que le interesa"
