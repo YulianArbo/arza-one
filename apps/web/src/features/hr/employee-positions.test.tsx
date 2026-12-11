@@ -227,3 +227,35 @@ it('quien solo consulta ve la sede pero no la cambia', async () => {
   expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Cambiar sede' })).not.toBeInTheDocument();
 });
+
+it('permite quitar la sede asignada sin ofrecer sedes inactivas', async () => {
+  const site = { id: '01999a00-0000-7000-8000-0000000fd401', name: 'Sede norte' };
+  const inactive = { id: '01999a00-0000-7000-8000-0000000fd402', name: 'Sede cerrada' };
+  const record = { city: 'Bogotá', address: 'Calle 1', is_main: false, version: 1 };
+  const detail = employeeDetail({ status: 'active' });
+  const sent = serve(HR, history(), {
+    [`GET ${PATH}`]: () => json({ ...detail, employee: { ...detail.employee, site } }),
+    'GET /v1/sites': () =>
+      json({
+        data: [
+          { ...site, ...record, is_active: true },
+          { ...inactive, ...record, is_active: false },
+        ],
+      }),
+    [`PUT ${PATH}/site`]: () => noContent(),
+  });
+  show();
+  expect(await screen.findByText(site.name)).toBeInTheDocument();
+  await userEvent.click(await screen.findByRole('button', { name: 'Cambiar sede' }));
+  const select = await screen.findByLabelText('Sede');
+  expect(await screen.findByRole('option', { name: site.name })).toBeInTheDocument();
+  expect(select).toHaveValue(site.id);
+  expect(screen.queryByRole('option', { name: inactive.name })).toBeNull();
+  await userEvent.selectOptions(select, '');
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+  await vi.waitFor(() => {
+    const request = sentTo(sent, '/site');
+    expect(request?.headers['If-Match']).toBe('"4"');
+    expect(request?.body).toEqual({ site_id: null });
+  });
+});

@@ -73,6 +73,7 @@ const HEALTH = {
   'GET /v1/sst/position-ppe': () => json({ data: [NEED] }),
   'GET /v1/positions': () => json({ data: [POSITION] }),
   'POST /v1/sst/position-ppe': () => json({ id: SST_ID(55) }, 201),
+  [`PATCH /v1/sst/position-ppe/${SST_ID(54)}`]: () => noContent(),
   [`DELETE /v1/sst/position-ppe/${SST_ID(54)}`]: () => noContent(),
   [`GET /v1/sst/employees/${ANA.id}/ppe-status`]: () =>
     json({
@@ -207,4 +208,38 @@ it('define el EPP de un cargo y muestra lo que le toca renovar a un colaborador'
     ANA.id,
   );
   expect(await screen.findByText('Por renovar')).toBeInTheDocument();
+});
+
+it('actualiza la cantidad y permite quitar el plazo de renovación del EPP', async () => {
+  const sent = serveSst(HEALTH, SST);
+  show(<SstHealth />);
+  const dialog = await openDialog('Cambiar Reposapiés del cargo Analista de pruebas');
+  const quantity = within(dialog).getByLabelText('Cantidad');
+  const renewal = within(dialog).getByLabelText('Renovar cada (meses, opcional)');
+  expect(renewal).toHaveValue(12);
+  await userEvent.clear(renewal);
+  await userEvent.clear(quantity);
+  await userEvent.type(quantity, '2');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+  await vi.waitFor(() => {
+    const request = sentTo(sent, `/v1/sst/position-ppe/${NEED.id}`);
+    expect(request?.method).toBe('PATCH');
+    expect(request?.headers['If-Match']).toBe('"2"');
+    expect(request?.body).toEqual({ quantity: 2, renewal_months: null });
+  });
+});
+
+it('quien solo consulta EPP ve los elementos sin renovación y no puede modificarlos', async () => {
+  serveSst(
+    {
+      ...HEALTH,
+      'GET /v1/sst/position-ppe': () => json({ data: [{ ...NEED, renewal_months: null }] }),
+    },
+    ['sst.read'],
+  );
+  show(<SstHealth />);
+  expect(await screen.findByText(/Reposapiés × 1 · no se renueva/u)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Cambiar Reposapiés/u })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Quitar Reposapiés/u })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Agregar elemento a un cargo' })).toBeNull();
 });
