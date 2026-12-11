@@ -93,9 +93,30 @@ export const UNSAFE: UnsafeReport = {
   version: 1,
 };
 
+/** Cargo y sede activos para los formularios de SST (B51, E7). */
+export const POSITION = {
+  id: SST_ID(23),
+  org_unit_id: SST_ID(16),
+  name: 'Analista de pruebas',
+  reports_to_id: null,
+  is_active: true,
+  version: 1,
+};
+export const SITE = {
+  id: SST_ID(24),
+  name: 'Sede norte',
+  city: 'Bogotá',
+  address: 'Calle 100 # 10-10',
+  is_main: true,
+  is_active: true,
+  version: 1,
+};
+
 export const HAZARD: Hazard = {
   id: SST_ID(15),
   process: { id: SST_ID(16), name: 'Desarrollo de software' },
+  positions: [{ id: SST_ID(23), name: 'Analista de pruebas' }],
+  sites: [],
   activity: 'Trabajo en computador',
   routine: true,
   hazard_class: 'biomechanical',
@@ -221,6 +242,18 @@ export const MY_SST: MySst = {
     },
   ],
   ppe: [PPE],
+  position_ppe: [
+    {
+      item: 'GUANTES',
+      item_label: 'Guantes de protección',
+      quantity: 2,
+      renewal_months: 6,
+      last_delivered_on: null,
+      renew_on: null,
+      state: 'pending',
+    },
+  ],
+  risks: [HAZARD],
   home_inspections: [
     {
       ...HOME,

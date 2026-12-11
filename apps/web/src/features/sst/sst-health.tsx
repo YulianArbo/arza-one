@@ -31,6 +31,7 @@ import {
 } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSstEmployees } from './sst-options';
+import { PositionPpeSection } from './sst-position-ppe';
 import { useSstQuery } from './sst-queries';
 
 // Evaluaciones médicas y elementos de protección (B37, decisiones 7 y 12). Solo el concepto de
@@ -217,6 +218,7 @@ function Ppe(): JSX.Element {
 }
 
 export function SstHealth(): JSX.Element {
+  const items = usePpeItems(true);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -224,6 +226,7 @@ export function SstHealth(): JSX.Element {
         description="Conceptos de aptitud (nunca diagnósticos) y entrega de elementos de protección."
       />
       <Exams />
+      <PositionPpeSection items={items} />
       <Ppe />
     </div>
   );

@@ -12,7 +12,7 @@ import { HR_QUERY_ROOT } from '../hr/hr-queries';
 // viven bajo la raíz de Talento humano porque sus pantallas usan los formularios de allá, que
 // refrescan esa raíz al guardar.
 
-const SST_KEY = [...HR_QUERY_ROOT, 'sst'] as const;
+export const SST_KEY = [...HR_QUERY_ROOT, 'sst'] as const;
 
 export function useSstQuery<T>(
   path: string,

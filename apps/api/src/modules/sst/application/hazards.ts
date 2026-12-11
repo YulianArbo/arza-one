@@ -15,15 +15,26 @@ import {
   orgUnitsById,
   toCalendarDate,
 } from '../../core/index.js';
+import {
+  assertScope,
+  hazardIdsFor,
+  replaceScope,
+  scopeIds,
+  scopesOf,
+  type HazardScope,
+} from './hazard-scope.js';
 import { auditSst, sstInvalid, sstNotFound, type SstActor, type Target } from './sst-support.js';
 
 // Matriz de peligros con GTC 45 (B37, decisión 3; RE-SST-001). La plataforma calcula la
 // probabilidad, el valor del riesgo y su nivel a partir de lo que indica SST; la base lo verifica.
+// Desde el B51 (E7) cada peligro dice a qué cargos y sedes aplica.
 
-function hazardView(row: SstHazard, processName: string): Hazard {
+function hazardView(row: SstHazard, processName: string, scope: HazardScope): Hazard {
   return {
     id: row.id,
     process: { id: row.processId, name: processName },
+    positions: [...scope.positions],
+    sites: [...scope.sites],
     activity: row.activity,
     routine: row.routine,
     hazard_class: row.hazardClass as Hazard['hazard_class'],
@@ -78,6 +89,33 @@ async function assertProcess(tx: TenantTransaction, processId: string): Promise<
   throw sstInvalid('El proceso no existe o no está activo.');
 }
 
+async function assertInput(tx: TenantTransaction, input: SaveHazard): Promise<void> {
+  await assertProcess(tx, input.process_id);
+  await assertScope(tx, input);
+}
+
+/** Los peligros con su proceso, cargos y sedes, del riesgo más alto al más bajo. */
+export async function hazardViews(
+  tx: TenantTransaction,
+  ids: readonly string[] | null,
+): Promise<Hazard[]> {
+  const rows = await tx.sstHazard.findMany({
+    where: { deletedAt: null, ...(ids === null ? {} : { id: { in: [...ids] } }) },
+    orderBy: [{ risk: 'desc' }, { id: 'asc' }],
+    take: 500,
+  });
+  const units = await orgUnitsById(tx, [...new Set(rows.map((row) => row.processId))]);
+  const scopeOf = await scopesOf(
+    tx,
+    rows.map(({ id }) => id),
+  );
+  return rows.map((row) =>
+    hazardView(row, units.get(row.processId)?.name ?? 'Proceso', scopeOf(row.id)),
+  );
+}
+
+export { hazardIdsFor };
+
 @Injectable()
 export class Hazards {
   constructor(
@@ -87,29 +125,22 @@ export class Hazards {
 
   /** La matriz, del riesgo más alto al más bajo. */
   async list(principal: Principal): Promise<Hazard[]> {
-    return this.database.withTenant(principal, async (tx) => {
-      const rows = await tx.sstHazard.findMany({
-        where: { deletedAt: null },
-        orderBy: [{ risk: 'desc' }, { id: 'asc' }],
-        take: 500,
-      });
-      const units = await orgUnitsById(tx, [...new Set(rows.map((row) => row.processId))]);
-      return rows.map((row) => hazardView(row, units.get(row.processId)?.name ?? 'Proceso'));
-    });
+    return this.database.withTenant(principal, (tx) => hazardViews(tx, null));
   }
 
   async create(principal: Principal, meta: RequestMeta, input: SaveHazard): Promise<string> {
     const actor: SstActor = { ...principal, at: this.clock.now(), meta };
     return this.database.withTenant(principal, async (tx) => {
-      await assertProcess(tx, input.process_id);
+      await assertInput(tx, input);
       const row = await tx.sstHazard.create({
         data: { tenantId: actor.tenantId, ...hazardData(input) },
       });
+      await replaceScope(tx, actor, row.id, input);
       await auditSst(tx, actor, {
         action: 'sst.hazard.create',
         entityType: 'sst_hazard',
         entityId: row.id,
-        changes: auditOf(row),
+        changes: { ...auditOf(row), ...(await scopeIds(tx, row.id)) },
       });
       return row.id;
     });
@@ -125,18 +156,21 @@ export class Hazards {
     await this.database.withTenant(principal, async (tx) => {
       const row = await tx.sstHazard.findFirst({ where: { id: target.id, deletedAt: null } });
       if (row === null) throw sstNotFound('El peligro no existe.');
-      await assertProcess(tx, input.process_id);
+      await assertInput(tx, input);
+      const before = { ...auditOf(row), ...(await scopeIds(tx, row.id)) };
       const data = hazardData(input);
       const updated = await tx.sstHazard.updateMany({
         where: { id: row.id, version: target.version },
         data,
       });
       if (updated.count !== 1) throw versionConflict();
+      await replaceScope(tx, actor, row.id, input);
+      const after = { ...auditOf(data), ...(await scopeIds(tx, row.id)) };
       await auditSst(tx, actor, {
         action: 'sst.hazard.update',
         entityType: 'sst_hazard',
         entityId: row.id,
-        changes: changesBetween(auditOf(row), auditOf(data)),
+        changes: changesBetween(before, after),
       });
     });
   }

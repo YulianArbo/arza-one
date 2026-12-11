@@ -204,3 +204,60 @@ it('Mi espacio vacío lo dice sin inventar datos', async () => {
   const none = 'No tiene evaluaciones médicas registradas.';
   expect(await screen.findByText(none)).toBeInTheDocument();
 });
+
+it('en Mi espacio ve el EPP de su cargo con su estado y los peligros de su cargo', async () => {
+  serveSst(SPACE, OWN);
+  show(<MySst />);
+  const ppe = await screen.findByRole('region', { name: 'Elementos de protección de mi cargo' });
+  expect(within(ppe).getByText(/Guantes de protección × 2/u)).toBeInTheDocument();
+  expect(within(ppe).getByText('Pendiente de entrega')).toBeInTheDocument();
+  expect(within(ppe).getByText('Aún no se le ha entregado.')).toBeInTheDocument();
+  const risks = screen.getByRole('region', { name: 'Peligros de mi cargo' });
+  expect(within(risks).getByText(/Trabajo en computador/u)).toBeInTheDocument();
+  expect(within(risks).getByText(/Nivel I · No aceptable/u)).toBeInTheDocument();
+});
+
+it('separa lo entregado sin reposición de lo que se debe renovar', async () => {
+  const delivered = {
+    item: 'GUANTES',
+    item_label: 'Guantes de protección',
+    quantity: 2,
+    renewal_months: null,
+    last_delivered_on: '2026-04-20',
+    renew_on: null,
+    state: 'delivered',
+  };
+  const renew = {
+    ...delivered,
+    item: 'REPOSAPIES',
+    item_label: 'Reposapiés',
+    renewal_months: 6,
+    renew_on: '2026-10-20',
+    state: 'renew',
+  };
+  serveSst(
+    {
+      'GET /v1/sst/me': () => json({ ...MY_SST, position_ppe: [delivered, renew], risks: [] }),
+    },
+    OWN,
+  );
+  show(<MySst />);
+  const ppe = await screen.findByRole('region', { name: 'Elementos de protección de mi cargo' });
+  expect(within(ppe).getByText('Última entrega: 20/04/2026')).toBeVisible();
+  expect(within(ppe).getByText(/renovar el 20\/10\/2026/u)).toBeVisible();
+  expect(within(ppe).getByText('Por renovar')).toBeVisible();
+  expect(screen.getByText('No hay peligros registrados para su cargo y sede.')).toBeVisible();
+});
+
+it('no muestra riesgos ni dotación por cargo si la persona no tiene ficha laboral', async () => {
+  serveSst(
+    {
+      'GET /v1/sst/me': () => json({ ...MY_SST, is_employee: false, position_ppe: [], risks: [] }),
+    },
+    OWN,
+  );
+  show(<MySst />);
+  expect(await screen.findByText(/RPT-2026-0001/u)).toBeVisible();
+  expect(screen.queryByRole('region', { name: 'Elementos de protección de mi cargo' })).toBeNull();
+  expect(screen.queryByRole('region', { name: 'Peligros de mi cargo' })).toBeNull();
+});

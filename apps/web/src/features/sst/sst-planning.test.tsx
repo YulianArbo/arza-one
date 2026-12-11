@@ -4,7 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
-import { CHECKLIST, HAZARD, HOME, LUIS, PLAN_ITEM, SST_ID } from './sst-fixtures';
+import { CHECKLIST, HAZARD, HOME, LUIS, PLAN_ITEM, POSITION, SITE, SST_ID } from './sst-fixtures';
 import { SstInspections } from './sst-inspections';
 import { SstPlan } from './sst-plan';
 import { SstHazards } from './sst-planning';
@@ -45,6 +45,7 @@ it('la matriz muestra el nivel de riesgo', async () => {
   serveSst({ 'GET /v1/sst/hazards': () => json({ data: [HAZARD] }) }, ['sst.read']);
   show(<SstHazards />);
   expect(await screen.findByText(/Nivel I \(600\) · No aceptable/u)).toBeInTheDocument();
+  expect(screen.getByText(/Cargos: Analista de pruebas · Sedes: todas/u)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Agregar peligro' })).not.toBeInTheDocument();
 });
 
@@ -53,6 +54,8 @@ it('agrega un peligro con los niveles de la guía en números', async () => {
     {
       'GET /v1/sst/hazards': () => json({ data: [] }),
       'GET /v1/org-units': () => json({ data: [PROCESS] }),
+      'GET /v1/positions': () => json({ data: [POSITION] }),
+      'GET /v1/sites': () => json({ data: [SITE] }),
       'POST /v1/sst/hazards': () => json({ id: SST_ID(40) }, 201),
     },
     SST,
@@ -62,6 +65,7 @@ it('agrega un peligro con los niveles de la guía en números', async () => {
   const dialog = await openDialog('Agregar peligro');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.selectOptions(field('Proceso'), SST_ID(16));
+  await userEvent.click(await within(dialog).findByLabelText('Analista de pruebas'));
   await userEvent.type(field('Actividad o tarea'), 'Atención telefónica');
   await userEvent.selectOptions(field('Clase de peligro'), 'psychosocial');
   await userEvent.type(field('Descripción del peligro'), 'Carga mental alta');
@@ -77,6 +81,8 @@ it('agrega un peligro con los niveles de la guía en números', async () => {
       exposure: 3,
       consequence: 10,
       existing_controls: null,
+      position_ids: [POSITION.id],
+      site_ids: [],
     });
   });
 });

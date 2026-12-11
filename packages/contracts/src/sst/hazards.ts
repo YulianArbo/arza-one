@@ -12,7 +12,8 @@ import {
 // Matriz de peligros y valoración de riesgos con la metodología GTC 45 (B37, decisión 3; RE-SST-001).
 // Quien la diligencia indica el nivel de deficiencia, el de exposición y el de consecuencia; la
 // plataforma calcula la probabilidad, el nivel de riesgo (I a IV) y su aceptabilidad. Valores de la
-// guía por validar con el profesional de SST con licencia.
+// guía por validar con el profesional de SST con licencia. Cada peligro aplica a uno o varios cargos
+// y, si se indican, solo a ciertas sedes (B51, E7, decisión 57).
 
 export const HAZARD_CLASSES = {
   biological: 'Biológico',
@@ -88,9 +89,30 @@ export function valueRisk(
   return { probability, risk, level };
 }
 
+interface IdListRules {
+  readonly min: number;
+  readonly max: number;
+  /** Nombre en plural de lo que se marca, por ejemplo «cargos». */
+  readonly noun: string;
+  readonly tooFew: string;
+}
+
+/** Lista de identificadores sin repetir, con mensajes en español. */
+function uniqueIds(rules: IdListRules) {
+  return z
+    .array(sstIdSchema)
+    .min(rules.min, rules.tooFew)
+    .max(rules.max, `Marque hasta ${String(rules.max)} ${rules.noun}.`)
+    .refine((list) => new Set(list).size === list.length, `No repita ${rules.noun}.`);
+}
+
 export const hazardSchema = z.object({
   id: sstIdSchema,
   process: sstRefSchema,
+  /** Cargos expuestos; vacío en un peligro registrado antes del B51. */
+  positions: z.array(sstRefSchema),
+  /** Sedes donde aplica; vacío si aplica a todas. */
+  sites: z.array(sstRefSchema),
   activity: z.string(),
   routine: z.boolean(),
   hazard_class: hazardClassSchema,
@@ -111,6 +133,15 @@ export const hazardListResponseSchema = z.object({ data: z.array(hazardSchema) }
 
 export const saveHazardSchema = z.strictObject({
   process_id: sstIdSchema,
+  position_ids: uniqueIds({
+    min: 1,
+    max: 30,
+    noun: 'cargos',
+    tooFew: 'Marque al menos un cargo expuesto.',
+  }).describe('Cargos expuestos al peligro'),
+  site_ids: uniqueIds({ min: 0, max: 20, noun: 'sedes', tooFew: 'Marque las sedes donde aplica.' })
+    .default([])
+    .describe('Sedes donde aplica; vacío si aplica a todas'),
   activity: sstTextSchema(3, 200).describe('Actividad o tarea'),
   routine: z.boolean().default(true),
   hazard_class: hazardClassSchema,

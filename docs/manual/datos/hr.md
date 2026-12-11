@@ -155,6 +155,17 @@ Auditoría: `hr.file.attach`, `hr.file.update`, `hr.file.review`, `hr.file.submi
 Auditoría: `hr.employee.photo_update` y `hr.employee.photo_remove`, con el archivo anterior y el
 nuevo.
 
+### Sede de trabajo (B51, E7.1, decisión 58)
+
+- `hr_employees.site_id` (opcional, referencia a `core_sites`): Talento Humano la indica o la quita
+  desde la ficha con `PUT /v1/hr/employees/{id}/site` (`hr.employee.manage`, con `If-Match` de la
+  ficha). Solo acepta sedes activas de la misma empresa. Sin sede, a la persona le aplican los
+  peligros de sus cargos en todas las sedes.
+- SST la recibe, junto con los cargos vigentes, por `sstScopeOfEmployee` del índice de Talento
+  Humano.
+- Auditoría: `hr.employee.site_update`, con la sede anterior y la nueva. Migración
+  `20261217000000_sst_position_risks_ppe`.
+
 ### Documentos y firma del contrato (B51, E4.1)
 
 - **Requisito para la firma de la Dirección (decisión 23):** la Dirección solo firma el contrato

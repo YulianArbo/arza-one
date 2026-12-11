@@ -69,6 +69,7 @@ export function employeeDetail(
       user_id: null,
       candidate_id: CANDIDATE_ID,
       has_photo: false,
+      site: null,
       version: 4,
     },
     email: 'ana.prueba@empresa.test',

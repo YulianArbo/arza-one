@@ -18,6 +18,7 @@ const employee: EmployeeDetail['employee'] = {
   user_id: id,
   candidate_id: null,
   has_photo: false,
+  site: null,
   version: 2,
 };
 const path = `/v1/hr/employees/${id}`;
@@ -79,6 +80,7 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
     '/v1/hr/vacancies': { body: { data: [] } },
     '/v1/hr/candidates': { body: { data: [] } },
     '/v1/hr/position-reviews': { body: { data: [] } },
+    '/v1/sites': { body: { data: [] } },
     '/v1/hr/employees': { body: { data: [employee] } },
     [path + '/change-requests']: { body: { data: [] } },
     [path + '/certificates']: { body: { data: [] } },

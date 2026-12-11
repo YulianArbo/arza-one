@@ -71,9 +71,22 @@ export async function processId(s: AccessScenario): Promise<string> {
   return first.id;
 }
 
-export function hazardBody(process: string, review: string): Record<string, unknown> {
+/** Cargo principal del colaborador de prueba. */
+export async function positionOf(s: AccessScenario, employeeId: string): Promise<string> {
+  const row = await s.inTenant((tx) =>
+    tx.hrEmployee.findFirstOrThrow({ where: { id: employeeId }, select: { positionId: true } }),
+  );
+  return row.positionId;
+}
+
+export function hazardBody(
+  process: string,
+  review: string,
+  position: string,
+): Record<string, unknown> {
   return {
     process_id: process,
+    position_ids: [position],
     activity: 'Trabajo en computador',
     hazard_class: 'biomechanical',
     hazard: 'Postura prolongada sentado',
@@ -194,4 +207,20 @@ export async function fileComplaint(s: AccessScenario, person: Person): Promise<
     .set('Idempotency-Key', uuidv7());
   if (response.status !== 201) throw new Error(response.text);
   return sstCreatedResponseSchema.parse(response.body).id;
+}
+
+/** DELETE con If-Match. */
+export function removeAt(
+  s: AccessScenario,
+  path: string,
+  person: Person,
+  version: number,
+): request.Test {
+  return request(s.app.getHttpServer())
+    .delete(path)
+    .set('Origin', WEB_ORIGIN)
+    .set('X-Forwarded-For', freshIp())
+    .set('Cookie', person.session.cookie)
+    .set('X-CSRF-Token', person.session.session.csrf_token)
+    .set('If-Match', `"${String(version)}"`);
 }

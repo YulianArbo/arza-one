@@ -17,6 +17,7 @@ import {
   at,
   created,
   hazardBody,
+  positionOf,
   homeRequest,
   processId,
   put,
@@ -31,7 +32,8 @@ const scenario = new AccessScenario('sst planeacion');
 
 it('la plataforma calcula el nivel de riesgo y solo SST edita la matriz', async () => {
   const f = await sstFixture(scenario, 'peligros');
-  const body = hazardBody(await processId(scenario), addDays(today(scenario), 180));
+  const position = await positionOf(scenario, f.workerEmployeeId);
+  const body = hazardBody(await processId(scenario), addDays(today(scenario), 180), position);
   expect((await scenario.post('/v1/sst/hazards', f.hr.session, body)).status).toBe(403);
   const id = created(await scenario.post('/v1/sst/hazards', f.sst.session, body));
   const list = hazardListResponseSchema.parse(

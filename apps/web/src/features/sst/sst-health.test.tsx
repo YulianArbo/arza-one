@@ -4,7 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
-import { ANA, EXAM, EXAM_SUMMARY, PPE, SST_ID, STANDARD } from './sst-fixtures';
+import { ANA, EXAM, EXAM_SUMMARY, POSITION, PPE, SST_ID, STANDARD } from './sst-fixtures';
 import { SstHealth } from './sst-health';
 import { SstStandards } from './sst-standards';
 import { openDialog, sentTo, serveSst, show } from './sst-test-support';
@@ -50,6 +50,16 @@ const CATALOG = {
   ],
 };
 
+const NEED = {
+  id: SST_ID(54),
+  position: { id: POSITION.id, name: POSITION.name },
+  item: 'REPOSAPIES',
+  item_label: 'Reposapiés',
+  quantity: 1,
+  renewal_months: 12,
+  version: 2,
+};
+
 const HEALTH = {
   'GET /v1/sst/medical-exams': () => json({ data: [EXAM_SUMMARY] }),
   [`POST /v1/sst/medical-exams/${EXAM.id}/read`]: () => json(EXAM),
@@ -60,6 +70,25 @@ const HEALTH = {
     }),
   'GET /v1/catalogs/sst_ppe_items': () => json(CATALOG),
   'POST /v1/sst/ppe-deliveries': () => json({ id: SST_ID(53) }, 201),
+  'GET /v1/sst/position-ppe': () => json({ data: [NEED] }),
+  'GET /v1/positions': () => json({ data: [POSITION] }),
+  'POST /v1/sst/position-ppe': () => json({ id: SST_ID(55) }, 201),
+  [`PATCH /v1/sst/position-ppe/${SST_ID(54)}`]: () => noContent(),
+  [`DELETE /v1/sst/position-ppe/${SST_ID(54)}`]: () => noContent(),
+  [`GET /v1/sst/employees/${ANA.id}/ppe-status`]: () =>
+    json({
+      data: [
+        {
+          item: 'REPOSAPIES',
+          item_label: 'Reposapiés',
+          quantity: 1,
+          renewal_months: 12,
+          last_delivered_on: '2025-10-01',
+          renew_on: '2026-10-01',
+          state: 'renew',
+        },
+      ],
+    }),
 };
 
 it('lee las restricciones con registro', async () => {
@@ -148,4 +177,69 @@ it('la autoevaluación muestra el puntaje y evalúa un estándar sin versión pr
     expect(request?.body).toMatchObject({ result: 'meets', justification: null });
     expect(request?.headers['If-Match']).toBeUndefined();
   });
+});
+
+it('define el EPP de un cargo y muestra lo que le toca renovar a un colaborador', async () => {
+  const sent = serveSst(HEALTH, SST);
+  show(<SstHealth />);
+  expect(await screen.findByText(/Reposapiés × 1 · cada 12 meses/u)).toBeInTheDocument();
+  expect(
+    screen.getByRole('button', { name: 'Cambiar Reposapiés del cargo Analista de pruebas' }),
+  ).toBeInTheDocument();
+  const dialog = await openDialog('Agregar elemento a un cargo');
+  await userEvent.selectOptions(await within(dialog).findByLabelText('Cargo'), POSITION.id);
+  await userEvent.selectOptions(within(dialog).getByLabelText('Elemento'), 'REPOSAPIES');
+  await userEvent.type(within(dialog).getByLabelText('Renovar cada (meses, opcional)'), '6');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Agregar' }));
+  await vi.waitFor(() => {
+    expect(sentTo(sent, '/v1/sst/position-ppe')?.body).toEqual({
+      position_id: POSITION.id,
+      item: 'REPOSAPIES',
+      quantity: 1,
+      renewal_months: 6,
+    });
+  });
+  await userEvent.click(screen.getByRole('button', { name: /Quitar Reposapiés del cargo/u }));
+  await vi.waitFor(() => {
+    expect(sentTo(sent, `/v1/sst/position-ppe/${SST_ID(54)}`)?.headers['If-Match']).toBe('"2"');
+  });
+  await userEvent.selectOptions(
+    screen.getByLabelText('Ver lo que le falta a un colaborador'),
+    ANA.id,
+  );
+  expect(await screen.findByText('Por renovar')).toBeInTheDocument();
+});
+
+it('actualiza la cantidad y permite quitar el plazo de renovación del EPP', async () => {
+  const sent = serveSst(HEALTH, SST);
+  show(<SstHealth />);
+  const dialog = await openDialog('Cambiar Reposapiés del cargo Analista de pruebas');
+  const quantity = within(dialog).getByLabelText('Cantidad');
+  const renewal = within(dialog).getByLabelText('Renovar cada (meses, opcional)');
+  expect(renewal).toHaveValue(12);
+  await userEvent.clear(renewal);
+  await userEvent.clear(quantity);
+  await userEvent.type(quantity, '2');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+  await vi.waitFor(() => {
+    const request = sentTo(sent, `/v1/sst/position-ppe/${NEED.id}`);
+    expect(request?.method).toBe('PATCH');
+    expect(request?.headers['If-Match']).toBe('"2"');
+    expect(request?.body).toEqual({ quantity: 2, renewal_months: null });
+  });
+});
+
+it('quien solo consulta EPP ve los elementos sin renovación y no puede modificarlos', async () => {
+  serveSst(
+    {
+      ...HEALTH,
+      'GET /v1/sst/position-ppe': () => json({ data: [{ ...NEED, renewal_months: null }] }),
+    },
+    ['sst.read'],
+  );
+  show(<SstHealth />);
+  expect(await screen.findByText(/Reposapiés × 1 · no se renueva/u)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Cambiar Reposapiés/u })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Quitar Reposapiés/u })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Agregar elemento a un cargo' })).toBeNull();
 });

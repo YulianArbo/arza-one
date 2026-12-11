@@ -19,11 +19,12 @@ import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
-import { useProcesses } from './sst-options';
+import { usePositions, useProcesses, useSites } from './sst-options';
 import { useSstQuery } from './sst-queries';
 
 // Matriz de peligros con la metodología GTC 45 (B37, decisión 3). Quien la diligencia indica los
-// niveles; la plataforma calcula el nivel de riesgo y su aceptabilidad.
+// niveles; la plataforma calcula el nivel de riesgo y su aceptabilidad. Desde el B51 (E7) cada peligro
+// dice a qué cargos aplica y, si se indican, en qué sedes.
 
 const LEVEL_TONE = { I: 'destructive', II: 'warning', III: 'info', IV: 'success' } as const;
 
@@ -33,9 +34,30 @@ function levelOptions(levels: Readonly<Record<number, string>>) {
     .map(([value, label]) => ({ value, label: `${value} · ${label}` }));
 }
 
-function hazardFields(processes: readonly { value: string; label: string }[]) {
+interface Choice {
+  readonly value: string;
+  readonly label: string;
+}
+
+function hazardFields(
+  processes: readonly Choice[],
+  positions: readonly Choice[],
+  sites: readonly Choice[],
+) {
   return [
     { key: 'process_id', label: 'Proceso', options: processes },
+    {
+      key: 'position_ids',
+      label: 'Cargos expuestos',
+      type: 'checkboxes' as const,
+      options: positions,
+    },
+    {
+      key: 'site_ids',
+      label: 'Sedes donde aplica (sin marcar: todas)',
+      type: 'checkboxes' as const,
+      options: sites,
+    },
     { key: 'activity', label: 'Actividad o tarea' },
     { key: 'hazard_class', label: 'Clase de peligro', options: optionsOf(HAZARD_CLASSES) },
     { key: 'hazard', label: 'Descripción del peligro' },
@@ -53,9 +75,16 @@ function hazardFields(processes: readonly { value: string; label: string }[]) {
   ];
 }
 
+/** Valores de una lista de casillas, que llegan uno por línea. */
+function listOf(value: string | undefined): string[] {
+  return (value ?? '').split('\n').filter((entry) => entry !== '');
+}
+
 function hazardBody(values: Record<string, string>) {
   return {
     ...values,
+    position_ids: listOf(values['position_ids']),
+    site_ids: listOf(values['site_ids']),
     routine: true,
     existing_controls: orNull(values['existing_controls']),
     proposed_controls: orNull(values['proposed_controls']),
@@ -69,13 +98,15 @@ function NewHazard(): JSX.Element | null {
   const api = useApiClient();
   const { canAll } = usePermissions();
   const processes = useProcesses();
+  const positions = usePositions();
+  const sites = useSites();
   return (
     <HrDialogForm
       allowed={canAll('sst.hazard.manage')}
       label="Agregar peligro"
       title="Agregar un peligro a la matriz"
       description="Indique los niveles de la GTC 45; la plataforma calcula el nivel de riesgo."
-      fields={hazardFields(processes)}
+      fields={hazardFields(processes, positions, sites)}
       schema={saveHazardSchema}
       prepare={hazardBody}
       run={(body, csrfToken) =>
@@ -84,6 +115,10 @@ function NewHazard(): JSX.Element | null {
       submitLabel="Agregar"
     />
   );
+}
+
+function namesOf(refs: readonly { readonly name: string }[]): string {
+  return refs.map(({ name }) => name).join(', ');
 }
 
 function HazardRow({ item }: { readonly item: Hazard }): JSX.Element {
@@ -96,6 +131,10 @@ function HazardRow({ item }: { readonly item: Hazard }): JSX.Element {
         </span>
         <span className="text-muted-foreground">
           {item.hazard} · efectos: {item.effects}
+        </span>
+        <span>
+          Cargos: {item.positions.length === 0 ? 'sin indicar' : namesOf(item.positions)} · Sedes:{' '}
+          {item.sites.length === 0 ? 'todas' : namesOf(item.sites)}
         </span>
         <span>Revisión: {formatDate(item.review_on)}</span>
       </span>
