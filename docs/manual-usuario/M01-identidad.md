@@ -19,6 +19,11 @@
 1. Abra la ficha de la persona en Administración › Usuarios.
 2. Use «Bloquear» y escriba el motivo. Sus sesiones se cierran.
 
+### Inactivar y reactivar una cuenta
+
+1. En la ficha de la persona en Administración › Usuarios use «Inactivar la cuenta» y escriba el motivo. Si la persona tiene ficha activa en Talento humano, registre allí el retiro.
+2. Para reactivarla use «Reactivar la cuenta»: vuelve invitada, con su mismo número y correo, y sin roles. Asígnele los roles de nuevo.
+
 ### Delegar aprobaciones durante unas vacaciones
 
 1. Entre a Administración › Delegaciones.
