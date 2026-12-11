@@ -1,73 +1,57 @@
-import { Button } from '@arza/ui';
-import {
-  CircleQuestionMark,
-  FileCheck,
-  FileText,
-  LogIn,
-  MessagesSquare,
-  Scale,
-  Search,
-  SquareUser,
-} from 'lucide-react';
+import { ArrowUp } from 'lucide-react';
 import Link from 'next/link';
-import { createElement, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { BrandLogo } from '../../components/brand-logo';
-import { ThemeMenu } from '../../components/theme-menu';
 import { CookiePreferencesLink } from './cookie-consent';
 import { SitePageLinks } from './public-content';
 import {
   COMPANY,
   LEGAL_TEXTS,
+  SITE_CAMPAIGNS,
   SITE_ENTRY_PATHS,
-  SITE_NAV,
   SOCIAL_NETWORKS,
   legalPath,
+  sectionHref,
+  siteNav,
+  type SiteCampaign,
 } from './site-content';
+import { SiteHeaderBar } from './site-nav';
 
-// Encabezado y pie de la vitrina (B22A; B22B, boceto 01): logo a la izquierda, secciones con
-// ícono y el botón «Iniciar sesión» arriba a la derecha; el pie identifica a la empresa (17.18).
+// Encabezado y pie de la vitrina (B22A; B22B; ajuste de la vitrina, 12/2026): barra de campaña
+// solo con una campaña aprobada, menú principal y pie de cinco grupos que identifica a la empresa
+// (17.18).
+
+function CampaignBar({ campaign }: { readonly campaign: SiteCampaign }): JSX.Element {
+  return (
+    <div className="bg-brand-panel text-brand-panel-foreground">
+      <p className="site-frame py-1.5 text-center text-xs">
+        Campañas de ARZA TECH ·{' '}
+        <Link href={campaign.href} className="font-medium underline underline-offset-4">
+          {campaign.title}
+        </Link>
+      </p>
+    </div>
+  );
+}
 
 export function SiteHeader(): JSX.Element {
+  const campaign = SITE_CAMPAIGNS[0];
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-      <div className="site-frame flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-        <Link href="/" aria-label="ARZA ONE, inicio" className="text-foreground">
-          <BrandLogo className="h-6 w-auto" />
-        </Link>
-        <nav
-          aria-label="Secciones del sitio"
-          className="order-last -mx-1 w-full overflow-x-auto md:order-none md:ml-auto md:w-auto"
-        >
-          <ul className="flex w-max gap-1">
-            {SITE_NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  {createElement(item.icon, { 'aria-hidden': true, className: 'size-4' })}
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
-          <ThemeMenu className="hidden sm:inline-flex" />
-          <Button asChild size="sm">
-            <Link href="/iniciar-sesion">
-              <LogIn aria-hidden="true" />
-              Iniciar sesión
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+      {campaign === undefined ? null : <CampaignBar campaign={campaign} />}
+      <SiteHeaderBar
+        items={siteNav(SITE_CAMPAIGNS)}
+        logo={
+          <Link href="/" aria-label="ARZA ONE, inicio" className="shrink-0 text-foreground">
+            <BrandLogo className="h-5 w-auto sm:h-6" />
+          </Link>
+        }
+      />
     </header>
   );
 }
 
-/** Redes de la empresa. Sin dirección todavía, se muestran sin enlace y lo dicen. */
 function SocialIcon({ path }: { readonly path: string }): JSX.Element {
   return (
     <svg
@@ -85,101 +69,115 @@ function SocialIcon({ path }: { readonly path: string }): JSX.Element {
   );
 }
 
-const SOCIAL_BOX =
-  'inline-flex size-9 items-center justify-center rounded-full border text-muted-foreground';
-
-function SocialLinks(): JSX.Element {
+/** Redes de la empresa con su perfil oficial; las que aún no lo tienen no se muestran. */
+function SocialLinks(): JSX.Element | null {
+  const linked = SOCIAL_NETWORKS.filter((network) => network.url !== null);
+  if (linked.length === 0) return null;
   return (
     <ul aria-label="Redes sociales" className="flex flex-wrap gap-2">
-      {SOCIAL_NETWORKS.map((network) => (
+      {linked.map((network) => (
         <li key={network.name}>
-          {network.url === null ? (
-            <span
-              className={`${SOCIAL_BOX} opacity-60`}
-              title={`${network.name}: disponible pronto`}
-            >
-              <SocialIcon path={network.icon} />
-              <span className="sr-only">{`${network.name}: disponible pronto`}</span>
-            </span>
-          ) : (
-            <a
-              href={network.url}
-              rel="noopener noreferrer"
-              target="_blank"
-              className={`${SOCIAL_BOX} hover-invert`}
-            >
-              <SocialIcon path={network.icon} />
-              <span className="sr-only">{network.name}</span>
-            </a>
-          )}
+          <a
+            href={network.url ?? undefined}
+            rel="noopener noreferrer"
+            target="_blank"
+            className="inline-flex size-11 items-center justify-center rounded-full border text-muted-foreground hover-invert"
+          >
+            <SocialIcon path={network.icon} />
+            <span className="sr-only">{`${network.name} (se abre en otra pestaña)`}</span>
+          </a>
         </li>
       ))}
     </ul>
   );
 }
 
-const FOOTER_COLUMNS = [
-  {
-    title: 'Empresa',
-    links: [...SITE_NAV.filter((item) => item.label !== 'Plataforma')],
-  },
-  {
-    title: 'Plataforma',
-    links: [
-      { href: '/iniciar-sesion', label: 'Iniciar sesión', icon: LogIn },
-      { href: '/iniciar-sesion', label: 'Portal de clientes', icon: SquareUser },
-      { href: '/verificar', label: 'Verificar documento', icon: FileCheck },
-    ],
-  },
-  {
-    title: 'Atención',
-    links: [
-      { href: '/#cotizar', label: 'Solicitar cotización', icon: FileText },
-      { href: SITE_ENTRY_PATHS.faq, label: 'Preguntas frecuentes', icon: CircleQuestionMark },
-      { href: '/pqrsf', label: 'Radicar una PQRSF', icon: MessagesSquare },
-      { href: '/pqrsf/consulta', label: 'Consultar una PQRSF', icon: Search },
-      { href: '/derechos-del-titular', label: 'Mis datos personales', icon: Scale },
-      { href: '/#contacto', label: 'Contacto', icon: SquareUser },
-    ],
-  },
-  {
-    title: 'Legal',
-    links: LEGAL_TEXTS.map((text) => ({
-      href: legalPath(text),
-      label: text.title,
-      icon: Scale,
-    })),
-  },
-] as const;
+interface FooterLink {
+  readonly href: string;
+  readonly label: string;
+}
+
+const COMPANY_LINKS: readonly FooterLink[] = [
+  { href: sectionHref('servicios'), label: 'Servicios' },
+  ...(SITE_CAMPAIGNS.length > 0
+    ? [{ href: sectionHref('campanas'), label: 'Campañas y ofertas' }]
+    : []),
+  { href: SITE_ENTRY_PATHS.project, label: 'Proyectos' },
+  { href: SITE_ENTRY_PATHS.news, label: 'Noticias' },
+  { href: sectionHref('contacto'), label: 'Contacto' },
+];
+
+const FOOTER_COLUMNS: readonly { readonly title: string; readonly links: readonly FooterLink[] }[] =
+  [
+    { title: 'Empresa', links: COMPANY_LINKS },
+    {
+      title: 'Producto',
+      links: [
+        { href: sectionHref('plataforma'), label: 'Explorar ARZA ONE' },
+        { href: '/iniciar-sesion', label: 'Iniciar sesión' },
+        { href: '/iniciar-sesion', label: 'Portal de clientes' },
+        { href: '/verificar', label: 'Verificar documento' },
+      ],
+    },
+    {
+      title: 'Atención',
+      links: [
+        { href: sectionHref('cotizar'), label: 'Solicitar cotización' },
+        { href: '/pqrsf', label: 'Radicar una PQRSF' },
+        { href: '/pqrsf/consulta', label: 'Consultar una PQRSF' },
+        { href: SITE_ENTRY_PATHS.faq, label: 'Preguntas frecuentes' },
+        { href: '/derechos-del-titular', label: 'Mis datos personales' },
+      ],
+    },
+    {
+      title: 'Legal y privacidad',
+      links: LEGAL_TEXTS.map((text) => ({ href: legalPath(text), label: text.title })),
+    },
+  ];
+
+const FOOTER_LINK = 'py-1 text-muted-foreground hover:text-foreground';
 
 function FooterColumns(): JSX.Element {
   return (
     <>
       {FOOTER_COLUMNS.map((column) => (
-        <nav key={column.title} aria-label={column.title} className="flex flex-col gap-2 text-sm">
-          <span className="font-medium">{column.title}</span>
+        <nav key={column.title} aria-label={column.title} className="flex flex-col gap-1 text-sm">
+          <span className="mb-1 font-medium">{column.title}</span>
           {column.links.map((link) => (
-            <Link
-              key={link.label}
-              href={link.href}
-              className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-            >
-              {createElement(link.icon, { 'aria-hidden': true, className: 'size-4 shrink-0' })}
+            <Link key={link.label} href={link.href} className={FOOTER_LINK}>
               {link.label}
             </Link>
           ))}
           {column.title === 'Empresa' ? <SitePageLinks /> : null}
-          {column.title === 'Legal' ? <CookiePreferencesLink /> : null}
+          {column.title === 'Legal y privacidad' ? <CookiePreferencesLink /> : null}
         </nav>
       ))}
     </>
   );
 }
 
+function FooterIdentity(): JSX.Element {
+  return (
+    <div className="site-frame flex flex-col gap-3 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+      <p>
+        © {new Date().getFullYear()} {COMPANY.legalName} · NIT {COMPANY.taxId} · {COMPANY.address} ·{' '}
+        {COMPANY.email} · {COMPANY.phone}
+      </p>
+      <a
+        href="#inicio"
+        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-foreground hover:text-primary"
+      >
+        Volver arriba
+        <ArrowUp aria-hidden="true" className="size-4" />
+      </a>
+    </div>
+  );
+}
+
 export function SiteFooter(): JSX.Element {
   return (
     <footer className="border-t bg-card">
-      <div className="site-frame grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+      <div className="site-frame grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="flex flex-col gap-4">
           <BrandLogo className="h-6 w-auto self-start text-foreground" />
           <p className="text-sm text-muted-foreground">
@@ -190,10 +188,7 @@ export function SiteFooter(): JSX.Element {
         <FooterColumns />
       </div>
       <div className="border-t">
-        <p className="site-frame py-4 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} {COMPANY.legalName} · NIT {COMPANY.taxId} · {COMPANY.address}{' '}
-          · {COMPANY.email} · {COMPANY.phone}
-        </p>
+        <FooterIdentity />
       </div>
     </footer>
   );

@@ -106,7 +106,7 @@ export function EntriesSection(props: {
     <section
       aria-labelledby={`${props.id}-titulo`}
       id={props.id}
-      className="site-frame flex scroll-mt-20 flex-col gap-6 py-16"
+      className="site-frame flex flex-col gap-6 py-12 sm:py-16"
     >
       <SectionHeading id={`${props.id}-titulo`} eyebrow={props.eyebrow} title={props.title} />
       <EntryGrid kind={props.kind} query={query} />

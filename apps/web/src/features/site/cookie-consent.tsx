@@ -314,9 +314,8 @@ export function CookiePreferencesLink(): JSX.Element | null {
     <button
       type="button"
       onClick={state.openPreferences}
-      className="flex items-center gap-1.5 text-left text-muted-foreground hover:text-foreground"
+      className="py-1 text-left text-muted-foreground hover:text-foreground"
     >
-      <Cookie aria-hidden="true" className="size-4 shrink-0" />
       Preferencias de cookies
     </button>
   );
