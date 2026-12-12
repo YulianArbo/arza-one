@@ -78,6 +78,24 @@ const EMPTY_LISTS: Readonly<Record<string, unknown>> = {
   '/v1/public/pages': { data: [] },
   // La vitrina pide los proyectos y las noticias publicados (B49, E6).
   '/v1/public/entries': { data: [] },
+  // Datos de la empresa del sitio (vitrina, 12/2026): por defecto ninguno registrado.
+  '/v1/public/profile': {
+    legal_name: null,
+    tax_id: null,
+    address: null,
+    phone: null,
+    whatsapp: null,
+    email: null,
+    hours: null,
+    social: {
+      facebook: null,
+      instagram: null,
+      x: null,
+      linkedin: null,
+      youtube: null,
+      tiktok: null,
+    },
+  },
   '/v1/public/forms/notice': { available: false, notice: null },
   '/v1/public/legal/cookie_policy': {
     id: '01999a00-0000-7000-8000-00000000f041',

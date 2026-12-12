@@ -9,6 +9,7 @@ import { LegalTexts } from '../application/legal-texts.js';
 import { Pages } from '../application/pages.js';
 import { PLATFORM_TERMS_RECORDS, PlatformTerms } from '../application/platform-terms.js';
 import { SiteForms } from '../application/site-forms.js';
+import { SiteProfiles } from '../application/site-profile.js';
 import { SITE_PERSONAL_DATA } from '../application/site-personal-data.js';
 import { SitePublic } from '../application/site-public.js';
 import { Submissions } from '../application/submissions.js';
@@ -16,6 +17,10 @@ import { EntriesPublicController } from './entries-public.controller.js';
 import { EntriesController } from './entries.controller.js';
 import { PlatformTermsController } from './platform-terms.controller.js';
 import { SiteAdminController } from './site-admin.controller.js';
+import {
+  SiteProfileAdminController,
+  SiteProfilePublicController,
+} from './site-profile.controller.js';
 import { SitePublicController } from './site-public.controller.js';
 
 /**
@@ -36,6 +41,8 @@ class PlatformTermsGateModule {}
   controllers: [
     SitePublicController,
     SiteAdminController,
+    SiteProfilePublicController,
+    SiteProfileAdminController,
     PlatformTermsController,
     EntriesController,
     EntriesPublicController,
@@ -47,6 +54,7 @@ class PlatformTermsGateModule {}
     LegalTexts,
     PlatformTerms,
     SiteForms,
+    SiteProfiles,
     SitePublic,
     Submissions,
   ],

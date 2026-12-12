@@ -1,5 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
+**Vitrina inmersiva, 12/12/2026 (Claude Code).** Rama `feat/vitrina-inmersiva` en `C:\Users\yeaze\arza-one-vitrina-inmersiva`, sin commit. Registro en `docs/bloques/mantenimiento-2026-12-12-vitrina-inmersiva.md`; lenguaje visual en `apps/web/DESIGN.md`. Para quien continúe:
+
+1. Los estilos de la vitrina viven en `#inicio`, sin capa, en `app/globals.css`. Una utilidad arbitraria de Tailwind pierde contra esas reglas: use una clase propia (`site-stage-cut`, `site-close .site-display`).
+2. Todo halo (`site-stage::before`) sale de su caja: la sección que lo contiene necesita `overflow-x-clip` o `overflow-hidden`, o habrá desplazamiento lateral. `e2e/site-layout.spec.ts` lo vigila de 320 a 1440 px.
+3. Capítulos de la plataforma: `useActiveChapter` observa `ol > li[data-index]` y lee la referencia solo dentro del efecto (regla `react-hooks/refs`).
+4. Datos de la empresa: el evento de la bandeja de salida no admite guion bajo (`web.profile.updated`); la acción de auditoría sí (`web.site_profile.update`). Una ruta pública nueva debe sumarse a `OTHER_PUBLIC_PATHS` de `test/access.test.ts` y a `api-paths-site.ts`, y su respuesta por defecto a `e2e/support/fixtures.ts`.
+5. `apps/web/.impeccable/` son bocetos de trabajo; no se incorporan.
+
 **Vitrina pública, 11/12/2026 (Claude Code).** Fusionada en `main` con el PR #150 (`b9a5c7b3`), CI en verde; no hay trabajo de la vitrina sin fusionar. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos) y su `main` local está detrás de `origin/main`. Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
 
 1. Menú, sección actual y línea de avance: `features/site/site-nav.tsx` (cliente) con `use-site-scroll.ts`. La línea cambia solo su `transform` en cada cuadro; no cause re-renderizados por desplazamiento. La altura del encabezado se publica en `--site-header-height` y la usa `scroll-padding-top` en `app/globals.css`.

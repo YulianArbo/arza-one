@@ -1,7 +1,15 @@
 'use client';
 
 import { buttonVariants, ForbiddenState, HighlightCard } from '@arza/ui';
-import { CircleQuestionMark, FileText, FolderKanban, Inbox, Megaphone, Scale } from 'lucide-react';
+import {
+  CircleQuestionMark,
+  Contact,
+  FileText,
+  FolderKanban,
+  Inbox,
+  Megaphone,
+  Scale,
+} from 'lucide-react';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
@@ -27,6 +35,14 @@ const SECTIONS: readonly Section[] = [
     description: 'Páginas institucionales como «Nosotros»: se redactan, se publican y se retiran.',
     permissions: ['web.page.manage'],
     icon: <FileText aria-hidden="true" />,
+  },
+  {
+    href: WEBSITE_PATHS.profile,
+    title: 'Datos de la empresa',
+    short: 'datos',
+    description: 'Teléfono, WhatsApp, correo, horario y redes sociales que muestra el sitio.',
+    permissions: ['web.page.manage'],
+    icon: <Contact aria-hidden="true" />,
   },
   {
     href: WEBSITE_PATHS.projects,

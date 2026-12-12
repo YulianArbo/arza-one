@@ -11,18 +11,20 @@ import { Hero, ServicesSection } from './site-sections';
 vi.mock('next/navigation', () => ({ usePathname: () => '/legal/cookies' }));
 
 describe('portada de la vitrina', () => {
-  it('presenta ARZA ONE con sus dos acciones, la vista ilustrativa y los atajos', () => {
+  it('presenta ARZA ONE con sus dos acciones, la vista de la plataforma y los atajos', () => {
     renderWithApi(<Hero />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
       'Gestione su operación en un solo lugar.',
     );
-    expect(screen.getByRole('link', { name: 'Explorar la plataforma' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Solicitar demostración' })).toHaveAttribute(
       'href',
-      '/#plataforma',
+      '/?servicio=saas#cotizar',
     );
-    expect(
-      screen.getByRole('figure', { name: 'Vista ilustrativa con datos de ejemplo' }),
-    ).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Cotizar un proyecto' })).toHaveAttribute(
+      'href',
+      '/#cotizar',
+    );
+    expect(screen.getByRole('figure', { name: 'ARZA ONE con datos de ejemplo' })).toBeVisible();
     const shortcuts = screen.getByRole('navigation', { name: 'Atajos' });
     expect(within(shortcuts).getAllByRole('link')).toHaveLength(4);
     expect(within(shortcuts).getByRole('link', { name: 'Verificar documento' })).toHaveAttribute(

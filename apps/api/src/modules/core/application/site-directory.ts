@@ -21,3 +21,16 @@ export async function sitesById(
   });
   return new Map(sites.map((site) => [site.id, site]));
 }
+
+/**
+ * Dirección de la sede principal activa, como «dirección · ciudad», para el sitio público
+ * (vitrina inmersiva, 12/2026). null si la empresa no tiene sede principal activa.
+ */
+export async function mainSiteAddress(tx: TenantTransaction): Promise<string | null> {
+  const site = await tx.site.findFirst({
+    where: { isMain: true, isActive: true, deletedAt: null },
+    select: { address: true, city: true },
+  });
+  if (site === null) return null;
+  return `${site.address} · ${site.city}`;
+}

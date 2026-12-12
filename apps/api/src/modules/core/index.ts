@@ -35,7 +35,7 @@ export {
   type CompanyIdentity,
 } from './application/company-identity.js';
 export { superiorPositionId } from './application/positions.js';
-export { sitesById, type SiteSummary } from './application/site-directory.js';
+export { mainSiteAddress, sitesById, type SiteSummary } from './application/site-directory.js';
 export {
   addOrgUnit,
   addPosition,
