@@ -34,6 +34,8 @@ overrides:
   '@nestjs/platform-express>multer': 2.5.0
   # GHSA-w3gc-668g-rf8f. Mantener la corrección hasta que los consumidores de 7.x la resuelvan.
   'cross-spawn@7': 7.1.2
+  # GHSA-37g9-w4hg-h9qr. Wrangler usa ws a través de Miniflare.
+  'miniflare>ws': 8.23.0
 # El sello de los PDF firmados (B43) usa @signpdf/placeholder-plain, que copia lo que necesita de
 # pdfkit 0.10 y nunca lo carga. Sin esto pnpm instalaría pdfkit 0.10 y su crypto-js 3 vulnerable.
 packageExtensions:
