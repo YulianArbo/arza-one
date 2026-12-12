@@ -1,53 +1,55 @@
-import type { EntryKind, SiteContentKind, SiteService } from '@arza/contracts';
-// Contenido de la vitrina (B22A, boceto final aprobado; ajuste de la vitrina, 12/2026). Los datos
-// de la empresa entre corchetes los entrega el dueño del producto antes de publicar; no se inventan.
+import type { EntryKind, SiteContentKind, SiteService, SiteSocialNetwork } from '@arza/contracts';
 
-export const COMPANY = {
-  legalName: 'ARZA TECH S.A.S.',
-  taxId: '[NIT]',
-  phone: '[TELÉFONO]',
-  whatsapp: '[NÚMERO DE WHATSAPP]',
-  email: '[CORREO COMERCIAL]',
-  address: '[DIRECCIÓN] · [CIUDAD], Colombia',
-  hours: '[HORARIO DE ATENCIÓN]',
-} as const;
+// Contenido de la vitrina (B22A, boceto final aprobado; ajuste de la vitrina, 12/2026). Los datos
+// de la empresa los edita el dueño del producto en la plataforma; no se inventan.
+
+/**
+ * Nombre de la empresa mientras llegan sus datos (vitrina inmersiva, 12/2026). El NIT, la dirección,
+ * el teléfono, WhatsApp, el correo, el horario y las redes se editan en la plataforma (Sitio web ›
+ * Datos de la empresa) y llegan de /v1/public/profile; lo vacío no se muestra.
+ */
+export const COMPANY = { legalName: 'ARZA TECH S.A.S.' } as const;
 
 export interface SocialNetwork {
+  /** Red en los datos de la empresa; «whatsapp» se arma con el número. */
+  readonly key: SiteSocialNetwork | 'whatsapp';
   readonly name: string;
-  /** Dirección del perfil; vacía mientras el dueño del producto no la entregue. */
-  readonly url: string | null;
   /** Trazo del ícono (24 × 24), dibujado para la vitrina. */
   readonly icon: string;
 }
 
 export const SOCIAL_NETWORKS: readonly SocialNetwork[] = [
   {
+    key: 'facebook',
     name: 'Facebook',
-    url: null,
     icon: 'M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z',
   },
   {
+    key: 'instagram',
     name: 'Instagram',
-    url: null,
     icon: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01',
   },
-  { name: 'X', url: null, icon: 'M4 4l16 16M20 4 4 20' },
+  { key: 'x', name: 'X', icon: 'M4 4l16 16M20 4 4 20' },
   {
+    key: 'linkedin',
     name: 'LinkedIn',
-    url: null,
     icon: 'M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2zM4 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   },
   {
+    key: 'whatsapp',
     name: 'WhatsApp',
-    url: null,
     icon: 'M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z',
   },
   {
+    key: 'youtube',
     name: 'YouTube',
-    url: null,
     icon: 'M22.5 6.4a2.8 2.8 0 0 0-1.9-2C18.8 4 12 4 12 4s-6.8 0-8.6.5a2.8 2.8 0 0 0-1.9 2A29 29 0 0 0 1 12a29 29 0 0 0 .5 5.6 2.8 2.8 0 0 0 1.9 2c1.8.4 8.6.4 8.6.4s6.8 0 8.6-.5a2.8 2.8 0 0 0 1.9-2A29 29 0 0 0 23 12a29 29 0 0 0-.5-5.6zM9.8 15.5V8.5l5.7 3.5z',
   },
-  { name: 'TikTok', url: null, icon: 'M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 5' },
+  {
+    key: 'tiktok',
+    name: 'TikTok',
+    icon: 'M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 5',
+  },
 ];
 
 /**

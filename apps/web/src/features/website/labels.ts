@@ -9,6 +9,7 @@ const WEBSITE_PATH = '/app/sitio-web';
 export const WEBSITE_PATHS = {
   home: WEBSITE_PATH,
   pages: `${WEBSITE_PATH}/paginas`,
+  profile: `${WEBSITE_PATH}/datos-empresa`,
   projects: `${WEBSITE_PATH}/proyectos`,
   news: `${WEBSITE_PATH}/noticias`,
   faq: `${WEBSITE_PATH}/preguntas-frecuentes`,

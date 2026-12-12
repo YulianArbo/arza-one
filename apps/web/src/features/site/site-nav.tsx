@@ -65,7 +65,7 @@ function NavLinks({
 
 function LoginButton(): JSX.Element {
   return (
-    <Button asChild>
+    <Button className="site-press" asChild>
       <Link href="/iniciar-sesion">
         <LogIn aria-hidden="true" />
         <span className="max-[379px]:sr-only">Iniciar sesión</span>
@@ -85,7 +85,7 @@ function MobileMenu({ items, active }: NavProps): JSX.Element {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline" className="size-11 px-0 sm:w-auto sm:px-4 lg:hidden">
+        <Button variant="outline" className="site-press size-11 px-0 sm:w-auto sm:px-4 lg:hidden">
           <Menu aria-hidden="true" />
           <span className="sr-only sm:not-sr-only">Menú</span>
         </Button>

@@ -64,3 +64,201 @@ html:has(#inicio > header) {
   --font-heading: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   font-family: var(--font-sans);
 }
+
+/*
+ * Vitrina inmersiva (E1, 12/2026): superficies, profundidad y movimiento propios de la vitrina.
+ * La plataforma interna conserva los lineamientos B22A; esto solo vive dentro de #inicio.
+ * Van sin capa para ganar a las utilidades de los componentes compartidos sin modificarlos.
+ */
+#inicio {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --background: light-dark(#f6f7f9, #07080b);
+  --card: light-dark(#ffffff, #0c0e12);
+  --border: light-dark(#e3e6eb, #1c1f26);
+  --muted-foreground: light-dark(#566070, #9099a8);
+  --site-glow: light-dark(rgb(0 90 254 / 0.16), rgb(0 90 254 / 0.42));
+  --site-glow-soft: light-dark(rgb(127 178 255 / 0.28), rgb(127 178 255 / 0.14));
+  --site-frame-line: light-dark(rgb(13 27 42 / 0.1), rgb(255 255 255 / 0.09));
+  background-color: var(--background);
+}
+
+#inicio ::selection {
+  background-color: rgb(0 90 254 / 0.32);
+}
+
+/* Campo de luz de la portada: la luz azul baja desde arriba, sin bordes duros. */
+#inicio .site-aurora {
+  background-image:
+    radial-gradient(56% 46% at 50% -6%, var(--site-glow), transparent 72%),
+    radial-gradient(34% 30% at 82% 8%, var(--site-glow-soft), transparent 70%),
+    radial-gradient(30% 28% at 14% 18%, var(--site-glow-soft), transparent 70%);
+}
+
+/* Botones y controles: responden al cursor y al presionar (100-200 ms, salida rápida). */
+#inicio .site-press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease;
+}
+
+#inicio .site-press:active {
+  transform: scale(0.97);
+}
+
+/* Tarjetas con enlace: suben 2 px y el borde toma el azul de la marca. */
+#inicio .site-lift {
+  transition:
+    transform 200ms var(--ease-out),
+    border-color 200ms ease;
+}
+
+/* Enlaces de texto: el subrayado se dibuja de izquierda a derecha. */
+#inicio .site-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 240ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #inicio .site-press:hover {
+    transform: translateY(-1px);
+  }
+
+  #inicio .site-press:hover:active {
+    transform: translateY(0) scale(0.97);
+  }
+
+  #inicio .site-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+
+  #inicio .site-link:hover {
+    background-size: 100% 1px;
+  }
+}
+
+#inicio .site-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* Entrada de la portada: una sola vez al cargar, en orden (--enter-delay). */
+#inicio .site-enter {
+  animation: site-enter 720ms var(--ease-out) var(--enter-delay, 0ms) both;
+}
+
+@keyframes site-enter {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio .site-enter {
+    animation: site-fade 200ms ease both;
+  }
+
+  #inicio .site-press,
+  #inicio .site-lift {
+    transition-property: background-color, border-color, color;
+  }
+
+  #inicio .site-press:active,
+  #inicio .site-press:hover,
+  #inicio .site-lift:hover {
+    transform: none;
+  }
+}
+
+@keyframes site-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Título de la portada: grande y compacto, en dos líneas en escritorio. */
+#inicio .site-display {
+  font-family: var(--font-heading);
+  font-size: clamp(2.375rem, 5.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+/* Escenario de la vista: la luz azul se derrama detrás del marco y la vista se corta abajo. */
+#inicio .site-stage::before {
+  content: '';
+  position: absolute;
+  inset: -12% -8% auto;
+  height: 70%;
+  background: radial-gradient(50% 60% at 50% 40%, var(--site-glow), transparent 70%);
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+#inicio .site-stage {
+  isolation: isolate;
+}
+
+#inicio .site-stage-cut {
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/* Franja de la plataforma: el panel oscuro de la marca con una luz azul en la esquina. */
+#inicio .site-band {
+  background-image:
+    radial-gradient(40% 30% at 85% 0%, rgb(0 90 254 / 0.28), transparent 70%),
+    radial-gradient(30% 25% at 0% 100%, rgb(127 178 255 / 0.1), transparent 70%);
+}
+
+#inicio .site-app-frame {
+  position: relative;
+  box-shadow: 0 30px 80px -30px rgb(0 0 0 / 0.45);
+}
+
+/* Filas con enlace (servicios, atención): la flecha avanza y el fondo se aclara al pasar. */
+#inicio .site-row {
+  transition: background-color 200ms ease;
+}
+
+#inicio .site-arrow {
+  transition: transform 200ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #inicio .site-row:hover .site-arrow,
+  #inicio a:hover > .site-arrow {
+    transform: translateX(3px);
+  }
+
+  #inicio .site-row:hover .site-link {
+    background-size: 100% 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio .site-arrow {
+    transition: none;
+  }
+}
+
+/* Formulario de cotización: la misma luz azul de la portada, más tenue, detrás del panel. */
+#inicio .site-panel {
+  box-shadow: 0 30px 80px -40px rgb(0 0 0 / 0.35);
+}
+
+/* Cierre: el panel oscuro con la luz azul subiendo desde abajo. */
+#inicio .site-close {
+  background-image: radial-gradient(60% 70% at 50% 110%, rgb(0 90 254 / 0.45), transparent 70%);
+}
+
+#inicio .site-close .site-display {
+  font-size: clamp(2.25rem, 4.6vw, 4rem);
+}

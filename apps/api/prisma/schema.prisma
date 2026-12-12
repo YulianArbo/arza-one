@@ -213,6 +213,7 @@ model Tenant {
   innTechWatch             InnTechWatch[]
   innCompetitors           InnCompetitor[]
   webPages                 WebPage[]
+  webSiteProfile           WebSiteProfile?
   webEntries               WebEntry[]
   webLegalTexts            WebLegalText[]
   webLegalAcceptances      WebLegalAcceptance[]
@@ -6283,6 +6284,33 @@ model WebPage {
   @@unique([tenantId, id])
   @@unique([tenantId, slug])
   @@map("web_pages")
+}
+
+/// Datos de la empresa en el sitio público (vitrina inmersiva, 12/2026): uno por empresa. La razón
+/// social, el NIT y la dirección no van aquí: vienen de la empresa y de su sede principal.
+model WebSiteProfile {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @unique @map("tenant_id") @db.Uuid
+  phone     String?
+  whatsapp  String?
+  email     String?
+  hours     String?
+  facebook  String?
+  instagram String?
+  x         String?
+  linkedin  String?
+  youtube   String?
+  tiktok    String?
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("web_site_profiles")
 }
 
 /// Proyectos y noticias del sitio público (B49, E6): borrador → en revisión → aprobado → publicado →

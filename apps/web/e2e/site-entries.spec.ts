@@ -30,14 +30,14 @@ const IN_REVIEW = {
   version: 2,
 };
 
-test('la portada muestra lo publicado y ocupa hasta 1.400 px', async ({ page }) => {
+test('la portada muestra lo publicado y los recursos ocupan hasta 1.400 px', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await mockSession(page, 'none');
   await mockApi(page, { '/v1/public/entries': { body: { data: [PUBLISHED] } } });
   await page.goto('/');
   const link = page.locator('#noticias').getByRole('link', { name: PUBLISHED.title });
   await expect(link).toHaveAttribute('href', '/noticias/feria-ficticia');
-  expect((await page.locator('#noticias ul').boundingBox())?.width).toBe(1400);
+  expect((await page.locator('#recursos > div').boundingBox())?.width).toBe(1400 + 2 * 48);
   expect(await accessibilityViolations(page)).toEqual([]);
 });
 

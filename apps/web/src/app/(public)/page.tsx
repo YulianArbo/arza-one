@@ -19,21 +19,20 @@ export default function PublicHomePage(): JSX.Element {
       <PlatformShowcase />
       <CampaignsSection campaigns={SITE_CAMPAIGNS} />
       <ServicesSection />
-      <ResourcesSection />
-      <EntriesSection
-        kind="project"
-        id="proyectos"
-        eyebrow="Proyectos"
-        title="Resultados que hablan por nosotros"
-        allLabel="Ver todos los proyectos"
-      />
-      <EntriesSection
-        kind="news"
-        id="noticias"
-        eyebrow="Noticias y publicaciones"
-        title="Lo nuevo en ARZA TECH"
-        allLabel="Ver todas las noticias"
-      />
+      <ResourcesSection>
+        <EntriesSection
+          kind="project"
+          id="proyectos"
+          title="Proyectos publicados"
+          allLabel="Ver todos los proyectos"
+        />
+        <EntriesSection
+          kind="news"
+          id="noticias"
+          title="Noticias y publicaciones"
+          allLabel="Ver todas las noticias"
+        />
+      </ResourcesSection>
       <CareSection />
       <QuoteSection />
       <ContactSection />
