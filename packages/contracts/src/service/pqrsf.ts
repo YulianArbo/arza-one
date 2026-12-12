@@ -58,8 +58,6 @@ export type PqrsfStatus = keyof typeof PQRSF_STATUSES;
 
 export const pqrsfStatusSchema = enumOf(PQRSF_STATUSES).describe('Estado de la PQRSF');
 
-export const OPEN_PQRSF_STATUSES: readonly PqrsfStatus[] = ['filed', 'classified', 'in_progress'];
-
 /** La respuesta en trámite: sin enviar a aprobación, por aprobar o devuelta con un motivo. */
 export const PQRSF_APPROVALS = {
   none: 'Sin enviar a aprobación',
@@ -184,7 +182,10 @@ export const publicPqrsfStatusSchema = z.object({
   received_at: dateTimeSchema,
   due_on: calendarDateSchema,
   responded_at: dateTimeSchema.nullable(),
-  response: z.string().nullable().describe('La respuesta aprobada, cuando ya se envió'),
+  response: z
+    .string()
+    .nullable()
+    .describe('Campo de compatibilidad. La consulta pública devuelve siempre null.'),
 });
 
 // Registro y recorrido internos ----------------------------------------------------------------

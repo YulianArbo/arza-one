@@ -9,6 +9,7 @@ export {
   activeProcesses,
   orgUnitsById,
   positionsById,
+  processesOfPosition,
   processOwnerPositionId,
   type OrgUnitRecord,
   type PositionSummary,
@@ -18,9 +19,12 @@ export {
   businessHoursDeadline,
   businessMinutesElapsed,
   nextBusinessMoment,
+  workCalendarBetween,
 } from './application/calendar.js';
+export { isBusinessDay, type WorkCalendar } from './domain/business-days.js';
 export {
   discountCapOn,
+  laborRulesOn,
   pqrsfTermsOn,
   purchaseTiersOn,
   workScheduleOn,
@@ -31,12 +35,72 @@ export {
   type CompanyIdentity,
 } from './application/company-identity.js';
 export { superiorPositionId } from './application/positions.js';
-export { catalogLabels, isActiveCatalogCode } from './application/catalogs.js';
+export { sitesById, type SiteSummary } from './application/site-directory.js';
+export {
+  addOrgUnit,
+  addPosition,
+  setUnitOwner,
+  structureSnapshot,
+  tenantRegistered,
+  type NewOrgUnit,
+  type NewPosition,
+  type StructureRef,
+  type StructureSnapshot,
+} from './application/structure-load.js';
+export { type CoreActor } from './application/core-audit.js';
+export {
+  activeCatalogOptions,
+  catalogLabels,
+  isActiveCatalogCode,
+} from './application/catalogs.js';
 export { activeCostCenters, costCenterRefs } from './application/cost-centers.js';
-export { addDays, bogotaToday, fromCalendarDate, toCalendarDate } from './domain/calendar-date.js';
+export {
+  addDays,
+  bogotaStartOf,
+  bogotaToday,
+  fromCalendarDate,
+  isoWeekday,
+  toCalendarDate,
+} from './domain/calendar-date.js';
 export {
   currentAndScheduled,
   previousValidTo,
   validFromProblem,
   type ValidFromProblem,
 } from './domain/parameter-policy.js';
+export { tenantIsOpen, tenantPlan, type TenantPlanView } from './application/tenant-plan.js';
+export {
+  changeTenantStatus,
+  lastExports,
+  markFilesPurged,
+  platformTenants,
+  purgeTenantData,
+  registerTenant,
+  setTenantPlan,
+  tenantsDueForPurge,
+  type LastExport,
+  type NewTenant,
+  type StatusAction,
+  type StatusChange,
+  type TenantRecord,
+} from './infrastructure/platform-store.js';
+export {
+  claimQueuedExport,
+  type ClaimedExport,
+  expireDueExports,
+  exportColumns,
+  exportInProgress,
+  exportRows,
+  exportTables,
+  exportWorkTenants,
+  findTenantExport,
+  listTenantExports,
+  markExportFailed,
+  markExportReady,
+  omittedColumns,
+  omittedTables,
+  queueTenantExport,
+  type OmittedTable,
+  type ReadyExport,
+  type TenantExportRow,
+} from './infrastructure/export-store.js';

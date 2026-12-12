@@ -7,6 +7,7 @@ import { useState, type JSX, type ReactNode } from 'react';
 import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
 import { RecordDialog } from '../organization/record-dialog';
@@ -140,6 +141,7 @@ export function ActionButton(props: {
           action.execute(undefined);
         }}
       >
+        {action.pending ? null : <ActionIcon label={props.label} />}
         {action.pending ? props.pendingLabel : props.label}
       </Button>
       {action.error === null ? null : <FormError error={action.error} />}
@@ -209,12 +211,25 @@ export function NewRecord(props: {
   readonly label: string;
   readonly title: string;
   readonly description: string;
+  /** Abre el formulario al llegar a la pantalla. */
+  readonly startOpen?: boolean;
+  /** «outline» cuando la pantalla ya tiene otra acción principal (una sola, B22A). */
+  readonly variant?: 'primary' | 'outline';
+  /** Nombre accesible cuando el botón visible es corto y se repite en una lista. */
+  readonly ariaLabel?: string;
   readonly children: (close: () => void) => ReactNode;
 }): JSX.Element | null {
   if (!props.allowed) return null;
   return (
     <div>
-      <RecordDialog triggerLabel={props.label} title={props.title} description={props.description}>
+      <RecordDialog
+        triggerLabel={props.label}
+        title={props.title}
+        description={props.description}
+        {...(props.startOpen === undefined ? {} : { startOpen: props.startOpen })}
+        {...(props.variant === undefined ? {} : { variant: props.variant })}
+        {...(props.ariaLabel === undefined ? {} : { triggerAriaLabel: props.ariaLabel })}
+      >
         {props.children}
       </RecordDialog>
     </div>

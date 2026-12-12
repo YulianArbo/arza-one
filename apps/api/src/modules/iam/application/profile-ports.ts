@@ -27,15 +27,21 @@ export interface ProfileImages {
   ): Promise<UploadLinkResponse>;
   /**
    * Estado de una imagen PNG o JPG que subió la persona: lista, todavía en el antivirus, o que no
-   * sirve (no existe, es de otra persona o de otra empresa, no es imagen o fue rechazada).
+   * sirve (no existe, es de otra persona o de otra empresa, no es imagen o fue rechazada). Con
+   * `types` se aceptan otros formatos de imagen (la portada de un contenido del sitio).
    */
   ownImageState(
     tx: TenantTransaction,
     principal: Principal,
     fileId: string,
+    types?: readonly string[],
   ): Promise<OwnImageState>;
   /** El contenido de una imagen disponible, o null si ya no lo está. */
-  open(tx: TenantTransaction, fileId: string): Promise<StoredImage | null>;
+  open(
+    tx: TenantTransaction,
+    fileId: string,
+    types?: readonly string[],
+  ): Promise<StoredImage | null>;
 }
 
 export type OwnImageState = 'available' | 'scanning' | 'invalid';

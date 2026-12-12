@@ -19,9 +19,11 @@ function codesOf(role: SystemRoleCode, own?: boolean): readonly string[] {
 const ALL_ROLES = SYSTEM_ROLES.map((role) => role.code);
 
 describe('roles del sistema (numeral 15.2)', () => {
-  it('son los 16 del manual, 14 internos y 2 del portal', () => {
-    expect(ALL_ROLES).toHaveLength(16);
+  it('son los 16 del manual, 14 internos y 2 del portal, más el operador de la plataforma (B48)', () => {
+    expect(ALL_ROLES).toHaveLength(17);
     expect(INTERNAL_ROLE_CODES).toHaveLength(14);
+    const operatorOnly = SYSTEM_ROLES.filter((role) => role.operatorOnly === true);
+    expect(operatorOnly.map((role) => role.code)).toEqual(['OPERADOR_PLATAFORMA']);
     const portal = SYSTEM_ROLES.filter((role) => role.audience === 'portal');
     expect(portal.map((role) => role.code)).toEqual(['CLIENTE_ADMIN', 'CLIENTE_USUARIO']);
   });
@@ -97,7 +99,9 @@ describe('permisos limitados y sensibles', () => {
       PERMISSIONS.map((permission) => [permission.code, permission.level]),
     );
     const writes = codesOf('AUDITOR').filter((code) => levels.get(code) !== 'read');
-    expect(writes).toEqual(['audit.event.export']);
+    // Los dos son lecturas de evidencia con nivel sensible: exportar la auditoría y ver el registro
+    // de usos del asistente (B47, decisión 6).
+    expect(writes).toEqual(['audit.event.export', 'ai.request.read']);
   });
 
   it('EQUIPO_PROYECTO ve solo los proyectos donde es miembro', () => {
@@ -111,6 +115,12 @@ describe('permisos limitados y sensibles', () => {
     // Ficha 17.13: el salario exacto solo lo ven Talento humano, la Dirección y el Contador.
     expect(holders('hr.salary.read')).toEqual(['DIRECCION', 'CONTADOR', 'TALENTO_HUMANO']);
     expect(holders('sst.medical.read')).toEqual(['SST']);
+    // RE-GTH-002 lo verifica Calidad con Talento humano; el retiro de soportes lo autorizan Talento
+    // humano y la Dirección (B51, decisiones 13 y 16).
+    // La Dirección también la ve, porque autoriza retiros (decisión 25).
+    expect(holders('hr.file.read')).toEqual(['DIRECCION', 'CALIDAD', 'TALENTO_HUMANO']);
+    expect(holders('hr.file.withdraw')).toEqual(['DIRECCION', 'TALENTO_HUMANO']);
+    expect(holders('hr.disciplinary.review')).toEqual(['DIRECCION']);
     expect(holders('finance.export')).toEqual(['ADMIN_FINANCIERO', 'CONTADOR']);
   });
 
@@ -122,6 +132,36 @@ describe('permisos limitados y sensibles', () => {
       { code: 'portal.personal_data.manage', own: true },
     ]);
     expect(codesOf('CLIENTE_ADMIN')).toContain('portal.user.manage');
+  });
+});
+
+describe('operador de la plataforma (B48, decisiones 1 a 3)', () => {
+  it('solo administra las fichas de las empresas', () => {
+    expect(codesOf('OPERADOR_PLATAFORMA')).toEqual([
+      'platform.tenant.read',
+      'platform.tenant.manage',
+      'platform.tenant.delete',
+    ]);
+  });
+
+  it('ningún otro rol recibe los permisos de la plataforma', () => {
+    const others = ALL_ROLES.filter((role) => role !== 'OPERADOR_PLATAFORMA');
+    const leaked = others
+      .flatMap((role) => codesOf(role))
+      .filter((code) => code.startsWith('platform.'));
+    expect(leaked).toEqual([]);
+  });
+
+  it('la exportación completa de la empresa es solo de la Dirección', () => {
+    const holders = ALL_ROLES.filter((role) => codesOf(role).includes('core.tenant.export'));
+    expect(holders).toEqual(['DIRECCION']);
+  });
+});
+
+describe('estados de cuenta del B51', () => {
+  it('solo Administración de la plataforma reactiva cuentas inactivas (decisión 6)', () => {
+    const holders = ALL_ROLES.filter((role) => codesOf(role).includes('iam.user.reactivate'));
+    expect(holders).toEqual(['ADMIN_PLATAFORMA']);
   });
 });
 

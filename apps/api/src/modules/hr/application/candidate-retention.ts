@@ -154,7 +154,11 @@ async function retireResume(
   const inFile = await tx.hrFileChecklistItem.count({
     where: { tenantId: scope.tenantId, documentId: fileId, deletedAt: null },
   });
-  return inFile > 0 ? null : disposeAttachedFile(tx, fileId, scope.at);
+  // También se conserva si es una versión anterior de un soporte de la historia laboral (B51, E3).
+  const inHistory = await tx.hrFileSupport.count({
+    where: { tenantId: scope.tenantId, fileId, deletedAt: null },
+  });
+  return inFile + inHistory > 0 ? null : disposeAttachedFile(tx, fileId, scope.at);
 }
 
 /** Anonimiza la persona si solo existía para esta candidatura; si no, conserva su ficha. */

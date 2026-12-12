@@ -71,6 +71,22 @@ export {
   type SystemFormPdf,
   type SystemFormRecord,
 } from './application/system-forms.js';
+export { EMPLOYMENT_CERTIFICATE_CODE } from './domain/priority-forms.js';
 export { CODE_REVIEW_CODE, TECHNICAL_DELIVERY_CODE } from './domain/code-review-form.js';
 export { LOAN_CONTRACT_CODE } from './domain/loan-contract-form.js';
+export { VIABILITY_CODE } from './domain/viability-form.js';
 export { FileStorage } from './infrastructure/file-storage.js';
+export { FilesUseCase } from './application/files.js';
+export { documentFigures, type DocumentFigures } from './application/go-live-figures.js';
+export { documentReviewFigures } from './application/dashboard-figures.js';
+export {
+  assistantCandidates,
+  assistantDocument,
+  indexableVersions,
+  tenantsWithReadyTexts,
+  versionText,
+  type AssistantDocument,
+  type IndexableVersion,
+} from './application/assistant-sources.js';
+export { anyOfTerms } from './domain/search-terms.js';
+export { storageUsedMb } from './application/storage-usage.js';

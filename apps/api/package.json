@@ -55,6 +55,34 @@
     "./hr": {
       "types": "./dist/modules/hr/index.d.ts",
       "default": "./dist/modules/hr/index.js"
+    },
+    "./sst": {
+      "types": "./dist/modules/sst/index.d.ts",
+      "default": "./dist/modules/sst/index.js"
+    },
+    "./qms": {
+      "types": "./dist/modules/qms/index.d.ts",
+      "default": "./dist/modules/qms/index.js"
+    },
+    "./inn": {
+      "types": "./dist/modules/inn/index.d.ts",
+      "default": "./dist/modules/inn/index.js"
+    },
+    "./web": {
+      "types": "./dist/modules/web/index.d.ts",
+      "default": "./dist/modules/web/index.js"
+    },
+    "./privacy": {
+      "types": "./dist/modules/privacy/index.d.ts",
+      "default": "./dist/modules/privacy/index.js"
+    },
+    "./ai": {
+      "types": "./dist/modules/ai/index.d.ts",
+      "default": "./dist/modules/ai/index.js"
+    },
+    "./tenancy": {
+      "types": "./dist/modules/tenancy/index.d.ts",
+      "default": "./dist/modules/tenancy/index.js"
     }
   },
   "scripts": {
@@ -69,18 +97,23 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "node --env-file-if-exists=../../.env dist/platform/database/seed/seed-main.js",
     "db:seed:demo": "node --env-file-if-exists=../../.env dist/platform/database/seed/seed-main.js --demo",
+    "core:importar-organigrama": "node --env-file-if-exists=../../.env dist/modules/core/interface/cli/import-org-chart-main.js",
     "iam:invitar": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/invite-main.js",
     "iam:asignar-rol": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/assign-role-main.js",
     "contratos:vincular-firmante": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/link-signer-main.js",
+    "firmas:sellar-cadenas": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/seal-chains-main.js",
     "iam:reiniciar-segundo-factor": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/reset-second-factor-main.js",
     "doc:importar-listado": "node --env-file-if-exists=../../.env dist/modules/doc/interface/cli/import-master-list-main.js",
-    "doc:importar-retencion": "node --env-file-if-exists=../../.env dist/modules/doc/interface/cli/import-retention-main.js"
+    "doc:importar-retencion": "node --env-file-if-exists=../../.env dist/modules/doc/interface/cli/import-retention-main.js",
+    "puesta:cargar": "node --env-file-if-exists=../../.env dist/modules/golive/interface/cli/initial-load-main.js",
+    "puesta:revisar": "node --env-file-if-exists=../../.env dist/modules/golive/interface/cli/readiness-main.js"
   },
   "devDependencies": {
     "@nestjs/testing": "~11.2.7",
     "@testcontainers/postgresql": "^12.2.0",
     "@types/express": "^5.0.6",
     "@types/node": "^24.19.1",
+    "@types/node-forge": "~1.3.14",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "@vitest/coverage-v8": "^5.0.3",
@@ -103,6 +136,9 @@
     "@nestjs/throttler": "^6.7.1",
     "@prisma/adapter-pg": "~7.10.0",
     "@prisma/client": "~7.10.0",
+    "@signpdf/placeholder-plain": "~4.1.0",
+    "@signpdf/signer-p12": "~4.1.0",
+    "@signpdf/signpdf": "~4.1.0",
     "bullmq": "^6.3.11",
     "decimal.js": "~10.6.0",
     "express": "^5.2.1",
@@ -110,6 +146,7 @@
     "ioredis": "^6.0.0",
     "nestjs-pino": "^5.3.1",
     "nestjs-zod": "^5.5.0",
+    "node-forge": "~1.4.4",
     "otpauth": "~9.6.0",
     "pdfjs-dist": "^6.4.299",
     "pg": "^8.23.1",

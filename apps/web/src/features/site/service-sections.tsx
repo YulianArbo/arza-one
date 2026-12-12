@@ -1,116 +1,39 @@
 import { Button } from '@arza/ui';
 import {
-  FileSearch,
+  LogIn,
   Mail,
   MapPin,
   MessageCircle,
-  MessagesSquare,
   Phone,
+  SquareUser,
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { COMPANY } from './site-content';
-import { SectionHeading, SoonBadge } from './site-sections';
+import { ContactForm, QuoteForm } from './site-forms';
+import { SectionHeading } from './site-sections';
 
-// Atención en la vitrina (B22A): cotización (B23), verificar documento (B25) y PQRSF (B29, B41),
-// contacto y acceso a la plataforma. Lo que no funciona todavía lo dice.
-
-const QUOTE_STEPS = ['Servicio', 'Datos de contacto', 'Confirmación'] as const;
+// Cotización y contacto (B41) y acceso a la plataforma en la vitrina (B22A; ajuste de la vitrina,
+// 12/2026). Los formularios son los vigentes: validación, autorización y acuse no cambian.
 
 export function QuoteSection(): JSX.Element {
   return (
     <section
       aria-labelledby="cotizar-titulo"
       id="cotizar"
-      className="mx-auto grid w-full max-w-6xl scroll-mt-20 gap-8 px-4 py-16 lg:grid-cols-2"
+      className="site-frame grid gap-8 py-16 sm:py-20 lg:grid-cols-2"
     >
-      <SectionHeading
-        id="cotizar-titulo"
-        eyebrow="05 — Cotización"
-        title="Cotice su proyecto en tres pasos"
-      >
+      <SectionHeading id="cotizar-titulo" eyebrow="Cotización" title="Cotice su proyecto">
         <p className="text-muted-foreground">
-          Un consultor revisa su solicitud y le responde con alcance, plazo y valor.
+          Cuéntenos qué necesita. Un consultor revisa su solicitud y le responde con alcance, plazo
+          y valor.
         </p>
       </SectionHeading>
-      <div className="flex flex-col gap-4 rounded-xl border bg-card p-6">
-        <ol className="flex flex-col gap-3">
-          {QUOTE_STEPS.map((step, index) => (
-            <li key={step} className="flex items-center gap-3 text-sm">
-              <span className="inline-flex size-7 items-center justify-center rounded-full border font-medium tabular-nums">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <div className="flex flex-wrap items-center gap-3 border-t pt-4">
-          <SoonBadge />
-          <p className="text-sm text-muted-foreground">
-            Mientras tanto, escríbanos por los medios de contacto.
-          </p>
-        </div>
+      <div className="rounded-xl border bg-card p-6">
+        <QuoteForm />
       </div>
-    </section>
-  );
-}
-
-function DeskCard(props: {
-  readonly id: string;
-  readonly icon: LucideIcon;
-  readonly title: string;
-  readonly text: string;
-  /** La página que ya funciona; sin ella, la tarjeta dice «Disponible pronto». */
-  readonly href?: string;
-  readonly action?: string;
-}): JSX.Element {
-  const Icon = props.icon;
-  return (
-    <article
-      id={props.id}
-      aria-labelledby={`${props.id}-titulo`}
-      className="flex scroll-mt-20 flex-col gap-3 rounded-xl border bg-card p-6"
-    >
-      <Icon aria-hidden="true" className="size-5 text-primary" />
-      <h2 id={`${props.id}-titulo`} className="text-lg font-semibold">
-        {props.title}
-      </h2>
-      <p className="text-sm text-muted-foreground">{props.text}</p>
-      {props.href === undefined ? (
-        <SoonBadge />
-      ) : (
-        <Button asChild variant="outline" className="self-start">
-          <Link href={props.href}>{props.action}</Link>
-        </Button>
-      )}
-    </article>
-  );
-}
-
-export function DeskSection(): JSX.Element {
-  return (
-    <section
-      aria-label="Verificación y PQRSF"
-      className="mx-auto grid w-full max-w-6xl gap-4 px-4 pb-16 md:grid-cols-2"
-    >
-      <DeskCard
-        id="verificar"
-        icon={FileSearch}
-        title="Verificar un documento"
-        text="Compruebe que un documento firmado electrónicamente en ARZA ONE es el original, con su código o con el archivo."
-        href="/verificar"
-        action="Verificar un documento"
-      />
-      <DeskCard
-        id="pqrsf"
-        icon={MessagesSquare}
-        title="Peticiones, quejas, reclamos, sugerencias y felicitaciones"
-        text="Radique su solicitud o consulte su estado con el número de radicado."
-        href="/pqrsf"
-        action="Radicar o consultar una PQRSF"
-      />
     </section>
   );
 }
@@ -129,12 +52,8 @@ const CONTACTS: readonly {
 export function ContactSection(): JSX.Element {
   return (
     <section aria-labelledby="contacto-titulo" id="contacto" className="border-t bg-muted/40">
-      <div className="mx-auto flex w-full max-w-6xl scroll-mt-20 flex-col gap-8 px-4 py-16">
-        <SectionHeading
-          id="contacto-titulo"
-          eyebrow="06 — Contacto"
-          title="Hablemos de su proyecto"
-        >
+      <div className="site-frame flex flex-col gap-8 py-16 sm:py-20">
+        <SectionHeading id="contacto-titulo" eyebrow="Contacto" title="Hablemos de su proyecto">
           <p className="text-muted-foreground">Atención: {COMPANY.hours}</p>
         </SectionHeading>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -146,39 +65,46 @@ export function ContactSection(): JSX.Element {
             </li>
           ))}
         </ul>
+        <div className="max-w-3xl rounded-xl border bg-card p-6">
+          <h3 className="mb-4 text-lg font-semibold">Escríbanos</h3>
+          <ContactForm />
+        </div>
       </div>
     </section>
   );
 }
 
+/** Franja final: el acceso de los equipos y el de los clientes van al mismo ingreso. */
 export function AccessBand(): JSX.Element {
   return (
-    <section
-      aria-labelledby="clientes-titulo"
-      className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-16 lg:grid-cols-[1.4fr_1fr]"
-    >
-      <div className="flex flex-col gap-4 rounded-xl bg-invert p-8 text-invert-foreground">
-        <h2 id="clientes-titulo" className="text-2xl font-semibold">
-          ¿Ya trabaja con nosotros?
-        </h2>
-        <p className="text-invert-muted">
-          Ingrese para seguir sus proyectos, firmar documentos y pedir soporte.
-        </p>
+    <section aria-labelledby="acceso-titulo" id="acceso" className="border-t">
+      <div className="site-frame flex flex-col gap-6 py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-col gap-3">
+          <span className="text-xs font-medium tracking-[0.12em] text-primary uppercase">
+            Acceso
+          </span>
+          <h2 id="acceso-titulo" className="text-title">
+            Ingrese a su espacio
+          </h2>
+          <p className="max-w-xl text-muted-foreground">
+            Siga sus proyectos, firme documentos y pida soporte. Cada cuenta entra a su espacio:
+            ARZA ONE o el portal de clientes.
+          </p>
+        </div>
         <div className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" className="text-foreground">
-            <Link href="/iniciar-sesion">Plataforma empresarial</Link>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/iniciar-sesion">
+              <LogIn aria-hidden="true" />
+              Ingresar a ARZA ONE
+            </Link>
           </Button>
-          <Button asChild variant="outline" className="text-foreground">
-            <Link href="/iniciar-sesion">Portal de clientes</Link>
+          <Button asChild size="lg" variant="outline">
+            <Link href="/iniciar-sesion">
+              <SquareUser aria-hidden="true" />
+              Portal de clientes
+            </Link>
           </Button>
         </div>
-      </div>
-      <div className="flex flex-col gap-3 rounded-xl border bg-card p-8">
-        <h2 className="text-lg font-semibold">Boletín mensual</h2>
-        <p className="text-sm text-muted-foreground">
-          Novedades, eventos y ofertas. Podrá darse de baja cuando quiera.
-        </p>
-        <SoonBadge />
       </div>
     </section>
   );

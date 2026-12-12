@@ -12,7 +12,19 @@ export {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from './components/alert-dialog.js';
+export {
+  AttentionList,
+  type AttentionItem,
+  type AttentionListProps,
+} from './components/attention-list.js';
 export { Avatar, type AvatarProps } from './components/avatar.js';
+export { HighlightCard, type HighlightCardProps } from './components/highlight-card.js';
+export { PageHeader, type PageHeaderProps } from './components/page-header.js';
+export { QuickLinks, type QuickLink, type QuickLinksProps } from './components/quick-links.js';
+export { SectionTabs, type SectionTab } from './components/section-tabs.js';
+export { StageSummary, type Stage, type StageSummaryProps } from './components/stage-summary.js';
+export { ToastProvider, useToast } from './components/toast.js';
+export type { LinkComponent, LinkProps } from './lib/link.js';
 export { Badge, type BadgeProps } from './components/badge.js';
 export { BarChart, type BarItem } from './charts/bar-chart.js';
 export { DonutChart, type DonutItem } from './charts/donut-chart.js';
@@ -32,7 +44,6 @@ export { Button, buttonVariants, type ButtonProps } from './components/button.js
 export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/card.js';
 export {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -63,7 +74,6 @@ export { SelectField } from './fields/select-field.js';
 export { TextareaField } from './fields/textarea-field.js';
 export {
   Sheet,
-  SheetClose,
   SheetContent,
   SheetDescription,
   SheetTitle,

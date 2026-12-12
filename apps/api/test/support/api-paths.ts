@@ -1,5 +1,7 @@
+import { CORE_PATHS } from './api-paths-core.js';
 import { FINANCE_PATHS } from './api-paths-finance.js';
-import { HR_PATHS } from './api-paths-hr.js';
+import { USER_PATHS } from './api-paths-iam.js';
+import { PEOPLE_PATHS } from './api-paths-hr.js';
 import { PORTAL_PATHS } from './api-paths-portal.js';
 import { PURCHASE_PATHS } from './api-paths-purchase.js';
 import { SERVICE_PATHS } from './api-paths-service.js';
@@ -9,7 +11,9 @@ import { SERVICE_PATHS } from './api-paths-service.js';
 /** Rutas de los demás módulos, en orden alfabético. */
 const PLATFORM_PATHS = [
   '/health',
+  '/ops/status',
   '/v1/access-review',
+  '/v1/access-review/export',
   '/v1/attachments',
   '/v1/attachments/{id}',
   '/v1/attachments/{id}/download-link',
@@ -27,10 +31,6 @@ const PLATFORM_PATHS = [
   '/v1/auth/reauthenticate',
   '/v1/auth/session',
   '/v1/business-days',
-  '/v1/catalogs',
-  '/v1/catalogs/{key}',
-  '/v1/catalogs/{key}/items',
-  '/v1/catalogs/{key}/items/{id}',
   '/v1/change-requests',
   '/v1/change-requests/{id}',
   '/v1/change-requests/{id}/actions/{step}',
@@ -59,8 +59,6 @@ const PLATFORM_PATHS = [
   '/v1/contracts/{id}/obligations/{obligationId}',
   '/v1/contracts/{id}/obligations/{obligationId}/actions/complete',
   '/v1/contracts/{id}/pdf',
-  '/v1/cost-centers',
-  '/v1/cost-centers/{id}',
   '/v1/crm/activities',
   '/v1/crm/activities/{id}',
   '/v1/crm/activities/{id}/actions/complete',
@@ -152,9 +150,12 @@ const PLATFORM_PATHS = [
   '/v1/notices/{id}/actions/publish',
   '/v1/notification-templates',
   '/v1/notification-templates/{kind}',
+  '/v1/org-charts',
+  '/v1/org-charts/{id}',
   '/v1/org-units',
   '/v1/org-units/{id}',
   '/v1/output-templates',
+  '/v1/output-templates/from-document',
   '/v1/output-templates/{id}',
   '/v1/output-templates/{id}/actions/publish',
   '/v1/output-templates/{id}/preview',
@@ -275,15 +276,6 @@ const PLATFORM_PATHS = [
   '/v1/tenant',
   '/v1/time-entries/mine',
   '/v1/time-entries/options',
-  '/v1/users',
-  '/v1/users/{id}',
-  '/v1/users/{id}/actions/invite',
-  '/v1/users/{id}/actions/lock',
-  '/v1/users/{id}/actions/reset-mfa',
-  '/v1/users/{id}/actions/revoke-sessions',
-  '/v1/users/{id}/actions/unlock',
-  '/v1/users/{id}/roles',
-  '/v1/users/{id}/roles/{assignmentId}/actions/revoke',
   '/v1/versions/{id}',
   '/v1/versions/{id}/actions/approve',
   '/v1/versions/{id}/actions/obsolete',
@@ -301,6 +293,13 @@ const PLATFORM_PATHS = [
   '/version',
 ];
 
-const MODULE_PATHS = [FINANCE_PATHS, SERVICE_PATHS, PORTAL_PATHS, PURCHASE_PATHS, HR_PATHS];
+const MODULE_PATHS = [
+  FINANCE_PATHS,
+  SERVICE_PATHS,
+  PORTAL_PATHS,
+  PURCHASE_PATHS,
+  PEOPLE_PATHS,
+  USER_PATHS,
+];
 
-export const API_PATHS = PLATFORM_PATHS.concat(...MODULE_PATHS).sort();
+export const API_PATHS = PLATFORM_PATHS.concat(...MODULE_PATHS, CORE_PATHS).sort();

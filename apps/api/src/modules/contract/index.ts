@@ -5,7 +5,11 @@
 // también como «@arza/api/contract» para el worker, que genera los PDF y revisa los vencimientos.
 export { ContractModule } from './interface/contract.module.js';
 export { seedContracts } from './application/contract-seed.js';
-export { visibleContractTitle } from './application/contract-access.js';
+export {
+  visibleContractByCode,
+  visibleContractTitle,
+  type ContractRef,
+} from './application/contract-access.js';
 export { linkCompanySigner, type SignerLinkOutcome } from './application/signer-link.js';
 export {
   contractsForProjects,
@@ -36,6 +40,7 @@ export {
 export { employmentCompanySigners } from './application/signature-company-signers.js';
 export {
   sendEmploymentSignature,
+  type EmploymentAmendmentDocument,
   type EmploymentSignatureRequest,
 } from './application/employment-signature-send.js';
 export {
@@ -43,6 +48,8 @@ export {
   employmentSignatureSnapshot,
   sealedEmploymentContract,
   signEmploymentAsCompany,
+  type EmploymentSignatureSnapshot,
+  type EmploymentTarget,
 } from './application/employment-signatures.js';
 export {
   processSignatureWork,

@@ -56,6 +56,10 @@ export const outputTemplateSchema = outputTemplateSummarySchema.extend({
     .nullable()
     .describe('Word de la plantilla (solo Word)'),
   variables: z.array(z.string()).describe('Variables que usa la plantilla'),
+  source: z
+    .object({ document_id: z.uuid(), code: z.string(), version_label: z.string() })
+    .nullable()
+    .describe('Documento oficial del que se copió el Word (B49); el original no cambia'),
   published_by: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   actions: z.array(outputTemplateActionSchema),
 });
@@ -118,9 +122,22 @@ export const createOutputTemplateSchema = z
 
 export const updateOutputTemplateSchema = z.strictObject(content);
 
+/**
+ * Plantilla de Word en borrador con una copia del Word de la versión vigente de un documento
+ * (B49, decisiones 10 y 11). Calidad le pone las marcas {campo}; el documento oficial no cambia.
+ */
+export const createOutputTemplateFromDocumentSchema = z.strictObject({
+  document_id: z.uuid(),
+  code: outputTemplateCodeSchema.optional().describe('Por defecto, el código del documento'),
+  name: z.string().trim().min(3).max(200).optional().describe('Por defecto, su nombre'),
+});
+
 export type OutputTemplateSummary = z.infer<typeof outputTemplateSummarySchema>;
 export type OutputTemplate = z.infer<typeof outputTemplateSchema>;
 export type OutputTemplateListQuery = z.infer<typeof outputTemplateListQuerySchema>;
 export type OutputTemplateListResponse = z.infer<typeof outputTemplateListResponseSchema>;
 export type CreateOutputTemplate = z.infer<typeof createOutputTemplateSchema>;
 export type UpdateOutputTemplate = z.infer<typeof updateOutputTemplateSchema>;
+export type CreateOutputTemplateFromDocument = z.infer<
+  typeof createOutputTemplateFromDocumentSchema
+>;

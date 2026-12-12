@@ -26,6 +26,7 @@ import {
   type ChoiceSpec,
   type FieldSpec,
 } from '../projects/form-bits';
+import { nameWithNumber } from '../../lib/format/account-number';
 import { Fact } from './portal-bits';
 import { usePortalAction, usePortalUsers } from './portal-queries';
 
@@ -237,7 +238,8 @@ function UserCard(props: { readonly user: PortalUser; readonly list: PortalUserL
       <CardContent className="flex flex-col gap-3 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="font-heading font-semibold">
-            {user.name} {user.is_me ? <span className="text-sm font-normal">(usted)</span> : null}
+            {nameWithNumber(user.name, user.account_number)}{' '}
+            {user.is_me ? <span className="text-sm font-normal">(usted)</span> : null}
             <span className="block text-sm font-normal break-all text-muted-foreground">
               {user.email}
             </span>

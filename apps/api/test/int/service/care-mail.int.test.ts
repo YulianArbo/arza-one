@@ -92,8 +92,12 @@ describe('correos de la PQRSF', () => {
     expect(pqrsf.ack_sent_at).not.toBeNull();
     expect(pqrsf.response_sent_at).not.toBeNull();
     const status = await scenario.public('pqrsf/status', { code: filed.code, email: filed.email });
-    expect(status.body).toMatchObject({ status: 'responded' });
-    expect((status.body as { response: string }).response).toContain('cronograma');
+    expect(status.status, status.text).toBe(200);
+    expect(status.body).toMatchObject({
+      status: 'responded',
+      responded_at: pqrsf.responded_at,
+      response: null,
+    });
     expect(await scenario.auditActions(id)).toContain('service.pqrsf.mail');
   });
 });

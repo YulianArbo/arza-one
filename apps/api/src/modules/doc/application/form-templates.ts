@@ -23,6 +23,7 @@ import { formTemplateNotEditable, formTemplateNotFound } from './form-messages.j
 import { previewPage, sampleContext } from './form-preview.js';
 import { formReaderOf } from './form-support.js';
 import { definitionOf, templateSummary, templateView } from './form-template-views.js';
+import { FILLABLE_FORM_TEMPLATES } from './form-support.js';
 
 // Formatos digitales (B20, ficha 17.4 y capítulo 18, forma B): Calidad diseña el formato en
 // borrador y lo publica; cada publicación es una versión nueva e inmutable y la anterior del mismo
@@ -141,7 +142,7 @@ export class FormTemplatesUseCase {
     const filters: Prisma.DocFormTemplateWhereInput[] = [{ deletedAt: null }];
     if (query.status !== undefined) filters.push({ status: query.status });
     if (query.code !== undefined) filters.push({ code: query.code });
-    if (query.fillable === 'true') filters.push({ status: 'published', fillMode: 'manual' });
+    if (query.fillable === 'true') filters.push(FILLABLE_FORM_TEMPLATES);
     const rows = await this.database.withTenant(principal, (tx) =>
       tx.docFormTemplate.findMany({
         where: { AND: filters },

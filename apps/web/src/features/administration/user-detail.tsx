@@ -15,6 +15,7 @@ import { QueryState } from './query-state';
 import { UserActionsCard } from './user-actions';
 import { UserPositionCard } from './user-position';
 import { UserRolesCard } from './user-roles';
+import { UserStatusCard } from './user-status';
 
 function Row({ label, value }: { readonly label: string; readonly value: string }): JSX.Element {
   return (
@@ -34,6 +35,7 @@ function AccountCard({ user }: { readonly user: UserDetailResponse }): JSX.Eleme
       </CardHeader>
       <CardContent>
         <dl className="flex flex-col gap-2 text-sm">
+          <Row label="Número de cuenta" value={user.account_number ?? '—'} />
           <Row label="Correo" value={user.email} />
           <Row label="Tipo" value={USER_KIND_LABELS[user.kind]} />
           <Row label="Creada el" value={formatDateTime(user.created_at)} />
@@ -87,6 +89,7 @@ function UserDetail({ user }: { readonly user: UserDetailResponse }): JSX.Elemen
         ) : null}
       </div>
       {own ? null : <UserActionsCard user={user} />}
+      {own ? null : <UserStatusCard user={user} />}
       <EntityHistory entityType="iam_user" entityId={user.id} />
     </>
   );

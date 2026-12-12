@@ -25,11 +25,30 @@ import { MEDIA_KEYS } from './media-queries';
 const WAIT_MS = 1500;
 const ATTEMPTS = 20;
 
+/** Qué imágenes se aceptan, según para qué se usan. */
+export interface ImageRules {
+  readonly types: readonly string[];
+  readonly maxBytes: number;
+  /** Para los mensajes: «PNG o JPG». */
+  readonly typesLabel: string;
+}
+
+export const PROFILE_IMAGE_RULES: ImageRules = {
+  types: IMAGE_TYPES,
+  maxBytes: MAX_IMAGE_BYTES,
+  typesLabel: 'PNG o JPG',
+};
+
 /** Problema de la imagen elegida, antes de enviarla; null si sirve. */
-export function imageProblem(file: File): string | null {
-  if (!IMAGE_TYPES.includes(file.type)) return 'Use una imagen PNG o JPG.';
-  if (file.size > MAX_IMAGE_BYTES) return 'La imagen debe pesar hasta 2 MB.';
+export function imageProblem(file: File, rules: ImageRules = PROFILE_IMAGE_RULES): string | null {
+  if (!rules.types.includes(file.type)) return `Use una imagen ${rules.typesLabel}.`;
+  if (file.size > rules.maxBytes) return `La imagen debe pesar hasta ${imageLimit(rules)}.`;
   return null;
+}
+
+/** «2 MB». */
+export function imageLimit(rules: ImageRules): string {
+  return `${String(rules.maxBytes / 1024 / 1024)} MB`;
 }
 
 export interface ImageTarget {
@@ -37,13 +56,15 @@ export interface ImageTarget {
   readonly uploads: string;
   /** Ruta que usa la imagen (PUT), la quita (DELETE) y la muestra (GET). */
   readonly image: string;
+  /** Ruta que la muestra, si no es la misma (el logo de la empresa, B48). */
+  readonly view?: string;
   /** Consultas que cambian con la imagen, como el perfil o la ficha del tercero. */
   readonly refresh: readonly QueryKey[];
 }
 
 /** Vuelve a pedir la imagen desde cero (sin mostrar la anterior) y lo que depende de ella. */
 async function refreshAfter(client: QueryClient, target: ImageTarget): Promise<void> {
-  await client.resetQueries({ queryKey: MEDIA_KEYS.image(target.image) });
+  await client.resetQueries({ queryKey: MEDIA_KEYS.image(target.view ?? target.image) });
   await Promise.all(target.refresh.map((queryKey) => client.invalidateQueries({ queryKey })));
 }
 
@@ -54,6 +75,36 @@ function isScanning(error: unknown): boolean {
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => {
     setTimeout(resolve, ms);
+  });
+}
+
+/** Repite el envío mientras el antivirus revisa la imagen. */
+export async function whileScanning<T>(send: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await send();
+    } catch (error) {
+      if (!isScanning(error) || attempt === ATTEMPTS) throw error;
+      await wait(WAIT_MS);
+    }
+  }
+}
+
+/** Sube la imagen elegida en un formulario y devuelve su identificador; se usa al guardar. */
+export function useFormImageUpload(uploadsPath: string): UseMutationResult<string, Error, File> {
+  const api = useApiClient();
+  const { session } = useSession();
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const body = { file_name: file.name, mime_type: file.type, size_bytes: file.size };
+      const link = await api.post(uploadsPath, {
+        body,
+        schema: uploadLinkResponseSchema,
+        csrfToken: session.csrf_token,
+      });
+      await api.putFile(link.upload_url, file);
+      return link.id;
+    },
   });
 }
 
@@ -71,15 +122,7 @@ export function useImageUpload(target: ImageTarget): UseMutationResult<void, Err
         csrfToken,
       });
       await api.putFile(link.upload_url, file);
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          await api.put(target.image, { body: { file_id: link.id }, csrfToken });
-          return;
-        } catch (error) {
-          if (!isScanning(error) || attempt === ATTEMPTS) throw error;
-          await wait(WAIT_MS);
-        }
-      }
+      await whileScanning(() => api.put(target.image, { body: { file_id: link.id }, csrfToken }));
     },
     onSuccess: () => refreshAfter(client, target),
   });

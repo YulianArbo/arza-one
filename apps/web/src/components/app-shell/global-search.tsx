@@ -215,10 +215,10 @@ function Results(props: { readonly q: string; readonly onPick: () => void }): JS
 function SearchTrigger(): JSX.Element {
   return (
     <DialogTrigger asChild>
-      <Button variant="outline" className="justify-start text-muted-foreground sm:w-64">
+      <Button variant="outline" className="justify-start text-muted-foreground xl:w-44 2xl:w-64">
         <Search aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">Buscar en todo…</span>
-        <kbd className="ml-auto hidden rounded-sm border px-1.5 text-xs sm:inline">Ctrl K</kbd>
+        <span className="sr-only xl:not-sr-only">Buscar en todo…</span>
+        <kbd className="ml-auto hidden rounded-sm border px-1.5 text-xs 2xl:inline">Ctrl K</kbd>
       </Button>
     </DialogTrigger>
   );

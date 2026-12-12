@@ -9,6 +9,8 @@ export { expect };
 // Reglas de WCAG 2.2 nivel AA (numeral 16.6).
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+const CHOICE_VISITOR = '01999a00-0000-7000-8000-00000000f040';
+
 const OWN_ORIGINS = new Set([new URL(E2E_WEB_URL).origin, new URL(E2E_API_URL).origin]);
 
 const EMPTY_FUNNEL = {
@@ -44,13 +46,47 @@ const EMPTY_LISTS: Readonly<Record<string, unknown>> = {
     last_login_at: null,
     password_changed_at: null,
     has_photo: false,
+    account_number: 'U-0001',
   },
   '/v1/me/company': { company: null },
+  // La barra superior de la aplicación y del portal muestra la marca de la empresa (B48).
+  // «Empresa y sedes» muestra a la Dirección sus exportaciones completas (B48): ninguna.
+  '/v1/tenant/exports': { data: [] },
+  '/v1/me/branding': {
+    display_name: 'Empresa de prueba',
+    primary_color: null,
+    has_logo: false,
+    version: 1,
+  },
   '/v1/tasks/mine': { data: [], next_cursor: null },
   '/v1/crm/reports/funnel': EMPTY_FUNNEL,
   '/v1/comments': { items: [] },
   '/v1/attachments': { items: [] },
   '/v1/files': { data: [] },
+  // Las fichas de documento, tiquete y PQRSF piden el estado del asistente (B47): apagado.
+  '/v1/ai/status': {
+    provider: 'off',
+    model: null,
+    enabled_use_cases: [],
+    used_today: 0,
+    daily_limit: 50,
+  },
+  // El acceso pide los comunicados vigentes (B36A); sin comunicados, no muestra nada.
+  '/v1/public/announcements': { data: [] },
+  // El sitio pide sus páginas publicadas, el aviso de los formularios y la versión de la política
+  // de cookies (B41); por defecto no hay páginas ni aviso, y la política va en su versión 1.
+  '/v1/public/pages': { data: [] },
+  // La vitrina pide los proyectos y las noticias publicados (B49, E6).
+  '/v1/public/entries': { data: [] },
+  '/v1/public/forms/notice': { available: false, notice: null },
+  '/v1/public/legal/cookie_policy': {
+    id: '01999a00-0000-7000-8000-00000000f041',
+    key: 'cookie_policy',
+    title: 'Política de cookies',
+    body: 'Texto de prueba de la política de cookies.',
+    version_number: 1,
+    effective_from: '2026-11-22T15:00:00.000Z',
+  },
 };
 
 interface Fixtures {
@@ -63,6 +99,8 @@ interface Fixtures {
    * ni comentarios; lo demás, sin conexión.
    */
   baseApi: undefined;
+  /** El aviso de cookies ya respondido (B41). */
+  cookieChoice: undefined;
 }
 
 /**
@@ -86,6 +124,16 @@ export const test = base.extend<Fixtures>({
           await route.abort('connectionrefused');
         }
       });
+      await use(undefined);
+    },
+    { auto: true },
+  ],
+  // El aviso de cookies del sitio (B41) ya respondido, para que no tape las pantallas públicas;
+  // las pruebas del aviso lo borran con askCookies.
+  cookieChoice: [
+    async ({ page }, use) => {
+      const value = encodeURIComponent(`${CHOICE_VISITOR}|1|p|${new Date().toISOString()}`);
+      await page.context().addCookies([{ name: 'arza_cookie_consent', value, url: E2E_WEB_URL }]);
       await use(undefined);
     },
     { auto: true },
@@ -137,4 +185,9 @@ export async function useTheme(page: Page, theme: 'light' | 'dark'): Promise<voi
  */
 export async function waitForAppShell(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Menú del usuario' })).toBeVisible();
+}
+
+/** Borra la elección de cookies: el sitio vuelve a mostrar el aviso (B41). */
+export async function askCookies(page: Page): Promise<void> {
+  await page.context().clearCookies({ name: 'arza_cookie_consent' });
 }

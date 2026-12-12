@@ -59,13 +59,26 @@ describe('permiso denegado: solo lo propio', () => {
     ).toBe('FILE_NOT_FOUND');
   });
 
-  it('dirección (lectura de todo) sí obtiene el enlace', async () => {
-    const owner = await scenario.uploader();
-    const { id } = await scenario.upload(owner, pdfFile());
-    const director = await scenario.person('direccion', ['DIRECCION']);
-    const link = await scenario.downloadLink(director, id);
-    expect((await scenario.fetchLink(link.url)).status).toBe(200);
-  });
+  // Leer documentos no da acceso a los archivos de otros módulos: un contrato laboral o un acta de
+  // descargos se abren desde su registro, con el permiso de ese módulo.
+  it.each(['DIRECCION', 'COMERCIAL', 'LIDER_TECNICO', 'CONTADOR', 'CALIDAD', 'AUDITOR'] as const)(
+    '%s lee documentos, pero no ve ni descarga un contrato que subió Talento humano',
+    async (role) => {
+      const owner = await scenario.person('talento', ['TALENTO_HUMANO']);
+      const { id } = await scenario.upload(owner, pdfFile());
+      const reader = await scenario.person('lector', [role]);
+      const list = fileListResponseSchema.parse(
+        (await scenario.get('/v1/files', reader.session)).body,
+      );
+      expect(list.data.map((file) => file.id)).not.toContain(id);
+      expect(errorCode(await scenario.get(`/v1/files/${id}`, reader.session))).toBe(
+        'FILE_NOT_FOUND',
+      );
+      expect(errorCode(await scenario.post(`/v1/files/${id}/download-link`, reader.session))).toBe(
+        'FILE_NOT_FOUND',
+      );
+    },
+  );
 });
 
 describe('aislamiento entre empresas', () => {

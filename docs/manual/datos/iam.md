@@ -47,6 +47,7 @@ corren como su dueño (`migration_user`), que tiene políticas de **solo lectura
 | `status`              | text        | No   | `invited`   | `invited`, `active`, `locked` o `inactive` (ficha 17.2)                        |
 | `party_id`            | uuid        | Sí   |             | Tercero de la persona (M02, B13)                                               |
 | `position_id`         | uuid        | Sí   |             | Cargo (M00, B12); solo internas y activo al asignarlo. Da el jefe inmediato     |
+| `position_managed`    | boolean     | No   | false       | Talento Humano administra el cargo desde la ficha del colaborador (B51); Usuarios no lo cambia |
 | `mfa_required`        | boolean     | No   | true        | Segundo factor obligatorio (B09)                                               |
 | `last_login_at`       | timestamptz | Sí   |             | Último inicio de sesión                                                        |
 | `locked_until`        | timestamptz | Sí   |             | Bloqueo temporal de 15 minutos tras cinco fallos                               |
@@ -173,7 +174,7 @@ modificar, pero no borrar. Ninguna búsqueda sin empresa las necesita.
 
 ## iam_permissions · Catálogo de permisos (B10)
 
-Los 201 permisos del anexo G. **Es el mismo para todas las empresas**: no lleva `tenant_id` ni
+Los 229 permisos del anexo G. **Es el mismo para todas las empresas**: no lleva `tenant_id` ni
 seguridad por fila, porque no tiene datos de ninguna. Lo mantiene igual a `packages/contracts` la
 semilla (`pnpm db:seed`); la API solo lo lee. Un permiso que sale del catálogo queda con
 `deleted_at`. La tabla legible de qué tiene cada rol está en
@@ -280,6 +281,29 @@ modificar, pero no borrar (tampoco en `iam_permissions`).
 
 `revoked_reason` admite además `account_locked`: bloquear una cuenta desde la pantalla de
 usuarios cierra sus sesiones.
+
+## Estados de cuenta (B51, E2)
+
+Administración → Usuarios inactiva y reactiva cuentas internas, siempre con un motivo de 10 a 500
+caracteres que queda en la auditoría. Nadie actúa sobre su propia cuenta.
+
+- **Inactivar** (`iam.user.lock`): `status` pasa a `inactive` y se cierran sus sesiones con
+  `revoked_reason = account_deactivated` (migración `20261209000000_iam_account_deactivation`).
+  Se rechaza si la cuenta tiene ficha de colaborador activa (`position_managed`): el retiro se
+  registra en Talento Humano. También si es la última cuenta vigente con el rol
+  `ADMIN_PLATAFORMA`. Las cuentas del portal siguen en su propia pantalla.
+- **Reactivar** (`iam.user.reactivate`, solo `ADMIN_PLATAFORMA`; exige confirmar la identidad):
+  conserva `id`, `account_number` y `email`. La cuenta vuelve a `invited`, sin contraseña, sin
+  segundo factor y sin roles (cada rol retirado deja su `iam.role.revoke`), y recibe una
+  invitación nueva. Administración le asigna los roles de nuevo.
+- **Reingreso** (decisión 4): cuando Talento Humano contrata o registra a una persona con una
+  cuenta interna inactiva, recupera esa misma cuenta, de la misma forma y sin roles. La encuentra
+  por el correo de trabajo o porque la elige en «Cuenta existente». Si la persona tiene una
+  cuenta inactiva con otro correo, se pide usar ese correo.
+
+Acciones de auditoría: `iam.user.deactivate` e `iam.user.reactivate`. Eventos de seguridad, con
+alerta a Administración de la plataforma y a la Dirección: `iam.account.deactivated_by_admin` e
+`iam.account.reactivated`.
 
 ## iam_terms_acceptances · Términos aceptados en el portal (B30)
 

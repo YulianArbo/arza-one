@@ -48,3 +48,41 @@ describe('configuración validada al arrancar', () => {
     expect(error.message).not.toContain('valor-secreto-de-prueba');
   });
 });
+
+describe('llave de la firma electrónica al arrancar (B50, decisión 7)', () => {
+  const key = testEnv()['SIGNATURE_HMAC_KEY'] ?? '';
+
+  it('sin la llave, o con una corta, la API no arranca', () => {
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY: undefined }))).toEqual([
+      'SIGNATURE_HMAC_KEY: falta; es obligatoria',
+    ]);
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY: 'x'.repeat(31) }))).toHaveLength(1);
+  });
+
+  it('rechaza el valor de ejemplo', () => {
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY: 'Reemplazar'.repeat(4) }))).toEqual([
+      'SIGNATURE_HMAC_KEY: conserva el valor de ejemplo; genere una llave al azar',
+    ]);
+  });
+
+  it('no puede ser igual a CSRF_SECRET ni a FIELD_ENCRYPTION_KEY, y no muestra el valor', () => {
+    const csrf = testEnv()['CSRF_SECRET'] ?? '';
+    const cipher = testEnv()['FIELD_ENCRYPTION_KEY'] ?? '';
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY: csrf }))).toEqual([
+      'SIGNATURE_HMAC_KEY: es igual a CSRF_SECRET; cada secreto debe ser distinto',
+    ]);
+    const problems = problemsOf(testEnv({ SIGNATURE_HMAC_KEY: cipher }));
+    expect(problems).toEqual([
+      'SIGNATURE_HMAC_KEY: es igual a FIELD_ENCRYPTION_KEY; cada secreto debe ser distinto',
+    ]);
+    expect(new ConfigError(problems).message).not.toContain(cipher);
+  });
+
+  it('las llaves anteriores son opcionales y no repiten la actual', () => {
+    expect(loadConfig(testEnv()).SIGNATURE_HMAC_KEY_PREVIOUS).toEqual([]);
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY_PREVIOUS: `otra-${key}, ${key}` }))).toEqual([
+      'SIGNATURE_HMAC_KEY_PREVIOUS: repite la llave actual; ahí solo van las llaves anteriores',
+    ]);
+    expect(problemsOf(testEnv({ SIGNATURE_HMAC_KEY_PREVIOUS: 'corta' }))).toHaveLength(1);
+  });
+});

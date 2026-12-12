@@ -204,6 +204,7 @@ export const PORTAL_API: ApiRoutes = {
       data: [
         {
           id: '01999a00-0000-7000-8000-00000000a001',
+          account_number: 'C-0001',
           name: 'Ana Cliente',
           email: 'cliente@cliente.test',
           role: 'CLIENTE_ADMIN',
@@ -215,6 +216,7 @@ export const PORTAL_API: ApiRoutes = {
         },
         {
           id: '01999a00-0000-7000-8000-0000000fa501',
+          account_number: 'C-0002',
           name: 'Luis Cliente',
           email: 'luis.cliente.con.correo.largo@cliente-de-prueba.test',
           role: 'CLIENTE_USUARIO',
@@ -229,6 +231,7 @@ export const PORTAL_API: ApiRoutes = {
   },
   '/v1/portal/me': {
     body: {
+      account_number: 'C-0001',
       display_name: 'Ana Cliente',
       email: 'cliente@cliente.test',
       company: 'Demo Uno S.A.S.',
@@ -240,11 +243,33 @@ export const PORTAL_API: ApiRoutes = {
       version: 2,
     },
   },
+  '/v1/portal/me/privacy-requests': {
+    body: {
+      data: [
+        {
+          id: '01999a00-0000-7000-8000-0000000fb001',
+          code: 'PRV-2026-0001',
+          right: 'know',
+          kind: 'inquiry',
+          channel: 'portal',
+          status: 'received',
+          requester_name: 'Ana Cliente',
+          party: null,
+          received_at: '2026-11-20T15:00:00.000Z',
+          due_on: '2026-12-04',
+          overdue: false,
+          extended: false,
+          paused: false,
+          version: 1,
+        },
+      ],
+    },
+  },
 };
 
 /** Cada sección del portal y el texto que indica que ya cargó. */
 export const PORTAL_PAGES = [
-  { path: '/portal', ready: 'Bienvenido, Demo Uno S.A.S.' },
+  { path: '/portal', ready: 'Su espacio de cliente' },
   { path: '/portal/proyectos', ready: 'Portal de autogestión para clientes' },
   { path: `/portal/proyectos/${PORTAL_PROJECT}`, ready: 'Módulo de facturas' },
   { path: '/portal/por-aprobar', ready: 'Acta de entrega del módulo de facturas' },

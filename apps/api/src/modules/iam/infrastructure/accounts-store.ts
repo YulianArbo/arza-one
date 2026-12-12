@@ -14,7 +14,10 @@ export type SessionRevokeReason =
   | 'mfa_failures'
   | 'mfa_changed'
   | 'mfa_reset'
-  | 'account_locked';
+  | 'account_locked'
+  | 'offboarding'
+  | 'tenant_suspended'
+  | 'account_deactivated';
 
 export async function loadUser(
   transaction: TenantTransaction,

@@ -27,8 +27,14 @@ export const sequenceSchema = z.object({
   padding: z.number().int(),
   next_value: z.number().int().describe('Número que recibirá el siguiente registro'),
   next_code: z.string().describe('Código que recibirá el siguiente registro'),
+  editable: z
+    .boolean()
+    .describe('false en las series de cuentas U y C (B49): se ven, pero no se cambian'),
   version: z.number().int().positive(),
 });
+
+/** Series de números de cuenta (B49): sin año, de una letra y fuera del alcance del administrador. */
+export const ACCOUNT_NUMBER_SERIES = ['iam.user.internal', 'iam.user.portal'] as const;
 
 export const sequenceListResponseSchema = z.object({
   data: z.array(sequenceSchema).describe('Cada tipo con su año más reciente'),

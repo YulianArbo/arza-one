@@ -6,6 +6,12 @@ import { ZodSerializerInterceptor, ZodValidationPipe } from 'nestjs-zod';
 
 import { AssetModule } from './modules/asset/index.js';
 import { HrModule } from './modules/hr/index.js';
+import { SstModule } from './modules/sst/index.js';
+import { QmsModule } from './modules/qms/index.js';
+import { InnModule } from './modules/inn/index.js';
+import { DashboardModule } from './modules/dashboard/index.js';
+import { AiModule } from './modules/ai/index.js';
+import { WebModule } from './modules/web/index.js';
 import { AuditModule } from './modules/audit/index.js';
 import { ContractModule } from './modules/contract/index.js';
 import { ProjectModule } from './modules/project/index.js';
@@ -21,6 +27,7 @@ import { NtfModule } from './modules/ntf/index.js';
 import { PrivacyModule } from './modules/privacy/index.js';
 import { PurchaseModule } from './modules/purchase/index.js';
 import { WfModule } from './modules/wf/index.js';
+import { TenancyModule } from './modules/tenancy/index.js';
 import { AccessGuard } from './platform/access/access.guard.js';
 import { AuthorizationGuard } from './platform/access/authorization.guard.js';
 import { ClockModule } from './platform/clock/clock.js';
@@ -29,6 +36,8 @@ import type { Env } from './platform/config/env-schema.js';
 import { DatabaseModule } from './platform/database/database.module.js';
 import { ApiExceptionFilter } from './platform/errors/api-exception.filter.js';
 import { HealthModule } from './platform/health/health.module.js';
+import { NullCharacterPipe } from './platform/http/null-character.pipe.js';
+import { OpsModule } from './platform/ops/ops.module.js';
 import { LoggingModule } from './platform/logging/logging.module.js';
 import { QueueModule } from './platform/queues/queue.module.js';
 import { CsrfGuard } from './platform/security/csrf.guard.js';
@@ -58,6 +67,13 @@ const BUSINESS_MODULES = [
   PurchaseModule,
   AssetModule,
   HrModule,
+  SstModule,
+  QmsModule,
+  InnModule,
+  DashboardModule,
+  WebModule,
+  AiModule,
+  TenancyModule,
 ];
 
 /**
@@ -89,6 +105,7 @@ export class AppModule {
         ClockModule,
         QueueModule,
         HealthModule,
+        OpsModule,
         VersionModule,
         ...BUSINESS_MODULES,
       ],
@@ -97,6 +114,8 @@ export class AppModule {
         { provide: APP_GUARD, useClass: AccessGuard },
         { provide: APP_GUARD, useClass: CsrfGuard },
         { provide: APP_GUARD, useClass: AuthorizationGuard },
+        // B43: antes de validar, rechaza el carácter nulo que PostgreSQL no admite en un texto.
+        { provide: APP_PIPE, useClass: NullCharacterPipe },
         { provide: APP_PIPE, useClass: ZodValidationPipe },
         { provide: APP_INTERCEPTOR, useClass: ZodSerializerInterceptor },
         { provide: APP_FILTER, useClass: ApiExceptionFilter },

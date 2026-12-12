@@ -229,6 +229,24 @@ export const signatureEventSchema = z.object({
   hash: sha256Schema,
 });
 
+/**
+ * Protección de la cadena con la llave de la plataforma (B50, decisión 8): protegida (todos los
+ * eventos sellados), protegida desde una fecha (cadena anterior al bloque, sellada después), sin
+ * llave (anterior al bloque y sin sellar) o no coincide con la llave.
+ */
+export const chainProtectionStatusSchema = z.enum([
+  'protected',
+  'protected_since',
+  'unkeyed',
+  'mismatch',
+]);
+
+export const chainProtectionSchema = z.object({
+  status: chainProtectionStatusSchema,
+  /** Fecha del sello que protege la cadena; solo con protected_since. */
+  since: dateTimeSchema.nullable(),
+});
+
 export const envelopeSchema = z.object({
   id: z.uuid(),
   code: z.string().describe('FE-AAAA-NNNN'),
@@ -256,6 +274,8 @@ export const envelopeSchema = z.object({
   events: z.array(signatureEventSchema),
   /** La cadena de eventos está completa y ningún eslabón cambió. */
   chain_intact: z.boolean(),
+  /** Protección con la llave de la plataforma; null sin el permiso signature.evidence.read. */
+  chain_protection: chainProtectionSchema.nullable(),
   created_at: dateTimeSchema,
   version: versionSchema,
 });
@@ -273,5 +293,6 @@ export type EnvelopeDocumentRequest = z.infer<typeof envelopeDocumentRequestSche
 export type EnvelopeListQuery = z.infer<typeof envelopeListQuerySchema>;
 export type EnvelopeSigner = z.infer<typeof envelopeSignerSchema>;
 export type SignatureEvent = z.infer<typeof signatureEventSchema>;
+export type ChainProtectionView = z.infer<typeof chainProtectionSchema>;
 export type Envelope = z.infer<typeof envelopeSchema>;
 export type EnvelopeListResponse = z.infer<typeof envelopeListResponseSchema>;

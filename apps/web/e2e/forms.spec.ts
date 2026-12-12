@@ -101,6 +101,7 @@ const OUTPUT_VIEW = {
   body: '<p>{{codigo}}</p>',
   file: null,
   variables: ['codigo'],
+  source: null,
   published_by: null,
   actions: ['new_version'],
 };

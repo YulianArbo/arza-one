@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { bogotaToday, businessDeadline } from '../../../src/modules/core/index.js';
 import { followTicketClocks } from '../../../src/modules/service/index.js';
 import { systemClock } from '../../../src/platform/clock/clock.js';
 import { apiDatabase } from '../support/integration-database.js';
@@ -115,13 +116,36 @@ describe('resolver, reabrir y cerrar', () => {
     await scenario.stepOk(agent, id, 'resolve', { resolution: 'Se reconstruyó el índice.' });
     const resolved = await scenario.ticketOf(agent, id);
     expect(resolved).toMatchObject({ status: 'resolved', clock: 'stopped' });
-    expect(resolved.auto_close_at).not.toBeNull();
+    const firstDeadline = Date.parse(resolved.auto_close_at ?? '');
+    expect(firstDeadline).toBeGreaterThan(scenario.clock.now().getTime());
 
+    const nextWorkday = await scenario.inTenant((tx) =>
+      businessDeadline(tx, bogotaToday(scenario.clock.now()), 1),
+    );
+    scenario.clock.advance(
+      Date.parse(`${nextWorkday}T12:00:00-05:00`) - scenario.clock.now().getTime(),
+    );
+    agent = await scenario.refresh(agent);
     await scenario.stepOk(agent, id, 'reopen', { reason: 'El reporte volvió a fallar.' });
-    expect((await scenario.ticketOf(agent, id)).status).toBe('in_progress');
+    expect(await scenario.ticketOf(agent, id)).toMatchObject({
+      status: 'in_progress',
+      auto_close_at: null,
+    });
     await scenario.stepOk(agent, id, 'resolve', { resolution: 'Se corrigió la consulta.' });
 
-    scenario.advance(10 * 24 * 60);
+    const closeDay = await scenario.inTenant((tx) =>
+      businessDeadline(tx, bogotaToday(scenario.clock.now()), 5),
+    );
+    const deadline = Date.parse(`${closeDay}T23:59:00-05:00`);
+    expect((await scenario.ticketOf(agent, id)).auto_close_at).toBe(
+      new Date(deadline).toISOString(),
+    );
+    expect(deadline).toBeGreaterThan(firstDeadline);
+
+    // El plazo depende de festivos, horario y hora de cierre, no de diez días corridos.
+    scenario.clock.advance(deadline - scenario.clock.now().getTime() - 1);
+    expect((await scenario.clockWork()).closed).toBe(0);
+    scenario.clock.advance(1);
     expect((await scenario.clockWork()).closed).toBeGreaterThanOrEqual(1);
     agent = await scenario.refresh(agent);
     const closed = await scenario.ticketOf(agent, id);

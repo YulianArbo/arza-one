@@ -2,13 +2,16 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   PARAMETER_DEFINITIONS,
   PARAMETER_VALUE_SCHEMAS,
+  DEFAULT_LABOR_RULES,
   discountCapSchema,
   isParameterKey,
+  laborRulesSchema,
   pqrsfTermsSchema,
   purchaseTiersSchema,
   workScheduleSchema,
   type CreateParameterVersionRequest,
   type DiscountCap,
+  type LaborRules,
   type PqrsfTerms,
   type PurchaseTiers,
   type ParameterHistoryResponse,
@@ -226,4 +229,31 @@ export async function purchaseTiersOn(
   const versions = await versionsOf(tx, 'purchase.approval_tiers');
   const { current } = currentAndScheduled(versions, date);
   return current === null ? null : purchaseTiersSchema.parse(current.row.value);
+}
+
+/**
+ * Reglas laborales vigentes ese día (B36): jornada, topes de horas extras, vacaciones por año y
+ * término de defensa del proceso disciplinario. Si la empresa aún no tiene el parámetro, rigen los valores
+ * iniciales aprobados (decisiones 4, 5 y 8).
+ */
+export async function laborRulesOn(tx: TenantTransaction, date: string): Promise<LaborRules> {
+  const versions = await versionsOf(tx, 'hr.labor_rules');
+  const { current } = currentAndScheduled(versions, date);
+  return laborRulesSchema.parse(
+    current === null ? DEFAULT_LABOR_RULES : withLegalDefenseTerm(current.row.value),
+  );
+}
+
+/** Mínimo legal del término de defensa: art. 115 del CST, Ley 2466 de 2025 (B51, decisión 45). */
+const LEGAL_DEFENSE_DAYS = 5;
+
+/**
+ * Las versiones guardadas antes del B51 pueden traer menos de cinco días: se leen con el mínimo
+ * legal, sin reescribir el historial del parámetro. La próxima versión que se guarde ya lo exige.
+ */
+function withLegalDefenseTerm(value: unknown): unknown {
+  if (typeof value !== 'object' || value === null) return value;
+  const days: unknown = Reflect.get(value, 'disciplinary_notice_days');
+  if (typeof days !== 'number' || days >= LEGAL_DEFENSE_DAYS) return value;
+  return { ...value, disciplinary_notice_days: LEGAL_DEFENSE_DAYS };
 }

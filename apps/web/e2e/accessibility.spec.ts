@@ -27,8 +27,13 @@ const ME = {
   last_login_at: null,
   password_changed_at: null,
   has_photo: false,
+  account_number: 'U-0001',
 };
-const PROFILE_API: ApiRoutes = { '/v1/me': { body: ME }, '/v1/me/mfa': { body: MFA } };
+const PROFILE_API: ApiRoutes = {
+  '/v1/me': { body: ME },
+  '/v1/me/mfa': { body: MFA },
+  '/v1/hr/me': { body: { employment: null } },
+};
 
 // Pantallas de B04, B08 y B09, el texto que indica que terminaron de cargar, la sesión simulada y
 // las respuestas de la API que necesitan.
@@ -37,8 +42,8 @@ const PAGES = [
   { path: '/app', ready: 'Mis tareas' },
   { path: '/app/estado-del-sistema', ready: 'Todo funciona' },
   { path: '/app/sistema-de-diseno', ready: 'Estados de pantalla' },
-  { path: '/app/calidad', ready: 'Este módulo está en construcción' },
-  { path: '/portal', ready: 'Bienvenido, Demo Uno S.A.S.', session: 'portal', api: PORTAL_API },
+  { path: '/app/direccion', ready: 'Tablero gerencial' },
+  { path: '/portal', ready: 'Su espacio de cliente', session: 'portal', api: PORTAL_API },
   { path: '/iniciar-sesion', ready: '¿Olvidó su contraseña?', session: 'none' },
   { path: '/recuperar-contrasena', ready: 'Enviar enlace', session: 'none' },
   { path: `/activar-cuenta#token=${TOKEN}`, ready: 'Activar cuenta', session: 'none' },

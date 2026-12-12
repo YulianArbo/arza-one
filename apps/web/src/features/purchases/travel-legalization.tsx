@@ -14,7 +14,9 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { formatPesos } from '../crm/labels';
 import { SourceUpload } from '../documents/source-upload';
+import { SupportButton } from '../files/support-button';
 import { LedgerField, problemsOf, useValues } from '../finance/ledger-ui';
+import { usePermissions } from '../session/permissions';
 import { PurchaseButton, usePurchaseAction } from './purchase-ui';
 
 // Legalización de un viaje aprobado (B33, FT-ADM-004): el viajero registra cada gasto con su
@@ -57,6 +59,19 @@ export function TravelLegalization(props: {
   );
 }
 
+/** El soporte lo abre quien lee las compras, aunque lo haya subido el viajero. */
+function ExpenseSupport(props: {
+  readonly expense: TravelRequest['expenses'][number];
+}): JSX.Element | null {
+  if (!usePermissions().can('purchase.read')) return null;
+  return (
+    <SupportButton
+      path={`/v1/travel-expenses/${props.expense.id}`}
+      context={props.expense.concept}
+    />
+  );
+}
+
 export function ExpenseTable(props: {
   readonly travel: TravelRequest;
   readonly editable?: boolean;
@@ -74,6 +89,7 @@ export function ExpenseTable(props: {
             <td className="p-2">{expense.concept}</td>
             <td className="p-2">{formatPesos(expense.amount)}</td>
             <td className="p-2">
+              <ExpenseSupport expense={expense} />
               {props.editable === true ? (
                 <PurchaseButton
                   label="Quitar"

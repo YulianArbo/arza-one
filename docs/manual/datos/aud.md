@@ -177,3 +177,16 @@ Eventos de seguridad de B11:
 | Tipo | Gravedad | Cuándo |
 | --- | --- | --- |
 | `audit.chain.broken` | critical | La verificación encontró un evento alterado, faltante o de más; `detail` dice el lugar y el problema |
+
+Acciones y eventos de seguridad de B51 (E2, estados de cuenta): `iam.user.deactivate` (con el
+motivo y las sesiones cerradas) e `iam.user.reactivate` (con el motivo, si la pidió Administración
+o fue un reingreso, y cuántos roles se retiraron; cada rol deja además su `iam.role.revoke`).
+
+| Tipo | Gravedad | Cuándo |
+| --- | --- | --- |
+| `iam.account.deactivated_by_admin` | high | Un administrador inactivó la cuenta y cerró sus sesiones |
+| `iam.account.reactivated` | high | Una cuenta inactiva volvió invitada, sin roles (por Administración o por reingreso) |
+
+Acciones de B51 (E3, historia laboral): `hr.file.attach`, `hr.file.update`, `hr.file.review`,
+`hr.file.submit` y `hr.file.withdraw` (sobre la fila del ítem, con el estado anterior y el nuevo, y
+el motivo de un rechazo o un retiro), y `hr.position.file_requirements` sobre el cargo (`core_position`). En E3.2, `hr.employee.photo_update` y `hr.employee.photo_remove` sobre la ficha (`hr_employee`). En E4.1, `hr.contract.document_attach` sobre la ficha, con el contrato y el archivo. En E4.2, sobre la modificación (`hr_contract_amendment`): `hr.contract.amendment_prepare` y `hr.contract.amendment_cancel` de Talento Humano, y `hr.contract.amendment_signed`, `hr.contract.amendment_apply` y `hr.contract.amendment_close` del sistema. En E5.1, sobre el certificado (`hr_employment_certificate`): `hr.employment_certificate.issue` de Talento Humano, `hr.employment_certificate.link_issue` y `hr.employment_certificate.mail` del sistema, y `hr.employment_certificate.link_open` y `hr.employment_certificate.link_download` anónimas, desde el enlace del correo. En E5.2, `hr.employee.change.decide` indica con `applied` si el cambio quedó aplicado; el cambio en Terceros deja `party.update` o `party.bank_account.create` en la misma transacción, sin el valor pedido.

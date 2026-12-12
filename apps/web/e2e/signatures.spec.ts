@@ -1,3 +1,4 @@
+import type { Envelope, EnvelopeSigner } from '@arza/contracts';
 import type { Page } from '@playwright/test';
 
 import { mockApi, type ApiRoutes } from './support/api-mock';
@@ -35,7 +36,7 @@ const VIEW = {
   signed_copy: false,
 };
 
-function signer(overrides: object): object {
+function signer(overrides: Partial<EnvelopeSigner>): EnvelopeSigner {
   return {
     id: '01999a00-0000-7000-8000-0000000e0101',
     kind: 'client',
@@ -57,7 +58,7 @@ function signer(overrides: object): object {
   };
 }
 
-const ENVELOPE_VIEW = {
+const ENVELOPE_VIEW: Envelope = {
   id: ENVELOPE,
   code: 'FE-2026-0001',
   source: 'contract',
@@ -103,6 +104,7 @@ const ENVELOPE_VIEW = {
     },
   ],
   chain_intact: true,
+  chain_protection: { status: 'protected', since: null },
   created_at: '2026-10-30T15:00:00.000Z',
   version: 3,
 };
@@ -272,6 +274,11 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(item.path);
         if (item.tab !== null) await page.getByRole('tab', { name: item.tab }).click();
         await expect(page.getByRole('button', { name: item.ready }).first()).toBeVisible();
+        if (item.tab === 'Firmas') {
+          await expect(
+            page.getByText('Cadena íntegra y protegida con la llave de la plataforma'),
+          ).toBeVisible();
+        }
         expect(await accessibilityViolations(page)).toEqual([]);
         expect(consoleErrors).toEqual([]);
       });

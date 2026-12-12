@@ -10,6 +10,7 @@ const POSITION = '01999a00-0000-7000-8000-00000000e201';
 
 const USER = {
   id: LUIS,
+  account_number: 'U-0002',
   email: 'luis@demo-uno.test',
   display_name: 'Luis Gómez',
   kind: 'internal',
@@ -47,6 +48,7 @@ const ADMIN_API: ApiRoutes = {
       created_at: '2026-10-01T14:00:00.000Z',
       version: 2,
       position: { id: POSITION, name: 'Director General', is_active: true },
+      position_managed: false,
       assignments: [],
       security: { second_factor: true, mfa_required: true, active_sessions: 1, locked_until: null },
     },
@@ -79,8 +81,8 @@ const ADMIN_API: ApiRoutes = {
     body: {
       generated_at: '2026-10-09T15:00:00.000Z',
       unused_days: 60,
-      totals: { users: 1, active: 1, unused: 0, without_roles: 0 },
-      users: [{ ...USER, unused: false }],
+      totals: { users: 1, active: 1, unused: 0, without_roles: 0, without_second_factor: 0 },
+      users: [{ ...USER, unused: false, second_factor: true }],
     },
   },
 };

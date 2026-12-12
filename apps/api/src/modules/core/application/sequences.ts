@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  ACCOUNT_NUMBER_SERIES,
   formatBusinessCode,
   type CreateSequenceRequest,
   type Sequence as SequenceView,
@@ -83,6 +84,25 @@ export async function raisePlainSequence(
   await raiseNextValue(tx, sequence.key, used + 1);
 }
 
+const ACCOUNT_SERIES: readonly string[] = ACCOUNT_NUMBER_SERIES;
+
+/** Serie de números de cuenta (U-0001, C-0001): se ve en la lista, pero no se edita (B49). */
+function accountSeriesView(sequence: Sequence): SequenceView {
+  const width = Math.max(sequence.padding, String(sequence.nextValue).length);
+  return {
+    id: sequence.id,
+    key: sequence.key,
+    name: sequence.name,
+    prefix: sequence.prefix,
+    year: sequence.year,
+    padding: sequence.padding,
+    next_value: sequence.nextValue,
+    next_code: `${sequence.prefix}-${String(sequence.nextValue).padStart(width, '0')}`,
+    editable: false,
+    version: sequence.version,
+  };
+}
+
 function sequenceView(sequence: Sequence): SequenceView {
   return {
     id: sequence.id,
@@ -98,6 +118,7 @@ function sequenceView(sequence: Sequence): SequenceView {
       sequence.nextValue,
       sequence.padding,
     ),
+    editable: true,
     version: sequence.version,
   };
 }
@@ -120,16 +141,23 @@ export class SequencesUseCase {
     @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
-  /** Cada tipo con su año más reciente. Los consecutivos sin año los administra su módulo. */
+  /**
+   * Cada tipo con su año más reciente y, al final, las series de cuentas, solo para consulta. Los
+   * demás consecutivos sin año los administra su módulo.
+   */
   async list(principal: Principal): Promise<SequenceView[]> {
-    const rows = await this.database.withTenant(principal, (tx) =>
-      tx.sequence.findMany({
+    const [rows, accounts] = await this.database.withTenant(principal, async (tx) => [
+      await tx.sequence.findMany({
         where: { yearly: true, deletedAt: null },
         orderBy: [{ key: 'asc' }, { year: 'desc' }],
       }),
-    );
+      await tx.sequence.findMany({
+        where: { key: { in: [...ACCOUNT_SERIES] }, deletedAt: null },
+        orderBy: { key: 'asc' },
+      }),
+    ]);
     const latest = rows.filter((row, index) => rows[index - 1]?.key !== row.key);
-    return latest.map(sequenceView);
+    return [...latest.map(sequenceView), ...accounts.map(accountSeriesView)];
   }
 
   async create(
@@ -139,7 +167,10 @@ export class SequencesUseCase {
   ): Promise<string> {
     const at = this.clock.now();
     return this.database.withTenant(principal, async (tx) => {
-      if ((await tx.sequence.count({ where: { key: input.key } })) > 0) throw codeTaken();
+      const reserved = ACCOUNT_SERIES.includes(input.key);
+      if (reserved || (await tx.sequence.count({ where: { key: input.key } })) > 0) {
+        throw codeTaken();
+      }
       const sequence = await tx.sequence.create({
         data: {
           tenantId: principal.tenantId,

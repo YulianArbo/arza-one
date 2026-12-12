@@ -7,6 +7,7 @@ import {
   hrefFor,
   isActive,
   navigationPermissions,
+  parentModuleFor,
   visibleNavigation,
   type NavigationItem,
 } from './navigation';
@@ -50,13 +51,18 @@ describe('menú por permisos (permiso denegado, 16.3)', () => {
 
   it('un grupo sin módulos visibles no se muestra', () => {
     const groups = visibleNavigation(new Set()).map((group) => group.label);
-    expect(groups).toEqual(['Módulos', 'Plataforma']);
+    expect(groups).toEqual(['Inicio', 'Gobierno']);
     const onlyModules = visibleNavigation(new Set(['contract.read']));
     expect(onlyModules.every((group) => group.items.length > 0)).toBe(true);
   });
 
   it('con todos los permisos del menú se ven todos los módulos', () => {
-    expect(visibleSlugs([...navigationPermissions()])).toHaveLength(19); // B13 agrega Terceros; B14, Archivos; B17, Privacidad; B33, Compras.
+    expect(visibleSlugs([...navigationPermissions()])).toHaveLength(23); // B13 agrega Terceros; B14, Archivos; B17, Privacidad; B33, Compras; B36, Mi espacio; B41, Sitio web; B47, Asistente.
+  });
+
+  it('«Mi espacio» aparece a todo colaborador que ve su ficha (B36)', () => {
+    expect(visibleSlugs(['hr.employee.read'])).toContain('mi-espacio');
+    expect(visibleSlugs(['wf.task.work'])).not.toContain('mi-espacio');
   });
 
   it('«Compras» aparece a quien lee el módulo o pide lo suyo (B33)', () => {
@@ -65,6 +71,49 @@ describe('menú por permisos (permiso denegado, 16.3)', () => {
     expect(visibleSlugs(['purchase.travel.request'])).toContain('compras');
     expect(visibleSlugs(['asset.read'])).toContain('compras');
     expect(visibleSlugs(['finance.ledger.read'])).not.toContain('compras');
+  });
+});
+
+describe('asistente en el menú (B47)', () => {
+  it('muestra el asistente a quien lo usa o lo gobierna', () => {
+    expect(visibleSlugs(['ai.assist.use'])).toContain('asistente');
+    expect(visibleSlugs(['ai.request.read'])).toContain('asistente');
+    expect(visibleSlugs(['portal.ticket.read'])).not.toContain('asistente');
+  });
+});
+
+describe('grupos del menú (B22B)', () => {
+  it('agrupa los módulos como los bocetos de B22B, cada uno en un solo grupo', () => {
+    const groups = visibleNavigation(navigationPermissions()).map((group) => ({
+      label: group.label,
+      slugs: group.items.map((entry) => entry.slug),
+    }));
+    expect(groups).toEqual([
+      { label: 'Inicio', slugs: [''] },
+      { label: 'Trabajo diario', slugs: ['mis-tareas', 'mi-espacio', 'asistente'] },
+      {
+        label: 'Clientes y operación',
+        slugs: ['terceros', 'comercial', 'contratos', 'proyectos', 'servicio'],
+      },
+      {
+        label: 'Gestión interna',
+        slugs: ['compras', 'finanzas', 'talento-y-sst', 'documentos', 'archivos'],
+      },
+      {
+        label: 'Gobierno',
+        slugs: [
+          'direccion',
+          'calidad',
+          'innovacion',
+          'sitio-web',
+          'privacidad',
+          'administracion',
+          'auditoria',
+          'estado-del-sistema',
+          'sistema-de-diseno',
+        ],
+      },
+    ]);
   });
 });
 
@@ -80,6 +129,15 @@ describe('direcciones y ruta de navegación', () => {
     expect(isActive(item('comercial'), '/app/comercialx')).toBe(false);
     expect(isActive(item(''), '/app')).toBe(true);
     expect(isActive(item(''), '/app/comercial')).toBe(false);
+  });
+
+  it('«Volver a» lleva al módulo solo desde sus páginas internas', () => {
+    expect(parentModuleFor('/app/compras/solicitudes')?.label).toBe('Compras');
+    expect(parentModuleFor('/app/compras/activos/mantenimientos')?.label).toBe('Compras');
+    expect(parentModuleFor('/app/compras')).toBeUndefined();
+    expect(parentModuleFor('/app/compras/')).toBeUndefined();
+    expect(parentModuleFor('/app')).toBeUndefined();
+    expect(parentModuleFor('/app/no-existe/algo')).toBeUndefined();
   });
 
   it('la ruta muestra Inicio y el módulo actual', () => {

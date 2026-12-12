@@ -20,6 +20,7 @@ const VALID = {
   S3_SECRET_KEY: 'ficticia',
   CLAMAV_HOST: 'localhost',
   GOTENBERG_URL: 'http://localhost:3001',
+  SIGNATURE_HMAC_KEY: 'ficticia-firma-ficticia-firma-ficticia-firma',
 };
 
 function problemsOf(raw: Record<string, string | undefined>): readonly string[] {
@@ -31,6 +32,36 @@ function problemsOf(raw: Record<string, string | undefined>): readonly string[] 
   }
   return [];
 }
+
+describe('certificado del sello de los PDF firmados (B43)', () => {
+  it('fuera de producción puede faltar: se usa uno temporal', () => {
+    expect(problemsOf(VALID)).toEqual([]);
+  });
+
+  it('en producción es obligatorio, con su clave', () => {
+    const problems = problemsOf({ ...VALID, APP_ENV: 'production', NODE_ENV: 'production' });
+    expect(problems).toEqual([
+      'PDF_SEAL_PKCS12: falta; es obligatoria',
+      'PDF_SEAL_PASSPHRASE: falta; es obligatoria',
+    ]);
+  });
+
+  it('no acepta el certificado sin su clave', () => {
+    expect(problemsOf({ ...VALID, PDF_SEAL_PKCS12: 'ZmljdGljaW8=' })).toEqual([
+      'PDF_SEAL_PASSPHRASE: falta; es obligatoria',
+    ]);
+  });
+
+  it('el certificado debe venir en base64', () => {
+    const problems = problemsOf({
+      ...VALID,
+      PDF_SEAL_PKCS12: 'no es base64 ***',
+      PDF_SEAL_PASSPHRASE: 'ficticia',
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^PDF_SEAL_PKCS12: .+/);
+  });
+});
 
 describe('configuración del worker', () => {
   it('acepta una configuración completa y aplica los valores por defecto', () => {
@@ -58,5 +89,36 @@ describe('configuración del worker', () => {
     const problems = problemsOf({ ...VALID, SMTP_PORT: 'veinticinco', WORKER_CONCURRENCY: '0' });
     expect(problems.join('\n')).toMatch(/SMTP_PORT: .+/);
     expect(problems.join('\n')).toMatch(/WORKER_CONCURRENCY: .+/);
+  });
+});
+
+describe('llave de la firma electrónica (B50, decisión 7)', () => {
+  it('sin la llave el worker no arranca', () => {
+    expect(problemsOf({ ...VALID, SIGNATURE_HMAC_KEY: undefined })).toEqual([
+      'SIGNATURE_HMAC_KEY: falta; es obligatoria',
+    ]);
+  });
+
+  it('rechaza una llave corta o con el valor de ejemplo, sin mostrarla', () => {
+    const short = problemsOf({ ...VALID, SIGNATURE_HMAC_KEY: 'corta' });
+    const example = problemsOf({
+      ...VALID,
+      SIGNATURE_HMAC_KEY: 'REEMPLAZAR-REEMPLAZAR-REEMPLAZAR-REEMPLAZAR',
+    });
+    expect(short).toHaveLength(1);
+    expect(short[0]).toMatch(/^SIGNATURE_HMAC_KEY: /u);
+    expect(example).toEqual([
+      'SIGNATURE_HMAC_KEY: conserva el valor de ejemplo; genere una llave al azar',
+    ]);
+    expect([...short, ...example].join(' ')).not.toMatch(/corta|REEMPLAZAR-/u);
+  });
+
+  it('acepta llaves anteriores separadas por comas, pero no la actual entre ellas', () => {
+    const previous = 'ficticia-anterior-ficticia-anterior-ficticia';
+    const config = loadWorkerConfig({ ...VALID, SIGNATURE_HMAC_KEY_PREVIOUS: ` ${previous} ,` });
+    expect(config.SIGNATURE_HMAC_KEY_PREVIOUS).toEqual([previous]);
+    expect(problemsOf({ ...VALID, SIGNATURE_HMAC_KEY_PREVIOUS: VALID.SIGNATURE_HMAC_KEY })).toEqual(
+      ['SIGNATURE_HMAC_KEY_PREVIOUS: repite la llave actual; ahí solo van las llaves anteriores'],
+    );
   });
 });

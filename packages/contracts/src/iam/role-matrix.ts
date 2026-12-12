@@ -30,7 +30,9 @@ const MATRIX_COLUMNS = [
 
 export type InternalRoleCode = (typeof MATRIX_COLUMNS)[number];
 export type PortalRoleCode = 'CLIENTE_ADMIN' | 'CLIENTE_USUARIO';
-export type SystemRoleCode = InternalRoleCode | PortalRoleCode;
+/** Rol que solo existe en la empresa que opera la plataforma (B48, decisión 1). */
+export type PlatformRoleCode = 'OPERADOR_PLATAFORMA';
+export type SystemRoleCode = InternalRoleCode | PortalRoleCode | PlatformRoleCode;
 
 /**
  * Matriz del numeral 15.3: C crear y editar, L leer, A aprobar, P solo lo propio, - sin acceso.
@@ -56,6 +58,7 @@ const MATRIX: Readonly<Record<string, string>> = {
   web: '   LA C  L  C  -  -  -  -  -  -  -  CA -  L',
   privacy: 'LA -  L  -  -  -  -  -  -  -  -  CA P  L',
   audit: ' L  L  L  -  -  -  -  -  -  -  -  L  -  L',
+  ai: '    L  CA CA L  L  L  L  L  L  L  L  L  L  L',
 };
 
 /** Permisos sensibles (nivel restricted) y su porqué en el numeral 15.2. */
@@ -64,7 +67,23 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
   // Las compras del tramo alto las aprueba solo la Dirección (decisión 2 del B33).
   // El salario exacto lo ven Talento humano, la Dirección y el Contador (ficha 17.13, decisión 7
   // del B35).
-  DIRECCION: ['party.due_diligence.approve', 'purchase.request.approve_high', 'hr.salary.read'],
+  // Los comunicados del acceso los publica también la Dirección (decisión del dueño, B36A).
+  // La exportación completa de la empresa la pide y la descarga solo la Dirección (B48, decisión 3).
+  DIRECCION: [
+    'party.due_diligence.approve',
+    'purchase.request.approve_high',
+    'hr.salary.read',
+    'core.announcement.manage',
+    'core.tenant.export',
+    // Autoriza el retiro de soportes de la historia laboral; para eso debe poder verla (B51,
+    // decisión 25).
+    'hr.file.read',
+    // Resuelve las impugnaciones de las decisiones disciplinarias: alguien distinto de Talento
+    // humano, que decide el caso (B51, decisión 55).
+    'hr.disciplinary.review',
+  ],
+  // Quien administra la plataforma vigila el uso del asistente (B47, decisión 6).
+  ADMIN_PLATAFORMA: ['ai.request.read'],
   // Las cuentas bancarias de terceros se registran y aprueban en finanzas (doble aprobación).
   ADMIN_FINANCIERO: [
     'party.bank_account.read',
@@ -81,12 +100,17 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'hr.salary.read',
   ],
   TALENTO_HUMANO: ['hr.file.read', 'hr.salary.read'],
+  // La Coordinación de Calidad diligencia la verificación de RE-GTH-002: consulta las fichas y su
+  // historia laboral, sin salario (B51, decisión 13).
+  CALIDAD: ['hr.employee.read', 'hr.file.read'],
   // «Incluidos los conceptos de aptitud; nunca diagnósticos».
   SST: ['sst.medical.read', 'sst.medical.manage'],
-  // «Solo lectura de evidencias y auditoría».
-  AUDITOR: ['audit.event.export'],
+  // «Solo lectura de evidencias y auditoría». El registro de usos del asistente es evidencia (B47).
+  AUDITOR: ['audit.event.export', 'ai.request.read'],
   // Las PQRSF sobre datos personales se le trasladan (B29, decisión 5): debe poder abrirlas.
-  OFICIAL_DATOS: ['service.pqrsf.read'],
+  // Activa los usos del asistente tras la evaluación de impacto y revisa su registro (B47,
+  // decisiones 6 y 7).
+  OFICIAL_DATOS: ['service.pqrsf.read', 'ai.use_case.manage', 'ai.request.read'],
 };
 
 /**
@@ -101,13 +125,17 @@ const WITHHELD: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCod
   // El acta de entrega tiene valor ante el cliente: la envía el líder del proyecto o un Líder
   // técnico, no cualquier miembro del equipo (decisión 2 del B27).
   EQUIPO_PROYECTO: ['project.deliverable.submit'],
+  // Calidad prepara el acta de revisión por la dirección; la aprueba solo la Dirección (decisión 5
+  // del B39).
+  CALIDAD: ['qms.review.approve'],
 };
 
 /**
  * Permisos de lectura que todo rol interno tiene, lo lea o no en la matriz: la base de conocimiento
- * es el manual de usuario de la plataforma (capítulo 22) y la ayuda del equipo (decisión 10 del B29).
+ * es el manual de usuario de la plataforma (capítulo 22) y la ayuda del equipo (decisión 10 del B29);
+ * las lecciones aprendidas son conocimiento de todo el personal (decisión 3 del B38).
  */
-const EVERY_INTERNAL_ROLE: readonly PermissionCode[] = ['service.kb.read'];
+const EVERY_INTERNAL_ROLE: readonly PermissionCode[] = ['service.kb.read', 'qms.lesson.read'];
 
 /** Solo por permiso nominal además del rol (numeral 15.4, clasificación): ningún rol lo trae. */
 export const NOMINAL_ONLY_PERMISSIONS: readonly PermissionCode[] = ['doc.restricted.read'];
@@ -177,12 +205,22 @@ const PORTAL_GRANTS: Readonly<Record<PortalRoleCode, readonly RoleGrant[]>> = {
   ).map((code) => ({ code, own: permissionDefinition(code).ownField !== null })),
 };
 
+/**
+ * El operador de la plataforma solo administra las fichas de las empresas (B48, decisiones 1 y 2):
+ * no recibe nada de la matriz. Si además trabaja en la empresa, tiene también otro rol.
+ */
+const PLATFORM_GRANTS: readonly RoleGrant[] = (
+  PERMISSION_GROUPS.find((group) => group.key === 'platform')?.entries.map((entry) => entry[0]) ??
+  []
+).map((code) => ({ code, own: false }));
+
 function isPortalRole(code: SystemRoleCode): code is PortalRoleCode {
   return code === 'CLIENTE_ADMIN' || code === 'CLIENTE_USUARIO';
 }
 
 /** Permisos con que nace un rol del sistema. */
 export function systemRoleGrants(code: SystemRoleCode): readonly RoleGrant[] {
+  if (code === 'OPERADOR_PLATAFORMA') return PLATFORM_GRANTS;
   return isPortalRole(code) ? PORTAL_GRANTS[code] : internalGrants(code);
 }
 

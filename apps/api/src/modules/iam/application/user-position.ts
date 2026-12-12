@@ -81,11 +81,17 @@ export class UserPositionUseCase {
   ): Promise<string | null> {
     const user = await tx.user.findFirst({
       where: { id: target.id, deletedAt: null },
-      select: { kind: true, positionId: true, version: true },
+      select: { kind: true, positionId: true, positionManaged: true, version: true },
     });
     if (user === null || user.kind === 'service') throw userNotFound();
     if (user.kind !== 'internal') {
       throw userStateInvalid('Solo las personas internas ocupan un cargo del organigrama.');
+    }
+    // B51, decisión 3: el cargo de quien tiene ficha lo cambia Talento Humano desde la ficha.
+    if (user.positionManaged) {
+      throw userStateInvalid(
+        'El cargo de esta persona lo administra Talento Humano desde su ficha de colaborador.',
+      );
     }
     if (user.version !== target.version) throw versionConflict();
     return user.positionId;

@@ -74,9 +74,106 @@ export const NOTIFICATION_KINDS = {
     label: 'Novedad o plazo de una PQRSF',
     variables: ['nombre', 'pqrsf', 'novedad'],
   },
+  hr_certificate_ready: {
+    label: 'Certificado laboral disponible',
+    variables: ['nombre'],
+  },
   hr_onboarding_task: {
     label: 'Le corresponde una tarea de inducción',
     variables: ['nombre', 'tarea', 'vence'],
+  },
+  hr_leave_update: {
+    label: 'Novedad de una solicitud de ausencia',
+    variables: ['nombre', 'novedad'],
+  },
+  hr_overtime_update: {
+    label: 'Novedad de una solicitud de horas extras',
+    variables: ['nombre', 'novedad'],
+  },
+  hr_review_update: {
+    label: 'Su evaluación de desempeño está lista',
+    variables: ['nombre'],
+  },
+  hr_disciplinary_notice: {
+    label: 'Citación de Talento humano',
+    variables: ['nombre', 'fecha'],
+  },
+  hr_disciplinary_update: {
+    label: 'Memorando o impugnación disciplinaria',
+    variables: ['nombre', 'novedad'],
+  },
+  hr_offboarding_task: {
+    label: 'Le corresponde una tarea de un retiro',
+    variables: ['nombre', 'tarea', 'fecha'],
+  },
+  // Seguridad y salud en el trabajo (B37).
+  sst_report_received: {
+    label: 'Llegó un reporte de seguridad y salud',
+    variables: ['nombre', 'reporte', 'lugar'],
+  },
+  sst_arl_due: {
+    label: 'Accidente de trabajo por reportar a la ARL',
+    variables: ['nombre', 'codigo', 'fecha'],
+  },
+  sst_exam_due: {
+    label: 'Evaluación médica ocupacional por vencer',
+    variables: ['nombre', 'fecha'],
+  },
+  sst_task_assigned: {
+    label: 'Le corresponde una tarea de seguridad y salud',
+    variables: ['nombre', 'tarea', 'fecha'],
+  },
+  sst_complaint_received: {
+    label: 'Queja nueva para el Comité de Convivencia',
+    variables: ['nombre', 'codigo'],
+  },
+  // Calidad y mejora continua (B38).
+  qms_nonconformity_reported: {
+    label: 'Se registró una no conformidad',
+    variables: ['nombre', 'codigo', 'origen'],
+  },
+  qms_action_assigned: {
+    label: 'Le corresponde una acción correctiva o de mejora',
+    variables: ['nombre', 'codigo', 'fecha'],
+  },
+  qms_action_to_verify: {
+    label: 'Una acción espera la verificación de su eficacia',
+    variables: ['nombre', 'codigo'],
+  },
+  qms_action_overdue: {
+    label: 'Una acción de calidad está vencida',
+    variables: ['nombre', 'codigo', 'fecha'],
+  },
+  // Auditorías, indicadores y revisión por la dirección (B39, decisión 11).
+  qms_audit_assigned: {
+    label: 'Le corresponde una auditoría interna',
+    variables: ['nombre', 'codigo', 'fecha'],
+  },
+  qms_indicator_due: {
+    label: 'Un indicador espera su medición',
+    variables: ['nombre', 'codigo', 'periodo'],
+  },
+  qms_review_to_approve: {
+    label: 'Un acta de revisión por la dirección espera su aprobación',
+    variables: ['nombre', 'codigo'],
+  },
+  // Privacidad (B42, decisión 11).
+  prv_request_received: {
+    label: 'Llegó una solicitud de un titular de datos',
+    variables: ['nombre', 'codigo', 'fecha'],
+  },
+  prv_request_due: {
+    label: 'Una solicitud de titular está por vencer o venció',
+    variables: ['nombre', 'codigo', 'fecha', 'novedad'],
+  },
+  prv_incident_due: {
+    label: 'Un incidente de datos personales espera su reporte a la SIC',
+    variables: ['nombre', 'codigo', 'fecha', 'novedad'],
+  },
+  // Normograma (B46, decisión 8).
+  qms_legal_due: {
+    label: 'Hay requisitos legales sin evaluar en el semestre',
+    variables: ['nombre', 'cantidad', 'periodo', 'fecha'],
   },
 } as const satisfies Record<string, { label: string; variables: readonly string[] }>;
 

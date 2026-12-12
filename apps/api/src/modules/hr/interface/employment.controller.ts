@@ -18,6 +18,7 @@ import {
   employeeDetailResponseSchema,
   employeeListResponseSchema,
   signHiringSchema,
+  type FileItemCode,
 } from '@arza/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -32,7 +33,9 @@ import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors.js';
 import { Hiring } from '../application/hiring.js';
+import { EmployeeChecklists } from '../application/employee-checklists.js';
 import { EmployeeRecords } from '../application/employee-records.js';
+import { FileItemPipe } from './file-item.pipe.js';
 
 class SignHiringBody extends createZodDto(signHiringSchema) {}
 class CancelHiringBody extends createZodDto(cancelHiringSchema) {}
@@ -49,6 +52,7 @@ export class EmploymentController {
   constructor(
     @Inject(Hiring) private readonly hiring: Hiring,
     @Inject(EmployeeRecords) private readonly records: EmployeeRecords,
+    @Inject(EmployeeChecklists) private readonly checklists: EmployeeChecklists,
   ) {}
 
   @Get('company-signers')
@@ -124,6 +128,46 @@ export class EmploymentController {
     @Param('id', UUID) id: string,
   ): Promise<ContractDownloadLinkResponse> {
     return this.records.contractLink({ principal, ability }, meta, id);
+  }
+
+  @Post(':id/contract/evidence-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.employee.read')
+  @ApiOperation({
+    summary: 'Obtener el enlace del certificado de evidencias de la firma del contrato',
+    description:
+      'Solo para Talento Humano y para quien firmó por la empresa; el colaborador recibe su copia por correo.',
+  })
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: ContractDownloadLinkResponse,
+    description: 'Enlace temporal',
+  })
+  async evidence(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) id: string,
+  ): Promise<ContractDownloadLinkResponse> {
+    return this.records.evidenceLink({ principal, ability }, meta, id);
+  }
+
+  @Post(':id/file/:item/download-link')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('hr.file.read')
+  @ApiOperation({ summary: 'Obtener el enlace de un soporte de la historia laboral' })
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: ContractDownloadLinkResponse,
+    description: 'Enlace temporal',
+  })
+  async downloadSupport(
+    @CurrentPrincipal() principal: Principal,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) employeeId: string,
+    @Param('item', FileItemPipe) item: FileItemCode,
+  ): Promise<ContractDownloadLinkResponse> {
+    return this.checklists.supportLink(principal, meta, { employeeId, item });
   }
 
   @Post(':id/actions/activate')

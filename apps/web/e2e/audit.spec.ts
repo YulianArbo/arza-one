@@ -11,6 +11,7 @@ const EVENT = {
   actor: {
     kind: 'user',
     id: '01999a00-0000-7000-8000-00000000a001',
+    account_number: 'U-0001',
     email: 'ana@demo-uno.test',
     display_name: 'Ana Pérez',
   },
@@ -34,7 +35,12 @@ const AUDIT_API: ApiRoutes = {
           occurred_at: '2026-10-09T19:00:00.000Z',
           type: 'iam.account.locked',
           severity: 'high',
-          user: { id: EVENT.actor.id, email: EVENT.actor.email, display_name: 'Ana Pérez' },
+          user: {
+            id: EVENT.actor.id,
+            account_number: EVENT.actor.account_number,
+            email: EVENT.actor.email,
+            display_name: 'Ana Pérez',
+          },
           ip: '203.0.113.7',
           detail: { failures: 10 },
         },

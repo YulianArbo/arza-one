@@ -3,6 +3,11 @@
 export { IamModule } from './interface/iam.module.js';
 export { seedAccessControl } from './application/access-seed.js';
 export {
+  clearTermsPending,
+  PLATFORM_TERMS_GATE,
+  type PlatformTermsGate,
+} from './application/platform-terms-gate.js';
+export {
   prepareAccountEmail,
   type AccountEmail,
   type AccountEmailDependencies,
@@ -16,7 +21,17 @@ export { peopleById, usersInPosition } from './infrastructure/user-directory-sto
 export { findLoginUser, type IdentityRef } from './infrastructure/identity-lookup.js';
 export { linkUserToPerson, type PersonLink } from './application/person-link.js';
 export {
+  linkableAccount,
+  linkableAccounts,
+  releaseManagedPosition,
+  setManagedPosition,
+  type LinkableAccount,
+  type ManagedPositionChange,
+  type ManagedPositionRelease,
+} from './application/managed-position.js';
+export {
   activeCollaborators,
+  activeOccupants,
   activeInternalUserByEmail,
   activeRoleCodes,
   activeUsersInPosition,
@@ -64,4 +79,28 @@ export {
   type AcceptedTerms,
   type TermsVersion,
 } from './application/portal-terms.js';
-export { InvitationUseCase } from './application/invitation.js';
+export {
+  accountsOfParty,
+  anonymizePortalAccount,
+  type HolderAccount,
+} from './application/holder-accounts.js';
+export { InvitationUseCase, type InviteUserInput } from './application/invitation.js';
+export {
+  accountFindings,
+  hasAccount,
+  hasFullPermission,
+  type AccountFindings,
+  loadableRoles,
+  type LoadableRole,
+} from './application/initial-load-accounts.js';
+export { AccountNotifier } from './application/account-notifier.js';
+export { PasswordSetter } from './application/password-setter.js';
+export { revokeEmployeeAccess, type AccessRevocation } from './application/offboarding-access.js';
+export { accessFigures, type AccessFigureRow } from './application/access-figures.js';
+export { TENANT_GATE, tenantSuspended, type TenantGate } from './application/tenant-gate.js';
+export {
+  accountUsage,
+  closeTenantSessions,
+  systemRoleId,
+  type AccountUsage,
+} from './application/tenant-accounts.js';

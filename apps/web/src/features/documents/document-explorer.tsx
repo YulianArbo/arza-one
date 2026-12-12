@@ -5,6 +5,7 @@ import {
   Badge,
   buttonVariants,
   EmptyState,
+  HighlightCard,
   Pager,
   SimpleTable,
   TableCell,
@@ -138,6 +139,7 @@ function CreateFolderDialog(props: CreateProps & { readonly caseFile: boolean })
     <RecordDialog
       triggerLabel={props.caseFile ? 'Nuevo expediente' : 'Nueva carpeta'}
       variant="outline"
+      size="md"
       title={props.caseFile ? 'Expediente de un tercero' : 'Nueva carpeta'}
       description={
         props.caseFile
@@ -184,14 +186,13 @@ export function DocumentExplorer(): JSX.Element {
         return (
           <div className="flex flex-col gap-6">
             <ExplorerActions folder={folder} onCreated={setSelected} />
-            <div className="grid gap-6 md:grid-cols-[18rem_1fr]">
-              <FolderTree folders={data.data} selected={selected} onSelect={setSelected} />
-              <section aria-label={folder?.name ?? 'Todos los documentos'}>
-                <h2 className="mb-3 text-lg font-semibold">
-                  {folder?.name ?? 'Todos los documentos'}
-                </h2>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-[18rem_minmax(0,1fr)]">
+              <HighlightCard title="Carpetas">
+                <FolderTree folders={data.data} selected={selected} onSelect={setSelected} />
+              </HighlightCard>
+              <HighlightCard title={folder?.name ?? 'Todos los documentos'}>
                 <DocumentPanel key={selected ?? 'todos'} folderId={selected} />
-              </section>
+              </HighlightCard>
             </div>
           </div>
         );

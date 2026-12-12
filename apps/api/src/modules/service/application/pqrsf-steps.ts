@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   canPqrsfStep,
   NONCONFORMITY_TYPES,
+  PQRSF_TYPES,
   PQRSF_STATUSES,
   pqrsfStatusSchema,
   pqrsfTypeSchema,
@@ -19,7 +20,9 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { openNonconformityFromPqrsf } from '../../qms/index.js';
 import { findPqrsf, pqrsfAudit, pqrsfDeadline, pqrsfPayload } from './pqrsf-records.js';
+import { transferToPrivacy } from './pqrsf-transfer.js';
 import {
   approverInvalid,
   assigneeInvalid,
@@ -101,6 +104,22 @@ async function handOff(
   });
 }
 
+/** La queja o el reclamo procedente abre su no conformidad en Calidad (B38, decisión 4). */
+async function openNonconformity(
+  tx: TenantTransaction,
+  actor: ServiceActor,
+  approverId: string,
+  pqrsf: SvcPqrsf,
+): Promise<void> {
+  await handOff(tx, actor, pqrsf, 'nonconformity');
+  const kindLabel = PQRSF_TYPES[pqrsfTypeSchema.parse(pqrsf.type)];
+  await openNonconformityFromPqrsf(
+    tx,
+    { tenantId: actor.tenantId, userId: approverId, at: actor.at, meta: actor.meta },
+    { id: pqrsf.id, code: pqrsf.code, kindLabel },
+  );
+}
+
 function needsNonconformity(pqrsf: SvcPqrsf): boolean {
   const type = pqrsfTypeSchema.parse(pqrsf.type);
   return pqrsf.wellFounded === true && NONCONFORMITY_TYPES.includes(type);
@@ -158,7 +177,10 @@ export class PqrsfStepsUseCase {
         },
         changes: { type: [pqrsf.type, input.type], term_days: deadline.termDays },
       });
-      if (toPrivacy && pqrsf.transferredAt === null) await handOff(tx, actor, after, 'transfer');
+      if (toPrivacy && pqrsf.transferredAt === null) {
+        await handOff(tx, actor, after, 'transfer');
+        await transferToPrivacy(tx, actor, after);
+      }
     });
   }
 
@@ -245,7 +267,7 @@ export class PqrsfStepsUseCase {
         },
         changes: { nonconformity },
       });
-      if (nonconformity) await handOff(tx, actor, after, 'nonconformity');
+      if (nonconformity) await openNonconformity(tx, actor, principal.userId, after);
     });
   }
 

@@ -42,7 +42,7 @@ export class InvoicesUseCase {
     return this.database.withTenant(principal, async (tx) => {
       const invoice = await tx.finInvoice.findFirst({ where: { id, deletedAt: null } });
       if (invoice === null) throw invoiceNotFound();
-      const [parties, items, notes] = await Promise.all([
+      const [parties, items, notes, payments] = await Promise.all([
         commercialParties(tx, [invoice.partyId]),
         tx.finInvoiceItem.findMany({
           where: { invoiceId: id, deletedAt: null },
@@ -52,14 +52,15 @@ export class InvoicesUseCase {
           where: { invoiceId: id, deletedAt: null },
           orderBy: { issueDate: 'desc' },
         }),
+        tx.finPayment.findMany({
+          where: { invoiceId: id, deletedAt: null },
+          orderBy: { paidOn: 'desc' },
+        }),
       ]);
-      return invoiceDetail(
-        tx,
-        invoice,
-        parties.get(invoice.partyId)?.name ?? 'Cliente',
-        items,
+      return invoiceDetail(tx, invoice, parties.get(invoice.partyId)?.name ?? 'Cliente', items, {
         notes,
-      );
+        payments,
+      });
     });
   }
 

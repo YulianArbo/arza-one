@@ -115,6 +115,40 @@ export const DATABASE_BOUND_FILES = [
   'src/modules/iam/application/portal-terms.ts',
   'src/modules/portal/application/**/*.ts',
   'src/modules/portal/interface/**/*.ts',
+  // Seguridad y salud en el trabajo (B37): todo con base de datos, medido en integración.
+  'src/modules/sst/application/**/*.ts',
+  'src/modules/sst/interface/**/*.ts',
+  // Calidad y mejora continua (B38): todo con base de datos, medido en integración.
+  'src/modules/qms/application/**/*.ts',
+  'src/modules/qms/interface/**/*.ts',
+  // Innovación y propiedad intelectual (B40): todo con base de datos, medido en integración.
+  'src/modules/inn/application/**/*.ts',
+  'src/modules/inn/interface/**/*.ts',
+  // Sitio público, textos legales y cookies (B41): todo con base de datos, medido en integración.
+  'src/modules/iam/application/platform-terms-gate.ts',
+  'src/modules/web/application/**/*.ts',
+  'src/modules/web/interface/**/*.ts',
+  // Carga inicial y revisión de puesta en marcha (B45): lo que lee o escribe en la base.
+  'src/modules/iam/application/initial-load-accounts.ts',
+  'src/modules/golive/application/**/*.ts',
+  // Tableros de la Dirección (B46): las cifras leen la base de cada módulo.
+  'src/modules/iam/application/access-figures.ts',
+  'src/modules/dashboard/application/**/*.ts',
+  'src/modules/dashboard/interface/**/*.ts',
+  // Asistente de IA (B47): la pasarela, sus usos y lo que lee de Documentos y Servicio.
+  'src/modules/ai/application/**/*.ts',
+  'src/modules/ai/interface/ai.controller.ts',
+  'src/modules/ai/interface/ai-admin.controller.ts',
+  'src/modules/doc/application/assistant-sources.ts',
+  'src/modules/service/application/assistant-sources.ts',
+  // Multiempresa (B48): casos de uso y controladores que necesitan PostgreSQL.
+  'src/modules/tenancy/application/export-work.ts',
+  'src/modules/tenancy/application/platform-tenants.ts',
+  'src/modules/tenancy/application/purge-work.ts',
+  'src/modules/tenancy/application/tenancy-audit.ts',
+  'src/modules/tenancy/application/tenant-cards.ts',
+  'src/modules/tenancy/application/tenant-exports.ts',
+  'src/modules/tenancy/interface/**/*.ts',
 ];
 
 /** Procesos que solo arrancan algo; se prueban a mano o como proceso real. */
@@ -124,5 +158,9 @@ export const ENTRY_POINTS = [
   'src/modules/iam/interface/cli/**',
   'src/modules/doc/interface/cli/import-master-list-main.ts',
   'src/modules/doc/interface/cli/import-retention-main.ts',
+  'src/modules/core/interface/cli/import-org-chart-main.ts',
   'src/modules/contract/interface/cli/link-signer-main.ts',
+  'src/modules/contract/interface/cli/seal-chains-main.ts',
+  'src/modules/golive/interface/cli/initial-load-main.ts',
+  'src/modules/golive/interface/cli/readiness-main.ts',
 ];

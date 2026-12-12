@@ -16,156 +16,283 @@ datasource db {
 
 /// Empresas inquilinas (M00). La fila de una empresa solo es visible dentro de su propio contexto.
 model Tenant {
-  id                      String                   @id @default(uuid(7)) @db.Uuid
-  legalName               String                   @map("legal_name")
-  tradeName               String?                  @map("trade_name")
-  taxId                   String                   @unique @map("tax_id")
-  status                  String                   @default("active")
-  settings                Json                     @default("{}")
-  createdAt               DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy               String?                  @map("created_by") @db.Uuid
-  updatedAt               DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy               String?                  @map("updated_by") @db.Uuid
-  version                 Int                      @default(1)
-  deletedAt               DateTime?                @map("deleted_at") @db.Timestamptz(6)
-  outboxEvents            OutboxEvent[]
-  users                   User[]
-  sessions                Session[]
-  tokens                  Token[]
-  loginAttempts           LoginAttempt[]
-  mfaFactors              MfaFactor[]
-  recoveryCodes           RecoveryCode[]
-  knownDevices            KnownDevice[]
-  roles                   Role[]
-  rolePermissions         RolePermission[]
-  userRoles               UserRole[]
-  delegations             Delegation[]
-  auditEvents             AuditEvent[]
-  auditChainHead          AuditChainHead?
-  auditExports            AuditExport[]
-  securityEvents          SecurityEvent[]
-  sites                   Site[]
-  orgUnits                OrgUnit[]
-  positions               Position[]
-  costCenters             CostCenter[]
-  catalogs                Catalog[]
-  catalogItems            CatalogItem[]
-  sequences               Sequence[]
-  parameters              Parameter[]
-  holidays                Holiday[]
-  parties                 Party[]
-  partyRoles              PartyRole[]
-  contacts                Contact[]
-  bankAccounts            BankAccount[]
-  dueDiligence            DueDiligence[]
-  files                   File[]
-  wfDefinitions           WorkflowDefinition[]
-  wfStates                WorkflowState[]
-  wfTransitions           WorkflowTransition[]
-  wfInstances             WorkflowInstance[]
-  wfHistory               WorkflowHistory[]
-  wfTasks                 WorkflowTask[]
-  wfApprovals             WorkflowApproval[]
-  ntfTemplates            NotificationTemplate[]
-  notifications           Notification[]
-  ntfDeliveries           NotificationDelivery[]
-  ntfPreferences          NotificationPreference[]
-  comments                Comment[]
-  attachments             Attachment[]
-  prvNotices              PrivacyNotice[]
-  prvConsents             PrivacyConsent[]
-  prvActivities           ProcessingActivity[]
-  prvProcessors           DataProcessor[]
-  prvActivityProcessors   ActivityProcessor[]
-  docFolders              DocFolder[]
-  docDocuments            DocDocument[]
-  docVersions             DocVersion[]
-  docLinks                DocLink[]
-  docAccessLog            DocAccessLog[]
-  docChangeRequests       DocChangeRequest[]
-  docAcknowledgements     DocAcknowledgement[]
-  docOutputTemplates      DocOutputTemplate[]
-  docFormTemplates        DocFormTemplate[]
-  docFormRecords          DocFormRecord[]
-  docRetentionRules       DocRetentionRule[]
-  docDispositionProposals DocDispositionProposal[]
-  docDispositions         DocDisposition[]
-  docVersionTexts         DocVersionText[]
-  crmCampaigns            CrmCampaign[]
-  crmLeads                CrmLead[]
-  crmOpportunities        CrmOpportunity[]
-  crmActivities           CrmActivity[]
-  crmServices             CrmService[]
-  crmQuotes               CrmQuote[]
-  crmQuoteItems           CrmQuoteItem[]
-  finTaxParameters        FinTaxParameter[]
-  finInvoices             FinInvoice[]
-  finInvoiceItems         FinInvoiceItem[]
-  finCreditNotes          FinCreditNote[]
-  finPayments             FinPayment[]
-  finBudgets              FinBudget[]
-  finBudgetLines          FinBudgetLine[]
-  finExpenses             FinExpense[]
-  finPettyCash            FinPettyCash[]
-  finBankReconciliations  FinBankReconciliation[]
-  finCostCertifications   FinCostCertification[]
-  finPeriods              FinPeriod[]
-  finExportBatches        FinExportBatch[]
-  purRequests             PurRequest[]
-  purQuotes               PurQuote[]
-  purOrders               PurOrder[]
-  purReceipts             PurReceipt[]
-  purSupplierEvaluations  PurSupplierEvaluation[]
-  purTravelRequests       PurTravelRequest[]
-  purTravelExpenses       PurTravelExpense[]
-  astAssets               AstAsset[]
-  astAssignments          AstAssignment[]
-  astMaintenance          AstMaintenance[]
-  hrVacancies             HrVacancy[]
-  hrCandidates            HrCandidate[]
-  hrSelectionEvaluations  HrSelectionEvaluation[]
-  hrEmployees             HrEmployee[]
-  hrContracts             HrContract[]
-  hrOnboardingTasks       HrOnboardingTask[]
-  hrFileChecklist         HrFileChecklistItem[]
-  ctrClauses              CtrClause[]
-  ctrTemplates            CtrTemplate[]
-  ctrTemplateClauses      CtrTemplateClause[]
-  ctrContracts            CtrContract[]
-  ctrContractClauses      CtrContractClause[]
-  ctrObligations          CtrObligation[]
-  ctrAmendments           CtrAmendment[]
-  sigEnvelopes            SigEnvelope[]
-  sigSigners              SigSigner[]
-  sigEvents               SigEvent[]
-  sigVerifications        SigVerification[]
-  prjProjects             PrjProject[]
-  prjMembers              PrjMember[]
-  prjMilestones           PrjMilestone[]
-  prjSprints              PrjSprint[]
-  prjItems                PrjItem[]
-  prjExternalLinks        PrjExternalLink[]
-  prjTimeEntries          PrjTimeEntry[]
-  prjDeliverables         PrjDeliverable[]
-  prjAcceptances          PrjAcceptance[]
-  prjRisks                PrjRisk[]
-  prjReleases             PrjRelease[]
-  prjCodeReviews          PrjCodeReview[]
-  prjIncidents            PrjIncident[]
-  slaPolicies             SlaPolicy[]
-  svcTickets              SvcTicket[]
-  svcTicketMessages       SvcTicketMessage[]
-  svcWarranties           SvcWarranty[]
-  svcCompensations        SvcCompensation[]
-  svcPqrsf                SvcPqrsf[]
-  svcSurveys              SvcSurvey[]
-  svcSurveyResponses      SvcSurveyResponse[]
-  svcKbArticles           SvcKbArticle[]
-  iamTermsAcceptances     TermsAcceptance[]
-  prjClientAccess         PrjClientAccess[]
-  prjSharedFiles          PrjSharedFile[]
+  id                       String                      @id @default(uuid(7)) @db.Uuid
+  legalName                String                      @map("legal_name")
+  tradeName                String?                     @map("trade_name")
+  taxId                    String                      @unique @map("tax_id")
+  status                   String                      @default("active")
+  settings                 Json                        @default("{}")
+  createdAt                DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                String?                     @map("created_by") @db.Uuid
+  updatedAt                DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy                String?                     @map("updated_by") @db.Uuid
+  version                  Int                         @default(1)
+  deletedAt                DateTime?                   @map("deleted_at") @db.Timestamptz(6)
+  /// Plan y límites que rigen (B48). null en usuarios es «sin tope».
+  plan                     String                      @default("professional")
+  limitInternalUsers       Int?                        @default(50) @map("limit_internal_users")
+  limitPortalUsers         Int?                        @default(200) @map("limit_portal_users")
+  limitStorageMb           Int                         @default(51200) @map("limit_storage_mb")
+  limitAiAssistant         Boolean                     @default(true) @map("limit_ai_assistant")
+  brandDisplayName         String?                     @map("brand_display_name")
+  brandColor               String?                     @map("brand_color")
+  brandLogoFileId          String?                     @map("brand_logo_file_id") @db.Uuid
+  suspendedAt              DateTime?                   @map("suspended_at") @db.Timestamptz(6)
+  suspensionReason         String?                     @map("suspension_reason")
+  deletionRequestedAt      DateTime?                   @map("deletion_requested_at") @db.Timestamptz(6)
+  deletionDueOn            DateTime?                   @map("deletion_due_on") @db.Date
+  deletionReason           String?                     @map("deletion_reason")
+  deletionExportId         String?                     @map("deletion_export_id") @db.Uuid
+  closedAt                 DateTime?                   @map("closed_at") @db.Timestamptz(6)
+  filesPurgedAt            DateTime?                   @map("files_purged_at") @db.Timestamptz(6)
+  closingManifestSha256    String?                     @map("closing_manifest_sha256")
+  tenantExports            TenantExport[]
+  outboxEvents             OutboxEvent[]
+  users                    User[]
+  sessions                 Session[]
+  tokens                   Token[]
+  loginAttempts            LoginAttempt[]
+  mfaFactors               MfaFactor[]
+  recoveryCodes            RecoveryCode[]
+  knownDevices             KnownDevice[]
+  roles                    Role[]
+  rolePermissions          RolePermission[]
+  userRoles                UserRole[]
+  delegations              Delegation[]
+  auditEvents              AuditEvent[]
+  auditChainHead           AuditChainHead?
+  auditExports             AuditExport[]
+  securityEvents           SecurityEvent[]
+  sites                    Site[]
+  orgUnits                 OrgUnit[]
+  positions                Position[]
+  orgCharts                OrgChart[]
+  costCenters              CostCenter[]
+  announcements            Announcement[]
+  catalogs                 Catalog[]
+  catalogItems             CatalogItem[]
+  sequences                Sequence[]
+  hrEmployeeChanges        HrEmployeeChange[]
+  hrEmploymentCertificates HrEmploymentCertificate[]
+  hrPositionAssignments    HrPositionAssignment[]
+  hrContractAmendments     HrContractAmendment[]
+  hrFileRequirements       HrPositionFileRequirement[]
+  hrPositionReviews        HrPositionReview[]
+  parameters               Parameter[]
+  holidays                 Holiday[]
+  parties                  Party[]
+  partyRoles               PartyRole[]
+  contacts                 Contact[]
+  bankAccounts             BankAccount[]
+  dueDiligence             DueDiligence[]
+  files                    File[]
+  wfDefinitions            WorkflowDefinition[]
+  wfStates                 WorkflowState[]
+  wfTransitions            WorkflowTransition[]
+  wfInstances              WorkflowInstance[]
+  wfHistory                WorkflowHistory[]
+  wfTasks                  WorkflowTask[]
+  wfApprovals              WorkflowApproval[]
+  ntfTemplates             NotificationTemplate[]
+  notifications            Notification[]
+  ntfDeliveries            NotificationDelivery[]
+  ntfPreferences           NotificationPreference[]
+  comments                 Comment[]
+  attachments              Attachment[]
+  prvNotices               PrivacyNotice[]
+  prvConsents              PrivacyConsent[]
+  prvActivities            ProcessingActivity[]
+  prvProcessors            DataProcessor[]
+  prvActivityProcessors    ActivityProcessor[]
+  docFolders               DocFolder[]
+  docDocuments             DocDocument[]
+  docVersions              DocVersion[]
+  docLinks                 DocLink[]
+  docAccessLog             DocAccessLog[]
+  docChangeRequests        DocChangeRequest[]
+  docAcknowledgements      DocAcknowledgement[]
+  docOutputTemplates       DocOutputTemplate[]
+  docFormTemplates         DocFormTemplate[]
+  docFormRecords           DocFormRecord[]
+  docRetentionRules        DocRetentionRule[]
+  docDispositionProposals  DocDispositionProposal[]
+  docDispositions          DocDisposition[]
+  docVersionTexts          DocVersionText[]
+  crmCampaigns             CrmCampaign[]
+  crmLeads                 CrmLead[]
+  crmOpportunities         CrmOpportunity[]
+  crmActivities            CrmActivity[]
+  crmServices              CrmService[]
+  crmQuotes                CrmQuote[]
+  crmQuoteItems            CrmQuoteItem[]
+  finTaxParameters         FinTaxParameter[]
+  finInvoices              FinInvoice[]
+  finInvoiceItems          FinInvoiceItem[]
+  finCreditNotes           FinCreditNote[]
+  finPayments              FinPayment[]
+  finBudgets               FinBudget[]
+  finBudgetLines           FinBudgetLine[]
+  finExpenses              FinExpense[]
+  finPettyCash             FinPettyCash[]
+  finBankReconciliations   FinBankReconciliation[]
+  finCostCertifications    FinCostCertification[]
+  finPeriods               FinPeriod[]
+  finExportBatches         FinExportBatch[]
+  purRequests              PurRequest[]
+  purQuotes                PurQuote[]
+  purOrders                PurOrder[]
+  purReceipts              PurReceipt[]
+  purSupplierEvaluations   PurSupplierEvaluation[]
+  purTravelRequests        PurTravelRequest[]
+  purTravelExpenses        PurTravelExpense[]
+  astAssets                AstAsset[]
+  astAssignments           AstAssignment[]
+  astMaintenance           AstMaintenance[]
+  hrVacancies              HrVacancy[]
+  hrCandidates             HrCandidate[]
+  hrSelectionEvaluations   HrSelectionEvaluation[]
+  hrEmployees              HrEmployee[]
+  hrContracts              HrContract[]
+  hrOnboardingTasks        HrOnboardingTask[]
+  hrFileChecklist          HrFileChecklistItem[]
+  hrFileSupports           HrFileSupport[]
+  hrLeaveRequests          HrLeaveRequest[]
+  hrOvertime               HrOvertime[]
+  hrPayrollPeriods         HrPayrollPeriod[]
+  hrPayrollNovelties       HrPayrollNovelty[]
+  hrPerformanceReviews     HrPerformanceReview[]
+  hrTrainings              HrTraining[]
+  hrTrainingAttendance     HrTrainingAttendance[]
+  hrDisciplinaryCases      HrDisciplinaryCase[]
+  hrDisciplinaryFaults     HrDisciplinaryFault[]
+  hrDisciplinaryMemos      HrDisciplinaryMemo[]
+  hrDisciplinaryCaseFaults HrDisciplinaryCaseFault[]
+  hrDisciplinaryEvidence   HrDisciplinaryEvidence[]
+  hrOffboardings           HrOffboarding[]
+  sstHazards               SstHazard[]
+  sstHazardPositions       SstHazardPosition[]
+  sstHazardSites           SstHazardSite[]
+  sstPositionPpe           SstPositionPpe[]
+  sstWorkPlanItems         SstWorkPlanItem[]
+  sstIncidents             SstIncident[]
+  sstInvestigations        SstInvestigation[]
+  sstInvestigationActions  SstInvestigationAction[]
+  sstUnsafeReports         SstUnsafeReport[]
+  sstInspections           SstInspection[]
+  sstMedicalExams          SstMedicalExam[]
+  sstPpeDeliveries         SstPpeDelivery[]
+  sstCommitteeMembers      SstCommitteeMember[]
+  sstCommitteeMinutes      SstCommitteeMinute[]
+  sstCoexistenceComplaints SstCoexistenceComplaint[]
+  sstStandardsAssessments  SstStandardsAssessment[]
+  qmsProcesses             QmsProcess[]
+  qmsContextItems          QmsContextItem[]
+  qmsStakeholders          QmsStakeholder[]
+  qmsRisks                 QmsRisk[]
+  qmsNonconformities       QmsNonconformity[]
+  qmsActions               QmsAction[]
+  qmsLessons               QmsLesson[]
+  qmsAuditPrograms         QmsAuditProgram[]
+  qmsAudits                QmsAudit[]
+  qmsFindings              QmsFinding[]
+  qmsIndicators            QmsIndicator[]
+  qmsMeasurements          QmsMeasurement[]
+  qmsManagementReviews     QmsManagementReview[]
+  qmsLegalRequirements     QmsLegalRequirement[]
+  qmsLegalEvaluations      QmsLegalEvaluation[]
+  qmsStrategicObjectives   QmsStrategicObjective[]
+  aiUseCases               AiUseCase[]
+  aiPrompts                AiPrompt[]
+  aiRequests               AiRequest[]
+  aiSiteDailyQuota         AiSiteDailyQuota?
+  aiIndexChunks            AiIndexChunk[]
+  innIdeas                 InnIdea[]
+  innRoadmapItems          InnRoadmapItem[]
+  innIpAssets              InnIpAsset[]
+  innIpAuthors             InnIpAuthor[]
+  innTechWatch             InnTechWatch[]
+  innCompetitors           InnCompetitor[]
+  webPages                 WebPage[]
+  webEntries               WebEntry[]
+  webLegalTexts            WebLegalText[]
+  webLegalAcceptances      WebLegalAcceptance[]
+  webFormSubmissions       WebFormSubmission[]
+  webUnsubscribes          WebUnsubscribe[]
+  prvCookieConsents        PrivacyCookieConsent[]
+  prvRequests              PrivacyRequest[]
+  prvRequestEvents         PrivacyRequestEvent[]
+  prvDataExports           PrivacyDataExport[]
+  prvIncidents             PrivacyIncident[]
+  prvIncidentMeasures      PrivacyIncidentMeasure[]
+  ctrClauses               CtrClause[]
+  ctrTemplates             CtrTemplate[]
+  ctrTemplateClauses       CtrTemplateClause[]
+  ctrContracts             CtrContract[]
+  ctrContractClauses       CtrContractClause[]
+  ctrObligations           CtrObligation[]
+  ctrAmendments            CtrAmendment[]
+  sigEnvelopes             SigEnvelope[]
+  sigSigners               SigSigner[]
+  sigEvents                SigEvent[]
+  sigChainSeals            SigChainSeal[]
+  sigKeyCheckpoints        SigKeyCheckpoint[]
+  sigVerifications         SigVerification[]
+  prjProjects              PrjProject[]
+  prjMembers               PrjMember[]
+  prjMilestones            PrjMilestone[]
+  prjSprints               PrjSprint[]
+  prjItems                 PrjItem[]
+  prjExternalLinks         PrjExternalLink[]
+  prjTimeEntries           PrjTimeEntry[]
+  prjDeliverables          PrjDeliverable[]
+  prjAcceptances           PrjAcceptance[]
+  prjRisks                 PrjRisk[]
+  prjReleases              PrjRelease[]
+  prjCodeReviews           PrjCodeReview[]
+  prjIncidents             PrjIncident[]
+  slaPolicies              SlaPolicy[]
+  svcTickets               SvcTicket[]
+  svcTicketMessages        SvcTicketMessage[]
+  svcWarranties            SvcWarranty[]
+  svcCompensations         SvcCompensation[]
+  svcPqrsf                 SvcPqrsf[]
+  svcSurveys               SvcSurvey[]
+  svcSurveyResponses       SvcSurveyResponse[]
+  svcKbArticles            SvcKbArticle[]
+  iamTermsAcceptances      TermsAcceptance[]
+  prjClientAccess          PrjClientAccess[]
+  prjSharedFiles           PrjSharedFile[]
 
   @@map("core_tenants")
+}
+
+/// Exportaciones completas de una empresa (B48, decisiones 3 a 5).
+model TenantExport {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  status         String    @default("queued")
+  requestedBy    String    @map("requested_by") @db.Uuid
+  requestedAt    DateTime  @map("requested_at") @db.Timestamptz(6)
+  startedAt      DateTime? @map("started_at") @db.Timestamptz(6)
+  readyAt        DateTime? @map("ready_at") @db.Timestamptz(6)
+  expiresAt      DateTime? @map("expires_at") @db.Timestamptz(6)
+  storageKey     String?   @map("storage_key")
+  sizeBytes      BigInt?   @map("size_bytes")
+  tablesCount    Int?      @map("tables_count")
+  rowsCount      BigInt?   @map("rows_count")
+  filesCount     Int?      @map("files_count")
+  manifestSha256 String?   @map("manifest_sha256")
+  attempts       Int       @default(0)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  version        Int       @default(1)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onUpdate: Cascade)
+
+  @@index([tenantId, requestedAt])
+  @@map("core_tenant_exports")
 }
 
 /// Eventos de dominio pendientes de publicar (bandeja de salida, numeral 13.2).
@@ -200,10 +327,14 @@ model User {
   displayName         String?        @map("display_name")
   passwordHash        String?        @map("password_hash")
   kind                String
+  /// U-0001 internos, C-0001 portal, por empresa; nunca cambia (B49). Las de servicio no llevan.
+  accountNumber       String?        @map("account_number")
   status              String         @default("invited")
   partyId             String?        @map("party_id") @db.Uuid
   photoFileId         String?        @map("photo_file_id") @db.Uuid
   positionId          String?        @map("position_id") @db.Uuid
+  /// El cargo lo administra Talento Humano desde la ficha del colaborador (B51).
+  positionManaged     Boolean        @default(false) @map("position_managed")
   mfaRequired         Boolean        @default(true) @map("mfa_required")
   lastLoginAt         DateTime?      @map("last_login_at") @db.Timestamptz(6)
   lockedUntil         DateTime?      @map("locked_until") @db.Timestamptz(6)
@@ -227,6 +358,7 @@ model User {
   position            Position?      @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
+  @@unique([tenantId, accountNumber])
   @@index([tenantId, status])
   @@index([tenantId, positionId])
   @@index([tenantId, partyId])
@@ -249,6 +381,8 @@ model Session {
   expiresAt         DateTime     @map("expires_at") @db.Timestamptz(6)
   revokedAt         DateTime?    @map("revoked_at") @db.Timestamptz(6)
   revokedReason     String?      @map("revoked_reason")
+  /// Al ingresar faltaba aceptar los términos de la plataforma vigentes (B41, decisión 3).
+  termsPending      Boolean      @default(false) @map("terms_pending")
   createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy         String?      @map("created_by") @db.Uuid
   updatedAt         DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -584,21 +718,24 @@ model SecurityEvent {
 
 /// Sedes de la empresa (M00). Solo una es la principal: la API lo garantiza al guardar.
 model Site {
-  id        String    @id @default(uuid(7)) @db.Uuid
-  tenantId  String    @map("tenant_id") @db.Uuid
+  id        String          @id @default(uuid(7)) @db.Uuid
+  tenantId  String          @map("tenant_id") @db.Uuid
   name      String
   city      String
   address   String
-  isMain    Boolean   @default(false) @map("is_main")
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy String?   @map("created_by") @db.Uuid
-  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy String?   @map("updated_by") @db.Uuid
-  version   Int       @default(1)
-  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
-  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  isMain    Boolean         @default(false) @map("is_main")
+  isActive  Boolean         @default(true) @map("is_active")
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?         @map("created_by") @db.Uuid
+  updatedAt DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?         @map("updated_by") @db.Uuid
+  version   Int             @default(1)
+  deletedAt DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employees HrEmployee[]
+  hazards   SstHazardSite[]
 
+  @@unique([tenantId, id])
   @@index([tenantId])
   @@map("core_sites")
 }
@@ -636,29 +773,56 @@ model OrgUnit {
 
 /// Cargos del organigrama (DC-SGC-001): a qué proceso pertenecen y a qué cargo reportan.
 model Position {
-  id           String     @id @default(uuid(7)) @db.Uuid
-  tenantId     String     @map("tenant_id") @db.Uuid
-  orgUnitId    String     @map("org_unit_id") @db.Uuid
-  name         String
-  reportsToId  String?    @map("reports_to_id") @db.Uuid
-  isActive     Boolean    @default(true) @map("is_active")
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy    String?    @map("created_by") @db.Uuid
-  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy    String?    @map("updated_by") @db.Uuid
-  version      Int        @default(1)
-  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
-  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  orgUnit      OrgUnit    @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
-  reportsTo    Position?  @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
-  subordinates Position[] @relation("PositionTree")
-  ledUnits     OrgUnit[]  @relation("OrgUnitOwner")
-  users        User[]
+  id               String                      @id @default(uuid(7)) @db.Uuid
+  tenantId         String                      @map("tenant_id") @db.Uuid
+  orgUnitId        String                      @map("org_unit_id") @db.Uuid
+  name             String
+  reportsToId      String?                     @map("reports_to_id") @db.Uuid
+  isActive         Boolean                     @default(true) @map("is_active")
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?                     @map("created_by") @db.Uuid
+  updatedAt        DateTime                    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?                     @map("updated_by") @db.Uuid
+  version          Int                         @default(1)
+  deletedAt        DateTime?                   @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  orgUnit          OrgUnit                     @relation("PositionUnit", fields: [tenantId, orgUnitId], references: [tenantId, id], onDelete: Restrict)
+  reportsTo        Position?                   @relation("PositionTree", fields: [tenantId, reportsToId], references: [tenantId, id], onDelete: Restrict)
+  subordinates     Position[]                  @relation("PositionTree")
+  ledUnits         OrgUnit[]                   @relation("OrgUnitOwner")
+  users            User[]
+  assignments      HrPositionAssignment[]
+  fileRequirements HrPositionFileRequirement[]
+  contractChanges  HrContractAmendment[]
+  hazards          SstHazardPosition[]
+  ppe              SstPositionPpe[]
 
   @@unique([tenantId, id])
   @@index([tenantId, orgUnitId])
   @@index([tenantId, reportsToId])
   @@map("core_positions")
+}
+
+/// Vistas del organigrama como diagrama (B49, E4): cajas y líneas en jsonb, validadas por el
+/// contrato saveOrgChartRequestSchema. Guardar cambia la fila entera con su versión.
+model OrgChart {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  key       String
+  title     String
+  sortOrder Int       @default(0) @map("sort_order")
+  nodes     Json      @default("[]")
+  edges     Json      @default("[]")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, key])
+  @@map("core_org_charts")
 }
 
 /// Centros de costo, opcionalmente ligados a un proceso o área.
@@ -681,6 +845,32 @@ model CostCenter {
   @@unique([tenantId, code])
   @@index([tenantId, orgUnitId])
   @@map("core_cost_centers")
+}
+
+/// Comunicados del acceso (B36A): vigentes de una fecha a otra, para el personal, los clientes o ambos.
+model Announcement {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  title       String
+  body        String
+  linkUrl     String?   @map("link_url")
+  audience    String
+  startsOn    DateTime  @map("starts_on") @db.Date
+  endsOn      DateTime  @map("ends_on") @db.Date
+  imageFileId String?   @map("image_file_id") @db.Uuid
+  endedAt     DateTime? @map("ended_at") @db.Timestamptz(6)
+  endedBy     String?   @map("ended_by") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?   @map("updated_by") @db.Uuid
+  version     Int       @default(1)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, startsOn, endsOn])
+  @@map("core_announcements")
 }
 
 /// Catálogos administrables: la lista la define el sistema, sus opciones la empresa.
@@ -818,6 +1008,10 @@ model Party {
   dataAuthorizedOn  DateTime?      @map("data_authorized_on") @db.Date
   mergedIntoId      String?        @map("merged_into_id") @db.Uuid
   logoFileId        String?        @map("logo_file_id") @db.Uuid
+  /// B42: datos bloqueados por deber legal o suprimidos a pedido del titular.
+  dataBlockedAt     DateTime?      @map("data_blocked_at") @db.Timestamptz(6)
+  dataBlockReason   String?        @map("data_block_reason")
+  dataErasedAt      DateTime?      @map("data_erased_at") @db.Timestamptz(6)
   createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy         String?        @map("created_by") @db.Uuid
   updatedAt         DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -1102,6 +1296,7 @@ model DocVersion {
   accessLog          DocAccessLog[]
   acknowledgements   DocAcknowledgement[]
   text               DocVersionText?
+  outputTemplates    DocOutputTemplate[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, documentId, number])
@@ -1221,33 +1416,37 @@ model DocAccessLog {
 /// Plantilla de salida (B20, numeral 13.2): HTML con variables {{nombre}} o Word con variables
 /// {nombre}. Cada publicación es una versión; publicada, no cambia.
 model DocOutputTemplate {
-  id            String            @id @default(uuid(7)) @db.Uuid
-  tenantId      String            @map("tenant_id") @db.Uuid
-  code          String
-  name          String
+  id              String            @id @default(uuid(7)) @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  code            String
+  name            String
   /// html o docx.
-  engine        String
-  outputVersion Int               @map("output_version")
-  status        String            @default("draft")
-  body          String?
-  fileId        String?           @map("file_id") @db.Uuid
-  variables     Json              @default("[]")
-  publishedAt   DateTime?         @map("published_at") @db.Timestamptz(6)
-  publishedBy   String?           @map("published_by") @db.Uuid
-  retiredAt     DateTime?         @map("retired_at") @db.Timestamptz(6)
-  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy     String?           @map("created_by") @db.Uuid
-  updatedAt     DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy     String?           @map("updated_by") @db.Uuid
-  version       Int               @default(1)
-  deletedAt     DateTime?         @map("deleted_at") @db.Timestamptz(6)
-  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  file          File?             @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: Restrict)
-  formTemplates DocFormTemplate[]
+  engine          String
+  outputVersion   Int               @map("output_version")
+  status          String            @default("draft")
+  body            String?
+  fileId          String?           @map("file_id") @db.Uuid
+  /// Versión del documento oficial de la que se copió el Word (B49, E3). Solo en las de Word.
+  sourceVersionId String?           @map("source_version_id") @db.Uuid
+  variables       Json              @default("[]")
+  publishedAt     DateTime?         @map("published_at") @db.Timestamptz(6)
+  publishedBy     String?           @map("published_by") @db.Uuid
+  retiredAt       DateTime?         @map("retired_at") @db.Timestamptz(6)
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?           @map("created_by") @db.Uuid
+  updatedAt       DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?           @map("updated_by") @db.Uuid
+  version         Int               @default(1)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  file            File?             @relation(fields: [tenantId, fileId], references: [tenantId, id], onDelete: Restrict)
+  sourceVersion   DocVersion?       @relation(fields: [tenantId, sourceVersionId], references: [tenantId, id], onDelete: Restrict)
+  formTemplates   DocFormTemplate[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, code, outputVersion])
   @@index([tenantId, status])
+  @@index([tenantId, sourceVersionId])
   @@map("doc_output_templates")
 }
 
@@ -2827,53 +3026,59 @@ model CtrAmendment {
 
 /// Proceso de firma electrónica de un contrato o un otrosí aprobado (B25, capítulo 19).
 model SigEnvelope {
-  id                 String            @id @default(uuid(7)) @db.Uuid
-  tenantId           String            @map("tenant_id") @db.Uuid
-  code               String
-  source             String
+  id                    String            @id @default(uuid(7)) @db.Uuid
+  tenantId              String            @map("tenant_id") @db.Uuid
+  code                  String
+  source                String
   /// El contrato del documento; vacío en un acta de entrega de un proyecto (B27).
-  contractId         String?           @map("contract_id") @db.Uuid
-  amendmentId        String?           @map("amendment_id") @db.Uuid
+  contractId            String?           @map("contract_id") @db.Uuid
+  amendmentId           String?           @map("amendment_id") @db.Uuid
   /// Otro documento que se firma (B27: el acta de entrega de un proyecto) y su cliente.
-  sourceId           String?           @map("source_id") @db.Uuid
-  partyId            String?           @map("party_id") @db.Uuid
+  sourceId              String?           @map("source_id") @db.Uuid
+  partyId               String?           @map("party_id") @db.Uuid
   /// El PDF aprobado que se firma y su huella: no cambian.
-  documentFileId     String            @map("document_file_id") @db.Uuid
-  documentSha256     String            @map("document_sha256")
-  documentCode       String            @map("document_code")
-  documentTitle      String            @map("document_title")
-  level              Int               @default(2) @db.SmallInt
-  status             String            @default("draft")
-  message            String?
-  expiresAt          DateTime          @map("expires_at") @db.Timestamptz(6)
-  sentAt             DateTime?         @map("sent_at") @db.Timestamptz(6)
-  sentBy             String?           @map("sent_by") @db.Uuid
+  documentFileId        String            @map("document_file_id") @db.Uuid
+  documentSha256        String            @map("document_sha256")
+  documentCode          String            @map("document_code")
+  documentTitle         String            @map("document_title")
+  level                 Int               @default(2) @db.SmallInt
+  status                String            @default("draft")
+  message               String?
+  expiresAt             DateTime          @map("expires_at") @db.Timestamptz(6)
+  sentAt                DateTime?         @map("sent_at") @db.Timestamptz(6)
+  sentBy                String?           @map("sent_by") @db.Uuid
   /// Llave Idempotency-Key con que se envió: repetir el envío con ella no cambia nada.
-  sendKey            String?           @map("send_key")
-  completedAt        DateTime?         @map("completed_at") @db.Timestamptz(6)
-  closedAt           DateTime?         @map("closed_at") @db.Timestamptz(6)
-  closedReason       String?           @map("closed_reason")
+  sendKey               String?           @map("send_key")
+  completedAt           DateTime?         @map("completed_at") @db.Timestamptz(6)
+  closedAt              DateTime?         @map("closed_at") @db.Timestamptz(6)
+  closedReason          String?           @map("closed_reason")
   /// Huella del último evento de la cadena; la del documento mientras no hay eventos.
-  lastEventHash      String            @map("last_event_hash")
-  eventCount         Int               @default(0) @map("event_count")
-  workflowInstanceId String?           @map("workflow_instance_id") @db.Uuid
+  lastEventHash         String            @map("last_event_hash")
+  eventCount            Int               @default(0) @map("event_count")
+  workflowInstanceId    String?           @map("workflow_instance_id") @db.Uuid
   /// none hasta que firman todos; pending mientras el worker arma el documento firmado.
-  sealStatus         String            @default("none") @map("seal_status")
-  signedFileId       String?           @map("signed_file_id") @db.Uuid
-  signedSha256       String?           @map("signed_sha256")
-  evidenceFileId     String?           @map("evidence_file_id") @db.Uuid
-  verificationCode   String?           @map("verification_code")
-  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy          String?           @map("created_by") @db.Uuid
-  updatedAt          DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy          String?           @map("updated_by") @db.Uuid
-  version            Int               @default(1)
-  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz(6)
-  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  contract           CtrContract?      @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict)
-  signers            SigSigner[]
-  events             SigEvent[]
-  verifications      SigVerification[]
+  sealStatus            String            @default("none") @map("seal_status")
+  signedFileId          String?           @map("signed_file_id") @db.Uuid
+  signedSha256          String?           @map("signed_sha256")
+  /// Huella del certificado de la empresa que selló el PDF firmado (B43).
+  sealCertificateSha256 String?           @map("seal_certificate_sha256")
+  /// Sello con la llave del final de la cadena: cantidad de eventos y huella del último (B50).
+  headMac               String?           @map("head_mac")
+  headMacKeyId          String?           @map("head_mac_key_id")
+  evidenceFileId        String?           @map("evidence_file_id") @db.Uuid
+  verificationCode      String?           @map("verification_code")
+  createdAt             DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?           @map("created_by") @db.Uuid
+  updatedAt             DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy             String?           @map("updated_by") @db.Uuid
+  version               Int               @default(1)
+  deletedAt             DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant                Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  contract              CtrContract?      @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict)
+  signers               SigSigner[]
+  events                SigEvent[]
+  chainSeals            SigChainSeal[]
+  verifications         SigVerification[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, code])
@@ -2952,12 +3157,46 @@ model SigEvent {
   details    Json        @default("{}")
   prevHash   String      @map("prev_hash")
   hash       String
+  /// Sello con la llave de la plataforma (B50); vacío solo en los eventos anteriores al bloque.
+  mac        String?
+  macKeyId   String?     @map("mac_key_id")
   tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
   envelope   SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, envelopeId, sequence])
   @@index([tenantId, envelopeId])
   @@map("sig_events")
+}
+
+/// Sellos con llave de las cadenas anteriores al B50 (`pnpm firmas:sellar-cadenas`). Solo se agregan;
+/// uno por cadena y por llave.
+model SigChainSeal {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  envelopeId    String      @map("envelope_id") @db.Uuid
+  eventCount    Int         @map("event_count")
+  lastEventHash String      @map("last_event_hash")
+  keyId         String      @map("key_id")
+  mac           String
+  sealedAt      DateTime    @map("sealed_at") @db.Timestamptz(6)
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  envelope      SigEnvelope @relation(fields: [tenantId, envelopeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, envelopeId, keyId])
+  @@map("sig_chain_seals")
+}
+
+/// Constancia, con la llave, de que el comando ya selló las cadenas anteriores de la empresa (B50).
+model SigKeyCheckpoint {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  keyId     String   @map("key_id")
+  mac       String
+  checkedAt DateTime @map("checked_at") @db.Timestamptz(6)
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, keyId])
+  @@map("sig_key_checkpoints")
 }
 
 /// Consultas a la página pública de verificación que encontraron un documento firmado.
@@ -4160,22 +4399,207 @@ model HrSelectionEvaluation {
 
 /// Colaboradores: «por vincular» mientras se firma el contrato; «activo» desde que se vincula.
 model HrEmployee {
+  id                String                    @id @default(uuid(7)) @db.Uuid
+  tenantId          String                    @map("tenant_id") @db.Uuid
+  partyId           String                    @map("party_id") @db.Uuid
+  candidateId       String?                   @map("candidate_id") @db.Uuid
+  positionId        String                    @map("position_id") @db.Uuid
+  hireDate          DateTime                  @map("hire_date") @db.Date
+  terminationDate   DateTime?                 @map("termination_date") @db.Date
+  contractType      String                    @map("contract_type")
+  workMode          String                    @map("work_mode")
+  status            String                    @default("pending")
+  /// hiring: nació de una candidatura con firma; existing: personal que ya trabajaba (B51).
+  origin            String                    @default("hiring")
+  workEmail         String                    @map("work_email")
+  personalContact   String?                   @map("personal_contact")
+  /// La cuenta del colaborador (Identidad); la crea la vinculación.
+  userId            String?                   @map("user_id") @db.Uuid
+  /// Foto puesta por Talento Humano, independiente de la foto de la cuenta (B51, decisión 17).
+  photoFileId       String?                   @map("photo_file_id") @db.Uuid
+  /// Sede de trabajo que indica Talento Humano; vacía = todas las sedes (B51, E7, decisión 58).
+  siteId            String?                   @map("site_id") @db.Uuid
+  activatedAt       DateTime?                 @map("activated_at") @db.Timestamptz(6)
+  activatedBy       String?                   @map("activated_by") @db.Uuid
+  closedReason      String?                   @map("closed_reason")
+  requestKey        String                    @map("request_key")
+  createdAt         DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?                   @map("created_by") @db.Uuid
+  updatedAt         DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?                   @map("updated_by") @db.Uuid
+  version           Int                       @default(1)
+  deletedAt         DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  candidate         HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  site              Site?                     @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "hr_employees_site_fkey")
+  contracts         HrContract[]
+  onboardingTasks   HrOnboardingTask[]
+  fileChecklist     HrFileChecklistItem[]
+  fileSupports      HrFileSupport[]
+  leaveRequests     HrLeaveRequest[]
+  overtime          HrOvertime[]
+  novelties         HrPayrollNovelty[]
+  reviews           HrPerformanceReview[]
+  trainings         HrTrainingAttendance[]
+  disciplinary      HrDisciplinaryCase[]
+  disciplinaryMemos HrDisciplinaryMemo[]
+  offboardings      HrOffboarding[]
+  sstIncidents      SstIncident[]
+  sstInspections    SstInspection[]
+  sstMedicalExams   SstMedicalExam[]
+  sstPpeDeliveries  SstPpeDelivery[]
+  changeRequests    HrEmployeeChange[]
+  certificates      HrEmploymentCertificate[]
+  positions         HrPositionAssignment[]
+  positionReviews   HrPositionReview[]
+  amendments        HrContractAmendment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, status])
+  @@index([tenantId, userId])
+  @@index([tenantId, siteId])
+  @@map("hr_employees")
+}
+
+/// Asignaciones de cargo del colaborador (B51): principal o adicional, con fechas y motivo.
+model HrPositionAssignment {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  tenantId   String     @map("tenant_id") @db.Uuid
+  employeeId String     @map("employee_id") @db.Uuid
+  positionId String     @map("position_id") @db.Uuid
+  kind       String
+  startsOn   DateTime   @map("starts_on") @db.Date
+  endsOn     DateTime?  @map("ends_on") @db.Date
+  reason     String
+  endReason  String?    @map("end_reason")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?    @map("created_by") @db.Uuid
+  updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?    @map("updated_by") @db.Uuid
+  version    Int        @default(1)
+  deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_assignments_employee_fkey")
+  position   Position   @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_assignments_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, startsOn])
+  @@index([tenantId, positionId])
+  @@map("hr_position_assignments")
+}
+
+/// Fichas cuyo cargo no coincidía con el de la cuenta al migrar (B51); Talento Humano las confirma.
+model HrPositionReview {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  tenantId          String     @map("tenant_id") @db.Uuid
+  employeeId        String     @map("employee_id") @db.Uuid
+  accountPositionId String?    @map("account_position_id") @db.Uuid
+  status            String     @default("open")
+  confirmedBy       String?    @map("confirmed_by") @db.Uuid
+  confirmedAt       DateTime?  @map("confirmed_at") @db.Timestamptz(6)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?    @map("created_by") @db.Uuid
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?    @map("updated_by") @db.Uuid
+  version           Int        @default(1)
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee          HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_reviews_employee_fkey")
+
+  @@unique([tenantId, id])
+  @@map("hr_position_reviews")
+}
+
+model HrEmployeeChange {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  employeeId    String     @map("employee_id") @db.Uuid
+  field         String
+  status        String     @default("requested")
+  reason        String
+  response      String?
+  /// Valor pedido, cifrado (B51, E5.2); se borra al decidir.
+  newValue      String?    @map("new_value")
+  supportFileId String?    @map("support_file_id") @db.Uuid
+  appliedAt     DateTime?  @map("applied_at") @db.Timestamptz(6)
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@index([tenantId, employeeId, createdAt])
+  @@map("hr_employee_changes")
+}
+
+/// Solicitud de un certificado FT-GTH-096. El PDF pertenece a Documentos y se entrega desde Talento Humano.
+model HrEmploymentCertificate {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  employeeId    String     @map("employee_id") @db.Uuid
+  includeSalary Boolean    @map("include_salary")
+  status        String     @default("requested")
+  recordId      String?    @map("record_id") @db.Uuid
+  code          String?
+  /// request: la pidió el colaborador; direct u offboarding: la expidió Talento Humano (B51, E5.1).
+  origin        String     @default("request")
+  addressee     String?
+  /// Texto en pasado («laboró»): la persona ya se había retirado al expedirlo.
+  past          Boolean    @default(false)
+  /// account: Mi perfil; email: enlace al correo personal del retirado, por 30 días.
+  delivery      String     @default("account")
+  mailPending   Boolean    @default(false) @map("mail_pending")
+  mailedAt      DateTime?  @map("mailed_at") @db.Timestamptz(6)
+  linkTokenHash String?    @unique @map("link_token_hash")
+  linkExpiresAt DateTime?  @map("link_expires_at") @db.Timestamptz(6)
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, recordId])
+  @@index([tenantId, employeeId, createdAt])
+  @@map("hr_employment_certificates")
+}
+
+/// Contrato laboral CT-GTH-001 con firma electrónica: primero el colaborador y luego la empresa.
+model HrContract {
   id              String                @id @default(uuid(7)) @db.Uuid
   tenantId        String                @map("tenant_id") @db.Uuid
-  partyId         String                @map("party_id") @db.Uuid
-  candidateId     String?               @map("candidate_id") @db.Uuid
-  positionId      String                @map("position_id") @db.Uuid
-  hireDate        DateTime              @map("hire_date") @db.Date
-  terminationDate DateTime?             @map("termination_date") @db.Date
-  contractType    String                @map("contract_type")
-  workMode        String                @map("work_mode")
-  status          String                @default("pending")
-  workEmail       String                @map("work_email")
-  /// La cuenta del colaborador (Identidad); la crea la vinculación.
-  userId          String?               @map("user_id") @db.Uuid
-  activatedAt     DateTime?             @map("activated_at") @db.Timestamptz(6)
-  activatedBy     String?               @map("activated_by") @db.Uuid
+  employeeId      String                @map("employee_id") @db.Uuid
+  type            String
+  startsOn        DateTime              @map("starts_on") @db.Date
+  endsOn          DateTime?             @map("ends_on") @db.Date
+  salaryBand      String                @map("salary_band")
+  /// Información restringida: solo la ven Talento humano, la Dirección y el Contador.
+  salary          Decimal               @db.Decimal(18, 2)
+  /// preparing, in_signature, signed, cancelled o registered (firmado fuera de la plataforma, B51).
+  status          String                @default("preparing")
+  signBy          DateTime?             @map("sign_by") @db.Date
+  /// Persona de la Dirección que firma por la empresa; vacía en un contrato registrado.
+  companySignerId String?               @map("company_signer_id") @db.Uuid
+  message         String?
+  formRecordId    String?               @map("form_record_id") @db.Uuid
+  recordCode      String?               @map("record_code")
+  envelopeId      String?               @map("envelope_id") @db.Uuid
+  envelopeCode    String?               @map("envelope_code")
+  /// El contrato firmado (archivo); obligatorio para vincular.
+  documentId      String?               @map("document_id") @db.Uuid
+  signedOn        DateTime?             @map("signed_on") @db.Date
   closedReason    String?               @map("closed_reason")
+  sentBy          String                @map("sent_by") @db.Uuid
   requestKey      String                @map("request_key")
   createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy       String?               @map("created_by") @db.Uuid
@@ -4184,58 +4608,70 @@ model HrEmployee {
   version         Int                   @default(1)
   deletedAt       DateTime?             @map("deleted_at") @db.Timestamptz(6)
   tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  candidate       HrCandidate?          @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
-  contracts       HrContract[]
-  onboardingTasks HrOnboardingTask[]
-  fileChecklist   HrFileChecklistItem[]
-
-  @@unique([tenantId, id])
-  @@unique([tenantId, requestKey])
-  @@index([tenantId, status])
-  @@index([tenantId, userId])
-  @@map("hr_employees")
-}
-
-/// Contrato laboral CT-GTH-001 con firma electrónica: primero el colaborador y luego la empresa.
-model HrContract {
-  id              String     @id @default(uuid(7)) @db.Uuid
-  tenantId        String     @map("tenant_id") @db.Uuid
-  employeeId      String     @map("employee_id") @db.Uuid
-  type            String
-  startsOn        DateTime   @map("starts_on") @db.Date
-  endsOn          DateTime?  @map("ends_on") @db.Date
-  salaryBand      String     @map("salary_band")
-  /// Información restringida: solo la ven Talento humano, la Dirección y el Contador.
-  salary          Decimal    @db.Decimal(18, 2)
-  status          String     @default("preparing")
-  signBy          DateTime   @map("sign_by") @db.Date
-  /// Persona de la Dirección que firma por la empresa.
-  companySignerId String     @map("company_signer_id") @db.Uuid
-  message         String?
-  formRecordId    String?    @map("form_record_id") @db.Uuid
-  recordCode      String?    @map("record_code")
-  envelopeId      String?    @map("envelope_id") @db.Uuid
-  envelopeCode    String?    @map("envelope_code")
-  /// El contrato firmado (archivo); obligatorio para vincular.
-  documentId      String?    @map("document_id") @db.Uuid
-  signedOn        DateTime?  @map("signed_on") @db.Date
-  closedReason    String?    @map("closed_reason")
-  sentBy          String     @map("sent_by") @db.Uuid
-  requestKey      String     @map("request_key")
-  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy       String?    @map("created_by") @db.Uuid
-  updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy       String?    @map("updated_by") @db.Uuid
-  version         Int        @default(1)
-  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
-  tenant          Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  employee        HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  employee        HrEmployee            @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  amendments      HrContractAmendment[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
   @@index([tenantId, employeeId])
   @@index([tenantId, status])
   @@map("hr_contracts")
+}
+
+/// Prórroga u otrosí del contrato laboral (B51, E4.2): sale a firma y, firmada, cambia la fecha de
+/// terminación, el cargo con su salario o la modalidad de trabajo. Guarda lo anterior y lo nuevo.
+model HrContractAmendment {
+  id                 String     @id @default(uuid(7)) @db.Uuid
+  tenantId           String     @map("tenant_id") @db.Uuid
+  employeeId         String     @map("employee_id") @db.Uuid
+  contractId         String     @map("contract_id") @db.Uuid
+  code               String
+  /// extension, position_salary o work_mode.
+  kind               String
+  /// Desde cuándo rige; vacío en la prórroga, que rige al firmarse.
+  effectiveOn        DateTime?  @map("effective_on") @db.Date
+  newEndsOn          DateTime?  @map("new_ends_on") @db.Date
+  newPositionId      String?    @map("new_position_id") @db.Uuid
+  newSalaryBand      String?    @map("new_salary_band")
+  /// Información restringida, como el salario del contrato.
+  newSalary          Decimal?   @map("new_salary") @db.Decimal(18, 2)
+  newWorkMode        String?    @map("new_work_mode")
+  previousEndsOn     DateTime?  @map("previous_ends_on") @db.Date
+  previousPositionId String?    @map("previous_position_id") @db.Uuid
+  previousSalaryBand String?    @map("previous_salary_band")
+  previousSalary     Decimal?   @map("previous_salary") @db.Decimal(18, 2)
+  previousWorkMode   String?    @map("previous_work_mode")
+  /// in_signature, signed (firmada, espera la fecha), applied, rejected, expired o cancelled.
+  status             String     @default("in_signature")
+  documentId         String     @map("document_id") @db.Uuid
+  envelopeId         String?    @map("envelope_id") @db.Uuid
+  envelopeCode       String?    @map("envelope_code")
+  companySignerId    String     @map("company_signer_id") @db.Uuid
+  signBy             DateTime   @map("sign_by") @db.Date
+  message            String?
+  signedFileId       String?    @map("signed_file_id") @db.Uuid
+  signedOn           DateTime?  @map("signed_on") @db.Date
+  appliedAt          DateTime?  @map("applied_at") @db.Timestamptz(6)
+  closedReason       String?    @map("closed_reason")
+  sentBy             String     @map("sent_by") @db.Uuid
+  requestKey         String     @map("request_key")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?    @map("created_by") @db.Uuid
+  updatedAt          DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?    @map("updated_by") @db.Uuid
+  version            Int        @default(1)
+  deletedAt          DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant             Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee           HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_employee_fkey")
+  contract           HrContract @relation(fields: [tenantId, contractId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_contract_fkey")
+  newPosition        Position?  @relation(fields: [tenantId, newPositionId], references: [tenantId, id], onDelete: Restrict, map: "hr_contract_amendments_position_fkey")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@index([tenantId, status])
+  @@map("hr_contract_amendments")
 }
 
 /// Tareas de inducción que crea la vinculación, con su responsable y su fecha.
@@ -4250,6 +4686,7 @@ model HrOnboardingTask {
   doneOn        DateTime?  @map("done_on") @db.Date
   doneBy        String?    @map("done_by") @db.Uuid
   note          String?
+  supportFileId String?    @map("support_file_id") @db.Uuid
   createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy     String?    @map("created_by") @db.Uuid
   updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -4267,13 +4704,46 @@ model HrOnboardingTask {
 
 /// Lista de chequeo de la historia laboral: información restringida.
 model HrFileChecklistItem {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  tenantId        String     @map("tenant_id") @db.Uuid
+  employeeId      String     @map("employee_id") @db.Uuid
+  item            String
+  status          String     @default("pending")
+  documentId      String?    @map("document_id") @db.Uuid
+  note            String?
+  /// Motivo del último rechazo del soporte (B51, E3); el ítem vuelve a quedar pendiente.
+  rejectionReason String?    @map("rejection_reason")
+  /// Última decisión de Talento Humano sobre el ítem: quién y cuándo verificó.
+  reviewedBy      String?    @map("reviewed_by") @db.Uuid
+  reviewedAt      DateTime?  @map("reviewed_at") @db.Timestamptz(6)
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?    @map("created_by") @db.Uuid
+  updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?    @map("updated_by") @db.Uuid
+  version         Int        @default(1)
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee        HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, employeeId, item])
+  @@map("hr_file_checklist")
+}
+
+/// Versiones del soporte de cada ítem de la historia laboral (B51, E3): reemplazar conserva el anterior.
+model HrFileSupport {
   id         String     @id @default(uuid(7)) @db.Uuid
   tenantId   String     @map("tenant_id") @db.Uuid
   employeeId String     @map("employee_id") @db.Uuid
   item       String
-  status     String     @default("pending")
-  documentId String?    @map("document_id") @db.Uuid
-  note       String?
+  fileId     String     @map("file_id") @db.Uuid
+  source     String
+  state      String
+  uploadedBy String?    @map("uploaded_by") @db.Uuid
+  uploadedAt DateTime   @map("uploaded_at") @db.Timestamptz(6)
+  decidedBy  String?    @map("decided_by") @db.Uuid
+  decidedAt  DateTime?  @map("decided_at") @db.Timestamptz(6)
+  reason     String?
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy  String?    @map("created_by") @db.Uuid
   updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -4281,9 +4751,1988 @@ model HrFileChecklistItem {
   version    Int        @default(1)
   deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_file_supports_employee_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId, item])
+  @@index([tenantId, fileId])
+  @@map("hr_file_supports")
+}
+
+/// Soportes del expediente según el cargo (B51, E3): ítems que no aplican y soportes adicionales.
+model HrPositionFileRequirement {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  positionId    String    @map("position_id") @db.Uuid
+  item          String
+  kind          String
+  justification String?
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  position      Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "hr_position_file_requirements_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("hr_position_file_requirements")
+}
+
+/// Permisos, licencias y vacaciones (B36, ficha 17.13): radicada → aprobada o rechazada → disfrutada.
+model HrLeaveRequest {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  employeeId    String     @map("employee_id") @db.Uuid
+  type          String
+  startsOn      DateTime   @map("starts_on") @db.Date
+  endsOn        DateTime   @map("ends_on") @db.Date
+  days          Int
+  status        String     @default("requested")
+  note          String?
+  /// Jefe inmediato al radicar; vacío si decide Talento humano.
+  approverId    String?    @map("approver_id") @db.Uuid
+  requestedBy   String     @map("requested_by") @db.Uuid
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
+  decisionNote  String?    @map("decision_note")
+  supportFileId String?    @map("support_file_id") @db.Uuid
+  requestKey    String     @map("request_key")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@index([tenantId, approverId, status])
+  @@index([tenantId, status])
+  @@map("hr_leave_requests")
+}
+
+/// Horas extras con autorización previa (B36, ficha 17.13).
+model HrOvertime {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  employeeId    String     @map("employee_id") @db.Uuid
+  workDate      DateTime   @map("work_date") @db.Date
+  kind          String
+  hours         Decimal    @db.Decimal(4, 2)
+  reportedHours Decimal?   @map("reported_hours") @db.Decimal(4, 2)
+  reason        String
+  status        String     @default("requested")
+  approverId    String?    @map("approver_id") @db.Uuid
+  requestedBy   String     @map("requested_by") @db.Uuid
+  decidedBy     String?    @map("decided_by") @db.Uuid
+  decidedAt     DateTime?  @map("decided_at") @db.Timestamptz(6)
+  decisionNote  String?    @map("decision_note")
+  reportedAt    DateTime?  @map("reported_at") @db.Timestamptz(6)
+  requestKey    String     @map("request_key")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId, workDate])
+  @@index([tenantId, approverId, status])
+  @@map("hr_overtime")
+}
+
+/// Mes de novedades de nómina; cerrado ya no cambia (B36, decisión 6).
+model HrPayrollPeriod {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  period    String
+  status    String    @default("open")
+  closedAt  DateTime? @map("closed_at") @db.Timestamptz(6)
+  closedBy  String?   @map("closed_by") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, period])
+  @@map("hr_payroll_periods")
+}
+
+/// Novedad de nómina del mes, para el software de nómina (B36, ficha 17.13).
+model HrPayrollNovelty {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  period       String
+  employeeId   String     @map("employee_id") @db.Uuid
+  concept      String
+  quantity     Decimal    @db.Decimal(10, 2)
+  unit         String
+  amount       Decimal?   @db.Decimal(18, 2)
+  startsOn     DateTime?  @map("starts_on") @db.Date
+  endsOn       DateTime?  @map("ends_on") @db.Date
+  sourceEntity String     @map("source_entity")
+  sourceId     String?    @map("source_id") @db.Uuid
+  note         String?
+  requestKey   String?    @map("request_key")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?    @map("created_by") @db.Uuid
+  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?    @map("updated_by") @db.Uuid
+  version      Int        @default(1)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee     HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, period])
+  @@index([tenantId, employeeId])
+  @@index([tenantId, sourceEntity, sourceId], map: "hr_payroll_novelties_tenant_id_source_idx")
+  @@map("hr_payroll_novelties")
+}
+
+/// Evaluación de desempeño con objetivos ponderados (B36, decisión 7).
+model HrPerformanceReview {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  tenantId        String     @map("tenant_id") @db.Uuid
+  employeeId      String     @map("employee_id") @db.Uuid
+  period          String
+  objectives      Json
+  score           Decimal?   @db.Decimal(3, 2)
+  status          String     @default("draft")
+  reviewerId      String?    @map("reviewer_id") @db.Uuid
+  reviewerComment String?    @map("reviewer_comment")
+  scoredAt        DateTime?  @map("scored_at") @db.Timestamptz(6)
+  employeeComment String?    @map("employee_comment")
+  agreedOn        DateTime?  @map("agreed_on") @db.Date
+  requestKey      String     @map("request_key")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?    @map("created_by") @db.Uuid
+  updatedAt       DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?    @map("updated_by") @db.Uuid
+  version         Int        @default(1)
+  deletedAt       DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee        HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("hr_performance_reviews")
+}
+
+/// Formación y bienestar (B36, ficha 17.13).
+model HrTraining {
+  id             String                 @id @default(uuid(7)) @db.Uuid
+  tenantId       String                 @map("tenant_id") @db.Uuid
+  code           String
+  title          String
+  kind           String
+  scheduledOn    DateTime               @map("scheduled_on") @db.Date
+  hours          Decimal                @db.Decimal(5, 2)
+  facilitator    String?
+  description    String?
+  status         String                 @default("scheduled")
+  evidenceFileId String?                @map("evidence_file_id") @db.Uuid
+  cancelReason   String?                @map("cancel_reason")
+  requestKey     String                 @map("request_key")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?                @map("created_by") @db.Uuid
+  updatedAt      DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?                @map("updated_by") @db.Uuid
+  version        Int                    @default(1)
+  deletedAt      DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  attendance     HrTrainingAttendance[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@map("hr_trainings")
+}
+
+/// Asistencia y calificación de cada persona a una formación.
+model HrTrainingAttendance {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  tenantId   String     @map("tenant_id") @db.Uuid
+  trainingId String     @map("training_id") @db.Uuid
+  employeeId String     @map("employee_id") @db.Uuid
+  attended   Boolean?
+  evaluation Int?
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?    @map("created_by") @db.Uuid
+  updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?    @map("updated_by") @db.Uuid
+  version    Int        @default(1)
+  deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  training   HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict)
   employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
 
   @@unique([tenantId, id])
-  @@unique([tenantId, employeeId, item])
-  @@map("hr_file_checklist")
+  @@unique([tenantId, trainingId, employeeId])
+  @@index([tenantId, employeeId])
+  @@map("hr_training_attendance")
+}
+
+/// Proceso disciplinario: información restringida, con los textos cifrados (B36, decisión 8).
+model HrDisciplinaryCase {
+  id                            String                    @id @default(uuid(7)) @db.Uuid
+  tenantId                      String                    @map("tenant_id") @db.Uuid
+  code                          String
+  employeeId                    String                    @map("employee_id") @db.Uuid
+  status                        String                    @default("opened")
+  factsEncrypted                String                    @map("facts_encrypted")
+  openedOn                      DateTime                  @map("opened_on") @db.Date
+  citedOn                       DateTime?                 @map("cited_on") @db.Date
+  hearingOn                     DateTime?                 @map("hearing_on") @db.Date
+  citationFileId                String?                   @map("citation_file_id") @db.Uuid
+  statementEncrypted            String?                   @map("statement_encrypted")
+  hearingRecordFileId           String?                   @map("hearing_record_file_id") @db.Uuid
+  decision                      String?
+  suspensionDays                Int?                      @map("suspension_days")
+  reasoningEncrypted            String?                   @map("reasoning_encrypted")
+  decisionFileId                String?                   @map("decision_file_id") @db.Uuid
+  decidedOn                     DateTime?                 @map("decided_on") @db.Date
+  /// Debido proceso (B51, E6.1): diligencia, notificación, defensa y PDF generados.
+  hearingTime                   String?                   @map("hearing_time")
+  hearingPlace                  String?                   @map("hearing_place")
+  citationPdfStatus             String                    @default("none") @map("citation_pdf_status")
+  notifiedOn                    DateTime?                 @map("notified_on") @db.Date
+  notifiedVia                   String?                   @map("notified_via")
+  noticeReceiptFileId           String?                   @map("notice_receipt_file_id") @db.Uuid
+  writtenDefenseEncrypted       String?                   @map("written_defense_encrypted")
+  defenseSubmittedOn            DateTime?                 @map("defense_submitted_on") @db.Date
+  hearingMode                   String?                   @map("hearing_mode")
+  unionRepresentativesEncrypted String?                   @map("union_representatives_encrypted")
+  adjustmentsEncrypted          String?                   @map("adjustments_encrypted")
+  suspensionStartsOn            DateTime?                 @map("suspension_starts_on") @db.Date
+  decisionPdfStatus             String                    @default("none") @map("decision_pdf_status")
+  /// Impugnación de la decisión y su respuesta (B51, E6.2, decisión 55).
+  decidedBy                     String?                   @map("decided_by") @db.Uuid
+  appealStatus                  String                    @default("none") @map("appeal_status")
+  appealEncrypted               String?                   @map("appeal_encrypted")
+  appealedOn                    DateTime?                 @map("appealed_on") @db.Date
+  appealedDecision              String?                   @map("appealed_decision")
+  appealedSuspensionDays        Int?                      @map("appealed_suspension_days")
+  reviewOutcome                 String?                   @map("review_outcome")
+  reviewReasoningEncrypted      String?                   @map("review_reasoning_encrypted")
+  reviewedOn                    DateTime?                 @map("reviewed_on") @db.Date
+  reviewedBy                    String?                   @map("reviewed_by") @db.Uuid
+  reviewPdfStatus               String                    @default("none") @map("review_pdf_status")
+  reviewFileId                  String?                   @map("review_file_id") @db.Uuid
+  requestKey                    String                    @map("request_key")
+  createdAt                     DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                     String?                   @map("created_by") @db.Uuid
+  updatedAt                     DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy                     String?                   @map("updated_by") @db.Uuid
+  version                       Int                       @default(1)
+  deletedAt                     DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant                        Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee                      HrEmployee                @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  faults                        HrDisciplinaryCaseFault[]
+  evidence                      HrDisciplinaryEvidence[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("hr_disciplinary_cases")
+}
+
+/// Memorando de instrucción: no es una sanción (B51, E6.2, decisión 54).
+model HrDisciplinaryMemo {
+  id               String     @id @default(uuid(7)) @db.Uuid
+  tenantId         String     @map("tenant_id") @db.Uuid
+  code             String
+  employeeId       String     @map("employee_id") @db.Uuid
+  subjectEncrypted String     @map("subject_encrypted")
+  bodyEncrypted    String     @map("body_encrypted")
+  issuedOn         DateTime   @map("issued_on") @db.Date
+  pdfStatus        String     @default("pending") @map("pdf_status")
+  fileId           String?    @map("file_id") @db.Uuid
+  readOn           DateTime?  @map("read_on") @db.Date
+  replyEncrypted   String?    @map("reply_encrypted")
+  repliedOn        DateTime?  @map("replied_on") @db.Date
+  requestKey       String     @map("request_key")
+  createdAt        DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?    @map("created_by") @db.Uuid
+  updatedAt        DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?    @map("updated_by") @db.Uuid
+  version          Int        @default(1)
+  deletedAt        DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee         HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("hr_disciplinary_memos")
+}
+
+/// Faltas del Reglamento Interno de Trabajo con las sanciones que prevé (B51, decisión 51).
+model HrDisciplinaryFault {
+  id          String                    @id @default(uuid(7)) @db.Uuid
+  tenantId    String                    @map("tenant_id") @db.Uuid
+  article     String
+  description String
+  severity    String
+  sanctions   String[]
+  active      Boolean                   @default(true)
+  createdAt   DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?                   @map("created_by") @db.Uuid
+  updatedAt   DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?                   @map("updated_by") @db.Uuid
+  version     Int                       @default(1)
+  deletedAt   DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  cases       HrDisciplinaryCaseFault[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, article])
+  @@map("hr_disciplinary_faults")
+}
+
+/// Falta imputada en un proceso; `proven` se fija al decidir (B51, decisión 51).
+model HrDisciplinaryCaseFault {
+  id        String              @id @default(uuid(7)) @db.Uuid
+  tenantId  String              @map("tenant_id") @db.Uuid
+  caseId    String              @map("case_id") @db.Uuid
+  faultId   String              @map("fault_id") @db.Uuid
+  proven    Boolean             @default(false)
+  createdAt DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?             @map("created_by") @db.Uuid
+  updatedAt DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?             @map("updated_by") @db.Uuid
+  version   Int                 @default(1)
+  deletedAt DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  case      HrDisciplinaryCase  @relation(fields: [tenantId, caseId], references: [tenantId, id], onDelete: Restrict)
+  fault     HrDisciplinaryFault @relation(fields: [tenantId, faultId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, caseId, faultId])
+  @@index([tenantId, faultId])
+  @@map("hr_disciplinary_case_faults")
+}
+
+/// Prueba de un proceso: de la empresa (se traslada al colaborador) o aportada por él (B51, decisión 48).
+model HrDisciplinaryEvidence {
+  id        String             @id @default(uuid(7)) @db.Uuid
+  tenantId  String             @map("tenant_id") @db.Uuid
+  caseId    String             @map("case_id") @db.Uuid
+  fileId    String             @map("file_id") @db.Uuid
+  party     String
+  addedOn   DateTime           @map("added_on") @db.Date
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?            @map("created_by") @db.Uuid
+  updatedAt DateTime           @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?            @map("updated_by") @db.Uuid
+  version   Int                @default(1)
+  deletedAt DateTime?          @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  case      HrDisciplinaryCase @relation(fields: [tenantId, caseId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, caseId, fileId])
+  @@map("hr_disciplinary_evidence")
+}
+
+/// Retiro con su lista de chequeo y el paz y salvo (B36, decisiones 9 y 10).
+model HrOffboarding {
+  id                    String     @id @default(uuid(7)) @db.Uuid
+  tenantId              String     @map("tenant_id") @db.Uuid
+  employeeId            String     @map("employee_id") @db.Uuid
+  reason                String
+  lastDay               DateTime   @map("last_day") @db.Date
+  note                  String?
+  status                String     @default("in_progress")
+  checklist             Json
+  /// Soporte de la entrevista de retiro (Archivos).
+  exitInterviewRecordId String?    @map("exit_interview_record_id") @db.Uuid
+  accountDeactivatedAt  DateTime?  @map("account_deactivated_at") @db.Timestamptz(6)
+  clearedOn             DateTime?  @map("cleared_on") @db.Date
+  clearedBy             String?    @map("cleared_by") @db.Uuid
+  cancelReason          String?    @map("cancel_reason")
+  requestKey            String     @map("request_key")
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?    @map("created_by") @db.Uuid
+  updatedAt             DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy             String?    @map("updated_by") @db.Uuid
+  version               Int        @default(1)
+  deletedAt             DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant                Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee              HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, status])
+  @@map("hr_offboardings")
+}
+
+model SstHazard {
+  id               String              @id @default(uuid(7)) @db.Uuid
+  tenantId         String              @map("tenant_id") @db.Uuid
+  processId        String              @map("process_id") @db.Uuid
+  activity         String
+  routine          Boolean             @default(true)
+  hazardClass      String              @map("hazard_class")
+  hazard           String
+  effects          String
+  existingControls String?             @map("existing_controls")
+  deficiency       Int
+  exposure         Int
+  consequence      Int
+  probability      Int
+  risk             Int
+  riskLevel        String              @map("risk_level")
+  proposedControls String?             @map("proposed_controls")
+  reviewOn         DateTime            @map("review_on") @db.Date
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?             @map("created_by") @db.Uuid
+  updatedAt        DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?             @map("updated_by") @db.Uuid
+  version          Int                 @default(1)
+  deletedAt        DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  positions        SstHazardPosition[]
+  sites            SstHazardSite[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, risk(sort: Desc)])
+  @@map("sst_hazards")
+}
+
+/// Cargos expuestos a un peligro de la matriz (B51, E7, decisión 57).
+model SstHazardPosition {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  hazardId   String    @map("hazard_id") @db.Uuid
+  positionId String    @map("position_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  hazard     SstHazard @relation(fields: [tenantId, hazardId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_positions_hazard_fkey")
+  position   Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_positions_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("sst_hazard_positions")
+}
+
+/// Sedes donde aplica un peligro; sin filas, aplica a todas (B51, E7, decisión 57).
+model SstHazardSite {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  hazardId  String    @map("hazard_id") @db.Uuid
+  siteId    String    @map("site_id") @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy String?   @map("created_by") @db.Uuid
+  updatedAt DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy String?   @map("updated_by") @db.Uuid
+  version   Int       @default(1)
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  hazard    SstHazard @relation(fields: [tenantId, hazardId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_sites_hazard_fkey")
+  site      Site      @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "sst_hazard_sites_site_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, siteId])
+  @@map("sst_hazard_sites")
+}
+
+model SstWorkPlanItem {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  year            Int
+  activity        String
+  responsibleId   String    @map("responsible_id") @db.Uuid
+  dueOn           DateTime  @map("due_on") @db.Date
+  doneOn          DateTime? @map("done_on") @db.Date
+  doneBy          String?   @map("done_by") @db.Uuid
+  evidenceFileId  String?   @map("evidence_file_id") @db.Uuid
+  overdueNoticeOn DateTime? @map("overdue_notice_on") @db.Date
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?   @map("updated_by") @db.Uuid
+  version         Int       @default(1)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, year, dueOn])
+  @@map("sst_work_plan_items")
+}
+
+model SstIncident {
+  id                 String            @id @default(uuid(7)) @db.Uuid
+  tenantId           String            @map("tenant_id") @db.Uuid
+  code               String
+  kind               String
+  status             String            @default("reported")
+  occurredAt         DateTime          @map("occurred_at") @db.Timestamptz(6)
+  location           String
+  description        String
+  photoFileId        String?           @map("photo_file_id") @db.Uuid
+  affected           String
+  affectedEmployeeId String?           @map("affected_employee_id") @db.Uuid
+  reportedBy         String            @map("reported_by") @db.Uuid
+  arlDueOn           DateTime?         @map("arl_due_on") @db.Date
+  arlReportedOn      DateTime?         @map("arl_reported_on") @db.Date
+  arlFilingNumber    String?           @map("arl_filing_number")
+  arlReportedBy      String?           @map("arl_reported_by") @db.Uuid
+  closedAt           DateTime?         @map("closed_at") @db.Timestamptz(6)
+  closedBy           String?           @map("closed_by") @db.Uuid
+  requestKey         String            @map("request_key")
+  createdAt          DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?           @map("created_by") @db.Uuid
+  updatedAt          DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?           @map("updated_by") @db.Uuid
+  version            Int               @default(1)
+  deletedAt          DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant             Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  affectedEmployee   HrEmployee?       @relation(fields: [tenantId, affectedEmployeeId], references: [tenantId, id], onDelete: Restrict)
+  investigation      SstInvestigation?
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, reportedBy])
+  @@map("sst_incidents")
+}
+
+model SstInvestigation {
+  id              String                   @id @default(uuid(7)) @db.Uuid
+  tenantId        String                   @map("tenant_id") @db.Uuid
+  incidentId      String                   @map("incident_id") @db.Uuid
+  team            String
+  startedOn       DateTime                 @map("started_on") @db.Date
+  immediateCauses String?                  @map("immediate_causes")
+  rootCauses      String?                  @map("root_causes")
+  plannedOn       DateTime?                @map("planned_on") @db.Date
+  conclusion      String?
+  closedOn        DateTime?                @map("closed_on") @db.Date
+  createdAt       DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?                  @map("created_by") @db.Uuid
+  updatedAt       DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?                  @map("updated_by") @db.Uuid
+  version         Int                      @default(1)
+  deletedAt       DateTime?                @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  incident        SstIncident              @relation(fields: [tenantId, incidentId], references: [tenantId, id], onDelete: Restrict)
+  actions         SstInvestigationAction[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, incidentId])
+  @@map("sst_investigations")
+}
+
+model SstInvestigationAction {
+  id              String           @id @default(uuid(7)) @db.Uuid
+  tenantId        String           @map("tenant_id") @db.Uuid
+  investigationId String           @map("investigation_id") @db.Uuid
+  description     String
+  responsibleId   String           @map("responsible_id") @db.Uuid
+  dueOn           DateTime         @map("due_on") @db.Date
+  doneOn          DateTime?        @map("done_on") @db.Date
+  doneBy          String?          @map("done_by") @db.Uuid
+  note            String?
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?          @map("created_by") @db.Uuid
+  updatedAt       DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?          @map("updated_by") @db.Uuid
+  version         Int              @default(1)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  investigation   SstInvestigation @relation(fields: [tenantId, investigationId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, investigationId])
+  @@index([tenantId, responsibleId])
+  @@map("sst_investigation_actions")
+}
+
+model SstUnsafeReport {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  code        String
+  kind        String
+  description String
+  location    String
+  photoFileId String?   @map("photo_file_id") @db.Uuid
+  reportedBy  String    @map("reported_by") @db.Uuid
+  status      String    @default("reported")
+  response    String?
+  handledBy   String?   @map("handled_by") @db.Uuid
+  requestKey  String    @map("request_key")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?   @map("updated_by") @db.Uuid
+  version     Int       @default(1)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, reportedBy])
+  @@map("sst_unsafe_reports")
+}
+
+model SstInspection {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  kind        String
+  status      String
+  place       String?
+  employeeId  String?     @map("employee_id") @db.Uuid
+  inspectorId String?     @map("inspector_id") @db.Uuid
+  requestedBy String?     @map("requested_by") @db.Uuid
+  dueOn       DateTime?   @map("due_on") @db.Date
+  inspectedOn DateTime?   @map("inspected_on") @db.Date
+  answers     Json        @default("[]")
+  failed      Int         @default(0)
+  findings    String?
+  reviewedBy  String?     @map("reviewed_by") @db.Uuid
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?     @map("created_by") @db.Uuid
+  updatedAt   DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?     @map("updated_by") @db.Uuid
+  version     Int         @default(1)
+  deletedAt   DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee    HrEmployee? @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId])
+  @@map("sst_inspections")
+}
+
+model SstMedicalExam {
+  id                    String     @id @default(uuid(7)) @db.Uuid
+  tenantId              String     @map("tenant_id") @db.Uuid
+  employeeId            String     @map("employee_id") @db.Uuid
+  kind                  String
+  examDate              DateTime   @map("exam_date") @db.Date
+  provider              String
+  concept               String
+  restrictionsEncrypted String?    @map("restrictions_encrypted")
+  nextDueOn             DateTime?  @map("next_due_on") @db.Date
+  dueNoticeOn           DateTime?  @map("due_notice_on") @db.Date
+  requestKey            String     @map("request_key")
+  createdAt             DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?    @map("created_by") @db.Uuid
+  updatedAt             DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy             String?    @map("updated_by") @db.Uuid
+  version               Int        @default(1)
+  deletedAt             DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant                Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee              HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("sst_medical_exams")
+}
+
+model SstPpeDelivery {
+  id             String     @id @default(uuid(7)) @db.Uuid
+  tenantId       String     @map("tenant_id") @db.Uuid
+  employeeId     String     @map("employee_id") @db.Uuid
+  item           String
+  quantity       Int        @default(1)
+  deliveredOn    DateTime   @map("delivered_on") @db.Date
+  deliveredBy    String     @map("delivered_by") @db.Uuid
+  note           String?
+  acknowledgedAt DateTime?  @map("acknowledged_at") @db.Timestamptz(6)
+  requestKey     String     @map("request_key")
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?    @map("created_by") @db.Uuid
+  updatedAt      DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?    @map("updated_by") @db.Uuid
+  version        Int        @default(1)
+  deletedAt      DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee       HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@map("sst_ppe_deliveries")
+}
+
+/// Elementos de protección que necesita un cargo (B51, E7, decisión 59).
+model SstPositionPpe {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  positionId    String    @map("position_id") @db.Uuid
+  item          String
+  quantity      Int       @default(1)
+  /// Meses entre entregas; vacío si no se renueva.
+  renewalMonths Int?      @map("renewal_months")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  position      Position  @relation(fields: [tenantId, positionId], references: [tenantId, id], onDelete: Restrict, map: "sst_position_ppe_position_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, positionId])
+  @@map("sst_position_ppe")
+}
+
+model SstCommitteeMember {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  committee  String
+  userId     String    @map("user_id") @db.Uuid
+  role       String
+  represents String
+  fromOn     DateTime  @map("from_on") @db.Date
+  untilOn    DateTime? @map("until_on") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, userId])
+  @@map("sst_committee_members")
+}
+
+model SstCommitteeMinute {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  committee        String
+  meetingOn        DateTime  @map("meeting_on") @db.Date
+  summaryEncrypted String    @map("summary_encrypted")
+  fileId           String?   @map("file_id") @db.Uuid
+  recordedBy       String    @map("recorded_by") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?   @map("created_by") @db.Uuid
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?   @map("updated_by") @db.Uuid
+  version          Int       @default(1)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, committee, meetingOn])
+  @@map("sst_committee_minutes")
+}
+
+model SstCoexistenceComplaint {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  code             String
+  complainantId    String    @map("complainant_id") @db.Uuid
+  factsEncrypted   String    @map("facts_encrypted")
+  status           String    @default("received")
+  outcomeEncrypted String?   @map("outcome_encrypted")
+  handledBy        String?   @map("handled_by") @db.Uuid
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz(6)
+  requestKey       String    @map("request_key")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy        String?   @map("created_by") @db.Uuid
+  updatedAt        DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy        String?   @map("updated_by") @db.Uuid
+  version          Int       @default(1)
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant           Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, requestKey])
+  @@map("sst_coexistence_complaints")
+}
+
+model SstStandardsAssessment {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  year           Int
+  standard       String
+  result         String
+  score          Int
+  justification  String?
+  evidenceFileId String?   @map("evidence_file_id") @db.Uuid
+  improvement    String?
+  assessedBy     String    @map("assessed_by") @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  version        Int       @default(1)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, year, standard])
+  @@map("sst_standards_assessments")
+}
+
+/// Caracterización de un proceso del núcleo (B38, M14).
+model QmsProcess {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  orgUnitId   String    @map("org_unit_id") @db.Uuid
+  processType String    @map("process_type")
+  objective   String
+  scope       String?
+  inputs      String?
+  outputs     String?
+  documentId  String?   @map("document_id") @db.Uuid
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?   @map("updated_by") @db.Uuid
+  version     Int       @default(1)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, orgUnitId])
+  @@map("qms_processes")
+}
+
+/// Contexto DOFA-PESTEL (FT-DG-001).
+model QmsContextItem {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  kind         String
+  pestelFactor String?   @map("pestel_factor")
+  description  String
+  impact       String
+  year         Int
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?   @map("created_by") @db.Uuid
+  updatedAt    DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?   @map("updated_by") @db.Uuid
+  version      Int       @default(1)
+  deletedAt    DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, year])
+  @@map("qms_context_items")
+}
+
+/// Partes interesadas (FT-DG-002).
+model QmsStakeholder {
+  id              String    @id @default(uuid(7)) @db.Uuid
+  tenantId        String    @map("tenant_id") @db.Uuid
+  name            String
+  stakeholderType String    @map("stakeholder_type")
+  needs           String
+  expectations    String
+  monitoring      String?
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?   @map("created_by") @db.Uuid
+  updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?   @map("updated_by") @db.Uuid
+  version         Int       @default(1)
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("qms_stakeholders")
+}
+
+/// Riesgos y oportunidades (FT-SGC-003).
+model QmsRisk {
+  id            String      @id @default(uuid(7)) @db.Uuid
+  tenantId      String      @map("tenant_id") @db.Uuid
+  code          String
+  kind          String
+  processId     String      @map("process_id") @db.Uuid
+  description   String
+  causes        String?
+  probability   Int
+  impact        Int
+  score         Int
+  level         String
+  treatment     String
+  treatmentPlan String?     @map("treatment_plan")
+  ownerId       String      @map("owner_id") @db.Uuid
+  reviewOn      DateTime    @map("review_on") @db.Date
+  status        String      @default("active")
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?     @map("created_by") @db.Uuid
+  updatedAt     DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?     @map("updated_by") @db.Uuid
+  version       Int         @default(1)
+  deletedAt     DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actions       QmsAction[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, score(sort: Desc)])
+  @@map("qms_risks")
+}
+
+/// No conformidades y salidas no conformes (FT-SGC-004).
+model QmsNonconformity {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  tenantId       String       @map("tenant_id") @db.Uuid
+  code           String
+  source         String
+  originId       String?      @map("origin_id") @db.Uuid
+  originCode     String?      @map("origin_code")
+  processId      String?      @map("process_id") @db.Uuid
+  description    String
+  classification String?
+  detectedOn     DateTime     @map("detected_on") @db.Date
+  reportedBy     String       @map("reported_by") @db.Uuid
+  status         String       @default("detected")
+  containment    String?
+  containedOn    DateTime?    @map("contained_on") @db.Date
+  containedBy    String?      @map("contained_by") @db.Uuid
+  analysis       Json?
+  rootCause      String?      @map("root_cause")
+  analyzedBy     String?      @map("analyzed_by") @db.Uuid
+  closeNote      String?      @map("close_note")
+  closedOn       DateTime?    @map("closed_on") @db.Date
+  closedBy       String?      @map("closed_by") @db.Uuid
+  reopenReason   String?      @map("reopen_reason")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?      @map("created_by") @db.Uuid
+  updatedAt      DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?      @map("updated_by") @db.Uuid
+  version        Int          @default(1)
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actions        QmsAction[]
+  lessons        QmsLesson[]
+  findings       QmsFinding[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@unique([tenantId, source, originId])
+  @@index([tenantId, reportedBy])
+  @@map("qms_nonconformities")
+}
+
+/// Acciones correctivas y de mejora (FT-SGC-005) y su bitácora (RE-SGC-002).
+model QmsAction {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  tenantId           String               @map("tenant_id") @db.Uuid
+  code               String
+  originType         String               @map("origin_type")
+  nonconformityId    String?              @map("nonconformity_id") @db.Uuid
+  riskId             String?              @map("risk_id") @db.Uuid
+  findingId          String?              @map("finding_id") @db.Uuid
+  reviewId           String?              @map("review_id") @db.Uuid
+  legalRequirementId String?              @map("legal_requirement_id") @db.Uuid
+  processId          String?              @map("process_id") @db.Uuid
+  actionType         String               @map("action_type")
+  description        String
+  responsibleId      String               @map("responsible_id") @db.Uuid
+  dueOn              DateTime             @map("due_on") @db.Date
+  status             String               @default("open")
+  executedOn         DateTime?            @map("executed_on") @db.Date
+  executedBy         String?              @map("executed_by") @db.Uuid
+  evidenceNote       String?              @map("evidence_note")
+  evidenceFileId     String?              @map("evidence_file_id") @db.Uuid
+  verifiedOn         DateTime?            @map("verified_on") @db.Date
+  verifiedBy         String?              @map("verified_by") @db.Uuid
+  verificationNote   String?              @map("verification_note")
+  notes              String?
+  escalatedOn        DateTime?            @map("escalated_on") @db.Date
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?              @map("created_by") @db.Uuid
+  updatedAt          DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?              @map("updated_by") @db.Uuid
+  version            Int                  @default(1)
+  deletedAt          DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  nonconformity      QmsNonconformity?    @relation(fields: [tenantId, nonconformityId], references: [tenantId, id], onDelete: Restrict)
+  risk               QmsRisk?             @relation(fields: [tenantId, riskId], references: [tenantId, id], onDelete: Restrict)
+  finding            QmsFinding?          @relation(fields: [tenantId, findingId], references: [tenantId, id], onDelete: Restrict)
+  review             QmsManagementReview? @relation(fields: [tenantId, reviewId], references: [tenantId, id], onDelete: Restrict)
+  legalRequirement   QmsLegalRequirement? @relation(fields: [tenantId, legalRequirementId], references: [tenantId, id], onDelete: Restrict)
+  legalEvaluation    QmsLegalEvaluation?
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, nonconformityId])
+  @@index([tenantId, riskId])
+  @@index([tenantId, responsibleId])
+  @@index([tenantId, findingId])
+  @@index([tenantId, reviewId])
+  @@index([tenantId, legalRequirementId])
+  @@map("qms_actions")
+}
+
+/// Lecciones aprendidas.
+model QmsLesson {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  title           String
+  context         String
+  lesson          String
+  processId       String?           @map("process_id") @db.Uuid
+  nonconformityId String?           @map("nonconformity_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?           @map("created_by") @db.Uuid
+  updatedAt       DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?           @map("updated_by") @db.Uuid
+  version         Int               @default(1)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  nonconformity   QmsNonconformity? @relation(fields: [tenantId, nonconformityId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, nonconformityId])
+  @@map("qms_lessons")
+}
+
+/// Programa anual de auditorías internas (B39; PL-SGC-001). Uno por año.
+model QmsAuditProgram {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  tenantId    String     @map("tenant_id") @db.Uuid
+  year        Int
+  objectives  String
+  scope       String
+  criteria    String
+  status      String     @default("draft")
+  publishedOn DateTime?  @map("published_on") @db.Date
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?    @map("created_by") @db.Uuid
+  updatedAt   DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?    @map("updated_by") @db.Uuid
+  version     Int        @default(1)
+  deletedAt   DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  audits      QmsAudit[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, year])
+  @@map("qms_audit_programs")
+}
+
+/// Auditoría interna (B39; PL-SGC-002, RE-SGC-003 y RE-SGC-004): lista de chequeo e informe.
+model QmsAudit {
+  id           String          @id @default(uuid(7)) @db.Uuid
+  tenantId     String          @map("tenant_id") @db.Uuid
+  code         String
+  programId    String          @map("program_id") @db.Uuid
+  processId    String          @map("process_id") @db.Uuid
+  auditorId    String          @map("auditor_id") @db.Uuid
+  plannedOn    DateTime        @map("planned_on") @db.Date
+  objective    String
+  criteria     String?
+  status       String          @default("planned")
+  checklist    Json            @default("[]")
+  startedOn    DateTime?       @map("started_on") @db.Date
+  reportedOn   DateTime?       @map("reported_on") @db.Date
+  conclusions  String?
+  closedOn     DateTime?       @map("closed_on") @db.Date
+  cancelReason String?         @map("cancel_reason")
+  pdfStatus    String          @default("none") @map("pdf_status")
+  reportFileId String?         @map("report_file_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?         @map("created_by") @db.Uuid
+  updatedAt    DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?         @map("updated_by") @db.Uuid
+  version      Int             @default(1)
+  deletedAt    DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  program      QmsAuditProgram @relation(fields: [tenantId, programId], references: [tenantId, id], onDelete: Restrict)
+  findings     QmsFinding[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, programId])
+  @@index([tenantId, auditorId])
+  @@map("qms_audits")
+}
+
+/// Hallazgo de una auditoría (B39, decisión 3).
+model QmsFinding {
+  id              String            @id @default(uuid(7)) @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  auditId         String            @map("audit_id") @db.Uuid
+  findingType     String            @map("finding_type")
+  requirement     String
+  description     String
+  evidence        String
+  nonconformityId String?           @map("nonconformity_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?           @map("created_by") @db.Uuid
+  updatedAt       DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?           @map("updated_by") @db.Uuid
+  version         Int               @default(1)
+  deletedAt       DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  audit           QmsAudit          @relation(fields: [tenantId, auditId], references: [tenantId, id], onDelete: Restrict)
+  nonconformity   QmsNonconformity? @relation(fields: [tenantId, nonconformityId], references: [tenantId, id], onDelete: Restrict)
+  actions         QmsAction[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, nonconformityId])
+  @@index([tenantId, auditId])
+  @@map("qms_findings")
+}
+
+/// Ficha de un indicador (B39; RE-SGC-006). Fuente manual o uno de los cálculos automáticos.
+model QmsIndicator {
+  id                   String                 @id @default(uuid(7)) @db.Uuid
+  tenantId             String                 @map("tenant_id") @db.Uuid
+  code                 String
+  processId            String                 @map("process_id") @db.Uuid
+  name                 String
+  objective            String
+  formula              String
+  unit                 String
+  target               Decimal                @db.Decimal(18, 4)
+  direction            String
+  frequency            String
+  source               String
+  responsibleId        String                 @map("responsible_id") @db.Uuid
+  active               Boolean                @default(true)
+  remindedPeriod       DateTime?              @map("reminded_period") @db.Date
+  strategicObjectiveId String?                @map("strategic_objective_id") @db.Uuid
+  createdAt            DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?                @map("created_by") @db.Uuid
+  updatedAt            DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy            String?                @map("updated_by") @db.Uuid
+  version              Int                    @default(1)
+  deletedAt            DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  tenant               Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  measurements         QmsMeasurement[]
+  strategicObjective   QmsStrategicObjective? @relation(fields: [tenantId, strategicObjectiveId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, responsibleId])
+  @@index([tenantId, strategicObjectiveId])
+  @@map("qms_indicators")
+}
+
+/// Medición de un indicador en un periodo (B39). Una por periodo.
+model QmsMeasurement {
+  id             String       @id @default(uuid(7)) @db.Uuid
+  tenantId       String       @map("tenant_id") @db.Uuid
+  indicatorId    String       @map("indicator_id") @db.Uuid
+  periodStart    DateTime     @map("period_start") @db.Date
+  value          Decimal      @db.Decimal(18, 4)
+  meets          Boolean
+  analysis       String?
+  evidenceNote   String?      @map("evidence_note")
+  evidenceFileId String?      @map("evidence_file_id") @db.Uuid
+  automatic      Boolean
+  measuredBy     String?      @map("measured_by") @db.Uuid
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?      @map("created_by") @db.Uuid
+  updatedAt      DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?      @map("updated_by") @db.Uuid
+  version        Int          @default(1)
+  deletedAt      DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  indicator      QmsIndicator @relation(fields: [tenantId, indicatorId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, indicatorId, periodStart])
+  @@map("qms_measurements")
+}
+
+/// Acta de revisión por la dirección (B39; RE-SGC-007). Aprobada, no cambia.
+model QmsManagementReview {
+  id             String      @id @default(uuid(7)) @db.Uuid
+  tenantId       String      @map("tenant_id") @db.Uuid
+  code           String
+  periodFrom     DateTime    @map("period_from") @db.Date
+  periodTo       DateTime    @map("period_to") @db.Date
+  meetingOn      DateTime    @map("meeting_on") @db.Date
+  attendees      String
+  inputs         Json        @default("[]")
+  inputsLoadedAt DateTime?   @map("inputs_loaded_at") @db.Timestamptz(6)
+  conclusions    String?
+  decisions      Json        @default("[]")
+  status         String      @default("draft")
+  returnReason   String?     @map("return_reason")
+  approvedBy     String?     @map("approved_by") @db.Uuid
+  approvedOn     DateTime?   @map("approved_on") @db.Date
+  pdfStatus      String      @default("none") @map("pdf_status")
+  fileId         String?     @map("file_id") @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?     @map("created_by") @db.Uuid
+  updatedAt      DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?     @map("updated_by") @db.Uuid
+  version        Int         @default(1)
+  deletedAt      DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  actions        QmsAction[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@map("qms_management_reviews")
+}
+
+/// Normograma (B46, ficha 17.17; RE-DG-001): un requisito legal y cómo se cumple.
+model QmsLegalRequirement {
+  id              String               @id @default(uuid(7)) @db.Uuid
+  tenantId        String               @map("tenant_id") @db.Uuid
+  code            String
+  normType        String               @map("norm_type")
+  norm            String
+  issuer          String
+  article         String?
+  requirement     String
+  complianceMeans String?              @map("compliance_means")
+  processId       String?              @map("process_id") @db.Uuid
+  responsibleId   String?              @map("responsible_id") @db.Uuid
+  applies         Boolean              @default(true)
+  remindedPeriod  DateTime?            @map("reminded_period") @db.Date
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?              @map("created_by") @db.Uuid
+  updatedAt       DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?              @map("updated_by") @db.Uuid
+  version         Int                  @default(1)
+  deletedAt       DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  evaluations     QmsLegalEvaluation[]
+  actions         QmsAction[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, processId])
+  @@map("qms_legal_requirements")
+}
+
+/// Evaluación semestral del cumplimiento de un requisito (B46, decisión 7). No cambia.
+model QmsLegalEvaluation {
+  id             String              @id @default(uuid(7)) @db.Uuid
+  tenantId       String              @map("tenant_id") @db.Uuid
+  requirementId  String              @map("requirement_id") @db.Uuid
+  periodStart    DateTime            @map("period_start") @db.Date
+  evaluatedOn    DateTime            @map("evaluated_on") @db.Date
+  result         String
+  evidenceNote   String              @map("evidence_note")
+  evidenceFileId String?             @map("evidence_file_id") @db.Uuid
+  actionId       String?             @map("action_id") @db.Uuid
+  evaluatedBy    String              @map("evaluated_by") @db.Uuid
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?             @map("created_by") @db.Uuid
+  updatedAt      DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?             @map("updated_by") @db.Uuid
+  version        Int                 @default(1)
+  deletedAt      DateTime?           @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant              @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  requirement    QmsLegalRequirement @relation(fields: [tenantId, requirementId], references: [tenantId, id], onDelete: Restrict)
+  action         QmsAction?          @relation(fields: [tenantId, actionId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, actionId])
+  @@index([tenantId, requirementId])
+  @@map("qms_legal_evaluations")
+}
+
+/// Objetivo del plan estratégico (B46, decisión 4; PL-DG-001) para el cuadro de mando.
+model QmsStrategicObjective {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  tenantId    String         @map("tenant_id") @db.Uuid
+  code        String
+  perspective String
+  name        String
+  description String?
+  yearFrom    Int            @map("year_from")
+  yearTo      Int            @map("year_to")
+  active      Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?        @map("created_by") @db.Uuid
+  updatedAt   DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?        @map("updated_by") @db.Uuid
+  version     Int            @default(1)
+  deletedAt   DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  indicators  QmsIndicator[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@map("qms_strategic_objectives")
+}
+
+/// Banco de ideas (B40, ficha 17.16; FT-INN-005) con su evaluación de viabilidad FT-INN-003.
+model InnIdea {
+  id                  String           @id @default(uuid(7)) @db.Uuid
+  tenantId            String           @map("tenant_id") @db.Uuid
+  code                String
+  title               String
+  description         String
+  expectedBenefit     String?          @map("expected_benefit")
+  proposerId          String           @map("proposer_id") @db.Uuid
+  proposedOn          DateTime         @map("proposed_on") @db.Date
+  stage               String           @default("registered")
+  evaluatorId         String?          @map("evaluator_id") @db.Uuid
+  /// Calificaciones de 1 a 5 por criterio (decisión 4).
+  viabilityScores     Json?            @map("viability_scores")
+  viabilityTotal      Int?             @map("viability_total")
+  viabilityConcept    String?          @map("viability_concept")
+  viabilityNote       String?          @map("viability_note")
+  evaluatedBy         String?          @map("evaluated_by") @db.Uuid
+  evaluatedOn         DateTime?        @map("evaluated_on") @db.Date
+  /// Registro FT-INN-003 del motor de formatos, con su PDF.
+  viabilityRecordId   String?          @map("viability_record_id") @db.Uuid
+  viabilityRecordCode String?          @map("viability_record_code")
+  decisionNote        String?          @map("decision_note")
+  decidedBy           String?          @map("decided_by") @db.Uuid
+  decidedOn           DateTime?        @map("decided_on") @db.Date
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?          @map("created_by") @db.Uuid
+  updatedAt           DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy           String?          @map("updated_by") @db.Uuid
+  version             Int              @default(1)
+  deletedAt           DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  tenant              Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  roadmapItems        InnRoadmapItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, proposerId])
+  @@index([tenantId, stage])
+  @@map("inn_ideas")
+}
+
+/// Hoja de ruta de productos propios (B40; FT-INN-004).
+model InnRoadmapItem {
+  id           String      @id @default(uuid(7)) @db.Uuid
+  tenantId     String      @map("tenant_id") @db.Uuid
+  product      String
+  title        String
+  description  String?
+  quarter      String
+  status       String      @default("planned")
+  ownerId      String      @map("owner_id") @db.Uuid
+  ideaId       String?     @map("idea_id") @db.Uuid
+  versionLabel String?     @map("version_label")
+  releasedOn   DateTime?   @map("released_on") @db.Date
+  /// Registro de software que propuso la liberación (decisión 7).
+  ipAssetId    String?     @map("ip_asset_id") @db.Uuid
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?     @map("created_by") @db.Uuid
+  updatedAt    DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?     @map("updated_by") @db.Uuid
+  version      Int         @default(1)
+  deletedAt    DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  idea         InnIdea?    @relation(fields: [tenantId, ideaId], references: [tenantId, id], onDelete: Restrict)
+  ipAsset      InnIpAsset? @relation(fields: [tenantId, ipAssetId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, quarter])
+  @@map("inn_roadmap_items")
+}
+
+/// Portafolio de propiedad intelectual (B40; RE-INN-001, FT-INN-001, FT-INN-002).
+model InnIpAsset {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  tenantId          String           @map("tenant_id") @db.Uuid
+  code              String
+  kind              String
+  title             String
+  holder            String
+  registryNumber    String?          @map("registry_number")
+  niceClasses       String?          @map("nice_classes")
+  office            String
+  filedOn           DateTime?        @map("filed_on") @db.Date
+  grantedOn         DateTime?        @map("granted_on") @db.Date
+  expiresOn         DateTime?        @map("expires_on") @db.Date
+  status            String           @default("proposed")
+  responsibleId     String           @map("responsible_id") @db.Uuid
+  product           String?
+  versionLabel      String?          @map("version_label")
+  /// Certificado o soporte del registro (archivo).
+  documentId        String?          @map("document_id") @db.Uuid
+  notes             String?
+  /// Vencimiento cuya renovación ya se avisó: una tarea por vencimiento (decisión 6).
+  renewalAlertedFor DateTime?        @map("renewal_alerted_for") @db.Date
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?          @map("created_by") @db.Uuid
+  updatedAt         DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?          @map("updated_by") @db.Uuid
+  version           Int              @default(1)
+  deletedAt         DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  authors           InnIpAuthor[]
+  roadmapItems      InnRoadmapItem[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, expiresOn])
+  @@map("inn_ip_assets")
+}
+
+/// Cadena de titularidad (B40, decisión 8): cada autor y el soporte escrito de su cesión.
+model InnIpAuthor {
+  id            String     @id @default(uuid(7)) @db.Uuid
+  tenantId      String     @map("tenant_id") @db.Uuid
+  assetId       String     @map("asset_id") @db.Uuid
+  userId        String?    @map("user_id") @db.Uuid
+  name          String
+  contribution  String?
+  supportKind   String     @map("support_kind")
+  hrContractId  String?    @map("hr_contract_id") @db.Uuid
+  contractId    String?    @map("contract_id") @db.Uuid
+  supportFileId String?    @map("support_file_id") @db.Uuid
+  supportLabel  String     @map("support_label")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?    @map("created_by") @db.Uuid
+  updatedAt     DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?    @map("updated_by") @db.Uuid
+  version       Int        @default(1)
+  deletedAt     DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  asset         InnIpAsset @relation(fields: [tenantId, assetId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, assetId])
+  @@map("inn_ip_authors")
+}
+
+/// Vigilancia tecnológica (B40; FT-INN-006).
+model InnTechWatch {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  topic      String
+  source     String
+  finding    String
+  relevance  String
+  observedOn DateTime  @map("observed_on") @db.Date
+  recordedBy String    @map("recorded_by") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, observedOn])
+  @@map("inn_tech_watch")
+}
+
+/// Análisis de competencia (B40; RE-INN-002).
+model InnCompetitor {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @map("tenant_id") @db.Uuid
+  name       String
+  segment    String
+  website    String?
+  strengths  String
+  weaknesses String
+  updatedOn  DateTime  @map("updated_on") @db.Date
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("inn_competitors")
+}
+
+// Sitio público, formularios, textos legales y cookies (M17, B41) ----------------------------------
+
+/// Páginas institucionales administrables (ficha 17.18), como «Nosotros». Se ven en /{slug}.
+model WebPage {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  slug        String
+  title       String
+  summary     String?
+  body        String
+  status      String    @default("draft")
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?   @map("created_by") @db.Uuid
+  updatedAt   DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?   @map("updated_by") @db.Uuid
+  version     Int       @default(1)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, slug])
+  @@map("web_pages")
+}
+
+/// Proyectos y noticias del sitio público (B49, E6): borrador → en revisión → aprobado → publicado →
+/// retirado. Nadie aprueba lo que redactó; la publicación puede quedar programada.
+model WebEntry {
+  id                        String    @id @default(uuid(7)) @db.Uuid
+  tenantId                  String    @map("tenant_id") @db.Uuid
+  kind                      String
+  slug                      String
+  title                     String
+  summary                   String
+  body                      String
+  category                  String?
+  sortOrder                 Int       @default(100) @map("sort_order")
+  imageFileId               String?   @map("image_file_id") @db.Uuid
+  imageAlt                  String?   @map("image_alt")
+  clientPartyId             String?   @map("client_party_id") @db.Uuid
+  clientAuthorizedOn        DateTime? @map("client_authorized_on") @db.Date
+  clientAuthorizationFileId String?   @map("client_authorization_file_id") @db.Uuid
+  status                    String    @default("draft")
+  draftedBy                 String?   @map("drafted_by") @db.Uuid
+  approvedBy                String?   @map("approved_by") @db.Uuid
+  approvedAt                DateTime? @map("approved_at") @db.Timestamptz(6)
+  publishedAt               DateTime? @map("published_at") @db.Timestamptz(6)
+  withdrawnAt               DateTime? @map("withdrawn_at") @db.Timestamptz(6)
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy                 String?   @map("created_by") @db.Uuid
+  updatedAt                 DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy                 String?   @map("updated_by") @db.Uuid
+  version                   Int       @default(1)
+  deletedAt                 DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant                    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, kind, slug])
+  @@index([tenantId, kind, status, publishedAt])
+  @@map("web_entries")
+}
+
+/// Textos legales versionados: borrador → aprobado → publicado → reemplazado (numeral 20.2).
+model WebLegalText {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  tenantId      String               @map("tenant_id") @db.Uuid
+  key           String
+  versionNumber Int                  @map("version_number")
+  title         String
+  body          String
+  status        String               @default("draft")
+  draftedBy     String?              @map("drafted_by") @db.Uuid
+  approvedBy    String?              @map("approved_by") @db.Uuid
+  approvedAt    DateTime?            @map("approved_at") @db.Timestamptz(6)
+  conceptFileId String?              @map("concept_file_id") @db.Uuid
+  effectiveFrom DateTime?            @map("effective_from") @db.Timestamptz(6)
+  replacedAt    DateTime?            @map("replaced_at") @db.Timestamptz(6)
+  createdAt     DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?              @map("created_by") @db.Uuid
+  updatedAt     DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?              @map("updated_by") @db.Uuid
+  version       Int                  @default(1)
+  deletedAt     DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  acceptances   WebLegalAcceptance[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, key, versionNumber])
+  @@index([tenantId, key, status])
+  @@map("web_legal_texts")
+}
+
+/// Aceptación expresa de una versión de los términos (decisión 3). Solo se agrega.
+model WebLegalAcceptance {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  tenantId   String       @map("tenant_id") @db.Uuid
+  textId     String       @map("text_id") @db.Uuid
+  userId     String?      @map("user_id") @db.Uuid
+  partyId    String?      @map("party_id") @db.Uuid
+  acceptedAt DateTime     @map("accepted_at") @db.Timestamptz(6)
+  ip         String?
+  userAgent  String?      @map("user_agent")
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?      @map("created_by") @db.Uuid
+  updatedAt  DateTime     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?      @map("updated_by") @db.Uuid
+  version    Int          @default(1)
+  deletedAt  DateTime?    @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  text       WebLegalText @relation(fields: [tenantId, textId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, textId, userId])
+  @@index([tenantId, userId])
+  @@map("web_legal_acceptances")
+}
+
+/// Envíos de los formularios de contacto y cotización (decisión 7). La llave de baja se crea al
+/// enviar el acuse y solo se guarda su huella.
+model WebFormSubmission {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid
+  code                 String
+  formKey              String    @map("form_key")
+  /// Vacío cuando el envío se volvió anónimo (B42, decisión 10).
+  email                String?
+  data                 Json
+  noticeId             String    @map("notice_id") @db.Uuid
+  noticeVersion        Int       @map("notice_version")
+  consentId            String    @map("consent_id") @db.Uuid
+  ip                   String?
+  userAgent            String?   @map("user_agent")
+  createdLeadId        String?   @map("created_lead_id") @db.Uuid
+  createdLeadCode      String?   @map("created_lead_code")
+  receivedAt           DateTime  @map("received_at") @db.Timestamptz(6)
+  mailPending          Boolean   @default(true) @map("mail_pending")
+  ackSentAt            DateTime? @map("ack_sent_at") @db.Timestamptz(6)
+  unsubscribeTokenHash String?   @unique @map("unsubscribe_token_hash")
+  unsubscribeUsedAt    DateTime? @map("unsubscribe_used_at") @db.Timestamptz(6)
+  anonymizedAt         DateTime? @map("anonymized_at") @db.Timestamptz(6)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?   @map("created_by") @db.Uuid
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy            String?   @map("updated_by") @db.Uuid
+  version              Int       @default(1)
+  deletedAt            DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant               Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, receivedAt])
+  @@map("web_form_submissions")
+}
+
+/// Bajas de comunicaciones comerciales (decisión 9). Todo envío comercial la consulta primero.
+model WebUnsubscribe {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  email          String
+  source         String
+  submissionId   String?   @map("submission_id") @db.Uuid
+  unsubscribedAt DateTime  @map("unsubscribed_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  version        Int       @default(1)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, email])
+  @@map("web_unsubscribes")
+}
+
+/// Elección de cookies de un visitante del sitio (numeral 20.4; B41, decisión 4). Solo se agrega.
+model PrivacyCookieConsent {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  visitorId     String    @map("visitor_id") @db.Uuid
+  policyVersion Int       @map("policy_version")
+  categories    String[]
+  decidedAt     DateTime  @map("decided_at") @db.Timestamptz(6)
+  ipTruncated   String?   @map("ip_truncated")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, visitorId])
+  @@index([tenantId, decidedAt])
+  @@map("prv_cookie_consents")
+}
+
+/// Solicitudes de los titulares (B42, ficha 17.19): plazos legales en días hábiles.
+model PrivacyRequest {
+  id                    String                @id @default(uuid(7)) @db.Uuid
+  tenantId              String                @map("tenant_id") @db.Uuid
+  code                  String
+  right                 String
+  kind                  String
+  channel               String
+  status                String                @default("received")
+  requesterName         String                @map("requester_name")
+  requesterEmail        String?               @map("requester_email")
+  requesterPhone        String?               @map("requester_phone")
+  documentNumber        String?               @map("document_number")
+  description           String
+  partyId               String?               @map("party_id") @db.Uuid
+  portalUserId          String?               @map("portal_user_id") @db.Uuid
+  sourceCode            String?               @map("source_code")
+  privacyNoticeId       String?               @map("privacy_notice_id") @db.Uuid
+  receivedAt            DateTime              @map("received_at") @db.Timestamptz(6)
+  dueOn                 DateTime?             @map("due_on") @db.Date
+  extendedAt            DateTime?             @map("extended_at") @db.Timestamptz(6)
+  extensionReason       String?               @map("extension_reason")
+  requirementText       String?               @map("requirement_text")
+  requirementSentAt     DateTime?             @map("requirement_sent_at") @db.Timestamptz(6)
+  requirementAnsweredAt DateTime?             @map("requirement_answered_at") @db.Timestamptz(6)
+  verificationMethod    String?               @map("verification_method")
+  verificationNote      String?               @map("verification_note")
+  verifiedAt            DateTime?             @map("verified_at") @db.Timestamptz(6)
+  verifiedBy            String?               @map("verified_by") @db.Uuid
+  response              String?
+  respondedAt           DateTime?             @map("responded_at") @db.Timestamptz(6)
+  respondedBy           String?               @map("responded_by") @db.Uuid
+  closure               String?
+  closedAt              DateTime?             @map("closed_at") @db.Timestamptz(6)
+  erasure               Json?
+  erasedAt              DateTime?             @map("erased_at") @db.Timestamptz(6)
+  workflowInstanceId    String?               @map("workflow_instance_id") @db.Uuid
+  warnedFor             DateTime?             @map("warned_for") @db.Date
+  breachedFor           DateTime?             @map("breached_for") @db.Date
+  createdAt             DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy             String?               @map("created_by") @db.Uuid
+  updatedAt             DateTime              @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy             String?               @map("updated_by") @db.Uuid
+  version               Int                   @default(1)
+  deletedAt             DateTime?             @map("deleted_at") @db.Timestamptz(6)
+  tenant                Tenant                @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  events                PrivacyRequestEvent[]
+  exports               PrivacyDataExport[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@index([tenantId, partyId])
+  @@map("prv_requests")
+}
+
+/// Historia de cada solicitud; las que llevan correo al titular las envía el worker.
+model PrivacyRequestEvent {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  tenantId    String         @map("tenant_id") @db.Uuid
+  requestId   String         @map("request_id") @db.Uuid
+  kind        String
+  note        String?
+  actorId     String?        @map("actor_id") @db.Uuid
+  occurredAt  DateTime       @map("occurred_at") @db.Timestamptz(6)
+  mailPending Boolean        @default(false) @map("mail_pending")
+  mailedAt    DateTime?      @map("mailed_at") @db.Timestamptz(6)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?        @map("created_by") @db.Uuid
+  updatedAt   DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?        @map("updated_by") @db.Uuid
+  version     Int            @default(1)
+  deletedAt   DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  request     PrivacyRequest @relation(fields: [tenantId, requestId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, requestId])
+  @@map("prv_request_events")
+}
+
+/// Entrega de los datos de un titular: el contenido se reúne en la API y el PDF lo hace el worker.
+model PrivacyDataExport {
+  id          String         @id @default(uuid(7)) @db.Uuid
+  tenantId    String         @map("tenant_id") @db.Uuid
+  requestId   String         @map("request_id") @db.Uuid
+  partyId     String         @map("party_id") @db.Uuid
+  status      String         @default("pending")
+  content     Json
+  requestedAt DateTime       @map("requested_at") @db.Timestamptz(6)
+  requestedBy String?        @map("requested_by") @db.Uuid
+  attempts    Int            @default(0)
+  pdfFileId   String?        @map("pdf_file_id") @db.Uuid
+  readyAt     DateTime?      @map("ready_at") @db.Timestamptz(6)
+  createdAt   DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?        @map("created_by") @db.Uuid
+  updatedAt   DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?        @map("updated_by") @db.Uuid
+  version     Int            @default(1)
+  deletedAt   DateTime?      @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  request     PrivacyRequest @relation(fields: [tenantId, requestId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, requestId])
+  @@map("prv_data_exports")
+}
+
+/// Incidentes de seguridad con datos personales (B42; numeral 15.7).
+model PrivacyIncident {
+  id                  String                   @id @default(uuid(7)) @db.Uuid
+  tenantId            String                   @map("tenant_id") @db.Uuid
+  code                String
+  title               String
+  description         String
+  detectedAt          DateTime                 @map("detected_at") @db.Timestamptz(6)
+  affectedCount       Int                      @map("affected_count")
+  dataCategories      String[]                 @map("data_categories")
+  projectIncidentRef  String?                  @map("project_incident_ref")
+  status              String                   @default("open")
+  sicDueOn            DateTime                 @map("sic_due_on") @db.Date
+  containedAt         DateTime?                @map("contained_at") @db.Timestamptz(6)
+  containmentNote     String?                  @map("containment_note")
+  reportedOn          DateTime?                @map("reported_on") @db.Date
+  sicReference        String?                  @map("sic_reference")
+  holdersNotifiedOn   DateTime?                @map("holders_notified_on") @db.Date
+  holdersNotice       String?                  @map("holders_notice")
+  notReportableReason String?                  @map("not_reportable_reason")
+  closedAt            DateTime?                @map("closed_at") @db.Timestamptz(6)
+  warnedFor           DateTime?                @map("warned_for") @db.Date
+  breachedFor         DateTime?                @map("breached_for") @db.Date
+  createdAt           DateTime                 @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?                  @map("created_by") @db.Uuid
+  updatedAt           DateTime                 @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy           String?                  @map("updated_by") @db.Uuid
+  version             Int                      @default(1)
+  deletedAt           DateTime?                @map("deleted_at") @db.Timestamptz(6)
+  tenant              Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  measures            PrivacyIncidentMeasure[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+  @@map("prv_incidents")
+}
+
+/// Bitácora de medidas de un incidente; solo se agrega.
+model PrivacyIncidentMeasure {
+  id          String          @id @default(uuid(7)) @db.Uuid
+  tenantId    String          @map("tenant_id") @db.Uuid
+  incidentId  String          @map("incident_id") @db.Uuid
+  description String
+  takenOn     DateTime        @map("taken_on") @db.Date
+  createdAt   DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?         @map("created_by") @db.Uuid
+  updatedAt   DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?         @map("updated_by") @db.Uuid
+  version     Int             @default(1)
+  deletedAt   DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  incident    PrivacyIncident @relation(fields: [tenantId, incidentId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, incidentId])
+  @@map("prv_incident_measures")
+}
+
+/// Activación de un uso del asistente de IA con su evaluación de impacto (B47, decisión 7).
+model AiUseCase {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  tenantId             String    @map("tenant_id") @db.Uuid
+  useCase              String    @map("use_case")
+  enabled              Boolean   @default(false)
+  assessmentReference  String?   @map("assessment_reference")
+  assessmentApprovedOn DateTime? @map("assessment_approved_on") @db.Date
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy            String?   @map("created_by") @db.Uuid
+  updatedAt            DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy            String?   @map("updated_by") @db.Uuid
+  version              Int       @default(1)
+  deletedAt            DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant               Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, useCase])
+  @@map("ai_use_cases")
+}
+
+/// Instrucción versionada de un uso del asistente (B47); rige la última aprobada.
+model AiPrompt {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  useCase       String    @map("use_case")
+  promptVersion Int       @map("prompt_version")
+  body          String
+  status        String    @default("draft")
+  approvedBy    String?   @map("approved_by") @db.Uuid
+  approvedAt    DateTime? @map("approved_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, useCase, promptVersion])
+  @@map("ai_prompts")
+}
+
+/// Uso registrado del asistente (B47, decisión 5): sin el texto enviado ni la respuesta.
+model AiRequest {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  tenantId      String    @map("tenant_id") @db.Uuid
+  userId        String?   @map("user_id") @db.Uuid
+  useCase       String    @map("use_case")
+  provider      String
+  model         String
+  promptVersion Int       @default(0) @map("prompt_version")
+  inputClass    String    @map("input_class")
+  inputChars    Int       @default(0) @map("input_chars")
+  outputChars   Int       @default(0) @map("output_chars")
+  tokensIn      Int       @default(0) @map("tokens_in")
+  tokensOut     Int       @default(0) @map("tokens_out")
+  redactions    Int       @default(0)
+  outcome       String
+  targetKind    String?   @map("target_kind")
+  targetId      String?   @map("target_id") @db.Uuid
+  sources       Json      @default("[]")
+  review        String?
+  reviewedAt    DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?   @map("created_by") @db.Uuid
+  updatedAt     DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?   @map("updated_by") @db.Uuid
+  version       Int       @default(1)
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, userId, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("ai_requests")
+}
+
+/// Cupo reservado del día vigente para el chat público (B49).
+model AiSiteDailyQuota {
+  tenantId String   @id @map("tenant_id") @db.Uuid
+  day      DateTime @db.Date
+  reserved Int
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@map("ai_site_daily_quotas")
+}
+
+/// Fragmento del texto vigente de un documento para la búsqueda del asistente (B47, decisión 3).
+model AiIndexChunk {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  tenantId          String    @map("tenant_id") @db.Uuid
+  documentId        String    @map("document_id") @db.Uuid
+  documentVersionId String    @map("document_version_id") @db.Uuid
+  chunkNo           Int       @map("chunk_no")
+  content           String
+  classification    String
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?   @map("created_by") @db.Uuid
+  updatedAt         DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?   @map("updated_by") @db.Uuid
+  version           Int       @default(1)
+  deletedAt         DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, documentVersionId, chunkNo])
+  @@index([tenantId, documentId])
+  @@map("ai_index_chunks")
 }

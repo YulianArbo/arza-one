@@ -1,5 +1,8 @@
 import type { DiscountCap, PurchaseTiers, WorkSchedule } from '@arza/contracts';
 
+import type { SeedCatalog } from './seed-catalog.js';
+import { SST_CATALOGS } from './sst-seed-catalogs.js';
+
 // Datos semilla del núcleo (B12, capítulo 12.1).
 //
 // ORGANIGRAMA PROVISIONAL: el documento DC-SGC-001 no está en el repositorio. Esta estructura se
@@ -32,13 +35,6 @@ export const PURCHASE_APPROVAL_TIERS: PurchaseTiers = {
   quotes_mid: 2,
   quotes_high: 3,
 };
-
-export interface SeedCatalog {
-  readonly key: string;
-  readonly name: string;
-  readonly description: string;
-  readonly items: readonly (readonly [code: string, label: string])[];
-}
 
 export const CATALOGS: readonly SeedCatalog[] = [
   {
@@ -128,6 +124,56 @@ export const CATALOGS: readonly SeedCatalog[] = [
       ['BANDA_5', 'Banda 5'],
     ],
   },
+  {
+    key: 'hr_file_extra_items',
+    name: 'Soportes adicionales del expediente',
+    description:
+      'Soportes que un cargo pide además de los 19 ítems de RE-GTH-002 (B51, E3). Se asignan en la ficha de soportes de cada cargo. Valores de ejemplo por ajustar.',
+    items: [
+      ['TARJETA_PROFESIONAL', 'Tarjeta o matrícula profesional'],
+      ['LICENCIA_CONDUCCION', 'Licencia de conducción vigente'],
+      ['CURSO_ALTURAS', 'Certificado de trabajo seguro en alturas'],
+    ],
+  },
+  {
+    key: 'hr_leave_types',
+    name: 'Tipos de ausencia',
+    description:
+      'Permisos, licencias, vacaciones e incapacidades (ficha 17.13, B36). Las vacaciones descuentan del saldo; la incapacidad la registra solo Talento humano, sin diagnóstico. Valores de ejemplo por validar.',
+    items: [
+      ['VACACIONES', 'Vacaciones'],
+      ['PERMISO_REMUNERADO', 'Permiso remunerado'],
+      ['PERMISO_NO_PAGO', 'Permiso no remunerado'],
+      ['LUTO', 'Licencia por luto'],
+      ['CALAMIDAD', 'Licencia por calamidad doméstica'],
+      ['MATERNIDAD', 'Licencia de maternidad'],
+      ['PATERNIDAD', 'Licencia de paternidad'],
+      ['INCAPACIDAD', 'Incapacidad'],
+    ],
+  },
+  {
+    key: 'hr_novelty_concepts',
+    name: 'Conceptos de novedades de nómina',
+    description:
+      'Conceptos del archivo de novedades para el software de nómina (ficha 17.13, B36). Por validar contra la matriz RE-GTH-003; los conceptos que la plataforma genera sola no se deben retirar.',
+    items: [
+      ['VACACIONES', 'Vacaciones disfrutadas'],
+      ['LICENCIA_REMUNERADA', 'Licencia o permiso remunerado'],
+      ['LICENCIA_NO_PAGA', 'Licencia o permiso no remunerado'],
+      ['INCAPACIDAD', 'Incapacidad'],
+      ['HE_DIURNA', 'Hora extra diurna'],
+      ['HE_NOCTURNA', 'Hora extra nocturna'],
+      ['HE_FESTIVA_DIURNA', 'Hora extra dominical o festiva diurna'],
+      ['HE_FESTIVA_NOCTURNA', 'Hora extra dominical o festiva nocturna'],
+      ['RETIRO', 'Retiro del colaborador'],
+      ['INGRESO', 'Ingreso del colaborador'],
+      ['BONIFICACION', 'Bonificación'],
+      ['AUXILIO', 'Auxilio'],
+      ['DESCUENTO', 'Descuento autorizado'],
+      ['OTRO', 'Otra novedad'],
+    ],
+  },
+  ...SST_CATALOGS,
   {
     key: 'crm_lead_sources',
     name: 'Orígenes de los prospectos',

@@ -14,7 +14,8 @@ import {
 } from '../session/access-routes';
 import { SESSION_QUERY_KEY } from '../session/session-provider';
 import { AccessCard } from './access-card';
-import { AUDIENCE_DESCRIPTIONS, AudienceSwitch, type Audience } from './audience-switch';
+import { useAudience } from './audience-context';
+import { AUDIENCE_DESCRIPTIONS, AudienceSwitch } from './audience-switch';
 import { AccessLink } from './access-links';
 import { EmailField } from './email-field';
 import { FormError, FormSuccess } from './form-alert';
@@ -47,7 +48,7 @@ function isComplete(email: string, password: string): boolean {
 
 /** Encabezado del inicio de sesión con el selector de tipo de acceso (B22A). */
 function LoginCard({ children }: { readonly children: ReactNode }): JSX.Element {
-  const [audience, setAudience] = useState<Audience>('empresa');
+  const { audience, setAudience } = useAudience();
   return (
     <AccessCard title="Iniciar sesión" description={AUDIENCE_DESCRIPTIONS[audience]}>
       <AudienceSwitch value={audience} onChange={setAudience} />
@@ -104,8 +105,8 @@ export function LoginForm(): JSX.Element {
 function InvitationHelp(): JSX.Element {
   return (
     <p className="text-sm text-muted-foreground">
-      Si te acaban de invitar, primero abre el enlace que recibiste por correo y crea tu contraseña.
-      Si no encuentras la invitación, pide que te la reenvíen.
+      Si acaba de recibir una invitación, abra primero el enlace del correo y cree su contraseña. Si
+      no encuentra la invitación, pida que se la reenvíen.
     </p>
   );
 }
