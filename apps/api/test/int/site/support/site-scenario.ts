@@ -48,7 +48,7 @@ export class SiteScenario extends CrmScenario {
   }
 
   /** PUT con sesión y, si se da, If-Match. */
-  put(path: string, session: SignedIn, body: object, version?: number): request.Test {
+  putProfile(path: string, session: SignedIn, body: object, version?: number): request.Test {
     let call = request(this.app.getHttpServer())
       .put(path)
       .set('Origin', WEB_ORIGIN)

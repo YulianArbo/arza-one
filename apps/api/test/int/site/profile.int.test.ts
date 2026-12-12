@@ -33,7 +33,9 @@ it('se guarda por primera vez, se edita con su versión y el visitante ve solo l
   const sales = await scenario.person('comercial-datos', ['COMERCIAL']);
   const before = publicSiteProfileSchema.parse((await scenario.publicGet('profile')).body);
   expect(before.tax_id).not.toBeNull();
-  expect((await scenario.put('/v1/site/profile', sales.session, profile())).status).toBe(204);
+  expect((await scenario.putProfile('/v1/site/profile', sales.session, profile())).status).toBe(
+    204,
+  );
   const visible = publicSiteProfileSchema.parse((await scenario.publicGet('profile')).body);
   expect(visible).toMatchObject({
     phone: '+57 601 000 0000',
@@ -46,9 +48,13 @@ it('se guarda por primera vez, se edita con su versión y el visitante ve solo l
   );
   expect(admin.version).toBe(1);
   const edited = profile({ phone: '' });
-  expect((await scenario.put('/v1/site/profile', sales.session, edited, 1)).status).toBe(204);
-  expect((await scenario.put('/v1/site/profile', sales.session, edited, 1)).status).toBe(409);
-  expect((await scenario.put('/v1/site/profile', sales.session, edited)).status).toBe(409);
+  expect((await scenario.putProfile('/v1/site/profile', sales.session, edited, 1)).status).toBe(
+    204,
+  );
+  expect((await scenario.putProfile('/v1/site/profile', sales.session, edited, 1)).status).toBe(
+    409,
+  );
+  expect((await scenario.putProfile('/v1/site/profile', sales.session, edited)).status).toBe(409);
   const after = publicSiteProfileSchema.parse((await scenario.publicGet('profile')).body);
   expect(after.phone).toBeNull();
   const audit = await scenario.inTenant((tx) =>
@@ -65,7 +71,7 @@ it('rechaza una red que no es de su dominio, sin https o un correo inválido', a
   const wrongHost = profile({ social: { ...EMPTY_SOCIAL, facebook: 'https://sitio.test/perfil' } });
   const plainHttp = profile({ social: { ...EMPTY_SOCIAL, x: 'http://x.com/empresa' } });
   for (const body of [wrongHost, plainHttp, profile({ email: 'no-es-correo' })]) {
-    expect((await scenario.put('/v1/site/profile', sales.session, body)).status).toBe(422);
+    expect((await scenario.putProfile('/v1/site/profile', sales.session, body)).status).toBe(422);
   }
 });
 
@@ -75,9 +81,13 @@ it('sin permiso no se edita y cada empresa edita solo sus datos', async () => {
     scenario.person('comercial-ajeno-datos', ['COMERCIAL'], { tenantId: scenario.otherTenant.id }),
   ]);
   expect((await scenario.get('/v1/site/profile', worker.session)).status).toBe(403);
-  expect((await scenario.put('/v1/site/profile', worker.session, profile())).status).toBe(403);
+  expect((await scenario.putProfile('/v1/site/profile', worker.session, profile())).status).toBe(
+    403,
+  );
   const foreign = profile({ email: 'ajeno@otra.test' });
-  expect((await scenario.put('/v1/site/profile', stranger.session, foreign)).status).toBe(204);
+  expect((await scenario.putProfile('/v1/site/profile', stranger.session, foreign)).status).toBe(
+    204,
+  );
   const visible = publicSiteProfileSchema.parse((await scenario.publicGet('profile')).body);
   expect(visible.email).not.toBe('ajeno@otra.test');
   const own = siteProfileSchema.parse(
