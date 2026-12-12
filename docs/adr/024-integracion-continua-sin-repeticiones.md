@@ -3,6 +3,8 @@
 - Estado: aceptada
 - Fecha: 18/10/2026
 - Aprobó: Director General (aprobación de la «opción A» en la sesión del 18/10/2026)
+- Complementada por: [ADR-025](025-runner-propio-en-wsl2.md) (24/10/2026), que revisa la
+  alternativa «equipo propio». Esta decisión sigue vigente: define qué corre; la ADR-025, dónde.
 
 ## Contexto
 

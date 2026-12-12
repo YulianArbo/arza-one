@@ -1,5 +1,17 @@
+import { refreshAiIndex } from '@arza/api/ai';
 import { JOBS } from '@arza/api/platform';
-import { expireRecruitmentData } from '@arza/api/hr';
+import {
+  expireRecruitmentData,
+  followAmendments,
+  mailRetireeCertificates,
+  renderDisciplinaryPdfs,
+  runHrDailyWork,
+} from '@arza/api/hr';
+import { runInnDailyWork } from '@arza/api/inn';
+import { renderQualityPdfs, runQmsDailyWork, runQmsIndicatorWork } from '@arza/api/qms';
+import { serviceQualityFigures } from '@arza/api/service';
+import { runSstDailyWork } from '@arza/api/sst';
+import { runTenantExportWork, runTenantPurgeWork } from '@arza/api/tenancy';
 import { UnrecoverableError } from 'bullmq';
 
 import {
@@ -9,6 +21,12 @@ import {
 import { processLoanWork, type LoanWorkJobDependencies } from '../jobs/loan-work.js';
 import { processSlaWork, type SlaWorkJobDependencies } from '../jobs/sla-work.js';
 import { processCareWork, type CareWorkJobDependencies } from '../jobs/care-work.js';
+import {
+  processPrivacyDailyWork,
+  processPrivacyWork,
+  type PrivacyJobDependencies,
+} from '../jobs/privacy-work.js';
+import { processSiteWork, type SiteWorkJobDependencies } from '../jobs/site-work.js';
 import { processAccountEmail, type AccountEmailJobDependencies } from '../jobs/account-email.js';
 import {
   processContractFollowUp,
@@ -61,6 +79,8 @@ interface IncomingJob {
 export type JobHandler = (job: IncomingJob) => Promise<void>;
 
 export type JobDependencies = ExampleEmailDependencies &
+  Parameters<typeof runTenantExportWork>[0] &
+  Parameters<typeof runTenantPurgeWork>[0] &
   AccountEmailJobDependencies &
   AuditChainCheckDependencies &
   FileScanJobDependencies &
@@ -78,7 +98,10 @@ export type JobDependencies = ExampleEmailDependencies &
   AcceptanceWorkJobDependencies &
   LoanWorkJobDependencies &
   SlaWorkJobDependencies &
-  CareWorkJobDependencies;
+  CareWorkJobDependencies &
+  SiteWorkJobDependencies &
+  PrivacyJobDependencies &
+  Parameters<typeof renderQualityPdfs>[0];
 
 /** Procesador que recibe los datos del trabajo; su resultado no se usa. */
 function withData(process: (data: unknown) => Promise<unknown>): JobHandler {
@@ -92,6 +115,35 @@ function withoutData(process: () => Promise<unknown>): JobHandler {
   return async () => {
     await process();
   };
+}
+
+/** Privacidad (B42): correos al titular, PDF de la entrega y trabajo diario. */
+function privacyHandlers(deps: JobDependencies): [string, JobHandler][] {
+  return [
+    [JOBS.prvRequestWork.name, withoutData(async () => processPrivacyWork(deps))],
+    [JOBS.prvDailyWork.name, withoutData(async () => processPrivacyDailyWork(deps))],
+  ];
+}
+
+/** Innovación (B40), el índice del asistente de IA (B47) y multiempresa (B48). */
+function innovationAndAiHandlers(deps: JobDependencies): [string, JobHandler][] {
+  return [
+    [JOBS.innDailyWork.name, withoutData(async () => runInnDailyWork(deps))],
+    [JOBS.aiIndexWork.name, withoutData(async () => refreshAiIndex(deps))],
+    [JOBS.tenantExportWork.name, withoutData(async () => runTenantExportWork(deps))],
+    [JOBS.tenantPurgeWork.name, withoutData(async () => runTenantPurgeWork(deps))],
+  ];
+}
+
+/** Talento Humano: retención, trabajo diario, otrosíes, certificados y PDF disciplinarios. */
+function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
+  return [
+    [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
+    [JOBS.hrDailyWork.name, withoutData(async () => runHrDailyWork(deps))],
+    [JOBS.hrAmendmentWork.name, withoutData(async () => followAmendments(deps))],
+    [JOBS.hrCertificateMail.name, withoutData(async () => mailRetireeCertificates(deps))],
+    [JOBS.hrDisciplinaryPdf.name, withoutData(async () => renderDisciplinaryPdfs(deps))],
+  ];
 }
 
 /** Procesadores de cada trabajo, por su nombre. Cada bloque agrega los suyos. */
@@ -117,9 +169,21 @@ function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
     [JOBS.sigFollowUp.name, withoutData(async () => processSignatureFollowUp(deps))],
     [JOBS.prjAcceptanceWork.name, withoutData(async () => processAcceptanceWork(deps))],
     [JOBS.astLoanWork.name, withoutData(async () => processLoanWork(deps))],
-    [JOBS.hrRetention.name, withoutData(async () => expireRecruitmentData(deps))],
+    ...talentHandlers(deps),
+    [JOBS.sstDailyWork.name, withoutData(async () => runSstDailyWork(deps))],
+    [JOBS.qmsDailyWork.name, withoutData(async () => runQmsDailyWork(deps))],
+    [
+      JOBS.qmsIndicatorWork.name,
+      withoutData(async () =>
+        runQmsIndicatorWork({ ...deps, serviceFigures: serviceQualityFigures }),
+      ),
+    ],
+    [JOBS.qmsPdfWork.name, withoutData(async () => renderQualityPdfs(deps))],
     [JOBS.svcSlaWork.name, withoutData(async () => processSlaWork(deps))],
     [JOBS.svcCareWork.name, withoutData(async () => processCareWork(deps))],
+    [JOBS.webSiteWork.name, withoutData(async () => processSiteWork(deps))],
+    ...privacyHandlers(deps),
+    ...innovationAndAiHandlers(deps),
   ]);
 }
 

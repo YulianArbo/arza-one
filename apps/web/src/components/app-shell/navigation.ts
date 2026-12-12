@@ -3,23 +3,36 @@ import {
   BadgeCheck,
   BookUser,
   BriefcaseBusiness,
+  Building2,
+  CalendarClock,
   ChartColumn,
   FileSignature,
   FileText,
   FolderKanban,
+  Handshake,
   Headset,
   House,
   Landmark,
+  Globe,
+  Lightbulb,
   ListTodo,
   Paperclip,
   Palette,
+  Scale,
   ScrollText,
   Settings,
   ShieldCheck,
   ShoppingCart,
+  Sparkles,
+  Sun,
+  UserRound,
   Users,
   type LucideIcon,
 } from 'lucide-react';
+
+import { ADMINISTRATION_PERMISSIONS } from '../../features/administration/labels';
+import { ASSISTANT_PERMISSIONS } from '../../features/assistant/labels';
+import { currentSubmodule } from './submodules';
 
 export const APP_HOME = '/app';
 
@@ -35,11 +48,15 @@ export interface NavigationItem {
 }
 
 export interface NavigationGroup {
+  /** Identificador estable del grupo, para recordar si la persona lo contrajo. */
+  key: string;
   label: string;
+  /** Sin ícono, el grupo no lleva encabezado: es el caso de Inicio. */
+  icon?: LucideIcon;
   items: readonly NavigationItem[];
 }
 
-// Módulos del menú lateral, en el orden de la figura 16.3.
+// Módulos del menú lateral (16.3), en los grupos de los bocetos de B22B.
 const MODULES: readonly NavigationItem[] = [
   { slug: '', label: 'Inicio', icon: House, permissions: [] },
   {
@@ -47,6 +64,12 @@ const MODULES: readonly NavigationItem[] = [
     label: 'Mis tareas',
     icon: ListTodo,
     permissions: ['wf.task.work', 'wf.task.read_all'],
+  },
+  {
+    slug: 'mi-espacio',
+    label: 'Mi espacio',
+    icon: UserRound,
+    permissions: ['hr.employee.read'],
   },
   { slug: 'terceros', label: 'Terceros', icon: BookUser, permissions: ['party.read'] },
   {
@@ -84,8 +107,13 @@ const MODULES: readonly NavigationItem[] = [
     slug: 'calidad',
     label: 'Calidad',
     icon: BadgeCheck,
-    permissions: ['qms.nonconformity.create'],
-    block: 'B38',
+    permissions: ['qms.read', 'qms.nonconformity.create'],
+  },
+  {
+    slug: 'innovacion',
+    label: 'Innovación',
+    icon: Lightbulb,
+    permissions: ['inn.read', 'inn.idea.create'],
   },
   {
     slug: 'finanzas',
@@ -114,18 +142,31 @@ const MODULES: readonly NavigationItem[] = [
     slug: 'talento-y-sst',
     label: 'Talento y SST',
     icon: Users,
-    permissions: ['hr.employee.read', 'hr.vacancy.manage', 'hr.candidate.manage'],
+    permissions: ['hr.employee.read', 'hr.vacancy.manage', 'hr.candidate.manage', 'sst.read'],
   },
   {
-    slug: 'indicadores',
-    label: 'Indicadores',
+    // Tableros de la Dirección y normograma (M16, B46).
+    slug: 'direccion',
+    label: 'Dirección',
     icon: ChartColumn,
     permissions: [
       'dashboard.executive.read',
       'dashboard.process.read',
       'dashboard.compliance.read',
     ],
-    block: 'B46',
+  },
+  { slug: 'asistente', label: 'Asistente', icon: Sparkles, permissions: ASSISTANT_PERMISSIONS },
+  {
+    slug: 'sitio-web',
+    label: 'Sitio web',
+    icon: Globe,
+    permissions: [
+      'web.page.manage',
+      'web.entry.read',
+      'web.legal_text.manage',
+      'web.legal_text.publish',
+      'web.submission.read',
+    ],
   },
   {
     slug: 'privacidad',
@@ -142,19 +183,7 @@ const MODULES: readonly NavigationItem[] = [
     slug: 'administracion',
     label: 'Administración',
     icon: Settings,
-    permissions: [
-      'core.tenant.update',
-      'core.org.manage',
-      'core.catalog.manage',
-      'core.parameter.manage',
-      'core.sequence.manage',
-      'iam.user.read',
-      'iam.role.read',
-      'iam.delegation.manage',
-      'iam.access_review.read',
-      'wf.definition.manage',
-      'ntf.template.manage',
-    ],
+    permissions: ADMINISTRATION_PERMISSIONS,
   },
   {
     slug: 'auditoria',
@@ -175,9 +204,54 @@ const PLATFORM: readonly NavigationItem[] = [
   { slug: 'sistema-de-diseno', label: 'Sistema de diseño', icon: Palette, permissions: [] },
 ];
 
+const ITEMS = [...MODULES, ...PLATFORM];
+
+function pick(...slugs: readonly string[]): NavigationItem[] {
+  return slugs.flatMap((slug) => ITEMS.filter((item) => item.slug === slug));
+}
+
 const APP_NAVIGATION: readonly NavigationGroup[] = [
-  { label: 'Módulos', items: MODULES },
-  { label: 'Plataforma', items: PLATFORM },
+  { key: 'inicio', label: 'Inicio', items: pick('') },
+  {
+    key: 'trabajo',
+    label: 'Trabajo diario',
+    icon: Sun,
+    items: pick('mis-tareas', 'mi-espacio', 'asistente'),
+  },
+  {
+    key: 'clientes',
+    label: 'Clientes y operación',
+    icon: Handshake,
+    items: pick('terceros', 'comercial', 'contratos', 'proyectos', 'servicio'),
+  },
+  {
+    key: 'gestion',
+    label: 'Gestión interna',
+    icon: Building2,
+    items: pick('compras', 'finanzas', 'talento-y-sst', 'documentos', 'archivos'),
+  },
+  {
+    key: 'gobierno',
+    label: 'Gobierno',
+    icon: Scale,
+    items: pick(
+      'direccion',
+      'calidad',
+      'innovacion',
+      'sitio-web',
+      'privacidad',
+      'administracion',
+      'auditoria',
+      'estado-del-sistema',
+      'sistema-de-diseno',
+    ),
+  },
+  {
+    key: 'posteriores',
+    label: 'Bloques posteriores',
+    icon: CalendarClock,
+    items: ITEMS.filter((item) => item.block !== undefined),
+  },
 ];
 
 const ALL_ITEMS = APP_NAVIGATION.flatMap((group) => group.items);
@@ -195,7 +269,7 @@ export function canSee(item: NavigationItem, granted: ReadonlySet<string>): bool
 
 export function visibleNavigation(granted: ReadonlySet<string>): NavigationGroup[] {
   return APP_NAVIGATION.map((group) => ({
-    label: group.label,
+    ...group,
     items: group.items.filter((item) => canSee(item, granted)),
   })).filter((group) => group.items.length > 0);
 }
@@ -210,12 +284,38 @@ export function isActive(item: NavigationItem, pathname: string): boolean {
   return pathname === href || (item.slug !== '' && pathname.startsWith(`${href}/`));
 }
 
-/** Ruta de navegación de la barra superior: Inicio › módulo actual. */
-export function breadcrumbFor(pathname: string): NavigationItem[] {
+/** Módulo de una página interna, para el enlace «Volver a [módulo]». En el módulo, ninguno. */
+export function parentModuleFor(pathname: string): NavigationItem | undefined {
+  const [, , slug, ...rest] = pathname.split('/');
+  if (!slug || rest.filter(Boolean).length === 0) {
+    return undefined;
+  }
+  return findNavigationItem(slug);
+}
+
+/** Un paso de la ruta de navegación. */
+export interface Crumb {
+  readonly href: string;
+  readonly label: string;
+}
+
+function crumbOf(item: NavigationItem): Crumb {
+  return { href: hrefFor(item), label: item.label };
+}
+
+/** Ruta de navegación de la barra superior: Inicio › módulo › submódulo (B22B). */
+export function breadcrumbFor(pathname: string): Crumb[] {
   const [, , slug] = pathname.split('/');
   const home = findNavigationItem('');
   const current = slug ? findNavigationItem(slug) : undefined;
-  return [home, current].filter((item): item is NavigationItem => item !== undefined);
+  const crumbs = [home, current]
+    .filter((item): item is NavigationItem => item !== undefined)
+    .map(crumbOf);
+  const sub = current ? currentSubmodule(current.slug, pathname) : undefined;
+  if (current && sub && sub.href !== hrefFor(current)) {
+    crumbs.push({ href: sub.href, label: sub.label });
+  }
+  return crumbs;
 }
 
 /** Todos los permisos que pide el menú. */

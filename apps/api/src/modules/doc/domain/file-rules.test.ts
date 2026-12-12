@@ -12,6 +12,8 @@ describe('tipo real por el contenido (numeral 15.4)', () => {
   it('reconoce cada tipo de la lista blanca', () => {
     expect(detectFileType(PDF)).toBe('application/pdf');
     expect(detectFileType(PNG)).toBe('image/png');
+    expect(detectFileType(Buffer.from('RIFF\u0001\u0001\u0001\u0001WEBPVP8 '))).toBe('image/webp');
+    expect(detectFileType(Buffer.from('RIFF\u0001\u0001\u0001\u0001WAVEfmt '))).toBeNull();
     expect(detectFileType(JPEG)).toBe('image/jpeg');
     expect(detectFileType(zip('word/document.xml'))).toContain('wordprocessingml');
     expect(detectFileType(zip('xl/workbook.xml'))).toContain('spreadsheetml');

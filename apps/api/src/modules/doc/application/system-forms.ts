@@ -20,7 +20,7 @@ import { completion } from './form-record-flow.js';
 /** Lo que el otro módulo entrega para llenar el formato. */
 export interface SystemFormInput {
   readonly templateCode: string;
-  readonly entityType: FormEntityType;
+  readonly entityType: FormEntityType | 'hr_employee_certificate';
   readonly entityId: string;
   readonly data: Prisma.InputJsonObject;
 }
@@ -54,15 +54,27 @@ function recordCode(tx: TenantTransaction, templateCode: string, at: Date): Prom
   });
 }
 
+function publishedSystemTemplate(tx: TenantTransaction, input: SystemFormInput) {
+  return tx.docFormTemplate.findFirst({
+    where: {
+      code: input.templateCode,
+      status: 'published',
+      deletedAt: null,
+      ...(input.entityType === 'hr_employee_certificate' && {
+        classification: 'confidential',
+        outputTemplate: { engine: 'docx', fileId: { not: null }, sourceVersionId: { not: null } },
+      }),
+    },
+  });
+}
+
 /** Llena y termina el formato publicado; null si la empresa no lo tiene publicado. */
 export async function recordSystemForm(
   tx: TenantTransaction,
   actor: DocActor,
   input: SystemFormInput,
 ): Promise<SystemFormRecord | null> {
-  const template = await tx.docFormTemplate.findFirst({
-    where: { code: input.templateCode, status: 'published', deletedAt: null },
-  });
+  const template = await publishedSystemTemplate(tx, input);
   if (template === null) return null;
   const code = await recordCode(tx, template.code, actor.at);
   const record = await tx.docFormRecord.create({

@@ -1,6 +1,7 @@
 import { ONBOARDING_TASKS, onboardingTaskKindSchema } from '@arza/contracts';
 import { z } from 'zod';
 
+import { employmentCertificateRecipient } from '../../hr/index.js';
 import type { Handler, Notice } from './notice-types.js';
 
 // Avisos de Talento humano (B35, decisión 6). Al vincular a un colaborador, cada responsable de una
@@ -49,6 +50,22 @@ const onEmployeeHired: Handler = (_tx, event) => {
   return Promise.resolve(notices);
 };
 
+const onCertificateReady: Handler = async (tx, event) => {
+  const { certificate_id } = z.object({ certificate_id: z.uuid() }).parse(event.payload);
+  const userId = await employmentCertificateRecipient(tx, certificate_id);
+  return userId === null
+    ? []
+    : [
+        {
+          userId,
+          kind: 'hr_certificate_ready',
+          values: {},
+          link: '/app/perfil#certificados-laborales',
+        },
+      ];
+};
+
 export const HR_HANDLERS: Readonly<Record<string, Handler>> = {
   'employee.hired': onEmployeeHired,
+  'doc.employment.certificate.ready': onCertificateReady,
 };

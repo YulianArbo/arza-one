@@ -1,6 +1,8 @@
 import { MAX_FILE_BYTES } from '@arza/contracts';
 import { TemplateSyntaxError } from '@arza/templates';
 
+import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
+import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
 import { ConversionRejectedError } from '../infrastructure/gotenberg-converter.js';
 import { auditDoc } from './doc-support.js';
 import {
@@ -75,6 +77,20 @@ async function convertRecord(
   }
 }
 
+async function announceCertificate(
+  tx: TenantTransaction,
+  result: { tenantId: string; at: Date; entityType: string | null; entityId: string | null },
+): Promise<void> {
+  if (result.entityType !== 'hr_employee_certificate' || result.entityId === null) return;
+  await addOutboxEvent(tx, {
+    tenantId: result.tenantId,
+    actorId: null,
+    occurredAt: result.at,
+    eventType: 'doc.employment.certificate.ready',
+    payload: { certificate_id: result.entityId },
+  });
+}
+
 async function renderRecord(
   deps: PdfRenderDependencies,
   tenantId: string,
@@ -90,11 +106,13 @@ async function renderRecord(
     deps,
     { tenantId, fileName: `${code}.pdf`, content },
     async (tx, fileId, at) => {
-      const { count } = await tx.docFormRecord.updateMany({
+      const [ready] = await tx.docFormRecord.updateManyAndReturn({
         where: { id: recordId, renderStatus: 'pending' },
         data: { pdfFileId: fileId, renderStatus: 'ready' },
+        select: { entityType: true, entityId: true },
       });
-      if (count === 0) return false;
+      if (ready === undefined) return false;
+      await announceCertificate(tx, { tenantId, at, ...ready });
       await auditDoc(tx, systemActor(tenantId, at), {
         action: 'doc.form_record.render',
         entityType: 'doc_form_record',

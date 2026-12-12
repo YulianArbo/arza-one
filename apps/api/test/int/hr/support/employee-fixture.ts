@@ -27,7 +27,7 @@ async function preparingContract(tx: Tx, tenantId: string, employeeId: string, d
 
 async function checklistAndTask(tx: Tx, tenantId: string, employeeId: string, day: Date) {
   await tx.hrFileChecklistItem.createMany({
-    data: ['education', 'signed_contract'].map((item) => ({ tenantId, employeeId, item })),
+    data: ['resume', 'signed_contract'].map((item) => ({ tenantId, employeeId, item })),
   });
   return tx.hrOnboardingTask.create({
     data: { tenantId, employeeId, kind: 'induction', task: 'Inducción institucional', dueOn: day },

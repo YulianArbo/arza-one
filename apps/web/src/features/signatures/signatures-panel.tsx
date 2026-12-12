@@ -22,6 +22,7 @@ import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { EnvelopeActions, SignerResend } from './envelope-actions';
 import {
+  chainProtectionLabel,
   ENVELOPE_STATUSES,
   ENVELOPE_TONES,
   SIGNATURE_EVENTS,
@@ -34,7 +35,8 @@ import { useEnvelopes, type SignatureTarget } from './queries';
 
 // Seguimiento de la firma electrónica de un contrato o un otrosí (B25, numeral 16.3 «Seguimiento de
 // firmas»): cada proceso con sus firmantes en orden, la cadena de eventos con su huella y si sigue
-// intacta, y las acciones que la persona puede hacer.
+// intacta, su protección con la llave de la plataforma (B50) y las acciones que la persona puede
+// hacer.
 
 interface Props {
   readonly envelope: Envelope;
@@ -112,6 +114,13 @@ function EventsList({ envelope }: Props): JSX.Element {
   );
 }
 
+/** Solo con el permiso de ver las evidencias: la API no envía la protección a los demás. */
+function ProtectionBadge({ envelope }: Props): JSX.Element | null {
+  if (envelope.chain_protection === null) return null;
+  const { text, tone } = chainProtectionLabel(envelope.chain_protection);
+  return <Badge tone={tone}>{text}</Badge>;
+}
+
 function EnvelopeCard({ envelope }: Props): JSX.Element {
   const note = message(envelope);
   return (
@@ -122,6 +131,7 @@ function EnvelopeCard({ envelope }: Props): JSX.Element {
         <Badge tone={envelope.chain_intact ? 'success' : 'destructive'}>
           {envelope.chain_intact ? 'Cadena de eventos intacta' : 'La cadena de eventos cambió'}
         </Badge>
+        <ProtectionBadge envelope={envelope} />
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {note === null ? null : (

@@ -51,6 +51,7 @@ export function workerConfig(valkeyDatabase: number): WorkerEnv {
     CLAMAV_HOST: antivirus.host,
     CLAMAV_PORT: String(antivirus.port),
     GOTENBERG_URL: inject('gotenbergUrl'),
+    SIGNATURE_HMAC_KEY: 'ficticia-firma-ficticia-firma-ficticia-firma',
   });
 }
 

@@ -15,13 +15,19 @@ type People = Awaited<ReturnType<typeof peopleById>>;
 
 interface PersonView {
   readonly id: string | null;
+  readonly account_number: string | null;
   readonly email: string | null;
   readonly display_name: string | null;
 }
 
 function personOf(people: People, id: string | null): PersonView {
   const person = id === null ? undefined : people.get(id);
-  return { id, email: person?.email ?? null, display_name: person?.displayName ?? null };
+  return {
+    id,
+    account_number: person?.accountNumber ?? null,
+    email: person?.email ?? null,
+    display_name: person?.displayName ?? null,
+  };
 }
 
 function objectOf(value: unknown): Record<string, unknown> {

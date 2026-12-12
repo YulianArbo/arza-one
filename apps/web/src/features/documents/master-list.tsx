@@ -140,7 +140,10 @@ function EntryRow({ entry }: { readonly entry: MasterListEntry }): JSX.Element {
   return (
     <TableRow>
       <TableCell className="font-medium">
-        <Link href={documentPath(entry.document_id)} className="text-primary hover:underline">
+        <Link
+          href={documentPath(entry.document_id)}
+          className="whitespace-nowrap text-primary hover:underline"
+        >
           {entry.code}
         </Link>
       </TableCell>

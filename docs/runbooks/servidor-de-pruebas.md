@@ -155,10 +155,18 @@ value`. Agréguelas **en el servidor**, sin copiar el archivo fuera de él:
 | Bloque | Variable               | Para qué                                                  |
 | ------ | ---------------------- | --------------------------------------------------------- |
 | B09    | `FIELD_ENCRYPTION_KEY` | Llave del cifrado de campos (secretos del segundo factor) |
+| B50    | `SIGNATURE_HMAC_KEY`   | Llave de los enlaces de firma y de la cadena de evidencia |
 
 ```bash
 ssh suadmin@203.0.113.10 'sudo -u deploy sh -c "grep -q ^FIELD_ENCRYPTION_KEY= /srv/arza-one/.env || echo FIELD_ENCRYPTION_KEY=\$(openssl rand -hex 32) >> /srv/arza-one/.env"'
+ssh suadmin@203.0.113.10 'sudo -u deploy sh -c "grep -q ^SIGNATURE_HMAC_KEY= /srv/arza-one/.env || echo SIGNATURE_HMAC_KEY=\$(openssl rand -hex 32) >> /srv/arza-one/.env"'
 ```
+
+Guarde la llave de la firma en el gestor de contraseñas: sin ella no se comprueban los sellos de la
+cadena (ADR-030). Después del primer despliegue del B50, selle las cadenas que ya existían
+(`pnpm firmas:sellar-cadenas` dentro del contenedor de la API:
+`node dist/modules/contract/interface/cli/seal-chains-main.js`). Los enlaces de firma enviados antes
+del despliegue dejan de servir: use «Reenviar el enlace».
 
 `PUBLIC_SITE_TAX_ID` (B29) es opcional y no es secreta: el NIT de la empresa dueña del sitio
 público, a la que llegan las PQRSF radicadas sin sesión. Sin ella el despliegue funciona, pero el

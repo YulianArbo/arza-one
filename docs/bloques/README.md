@@ -39,17 +39,21 @@ Un bloque a la vez, en orden. Actualice la columna Estado al cerrar cada uno.
 | B33 | F6 | Compras, proveedores y viajes | B13 · B15 | — | En revisión |
 | B34 | F6 | Activos | B33 · B25 | — | En revisión |
 | B35 | F7 | Talento humano: colaboradores, selección y vinculación | B25 · B17 | Sí | Terminado |
-| B22B | Transversal, después de B35 y antes de B36 | Nueva jerarquía visual de las tres superficies | B22A · B35 | — | Pendiente |
-| B36 | F7 | Talento humano: novedades, desempeño y retiro | B35 | — | Pendiente |
-| B37 | F7 | Seguridad y salud en el trabajo | B36 | — | Pendiente |
-| B38 | F7 | Calidad: procesos, riesgos, no conformidades y acciones | B15 | — | Pendiente |
-| B39 | F7 | Calidad: auditorías, indicadores y revisión por la dirección | B38 | — | Pendiente |
-| B40 | F7 | Innovación y propiedad intelectual | B15 | — | Pendiente |
-| B41 | F8 | Sitio público, formularios, textos legales y cookies | B22 · B29 · B17 | Sí | Pendiente |
-| B42 | F8 | Privacidad completa | B41 | Sí | Pendiente |
-| B43 | F8 | Endurecimiento de seguridad y rendimiento | B30 · B42 | Sí | Pendiente |
-| B44 | F8 | Servidor de producción, copias y monitoreo | B43 | Sí | Pendiente |
-| B45 | F8 | Carga inicial, aceptación y puesta en marcha | B44 | Sí | Pendiente |
-| B46 | F9 | Tableros gerenciales y requisitos legales | B39 · B31 | — | Pendiente |
-| B47 | F9 | Asistente de inteligencia artificial | B46 | Sí | Pendiente |
-| B48 | F9 | Multiempresa | B47 | Sí | Pendiente |
+| B22B | Transversal, después de B35 y antes de B36 | Nueva jerarquía visual de las tres superficies | B22A · B35 | — | Terminado |
+| B36 | F7 | Talento humano: novedades, desempeño y retiro | B35 | — | Terminado |
+| B36A | Transversal, después de B36 y antes de B37 | Comunicados en el acceso | B22B · B14 · B16 | — | Terminado |
+| B37 | F7 | Seguridad y salud en el trabajo | B36 | — | En revisión |
+| B38 | F7 | Calidad: procesos, riesgos, no conformidades y acciones | B15 | — | En revisión |
+| B39 | F7 | Calidad: auditorías, indicadores y revisión por la dirección | B38 | — | En revisión |
+| B40 | F7 | Innovación y propiedad intelectual | B15 | — | En revisión |
+| B41 | F8 | Sitio público, formularios, textos legales y cookies | B22 · B29 · B17 | Sí | En revisión |
+| B42 | F8 | Privacidad completa | B41 | Sí | En revisión |
+| B43 | F8 | Endurecimiento de seguridad y rendimiento | B30 · B42 | Sí | En revisión |
+| B44 | F8 | Servidor de producción, copias y monitoreo | B43 | Sí | En revisión |
+| B45 | F8 | Carga inicial, aceptación y puesta en marcha | B44 | Sí | En revisión |
+| B46 | F9 | Tableros gerenciales y requisitos legales | B39 · B31 | — | En revisión |
+| B47 | F9 | Asistente de inteligencia artificial | B46 | Sí | En revisión |
+| B48 | F9 | Multiempresa | B47 | Sí | En revisión |
+| B49 | F9 | Ajustes y retroalimentación | B48 | Sí | En revisión |
+| B50 | F9 | Llave de la firma electrónica | B25 · B44 | Sí | En revisión |
+| B51 | F9 | Talento Humano y SST: ficha, cargos, expediente y brechas | B35 · B36 · B37 · B49 | Sí | En revisión |

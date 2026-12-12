@@ -19,6 +19,17 @@ test.describe('menú en escritorio', () => {
     await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   });
 
+  // B49: con el menú abierto, la ruta de las subpantallas se partía en varias líneas.
+  test('la ruta de una subpantalla ocupa una sola línea', async ({ page }) => {
+    await mockHealthyApi(page);
+    await page.goto('/app/finanzas/parametros-tributarios');
+    const trail = page.getByRole('navigation', { name: 'Ruta de navegación' });
+    await expect(trail.locator('[aria-current="page"]')).toBeInViewport();
+    const box = await trail.getByText('Parámetros tributarios').boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(24);
+    expect(box?.width).toBeGreaterThan(100);
+  });
+
   test('se recorre con el teclado y lleva al módulo elegido', async ({ page }) => {
     await page.goto('/app');
     await waitForAppShell(page);
@@ -34,6 +45,35 @@ test.describe('menú en escritorio', () => {
     await expect(page.getByRole('navigation', { name: 'Ruta de navegación' })).toContainText(
       'InicioContratos',
     );
+  });
+});
+
+test.describe('menú plegable en escritorio', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // B49: plegar el menú no borra lo escrito, deja marcado el módulo actual y se recuerda.
+  test('se pliega a iconos sin perder lo escrito y lo recuerda al volver', async ({ page }) => {
+    await page.goto('/app/sistema-de-diseno');
+    await waitForAppShell(page);
+    const field = page.getByLabel('Nombre del cliente');
+    await field.fill('Cliente de prueba');
+    const menu = page.getByRole('navigation', { name: 'Menú principal' });
+    await page.getByRole('button', { name: 'Contraer menú' }).click();
+
+    await expect(page.getByRole('button', { name: 'Expandir menú' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await expect(menu.getByText('Comercial')).not.toBeInViewport();
+    await expect(field).toHaveValue('Cliente de prueba');
+    await menu.getByRole('link', { name: 'Comercial' }).focus();
+    await expect(page.getByRole('tooltip')).toHaveText('Comercial');
+    expect(await accessibilityViolations(page)).toEqual([]);
+
+    await page.reload();
+    await waitForAppShell(page);
+    await page.getByRole('button', { name: 'Expandir menú' }).click();
+    await expect(menu.getByText('Comercial')).toBeVisible();
   });
 });
 

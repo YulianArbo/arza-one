@@ -6,6 +6,7 @@ import { bogotaToday } from '../../../src/modules/core/index.js';
 import { putVersioned } from '../fin/support/ledger-steps.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { pendingEmployee as employeeFixture } from './support/employee-fixture.js';
+import { availableFile } from './support/people-fixture.js';
 
 // Casos límite de la ficha del colaborador (B35): historia laboral, tareas de inducción,
 // vinculación y anulación, y lo que ve cada rol de la ficha y del contrato.
@@ -32,16 +33,18 @@ it('protege la historia laboral y las tareas de inducción', async () => {
     (
       await putVersioned(
         scenario,
-        `/v1/hr/employees/${MISSING}/file/education`,
+        `/v1/hr/employees/${MISSING}/file/resume`,
         recruiter,
         { status: 'received' },
         1,
       )
     ).status,
   ).toBe(404);
-  expect((await put('education', { status: 'received' }, 7)).status).toBe(409);
+  expect((await put('resume', { status: 'received' }, 7)).status).toBe(409);
   expect((await put('signed_contract', { status: 'received' }, 1)).status).toBe(409);
-  const foreign = await put('education', { status: 'received', file_id: uuidv7() }, 1);
+  const foreign = await scenario
+    .post(`${path}/file/resume/supports`, recruiter.session, { file_id: uuidv7() })
+    .set('If-Match', '"1"');
   expect(foreign.status).toBe(422);
   const complete = (taskId: string, body: object, version: number) =>
     scenario
@@ -51,7 +54,9 @@ it('protege la historia laboral y las tareas de inducción', async () => {
   expect((await complete(employee.taskId, { done_on: today() }, 5)).status).toBe(409);
   const future = new Date(scenario.clock.now().getTime() + 3 * DAY).toISOString().slice(0, 10);
   expect((await complete(employee.taskId, { done_on: future }, 1)).status).toBe(422);
-  expect((await complete(employee.taskId, { done_on: today() }, 1)).status).toBe(204);
+  const support = await availableFile(scenario, recruiter);
+  const done = await complete(employee.taskId, { done_on: today(), support_file_id: support }, 1);
+  expect(done.status, done.text).toBe(204);
   expect((await complete(employee.taskId, { done_on: today() }, 2)).status).toBe(409);
 });
 
@@ -76,7 +81,9 @@ it('muestra a cada rol solo lo que le corresponde de la ficha laboral', async ()
     document_available: false,
   });
   const board = await detail(director, preparing.id);
-  expect(board).toMatchObject({ email: null, file: null });
+  // La Dirección ve la historia laboral desde B51 (decisión 25), y con ella el correo de trabajo.
+  expect(board.file).toHaveLength(20);
+  expect(board.email).not.toBeNull();
   expect(board.contract?.salary).toBe('2500000.00');
   const link = (person: Person, id: string) =>
     scenario.post(`/v1/hr/employees/${id}/contract/download-link`, person.session, {});

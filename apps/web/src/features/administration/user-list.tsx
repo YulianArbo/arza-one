@@ -28,6 +28,7 @@ import {
 } from './labels';
 import { useUserPage, type UserFilters } from './queries';
 import { QueryState } from './query-state';
+import { nameWithNumber } from '../../lib/format/account-number';
 
 const STATUS_OPTIONS = [
   { value: '', label: 'Todos' },
@@ -44,7 +45,7 @@ function UserRow({ user }: { readonly user: UserSummary }): JSX.Element {
           href={userPath(user.id)}
           className="font-medium text-primary underline-offset-4 hover:underline"
         >
-          {personName(user)}
+          {nameWithNumber(personName(user), user.account_number)}
         </Link>
         <p className="text-xs text-muted-foreground">{user.email}</p>
       </TableCell>

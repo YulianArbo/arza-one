@@ -215,6 +215,7 @@ export function outputOf(overrides: object = {}): Record<string, unknown> {
     body: '<p>{{codigo}}</p>',
     file: null,
     variables: ['codigo'],
+    source: null,
     published_by: null,
     actions: ['edit', 'publish'],
     ...overrides,

@@ -11,6 +11,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.employee.read', 'read', 'Ver colaboradores', OWN],
       ['hr.employee.manage', 'write', 'Administrar colaboradores'],
       ['hr.file.read', 'restricted', 'Ver la historia laboral'],
+      ['hr.file.withdraw', 'approve', 'Retirar soportes de la historia laboral'],
       ['hr.salary.read', 'restricted', 'Ver salarios'],
       ['hr.vacancy.manage', 'write', 'Gestionar vacantes'],
       ['hr.candidate.manage', 'write', 'Gestionar candidatos'],
@@ -22,6 +23,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.performance.manage', 'write', 'Gestionar evaluaciones de desempeño'],
       ['hr.training.manage', 'write', 'Gestionar formación'],
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
+      ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],
     ],
   },
@@ -30,6 +32,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
     label: 'Seguridad y salud en el trabajo',
     module: 'M13',
     entries: [
+      // Lectura del módulo sin datos médicos ni de convivencia (B37, decisión 2).
+      ['sst.read', 'read', 'Ver el módulo de SST'],
       ['sst.hazard.manage', 'write', 'Gestionar la matriz de peligros'],
       ['sst.plan.manage', 'write', 'Gestionar el plan de trabajo de SST'],
       ['sst.incident.report', 'write', 'Reportar incidentes y actos inseguros', OWN],
@@ -41,6 +45,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['sst.committee.read', 'read', 'Ver las actas del comité'],
       ['sst.committee.manage', 'write', 'Gestionar el comité'],
       ['sst.standards.manage', 'manage', 'Gestionar los estándares mínimos'],
+      ['sst.ppe.manage', 'write', 'Registrar la entrega de elementos de protección'],
     ],
   },
   {
@@ -48,6 +53,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
     label: 'Calidad',
     module: 'M14',
     entries: [
+      ['qms.read', 'read', 'Ver el módulo de Calidad'],
+      ['qms.lesson.read', 'read', 'Ver las lecciones aprendidas'],
       ['qms.process.manage', 'manage', 'Administrar procesos y su contexto'],
       ['qms.risk.manage', 'manage', 'Gestionar riesgos'],
       ['qms.nonconformity.create', 'write', 'Reportar no conformidades', OWN],
@@ -56,10 +63,12 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['qms.action.manage', 'write', 'Gestionar acciones de mejora', OWN],
       ['qms.action.verify', 'approve', 'Verificar la eficacia de las acciones'],
       ['qms.audit.plan', 'manage', 'Planear auditorías internas'],
-      ['qms.audit.execute', 'write', 'Ejecutar auditorías internas'],
+      // Cualquier colaborador asignado ejecuta sus auditorías (B39, decisión 1).
+      ['qms.audit.execute', 'write', 'Ejecutar auditorías internas', OWN],
       ['qms.indicator.manage', 'manage', 'Administrar indicadores'],
       ['qms.indicator.measure', 'write', 'Registrar mediciones de indicadores', OWN],
       ['qms.review.manage', 'manage', 'Gestionar la revisión por la dirección'],
+      ['qms.review.approve', 'approve', 'Aprobar el acta de revisión por la dirección'],
       ['qms.legal.manage', 'manage', 'Administrar la matriz de requisitos legales'],
       ['qms.legal.evaluate', 'approve', 'Evaluar el cumplimiento legal'],
     ],
@@ -69,6 +78,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
     label: 'Innovación',
     module: 'M15',
     entries: [
+      // Lectura del módulo para la Dirección, Calidad, el Líder técnico y el Auditor (B40, decisión 1).
+      ['inn.read', 'read', 'Ver innovación y propiedad intelectual'],
       ['inn.idea.create', 'write', 'Proponer ideas', OWN],
       ['inn.idea.evaluate', 'approve', 'Evaluar ideas'],
       ['inn.idea.approve', 'approve', 'Aprobar ideas'],

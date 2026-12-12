@@ -54,7 +54,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
       - name: Decidir las tareas (ADR-024)
@@ -131,7 +131,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.tests == 'true'
     runs-on: ${{ fromJSON(needs.plan.outputs.runner) }}
-    timeout-minutes: 15
+    # La suite completa comparte PostgreSQL con cuatro workers; incluye generación de cobertura.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -148,7 +149,7 @@ jobs:
     env:
       OSV_SCANNER_VERSION: 2.6.0
       OSV_SCANNER_SHA256: ca69b3d3cd08f889a49dc0a383122f71cc528b83803671df5fd874d97485b108
-      SEMGREP_IMAGE: semgrep/semgrep:1.185.0@sha256:67518c174185a2043fdbed16c70631b79209499b3671178e7194379b48295a0d
+      SEMGREP_IMAGE: semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,6 +181,19 @@ jobs:
             --format json --output-file "$RUNNER_TEMP/osv.json" || status=$?
           if [ "$status" -gt 1 ]; then exit "$status"; fi
           node infra/scripts/ci/check-vulnerabilities.ts "$RUNNER_TEMP/osv.json"
+      - name: Licencias de lo que se entrega y avisos de terceros (B43)
+        run: |
+          mkdir -p inventario
+          pnpm licenses list --prod --json --recursive > "$RUNNER_TEMP/licenses.json"
+          node infra/scripts/ci/check-licenses.ts "$RUNNER_TEMP/licenses.json"             inventario/AVISOS-DE-TERCEROS.md
+      - name: Guardar los avisos de terceros
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: avisos-de-terceros
+          path: inventario/AVISOS-DE-TERCEROS.md
+          if-no-files-found: ignore
+          retention-days: 90
 
   migrations:
     name: 7. Migraciones desde cero y sobre la versión anterior
@@ -211,7 +225,8 @@ jobs:
     timeout-minutes: 20
     env:
       # migrate: imagen de migraciones del despliegue (B07), etapa del Dockerfile de la API.
-      APPS: api web worker migrate
+      # postgres: PostgreSQL con pgBackRest de producción (B44).
+      APPS: api web worker migrate postgres
       TRIVY_VERSION: 0.74.0
       TRIVY_SHA256: 2ae6fe3ee734b7fdf11335663e18c75ea12dccc76062f09f164a3b0f8be4371a
     steps:
@@ -248,6 +263,20 @@ jobs:
               "arza-one/$app:ci" || failed="$failed $app"
           done
           if [ -n "$failed" ]; then echo "Vulnerabilidad crítica con corrección en:$failed"; exit 1; fi
+      # Inventario de componentes (SBOM) de cada imagen en formato CycloneDX (numeral 15.5, B43).
+      - name: Inventario de componentes (SBOM) de cada imagen
+        run: |
+          mkdir -p sbom
+          for app in $APPS; do
+            trivy image --quiet --skip-db-update --format cyclonedx               --output "sbom/$app.cdx.json" "arza-one/$app:ci"
+          done
+          ls -l sbom
+      - name: Guardar el inventario de componentes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom/*.cdx.json
+          retention-days: 90
 
   e2e:
     name: 9. Pruebas en navegador y accesibilidad
@@ -302,11 +331,28 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Análisis de los guiones de bash (ShellCheck)
-        run: shellcheck --external-sources infra/server/*.sh infra/scripts/ci/*.sh infra/scripts/deploy/*.sh infra/postgres/init/*.sh
+        run: shellcheck --external-sources infra/server/*.sh infra/scripts/ci/*.sh infra/scripts/deploy/*.sh infra/postgres/init/*.sh infra/backup/*.sh infra/monitoring/*.sh
       # La máquina de GitHub es un Ubuntu 24.04 desechable: se prepara con provision.sh y se
       # comprueba desde fuera (SSH, root, contraseñas, puertos).
       - name: Preparar este equipo como servidor y comprobarlo
         run: bash infra/server/rehearsal.sh
+
+  backup-rehearsal:
+    name: 13. Ensayo de producción, copias y restauración completa
+    needs: plan
+    if: needs.plan.outputs.rehearsals == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      # Este mismo equipo hace de servidor de producción: despliega una versión etiquetada, saca
+      # todas las copias, borra la base y los archivos, restaura y mide el tiempo contra el RTO
+      # (criterios de B44, numerales 10.5 y 10.6).
+      - name: Desplegar, copiar, perderlo todo y restaurar
+        run: bash infra/backup/rehearsal.sh
 
   verifications:
     name: Verificaciones
@@ -323,6 +369,7 @@ jobs:
         e2e,
         deploy-rehearsal,
         server-rehearsal,
+        backup-rehearsal,
       ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5

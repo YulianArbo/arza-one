@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { requiredText } from '../contract/common.js';
 import { calendarDateSchema, dateTimeSchema, versionSchema } from '../crm/common.js';
-import { emailSchema } from '../iam/auth.js';
+import { accountNumberSchema, emailSchema } from '../iam/auth.js';
 import { portalRoleSchema } from './common.js';
 
 // Cuenta del cliente en el portal (B30, ficha 17.10): términos del primer ingreso, usuarios de su
@@ -43,6 +43,7 @@ export const portalUserStatusSchema = z.enum(['invited', 'active', 'locked', 'in
 
 export const portalUserSchema = z.object({
   id: z.uuid(),
+  account_number: accountNumberSchema,
   name: z.string(),
   email: z.string(),
   role: portalRoleSchema,
@@ -78,6 +79,7 @@ export const portalUserProjectsRequestSchema = z.strictObject({
 // Mis datos -------------------------------------------------------------------------------------
 
 export const portalMyDataSchema = z.object({
+  account_number: accountNumberSchema,
   display_name: z.string().nullable(),
   email: z.string(),
   company: z.string().nullable(),

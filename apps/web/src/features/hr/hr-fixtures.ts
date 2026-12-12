@@ -65,13 +65,17 @@ export function employeeDetail(
       contract_type: 'indefinite',
       work_mode: 'on_site',
       status: overrides.status ?? 'pending',
+      origin: 'hiring',
       user_id: null,
       candidate_id: CANDIDATE_ID,
+      has_photo: false,
+      site: null,
       version: 4,
     },
     email: 'ana.prueba@empresa.test',
     contract: { ...CONTRACT, ...overrides.contract },
     file: [],
+    file_result: null,
     onboarding: [],
   };
 }
@@ -93,5 +97,7 @@ const CONTRACT: NonNullable<EmployeeDetail['contract']> = {
   closed_reason: null,
   my_turn: false,
   document_available: true,
+  evidence_available: false,
+  pending_before_signing: [],
   version: 2,
 };

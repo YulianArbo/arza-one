@@ -95,7 +95,7 @@ describe('radicar sin servicio', () => {
 });
 
 describe('consultar una PQRSF', () => {
-  it('pide radicado y correo, y muestra la respuesta', async () => {
+  it('pide radicado y correo, muestra el estado y remite al correo registrado', async () => {
     const sent = mockApi({
       'POST /v1/public/pqrsf/status': () =>
         json({
@@ -114,7 +114,8 @@ describe('consultar una PQRSF', () => {
     await userEvent.type(screen.getByLabelText('Radicado'), 'pqrsf-2026-0007');
     await userEvent.type(screen.getByLabelText('Correo con que radicó'), 'ana@ejemplo.test');
     await userEvent.click(screen.getByRole('button', { name: 'Consultar' }));
-    expect(await screen.findByText('Ajustamos el cronograma.')).toBeVisible();
+    expect(await screen.findByText(/consulte el correo con el que radicó/u)).toBeVisible();
+    expect(screen.queryByText('Ajustamos el cronograma.')).not.toBeInTheDocument();
     expect(screen.getByText('Respondida')).toBeVisible();
     expect(sent[0]?.body).toEqual({ code: 'PQRSF-2026-0007', email: 'ana@ejemplo.test' });
   });

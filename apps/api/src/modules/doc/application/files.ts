@@ -67,11 +67,23 @@ function fileView(file: File): FileView {
   };
 }
 
-/** Quien solo ve «lo propio» (letra P) ve los archivos que él mismo subió. */
-function visibleFiles(principal: Principal, ability: AppAbility): Prisma.FileWhereInput {
-  return hasUnconditionalPermission(ability, 'doc.document.read')
-    ? { deletedAt: null }
-    : { deletedAt: null, createdBy: principal.userId };
+/**
+ * Cada persona ve aquí solo los archivos que subió. Leer documentos no abre los de otros registros
+ * (contratos laborales, soportes, descargos): esos los entrega el módulo dueño con su propio permiso.
+ */
+function ownFiles(principal: Principal): Prisma.FileWhereInput {
+  return {
+    deletedAt: null,
+    createdBy: principal.userId,
+    recordPdfOf: { none: { entityType: 'hr_employee_certificate' } },
+  };
+}
+
+/** Lo propio y, para quien administra las plantillas de salida, el Word de cada plantilla. */
+function readableFiles(principal: Principal, ability: AppAbility): Prisma.FileWhereInput {
+  const own = ownFiles(principal);
+  if (!hasUnconditionalPermission(ability, 'doc.form_template.manage')) return own;
+  return { OR: [own, { deletedAt: null, templateOf: { some: { deletedAt: null } } }] };
 }
 
 interface FileAudit {
@@ -194,10 +206,10 @@ export class FilesUseCase {
     await this.links.consume(token);
   }
 
-  async list(principal: Principal, ability: AppAbility): Promise<FileView[]> {
+  async list(principal: Principal): Promise<FileView[]> {
     const files = await this.database.withTenant(principal, (tx) =>
       tx.file.findMany({
-        where: visibleFiles(principal, ability),
+        where: ownFiles(principal),
         orderBy: { createdAt: 'desc' },
         take: LIST_LIMIT,
       }),
@@ -274,7 +286,7 @@ export class FilesUseCase {
     ability: AppAbility,
     id: string,
   ): Promise<File> {
-    const file = await tx.file.findFirst({ where: { id, ...visibleFiles(principal, ability) } });
+    const file = await tx.file.findFirst({ where: { id, ...readableFiles(principal, ability) } });
     if (file === null) throw fileNotFound();
     return file;
   }

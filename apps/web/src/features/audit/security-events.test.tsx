@@ -18,7 +18,7 @@ const LOCKED = {
   occurred_at: '2026-10-09T20:15:00.000Z',
   type: 'iam.account.locked',
   severity: 'high',
-  user: { id: ME_ID, email: 'ana@demo-uno.test', display_name: null },
+  user: { id: ME_ID, account_number: 'U-0001', email: 'ana@demo-uno.test', display_name: null },
   ip: '203.0.113.7',
   detail: {},
 };
@@ -87,5 +87,26 @@ describe('eventos de seguridad', () => {
         .at(-1)?.search;
       expect(new URLSearchParams(search).get('severity')).toBe('critical');
     });
+  });
+});
+
+describe('alertas de B44', () => {
+  it('nombra en español el ingreso de un administrador y la exportación masiva', async () => {
+    const admin = {
+      ...LOCKED,
+      id: '01999a00-0000-7000-8000-00000000f103',
+      type: 'iam.login.admin',
+    };
+    const bulk = {
+      ...LOCKED,
+      id: '01999a00-0000-7000-8000-00000000f104',
+      type: 'data.export.bulk',
+    };
+    serve([admin, bulk]);
+    renderWithApi(<Screen />);
+    expect(
+      await screen.findByText('Inició sesión un administrador de la plataforma'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Exportación masiva de datos')).toBeInTheDocument();
   });
 });

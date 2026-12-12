@@ -79,6 +79,14 @@ export const invoiceDetailResponseSchema = invoiceSummarySchema.extend({
       fiscal_file_id: idSchema,
     }),
   ),
+  payments: z.array(
+    z.object({
+      id: idSchema,
+      paid_on: dateSchema,
+      amount: positiveMoneySchema,
+      support_file_id: idSchema.nullable(),
+    }),
+  ),
 });
 
 export const invoiceDetailEnvelopeSchema = z.object({ data: invoiceDetailResponseSchema });

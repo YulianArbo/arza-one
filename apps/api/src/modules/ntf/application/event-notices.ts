@@ -8,6 +8,10 @@ import { bogotaDateTime } from '../domain/bogota-time.js';
 import { excerpt } from '../domain/delivery-rules.js';
 import { CONTRACT_HANDLERS } from './contract-notices.js';
 import { HR_HANDLERS } from './hr-notices.js';
+import { HR_PEOPLE_HANDLERS } from './hr-people-notices.js';
+import { PRIVACY_HANDLERS } from './privacy-notices.js';
+import { QMS_HANDLERS } from './qms-notices.js';
+import { SST_HANDLERS } from './sst-notices.js';
 import type { Handler, Notice } from './notice-types.js';
 import { PROJECT_HANDLERS } from './project-notices.js';
 import { SERVICE_HANDLERS } from './service-notices.js';
@@ -23,12 +27,16 @@ const SECURITY_ALERT_ROLES = ['ADMIN_PLATAFORMA', 'DIRECCION'] as const;
 const SECURITY_ALERT_LABELS: Readonly<Record<string, string>> = {
   'iam.account.locked': 'una cuenta se bloqueó por intentos fallidos',
   'iam.account.locked_by_admin': 'un administrador bloqueó una cuenta',
+  'iam.account.deactivated_by_admin': 'un administrador inactivó una cuenta',
+  'iam.account.reactivated': 'se reactivó una cuenta inactiva',
   'iam.sessions.revoked': 'se cerraron las sesiones de una persona',
   'iam.sessions.revoked_all': 'se cerraron todas las sesiones de la empresa',
   'iam.permissions.changed': 'cambiaron los permisos de un rol o de una persona',
   'iam.mfa.reset': 'se reinició el segundo factor de una persona',
   'iam.mfa.disabled': 'una persona desactivó su segundo factor',
   'iam.mfa.failures': 'hubo varios códigos de segundo factor incorrectos seguidos',
+  'iam.login.admin': 'un administrador de la plataforma inició sesión',
+  'data.export.bulk': 'alguien hizo una exportación masiva de datos',
 };
 
 const taskAssignedSchema = z.object({ task_id: z.uuid(), assignee_id: z.uuid().nullable() });
@@ -215,6 +223,10 @@ const HANDLERS: Readonly<Record<string, Handler>> = {
   ...PROJECT_HANDLERS,
   ...SERVICE_HANDLERS,
   ...HR_HANDLERS,
+  ...HR_PEOPLE_HANDLERS,
+  ...SST_HANDLERS,
+  ...QMS_HANDLERS,
+  ...PRIVACY_HANDLERS,
 };
 
 /** Los avisos que produce el evento; ninguno si nadie se ocupa de él. */

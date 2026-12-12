@@ -1,5 +1,6 @@
-// Contenido de la vitrina (B22A, boceto final aprobado). Los datos de la empresa entre corchetes
-// los entrega el dueño del producto antes de publicar el sitio (B41); no se inventan.
+import type { EntryKind, SiteContentKind, SiteService } from '@arza/contracts';
+// Contenido de la vitrina (B22A, boceto final aprobado; ajuste de la vitrina, 12/2026). Los datos
+// de la empresa entre corchetes los entrega el dueño del producto antes de publicar; no se inventan.
 
 export const COMPANY = {
   legalName: 'ARZA TECH S.A.S.',
@@ -30,7 +31,7 @@ export const SOCIAL_NETWORKS: readonly SocialNetwork[] = [
     url: null,
     icon: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4zM17.5 6.5h.01',
   },
-  { name: 'X (Twitter)', url: null, icon: 'M4 4l16 16M20 4 4 20' },
+  { name: 'X', url: null, icon: 'M4 4l16 16M20 4 4 20' },
   {
     name: 'LinkedIn',
     url: null,
@@ -49,75 +50,104 @@ export const SOCIAL_NETWORKS: readonly SocialNetwork[] = [
   { name: 'TikTok', url: null, icon: 'M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.5 2.5 4.5 5 5' },
 ];
 
-export const SITE_NAV = [
-  { href: '/#servicios', label: 'Servicios' },
-  { href: '/#plataforma', label: 'Plataforma' },
-  { href: '/#proyectos', label: 'Proyectos' },
-  { href: '/#noticias', label: 'Noticias' },
-  { href: '/#contacto', label: 'Contacto' },
-] as const;
+/**
+ * Campaña de la vitrina: oferta, invitación a una demostración, evento o novedad. Solo se publica
+ * con contenido aprobado por Comercial (título, propósito, destino y, si aplica, vigencia).
+ */
+export interface SiteCampaign {
+  /** Clase visible: «Oferta», «Evento», «Novedad». */
+  readonly kind: string;
+  readonly title: string;
+  readonly text: string;
+  readonly href: string;
+  readonly action: string;
+}
 
-export const SERVICES = [
-  { title: 'Software a la medida', text: 'Web, móvil, portales y comercio electrónico.' },
-  { title: 'Consultoría digital', text: 'Diagnóstico de madurez y hoja de ruta.' },
-  { title: 'Infraestructura cloud', text: 'Migración, operación y monitoreo.' },
-  { title: 'Soluciones SaaS', text: 'Productos propios por suscripción.' },
-  { title: 'Soporte posventa', text: 'Mesa de ayuda y mantenimiento evolutivo.' },
-] as const;
+/**
+ * Campañas aprobadas. Vacía: no se muestran la barra superior, la sección ni su enlace del menú.
+ * Los ejemplos del boceto son ilustrativos y no se publican.
+ */
+export const SITE_CAMPAIGNS: readonly SiteCampaign[] = [];
 
-/** Módulos de ARZA ONE que ya funcionan, como se describen en la plataforma. */
-export const PLATFORM_MODULES = [
-  {
-    key: 'documentos',
-    name: 'Documental',
-    title: 'Listado Maestro',
-    text: 'Del borrador a la versión vigente, con revisión, aprobación y constancia de lectura por cargo.',
-  },
-  {
-    key: 'comercial',
-    name: 'Comercial',
-    title: 'Embudo de oportunidades',
-    text: 'Prospectos, oportunidades por etapa, actividades con recordatorio e informe del embudo.',
-  },
-  {
-    key: 'terceros',
-    name: 'Terceros',
-    title: 'Clientes y proveedores',
-    text: 'Contactos, cuentas, conocimiento del tercero y autorizaciones de datos en una sola ficha.',
-  },
-  {
-    key: 'flujos',
-    name: 'Flujos y tareas',
-    title: 'Mis tareas',
-    text: 'Cada solicitud sigue su flujo, con tareas y plazos en días hábiles de Colombia.',
-  },
-  {
-    key: 'privacidad',
-    name: 'Privacidad',
-    title: 'Ley 1581 al día',
-    text: 'Actividades de tratamiento, avisos con versión, autorizaciones y encargados.',
-  },
-  {
-    key: 'auditoria',
-    name: 'Auditoría',
-    title: 'Trazabilidad verificable',
-    text: 'Quién hizo qué, cuándo y desde dónde, en una cadena que no se puede alterar.',
-  },
-] as const;
+export interface SiteNavItem {
+  /** Id de la sección de la portada; la línea de avance marca la que se está leyendo. */
+  readonly section: string;
+  readonly label: string;
+}
+
+const NAV_ITEMS: readonly SiteNavItem[] = [
+  { section: 'plataforma', label: 'Plataforma' },
+  { section: 'servicios', label: 'Servicios' },
+  { section: 'campanas', label: 'Campañas' },
+  { section: 'recursos', label: 'Recursos' },
+  { section: 'atencion', label: 'Atención' },
+];
+
+/** Menú principal; «Campañas» solo aparece si hay alguna aprobada. */
+export function siteNav(campaigns: readonly SiteCampaign[]): readonly SiteNavItem[] {
+  return NAV_ITEMS.filter((item) => item.section !== 'campanas' || campaigns.length > 0);
+}
+
+export function sectionHref(section: string): string {
+  return `/#${section}`;
+}
+
+/** Servicios de ARZA TECH; el nombre sale del formulario de cotización (contratos). */
+export const SERVICES: readonly { readonly key: SiteService; readonly text: string }[] = [
+  { key: 'custom_software', text: 'Web, móvil, portales y comercio electrónico.' },
+  { key: 'digital_consulting', text: 'Diagnóstico de madurez y hoja de ruta.' },
+  { key: 'cloud', text: 'Migración, operación y monitoreo.' },
+  { key: 'saas', text: 'Productos propios por suscripción, como ARZA ONE.' },
+  { key: 'support', text: 'Mesa de ayuda y mantenimiento evolutivo.' },
+];
+
+/** Parámetro de la dirección que deja elegido el servicio en el formulario de cotización. */
+export const QUOTE_SERVICE_PARAM = 'servicio';
+
+/** Lleva al formulario de cotización con el servicio ya elegido. */
+export function quoteHref(service: SiteService): string {
+  return `/?${QUOTE_SERVICE_PARAM}=${service}#cotizar`;
+}
 
 export interface LegalText {
   readonly slug: string;
   readonly title: string;
 }
 
-/** Textos legales del pie de página (capítulo 20); su contenido versionado llega con B41. */
+/**
+ * Textos legales del pie de página (numeral 20.2). Se leen publicados de la API (B41); la política
+ * de tratamiento («privacidad») vive en Privacidad.
+ */
 export const LEGAL_TEXTS: readonly LegalText[] = [
   { slug: 'terminos', title: 'Términos y condiciones' },
-  { slug: 'privacidad', title: 'Política de privacidad' },
+  { slug: 'privacidad', title: 'Política de tratamiento de datos' },
   { slug: 'cookies', title: 'Política de cookies' },
   { slug: 'derechos-del-titular', title: 'Derechos del titular' },
+  { slug: 'seguridad', title: 'Seguridad y divulgación responsable' },
+  { slug: 'avisos-de-terceros', title: 'Avisos de software de terceros' },
+  { slug: 'terminos-de-la-plataforma', title: 'Términos de uso de la plataforma' },
 ];
 
 export function legalPath(text: LegalText): string {
   return `/legal/${text.slug}`;
+}
+
+/** Dónde se ve cada clase de contenido publicado (B49, E6 y E7). */
+export const SITE_ENTRY_PATHS: Readonly<Record<EntryKind, string>> = {
+  project: '/proyectos',
+  news: '/noticias',
+  faq: '/preguntas-frecuentes',
+};
+
+/** La dirección de un resultado del chat público (B49, E7). */
+export function siteContentPath(content: {
+  readonly kind: SiteContentKind;
+  readonly slug: string;
+}): string {
+  const base = content.kind === 'page' ? '' : SITE_ENTRY_PATHS[content.kind];
+  return `${base}/${content.slug}`;
+}
+
+export function entryImagePath(id: string): string {
+  return `/v1/public/entries/${id}/image`;
 }

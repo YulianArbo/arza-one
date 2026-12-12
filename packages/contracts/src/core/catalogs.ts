@@ -7,11 +7,6 @@ import { recordNameSchema } from './org.js';
 
 const versionField = z.number().int().positive();
 
-/** Clave de un catálogo, como «identification_types». */
-export const catalogKeySchema = z
-  .string()
-  .regex(/^[a-z][a-z0-9_]{1,59}$/, 'Clave de catálogo inválida');
-
 export const catalogItemSchema = z.object({
   id: z.uuid(),
   code: z.string(),

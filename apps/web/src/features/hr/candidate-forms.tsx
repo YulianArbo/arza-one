@@ -13,6 +13,7 @@ import {
   SELECTION_EVALUATION_KINDS,
   vacancyListResponseSchema,
   type Candidate,
+  type RegisterCandidate,
   type Vacancy,
 } from '@arza/contracts';
 import { useState, type JSX } from 'react';
@@ -20,6 +21,7 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { ConsentFields } from '../privacy/consent-fields';
 import { consentBody, EMPTY_CONSENT } from '../privacy/consent-values';
@@ -104,6 +106,26 @@ function NewCandidateForm({ onDone }: { readonly onDone: () => void }): JSX.Elem
   );
 }
 
+/** La hoja de vida se sube en el mismo formulario (B51, E3); solo PDF. */
+const RESUME = {
+  key: 'resume_file_id',
+  label: 'Hoja de vida (opcional): PDF',
+  accept: 'application/pdf',
+} as const;
+
+/** Registra la candidatura con una sola llave de idempotencia por formulario. */
+function useRegisterCandidate() {
+  const api = useApiClient();
+  const [key] = useState(() => crypto.randomUUID());
+  return (body: RegisterCandidate, csrfToken: string) =>
+    api.post('/v1/hr/candidates', {
+      body,
+      csrfToken,
+      schema: hrCreatedResponseSchema,
+      idempotencyKey: key,
+    });
+}
+
 function CandidateRegistration({
   vacancies,
   notices,
@@ -113,23 +135,16 @@ function CandidateRegistration({
   readonly notices: Parameters<typeof ConsentFields>[0]['notices'];
   readonly onDone: () => void;
 }): JSX.Element {
-  const api = useApiClient();
-  const [key] = useState(() => crypto.randomUUID());
   const [consent, setConsent] = useState(EMPTY_CONSENT);
   const [talentBank, setTalentBank] = useState(false);
+  const register = useRegisterCandidate();
   return (
     <HrForm
       fields={candidateFields(vacancies)}
+      attachment={RESUME}
       schema={registerCandidateSchema}
       prepare={(values) => registrationBody(values, consent, talentBank)}
-      run={(body, csrfToken) =>
-        api.post('/v1/hr/candidates', {
-          body,
-          csrfToken,
-          schema: hrCreatedResponseSchema,
-          idempotencyKey: key,
-        })
-      }
+      run={register}
       label="Registrar candidatura"
       onDone={onDone}
     >
@@ -220,6 +235,13 @@ function DiscardRecord({ candidate }: { readonly candidate: Candidate }): JSX.El
 export function CandidateActions({ candidate }: { readonly candidate: Candidate }): JSX.Element {
   return (
     <div className="flex flex-wrap gap-2">
+      {candidate.resume_file_id === null ? null : (
+        <SupportButton
+          path={`/v1/hr/candidates/${candidate.id}/resume`}
+          label="Abrir hoja de vida"
+          context={candidate.name}
+        />
+      )}
       <PrepareHiring candidate={candidate} />
       <AdvanceRecord candidate={candidate} />
       <EvaluateRecord candidate={candidate} />

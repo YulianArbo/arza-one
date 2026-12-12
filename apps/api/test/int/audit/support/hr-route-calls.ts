@@ -1,11 +1,20 @@
-import { hrCreatedResponseSchema } from '@arza/contracts';
+import { hrCreatedResponseSchema, myEmployeeContactSchema } from '@arza/contracts';
 import type request from 'supertest';
 import { v7 as uuidv7 } from 'uuid';
 
 import { bogotaToday, fromCalendarDate } from '../../../../src/modules/core/index.js';
 import { putVersioned } from '../../fin/support/ledger-steps.js';
 import { candidateFixture, registrationBody } from '../../hr/support/candidate-fixture.js';
-import { hiringFixture } from '../../hr/support/hiring-fixture.js';
+import { hiringFixture, readyToSign } from '../../hr/support/hiring-fixture.js';
+import { pendingEmployee } from '../../hr/support/employee-fixture.js';
+import { availableFile, staffFixture } from '../../hr/support/people-fixture.js';
+import { HR_CHANGE_ROUTE_CALLS } from './hr-change-route-calls.js';
+import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
+import { HR_AMENDMENT_ROUTE_CALLS } from './hr-amendment-route-calls.js';
+import { HR_CONTRACT_ROUTE_CALLS } from './hr-contract-route-calls.js';
+import { HR_FILE_ROUTE_CALLS } from './hr-file-route-calls.js';
+import { HR_PHOTO_ROUTE_CALLS } from './hr-photo-route-calls.js';
+import { HR_POSITION_ROUTE_CALLS } from './hr-position-route-calls.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
 /** La petición va dentro de un objeto: una función async que la devolviera sola la enviaría. */
@@ -75,17 +84,40 @@ async function activationCall(scenario: AccessScenario) {
 }
 
 export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
+  ...HR_CERTIFICATE_ROUTE_CALLS,
+  ...HR_POSITION_ROUTE_CALLS,
+  ...HR_FILE_ROUTE_CALLS,
+  ...HR_PHOTO_ROUTE_CALLS,
+  ...HR_CHANGE_ROUTE_CALLS,
+  ...HR_CONTRACT_ROUTE_CALLS,
+  ...HR_AMENDMENT_ROUTE_CALLS,
+  'PUT /v1/hr/me/contact': async (scenario) => {
+    const { worker } = await staffFixture(scenario, 'contacto-auditoria');
+    const path = '/v1/hr/me/contact';
+    const current = await scenario.get(path, worker.session);
+    const { contact, version } = myEmployeeContactSchema.parse(current.body);
+    return final(
+      putVersioned(scenario, path, worker, { ...contact, address: 'Dirección ficticia' }, version),
+    );
+  },
   'PUT /v1/hr/employees/{id}/file/{item}': async (scenario) => {
     const { id, recruiter, test } = await activationCall(scenario);
     if ((await test).status !== 204) throw new Error('No se pudo vincular a la persona de prueba');
     return final(
       putVersioned(
         scenario,
-        `/v1/hr/employees/${id}/file/education`,
+        `/v1/hr/employees/${id}/file/resume`,
         recruiter,
         { status: 'received' },
         1,
       ),
+    );
+  },
+  'POST /v1/hr/employees/{id}/file/{item}/download-link': async (scenario) => {
+    const { id, recruiter, test } = await activationCall(scenario);
+    if ((await test).status !== 204) throw new Error('No se pudo vincular a la persona de prueba');
+    return final(
+      scenario.post(`/v1/hr/employees/${id}/file/signed_contract/download-link`, recruiter.session),
     );
   },
   'POST /v1/hr/employees/{id}/onboarding/{taskId}/actions/complete': async (scenario) => {
@@ -98,9 +130,20 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
       scenario
         .post(`/v1/hr/employees/${id}/onboarding/${task.id}/actions/complete`, recruiter.session, {
           done_on: bogotaToday(scenario.clock.now()),
+          support_file_id: await availableFile(scenario, recruiter),
         })
         .set('If-Match', '"1"'),
     );
+  },
+  'POST /v1/hr/employees/{id}/onboarding/{taskId}/support/download-link': async (scenario) => {
+    const recruiter = await scenario.person('auditoria-soporte-induccion', ['TALENTO_HUMANO']);
+    const { id, taskId } = await pendingEmployee(scenario, { contract: false });
+    const supportFileId = await availableFile(scenario, recruiter);
+    await scenario.inTenant((tx) =>
+      tx.hrOnboardingTask.update({ where: { id: taskId }, data: { supportFileId } }),
+    );
+    const path = `/v1/hr/employees/${id}/onboarding/${taskId}/support/download-link`;
+    return final(scenario.post(path, recruiter.session));
   },
   'POST /v1/hr/employees/{id}/actions/cancel-hiring': async (scenario) => {
     const { prepare, recruiter } = await hiringFixture(scenario);
@@ -144,6 +187,7 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
         data: { status: 'pending' },
       });
     });
+    await readyToSign(scenario, id);
     return final(
       scenario.post(`/v1/hr/employees/${id}/contract/actions/sign`, director.session, {
         accept: true,

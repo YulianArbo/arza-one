@@ -7,6 +7,7 @@ import type { JSX } from 'react';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { ActiveBadge, RecordDialog } from '../organization/record-dialog';
+import { SupportButton } from '../files/support-button';
 import { ProcessorForm } from './processor-form';
 import { useProcessors } from './queries';
 
@@ -32,6 +33,13 @@ function ProcessorRow({ processor }: { readonly processor: Processor }): JSX.Ele
         <ActiveBadge active={processor.status === 'active'} />
       </TableCell>
       <TableCell>
+        {processor.contract_file_id === null ? null : (
+          <SupportButton
+            path={`/v1/processors/${processor.id}/contract`}
+            label="Abrir contrato"
+            context={name}
+          />
+        )}
         <RecordDialog
           triggerLabel="Editar"
           triggerAriaLabel={`Editar el encargado ${name}`}

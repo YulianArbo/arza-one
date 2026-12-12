@@ -12,6 +12,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { SupportButton } from '../files/support-button';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { ExpenseForm } from './expense-form';
@@ -67,6 +68,7 @@ export function ExpensesPanel(): JSX.Element {
 }
 
 function ExpenseTable({ expenses }: { readonly expenses: readonly Expense[] }): JSX.Element {
+  const opensSupport = usePermissions().can('finance.ledger.read');
   return (
     <SimpleTable
       headers={['Código', 'Fecha', 'Rubro', 'Centro de costo', 'Valor', 'Estado', '']}
@@ -86,6 +88,12 @@ function ExpenseTable({ expenses }: { readonly expenses: readonly Expense[] }): 
             )}
           </td>
           <td className="p-2">
+            {opensSupport ? (
+              <SupportButton
+                path={`/v1/finance/expenses/${expense.id}/support`}
+                context={`Gasto ${expense.code}`}
+              />
+            ) : null}
             <ExpenseDecision expense={expense} />
           </td>
         </tr>

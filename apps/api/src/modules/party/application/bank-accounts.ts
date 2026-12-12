@@ -5,28 +5,28 @@ import {
   type BankAccount as BankAccountView,
   type CreateBankAccountRequest,
 } from '@arza/contracts';
-import { v7 as uuidv7 } from 'uuid';
 
 import type { BankAccount } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { FieldCipher } from '../../../platform/crypto/field-cipher.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
-import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { isActiveCatalogCode } from '../../core/index.js';
 import { reviewProblem } from '../domain/reviews.js';
-import { catalogValueInvalid, partyNotFound, reviewNotAllowed } from './party-messages.js';
+import {
+  accountAudit,
+  addBankAccount,
+  assertReplaceable,
+  cipherContext,
+  findAccount,
+} from './bank-account-store.js';
+import { reviewNotAllowed } from './party-messages.js';
 import { ALL_PARTIES, auditParty, findParty, type PartyActor } from './party-support.js';
 import { peopleOf, reviewFields, type People } from './review-views.js';
 
 // Cuentas bancarias de terceros (ficha 17.3, numeral 12.4: dato restringido). El número se guarda
 // cifrado y atado a su fila; la API solo entrega los cuatro últimos dígitos, salvo la consulta
 // del número completo, que exige confirmar la identidad y queda registrada.
-
-function cipherContext(tenantId: string, accountId: string): string {
-  return `pty_bank_accounts:${tenantId}:${accountId}`;
-}
 
 function accountView(people: People, account: BankAccount): BankAccountView {
   return {
@@ -38,31 +38,6 @@ function accountView(people: People, account: BankAccount): BankAccountView {
     replaces_id: account.replacesId,
     ...reviewFields(people, account),
   };
-}
-
-/** Lo que la auditoría guarda de una cuenta: nunca el número. */
-function accountAudit(account: BankAccount) {
-  return {
-    party_id: account.partyId,
-    bank: account.bank,
-    account_type: account.accountType,
-    last4: account.accountLast4,
-    status: account.status,
-    replaces_id: account.replacesId,
-  };
-}
-
-async function findAccount(tx: TenantTransaction, partyId: string, id: string) {
-  const account = await tx.bankAccount.findFirst({ where: { id, partyId, deletedAt: null } });
-  if (account === null) throw partyNotFound('La cuenta bancaria');
-  return account;
-}
-
-/** La cuenta que se reemplaza es una aprobada del mismo tercero. */
-async function assertReplaceable(tx: TenantTransaction, partyId: string, id: string | null) {
-  if (id === null) return;
-  const account = await findAccount(tx, partyId, id);
-  if (account.status !== 'approved') throw partyNotFound('La cuenta aprobada que se reemplaza');
 }
 
 @Injectable()
@@ -97,36 +72,16 @@ export class BankAccountsUseCase {
     meta: RequestMeta,
   ): Promise<string> {
     const actor = this.actor(principal, meta);
-    const id = uuidv7();
-    const encrypted = this.cipher.encrypt(
-      input.account_number,
-      cipherContext(principal.tenantId, id),
-    );
     return this.database.withTenant(principal, async (tx) => {
       await findParty(tx, ALL_PARTIES, partyId);
-      if (!(await isActiveCatalogCode(tx, 'banks', input.bank))) {
-        throw catalogValueInvalid('El banco');
-      }
       await assertReplaceable(tx, partyId, input.replaces_id);
-      const account = await tx.bankAccount.create({
-        data: {
-          id,
-          tenantId: principal.tenantId,
-          partyId,
-          bank: input.bank,
-          accountType: input.account_type,
-          accountNumberEncrypted: encrypted,
-          accountLast4: input.account_number.slice(-4),
-          replacesId: input.replaces_id,
-        },
+      return addBankAccount(tx, actor, this.cipher, {
+        partyId,
+        bank: input.bank,
+        accountType: input.account_type,
+        accountNumber: input.account_number,
+        replacesId: input.replaces_id,
       });
-      await auditParty(tx, actor, {
-        action: 'party.bank_account.create',
-        entityType: 'party_bank_account',
-        entityId: account.id,
-        changes: accountAudit(account),
-      });
-      return account.id;
     });
   }
 

@@ -26,6 +26,7 @@ import { SecondFactorSignInUseCase } from '../application/second-factor-sign-in.
 import { SecondFactorVerifier } from '../application/second-factor-verifier.js';
 import { SessionService } from '../application/session-service.js';
 import { SignInCompletion } from '../application/sign-in-completion.js';
+import { AccountStatusUseCase } from '../application/account-status.js';
 import { UserAdministration } from '../application/user-admin.js';
 import { MyCompanyQuery } from '../application/my-company.js';
 import { ProfilePhotoUseCase } from '../application/profile-photo.js';
@@ -39,6 +40,7 @@ import { MeMediaController } from './me-media.controller.js';
 import { MeController } from './me.controller.js';
 import { RolesController } from './roles.controller.js';
 import { UsersController } from './users.controller.js';
+import { UserStatusController } from './user-status.controller.js';
 
 /**
  * M01 Identidad: cuentas, inicio de sesión, sesiones y contraseñas (B08); segundo factor,
@@ -53,6 +55,7 @@ import { UsersController } from './users.controller.js';
     MeMediaController,
     MeSecurityController,
     UsersController,
+    UserStatusController,
     RolesController,
     DelegationsController,
   ],
@@ -81,6 +84,7 @@ import { UsersController } from './users.controller.js';
     SessionService,
     SignInCompletion,
     UserAdministration,
+    AccountStatusUseCase,
     UserDirectoryQuery,
     UserPositionUseCase,
     VerificationFailures,

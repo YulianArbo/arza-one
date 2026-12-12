@@ -14,7 +14,42 @@ afterEach(async () => {
   app = undefined;
 });
 
-const DECLARATIONS = new Set(['public', 'signing_in', 'own_account', 'permission', 'record']);
+const DECLARATIONS = new Set([
+  'public',
+  'signing_in',
+  'own_account',
+  'permission',
+  'record',
+  'monitor',
+]);
+
+// B49 E6: solo la lista, el detalle y la imagen de publicaciones de la vitrina; E7: el chat, que
+// responde con esas mismas publicaciones.
+const PUBLIC_ENTRY_PATHS = new Set([
+  '/v1/public/chat',
+  '/v1/public/entries',
+  '/v1/public/entries/:id/image',
+  '/v1/public/entries/:kind/:slug',
+]);
+
+// Enlaces temporales de archivos (B14): la llave del enlace es la autorización.
+// El enlace de la cotización (B23, decisión 8) y la página de firma (B25): la llave va en el
+// cuerpo de la petición. La verificación pública (B25, numeral 19.3) no revela el contenido.
+// PQRSF y encuesta (B29): radicar, consultar con radicado y correo, y la encuesta con su llave.
+// Comunicados del acceso (B36A): solo los vigentes de la empresa del sitio, que son públicos.
+// Sitio público (B41): páginas y textos publicados, el aviso de los formularios, contacto y
+// cotización, la elección de cookies y la baja con la llave del correo en el cuerpo.
+// Derechos del titular (B42): presentar la solicitud y consultarla con código y correo.
+const OTHER_PUBLIC_PATHS =
+  /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/hr\/certificates\/(open|document)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer)|v1\/public\/announcements(\/:id\/image)?|v1\/public\/pages(\/:slug)?|v1\/public\/legal\/(privacy-policy|:key)|v1\/public\/forms\/(notice|contact|quote)|v1\/public\/(cookie-consent|unsubscribe)|v1\/public\/privacy-requests(\/status)?)$/;
+
+function publicPaths(routes: readonly RouteDeclaration[]): string[] {
+  return routes.filter((route) => route.access === 'public').map((route) => route.path);
+}
+
+function isAuthorizedPublicPath(path: string): boolean {
+  return PUBLIC_ENTRY_PATHS.has(path) || OTHER_PUBLIC_PATHS.test(path);
+}
 
 /** Rutas que no declaran cómo se accede a ellas. */
 function undeclared(routes: readonly RouteDeclaration[]): string[] {
@@ -82,17 +117,16 @@ describe('todas las rutas reales de la API declaran su acceso', () => {
     }
   });
 
-  it('las rutas públicas son solo las de acceso, las de estado y los enlaces de archivos', () => {
-    const open = routes.filter((route) => route.access === 'public').map((route) => route.path);
-    for (const path of open) {
-      // Enlaces temporales de archivos (B14): la llave del enlace es la autorización.
-      // El enlace de la cotización (B23, decisión 8) y la página de firma (B25): la llave va en el
-      // cuerpo de la petición. La verificación pública (B25, numeral 19.3) no revela el contenido.
-      // PQRSF y encuesta (B29): radicar, consultar con radicado y correo, y la encuesta con su llave.
-      expect(path).toMatch(
-        /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer))$/,
-      );
-    }
+  it('la llave de los vigilantes solo abre /ops (B44)', () => {
+    const monitor = routes.filter((route) => route.access === 'monitor');
+    expect(monitor.map((route) => route.path)).toEqual(['/ops/status']);
+  });
+
+  it('solo son públicas las rutas autorizadas sin sesión', () => {
+    const open = publicPaths(routes);
+    const entries = open.filter((path) => PUBLIC_ENTRY_PATHS.has(path));
+    expect(entries.sort()).toEqual([...PUBLIC_ENTRY_PATHS].sort());
+    expect(open.filter((path) => !isAuthorizedPublicPath(path))).toEqual([]);
   });
 });
 

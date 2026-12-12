@@ -1,4 +1,4 @@
-import { FILE_ITEMS, ONBOARDING_TASKS, type OnboardingResponsible } from '@arza/contracts';
+import { ONBOARDING_TASKS, type OnboardingResponsible } from '@arza/contracts';
 
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
@@ -66,24 +66,6 @@ export async function createOnboardingTasks(
     responsible_id: row.responsibleId,
     due_on: toCalendarDate(row.dueOn),
   }));
-}
-
-/** Lista de chequeo del expediente con el contrato firmado ya recibido. */
-export async function createFileChecklist(
-  tx: TenantTransaction,
-  tenantId: string,
-  employeeId: string,
-  signedFileId: string,
-): Promise<void> {
-  await tx.hrFileChecklistItem.createMany({
-    data: Object.keys(FILE_ITEMS).map((item) => ({
-      tenantId,
-      employeeId,
-      item,
-      status: item === 'signed_contract' || item === 'data_authorization' ? 'received' : 'pending',
-      documentId: item === 'signed_contract' ? signedFileId : null,
-    })),
-  });
 }
 
 /** Auditoría y evento de outbox de la vinculación. */

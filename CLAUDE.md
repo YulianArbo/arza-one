@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # ARZA ONE — instrucciones para Claude Code
 
 Plataforma empresarial de ARZA TECH S.A.S. (Colombia). La especificación oficial es el

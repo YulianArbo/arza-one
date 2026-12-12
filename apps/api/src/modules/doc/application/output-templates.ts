@@ -3,6 +3,7 @@ import {
   outputEngineSchema,
   outputTemplateStatusSchema,
   type CreateOutputTemplate,
+  type CreateOutputTemplateFromDocument,
   type FormPreviewResponse,
   type OutputEngine,
   type OutputTemplate,
@@ -20,6 +21,7 @@ import {
 import { z } from 'zod';
 
 import type { DocOutputTemplate } from '../../../generated/prisma/client.js';
+import type { AppAbility } from '../../../platform/access/ability.js';
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
@@ -36,12 +38,12 @@ import {
   outputTemplateNotFound,
 } from './form-messages.js';
 import { previewPage, sampleContext } from './form-preview.js';
+import { createFromDocument, WORD } from './output-template-source.js';
 
 // Plantillas de salida (B20, numeral 13.2): HTML con variables {{nombre}} o Word con variables
 // {nombre}. Se escriben en borrador; al publicarse quedan inmutables y la anterior del mismo código
 // pasa a retirada. Al guardar se revisa la sintaxis y se anotan las variables que usa.
 
-const WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const variablesSchema = z.array(z.string());
 
 interface TemplateTarget {
@@ -123,6 +125,19 @@ export class OutputTemplatesUseCase {
       await audit(tx, actor, 'doc.output_template.create', created);
       return created.id;
     });
+  }
+
+  /** Borrador de Word con una copia del Word vigente de un documento (B49, E3). */
+  async createFromDocument(
+    principal: Principal,
+    ability: AppAbility,
+    input: CreateOutputTemplateFromDocument,
+    meta: RequestMeta,
+  ): Promise<string> {
+    const actor = actorOf(principal, meta, this.clock.now());
+    return this.database.withTenant(principal, (tx) =>
+      createFromDocument(tx, this.storage, { principal, ability, input, actor }),
+    );
   }
 
   async update(
@@ -249,10 +264,16 @@ function summary(row: DocOutputTemplate) {
 }
 
 async function view(tx: TenantTransaction, row: DocOutputTemplate): Promise<OutputTemplate> {
-  const [file, people, drafts] = await Promise.all([
+  const [file, people, drafts, source] = await Promise.all([
     row.fileId === null ? null : tx.file.findFirst({ where: { id: row.fileId } }),
     peopleById(tx, row.publishedBy === null ? [] : [row.publishedBy]),
     tx.docOutputTemplate.count({ where: { code: row.code, status: 'draft', deletedAt: null } }),
+    row.sourceVersionId === null
+      ? null
+      : tx.docVersion.findFirst({
+          where: { id: row.sourceVersionId },
+          include: { document: { select: { id: true, code: true } } },
+        }),
   ]);
   const publisher = row.publishedBy === null ? undefined : people.get(row.publishedBy);
   const base = summary(row);
@@ -261,6 +282,14 @@ async function view(tx: TenantTransaction, row: DocOutputTemplate): Promise<Outp
     body: row.body,
     file: file === null ? null : { id: file.id, file_name: file.fileName },
     variables: variablesSchema.parse(row.variables),
+    source:
+      source === null
+        ? null
+        : {
+            document_id: source.document.id,
+            code: source.document.code,
+            version_label: source.versionLabel,
+          },
     published_by:
       row.publishedBy === null
         ? null

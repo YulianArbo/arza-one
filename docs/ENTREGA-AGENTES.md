@@ -1,5 +1,231 @@
 # Entrega entre agentes — ARZA ONE
 
+**Vitrina pública, 11/12/2026 (Claude Code).** Fusionada en `main` con el PR #150 (`b9a5c7b3`), CI en verde; no hay trabajo de la vitrina sin fusionar. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos) y su `main` local está detrás de `origin/main`. Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
+
+1. Menú, sección actual y línea de avance: `features/site/site-nav.tsx` (cliente) con `use-site-scroll.ts`. La línea cambia solo su `transform` en cada cuadro; no cause re-renderizados por desplazamiento. La altura del encabezado se publica en `--site-header-height` y la usa `scroll-padding-top` en `app/globals.css`.
+2. Campañas: `SITE_CAMPAIGNS` en `site-content.ts`. Vacía, no hay barra, sección ni enlace. Publique solo contenido aprobado por Comercial.
+3. Apariencia del sitio: `site-theme-select.tsx` usa `useTheme`. `ThemeMenu` sigue en la aplicación, el acceso y el portal. En E2E: `page.getByRole('banner').getByLabel('Apariencia').selectOption('dark')`.
+4. La franja del explorador usa los tokens `brand-panel`. No use `scheme-dark` para forzar oscuro: LightningCSS resuelve `light-dark()` de los tokens en `:root` y el contraste falla en modo claro.
+5. Cotizar con servicio: `quoteHref(clave)` y `ServiceFromAddress` en `site-forms.tsx` (`useSearchParams` dentro de `Suspense`). Las pruebas unitarias simulan `next/navigation`.
+6. El sitio usa `Montserrat Fallback` (Arial con `size-adjust`) en `#inicio` para evitar el CLS al cargar la fuente. Si cambia la fuente, recalcule esas medidas.
+
+**B51 cerrado, 11/12/2026 (Claude Code).** Las siete etapas están en `main` (último PR #148, `7801e48d`) y el cierre está en `docs/bloques/B51-cierre.md`, con lo pendiente agrupado por responsable. No hay trabajo de B51 sin fusionar. Quien continúe: no hay un bloque siguiente confirmado; pregunte al propietario. Lo que queda de B51 no es código: revisión externa de E1 a E3, faltas del reglamento, validación jurídica de los textos disciplinarios, validación de SST de la GTC 45 y del EPP, guiones de aceptación y pasos de despliegue. Los trabajos para bloques posteriores (contrato desde CT-GTH, certificado «con funciones», avisos de la historia laboral) necesitan su propio bloque aprobado.
+
+**Corrección web, 10/12/2026 (Claude Code).** Rama `fix/web-sst-refresh-idempotency`, fusionada con el PR #147. Para quien continúe: (1) las consultas de SST viven bajo la raíz de Talento Humano (`SST_KEY = [...HR_QUERY_ROOT, 'sst']` en `features/sst/sst-queries.ts`), así que los formularios de Talento Humano las refrescan al guardar; no hace falta pasar `refresh`. (2) `HrForm` crea la llave de idempotencia y la entrega como tercer argumento de `run` (`run={(body, csrfToken, key) => …}`); la renueva tras un envío exitoso. No cree la llave con `useState` en un componente que siga montado después de cerrar el diálogo.
+
+**Dictamen documental H4, 06/12/2026 (Codex).** Cierre técnico favorable para cupo del chat y PQRSF en el PR borrador #134. La CI de 2906ba86 terminó en verde. El anexo E mantiene pendientes la revisión independiente, el informe de intrusión y los registros de restauración y alertas.
+
+**Seguimiento H4, 05/12/2026 (Codex).** La consulta pública de PQRSF devuelve `response: null` y solo selecciona estado, fechas y los identificadores necesarios para la auditoría. La respuesta aprobada sigue en el correo registrado. Se actualizaron el contrato y los recorridos de API y pantalla. El cambio se incorpora en la rama `fix/b49-site-daily-quota`. Verificación local de esta corrección: 19 pruebas de integración, 7 de pantalla y 4 de OpenAPI aprobadas.
+
+**H4 y corrección B49, 05/12/2026 (Codex).** El propietario aprobó acotar el cambio al cupo
+del chat público. La reserva se toma antes del proveedor, por empresa y día de Bogotá, con
+auditoría y outbox en la misma transacción. Un intento interrumpido consume su reserva hasta
+el cambio de día y la búsqueda permanece disponible al agotarse el cupo.
+
+- El PR borrador #134 está actualizado sobre origin/main en cbf86ca6. La migración de B49 se ordenó después de la de B51 E1.
+- La prueba focalizada vive en `apps/api/test/int/site/site-chat.int.test.ts`. Use contenedores
+  desechables y ejecute Prisma con su cliente regenerado y sin cargar el archivo de entorno local.
+- Verificación: siete casos seleccionados en tres archivos de integración (chat público,
+  límite diario del asistente y política de eliminación). Pasó el tipado de la API.
+- En PostgreSQL desechable, la actualización sobre `57945f8a` conservó un uso previo con B50
+  aplicado y lo contó al reservar el cupo. El contador permaneció aislado por empresa.
+  La comparación del esquema contra la base requiere repetición en CI (`P1001` local).
+- Pendientes de cierre: CI de la versión que incorpore la corrección, dictamen independiente de
+  H4, informe de intrusión y verificaciones operativas. Los archivos sin seguimiento previos del
+  propietario quedaron fuera del cambio.
+
+**B51, 06/12/2026 (Claude Code).** Bloque aprobado; decisiones en `docs/bloques/B51.md`. Se trabaja una etapa a la vez, cada una en una copia aislada desde `origin/main` y con su propio PR. E1, E2 y E3 requieren revisión externa. E1 (PR #133), E2 (PR #135), E3.1 (PR #136) y E3.2 (PR #137) están fusionadas. E4 tiene sus decisiones (19 a 27): E4.1 está fusionada (PR #138). E4.2 está fusionada (PR #139). E5 tiene sus decisiones (33 a 44): E5.1 (certificados) está fusionada (PR #142). E5.2 (cambios de datos protegidos) está fusionada (PR #143). E6 tiene sus decisiones (45 a 56): E6.1 (debido proceso) está fusionada (PR #144). E6.2 (memorando e impugnación) está fusionada (PR #145). E7 tiene sus decisiones (57 a 63): E7.1 (riesgos y EPP por cargo) está fusionada (PR #146). E7.2 (soporte de la inducción y resumen de SST) está fusionada (PR #148). Bloque cerrado el 11/12/2026. Puntos para quien continúe:
+
+1. El cargo principal vigente vive en `hr_position_assignments` y se copia en `hr_employees.position_id` y en `iam_users.position_id` (`position_managed = true`). Cambie cargos solo con `position-records.ts` (`createAssignment`, `syncAccountPosition`, `closeAssignmentsOnTermination`).
+2. Un contrato `registered` no tiene sobre de firma; su PDF es `hr_contracts.document_id`. Los lectores del contrato aceptan `signed` o `registered`; el enlace con innovación sigue exigiendo el contrato firmado electrónicamente.
+3. Las pruebas de integración de E1 están en `test/int/hr/employee-registration.int.test.ts` y `employee-positions.int.test.ts`, con apoyo en `test/int/hr/support/position-fixture.ts`.
+4. E2: inactivar y reactivar viven en `iam/application/account-status.ts` y `account-status-records.ts`. Toda reactivación pasa por `restoreAsInvited`: la cuenta vuelve invitada, sin contraseña, sin segundo factor y sin roles. El reingreso desde Talento Humano usa `rehire-account.ts` dentro de `InvitationUseCase.createEmployeeInvitation` y `reactivateEmployeeAccount`. `position_managed = true` significa «tiene ficha activa» y bloquea inactivar desde Usuarios.
+5. Las pruebas de E2 están en `test/int/iam/account-status.int.test.ts` y `test/int/hr/employee-rehire.int.test.ts`. Las rutas de usuarios están ahora en `test/support/api-paths-iam.ts`.
+6. E3: los ítems de RE-GTH-002 viven en `packages/contracts/src/hr/employee-file.ts` (los oficiales en minúscula; los adicionales son códigos del catálogo `hr_file_extra_items`, en mayúscula). Un ítem sin fila en `hr_file_checklist` es pendiente en versión 1; `ensureFileRow` (`hr/application/employee-file-store.ts`) la crea con la primera escritura. El «no aplica» por cargo u origen solo se aplica a filas sin tocar (`untouched` en `hr/domain/employee-file.ts`).
+7. Cada soporte es una fila de `hr_file_supports`; a lo sumo una vigente por ítem (índice parcial). Cambie soportes solo con `addSupport` y `closeCurrentSupport`. El expediente se abre con `openEmployeeFile` al vincular o registrar.
+8. Pruebas de E3: `test/int/hr/employee-file.int.test.ts`; rutas del recorrido de auditoría en `test/int/audit/support/hr-file-route-calls.ts`.
+9. E3.2: la foto de la ficha está en `hr/application/employee-photo.ts` y usa el puerto `PROFILE_IMAGES` de Identidad, como el logo de la empresa; es aparte de `iam_users.photo_file_id`. Los formularios de Talento Humano adjuntan un soporte con la propiedad `attachment` de `HrForm` y `HrDialogForm` (`features/hr/hr-attachment.tsx`). Pruebas: `test/int/hr/employee-photo.int.test.ts`, `hr-photo-route-calls.ts` y `hr-attachments.test.tsx`.
+10. E4.1: el requisito para la firma de la Dirección está en `hr/domain/signature-readiness.ts` (regla pura) y `hr/application/signature-readiness.ts` (`assertReadyToSign`, llamado en `signPendingContract`). Las pruebas que firman como empresa deben completar antes los ítems 1 a 8 con `readyToSign` (`test/int/hr/support/hiring-fixture.ts`). Quién ve y descarga el contrato está en `hr/application/contract-access.ts` (`downloadableContract` con `ownerToo`). El PDF del contrato registrado está en `contract-document.ts`. Pruebas: `hiring.int.test.ts`, `contract-document.int.test.ts`, `hr-contract-route-calls.ts` y `employee-contract.test.tsx` (web).
+11. E4.2: las prórrogas y otrosíes usan la firma del contrato laboral con el origen `hr_contract_amendment` (`contract/application/employment-signature-send.ts` y `employment-signatures.ts`, con `EmploymentTarget`). Talento Humano: `hr/application/amendment-preparation.ts` (reglas y envío), `contract-amendments.ts` (rutas), `amendment-records.ts` (quién ve qué) y `amendment-work.ts` con `amendment-effects.ts` (worker: firmada, cerrada o aplicada). El cambio de cargo usa `applyPrimaryChange` (`position-changes.ts`). La lista de trabajos programados pasó a `platform/queues/scheduled-jobs.ts`. Pruebas: `contract-amendments.int.test.ts` (con `AmendmentScenario.amendmentWork`), `hr-amendment-route-calls.ts` y `employee-amendments.test.tsx` (web).
+12. E5.1: la expedición vive en `hr/application/certificate-issue.ts` (datos en `certificate-data.ts`, lista y PDF en `certificate-views.ts`). El correo al retirado lo envía `certificate-mail-work.ts` (trabajo `hr.certificate-mail`, cada minuto) y el enlace público lo atiende `certificate-public.ts` con `public-certificates.controller.ts`; la huella usa `signatureKeys()` con el prefijo de `certificate-mail.ts`. Las funciones SQL de búsqueda necesitan la política `hr_employment_certificates_worker_lookup`. Pruebas: `certificate-issue.int.test.ts`, `support/certificate-word.ts` (publica el Word de FT-GTH-096) y, en el recorrido de auditoría, `hr-certificate-fixture.ts`.
+13. E5.2: la solicitud y la decisión viven en `hr/application/employee-changes.ts`; el valor (cifrado con el contexto `hr.employee.change:{empresa}:{id}:value`) en `employee-change-values.ts`, y su aplicación en `employee-change-apply.ts`, que llama a Terceros (`renameEmployeeParty`, `changeEmployeeDocument`, `replaceEmployeeBankAccount`) y a `receiveSupport` (`employee-file-store.ts`). La cuenta nueva se registra con `addBankAccount` (`party/application/bank-account-store.ts`), el mismo de la ficha del tercero. La web pide el cambio en `features/hr/employee-change-requests.tsx`; `HrAttachment` acepta `uploadPath` para subir por `/v1/hr/me/file/uploads`. Pruebas: `employee-changes.int.test.ts`, `hr-change-route-calls.ts` y `employee-change-requests.test.tsx` (web).
+14. E6.1: la citación y la notificación viven en `hr/application/disciplinary-citation.ts`; la defensa, la diligencia y la decisión en `disciplinary-steps.ts`; las piezas comunes en `disciplinary-step-support.ts`; el catálogo en `disciplinary-faults.ts`; lo del colaborador en `disciplinary-own.ts` (controlador `my-discipline.controller.ts`). Los PDF: la API arma el HTML (`disciplinary-documents.ts`, plantillas `packages/templates/src/disciplinary-documents.ts`) y lo deja en el almacenamiento (`disciplinary-staging.ts`); el worker solo lo convierte (`disciplinary-pdf-work.ts`, trabajo `hr.disciplinary-pdf` cada 20 segundos) y así no necesita la llave de cifrado. `HrForm` acepta `attachments` (varios soportes; con `max`, lista de pruebas) y campos `textarea`, `time` y `checkboxes`. Pruebas: `discipline.int.test.ts`, `discipline-rules.int.test.ts`, `hr-discipline-route-calls.ts` y `discipline.test.tsx` (web).
+15. E6.2: las reglas comunes de sanción (pesos, término para impugnar, sanción en firme, tope del art. 112) viven en `disciplinary-sanctions.ts`; la impugnación en `disciplinary-appeals.ts` (colaborador y resolución) y `disciplinary-reviews.ts` (lectura de la Dirección, controlador `discipline-appeals.controller.ts`); los memorandos en `disciplinary-memos.ts` y `disciplinary-memos-own.ts`. Una sanción impugnada y pendiente no cuenta como anterior, y una no impugnada solo cuenta cuando vence su término; en las pruebas, `settleDecision` del fixture corre las fechas del caso hacia atrás. El HTML de la respuesta y del memorando sale de `disciplinary-followup-documents.ts` y de `packages/templates/src/disciplinary-followup.ts`. Solo la Dirección tiene `hr.disciplinary.review` (aprobado por el propietario el 10/12/2026); `decided_by` es nulo en los casos decididos antes de E6.2.
+16. E7.1: SST pide los cargos vigentes y la sede con `sstScopeOfEmployee` (índice de Talento Humano) y el nombre de las sedes con `sitesById` (índice del núcleo); nunca lee tablas `hr_`. El alcance de un peligro vive en `sst/application/hazard-scope.ts` (quitar un cargo o una sede marca `deleted_at`); el estado del EPP sale de `sst/domain/ppe-status.ts` (une los cargos con la mayor cantidad y la renovación más frecuente; si el mes no tiene el día, el último del mes) y `sst/application/ppe-status.ts`. Los peligros anteriores al B51 no tienen cargos y no aparecen en Mi espacio hasta que SST los complete. En las pruebas, `hazardBody` pide un cargo (`positionOf` del fixture de SST).
+17. E7.2: la regla del soporte está en `hr/application/onboarding-support.ts` (`assertTaskSupport`; obligatoriedad con `onboardingSupportRequired` de los contratos), usada por `employee-checklists.ts` (Talento Humano) y `my-tasks.ts` (responsable). Las pruebas que completan la inducción institucional o la de SST deben adjuntar un archivo propio disponible (`availableFile` de `test/int/hr/support/people-fixture.ts`). En la web, «Mis tareas» sube por `/v1/hr/me/file/uploads`, así que el responsable necesita ficha. El resumen de SST vive en `sst/application/employee-summary.ts` (POST, porque con `sst.medical.read` audita la consulta); lee la inducción con `sstInductionOfEmployee` y los peligros con `risksOfEmployee`, que también usa Mi espacio. En el recorrido de auditoría, el resumen se llama con el rol SST y un examen registrado, para que deje evento. Pruebas: `onboarding-support.int.test.ts`, `employee-summary.int.test.ts` y, en la web, `onboarding-support.test.tsx` y `employee-sst-summary.test.tsx`.
+
+**B50, 05/12/2026 (Claude Code).** Fusionado en `main` con el PR #130 (`6c4dfa5f`), CI en verde; falta la revisión externa. Decisiones en `docs/bloques/B50-cierre.md`; ADR-030. Puntos para quien continúe:
+
+1. Toda escritura en `sig_events` pasa por `appendSignatureEvent` (`contract/application/signature-records.ts`), que calcula el sello con `signatureKeys()`. La llave se fija al arrancar con `configureSignatureKeys` (API: `contract.module.ts`; worker: `worker.module.ts`). Un proceso que escriba en la cadena sin haberla fijado se detiene con error.
+2. Las huellas del enlace, el código y la confirmación se calculan solo con `contract/application/signature-secrets.ts`. No vuelva a usar SHA-256 simple para ellas.
+3. La base rechaza un evento nuevo sin `mac` (regla `NOT VALID`). Para simular en pruebas eventos anteriores al bloque use `makeLegacy` de `test/int/contract/support/signature-key-steps.ts`.
+4. `sig_chain_seals` y `sig_key_checkpoints` solo admiten inserción; tienen su política `_purge` (B48) y la función `sig_tenants_to_seal` filtra con `core_tenant_runs_jobs`. Todo cambio del final de la cadena (`event_count`, `last_event_hash`) debe renovar `head_mac` (`chainHeadSeal()` en `signature-records.ts`).
+   4a. El comando de sellado recorre todas las empresas de la base: en pruebas de integración solo lo llama `signature-key.int.test.ts`; los demás archivos usan `sealDirectly` de `test/int/contract/support/signature-key-steps.ts`, porque la base de pruebas es compartida.
+5. Las pruebas usan la llave ficticia de `test/support/test-env.ts`; las que cambian de llave la devuelven en `afterEach`.
+6. En este equipo, correr muchos archivos de integración a la vez agota el tiempo de espera de las transacciones: repita los que fallen con `--no-file-parallelism` o solos.
+
+**Mantenimiento, 05/12/2026 (Claude Code).** Para quien continúe:
+
+1. El plan de limpieza tiene lotes L0 a L5. L0 (acceso a archivos) y L1 (respaldos) están hechos; L2 es el PR #126; L3 es este cambio. Quedan L4 (carpetas viejas) y L5 (variables y exportaciones sin uso), cada uno con aprobación propia.
+2. **El repositorio estaba público;** el propietario decidió el 05/12/2026 que sea privado. Confirme la visibilidad con `gh repo view --json visibility`. Mientras sea público, no escriba en commits, PR ni documentos detalles de fallas sin corregir, datos de usuarios ni rutas del equipo del propietario. No registre un runner propio ni active `CI_RUNNER` sin una decisión nueva del propietario.
+3. La ADR-025 y sus referencias entraron con el PR del lote L3. Su supuesto de repositorio privado vuelve a cumplirse cuando el propietario cambie la visibilidad. La guía que cita, `docs/runbooks/runner-propio-wsl2.md`, no existe en ninguna rama: falta escribirla antes de volver a usar el runner.
+4. La carpeta principal está en la rama `feat/b49-e4-organigrama`, 30 commits por detrás de `main`. Tiene cambios sin guardar del propietario: no la cambie de rama ni descarte nada. Trabaje en copias aisladas desde `origin/main`.
+5. `SIGNATURE_HMAC_KEY` está en `.env.example` y en el anexo F, pero el código aún no la lee. No la retire: el propietario decidió el 05/12/2026 implementar su uso en los enlaces de firma y la cadena de evidencia, en un bloque propio.
+6. Sus notas locales viejas de `docs/ESTADO-PROYECTO.md` y `docs/ENTREGA-AGENTES.md` quedaron fuera de este cambio porque reemplazaban texto más reciente de `main`.
+
+**B49 E5, 28/11/2026 (Codex).** La rama codex/b49-e5-talento-certificados está en el árbol aislado .codex-b49-e5. Conserva separados los cambios del propietario en el árbol principal. Los certificados se renderizan mediante Documentos, pero se entregan por Talento Humano. Consulte [B49](bloques/B49.md) para la configuración de FT-GTH-096, las comprobaciones y lo que sigue pendiente.
+
+**B48, 27/11/2026 (Claude Code).** Rama `feat/b48-multiempresa`. Decisiones en `docs/bloques/B48-cierre.md`; ficha del módulo en `docs/manual/datos/multiempresa.md`; ADR-028. Puntos para quien continúe:
+
+1. **Toda tabla nueva con `tenant_id` debe crear su política `<tabla>_purge`** (`FOR ALL TO migration_user USING (tenant_id = core_purging_tenant())`). Sin ella la eliminación de empresas no borra nada y `tenant-purge.int.test.ts` falla.
+2. **Toda función nueva `*_tenants_with_*` del worker debe filtrar con `core_tenant_runs_jobs(id)`**: la migración de B48 envolvió las 31 que existían (las originales quedaron como `<nombre>_any`).
+3. La empresa operadora tiene identificador fijo (`OPERATOR_TENANT_ID` en `platform/database/operator-tenant.ts` = `core_operator_tenant_id()`). Las pruebas la crean con `operator()` (`test/int/tenancy/support/tenancy-fixture.ts`).
+4. `core_tenants`: la aplicación solo puede cambiar datos legales, marca y columnas de control. El plan, los límites y el estado se cambian con las funciones `core_platform_*`. Prisma envía los valores por defecto al crear; el disparador `core_tenants_operator_plan` los fija.
+5. Los límites del plan los hacen cumplir disparadores; el error `PLAN_LIMIT:<tipo>` lo traduce `platform/errors/database-raised.ts`. Una prueba que cree más de 50 usuarios internos en una empresa de prueba le da cupo con el segundo argumento de `AccessScenario` (como el recorrido de auditoría).
+6. `DatabaseService.withTenantFor(context, work, timeoutMs)` abre una transacción con tiempo propio (lo usa la eliminación).
+7. La base local se puede reiniciar sola si se corren muchos archivos de integración a la vez (falta de memoria): repita en grupos pequeños los que fallen.
+
+**B47, 26/11/2026 (Claude Code).** Rama `feat/b47-asistente-de-inteligencia-arti`. Decisiones en `docs/bloques/B47-cierre.md`; ficha del módulo en `docs/manual/datos/ai.md`; ADR-027. Puntos para quien continúe:
+
+1. Toda llamada al modelo pasa por `AiGateway` (`apps/api/src/modules/ai/application/gateway.ts`). Para un uso nuevo: clave en `AI_USE_CASES` y en los `CHECK` de las tres tablas `ai_`, instrucción de fábrica en `domain/default-prompts.ts`, esquema en `answerSchema`, y la lectura publicada por el `index.ts` del módulo dueño (como `doc/application/assistant-sources.ts` y `service/application/assistant-sources.ts`).
+2. Las pruebas de integración usan el proveedor de ensayo: `createIamTestApp` pone `AI_GATEWAY_PROVIDER=rehearsal`. No lo ponga en `TEST_ENV`, porque la prueba de producción de OpenAPI fallaría (el ensayo se rechaza con `APP_ENV=production`).
+3. `ai_requests` no guarda textos y solo se le cambia `review`/`reviewed_at` (permiso por columna). `ai_index_chunks` solo admite SELECT, INSERT y DELETE.
+4. El worker corre `ai.index-work` cada 5 minutos (`refreshAiIndex` en `@arza/api/ai`).
+5. La minimización borra corridas de 7 o más dígitos, aunque estén pegadas a una palabra. Las pruebas que buscan palabras con números al azar las verán como «[número]» en la respuesta.
+6. Para publicar un documento restringido en pruebas, la Dirección también necesita `doc.restricted.read` (ver `test/int/ai/ai-documents.int.test.ts`).
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, la fila de ADR-025 en `docs/adr/README.md`, `.agents/`, `.claude/`, `.codex-ci-*`, `docs/diagnosticos/`, `.prettierignore`) y las notas de CI de B46 que otro agente dejó sin commit en `docs/ESTADO-PROYECTO.md`, `docs/ENTREGA-AGENTES.md` y `docs/bloques/B46-cierre.md` siguen sin commit y no se tocaron.
+
+**CI de B46, 26/11/2026 (Codex).** El registro de integración del PR #102 (ejecución `45893015444`, trabajo `140160101671`) confirma 84,84 % de cobertura de ramas de la API frente al 85 % exigido. Se ampliaron las pruebas en `apps/api/test/int/dashboard/{compliance,scorecard}.int.test.ts` y `apps/api/test/int/qms/{legal,strategy}.int.test.ts`. Los casos cubren cuentas sin uso, el porcentaje de cumplimiento y su desglose, indicadores sin mediciones, descarga CSV con evaluación y acción, aislamiento y edición con versión obsoleta. Pasaron los 18 casos de los cuatro archivos con PostgreSQL y Valkey en contenedores desechables. La ejecución local de `pnpm test:int` se detuvo durante el arranque de un contenedor por un tiempo de espera de 120 segundos. Consulte la ejecución más reciente del PR para confirmar la cobertura global.
+
+**B46, 26/11/2026 (Claude Code).** Rama `feat/b46-tableros-gerenciales-y-requisi`. Decisiones en `docs/bloques/B46-cierre.md`; ficha del módulo en `docs/manual/datos/direccion.md`. Puntos para quien continúe:
+
+1. Las cifras de los tableros se declaran en `packages/contracts/src/dashboard/figures.ts`: etiqueta, unidad, cómo se calcula, permiso del listado de origen y enlace. Para agregar una, declárela ahí y escriba su fuente en `apps/api/src/modules/dashboard/application/{executive,compliance}-sources.ts`, leyendo por el `index.ts` del módulo dueño.
+2. Cada módulo publica su lectura en `application/dashboard-figures.ts` (Finanzas, Comercial, Proyectos, Servicio, Tareas, Documentos, Calidad) y en `iam/application/access-figures.ts`. Use los mismos filtros del listado del módulo para que las cifras coincidan.
+3. `qms_legal_evaluations` solo admite SELECT e INSERT para `app_user`. Una corrección es una evaluación nueva.
+4. `qms_actions` tiene el origen `legal_evaluation` con `legal_requirement_id`; `ActionLink` incluye `legalRequirementId`.
+5. Las rutas nuevas están en `apps/api/test/support/api-paths-direction.ts` y en `apps/api/test/int/audit/support/qms-legal-route-calls.ts`.
+6. El menú ya no tiene módulos en construcción; `ModulePlaceholder` queda para B47.
+7. Hacer commit de muchos archivos tarda más de 5 minutos por el gancho de lint: córralo en segundo plano con `NODE_OPTIONS=--max-old-space-size=6144`.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `.codex-ci-*`, `docs/diagnosticos/`, `.prettierignore`) siguen sin commit y no se tocaron.
+
+**CI de B45, 26/11/2026 (Codex).** El trabajo de integración de la ejecución `45846284790` del PR #101 falló por cobertura de ramas de la API (84,94 % frente al mínimo de 85 %). Verificaciones propagó ese fallo. En la ejecución `45850419389` pasaron los casos nuevos de errores de alta de usuarios y terceros, y la cobertura subió a 84,97 %. Se añadió un caso para los procesos y cargos que quedan sin crear al fallar una dependencia. Consulte la última ejecución del PR para verificar el resultado.
+
+**B45, 25/11/2026 (Claude Code).** Rama `feat/b45-carga-inicial-aceptacion-y-pue`. Decisiones en `docs/bloques/B45-cierre.md`; guía funcional en `docs/puesta-en-marcha/`. Puntos para quien continúe:
+
+1. `golive` no tiene tablas: usa Núcleo (`structureSnapshot`, `addOrgUnit`, `addPosition`, `setUnitOwner`, `tenantRegistered`), Identidad (`hasFullPermission`, `loadableRoles`, `hasAccount`, `accountFindings`, `InvitationUseCase`), Terceros (`addCompany`, `hasCompanyWithNit`), Documentos (`documentFigures`) y Sitio (`legalTextsWithoutConcept`) por su `index.ts`. Las reglas de las plantillas son funciones puras en `golive/domain`.
+2. `InvitationUseCase.invite` acepta `positionId` (el que llama ya validó el cargo); queda en la auditoría de `iam.user.invite`.
+3. El lector de CSV de Excel vive ahora en `platform/export/csv-read.ts` (antes `doc/domain/csv.ts`).
+4. Cuando se construyan M16 (B46) y M20 (B47), agregue su guion en `docs/aceptacion/` y su capítulo en `docs/manual-usuario/`.
+5. Las pruebas de integración que crean terceros empresa necesitan `seedCore` (catálogo `identification_types`).
+6. El gancho de lint de Git necesita `NODE_OPTIONS=--max-old-space-size=8192` con muchos archivos.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `.codex-ci-*`, `docs/diagnosticos/`, `.prettierignore`) siguen sin commit y no se tocaron.
+
+**CI de B44, 24/11/2026.** Consulte el PR #100 para el resultado de los trabajos 4, 5, 8, 12 y 13 después de las correcciones. El punto de entrada de PostgreSQL descarta opciones S3 en modo `posix`, también para la recuperación de WAL. La comprobación de humo resuelve redirecciones relativas y verifica el origen y la ruta esperados.
+
+**B44, 24/11/2026 (Claude Code).** Rama `feat/b44-servidor-de-produccion-copias`. Decisiones en `docs/bloques/B44-cierre.md`, ADR-026 y guías en `docs/runbooks/`. Puntos para quien continúe:
+
+1. Los guiones de despliegue reciben un perfil (`PROFILES` en `infra/scripts/deploy/release.ts`): `compose(target, versión, …)` pide `{ baseDir, environment }`. Producción entra por `production-main.ts` (variables `PRODUCTION_*`), nunca siembra datos ficticios y sus pruebas de humo están en `smoke-production.ts`.
+2. La ventana de publicación (`release-window.ts`) recibe los festivos como archivo JSON; el flujo los calcula con `colombianHolidays` del `dist` de la API para no duplicar la ley Emiliani.
+3. `/ops/status` usa la regla de acceso nueva `monitor` (`@MonitorToken()`); `access.test.ts` exige que solo exista bajo `/ops`. `createTestApp` acepta `queueFigures` para probarla sin Valkey.
+4. Toda exportación nueva debe dejar `rows` o `row_count` en su auditoría: `recordAuditEvent` dispara sola la alerta de exportación masiva (`platform/audit/bulk-export.ts`).
+5. El ingreso de un `ADMIN_PLATAFORMA` genera un aviso y un correo: las pruebas que cuentan los avisos o correos de un administrador deben filtrar por el tipo que vigilan (como `email-dispatch.int.test.ts`).
+6. Los errores van a GlitchTip con `platform/ops/error-reporter.ts` (sin SDK). La API lo usa en `ApiExceptionFilter` (solo 5xx); el worker, en los trabajos que fallan sin reintento.
+7. La tarea 13 de la CI (`infra/backup/rehearsal.sh`) solo corre en Linux; en este equipo no se puede ensayar. Las copias del ensayo van a una carpeta (`BACKUP_REPO_TYPE=posix`).
+8. `pnpm check` falla en `format:check` por los archivos sueltos del propietario (`.agents/`, `docs/diagnosticos/`…); los archivos del repositorio se revisan con Prettier aparte y el resto de la cadena se corre a mano.
+9. Gitleaks marca como secreto cualquier llave de prueba con aspecto real: genérela en tiempo de ejecución (`'v'.repeat(40)`).
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `docs/diagnosticos/`, `.prettierignore`) siguen sin commit y no se tocaron. En `docs/adr/README.md` solo se incorporó la fila de ADR-026; la de ADR-025 sigue sin commit.
+
+**B43, 24/11/2026 (Claude Code).** Rama `feat/b43-endurecimiento-de-seguridad-y`, PR #99. Decisiones en `docs/bloques/B43-cierre.md`; controles en `docs/seguridad/asvs-nivel-2.md` y en la sección «Endurecimiento de seguridad (B43)» de `apps/api/README.md`. Puntos para quien continúe:
+
+1. El sello vive en `apps/api/src/platform/pdf/pdf-seal.ts` y se publica en `@arza/api/platform`. `processSignatureWork` exige `pdfSeal`; en pruebas use `TEST_PDF_SEAL`, `minimalPdf` y `checkPdfSeal` de `apps/api/test/support/sealed-pdf.ts` (el `samplePdf` de Documentos no es un PDF real y no se puede sellar).
+2. `P12Signer` consume el certificado al leerlo: se crea uno por documento.
+3. `@signpdf/placeholder-plain` pide pdfkit 0.10 sin usarlo; `pnpm-workspace.yaml` lo declara opcional para no instalar `crypto-js` 3. Si se actualiza `@signpdf`, revise que pdfkit siga fuera de `pnpm-lock.yaml`.
+4. Toda pantalla nueva de acceso o de cliente con enlace personal va en `PRIVATE_PAGES` (`apps/web/src/lib/security/security-headers.ts`); una prueba lo exige.
+5. ZAP y k6 usan `.github/actions/scan-stack` (cuenta de análisis real con segundo factor). Las rutas que cerrarían la sesión se quitan en `infra/scripts/security/scan-auth.ts` (`SESSION_ROUTES`).
+6. `knip.json` declara `infra/k6/carga.js` como punto de entrada; los módulos `k6/*` los trae k6, no npm.
+7. Gotenberg 8 no sella PDF; Gotenberg 9 sí.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `docs/diagnosticos/`, `.prettierignore`) siguen sin commit y no se tocaron.
+
+**B42, 23/11/2026 (Claude Code).** Rama `feat/b42-privacidad-completa`. Decisiones en `docs/bloques/B42-cierre.md` y reglas en `docs/manual/datos/prv.md` y en la sección «Privacidad completa (B42)» de `apps/api/README.md`. Puntos para quien continúe:
+
+1. Privacidad se publica como `@arza/api/privacy` para el worker: `prv.request-work` (cada 30 s: correos al titular y PDF de la entrega) y `prv.daily-work` (7:00: avisos de plazo, desistimiento, cookies de más de 3 años). El worker también llama a `anonymizeExpiredSubmissions` del sitio (formularios de más de 2 años). Compile la API antes de analizar el worker.
+2. Un módulo nuevo que guarde datos personales registra una `PersonalDataSource` en `PersonalDataRegistry` desde el constructor de su módulo de Nest (vea crm, service, web, hr, fin y contract). Privacidad nunca lee tablas ajenas: Terceros responde por `PARTY_DIRECTORY` (`holder`, `settleErasure`) e Identidad por `accountsOfParty` y `anonymizePortalAccount`.
+3. El motor de tareas acepta `dueAt` en `startWorkflow` y `rescheduleWorkflow()` mueve la fecha (con `null`, la tarea no vence mientras el plazo está suspendido).
+4. Todo envío comercial futuro debe consultar `mayContactCommercially` del índice del sitio (baja + autorización `MARKETING` vigente).
+5. Servicio al cliente crea la solicitud en Privacidad al clasificar una PQRSF con `privacy_kind` (`pqrsf-transfer.ts`), en la misma transacción.
+6. Tipos de aviso nuevos (`prv_*`) exigen ampliar las listas de la base (`20261126010000_ntf_privacy_notices`); los próximos deben hacer lo mismo.
+7. Rutas de pruebas en `apps/api/test/support/api-paths-privacy.ts`; recorrido de auditoría en `apps/api/test/int/audit/support/privacy-request-route-calls.ts` (23 rutas). Las rutas públicas nuevas están en `apps/api/test/access.test.ts`.
+8. Los DTO de incidentes llevan el prefijo «Privacy»: sin él chocaban en OpenAPI con los de Proyectos.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `docs/diagnosticos/`) siguen sin commit y no se tocaron.
+
+**B41, 23/11/2026 (Claude Code).** Rama `feat/b41-sitio-publico-formularios-text`. Decisiones en `docs/bloques/B41-cierre.md` y reglas en `docs/manual/datos/web.md`. Puntos para quien continúe:
+
+1. El módulo vive en `apps/api/src/modules/web` y se publica como `@arza/api/web` para el worker (`web.site-work`, cada 30 s). Compile la API antes de analizar el worker.
+2. Identidad no lee tablas `web_`: pregunta por los términos pendientes con el puerto `PLATFORM_TERMS_GATE` (`iam/application/platform-terms-gate.ts`), que el sitio presta con un módulo global. La sesión guarda `terms_pending`; `AccessGuard` responde 403 `TERMS_PENDING` en rutas con permiso o «según el registro».
+3. Todo envío comercial futuro (por ejemplo, el boletín) debe consultar `isUnsubscribed` de `apps/api/src/modules/web/index.ts`.
+4. `prv_cookie_consents` ya existe (B41, decisión 4): B42 solo agrega su consulta, informes y retención.
+5. Las pruebas de navegador traen por defecto la elección de cookies hecha (fixture `cookieChoice` en `e2e/support/fixtures.ts`); las del aviso la borran con `askCookies`. La simulación base de la API responde las rutas públicas del sitio.
+6. Rutas de pruebas en `apps/api/test/support/api-paths-site.ts`; recorrido de auditoría en `apps/api/test/int/audit/support/web-route-calls.ts` (12 rutas), **al final**: publica los términos de la plataforma en la otra empresa del escenario, y desde ese momento todo ingreso nuevo de esa empresa espera la aceptación.
+7. La lista de rutas públicas permitidas está en `apps/api/test/access.test.ts`: cada ruta pública nueva se agrega allí, una por una.
+8. En Windows, `open(..., 'w')` de Python escribe fin de línea CRLF: use `newline=''` o corra Prettier antes del commit.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `docs/diagnosticos/`) siguen sin commit y no se tocaron.
+
+**B40, 22/11/2026 (Claude Code).** Rama `feat/b40-innovacion-y-propiedad-intelec`. Decisiones en `docs/bloques/B40-cierre.md` y reglas en `docs/manual/datos/inn.md`. Puntos para quien continúe:
+
+1. El módulo vive en `apps/api/src/modules/inn` y se publica como `@arza/api/inn` para el worker (`inn.daily-work`, 6:45). Compile la API antes de analizar el worker.
+2. Innovación no lee tablas ajenas: usa `signedEmploymentContractOfUser` (Talento humano, sin salario), `visibleContractByCode` (Contratos) y `recordSystemForm`/`systemFormPdf` (Documentos, FT-INN-003 con entidad `inn_idea`).
+3. La tarea de renovar o de radicar es un solo flujo, `inn.ip`, que se publica solo la primera vez que hace falta (y en la semilla).
+4. Los nombres de contratos de Innovación llevan el prefijo «Inn» o el nombre del dominio (`IpAsset`, `Idea`); los DTO de OpenAPI, «Inn».
+5. Rutas de pruebas en `apps/api/test/support/api-paths-inn.ts`; recorrido de auditoría en `apps/api/test/int/audit/support/inn-route-calls.ts` (20 rutas).
+6. El catálogo de permisos tiene 216 entradas (`roles-admin.int.test.ts`) y el menú 21 módulos (`navigation.test.ts`).
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`, `docs/diagnosticos/`) siguen sin commit y no se tocaron.
+
+**B39, 22/11/2026 (Claude Code).** Rama `feat/b39-calidad-auditorias-indicadores`. Decisiones en `docs/bloques/B39-cierre.md` y reglas en `docs/manual/datos/qms.md`. Puntos para quien continúe:
+
+1. Servicio ya depende de Calidad (B38). Para no crear un ciclo, Calidad **no importa** a Servicio: declara `SERVICE_FIGURES` y `ServiceFiguresReader` en `qms/application/service-figures.ts`; Servicio los entrega con `ServiceFiguresModule` (global) y el worker pasa `serviceQualityFigures` a `runQmsIndicatorWork`.
+2. Los nombres de eventos de la bandeja de salida solo admiten letras por segmento (`qms.review.submitted`, no `qms.management_review.submitted`); los de auditoría sí admiten guion bajo.
+3. Los errores de validación responden 422 y el cuerpo de error es `{ error: { code } }`.
+4. El gancho de lint de Git se queda sin memoria con muchos archivos: haga el commit con `NODE_OPTIONS=--max-old-space-size=4096`.
+5. `renderQualityPdfs` recorre todas las empresas: en pruebas paralelas compruebe el PDF amarrado, no el conteo de la pasada.
+6. Rutas de pruebas en `test/support/api-paths-qms.ts`; recorrido de auditoría en `qms-audit-route-calls.ts` y `qms-review-route-calls.ts`.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`) siguen sin commit y no se tocaron.
+
+**B38, 21/11/2026 (Claude Code).** Rama `feat/b38-calidad-procesos-riesgos-no-co`. Decisiones en `docs/bloques/B38-cierre.md` y reglas en `docs/manual/datos/qms.md`. Puntos para quien continúe:
+
+1. El módulo vive en `apps/api/src/modules/qms` y se publica como `@arza/api/qms` para el worker (`qms.daily-work`, 6:15). Compile la API antes de analizar el worker.
+2. Servicio abre la no conformidad con `openNonconformityFromPqrsf` y SST le da el incidente con `incidentRefForQuality`. Calidad no lee tablas de otros módulos.
+3. Los nombres de riesgos llevan el prefijo «Qms» (`QMS_RISK_LEVELS`, `qmsRiskSchema`) porque chocaban con los de Proyectos y Terceros.
+4. `qms_processes` caracteriza una unidad `process` del núcleo (`org_unit_id`). No cree otra lista de procesos.
+5. Las fechas que salen de `created_at` se muestran con `bogotaToday`, no con `toCalendarDate`: después de las 7 p. m. la fecha UTC ya es la del día siguiente.
+6. En formularios con campos generados, no repita claves: la categoría «method» de las 6M chocaba con el selector `method` (ahora `cause_<categoría>`).
+7. Rutas de pruebas en `test/support/api-paths-qms.ts`; las del recorrido de auditoría en `test/int/audit/support/qms-route-calls.ts` (21 rutas).
+8. El equipo local tiene poca memoria: corra `turbo run test --concurrency=1` y la web con `--maxWorkers=2`; las integraciones largas pierden conexiones y hay que repetir las que fallan.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`) siguen sin commit y no se tocaron.
+
+**B37, 20/11/2026 (Claude Code).** Rama `feat/b37-seguridad-y-salud-en-el-trabaj`. Decisiones en `docs/bloques/B37-cierre.md` y reglas en `docs/manual/datos/sst.md`. Puntos para quien continúe:
+
+1. El módulo vive en `apps/api/src/modules/sst` y se publica como `@arza/api/sst` para el worker (`sst.daily-work`, 6:00). Compile la API antes de analizar el worker.
+2. SST nunca lee tablas `hr_`. Usa `activeEmployeesForSst`, `employeeIdOfUser`, `employeeNamesForSst` y `linkOccupationalExam` de `apps/api/src/modules/hr/index.ts`.
+3. Lo de Convivencia usa el permiso `sst.incident.report` más la regla de integrante vigente (403 `SST_NOT_COMMITTEE_MEMBER`). No lo reemplace por un permiso de rol.
+4. Los DTO de SST llevan el prefijo «Sst». Sin él, sus nombres chocaron en OpenAPI con los de Proyectos (`IncidentListResponse`).
+5. Los catálogos de SST están en `core/application/sst-seed-catalogs.ts`, porque `core-seed-data.ts` está en el límite de líneas.
+6. Las rutas de SST de las pruebas están en `test/support/api-paths-sst.ts` y se suman con `PEOPLE_PATHS`. Las del recorrido de auditoría están en `test/int/audit/support/sst-*-route-calls.ts`.
+7. El navegador de Playwright local (1243) no corresponde a la versión 1.65. Para correr `apps/web/e2e/sst.spec.ts` hace falta `pnpm --filter @arza/web e2e:install`, que es una descarga: pídale autorización al propietario.
+
+Los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR 024/025, `.agents/`, `.claude/`) siguen sin commit y no se tocaron.
+
+**B36, 19/11/2026 (Claude Code).** Rama `feat/b36-talento-humano-novedades-desem` con commits por parte (contratos, migración, núcleo, identidad, API de Talento humano, avisos y trabajo diario, web, pruebas, documentación). Decisiones en `docs/bloques/B36-cierre.md`. Puntos para quien continúe: (1) correr `pnpm --filter @arza/api test:int -- test/int/hr test/int/audit` y corregir lo que falle, sin debilitar pruebas; (2) el _worker_ importa `@arza/api/hr` desde la compilación de la API: compile la API (`pnpm --filter @arza/api build`) antes de analizar o probar el worker; (3) no ejecute `tsc -p .` en `packages/contracts` sin `--noEmit`: escribe archivos `.js` junto al código; (4) los cambios sueltos del propietario (respaldos, `.csv`, `CLAUDE.md`, ADR) siguen sin commit y no se tocaron; los 31 bocetos de B22B se movieron a una copia temporal para cambiar de rama y Git los repuso idénticos.
+
 **Retención B35.** El worker registra `hr.retention` y `expireRecruitmentData` aplica el plazo en el contexto de cada empresa. La prueba dirigida y las pruebas del enrutador pasaron. Se conserva la autorización inmutable de selección. Los adjuntos y las identidades reutilizadas quedan fuera de la ejecución automática hasta definir o verificar su disposición. El recorrido de Playwright está en `apps/web/e2e/hr.spec.ts`. Turbopack falló al crear el proceso de CSS y se inició una compilación con Webpack para poder ejecutar la prueba.
 
 **Expediente y web B35.** Las rutas de expediente e inducción usan `If-Match`, validan permisos y registran auditoría. La web está en `/app/talento-y-sst` y usa las rutas versionadas, el texto vigente del aviso de selección y los PDF disponibles de Archivos. Pasaron cuatro pruebas de integración dirigidas a expediente y auditoría y once pruebas web dirigidas. Continúe con la retención, las pruebas del recorrido de navegador y la matriz de aceptación antes de cerrar.

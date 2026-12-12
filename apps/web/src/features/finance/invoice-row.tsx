@@ -4,12 +4,14 @@ import type { InvoiceSummary } from '@arza/contracts';
 import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { CodeConfirmation } from '../../components/code-confirmation';
 import { formatPesos } from '../crm/labels';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { ApproveInvoiceButton } from './invoice-request-form';
 import { FiscalInvoiceForm } from './invoice-fiscal-form';
 import { CreditNoteForm, PaymentForm } from './invoice-settlement-forms';
+import { InvoiceSupports } from './invoice-supports';
 import { VoidInvoiceForm } from './invoice-void-form';
 
 const STATUSES = {
@@ -51,6 +53,7 @@ function InvoiceActions({ invoice }: { readonly invoice: InvoiceSummary }): JSX.
   const permissions = usePermissions();
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <InvoiceSupports invoice={invoice} />
       {invoice.status === 'requested' ? <ApproveInvoiceButton invoice={invoice} /> : null}
       {invoice.status === 'approved' ? <FiscalAction invoice={invoice} /> : null}
       {invoice.status === 'issued' || invoice.status === 'partially_paid' ? (
@@ -75,7 +78,11 @@ function VoidAction({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Elem
       description="La solicitud quedará anulada; una factura emitida se corrige con nota crédito."
       variant="outline"
     >
-      {(close) => <VoidInvoiceForm invoice={invoice} onDone={close} />}
+      {(close) => (
+        <CodeConfirmation code={invoice.code}>
+          <VoidInvoiceForm invoice={invoice} onDone={close} />
+        </CodeConfirmation>
+      )}
     </RecordDialog>
   );
 }

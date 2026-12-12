@@ -28,6 +28,7 @@ import { NTF_PATHS } from '../notifications/labels';
 import { SESSIONS_PATH } from '../session/access-routes';
 import { useSession } from '../session/session-provider';
 import { MyRolesCard } from './my-roles-card';
+import { ProfileEmployment } from './profile-employment';
 import { SecondFactorCard } from './second-factor-card';
 
 function ProfileData(): JSX.Element {
@@ -45,6 +46,7 @@ function ProfileData(): JSX.Element {
   }
   const rows: [string, string][] = [
     ['Nombre', profile.data.display_name ?? '—'],
+    ['Número de cuenta', profile.data.account_number ?? '—'],
     ['Correo', profile.data.email],
     ['Último ingreso', formatDateTime(profile.data.last_login_at)],
     ['Último cambio de contraseña', formatDateTime(profile.data.password_changed_at)],
@@ -184,31 +186,65 @@ function NotificationsCard(): JSX.Element {
   );
 }
 
-/** Mi perfil y seguridad (16.7): datos, contraseña, segundo factor, sesiones activas y roles. */
+function AccountCard(): JSX.Element {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Sus datos</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ProfileData />
+      </CardContent>
+    </Card>
+  );
+}
+
+function PasswordCard(): JSX.Element {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Cambiar la contraseña</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <ChangePasswordForm />
+      </CardContent>
+    </Card>
+  );
+}
+
+/** Agrupa los datos personales, la seguridad y las preferencias de la cuenta (B49 E5). */
 export function ProfilePanel(): JSX.Element {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle>Sus datos</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ProfileData />
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Cambiar la contraseña</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ChangePasswordForm />
-        </CardContent>
-      </Card>
-      <PhotoCard />
-      <SecondFactorCard />
-      <SessionsCard />
-      <NotificationsCard />
-      <MyRolesCard />
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="perfil-cuenta">
+        <h2 id="perfil-cuenta" className="mb-3 text-lg font-semibold">
+          Cuenta y foto
+        </h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <AccountCard />
+          <PhotoCard />
+        </div>
+      </section>
+      <ProfileEmployment />
+      <section aria-labelledby="perfil-seguridad">
+        <h2 id="perfil-seguridad" className="mb-3 text-lg font-semibold">
+          Seguridad y accesos
+        </h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <PasswordCard />
+          <SecondFactorCard />
+          <SessionsCard />
+          <MyRolesCard />
+        </div>
+      </section>
+      <section aria-labelledby="perfil-preferencias">
+        <h2 id="perfil-preferencias" className="mb-3 text-lg font-semibold">
+          Preferencias
+        </h2>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <NotificationsCard />
+        </div>
+      </section>
     </div>
   );
 }

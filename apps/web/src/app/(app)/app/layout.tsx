@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import type { JSX, ReactNode } from 'react';
 
 import { AppShell } from '../../../components/app-shell/app-shell';
+import { AssistantChat } from '../../../features/assistant/assistant-chat';
+import { FormDraftRestore } from '../../../features/session/form-draft-restore';
 import { RequireSession } from '../../../features/session/session-provider';
 
 // Aplicación interna: nunca indexable (numeral 15.6).
@@ -13,7 +15,9 @@ export const metadata: Metadata = {
 export default function InternalAppLayout({ children }: { children: ReactNode }): JSX.Element {
   return (
     <RequireSession kind="internal">
+      <FormDraftRestore />
       <AppShell>{children}</AppShell>
+      <AssistantChat />
     </RequireSession>
   );
 }

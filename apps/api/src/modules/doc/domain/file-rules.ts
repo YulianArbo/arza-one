@@ -11,6 +11,8 @@ export const DOWNLOAD_LINK_TTL_MS = 5 * 60 * 1000;
 const PDF = Buffer.from('%PDF-');
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 const JPEG = Buffer.from([0xff, 0xd8, 0xff]);
+const RIFF = Buffer.from('RIFF');
+const WEBP = Buffer.from('WEBP');
 const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
@@ -23,11 +25,17 @@ function officeType(content: Buffer): AllowedFileType | null {
   return null;
 }
 
+/** WebP: un contenedor RIFF cuyo contenido, después del tamaño, se declara WEBP. */
+function isWebp(content: Buffer): boolean {
+  return content.subarray(0, 4).equals(RIFF) && content.subarray(8, 12).equals(WEBP);
+}
+
 /** Tipo de la lista blanca que corresponde al contenido; null si no es ninguno. */
 export function detectFileType(content: Buffer): AllowedFileType | null {
   if (content.subarray(0, PDF.length).equals(PDF)) return 'application/pdf';
   if (content.subarray(0, PNG.length).equals(PNG)) return 'image/png';
   if (content.subarray(0, JPEG.length).equals(JPEG)) return 'image/jpeg';
+  if (isWebp(content)) return 'image/webp';
   if (content.subarray(0, ZIP.length).equals(ZIP)) return officeType(content);
   return null;
 }

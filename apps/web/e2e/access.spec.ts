@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 
+import { MY_SPACE } from '../src/features/hr/hr-b36-fixtures';
+
 import { INTERNAL_SESSION, apiError, fulfillJson, mockApi, mockSession } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
@@ -18,6 +20,7 @@ const ME = {
   last_login_at: '2026-10-09T20:15:00.000Z',
   password_changed_at: null,
   has_photo: false,
+  account_number: 'U-0001',
 };
 
 /** Registra el cuerpo y las cabeceras de cada POST a la ruta dada y responde lo indicado. */
@@ -134,14 +137,103 @@ test.describe('perfil y salida', () => {
     await expect(page).toHaveURL(/\/iniciar-sesion\?motivo=sesion-cerrada$/);
     expect(logout[0]?.csrf).toBe(INTERNAL_SESSION.csrf_token);
   });
+});
 
-  test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
-    await mockApi(page, { '/v1/me': { body: ME }, '/v1/me/mfa': { body: MFA } });
-    await page.goto('/app/perfil');
-    await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
-    expect(await accessibilityViolations(page)).toEqual([]);
-    expect(consoleErrors).toEqual([]);
+function choiceCatalog(key: string, code: string, label: string) {
+  return {
+    body: {
+      key,
+      name: key,
+      description: null,
+      item_count: 1,
+      items: [{ id: ME.id, code, label, sort_order: 0, is_active: true, version: 1 }],
+    },
+  };
+}
+
+async function mockLaborProfile(page: Page): Promise<void> {
+  await mockApi(page, {
+    '/v1/me': { body: ME },
+    '/v1/me/mfa': { body: MFA },
+    '/v1/hr/me': { body: MY_SPACE },
+    '/v1/hr/me/change-requests': { body: { data: [] } },
+    '/v1/catalogs/identification_types': choiceCatalog('identification_types', 'CC', 'Cédula'),
+    '/v1/catalogs/banks': choiceCatalog('banks', 'BANCOLOMBIA', 'Bancolombia'),
+    '/v1/hr/me/certificates': { body: { data: [] } },
+    '/v1/hr/me/file': {
+      body: {
+        data: [
+          {
+            item: 'resume',
+            number: 3,
+            section: 'identification',
+            label: 'Hoja de vida',
+            status: 'in_review',
+            rejection_reason: null,
+            version: 2,
+            can_submit: true,
+            own_support: true,
+          },
+        ],
+      },
+    },
+    '/v1/hr/me/contact': {
+      body: {
+        version: 1,
+        contact: {
+          personal_email: 'demo@ejemplo.test',
+          personal_phone: null,
+          address: null,
+          emergency_contact: null,
+          relatives: [],
+        },
+      },
+    },
   });
+}
+
+test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
+  await mockLaborProfile(page);
+  await page.goto('/app/perfil');
+  await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Cuenta y foto' })).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Información laboral' }).getByText('Banda 2'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Seguridad y accesos' }).getByRole('link', {
+      name: 'Ver sesiones activas',
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
+  await expect(page.getByRole('button', { name: 'Cambiar soporte de Hoja de vida' })).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
+  await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');
+  await page.getByRole('button', { name: 'Cambiar mi nombre', exact: true }).click();
+  const change = page.getByRole('dialog', { name: 'Cambiar mi nombre' });
+  await expect(change).toBeVisible();
+  await expect(change.getByLabel('Nombres', { exact: true })).toBeVisible();
+  await expect(change.getByLabel('Apellidos', { exact: true })).toBeVisible();
+  await expect(
+    change.getByLabel('Documento de identidad o soporte del cambio, en PDF'),
+  ).toHaveAttribute('accept', 'application/pdf');
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+  expect(consoleErrors).toEqual([]);
+});
+
+test('Mi perfil permite pedir un certificado con salario', async ({ page }) => {
+  await mockLaborProfile(page);
+  const filed = await capturePost(page, '/v1/hr/me/certificates', 201);
+  await page.goto('/app/perfil');
+  await page.getByRole('button', { name: 'Solicitar certificado', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Solicitar certificado laboral' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Tipo de certificado').selectOption('with');
+  await dialog.getByRole('button', { name: 'Radicar solicitud' }).click();
+  await expect.poll(() => filed[0]?.body).toEqual({ include_salary: true });
 });
 
 test('las pantallas de acceso no se indexan', async ({ page }) => {
@@ -151,4 +243,70 @@ test('las pantallas de acceso no se indexan', async ({ page }) => {
     expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   }
+});
+
+// Comunicados del acceso (B36A): los de la pestaña elegida, uno a la vez, sin violaciones.
+const ANNOUNCEMENTS = {
+  staff: [
+    {
+      id: '01999a00-0000-7000-8000-0000000aa001',
+      title: 'Mantenimiento del sábado',
+      body: 'La plataforma estará en mantenimiento de 6 a 8 a. m.',
+      link_url: null,
+      has_image: false,
+    },
+    {
+      id: '01999a00-0000-7000-8000-0000000aa002',
+      title: 'Pausa activa',
+      body: 'A las 3 p. m. hacemos la pausa activa.',
+      link_url: null,
+      has_image: false,
+    },
+  ],
+  clients: [
+    {
+      id: '01999a00-0000-7000-8000-0000000aa003',
+      title: 'Nuevo horario de soporte',
+      body: 'Desde diciembre atendemos de 7 a. m. a 7 p. m.',
+      link_url: null,
+      has_image: false,
+    },
+  ],
+};
+
+async function serveAnnouncements(page: Page): Promise<void> {
+  await page.route(`${E2E_API_URL}/v1/public/announcements?**`, async (route) => {
+    const tab = new URL(route.request().url()).searchParams.get('audience');
+    await fulfillJson(route, 200, {
+      data: tab === 'clients' ? ANNOUNCEMENTS.clients : ANNOUNCEMENTS.staff,
+    });
+  });
+}
+
+test.describe('comunicados en el acceso', () => {
+  test('cambian con la pestaña y se recorren con las flechas', async ({ page }) => {
+    await mockSession(page, 'none');
+    await serveAnnouncements(page);
+    await page.goto('/iniciar-sesion');
+    const panel = page.getByRole('region', { name: 'Comunicados' }).first();
+    await expect(panel.getByRole('heading', { name: 'Mantenimiento del sábado' })).toBeVisible();
+    await panel.getByRole('button', { name: 'Comunicado siguiente' }).click();
+    await expect(panel.getByRole('heading', { name: 'Pausa activa' })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Portal de clientes' }).click();
+    await expect(panel.getByRole('heading', { name: 'Nuevo horario de soporte' })).toBeVisible();
+  });
+
+  test('en celular van debajo del formulario, sin desbordar', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockSession(page, 'none');
+    await serveAnnouncements(page);
+    await page.goto('/iniciar-sesion');
+    await expect(page.getByRole('heading', { name: 'Mantenimiento del sábado' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
 });

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { permissionCodeSchema } from './access.js';
-import { emailSchema, userKindSchema } from './auth.js';
+import { accountNumberSchema, emailSchema, userKindSchema } from './auth.js';
 
 // Contratos de la administración de usuarios, las delegaciones y la revisión de accesos (B10).
 
@@ -19,6 +19,7 @@ const assignedRoleSchema = z.object({
 
 export const userSummarySchema = z.object({
   id: z.uuid(),
+  account_number: accountNumberSchema,
   email: z.email(),
   display_name: z.string().nullable(),
   kind: userKindSchema,
@@ -74,6 +75,9 @@ export const userDetailResponseSchema = userSummarySchema.extend({
   position: userPositionSchema
     .nullable()
     .describe('Cargo del organigrama que ocupa; de él sale su jefe inmediato. Null si no tiene'),
+  position_managed: z
+    .boolean()
+    .describe('El cargo lo administra Talento Humano desde la ficha; Usuarios solo lo muestra'),
   assignments: z.array(roleAssignmentSchema),
   security: userSecuritySchema.nullable().describe('Null si su rol no puede verlos'),
 });
@@ -108,6 +112,11 @@ export const assignRoleRequestSchema = z.strictObject({
 /** Edición de la ficha de una persona interna; por ahora, su cargo. */
 export const updateUserRequestSchema = z.strictObject({
   position_id: z.uuid().nullable().describe('Cargo activo del organigrama; null para quitarlo'),
+});
+
+/** Motivo de inactivar o reactivar una cuenta (B51, E2): queda en la auditoría. */
+export const userStatusChangeRequestSchema = z.strictObject({
+  reason: z.string().trim().min(10).max(500).describe('Motivo, para la auditoría'),
 });
 
 export const delegationStatusSchema = z
@@ -150,10 +159,15 @@ export const accessReviewResponseSchema = z.object({
     active: z.number().int(),
     unused: z.number().int(),
     without_roles: z.number().int(),
+    without_second_factor: z
+      .number()
+      .int()
+      .describe('Cuentas internas activas sin segundo factor confirmado (anexo E, punto 17)'),
   }),
   users: z.array(
     userSummarySchema.extend({
       unused: z.boolean().describe('Cuenta activa sin ingresar en los últimos días indicados'),
+      second_factor: z.boolean().describe('Tiene el segundo factor confirmado'),
     }),
   ),
 });
@@ -167,6 +181,7 @@ export type UserSecurity = z.infer<typeof userSecuritySchema>;
 export type UserPosition = z.infer<typeof userPositionSchema>;
 export type UserDetailResponse = z.infer<typeof userDetailResponseSchema>;
 export type UpdateUserRequest = z.infer<typeof updateUserRequestSchema>;
+export type UserStatusChangeRequest = z.infer<typeof userStatusChangeRequestSchema>;
 export type InviteUserRequest = z.infer<typeof inviteUserRequestSchema>;
 export type InviteUserResponse = z.infer<typeof inviteUserResponseSchema>;
 export type AssignRoleRequest = z.infer<typeof assignRoleRequestSchema>;

@@ -17,11 +17,22 @@ import {
   scanWithClamav,
   stampWithGotenberg,
 } from '@arza/api/doc';
-import { DatabaseService, JobQueue, SCHEDULED_JOBS, systemClock } from '@arza/api/platform';
+import {
+  configureSignatureKeys,
+  DatabaseService,
+  errorReporterFor,
+  JobQueue,
+  SCHEDULED_JOBS,
+  SignatureKeys,
+  systemClock,
+  type ErrorReporter,
+  type PdfSeal,
+} from '@arza/api/platform';
 import { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 
 import type { WorkerEnv } from './config/env-schema.js';
+import { pdfSealFrom } from './config/pdf-seal.js';
 import { startHeartbeat } from './heartbeat/heartbeat.js';
 import { createLogger } from './logging/logger.js';
 import { SmtpMailer, type Mailer } from './mail/mailer.js';
@@ -61,6 +72,7 @@ class WorkerRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
   ) {}
 
   onApplicationBootstrap(): void {
+    this.useSignatureKeys();
     const gotenberg = { url: this.config.GOTENBERG_URL, timeoutMs: CONVERSION_TIMEOUT_MS };
     const router = createJobRouter({
       database: this.database,
@@ -82,6 +94,7 @@ class WorkerRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
       convertHtml: async (document) => convertHtmlWithGotenberg(gotenberg, document),
       stamp: async (pdf, text) => stampWithGotenberg(gotenberg, pdf, text),
       mergePdfs: async (pdfs) => mergeWithGotenberg(gotenberg, pdfs),
+      pdfSeal: this.pdfSeal(),
       extractText: extractPdfText,
     });
     this.queueWorkers = startQueueWorkers(router, {
@@ -89,12 +102,46 @@ class WorkerRuntime implements OnApplicationBootstrap, OnApplicationShutdown {
       connection: { url: this.config.VALKEY_URL, maxRetriesPerRequest: null },
       concurrency: this.config.WORKER_CONCURRENCY,
       logger: this.logger,
+      reporter: this.errorReporter(),
     });
     this.scheduleJobs();
     this.stopHeartbeat = startHeartbeat(this.valkey, hostname(), (error) => {
       this.logger.warn({ reason: String(error) }, 'No se pudo emitir el latido');
     });
     this.logger.info({ queues: this.queueWorkers.queues }, 'Worker listo');
+  }
+
+  /** GlitchTip (B44): los trabajos que fallan sin reintento; sin GLITCHTIP_DSN, nada. */
+  private errorReporter(): ErrorReporter {
+    return errorReporterFor({
+      dsn: this.config.GLITCHTIP_DSN,
+      environment: this.config.APP_ENV,
+      release: this.config.GIT_COMMIT,
+      service: 'worker',
+    });
+  }
+
+  /** Llave de la firma (B50): el worker emite enlaces y códigos; registra solo el identificador. */
+  private useSignatureKeys(): void {
+    const keys = new SignatureKeys(
+      this.config.SIGNATURE_HMAC_KEY,
+      this.config.SIGNATURE_HMAC_KEY_PREVIOUS,
+    );
+    configureSignatureKeys(keys);
+    this.logger.info(
+      { keyId: keys.keyId, previousKeys: keys.keyIds.length - 1 },
+      'Llave de la firma lista',
+    );
+  }
+
+  /** Sello de los PDF firmados (B43); deja en el registro de quién es el certificado. */
+  private pdfSeal(): PdfSeal {
+    const seal = pdfSealFrom(this.config, systemClock.now());
+    this.logger.info(
+      { holder: seal.holder, certificateSha256: seal.certificateSha256 },
+      'Sello de los PDF firmados listo',
+    );
+    return seal;
   }
 
   /**

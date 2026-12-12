@@ -14,6 +14,7 @@ export {
   type StartRequest,
   type TransitionAsk,
 } from './application/workflow-engine.js';
+export { rescheduleWorkflow } from './application/reschedule.js';
 export { taskActorOf, type WfContext } from './application/wf-context.js';
 export type { TaskActor } from './domain/task-rules.js';
 export { seedPublishedFlow, type SeedFlow } from './application/flow-seed.js';
@@ -28,3 +29,4 @@ export {
   type Participation,
 } from './application/participant-decisions.js';
 export { taskNoticeFacts, visibleInstanceTitle } from './application/wf-records.js';
+export { overdueTasks } from './application/dashboard-figures.js';

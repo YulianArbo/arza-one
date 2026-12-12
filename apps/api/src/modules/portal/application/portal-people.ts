@@ -87,6 +87,7 @@ export class PortalPeople {
         projects: await companyProjects(tx, context.partyId),
         data: accounts.map((account) => ({
           id: account.id,
+          account_number: account.accountNumber,
           name: account.name,
           email: account.email,
           role: account.role,
@@ -224,6 +225,7 @@ export class PortalPeople {
     ]);
     const { account } = context;
     return {
+      account_number: account.accountNumber,
       display_name: account.displayName,
       email: account.email,
       company: company.get(context.partyId)?.name ?? null,

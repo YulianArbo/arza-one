@@ -13,7 +13,8 @@ import { samplePdf, storage } from '../../doc/support/file-scenario.js';
 import type { Person } from '../../iam/support/access-scenario.js';
 import { WEB_ORIGIN, freshIp, tenantScope } from '../../iam/support/iam-fixtures.js';
 import { organizationBody } from '../../party/support/party-scenario.js';
-import { apiDatabase } from '../../support/integration-database.js';
+import { tenantWorkerDatabase } from '../../support/integration-database.js';
+import { TEST_PDF_SEAL, minimalPdf } from '../../../support/sealed-pdf.js';
 import { ContractScenario } from './contract-scenario.js';
 
 // Escenario de las pruebas de firma electrónica (B25): el de Contratos más un cliente con su firmante
@@ -157,24 +158,8 @@ export class SignatureScenario extends ContractScenario {
     return prepared;
   }
 
-  protected workerDatabase(): Pick<ReturnType<typeof apiDatabase>, 'withTenant' | 'withoutTenant'> {
-    const database = apiDatabase();
-    return {
-      withTenant: database.withTenant.bind(database),
-      withoutTenant: async <T>(work: Parameters<typeof database.withoutTenant<T>>[0]) => {
-        const result = await database.withoutTenant(work);
-        // Worker discovery returns tenant IDs. Keep each suite's clock and mailer in its tenant.
-        if (Array.isArray(result)) {
-          const rows: unknown[] = result;
-          const ownTenant = rows.find(
-            (row) =>
-              typeof row === 'object' && row !== null && 'id' in row && row.id === this.tenant.id,
-          );
-          rows.splice(0, rows.length, ...(ownTenant === undefined ? [] : [ownTenant]));
-        }
-        return result;
-      },
-    };
+  protected workerDatabase(): ReturnType<typeof tenantWorkerDatabase> {
+    return tenantWorkerDatabase(this.tenant.id);
   }
 
   private deps() {
@@ -183,7 +168,9 @@ export class SignatureScenario extends ContractScenario {
       clock: this.clock,
       storage: storage(),
       convertHtml: async () => Promise.resolve(samplePdf('Firmas')),
-      mergePdfs: async (pdfs: readonly Buffer[]) => Promise.resolve(Buffer.concat([...pdfs])),
+      // Un PDF real: el sello de la empresa (B43) necesita un PDF que pueda leer.
+      mergePdfs: async () => Promise.resolve(minimalPdf('Documento firmado')),
+      pdfSeal: TEST_PDF_SEAL,
       mailer: {
         send: async (mail: SignatureMailCopy) => {
           this.signatureMails.push(mail);
@@ -267,6 +254,37 @@ export class SignatureScenario extends ContractScenario {
   }
 
   /** El PDF firmado, tal como se guardó. */
+  /** Huella del certificado que selló el documento firmado y la que dejó la auditoría (B43). */
+  async sealCertificate(envelopeId: string): Promise<{ stored: string | null; audited: unknown }> {
+    return tenantScope(
+      this.db,
+      this.tenant.id,
+    )(async (tx) => {
+      const envelope = await tx.sigEnvelope.findFirstOrThrow({ where: { id: envelopeId } });
+      const event = await tx.auditEvent.findFirstOrThrow({
+        where: { entityId: envelopeId, action: 'signature.envelope.seal' },
+      });
+      const changes = event.changes as Record<string, unknown> | null;
+      return {
+        stored: envelope.sealCertificateSha256,
+        audited: changes?.['seal_certificate_sha256'],
+      };
+    });
+  }
+
+  /** Intenta cambiar el certificado que selló: la base de datos lo impide. */
+  async replaceSealCertificate(envelopeId: string): Promise<void> {
+    await tenantScope(
+      this.db,
+      this.tenant.id,
+    )(async (tx) => {
+      await tx.sigEnvelope.update({
+        where: { id: envelopeId },
+        data: { sealCertificateSha256: 'b'.repeat(64) },
+      });
+    });
+  }
+
   async signedPdf(envelopeId: string): Promise<Buffer> {
     const file = await tenantScope(
       this.db,

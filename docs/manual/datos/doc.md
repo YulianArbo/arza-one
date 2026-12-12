@@ -39,7 +39,7 @@ base de datos: `storage_key` dice dónde está.
 | `tenant_id`   | uuid        | No   |                  | Empresa                                                                                     |
 | `storage_key` | text        | No   |                  | `<tenant_id>/<id>`: cada empresa en su propia carpeta del depósito. Única                   |
 | `file_name`   | text        | No   |                  | Nombre original (1 a 200, sin barras ni caracteres de control); su extensión debe corresponder al tipo |
-| `mime_type`   | text        | No   |                  | Lista blanca: PDF, PNG, JPEG, Word (.docx) y Excel (.xlsx)                                  |
+| `mime_type`   | text        | No   |                  | Lista blanca: PDF, PNG, JPEG, WebP (B49), Word (.docx) y Excel (.xlsx)                                  |
 | `size_bytes`  | integer     | No   |                  | De 1 byte a 20 MB (20 971 520)                                                              |
 | `sha256`      | text        | Sí   |                  | Huella SHA-256 en hexadecimal (64 caracteres); la calcula el worker al analizar             |
 | `scan_status` | text        | No   | `pending_upload` | `pending_upload` → `scanning` → `available` o `rejected`                                   |
@@ -266,6 +266,9 @@ tienen seguridad por fila forzada, columnas de control y `app_user` sin `DELETE`
 Una fila por versión de cada plantilla. Publicada, no cambia (disparador
 `doc_keep_output_templates`); al publicar la siguiente del mismo código, la anterior pasa a
 `retired`. Un solo borrador y una sola publicada por código (índices parciales).
+Desde B49 (ADR-029), una plantilla de Word puede nacer de la versión vigente de un documento: se
+copia su Word a un archivo nuevo, después de revisar la huella del original, y el documento no
+cambia. El disparador `doc_output_templates_keep_source` impide cambiar el origen.
 
 | Columna                        | Tipo  | Nulo | Por defecto | Regla                                                                  |
 | ------------------------------ | ----- | ---- | ----------- | ---------------------------------------------------------------------- |
@@ -276,6 +279,7 @@ Una fila por versión de cada plantilla. Publicada, no cambia (disparador
 | `status`                       | text  | No   | `draft`     | `draft`, `published` o `retired`                                       |
 | `body`                         | text  | Sí   |             | El HTML (solo `html`), hasta 200 000 caracteres                        |
 | `file_id`                      | uuid  | Sí   |             | El Word en `doc_files` (solo `docx`)                                   |
+| `source_version_id`            | uuid  | Sí   |             | Versión del documento oficial de la que se copió el Word (B49); solo `docx` y nunca cambia |
 | `variables`                    | jsonb | No   | `[]`        | Variables de primer nivel que usa, anotadas al guardar                 |
 | `published_at`, `published_by` |       | Sí   |             | Desde publicada; `published_by` nulo en las que publicó la semilla     |
 | `retired_at`                   |       | Sí   |             | Solo en retirada                                                       |

@@ -9,7 +9,8 @@ import { SignatureScenario } from '../contract/support/signature-scenario.js';
 import { putVersioned } from '../fin/support/ledger-steps.js';
 import type { Person } from '../iam/support/access-scenario.js';
 import { apiDatabase } from '../support/integration-database.js';
-import { hiringFixture, type HiringBody } from './support/hiring-fixture.js';
+import { hiringFixture, readyToSign, type HiringBody } from './support/hiring-fixture.js';
+import { availableFile } from './support/people-fixture.js';
 
 const scenario = new SignatureScenario('contrato laboral');
 
@@ -81,6 +82,17 @@ async function signedByDirector(context: HiringContext): Promise<void> {
   expect((await scenario.publicSign('sign', { token, ticket, accept: true })).status).toBe(204);
   const path = `/v1/hr/employees/${context.employee.id}/contract/actions/sign`;
   expect((await scenario.post(path, context.recruiter.session, { accept: true })).status).toBe(404);
+  const early = await scenario.post(path, context.director.session, { accept: true });
+  expect(early.status).toBe(409);
+  expect(early.text).toContain('1. Cédula de ciudadanía');
+  const seen = await scenario.get(
+    `/v1/hr/employees/${context.employee.id}`,
+    context.director.session,
+  );
+  expect(employeeDetailResponseSchema.parse(seen.body).contract?.pending_before_signing).toContain(
+    '1. Cédula de ciudadanía o documento de identidad vigente',
+  );
+  await readyToSign(scenario, context.employee.id);
   const signed = await scenario.post(path, context.director.session, { accept: true });
   expect(signed.status, signed.text).toBe(204);
   expect(
@@ -106,20 +118,74 @@ async function activatedEmployee(context: HiringContext): Promise<LinkedEmployee
   expect(linked.onboardingTasks.map(({ kind }) => kind)).toEqual(
     expect.arrayContaining(['induction', 'medical_exam', 'equipment']),
   );
-  expect(linked.fileChecklist).toHaveLength(13);
+  // La vinculación deja recibidos el contrato y la autorización de datos; los ítems 1 a 8 los dejó
+  // Talento Humano antes de la firma y el resto queda pendiente sin fila (B51, E3 y E4).
+  const received = linked.fileChecklist.filter(({ status }) => status === 'received');
+  expect(received.map(({ item }) => item).sort()).toEqual([
+    'data_authorization',
+    'signed_contract',
+  ]);
+  expect(linked.fileChecklist).toHaveLength(10);
   const detail = await scenario.get(
     `/v1/hr/employees/${context.employee.id}`,
     context.recruiter.session,
   );
-  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(13);
+  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(20);
   expect((await activation(context.recruiter.session, context.employee.id)).status).toBe(204);
   return linked;
+}
+
+/** El soporte se abre desde la ficha con el permiso de historia laboral, lo haya subido quien sea. */
+async function supportDownloads(context: HiringContext): Promise<void> {
+  const link = (person: Person, item: string) =>
+    scenario.post(
+      `/v1/hr/employees/${context.employee.id}/file/${item}/download-link`,
+      person.session,
+    );
+  const colleague = await scenario.person('colega-th', ['TALENTO_HUMANO']);
+  expect((await link(colleague, 'signed_contract')).status).toBe(200);
+  expect((await link(colleague, 'resume')).status).toBe(404);
+  // La Dirección ve la historia laboral para autorizar retiros de soportes (B51, decisión 25).
+  expect((await link(context.director, 'signed_contract')).status).toBe(200);
+  expect((await link(context.contributor, 'signed_contract')).status).toBe(403);
+  const outsider = await scenario.person('otra-th', ['TALENTO_HUMANO'], {
+    tenantId: scenario.otherTenant.id,
+  });
+  expect((await link(outsider, 'signed_contract')).status).toBe(404);
+}
+
+/**
+ * Certificado de evidencias de la firma (B51, decisión 26): lo descargan Talento Humano y quien
+ * firmó por la empresa; el propio colaborador, no, porque recibe su copia por correo.
+ */
+async function evidenceDownloads(context: HiringContext): Promise<void> {
+  const recordPath = `/v1/hr/employees/${context.employee.id}`;
+  const evidence = (person: Person) =>
+    scenario.post(`${recordPath}/contract/evidence-link`, person.session);
+  const detail = employeeDetailResponseSchema.parse(
+    (await scenario.get(recordPath, context.recruiter.session)).body,
+  );
+  expect(detail.contract).toMatchObject({ evidence_available: true, pending_before_signing: [] });
+  expect((await evidence(context.recruiter)).status).toBe(200);
+  expect((await evidence(context.director)).status).toBe(200);
+  expect((await evidence(context.contributor)).status).toBe(404);
+  await scenario.inTenant((tx) =>
+    tx.hrEmployee.update({
+      where: { id: context.employee.id },
+      data: { userId: context.contributor.id },
+    }),
+  );
+  expect((await evidence(context.contributor)).status).toBe(403);
+  const outsider = await scenario.person('otra-firma', ['TALENTO_HUMANO'], {
+    tenantId: scenario.otherTenant.id,
+  });
+  expect((await evidence(outsider)).status).toBe(404);
 }
 
 /** Expediente e inducción: permisos del archivo y cierre de una tarea. */
 async function fileAndInduction(context: HiringContext, linked: LinkedEmployee): Promise<void> {
   const recordPath = `/v1/hr/employees/${context.employee.id}`;
-  const updatePath = `${recordPath}/file/education`;
+  const updatePath = `${recordPath}/file/resume`;
   const denied = await putVersioned(
     scenario,
     updatePath,
@@ -142,6 +208,7 @@ async function fileAndInduction(context: HiringContext, linked: LinkedEmployee):
   const done = await scenario
     .post(`${recordPath}/onboarding/${induction.id}/actions/complete`, context.recruiter.session, {
       done_on: doneOn,
+      support_file_id: await availableFile(scenario, context.recruiter),
     })
     .set('If-Match', '"1"');
   expect(done.status, done.text).toBe(204);
@@ -149,7 +216,7 @@ async function fileAndInduction(context: HiringContext, linked: LinkedEmployee):
     (await scenario.get(recordPath, context.recruiter.session)).body,
   );
   expect(updated.file).toContainEqual(
-    expect.objectContaining({ item: 'education', status: 'received', version: 2 }),
+    expect.objectContaining({ item: 'resume', status: 'received', version: 2 }),
   );
   expect(updated.onboarding).toContainEqual(
     expect.objectContaining({ id: induction.id, done_on: doneOn, version: 2 }),
@@ -207,5 +274,7 @@ it('envía a firma el adjunto aprobado y permite firmar únicamente a Dirección
   await signedByDirector(context);
   const linked = await activatedEmployee(context);
   await responsiblesNotified(context, linked, owners);
+  await supportDownloads(context);
   await fileAndInduction(context, linked);
+  await evidenceDownloads(context);
 });

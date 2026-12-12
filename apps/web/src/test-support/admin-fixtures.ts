@@ -29,6 +29,7 @@ export const ADMIN_PERMISSIONS = {
     'iam.user.invite',
     'iam.user.update',
     'iam.user.lock',
+    'iam.user.reactivate',
     'iam.user.reset_mfa',
     'iam.role.read',
     'iam.role.manage',
@@ -65,6 +66,7 @@ export const NO_PERMISSIONS = { roles: [], permissions: [] };
 export function summary(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     id: LUIS_ID,
+    account_number: 'U-0002',
     email: 'luis@demo-uno.test',
     display_name: 'Luis Gómez',
     kind: 'internal',
@@ -81,6 +83,7 @@ export function detail(overrides: Record<string, unknown> = {}): Record<string, 
     created_at: '2026-10-01T14:00:00.000Z',
     version: 3,
     position: null,
+    position_managed: false,
     assignments: [
       {
         id: ASSIGNMENT_ID,

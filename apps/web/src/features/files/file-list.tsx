@@ -114,7 +114,7 @@ function FileTable({ files }: { readonly files: readonly FileView[] }): JSX.Elem
   );
 }
 
-/** Archivos de la empresa que la persona puede ver, con la carga si tiene permiso (B14). */
+/** Archivos que subió la persona, con la carga si tiene permiso (B14). */
 export function FileList(): JSX.Element {
   const files = useFiles();
   const canUpload = usePermissions().can('doc.document.create');

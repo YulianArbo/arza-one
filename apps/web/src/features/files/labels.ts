@@ -37,6 +37,7 @@ const TYPE_LABELS: Readonly<Record<AllowedFileType, string>> = {
   'application/pdf': 'PDF',
   'image/png': 'Imagen PNG',
   'image/jpeg': 'Imagen JPEG',
+  'image/webp': 'Imagen WebP',
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document': 'Word',
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': 'Excel',
 };
@@ -50,7 +51,7 @@ export const ACCEPT = Object.entries(ALLOWED_FILE_TYPES)
   .flatMap(([type, extensions]) => [type, ...extensions])
   .join(',');
 
-export const ALLOWED_HINT = `PDF, PNG, JPEG, Word (.docx) o Excel (.xlsx), hasta ${String(MAX_FILE_BYTES / 1024 / 1024)} MB.`;
+export const ALLOWED_HINT = `PDF, PNG, JPEG, WebP, Word (.docx) o Excel (.xlsx), hasta ${String(MAX_FILE_BYTES / 1024 / 1024)} MB.`;
 
 const SIZE = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
 
