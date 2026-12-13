@@ -148,7 +148,7 @@ describe('instrucciones sin aprobar', () => {
   });
 });
 
-describe('registro de usos', () => {
+describe('decisión sobre la propuesta', () => {
   it('la decisión sobre una propuesta se toma una sola vez', async () => {
     const used = await scenario.inTenant((tx) =>
       tx.aiRequest.create({
@@ -167,7 +167,9 @@ describe('registro de usos', () => {
     expect((await scenario.post(path, worker.session, { decision: 'accepted' })).status).toBe(204);
     expect((await scenario.post(path, worker.session, { decision: 'discarded' })).status).toBe(409);
   });
+});
 
+describe('registro de usos', () => {
   it('cada persona decide una vez sobre su propuesta; nadie más', async () => {
     await enable(scenario, officer, ['doc_search']);
     const answer = await ask(scenario, worker, 'Otra pregunta sin documentos');
