@@ -117,6 +117,20 @@ function defenseTerm(doc: CitationDocument): string {
   ].join('');
 }
 
+/** Traslado de las pruebas: se entregan en copia con la citación. */
+function evidenceTransfer(doc: CitationDocument): string {
+  return [
+    '<h2>3. Pruebas que se le trasladan</h2>',
+    list(
+      doc.evidence,
+      'El proceso no tiene pruebas documentales; se funda en los hechos descritos.',
+    ),
+    p(
+      'Con esta comunicación se le entrega copia de las pruebas listadas. También puede consultarlas y descargarlas en ARZA ONE › Mi espacio.',
+    ),
+  ].join('');
+}
+
 /** Comunicación formal de apertura y citación a descargos (FT-GTH-001). */
 export function citationBody(doc: CitationDocument): string {
   return [
@@ -133,14 +147,7 @@ export function citationBody(doc: CitationDocument): string {
     p(
       'Esta calificación es provisional: puede cambiar o desaparecer según su defensa y las pruebas.',
     ),
-    '<h2>3. Pruebas que se le trasladan</h2>',
-    list(
-      doc.evidence,
-      'El proceso no tiene pruebas documentales; se funda en los hechos descritos.',
-    ),
-    p(
-      'Con esta comunicación se le entrega copia de las pruebas listadas. También puede consultarlas y descargarlas en ARZA ONE › Mi espacio.',
-    ),
+    evidenceTransfer(doc),
     '<h2>4. Sanciones que el Reglamento prevé para esas faltas</h2>',
     list(doc.sanctions, 'Ninguna.'),
     p(
