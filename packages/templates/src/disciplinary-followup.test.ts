@@ -64,6 +64,8 @@ describe('memorando de instrucción', () => {
     expect(html).toContain('no cuenta como sanción anterior');
     expect(html).toContain('únicamente mediante el proceso disciplinario del artículo 115');
     expect(html).toContain('Mi espacio');
+    expect(html).toContain('Recibí y leí este memorando.');
+    expect(html).toContain('dos testigos dejan constancia');
   });
 
   it('escapa el asunto y la persona', () => {

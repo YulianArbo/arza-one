@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Revisión jurídica y de SST de B51, 13/12/2026 (Claude Code).** El propietario no tiene abogado ni profesional de SST y autorizó que Claude (IA) hiciera ambas revisiones, asumiendo el riesgo. No son revisiones independientes ni las hizo un abogado o una persona con licencia. Registros en `docs/revisiones/B51-revision-legal.md` y `docs/revisiones/B51-revision-sst.md`. Correcciones en los textos disciplinarios: entrega de copia de las pruebas con la citación, línea de dos testigos si el colaborador no firma, justa causa del literal A del artículo 62 en el despido, fecha de notificación en el trámite de la decisión y cita del Decreto 1074 de 2015 en la página de firmas. Pendiente del propietario: el efecto de impugnar un despido, el Reglamento Interno de Trabajo y sus faltas, y una persona con licencia en SST o la ARL para el SG-SST. La revisión externa de E1 a E3 sigue pendiente y no se registra como hecha.
+
 **Vitrina inmersiva, 12/12/2026 (Claude Code).** Rama `feat/vitrina-inmersiva` en `C:\Users\yeaze\arza-one-vitrina-inmersiva`, sin commit. Registro en `docs/bloques/mantenimiento-2026-12-12-vitrina-inmersiva.md`; lenguaje visual en `apps/web/DESIGN.md`. Para quien continúe:
 
 1. Los estilos de la vitrina viven en `#inicio`, sin capa, en `app/globals.css`. Una utilidad arbitraria de Tailwind pierde contra esas reglas: use una clase propia (`site-stage-cut`, `site-close .site-display`).

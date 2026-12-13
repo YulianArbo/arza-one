@@ -76,7 +76,7 @@ export function signaturesPageBody(evidence: SignatureEvidence): string {
   return [
     '<h1>PÁGINA DE FIRMAS</h1>',
     `<p>Documento ${escapeHtml(evidence.documentCode)}: ${escapeHtml(evidence.documentTitle)}. `,
-    'Firmado electrónicamente en ARZA ONE conforme a la Ley 527 de 1999 y el Decreto 2364 de 2012, ',
+    'Firmado electrónicamente en ARZA ONE conforme a la Ley 527 de 1999 y el Decreto 2364 de 2012 (compilado en el Decreto 1074 de 2015), ',
     `en el proceso ${escapeHtml(evidence.envelopeCode)}.</p>`,
     ...blocks,
     verification(evidence),

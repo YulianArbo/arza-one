@@ -1,5 +1,6 @@
 import {
   addressee,
+  deliveryRecord,
   list,
   p,
   paragraphs,
@@ -12,7 +13,10 @@ import { escapeHtml } from './notice-email.js';
 // respuesta sigue el artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7
 // de la Ley 2466 de 2025: la resuelve una persona distinta de quien decidió y nunca agrava la
 // sanción. El memorando se funda en la subordinación del artículo 23 del mismo código y no es una
-// sanción. Lo aprobó el propietario el 10/12/2026; no lo ha validado un abogado.
+// sanción. Lo aprobó el propietario el 10/12/2026. El 13/12/2026 Claude (IA) hizo una revisión
+// jurídica autorizada por el representante legal, que asumió el riesgo de no contar con abogado;
+// no es una revisión independiente ni la hizo un abogado. Registro:
+// docs/revisiones/B51-revision-legal.md.
 
 export interface ReviewDocument {
   readonly company: string;
@@ -71,7 +75,7 @@ export function reviewBody(doc: ReviewDocument): string {
       'Esta respuesta no agrava la sanción impugnada. Con ella termina el trámite del proceso dentro de la empresa; usted conserva el derecho de acudir a la jurisdicción ordinaria laboral.',
     ),
     signature(doc.signer, `Dirección · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de notificación</strong>: fecha ______________ · medio ______________ · firma del colaborador ______________</p>',
+    deliveryRecord('Constancia de notificación', 'Recibí esta respuesta.'),
   ].join('');
 }
 
@@ -94,6 +98,6 @@ export function memoBody(doc: MemoDocument): string {
       'Puede confirmar la lectura y responder por escrito en ARZA ONE › Mi espacio. Su respuesta quedará unida a este memorando.',
     ),
     signature(doc.signer, `Talento humano · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de lectura</strong>: fecha ______________ · firma del colaborador ______________</p>',
+    deliveryRecord('Constancia de lectura', 'Recibí y leí este memorando.'),
   ].join('');
 }

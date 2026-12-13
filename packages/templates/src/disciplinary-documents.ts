@@ -3,8 +3,10 @@ import { escapeHtml } from './notice-email.js';
 // Documentos del proceso disciplinario (B51, E6.1, decisión 56): la comunicación formal de
 // apertura con la citación a descargos (FT-GTH-001) y la decisión motivada. El texto sigue el
 // artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7 de la Ley 2466 de
-// 2025, y los artículos 62, 112 y 114 del mismo código. Lo aprobó el propietario el 10/12/2026;
-// no lo ha validado un abogado.
+// 2025, y los artículos 62, 112 y 114 del mismo código. Lo aprobó el propietario el 10/12/2026.
+// El 13/12/2026 Claude (IA) hizo una revisión jurídica autorizada por el representante legal, que
+// asumió el riesgo de no contar con abogado; no es una revisión independiente ni la hizo un
+// abogado. Registro: docs/revisiones/B51-revision-legal.md.
 
 export interface DisciplinaryParty {
   readonly name: string;
@@ -83,6 +85,17 @@ export function signature(signer: string, role: string): string {
   return `<p style="margin-top:36px">${escapeHtml(signer)}<br>${escapeHtml(role)}</p>`;
 }
 
+/**
+ * Constancia de entrega al colaborador. Si se niega a firmar, la entrega la acreditan dos testigos;
+ * la negativa no impide que el documento quede notificado.
+ */
+export function deliveryRecord(title: string, received: string): string {
+  return [
+    `<p style="margin-top:28px"><strong>${escapeHtml(title)}</strong>: ${escapeHtml(received)} Fecha ______________ · medio ______________ · firma del colaborador ______________</p>`,
+    '<p>Si el colaborador se niega a firmar, dos testigos dejan constancia de que se le entregó: nombre y firma ______________ · nombre y firma ______________</p>',
+  ].join('');
+}
+
 const RIGHTS = [
   'Ser escuchado y presentar sus descargos, por escrito o verbalmente.',
   'No declarar contra sí mismo (artículo 33 de la Constitución Política).',
@@ -126,7 +139,7 @@ export function citationBody(doc: CitationDocument): string {
       'El proceso no tiene pruebas documentales; se funda en los hechos descritos.',
     ),
     p(
-      'Puede consultarlas y descargarlas en ARZA ONE › Mi espacio o pedir a Talento humano una copia física.',
+      'Con esta comunicación se le entrega copia de las pruebas listadas. También puede consultarlas y descargarlas en ARZA ONE › Mi espacio.',
     ),
     '<h2>4. Sanciones que el Reglamento prevé para esas faltas</h2>',
     list(doc.sanctions, 'Ninguna.'),
@@ -141,7 +154,10 @@ export function citationBody(doc: CitationDocument): string {
       'Si no presenta descargos ni asiste a la diligencia sin justificación, se dejará constancia y el proceso continuará con las pruebas que obran en él. Si justifica su ausencia, la diligencia se programará de nuevo.',
     ),
     signature(doc.signer, `Talento humano · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de notificación</strong>: fecha ______________ · medio ______________ · firma del colaborador ______________</p>',
+    deliveryRecord(
+      'Constancia de notificación',
+      'Recibí esta comunicación y copia de las pruebas listadas.',
+    ),
   ].join('');
 }
 
@@ -159,7 +175,7 @@ function decisionOutcome(doc: DecisionDocument): string {
     `<p><strong>Decisión:</strong> ${escapeHtml(doc.outcome)}</p>`,
     doc.dismissal
       ? p(
-          'Conforme al parágrafo del artículo 62 del Código Sustantivo del Trabajo, esta es la causal de la terminación; después no podrán alegarse motivos distintos.',
+          'Las faltas probadas constituyen justa causa para terminar el contrato de trabajo por parte del empleador, según el literal A del artículo 62 del Código Sustantivo del Trabajo y el Reglamento Interno de Trabajo. Conforme al parágrafo de ese artículo, esta es la causal de la terminación; después no podrán alegarse motivos distintos.',
         )
       : '',
     '<h2>Impugnación</h2>',
@@ -187,6 +203,6 @@ export function decisionBody(doc: DecisionDocument): string {
     paragraphs(doc.reasoning),
     decisionOutcome(doc),
     signature(doc.signer, `Talento humano · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de notificación</strong>: fecha ______________ · medio ______________ · firma del colaborador ______________</p>',
+    deliveryRecord('Constancia de notificación', 'Recibí esta decisión.'),
   ].join('');
 }

@@ -36,6 +36,12 @@ describe('citación a descargos', () => {
     expect(html).toContain('ajustes razonables');
   });
 
+  it('entrega copia de las pruebas y prevé la negativa a firmar', () => {
+    expect(html).toContain('se le entrega copia de las pruebas listadas');
+    expect(html).toContain('Recibí esta comunicación y copia de las pruebas listadas.');
+    expect(html).toContain('dos testigos dejan constancia');
+  });
+
   it('escapa el contenido', () => {
     expect(html).toContain('Persona &lt;Ficticia&gt;');
     expect(html).not.toContain('<Ficticia>');
@@ -68,7 +74,9 @@ describe('decisión', () => {
   });
 
   it('la terminación cita el parágrafo del artículo 62', () => {
-    expect(decisionBody({ ...base, dismissal: true })).toContain('artículo 62');
+    const html = decisionBody({ ...base, dismissal: true });
+    expect(html).toContain('literal A del artículo 62');
+    expect(html).toContain('no podrán alegarse motivos distintos');
   });
 
   it('el archivo no deja anotación ni sanción', () => {
