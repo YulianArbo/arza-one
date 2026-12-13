@@ -64,8 +64,11 @@ export const MIN_QUESTION = 5;
 export const SHORT_QUESTION = 'Escriba una pregunta de al menos cinco letras.';
 
 /** Lo que la persona debe saber de toda propuesta (ficha 17.21). */
+/** Aviso de que responde una inteligencia artificial, visible antes de la primera pregunta. */
+export const AI_NOTICE = 'Responde un sistema de inteligencia artificial y puede equivocarse.';
+
 export const PROPOSAL_NOTICE =
-  'Es una propuesta del asistente: revísela y corríjala antes de usarla. El asistente no guarda ni envía nada.';
+  'Es una propuesta redactada con inteligencia artificial: revísela y corríjala antes de usarla. El asistente no guarda ni envía nada.';
 
 export function sourcePath(source: Pick<AiSource, 'kind' | 'id'>): string {
   if (source.kind === 'document') return documentPath(source.id);

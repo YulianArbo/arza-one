@@ -6,7 +6,7 @@ import { apiError, json } from '../../test-support/fake-api';
 import { sentTo, show } from '../sst/sst-test-support';
 import { AssistantChat } from './assistant-chat';
 import { answer, serve, status } from './assistant-fixtures';
-import { ASSISTANT_PATHS } from './labels';
+import { AI_NOTICE, ASSISTANT_PATHS } from './labels';
 
 // Asistente flotante (B49, E7): preguntar desde cualquier pantalla, conservar la conversación al
 // cerrar la ventana, los errores y cuándo no aparece. Datos ficticios.
@@ -85,4 +85,11 @@ it('sin permiso no aparece ni pide el estado', async () => {
     expect(sent.some((request) => request.path === '/v1/me/permissions')).toBe(true);
   });
   expect(sent.some((request) => request.path === '/v1/ai/status')).toBe(false);
+});
+
+it('avisa que responde una inteligencia artificial antes de la primera pregunta', async () => {
+  serve(READY, ['ai.assist.use']);
+  show(<AssistantChat />);
+  const chat = await openChat();
+  expect(chat.getByText(new RegExp(AI_NOTICE, 'u'))).toBeVisible();
 });
