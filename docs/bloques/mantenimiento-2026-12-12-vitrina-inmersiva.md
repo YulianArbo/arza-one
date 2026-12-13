@@ -123,6 +123,7 @@ Integración de datos de la empresa:
 - **No verificado:**
   - La pantalla de gestión en un navegador con sesión real (sí la cubren las pruebas unitarias y de integración).
   - Los formularios de cotización y contacto contra la API local, porque la API solo admite el puerto 3000 y esta copia usa el 3100.
-- La migración no está aplicada en la base local del propietario.
-- Nada está publicado ni desplegado. Commit, push y PR requieren autorización.
+- Fusionado en `main` con el PR #153 (`138ef47b`) el 12/12/2026, CI en verde. El propietario agregó `fba4094f`: purga definitiva de los datos de contacto (migración `20261219010000_web_site_profile_purge`) y su verificación de auditoría.
+- Migraciones aplicadas en la base local del propietario el 13/12/2026.
+- No está desplegado. La vista previa de Cloudflare se sincroniza con un PR aparte hacia `deploy/cloudflare`.
 - `apps/web/.impeccable/` contiene los bocetos de trabajo de la dirección visual. No se incorpora al repositorio.

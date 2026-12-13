@@ -2,13 +2,14 @@
 
 **Revisión jurídica y de SST de B51, 13/12/2026 (Claude Code).** El propietario no tiene abogado ni profesional de SST y autorizó que Claude (IA) hiciera ambas revisiones, asumiendo el riesgo. No son revisiones independientes ni las hizo un abogado o una persona con licencia. Registros en `docs/revisiones/B51-revision-legal.md` y `docs/revisiones/B51-revision-sst.md`. Correcciones en los textos disciplinarios: entrega de copia de las pruebas con la citación, línea de dos testigos si el colaborador no firma, justa causa del literal A del artículo 62 en el despido, fecha de notificación en el trámite de la decisión y cita del Decreto 1074 de 2015 en la página de firmas. El propietario decidió que el despido impugnado produce efectos desde su notificación (las demás sanciones esperan la respuesta). Pendiente del propietario: el Reglamento Interno de Trabajo y sus faltas, y una persona con licencia en SST o la ARL para el SG-SST. La revisión externa de E1 a E3 sigue pendiente y no se registra como hecha.
 
-**Vitrina inmersiva, 12/12/2026 (Claude Code).** Rama `feat/vitrina-inmersiva` en `C:\Users\yeaze\arza-one-vitrina-inmersiva`, sin commit. Registro en `docs/bloques/mantenimiento-2026-12-12-vitrina-inmersiva.md`; lenguaje visual en `apps/web/DESIGN.md`. Para quien continúe:
+**Vitrina inmersiva, 12/12/2026 (Claude Code).** Fusionada en `main` con el PR #153 (`138ef47b`), CI en verde; no hay trabajo de la vitrina sin fusionar. Registro en `docs/bloques/mantenimiento-2026-12-12-vitrina-inmersiva.md`; lenguaje visual en `apps/web/DESIGN.md`. Para quien continúe:
 
 1. Los estilos de la vitrina viven en `#inicio`, sin capa, en `app/globals.css`. Una utilidad arbitraria de Tailwind pierde contra esas reglas: use una clase propia (`site-stage-cut`, `site-close .site-display`).
 2. Todo halo (`site-stage::before`) sale de su caja: la sección que lo contiene necesita `overflow-x-clip` o `overflow-hidden`, o habrá desplazamiento lateral. `e2e/site-layout.spec.ts` lo vigila de 320 a 1440 px.
 3. Capítulos de la plataforma: `useActiveChapter` observa `ol > li[data-index]` y lee la referencia solo dentro del efecto (regla `react-hooks/refs`).
 4. Datos de la empresa: el evento de la bandeja de salida no admite guion bajo (`web.profile.updated`); la acción de auditoría sí (`web.site_profile.update`). Una ruta pública nueva debe sumarse a `OTHER_PUBLIC_PATHS` de `test/access.test.ts` y a `api-paths-site.ts`, y su respuesta por defecto a `e2e/support/fixtures.ts`.
-5. `apps/web/.impeccable/` son bocetos de trabajo; no se incorporan.
+5. Una tabla nueva por empresa debe entrar en la purga definitiva (ADR-028): política `FOR ALL TO migration_user USING (tenant_id = core_purging_tenant())` y caso en `tenant-purge.int.test.ts`. Se agregó para `web_site_profiles` en `fba4094f`.
+6. `apps/web/.impeccable/` son bocetos de trabajo; no se incorporan.
 
 **Vitrina pública, 11/12/2026 (Claude Code).** Fusionada en `main` con el PR #150 (`b9a5c7b3`), CI en verde; no hay trabajo de la vitrina sin fusionar. El checkout principal `C:\Users\yeaze\arza-one` conserva intactos los cambios previos del propietario (cuota del chat B49 y documentos) y su `main` local está detrás de `origin/main`. Registro en `docs/bloques/mantenimiento-2026-12-11-vitrina-publica.md`. Para quien continúe:
 
