@@ -18,6 +18,7 @@ const REVIEW: ReviewDocument = {
   reasons: 'No tuve en cuenta el permiso.\nAdjunto el correo.',
   evidence: ['correo-permiso.pdf'],
   reasoning: 'El correo prueba que el jefe autorizó la salida.',
+  dismissal: false,
   outcome: 'modified',
   result: 'Se impone llamado de atención escrito.',
   signer: 'Directora <Ficticia>',
@@ -34,6 +35,20 @@ describe('respuesta a la impugnación', () => {
     expect(html).toContain('no agrava la sanción impugnada');
     expect(html).toContain('jurisdicción ordinaria laboral');
     expect(html).toContain('Dirección · Empresa Ficticia S.A.S.');
+    expect(html).toContain('Mientras se resolvía, la sanción no se aplicó.');
+  });
+
+  it('el despido impugnado rige desde la notificación y su revocación reintegra', () => {
+    const html = reviewBody({
+      ...REVIEW,
+      appealed: 'terminación del contrato con justa causa.',
+      dismissal: true,
+      outcome: 'revoked',
+      result: '',
+    });
+    expect(html).toContain('La terminación produjo efectos desde su notificación.');
+    expect(html).toContain('se le reintegra a su cargo');
+    expect(html).not.toContain('la sanción no se aplicó');
   });
 
   it('confirma o revoca, y escapa el contenido', () => {
@@ -64,6 +79,8 @@ describe('memorando de instrucción', () => {
     expect(html).toContain('no cuenta como sanción anterior');
     expect(html).toContain('únicamente mediante el proceso disciplinario del artículo 115');
     expect(html).toContain('Mi espacio');
+    expect(html).toContain('Recibí y leí este memorando.');
+    expect(html).toContain('dos testigos dejan constancia');
   });
 
   it('escapa el asunto y la persona', () => {

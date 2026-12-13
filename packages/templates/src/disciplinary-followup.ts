@@ -1,5 +1,6 @@
 import {
   addressee,
+  deliveryRecord,
   list,
   p,
   paragraphs,
@@ -12,7 +13,10 @@ import { escapeHtml } from './notice-email.js';
 // respuesta sigue el artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7
 // de la Ley 2466 de 2025: la resuelve una persona distinta de quien decidió y nunca agrava la
 // sanción. El memorando se funda en la subordinación del artículo 23 del mismo código y no es una
-// sanción. Lo aprobó el propietario el 10/12/2026; no lo ha validado un abogado.
+// sanción. Lo aprobó el propietario el 10/12/2026. El 13/12/2026 Claude (IA) hizo una revisión
+// jurídica autorizada por el representante legal, que asumió el riesgo de no contar con abogado;
+// no es una revisión independiente ni la hizo un abogado. Registro:
+// docs/revisiones/B51-revision-legal.md.
 
 export interface ReviewDocument {
   readonly company: string;
@@ -26,6 +30,8 @@ export interface ReviewDocument {
   readonly reasons: string;
   readonly evidence: readonly string[];
   readonly reasoning: string;
+  /** La decisión impugnada fue un despido, que produce efectos desde su notificación. */
+  readonly dismissal: boolean;
   readonly outcome: 'confirmed' | 'modified' | 'revoked';
   /** La sanción que queda, en una frase; vacía si se revoca. */
   readonly result: string;
@@ -43,11 +49,20 @@ export interface MemoDocument {
 }
 
 function resolves(doc: ReviewDocument): string {
-  if (doc.outcome === 'revoked') {
-    return 'Revocar la decisión impugnada y archivar el proceso, sin anotación alguna en su historia laboral.';
-  }
   if (doc.outcome === 'confirmed') return `Confirmar la decisión impugnada. ${doc.result}`;
-  return `Modificar la decisión impugnada y, en su lugar, imponer una sanción más leve. ${doc.result}`;
+  const reinstated = doc.dismissal
+    ? ' La terminación queda sin efecto: se le reintegra a su cargo con el pago de los salarios y prestaciones dejados de recibir.'
+    : '';
+  if (doc.outcome === 'revoked') {
+    return `Revocar la decisión impugnada y archivar el proceso, sin anotación alguna en su historia laboral.${reinstated}`;
+  }
+  return `Modificar la decisión impugnada y, en su lugar, imponer una sanción más leve. ${doc.result}${reinstated}`;
+}
+
+function whileAppealed(doc: ReviewDocument): string {
+  return doc.dismissal
+    ? 'La terminación produjo efectos desde su notificación.'
+    : 'Mientras se resolvía, la sanción no se aplicó.';
 }
 
 /** Respuesta motivada a la impugnación de la decisión. */
@@ -57,7 +72,7 @@ export function reviewBody(doc: ReviewDocument): string {
     addressee(doc.employee),
     '<p><strong>Asunto: Respuesta a la impugnación de la decisión del proceso disciplinario.</strong></p>',
     p(
-      `El ${doc.appealedOn} usted impugnó la decisión del ${doc.decidedOn}, que dispuso: ${doc.appealed} Conforme al artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7 de la Ley 2466 de 2025, y al Reglamento Interno de Trabajo de ${doc.company}, la impugnación la resuelve una persona distinta de quien tomó la decisión. Mientras se resolvía, la sanción no se aplicó.`,
+      `El ${doc.appealedOn} usted impugnó la decisión del ${doc.decidedOn}, que dispuso: ${doc.appealed} Conforme al artículo 115 del Código Sustantivo del Trabajo, modificado por el artículo 7 de la Ley 2466 de 2025, y al Reglamento Interno de Trabajo de ${doc.company}, la impugnación la resuelve una persona distinta de quien tomó la decisión. ${whileAppealed(doc)}`,
     ),
     '<h2>Argumentos de la impugnación</h2>',
     paragraphs(doc.reasons),
@@ -71,7 +86,7 @@ export function reviewBody(doc: ReviewDocument): string {
       'Esta respuesta no agrava la sanción impugnada. Con ella termina el trámite del proceso dentro de la empresa; usted conserva el derecho de acudir a la jurisdicción ordinaria laboral.',
     ),
     signature(doc.signer, `Dirección · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de notificación</strong>: fecha ______________ · medio ______________ · firma del colaborador ______________</p>',
+    deliveryRecord('Constancia de notificación', 'Recibí esta respuesta.'),
   ].join('');
 }
 
@@ -94,6 +109,6 @@ export function memoBody(doc: MemoDocument): string {
       'Puede confirmar la lectura y responder por escrito en ARZA ONE › Mi espacio. Su respuesta quedará unida a este memorando.',
     ),
     signature(doc.signer, `Talento humano · ${doc.company}`),
-    '<p style="margin-top:28px"><strong>Constancia de lectura</strong>: fecha ______________ · firma del colaborador ______________</p>',
+    deliveryRecord('Constancia de lectura', 'Recibí y leí este memorando.'),
   ].join('');
 }

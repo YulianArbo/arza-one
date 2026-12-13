@@ -78,7 +78,7 @@ it('con la impugnación en curso la suspensión queda en espera; luego ve la res
     'POST /v1/hr/me/disciplinary-cases/read': () => json({ data: [pending, resolved] }),
   });
   show(<MyCitations />);
-  expect(await screen.findByText(/la sanción está en espera/u)).toBeVisible();
+  expect(await screen.findByText(/pendiente de respuesta/u)).toBeVisible();
   expect(screen.queryByText(/desde el 21\/12\/2026/u)).toBeNull();
   expect(screen.getByText(/Cambia la sanción por una más leve/u)).toBeVisible();
   expect(
@@ -103,7 +103,7 @@ it('la Dirección abre el caso impugnado y lo resuelve con una sanción más lev
     [`POST ${path}/actions/resolve`]: () => noContent(),
   });
   show(<AppealsAdmin />);
-  expect(await screen.findByText(/Impugnada: la sanción está en espera/u)).toBeVisible();
+  expect(await screen.findByText(/Impugnada: pendiente de respuesta/u)).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Ver el caso DIS-2026-0001' }));
   expect(await screen.findByText('Argumentos: No se valoró.')).toBeVisible();
   expect(screen.getByText(/impugnada el 11\/12\/2026: Suspensión \(3 días\)/u)).toBeVisible();

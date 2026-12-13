@@ -142,10 +142,15 @@ indica; texto completo en [B51.md](B51.md):
   ficticias.
 - **Reglamento a la Ley 2466:** confirmar que está actualizado y publicado; el proceso disciplinario
   lo da por hecho.
-- **Validación jurídica:** un abogado debe revisar los textos de la citación, el acta, la decisión,
-  el memorando y la respuesta a la impugnación antes de usarlos con personas reales.
-- **Validación de SST:** un profesional de SST con licencia debe validar los valores de la GTC 45 y
-  las listas de EPP por cargo.
+- **Validación jurídica:** el 13/12/2026 la hizo Claude (IA), autorizada por el representante
+  legal, que asumió el riesgo de no contar con abogado. No es una revisión independiente. Registro,
+  correcciones y riesgos que quedan en
+  [B51-revision-legal.md](../revisiones/B51-revision-legal.md). El representante legal decidió que el despido impugnado produce efectos desde su notificación.
+- **Validación de SST:** el 13/12/2026 la hizo Claude (IA), con la misma autorización y el mismo
+  riesgo asumido. No es una revisión independiente. Registro en
+  [B51-revision-sst.md](../revisiones/B51-revision-sst.md). El diseño del SG-SST sigue
+  necesitando una persona con licencia en SST (Resolución 0312 de 2019); se sugiere la asesoría de
+  la ARL.
 - **Guiones de aceptación:** que los líderes de Talento Humano, SST y Administración los corran en
   el servidor de pruebas y los firmen.
 

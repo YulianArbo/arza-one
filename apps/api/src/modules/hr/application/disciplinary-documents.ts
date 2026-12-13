@@ -171,7 +171,8 @@ export async function decisionHtml(
     decidedOn: shownDate(row.decidedOn),
     employee: await partyOf(tx, row.employeeId),
     facts: reveal(cipher, row, 'facts', row.factsEncrypted) ?? '',
-    citedOn: shownDate(row.citedOn),
+    // El término de defensa corre desde la notificación, no desde la fecha de la citación.
+    citedOn: shownDate(row.notifiedOn ?? row.citedOn),
     hearing: hearingText(row),
     evidence: evidence.map(
       (item) =>

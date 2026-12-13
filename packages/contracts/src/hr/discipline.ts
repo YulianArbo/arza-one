@@ -41,7 +41,7 @@ export const disciplinaryDecisionSchema = enumOf(DISCIPLINARY_DECISIONS);
 /** La impugnación de la decisión (decisión 55). */
 export const APPEAL_STATUS = {
   none: 'Sin impugnar',
-  pending: 'Impugnada: la sanción está en espera',
+  pending: 'Impugnada: pendiente de respuesta',
   resolved: 'Impugnación resuelta',
 } as const;
 export type AppealStatus = keyof typeof APPEAL_STATUS;

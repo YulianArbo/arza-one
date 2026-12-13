@@ -72,6 +72,7 @@ export async function reviewHtml(
     reasons: reveal(cipher, row, 'appeal', row.appealEncrypted) ?? '',
     evidence: await appealEvidence(tx, row),
     reasoning: reveal(cipher, row, 'review_reasoning', row.reviewReasoningEncrypted) ?? '',
+    dismissal: row.appealedDecision === 'dismissal',
     outcome,
     result:
       outcome === 'revoked'

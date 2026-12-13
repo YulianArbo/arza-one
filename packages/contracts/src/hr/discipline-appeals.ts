@@ -4,7 +4,8 @@ import { reviewOutcomeSchema } from './discipline.js';
 
 // Impugnación de la decisión disciplinaria (B51, E6.2, decisión 55). El colaborador la presenta
 // desde «Mi espacio» dentro de los cinco días hábiles siguientes a la decisión; mientras se
-// resuelve, la sanción no se aplica. La resuelve la Dirección (hr.disciplinary.review), nunca la
+// resuelve, la sanción no se aplica, salvo el despido, que produce efectos desde su notificación
+// (decisión del representante legal del 13/12/2026). La resuelve la Dirección (hr.disciplinary.review), nunca la
 // persona que decidió el caso. La respuesta confirma, cambia por una sanción más leve o revoca:
 // nunca agrava la sanción impugnada. La API vuelve a revisar cada regla de fondo.
 
