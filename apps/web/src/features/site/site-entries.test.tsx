@@ -33,7 +33,6 @@ const section = (
   <EntriesSection
     kind="news"
     id="noticias"
-    eyebrow="Noticias"
     title="Lo más reciente"
     allLabel="Ver todas las noticias"
   />

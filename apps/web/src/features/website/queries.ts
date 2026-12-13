@@ -3,6 +3,7 @@
 import {
   legalTextListResponseSchema,
   pageListResponseSchema,
+  siteProfileSchema,
   siteCreatedResponseSchema,
   submissionListResponseSchema,
   unsubscribeListResponseSchema,
@@ -11,6 +12,8 @@ import {
   type SavePage,
   type LegalTextListResponse,
   type PageListResponse,
+  type SaveSiteProfile,
+  type SiteProfile,
   type SubmissionListResponse,
   type UnsubscribeListResponse,
   type UpdateLegalText,
@@ -24,6 +27,7 @@ import { useAdminAction, type AdminAction } from '../administration/admin-action
 
 const WEBSITE_KEYS = {
   pages: ['website', 'pages'] as const,
+  profile: ['website', 'profile'] as const,
   texts: ['website', 'texts'] as const,
   submissions: ['website', 'submissions'] as const,
   unsubscribes: ['website', 'unsubscribes'] as const,
@@ -146,6 +150,34 @@ export function useTextStep(): AdminAction<TextStep, unknown> {
       return api.post(`/v1/site/legal-texts/${id}/actions/${step}`, { body, version, csrfToken });
     },
     invalidate: [WEBSITE_KEYS.texts],
+    reason: REASON,
+  });
+}
+
+export function useSiteProfile(): UseQueryResult<SiteProfile> {
+  const api = useApiClient();
+  return useQuery({
+    queryKey: WEBSITE_KEYS.profile,
+    queryFn: ({ signal }) => api.get('/v1/site/profile', { schema: siteProfileSchema, signal }),
+  });
+}
+
+export interface ProfileSave {
+  /** null la primera vez: aún no hay registro guardado. */
+  readonly version: number | null;
+  readonly body: SaveSiteProfile;
+}
+
+export function useSaveSiteProfile(): AdminAction<ProfileSave, unknown> {
+  const api = useApiClient();
+  return useAdminAction<ProfileSave, unknown>({
+    run: (save, csrfToken) =>
+      api.put('/v1/site/profile', {
+        body: save.body,
+        csrfToken,
+        ...(save.version === null ? {} : { version: save.version }),
+      }),
+    invalidate: [WEBSITE_KEYS.profile],
     reason: REASON,
   });
 }

@@ -129,6 +129,24 @@ async function submissionWithLink(s: AccessScenario): Promise<void> {
 }
 
 export const WEB_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
+  'PUT /v1/site/profile': async (s) => {
+    const { session } = await s.person('comercial-datos-vitrina', ['COMERCIAL']);
+    return final(
+      request(s.app.getHttpServer())
+        .put('/v1/site/profile')
+        .set('Origin', WEB_ORIGIN)
+        .set('X-Forwarded-For', freshIp())
+        .set('Cookie', session.cookie)
+        .set('X-CSRF-Token', session.session.csrf_token)
+        .send({
+          phone: '',
+          whatsapp: '',
+          email: 'registro@ejemplo.test',
+          hours: '',
+          social: { facebook: '', instagram: '', x: '', linkedin: '', youtube: '', tiktok: '' },
+        }),
+    );
+  },
   'POST /v1/site/pages': async (s) => {
     const person = await s.person('comercial-pagina', ['COMERCIAL']);
     return final(s.post('/v1/site/pages', person.session, pageBody()));

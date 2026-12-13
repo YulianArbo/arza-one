@@ -159,6 +159,7 @@ function PreferencesBody(props: {
       </ul>
       <DialogFooter>
         <Button
+          className="site-press"
           type="button"
           onClick={() => {
             props.onSave(preferences);
