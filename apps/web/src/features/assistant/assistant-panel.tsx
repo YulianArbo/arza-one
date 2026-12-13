@@ -9,7 +9,7 @@ import { FormError } from '../access/form-alert';
 import { usePermissions } from '../session/permissions';
 import { AnswerCard } from './assistant-answer';
 import { useAssist, useAssistantStatus } from './assistant-queries';
-import { ACTION_LABELS } from './labels';
+import { ACTION_LABELS, AI_NOTICE } from './labels';
 
 // Asistente dentro de la ficha de un documento, un tiquete o una PQRSF (B47). Solo aparece para
 // quien puede usarlo y solo con los usos que el Oficial de datos activó. La API vuelve a revisar
@@ -65,7 +65,7 @@ export function AssistantPanel(props: Props): JSX.Element | null {
         <CardTitle className="text-base">Asistente</CardTitle>
         <CardDescription>
           Le propone un resumen, un borrador o una clasificación con lo que usted puede ver aquí.
-          Usted decide qué usar.
+          Usted decide qué usar. {AI_NOTICE}
         </CardDescription>
       </CardHeader>
       <CardContent>

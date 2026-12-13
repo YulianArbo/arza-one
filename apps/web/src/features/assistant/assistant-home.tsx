@@ -20,7 +20,7 @@ import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
 import { AnswerCard } from './assistant-answer';
 import { useAsk, useAssistantStatus } from './assistant-queries';
-import { ASSISTANT_PATHS, MIN_QUESTION, SHORT_QUESTION } from './labels';
+import { AI_NOTICE, ASSISTANT_PATHS, MIN_QUESTION, SHORT_QUESTION } from './labels';
 import { useTextForm } from './text-form';
 
 // Asistente de inteligencia artificial (M20, B47): preguntas sobre los documentos que la persona
@@ -113,7 +113,7 @@ export function AssistantHome(): JSX.Element {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Asistente"
-        description="Pregunte sobre los documentos de la empresa. Cada respuesta dice en qué documentos se basa."
+        description={`Pregunte sobre los documentos de la empresa. Cada respuesta dice en qué documentos se basa. ${AI_NOTICE}`}
       />
       {can('ai.assist.use') ? <Usable /> : null}
       {links.length === 0 ? null : (

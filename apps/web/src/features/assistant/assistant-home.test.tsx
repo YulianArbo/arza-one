@@ -7,6 +7,7 @@ import { sentTo, show } from '../sst/sst-test-support';
 import { AI_ID, answer, serve, status } from './assistant-fixtures';
 import { AssistantHome } from './assistant-home';
 import { AssistantPanel } from './assistant-panel';
+import { AI_NOTICE, PROPOSAL_NOTICE } from './labels';
 
 // Pantalla del asistente y panel en las fichas (B47): preguntar, ver la propuesta con sus fuentes,
 // decir si se usó y los estados apagado, sin uso activo, sin permiso y con error.
@@ -164,5 +165,24 @@ describe('panel del asistente oculto', () => {
     });
     expect(screen.queryByText('Asistente')).toBeNull();
     expect(sent.some((request) => request.path === '/v1/ai/status')).toBe(false);
+  });
+});
+
+describe('aviso de inteligencia artificial', () => {
+  const READY = { 'GET /v1/ai/status': () => json(status()) };
+
+  it('la pantalla lo dice antes de preguntar y la propuesta lo repite', async () => {
+    serve({ ...READY, 'POST /v1/ai/search': () => json(answer()) }, ['ai.assist.use']);
+    show(<AssistantHome />);
+    expect(await screen.findByText(new RegExp(AI_NOTICE, 'u'))).toBeVisible();
+    await userEvent.type(await screen.findByLabelText('Su pregunta'), QUESTION);
+    await userEvent.click(screen.getByRole('button', { name: /Preguntar/u }));
+    expect(await screen.findByText(PROPOSAL_NOTICE)).toBeVisible();
+  });
+
+  it('el panel de la ficha lo dice antes de pedir una propuesta', async () => {
+    serve(READY, ['ai.assist.use']);
+    show(<AssistantPanel targetId={AI_ID(20)} useCases={['ticket_summary']} />);
+    expect(await screen.findByText(new RegExp(AI_NOTICE, 'u'))).toBeVisible();
   });
 });

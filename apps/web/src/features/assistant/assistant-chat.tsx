@@ -8,7 +8,7 @@ import { useState, type JSX } from 'react';
 import { ChatInput, ChatLog, FloatingChat } from '../../components/floating-chat';
 import { AnswerCard } from './assistant-answer';
 import { useAsk, useAssistantStatus } from './assistant-queries';
-import { ASSISTANT_PATHS } from './labels';
+import { AI_NOTICE, ASSISTANT_PATHS } from './labels';
 
 // Asistente flotante (B49, E7): las preguntas de B47 en una ventana tipo chat que acompaña a la
 // persona de una pantalla a otra. La conversación vive solo en la memoria de la página (decisión 15
@@ -78,7 +78,7 @@ export function AssistantChat(): JSX.Element | null {
   return (
     <FloatingChat
       title="Asistente"
-      description="El asistente propone; usted decide. Esta conversación no se guarda."
+      description={`${AI_NOTICE} El asistente propone; usted decide. Esta conversación no se guarda.`}
       labels={{ open: 'Abrir el asistente', close: 'Cerrar el asistente' }}
       open={open}
       onOpenChange={setOpen}
