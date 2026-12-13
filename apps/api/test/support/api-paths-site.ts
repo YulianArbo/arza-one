@@ -15,6 +15,7 @@ export const SITE_PATHS = [
   '/v1/public/legal/{key}',
   '/v1/public/pages',
   '/v1/public/pages/{slug}',
+  '/v1/public/profile',
   '/v1/public/unsubscribe',
   '/v1/site/entries',
   '/v1/site/entries/uploads',
@@ -31,6 +32,7 @@ export const SITE_PATHS = [
   '/v1/site/pages',
   '/v1/site/pages/{id}',
   '/v1/site/pages/{id}/actions',
+  '/v1/site/profile',
   '/v1/site/submissions',
   '/v1/site/unsubscribes',
 ];

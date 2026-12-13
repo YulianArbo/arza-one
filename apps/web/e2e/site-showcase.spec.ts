@@ -51,7 +51,9 @@ test('un enlace directo con ancla y Atrás/Adelante dejan el título a la vista'
 }) => {
   await mockSession(page, 'none');
   await page.goto('/#servicios');
-  await expect.poll(() => gapBelowHeader(page, 'Soluciones para su empresa')).toBeGreaterThan(0);
+  await expect
+    .poll(() => gapBelowHeader(page, 'Servicios de ARZA TECH para su empresa'))
+    .toBeGreaterThan(0);
   await page
     .getByRole('navigation', { name: 'Secciones del sitio' })
     .getByRole('link', { name: 'Recursos' })
@@ -59,7 +61,9 @@ test('un enlace directo con ancla y Atrás/Adelante dejan el título a la vista'
   await expect(page).toHaveURL(/#recursos$/);
   await page.goBack();
   await expect(page).toHaveURL(/#servicios$/);
-  await expect.poll(() => gapBelowHeader(page, 'Soluciones para su empresa')).toBeGreaterThan(-1);
+  await expect
+    .poll(() => gapBelowHeader(page, 'Servicios de ARZA TECH para su empresa'))
+    .toBeGreaterThan(-1);
   await page.goForward();
   await expect(page).toHaveURL(/#recursos$/);
 });

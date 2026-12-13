@@ -1,7 +1,6 @@
 import { SITE_SERVICES } from '@arza/contracts';
 import { Button } from '@arza/ui';
 import {
-  ArrowDown,
   ArrowRight,
   ArrowUpRight,
   Cloud,
@@ -22,20 +21,12 @@ import { SERVICES, quoteHref, sectionHref } from './site-content';
 
 export function SectionHeading(props: {
   readonly id: string;
-  readonly eyebrow: string;
   readonly title: string;
-  /** Sobre el panel de marca (siempre oscuro), el antetítulo va en el azul claro de la marca. */
-  readonly onPanel?: boolean;
   readonly children?: ReactNode;
 }): JSX.Element {
   return (
-    <div className="flex flex-col gap-3">
-      <span
-        className={`text-xs font-medium tracking-[0.12em] uppercase ${props.onPanel === true ? 'text-brand-accent' : 'text-primary'}`}
-      >
-        {props.eyebrow}
-      </span>
-      <h2 id={props.id} className="text-title">
+    <div className="flex flex-col gap-4">
+      <h2 id={props.id} className="text-title text-balance">
         {props.title}
       </h2>
       {props.children}
@@ -58,7 +49,7 @@ function HomeShortcuts(): JSX.Element {
           <li key={shortcut.label}>
             <Link
               href={shortcut.href}
-              className="flex min-h-14 items-center justify-between gap-2 px-1 py-3 text-sm font-medium transition-colors duration-200 hover:text-primary lg:px-3"
+              className="site-press flex min-h-14 items-center justify-between gap-2 px-1 py-3 text-sm font-medium hover:text-primary lg:px-3"
             >
               {shortcut.label}
               <ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -72,32 +63,29 @@ function HomeShortcuts(): JSX.Element {
 
 export function Hero(): JSX.Element {
   return (
-    <section aria-labelledby="portada" className="border-b">
-      <div className="site-frame grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
-        <div className="flex flex-col gap-6">
-          <span className="text-xs font-medium tracking-[0.12em] text-primary uppercase">
-            ARZA ONE · Plataforma empresarial
-          </span>
-          <h1 id="portada" className="text-display">
-            Gestione su operación en un solo lugar.
-          </h1>
-          <p className="max-w-xl text-lg text-muted-foreground">
-            Conecte proyectos, documentos, clientes y aprobaciones. Si necesita una solución a la
-            medida, el equipo de ARZA TECH puede acompañarle.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <Link href={sectionHref('plataforma')}>
-                Explorar la plataforma
-                <ArrowDown aria-hidden="true" />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link href={sectionHref('cotizar')}>Solicitar cotización</Link>
-            </Button>
-          </div>
+    <section aria-labelledby="portada" className="site-aurora relative overflow-hidden border-b">
+      <div className="site-frame flex flex-col items-center pt-12 text-center sm:pt-20">
+        <h1 id="portada" className="site-enter site-display max-w-[21ch]">
+          Gestione su operación en un solo lugar.
+        </h1>
+        <p className="site-enter mt-6 max-w-2xl text-lg text-pretty text-muted-foreground [--enter-delay:90ms] sm:text-xl">
+          Documentos, proyectos, clientes, contratos, talento humano y SST en una plataforma hecha
+          para Colombia: permisos por cargo, trazabilidad y plazos en días hábiles.
+        </p>
+        <div className="site-enter mt-9 flex w-full flex-col justify-center gap-3 [--enter-delay:170ms] min-[30rem]:w-auto min-[30rem]:flex-row">
+          <Button className="site-press rounded-full px-7" asChild size="lg">
+            <Link href={quoteHref('saas')}>
+              Solicitar demostración
+              <ArrowRight aria-hidden="true" />
+            </Link>
+          </Button>
+          <Button className="site-press rounded-full px-7" asChild size="lg" variant="outline">
+            <Link href={sectionHref('cotizar')}>Cotizar un proyecto</Link>
+          </Button>
         </div>
-        <HeroPreview />
+        <div className="site-enter site-stage site-stage-cut relative mt-12 w-full max-w-6xl [--enter-delay:260ms] sm:mt-16">
+          <HeroPreview />
+        </div>
       </div>
       <HomeShortcuts />
     </section>
@@ -106,7 +94,7 @@ export function Hero(): JSX.Element {
 
 const SERVICE_ICONS: readonly LucideIcon[] = [Code2, Lightbulb, Cloud, Database, Wrench];
 
-function ServiceCard(props: {
+function ServiceRow(props: {
   readonly icon: LucideIcon;
   readonly title: string;
   readonly text: string;
@@ -114,16 +102,20 @@ function ServiceCard(props: {
 }): JSX.Element {
   const Icon = props.icon;
   return (
-    <li className="flex flex-col gap-3 rounded-xl border bg-card p-5 transition-colors duration-200 focus-within:border-primary hover:border-primary">
-      <Icon aria-hidden="true" className="size-5 text-primary" />
-      <h3 className="font-medium">{props.title}</h3>
-      <p className="flex-1 text-sm text-muted-foreground">{props.text}</p>
+    <li className="site-row group relative grid grid-cols-[auto_1fr] items-start gap-x-5 gap-y-1 py-6 sm:grid-cols-[auto_1fr_auto] sm:items-center">
+      <span className="row-span-2 grid size-11 place-items-center rounded-xl border bg-card text-primary sm:row-span-1">
+        <Icon aria-hidden="true" className="size-5" />
+      </span>
+      <div className="flex flex-col gap-1">
+        <h3 className="text-card-title">{props.title}</h3>
+        <p className="text-muted-foreground">{props.text}</p>
+      </div>
       <Link
         href={props.href}
-        className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary hover:underline"
+        className="site-link inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary after:absolute after:inset-0 sm:self-center"
       >
         Cotizar<span className="sr-only"> {props.title}</span>
-        <ArrowRight aria-hidden="true" className="size-4" />
+        <ArrowRight aria-hidden="true" className="site-arrow size-4" />
       </Link>
     </li>
   );
@@ -131,34 +123,30 @@ function ServiceCard(props: {
 
 export function ServicesSection(): JSX.Element {
   return (
-    <section
-      aria-labelledby="servicios-titulo"
-      id="servicios"
-      className="site-frame flex flex-col gap-8 py-16 sm:py-20"
-    >
-      <SectionHeading
-        id="servicios-titulo"
-        eyebrow="Servicios de ARZA TECH"
-        title="Soluciones para su empresa"
-      >
-        <p className="max-w-2xl text-muted-foreground">
-          Ingeniería documentada y acompañamiento de principio a fin para empresas colombianas.
-        </p>
-      </SectionHeading>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {SERVICES.map((service, index) => (
-          <ServiceCard
-            key={service.key}
-            icon={SERVICE_ICONS[index] ?? Code2}
-            title={SITE_SERVICES[service.key]}
-            text={service.text}
-            href={quoteHref(service.key)}
-          />
-        ))}
-      </ul>
-      <Button asChild variant="outline" className="self-start">
-        <Link href={sectionHref('contacto')}>Cuéntenos sobre su proyecto</Link>
-      </Button>
+    <section aria-labelledby="servicios-titulo" id="servicios" className="py-20 sm:py-28">
+      <div className="site-frame grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div className="flex flex-col gap-6 lg:sticky lg:top-[calc(var(--site-header-height,4.5rem)+3rem)] lg:self-start">
+          <SectionHeading id="servicios-titulo" title="Servicios de ARZA TECH para su empresa">
+            <p className="max-w-md text-lg text-muted-foreground">
+              Ingeniería documentada y acompañamiento de principio a fin para empresas colombianas.
+            </p>
+          </SectionHeading>
+          <Button asChild variant="outline" className="site-press self-start rounded-full">
+            <Link href={sectionHref('contacto')}>Cuéntenos sobre su proyecto</Link>
+          </Button>
+        </div>
+        <ul className="divide-y border-y">
+          {SERVICES.map((service, index) => (
+            <ServiceRow
+              key={service.key}
+              icon={SERVICE_ICONS[index] ?? Code2}
+              title={SITE_SERVICES[service.key]}
+              text={service.text}
+              href={quoteHref(service.key)}
+            />
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

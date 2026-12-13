@@ -8,6 +8,7 @@ import {
   CalendarDays,
   ChartLine,
   ClipboardList,
+  Contact,
   Columns3,
   Download,
   FilePlus,
@@ -158,6 +159,7 @@ const PRIVACY = [
 
 const WEBSITE = [
   sub(WEBSITE_PATHS.pages, 'Páginas', FileText, 'web.page.manage'),
+  sub(WEBSITE_PATHS.profile, 'Datos de la empresa', Contact, 'web.page.manage'),
   sub(WEBSITE_PATHS.projects, 'Proyectos', FolderKanban, 'web.entry.read'),
   sub(WEBSITE_PATHS.news, 'Noticias', Megaphone, 'web.entry.read'),
   sub(WEBSITE_PATHS.faq, 'Preguntas frecuentes', CircleQuestionMark, 'web.entry.read'),

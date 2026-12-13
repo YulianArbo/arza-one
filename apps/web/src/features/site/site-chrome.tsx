@@ -10,13 +10,13 @@ import {
   LEGAL_TEXTS,
   SITE_CAMPAIGNS,
   SITE_ENTRY_PATHS,
-  SOCIAL_NETWORKS,
   legalPath,
   sectionHref,
   siteNav,
   type SiteCampaign,
 } from './site-content';
 import { SiteHeaderBar } from './site-nav';
+import { CompanyLine, SocialLinks } from './site-profile';
 
 // Encabezado y pie de la vitrina (B22A; B22B; ajuste de la vitrina, 12/2026): barra de campaña
 // solo con una campaña aprobada, menú principal y pie de cinco grupos que identifica a la empresa
@@ -49,46 +49,6 @@ export function SiteHeader(): JSX.Element {
         }
       />
     </header>
-  );
-}
-
-function SocialIcon({ path }: { readonly path: string }): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-4"
-    >
-      <path d={path} />
-    </svg>
-  );
-}
-
-/** Redes de la empresa con su perfil oficial; las que aún no lo tienen no se muestran. */
-function SocialLinks(): JSX.Element | null {
-  const linked = SOCIAL_NETWORKS.filter((network) => network.url !== null);
-  if (linked.length === 0) return null;
-  return (
-    <ul aria-label="Redes sociales" className="flex flex-wrap gap-2">
-      {linked.map((network) => (
-        <li key={network.name}>
-          <a
-            href={network.url ?? undefined}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="inline-flex size-11 items-center justify-center rounded-full border text-muted-foreground hover-invert"
-          >
-            <SocialIcon path={network.icon} />
-            <span className="sr-only">{`${network.name} (se abre en otra pestaña)`}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -159,10 +119,7 @@ function FooterColumns(): JSX.Element {
 function FooterIdentity(): JSX.Element {
   return (
     <div className="site-frame flex flex-col gap-3 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-      <p>
-        © {new Date().getFullYear()} {COMPANY.legalName} · NIT {COMPANY.taxId} · {COMPANY.address} ·{' '}
-        {COMPANY.email} · {COMPANY.phone}
-      </p>
+      <CompanyLine />
       <a
         href="#inicio"
         className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-foreground hover:text-primary"

@@ -47,6 +47,18 @@ export class SiteScenario extends CrmScenario {
       .set('X-Forwarded-For', freshIp());
   }
 
+  /** PUT con sesión y, si se da, If-Match. */
+  putProfile(path: string, session: SignedIn, body: object, version?: number): request.Test {
+    let call = request(this.app.getHttpServer())
+      .put(path)
+      .set('Origin', WEB_ORIGIN)
+      .set('X-Forwarded-For', freshIp())
+      .set('Cookie', session.cookie)
+      .set('X-CSRF-Token', session.session.csrf_token);
+    if (version !== undefined) call = call.set('If-Match', `"${String(version)}"`);
+    return call.send(body);
+  }
+
   /** POST con If-Match. */
   act(path: string, session: SignedIn, version: number, body: object = {}): request.Test {
     return this.post(path, session, body).set('If-Match', `"${String(version)}"`);

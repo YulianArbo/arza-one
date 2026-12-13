@@ -6,7 +6,7 @@ import { runTenantExportWork, runTenantPurgeWork } from '../../../src/modules/te
 import { OPERATOR_TENANT_ID } from '../../../src/platform/database/operator-tenant.js';
 import { storage } from '../doc/support/file-scenario.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
-import { createUser, uniqueEmail } from '../iam/support/iam-fixtures.js';
+import { createUser, tenantScope, uniqueEmail } from '../iam/support/iam-fixtures.js';
 import { createTenant, newTestTenant, type TestTenant } from '../support/integration-database.js';
 import {
   catalogTables,
@@ -57,9 +57,18 @@ async function scheduleDeletion(op: Person, doomed: TestTenant): Promise<void> {
   expect(asked.status, asked.text).toBe(201);
 }
 
+/** Datos públicos de contacto ficticios de cada empresa. */
+async function seedSiteProfile(tenantId: string): Promise<void> {
+  await tenantScope(
+    s.db,
+    tenantId,
+  )((tx) => tx.webSiteProfile.create({ data: { tenantId, email: 'contacto@ejemplo.test' } }));
+}
+
 describe('eliminación definitiva', () => {
   it('antes del plazo no se borra nada; después, todo lo de la empresa y nada más', async () => {
     const doomed = await doomedTenant();
+    await Promise.all([seedSiteProfile(doomed.id), seedSiteProfile(s.tenant.id)]);
     const op = await operator(s, 'operador-elimina');
     await scheduleDeletion(op, doomed);
     const tables = await catalogTables();
@@ -67,6 +76,7 @@ describe('eliminación definitiva', () => {
 
     await runTenantPurgeWork(workDeps(s, later(s, 1)));
     expect((await card(s, op, doomed.id)).status).toBe('suspended');
+    expect((await rowCounts(doomed.id, ['web_site_profiles'])).get('web_site_profiles')).toBe(1);
 
     await runTenantPurgeWork(workDeps(s, later(s, 31)));
     const closed = await card(s, op, doomed.id);

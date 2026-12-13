@@ -1,66 +1,93 @@
 import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
-// Vista ilustrativa de ARZA ONE en la portada (ajuste de la vitrina, 12/2026). Dibujada con HTML y
-// CSS, sin imágenes; los datos son de ejemplo y nada en ella es un control activo, así que el
-// dibujo se oculta a los lectores de pantalla y la figura se describe con su título.
+import { AppFrame } from './app-frame';
 
-const MENU = ['Su jornada', 'Proyectos', 'Documentos', 'Comercial', 'Aprobaciones'] as const;
+// Vista de ARZA ONE en la portada (vitrina inmersiva, E2, 12/2026): la pantalla «Su jornada»
+// dibujada con HTML y CSS dentro del marco de la aplicación. Datos de ejemplo, sin controles.
+
+const MENU = [
+  'Su jornada',
+  'Documentos',
+  'Proyectos',
+  'Comercial',
+  'Talento humano',
+  'SST',
+  'Calidad',
+] as const;
+
+const FIGURES = [
+  { label: 'Proyectos en curso', value: '3', note: '1 vence esta semana' },
+  { label: 'Documentos por revisar', value: '2', note: 'Manual de calidad' },
+  { label: 'Aprobaciones', value: '1', note: 'Orden de compra' },
+  { label: 'PQRSF abiertas', value: '4', note: 'Plazo en días hábiles' },
+] as const;
 
 /** Tareas cerradas por día en la semana de ejemplo, como alto relativo de cada barra. */
-const BARS = [
-  { day: 'lunes', height: 34 },
-  { day: 'martes', height: 52 },
-  { day: 'miércoles', height: 44 },
-  { day: 'jueves', height: 66 },
-  { day: 'viernes', height: 58 },
-  { day: 'sábado', height: 80 },
-  { day: 'hoy', height: 94 },
+const BARS = [34, 52, 44, 66, 58, 80, 94] as const;
+
+const PENDING = [
+  { label: 'Firmar contrato de soporte', area: 'Contratos', status: 'Hoy', tone: 'warning' },
+  {
+    label: 'Aprobar procedimiento de compras',
+    area: 'Documentos',
+    status: 'Por aprobar',
+    tone: 'info',
+  },
+  {
+    label: 'Responder petición radicada',
+    area: 'PQRSF',
+    status: '3 días hábiles',
+    tone: 'neutral',
+  },
+  { label: 'Cerrar acta de entrega', area: 'Proyectos', status: 'Lista', tone: 'success' },
 ] as const;
 
-const ROWS = [
-  { label: 'Proyectos', status: '3 en curso', tone: 'info' },
-  { label: 'Documentos', status: '2 por revisar', tone: 'warning' },
-  { label: 'Aprobaciones', status: '1 pendiente', tone: 'neutral' },
-] as const;
-
-function PreviewMenu(): JSX.Element {
+function Figures(): JSX.Element {
   return (
-    <ul className="hidden w-32 shrink-0 flex-col gap-1 border-r p-3 text-xs text-muted-foreground min-[30rem]:flex">
-      {MENU.map((item, index) => (
-        <li
-          key={item}
-          className={
-            index === 0 ? 'rounded-md bg-muted px-2 py-1.5 font-medium text-primary' : 'px-2 py-1.5'
-          }
-        >
-          {item}
+    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {FIGURES.map((figure) => (
+        <li key={figure.label} className="flex flex-col gap-1 rounded-xl border bg-background p-3">
+          <span className="text-xs text-muted-foreground">{figure.label}</span>
+          <span className="font-heading text-2xl font-bold tracking-tight">{figure.value}</span>
+          <span className="truncate text-xs text-muted-foreground">{figure.note}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-function PreviewBody(): JSX.Element {
+function Week(): JSX.Element {
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 p-4">
-      <p className="font-heading text-base font-semibold text-foreground">Su jornada</p>
-      <div className="flex h-16 items-end gap-1.5 border-b pb-2">
-        {BARS.map((bar) => (
+    <div className="hidden flex-col gap-3 rounded-xl border bg-background p-4 md:flex">
+      <span className="text-xs font-medium">Tareas cerradas esta semana</span>
+      <div className="flex h-28 items-end gap-2">
+        {BARS.map((height, index) => (
           <span
-            key={bar.day}
-            style={{ height: `${String(bar.height)}%` }}
-            className={`flex-1 rounded-sm animate-grow ${bar.day === 'hoy' ? 'bg-action' : 'bg-primary/40'}`}
+            key={String(index)}
+            style={{ height: `${String(height)}%` }}
+            className={`flex-1 rounded-sm ${index === BARS.length - 1 ? 'bg-action' : 'bg-primary/30'}`}
           />
         ))}
       </div>
-      <ul className="flex flex-col gap-2">
-        {ROWS.map((row) => (
+    </div>
+  );
+}
+
+function Pending(): JSX.Element {
+  return (
+    <div className="flex min-w-0 flex-col rounded-xl border bg-background">
+      <span className="border-b px-4 py-2.5 text-xs font-medium">Pendientes de hoy</span>
+      <ul className="divide-y">
+        {PENDING.map((row) => (
           <li
             key={row.label}
-            className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2.5 text-sm"
+            className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm"
           >
-            <span className="truncate">{row.label}</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate">{row.label}</span>
+              <span className="text-xs text-muted-foreground">{row.area}</span>
+            </span>
             <Badge tone={row.tone} className="shrink-0">
               {row.status}
             </Badge>
@@ -73,20 +100,15 @@ function PreviewBody(): JSX.Element {
 
 export function HeroPreview(): JSX.Element {
   return (
-    <figure
-      aria-labelledby="vista-ilustrativa"
-      className="overflow-hidden rounded-xl border bg-card animate-enter"
-    >
-      <figcaption className="flex items-center justify-between gap-3 border-b px-4 py-3 text-sm">
-        <span className="font-semibold">ARZA ONE</span>
-        <span id="vista-ilustrativa" className="text-xs text-muted-foreground">
-          Vista ilustrativa con datos de ejemplo
-        </span>
-      </figcaption>
-      <div aria-hidden="true" className="flex">
-        <PreviewMenu />
-        <PreviewBody />
+    <AppFrame label="ARZA ONE con datos de ejemplo" screen="Su jornada" menu={MENU} active={0}>
+      <div className="flex flex-col gap-4 p-4 sm:p-5">
+        <p className="font-heading text-lg font-semibold">Buenos días, Laura</p>
+        <Figures />
+        <div className="grid min-w-0 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <Week />
+          <Pending />
+        </div>
       </div>
-    </figure>
+    </AppFrame>
   );
 }

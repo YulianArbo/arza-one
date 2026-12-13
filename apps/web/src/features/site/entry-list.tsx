@@ -6,8 +6,9 @@ import {
   type EntryKind,
   type PublicEntrySummary,
 } from '@arza/contracts';
-import { Button, LoadingState } from '@arza/ui';
+import { LoadingState } from '@arza/ui';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
@@ -15,7 +16,6 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDayOf } from '../../lib/format/date-time';
 import { EntryImage } from './entry-article';
 import { SITE_ENTRY_PATHS, entryImagePath } from './site-content';
-import { SectionHeading } from './site-sections';
 
 // Proyectos y noticias publicados (B49, E6): los primeros en la portada y todos en su página.
 
@@ -48,7 +48,7 @@ function usePublicEntries(
 
 function EntryCard({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
   return (
-    <div className="relative flex h-full flex-col gap-3 rounded-xl border bg-card p-5 focus-within:border-primary hover:border-primary">
+    <div className="site-lift relative flex h-full flex-col gap-3 rounded-2xl border bg-card p-5 focus-within:border-primary">
       {entry.image_alt === null ? null : (
         <EntryImage path={entryImagePath(entry.id)} alt={entry.image_alt} />
       )}
@@ -69,21 +69,29 @@ function EntryCard({ entry }: { readonly entry: PublicEntrySummary }): JSX.Eleme
   );
 }
 
+function EntryList(props: {
+  readonly kind: EntryKind;
+  readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
+}): JSX.Element {
+  return <EntryGrid {...props} columns="flex flex-col gap-4" />;
+}
+
 function EntryGrid(props: {
   readonly kind: EntryKind;
   readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
+  readonly columns?: string;
 }): JSX.Element {
   const { data, isError } = props.query;
   if (data === undefined && !isError) return <LoadingState label="Cargando" />;
   if (data === undefined || data.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
+      <p className="rounded-2xl border bg-card p-6 text-muted-foreground">
         {isError ? ERROR : EMPTY[props.kind]}
       </p>
     );
   }
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className={props.columns ?? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
       {data.map((entry) => (
         <li key={entry.id}>
           <EntryCard entry={entry} />
@@ -93,27 +101,28 @@ function EntryGrid(props: {
   );
 }
 
-/** Los primeros de cada clase, en la portada del sitio. */
+/** Los primeros de cada clase, en la portada del sitio, dentro de «Recursos». */
 export function EntriesSection(props: {
   readonly kind: EntryKind;
   readonly id: string;
-  readonly eyebrow: string;
   readonly title: string;
   readonly allLabel: string;
 }): JSX.Element {
   const query = usePublicEntries(props.kind, HOME_LIMIT);
   return (
-    <section
-      aria-labelledby={`${props.id}-titulo`}
-      id={props.id}
-      className="site-frame flex flex-col gap-6 py-12 sm:py-16"
-    >
-      <SectionHeading id={`${props.id}-titulo`} eyebrow={props.eyebrow} title={props.title} />
-      <EntryGrid kind={props.kind} query={query} />
+    <section aria-labelledby={`${props.id}-titulo`} id={props.id} className="flex flex-col gap-6">
+      <h2 id={`${props.id}-titulo`} className="text-section">
+        {props.title}
+      </h2>
+      <EntryList kind={props.kind} query={query} />
       {(query.data?.length ?? 0) === 0 ? null : (
-        <Button asChild variant="outline" className="self-start">
-          <Link href={SITE_ENTRY_PATHS[props.kind]}>{props.allLabel}</Link>
-        </Button>
+        <Link
+          href={SITE_ENTRY_PATHS[props.kind]}
+          className="site-link inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary"
+        >
+          {props.allLabel}
+          <ArrowRight aria-hidden="true" className="site-arrow size-4" />
+        </Link>
       )}
     </section>
   );
