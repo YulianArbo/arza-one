@@ -1,4 +1,4 @@
-import type { Prisma, User } from '../../../generated/prisma/client.js';
+import type { User } from '../../../generated/prisma/client.js';
 import { recordAuditEvent, recordSecurityEvent } from '../../../platform/audit/audit-recorder.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
@@ -7,6 +7,7 @@ import { revokeAllSessions } from '../infrastructure/accounts-store.js';
 import { clearFactor, revokeRecoveryCodes } from '../infrastructure/second-factor-store.js';
 import { userStateInvalid } from './access-messages.js';
 import { recordPermissionChange } from './permission-change.js';
+import { isLastPlatformAdmin } from './platform-admins.js';
 
 // Piezas comunes de inactivar y reactivar cuentas (B51, E2, decisiones 2 y 6). Reactivar devuelve
 // la misma cuenta como invitada: sin contraseña, sin segundo factor y sin roles.
@@ -42,35 +43,13 @@ export async function recordStatusAlert(
   });
 }
 
-/** Rol que administra la plataforma: siempre debe quedar al menos una cuenta que lo tenga. */
-const PLATFORM_ADMIN_ROLE = 'ADMIN_PLATAFORMA';
-
-function inForce(at: Date): Prisma.UserRoleWhereInput {
-  return {
-    revokedAt: null,
-    deletedAt: null,
-    validFrom: { lte: at },
-    OR: [{ validUntil: null }, { validUntil: { gt: at } }],
-  };
-}
-
 /** Rechaza dejar a la empresa sin ninguna cuenta vigente que administre la plataforma. */
 export async function keepOnePlatformAdmin(
   tx: TenantTransaction,
   user: User,
   at: Date,
 ): Promise<void> {
-  const role = { code: PLATFORM_ADMIN_ROLE, deletedAt: null };
-  const holds = await tx.userRole.count({ where: { userId: user.id, role, ...inForce(at) } });
-  if (holds === 0) return;
-  const others = await tx.userRole.count({
-    where: {
-      role,
-      ...inForce(at),
-      user: { id: { not: user.id }, status: { in: ['active', 'locked'] }, deletedAt: null },
-    },
-  });
-  if (others === 0) {
+  if (await isLastPlatformAdmin(tx, { tenantId: user.tenantId, userId: user.id }, at)) {
     throw userStateInvalid(
       'Es la última cuenta que administra la plataforma. Asigne ese rol a otra persona antes de inactivarla.',
     );

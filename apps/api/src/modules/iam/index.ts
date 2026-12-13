@@ -96,6 +96,12 @@ export {
 export { AccountNotifier } from './application/account-notifier.js';
 export { PasswordSetter } from './application/password-setter.js';
 export { revokeEmployeeAccess, type AccessRevocation } from './application/offboarding-access.js';
+export {
+  alertLastPlatformAdminKept,
+  isLastPlatformAdmin,
+  LAST_PLATFORM_ADMIN_KEPT,
+  type PlatformAdminAccount,
+} from './application/platform-admins.js';
 export { accessFigures, type AccessFigureRow } from './application/access-figures.js';
 export { TENANT_GATE, tenantSuspended, type TenantGate } from './application/tenant-gate.js';
 export {

@@ -1,13 +1,17 @@
+import type { HrEmployee } from '../../../generated/prisma/client.js';
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { bogotaToday, fromCalendarDate } from '../../core/index.js';
+import { alertLastPlatformAdminKept, isLastPlatformAdmin } from '../../iam/index.js';
 import { applyTermination } from './offboarding-termination.js';
 
 // Trabajo diario de Talento humano (B36), a las 0:05 de Colombia: las ausencias aprobadas cuyo
 // último día ya pasó quedan «disfrutadas» (ficha 17.13) y los retiros cuyo último día laborado
-// terminó desactivan la cuenta y cierran las sesiones (numeral 15.1, decisión 9).
+// terminó desactivan la cuenta y cierran las sesiones (numeral 15.1, decisión 9). Si la cuenta es
+// la última que administra la plataforma, el retiro espera y se avisa a la administración y la
+// Dirección (hallazgo T1 de la revisión de seguridad del 13/12/2026).
 
 interface DailyWorkDeps {
   readonly database: Pick<DatabaseService, 'withTenant' | 'withoutTenant'>;
@@ -56,10 +60,26 @@ async function markTaken(
   return due.length;
 }
 
-async function closeAccounts(
+interface DayScope {
+  readonly tenantId: string;
+  readonly today: string;
+  readonly at: Date;
+}
+
+/** Verdadero si la cuenta es la última que administra la plataforma; en ese caso deja la alerta. */
+async function keptAsLastAdmin(
   tx: TenantTransaction,
-  scope: { readonly tenantId: string; readonly today: string; readonly at: Date },
-): Promise<number> {
+  scope: DayScope,
+  employee: HrEmployee,
+): Promise<boolean> {
+  if (employee.userId === null) return false;
+  const account = { tenantId: scope.tenantId, userId: employee.userId };
+  if (!(await isLastPlatformAdmin(tx, account, scope.at))) return false;
+  await alertLastPlatformAdminKept(tx, account, scope.at);
+  return true;
+}
+
+async function closeAccounts(tx: TenantTransaction, scope: DayScope): Promise<number> {
   const due = await tx.hrOffboarding.findMany({
     where: {
       status: 'in_progress',
@@ -69,11 +89,14 @@ async function closeAccounts(
     },
     include: { employee: true },
   });
+  let closed = 0;
   for (const offboarding of due) {
+    if (await keptAsLastAdmin(tx, scope, offboarding.employee)) continue;
     const actor = { tenantId: scope.tenantId, userId: null, at: scope.at, meta: null };
     await applyTermination(tx, actor, offboarding, offboarding.employee);
+    closed += 1;
   }
-  return due.length;
+  return closed;
 }
 
 /** Recorre las empresas con trabajo pendiente; cada empresa en su propia transacción. */
