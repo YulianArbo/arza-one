@@ -145,8 +145,7 @@ indica; texto completo en [B51.md](B51.md):
 - **Validación jurídica:** el 13/12/2026 la hizo Claude (IA), autorizada por el representante
   legal, que asumió el riesgo de no contar con abogado. No es una revisión independiente. Registro,
   correcciones y riesgos que quedan en
-  [B51-revision-legal.md](../revisiones/B51-revision-legal.md). Queda la decisión sobre el efecto
-  de impugnar un despido.
+  [B51-revision-legal.md](../revisiones/B51-revision-legal.md). El representante legal decidió que el despido impugnado produce efectos desde su notificación.
 - **Validación de SST:** el 13/12/2026 la hizo Claude (IA), con la misma autorización y el mismo
   riesgo asumido. No es una revisión independiente. Registro en
   [B51-revision-sst.md](../revisiones/B51-revision-sst.md). El diseño del SG-SST sigue

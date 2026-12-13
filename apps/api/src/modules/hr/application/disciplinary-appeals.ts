@@ -23,7 +23,8 @@ import { stageDocument } from './disciplinary-staging.js';
 
 // Impugnación de la decisión disciplinaria (B51, E6.2, decisión 55). El colaborador impugna desde
 // «Mi espacio» dentro de los cinco días hábiles siguientes a la decisión, con sus razones y sus
-// pruebas; mientras se resuelve, la sanción no se aplica. La Dirección la resuelve con una
+// pruebas; mientras se resuelve, la sanción no se aplica, salvo el despido, que produce efectos
+// desde su notificación (decisión del representante legal del 13/12/2026). La Dirección la resuelve con una
 // respuesta motivada, y nunca la persona que decidió el caso. La respuesta confirma la decisión, la
 // cambia por una sanción más leve o la revoca: nunca agrava la sanción impugnada, porque nadie
 // puede salir peor por defenderse. Si la sanción que queda es una suspensión, empieza otra vez

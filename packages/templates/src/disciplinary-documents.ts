@@ -180,8 +180,15 @@ function decisionOutcome(doc: DecisionDocument): string {
       : '',
     '<h2>Impugnación</h2>',
     p(
-      'Puede impugnar esta decisión por escrito dentro de los cinco (5) días hábiles siguientes a su notificación, ante Talento humano. La resolverá una persona distinta de quien la tomó. Mientras se resuelve, la sanción no se aplica.',
+      'Puede impugnar esta decisión por escrito dentro de los cinco (5) días hábiles siguientes a su notificación, ante Talento humano. La resolverá una persona distinta de quien la tomó.',
     ),
+    // Decisión del representante legal del 13/12/2026: el despido produce efectos desde su
+    // notificación; las demás sanciones esperan a que se resuelva la impugnación.
+    doc.dismissal
+      ? p(
+          'La terminación produce efectos desde su notificación, aunque usted la impugne. Si la impugnación prospera, la terminación queda sin efecto y se le reintegra a su cargo con el pago de los salarios y prestaciones dejados de recibir.',
+        )
+      : p('Mientras se resuelve, la sanción no se aplica.'),
   ].join('');
 }
 

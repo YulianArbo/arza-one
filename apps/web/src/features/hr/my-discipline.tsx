@@ -142,7 +142,7 @@ function Appeal({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element |
       allowed
       label="Impugnar la decisión"
       title={`Impugnación · ${item.code}`}
-      description={`Puede impugnarla una sola vez, hasta el ${formatDate(until)}. La resolverá la Dirección, una persona distinta de quien decidió; mientras tanto, la sanción no se aplica.`}
+      description={`Puede impugnarla una sola vez, hasta el ${formatDate(until)}. La resolverá la Dirección, una persona distinta de quien decidió; ${item.decision === 'dismissal' ? 'la terminación produce efectos desde su notificación y, si la impugnación prospera, se le reintegra.' : 'mientras tanto, la sanción no se aplica.'}`}
       fields={[{ key: 'reasons', label: 'Por qué no está de acuerdo', type: 'textarea' }]}
       attachments={[
         {

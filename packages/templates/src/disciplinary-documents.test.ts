@@ -71,12 +71,15 @@ describe('decisión', () => {
     expect(html).toContain('Se impone llamado de atención escrito.');
     expect(html).toContain('cinco (5) días hábiles');
     expect(html).not.toContain('artículo 62');
+    expect(html).toContain('Mientras se resuelve, la sanción no se aplica.');
   });
 
   it('la terminación cita el parágrafo del artículo 62', () => {
     const html = decisionBody({ ...base, dismissal: true });
     expect(html).toContain('literal A del artículo 62');
     expect(html).toContain('no podrán alegarse motivos distintos');
+    expect(html).toContain('La terminación produce efectos desde su notificación');
+    expect(html).not.toContain('la sanción no se aplica');
   });
 
   it('el archivo no deja anotación ni sanción', () => {
