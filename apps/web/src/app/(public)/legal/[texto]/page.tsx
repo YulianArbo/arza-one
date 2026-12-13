@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import type { JSX } from 'react';
 
 import { LegalTextView } from '../../../../features/site/public-content';
-import { LEGAL_TEXTS } from '../../../../features/site/site-content';
+import { COMPANY, LEGAL_TEXTS } from '../../../../features/site/site-content';
 
 // Textos legales del sitio (numeral 20.2): la versión publicada y aprobada (B41). Si todavía no hay
 // una publicada, la página lo dice y no muestra un texto provisional que pueda tomarse por vigente.
@@ -20,7 +20,11 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const slug = (await params).texto;
-  return { title: LEGAL_TEXTS.find((text) => text.slug === slug)?.title ?? 'Texto legal' };
+  const title = LEGAL_TEXTS.find((text) => text.slug === slug)?.title ?? 'Texto legal';
+  return {
+    title,
+    description: `${title} de ${COMPANY.legalName} para su sitio y la plataforma ARZA ONE.`,
+  };
 }
 
 export default async function LegalTextPage({ params }: Props): Promise<JSX.Element> {

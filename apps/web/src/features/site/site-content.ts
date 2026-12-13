@@ -10,6 +10,13 @@ import type { EntryKind, SiteContentKind, SiteService, SiteSocialNetwork } from 
  */
 export const COMPANY = { legalName: 'ARZA TECH S.A.S.' } as const;
 
+/** Título y resumen de la portada para buscadores y para la tarjeta al compartir el enlace. */
+export const SITE_SUMMARY = {
+  title: 'ARZA ONE · Gestione su operación en un solo lugar',
+  description:
+    'Documentos, proyectos, clientes, contratos, talento humano y SST en una plataforma hecha para Colombia, de ARZA TECH S.A.S.',
+} as const;
+
 export interface SocialNetwork {
   /** Red en los datos de la empresa; «whatsapp» se arma con el número. */
   readonly key: SiteSocialNetwork | 'whatsapp';

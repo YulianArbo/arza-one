@@ -92,13 +92,18 @@ it('el mapa del sitio incluye solo lo publicado', async () => {
     .fn<typeof fetch>()
     .mockResolvedValueOnce(json({ data: [] }))
     .mockResolvedValueOnce(json({ data: [NEWS] }))
-    .mockResolvedValueOnce(json({ data: [] }));
-  const map = await siteMapEntries('https://sitio.test', API, fetcher);
-  expect(map.map((item) => item.url)).toEqual([
+    .mockResolvedValueOnce(json({ data: [] }))
+    .mockResolvedValueOnce(json({ data: [{ slug: 'nosotros', title: 'Nosotros' }] }));
+  const urls = (await siteMapEntries('https://sitio.test', API, fetcher)).map((item) => item.url);
+  expect(urls.slice(0, 6)).toEqual([
     'https://sitio.test/',
     'https://sitio.test/proyectos',
     'https://sitio.test/noticias',
     'https://sitio.test/preguntas-frecuentes',
-    'https://sitio.test/noticias/feria-ficticia',
+    'https://sitio.test/pqrsf',
+    'https://sitio.test/derechos-del-titular',
   ]);
+  expect(urls).toContain('https://sitio.test/legal/privacidad');
+  expect(urls).toContain('https://sitio.test/nosotros');
+  expect(urls.at(-1)).toBe('https://sitio.test/noticias/feria-ficticia');
 });

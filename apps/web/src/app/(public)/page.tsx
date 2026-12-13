@@ -1,11 +1,17 @@
+import type { Metadata } from 'next';
 import type { JSX } from 'react';
 
 import { CampaignsSection, CareSection, ResourcesSection } from '../../features/site/care-sections';
 import { EntriesSection } from '../../features/site/entry-list';
 import { PlatformShowcase } from '../../features/site/platform-showcase';
 import { AccessBand, ContactSection, QuoteSection } from '../../features/site/service-sections';
-import { SITE_CAMPAIGNS } from '../../features/site/site-content';
+import { SITE_CAMPAIGNS, SITE_SUMMARY } from '../../features/site/site-content';
 import { Hero, ServicesSection } from '../../features/site/site-sections';
+
+export const metadata: Metadata = {
+  title: { absolute: SITE_SUMMARY.title },
+  description: SITE_SUMMARY.description,
+};
 
 /**
  * Inicio de la vitrina (B22A; ajuste de la vitrina, 12/2026): ARZA ONE primero, luego los

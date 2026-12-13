@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
+import { SITE_PATH_HEADER } from './features/site/site-origin';
 import { apiOrigin, loadWebEnv } from './lib/config/web-env';
 import { buildContentSecurityPolicy } from './lib/security/security-headers';
 
@@ -19,6 +20,8 @@ export function proxy(request: NextRequest): NextResponse {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', policy);
+  // La ruta, sin parámetros, para la etiqueta canónica de la vitrina.
+  requestHeaders.set(SITE_PATH_HEADER, request.nextUrl.pathname);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', policy);

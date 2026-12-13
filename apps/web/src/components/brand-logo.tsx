@@ -53,3 +53,6 @@ export function BrandLogo({
     </svg>
   );
 }
+
+/** Trazos del logotipo para dibujarlo fuera del navegador, como en la tarjeta al compartir. */
+export const BRAND_LOGO_PATHS = { stripe: STRIPE, notch: NOTCH, arza: ARZA, one: ONE } as const;
