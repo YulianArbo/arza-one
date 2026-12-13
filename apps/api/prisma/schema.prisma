@@ -205,6 +205,7 @@ model Tenant {
   aiPrompts                AiPrompt[]
   aiRequests               AiRequest[]
   aiSiteDailyQuota         AiSiteDailyQuota?
+  aiUserDailyQuotas        AiUserDailyQuota[]
   aiIndexChunks            AiIndexChunk[]
   innIdeas                 InnIdea[]
   innRoadmapItems          InnRoadmapItem[]
@@ -6740,6 +6741,18 @@ model AiSiteDailyQuota {
   tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
 
   @@map("ai_site_daily_quotas")
+}
+
+/// Usos del asistente reservados hoy por cada persona (hallazgo A2 de la revisión del 13/12/2026).
+model AiUserDailyQuota {
+  tenantId String   @map("tenant_id") @db.Uuid
+  userId   String   @map("user_id") @db.Uuid
+  day      DateTime @db.Date
+  reserved Int
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@id([tenantId, userId])
+  @@map("ai_user_daily_quotas")
 }
 
 /// Fragmento del texto vigente de un documento para la búsqueda del asistente (B47, decisión 3).

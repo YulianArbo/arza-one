@@ -82,6 +82,23 @@ export async function consumeLink(
   return count === 1;
 }
 
+/**
+ * Vence todos los enlaces pendientes de la persona, de cualquier propósito, al desactivar su
+ * cuenta (hallazgo T2 de la revisión de seguridad del 13/12/2026). Así un enlace viejo no vuelve a
+ * servir si la cuenta se reactiva. Devuelve cuántos venció.
+ */
+export async function expireAllPendingLinks(
+  transaction: TenantTransaction,
+  userId: string,
+  now: Date,
+): Promise<number> {
+  const { count } = await transaction.token.updateMany({
+    where: { userId, usedAt: null, expiresAt: { gt: now } },
+    data: { expiresAt: now },
+  });
+  return count;
+}
+
 /** Vence los enlaces anteriores del mismo propósito: solo el último enviado sirve. */
 export async function expirePendingLinks(
   transaction: TenantTransaction,

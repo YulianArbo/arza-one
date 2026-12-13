@@ -1,14 +1,15 @@
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
-import { revokeAllSessions } from '../infrastructure/accounts-store.js';
+import { expireAllPendingLinks, revokeAllSessions } from '../infrastructure/accounts-store.js';
 import { userStateInvalid } from './access-messages.js';
 import { isLastPlatformAdmin } from './platform-admins.js';
 
 // Retiro del colaborador (numeral 15.1 «Retiro», B36 decisión 9): terminado el último día laborado,
-// la cuenta queda inactiva y se cierran todas sus sesiones. Lo pide Talento humano por este índice;
-// el trabajo diario lo hace solo, sin persona que actúe. Nunca desactiva la última cuenta que
-// administra la plataforma (hallazgo T1 de la revisión de seguridad del 13/12/2026).
+// la cuenta queda inactiva, se cierran todas sus sesiones y se vencen sus enlaces pendientes
+// (hallazgo T2). Lo pide Talento humano por este índice; el trabajo diario lo hace solo, sin
+// persona que actúe. Nunca desactiva la última cuenta que administra la plataforma (hallazgo T1
+// de la revisión de seguridad del 13/12/2026).
 
 export interface AccessRevocation {
   readonly tenantId: string;
@@ -30,7 +31,44 @@ async function keepPlatformAdmin(
   }
 }
 
-/** Desactiva la cuenta y cierra sus sesiones; devuelve cuántas sesiones cerró. */
+interface OffboardingRecord {
+  readonly userId: string;
+  readonly from: string;
+  readonly sessionsClosed: number;
+  readonly linksExpired: number;
+}
+
+async function recordOffboarding(
+  tx: TenantTransaction,
+  revocation: AccessRevocation,
+  record: OffboardingRecord,
+): Promise<void> {
+  await recordAuditEvent(tx, {
+    tenantId: revocation.tenantId,
+    occurredAt: revocation.at,
+    actor:
+      revocation.actorId === null ? { kind: 'system' } : { kind: 'user', id: revocation.actorId },
+    action: 'iam.user.offboard',
+    entityType: 'iam_user',
+    entityId: record.userId,
+    result: 'success',
+    changes: {
+      status: { from: record.from, to: 'inactive' },
+      sessions_closed: record.sessionsClosed,
+      links_expired: record.linksExpired,
+    },
+    meta: null,
+  });
+  await addOutboxEvent(tx, {
+    tenantId: revocation.tenantId,
+    actorId: revocation.actorId,
+    occurredAt: revocation.at,
+    eventType: 'iam.user.deactivated',
+    payload: { id: record.userId, reason: 'offboarding' },
+  });
+}
+
+/** Desactiva la cuenta, cierra sus sesiones y vence sus enlaces. Devuelve las sesiones cerradas. */
 export async function revokeEmployeeAccess(
   tx: TenantTransaction,
   revocation: AccessRevocation,
@@ -45,24 +83,12 @@ export async function revokeEmployeeAccess(
     await tx.user.update({ where: { id: user.id }, data: { status: 'inactive' } });
   }
   const closed = await revokeAllSessions(tx, user.id, 'offboarding', revocation.at);
-  await recordAuditEvent(tx, {
-    tenantId: revocation.tenantId,
-    occurredAt: revocation.at,
-    actor:
-      revocation.actorId === null ? { kind: 'system' } : { kind: 'user', id: revocation.actorId },
-    action: 'iam.user.offboard',
-    entityType: 'iam_user',
-    entityId: user.id,
-    result: 'success',
-    changes: { status: { from: user.status, to: 'inactive' }, sessions_closed: closed },
-    meta: null,
-  });
-  await addOutboxEvent(tx, {
-    tenantId: revocation.tenantId,
-    actorId: revocation.actorId,
-    occurredAt: revocation.at,
-    eventType: 'iam.user.deactivated',
-    payload: { id: user.id, reason: 'offboarding' },
+  const expired = await expireAllPendingLinks(tx, user.id, revocation.at);
+  await recordOffboarding(tx, revocation, {
+    userId: user.id,
+    from: user.status,
+    sessionsClosed: closed,
+    linksExpired: expired,
   });
   return closed;
 }

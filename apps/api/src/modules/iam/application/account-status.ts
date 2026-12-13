@@ -8,7 +8,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
-import { revokeAllSessions } from '../infrastructure/accounts-store.js';
+import { expireAllPendingLinks, revokeAllSessions } from '../infrastructure/accounts-store.js';
 import { lockUser } from '../infrastructure/assignment-store.js';
 import { selfAction, userNotFound, userStateInvalid } from './access-messages.js';
 import {
@@ -39,7 +39,7 @@ export class AccountStatusUseCase {
     @Inject(InvitationUseCase) private readonly invitations: InvitationUseCase,
   ) {}
 
-  /** Inactiva la cuenta (iam.user.lock) y cierra todas sus sesiones. */
+  /** Inactiva la cuenta (iam.user.lock), cierra todas sus sesiones y vence sus enlaces. */
   async deactivate(change: StatusChange): Promise<void> {
     await this.onInternalUser(change, async (tx, user, by) => {
       if (user.status === 'inactive') throw userStateInvalid('La cuenta ya está inactiva.');
@@ -51,10 +51,12 @@ export class AccountStatusUseCase {
       await keepOnePlatformAdmin(tx, user, by.at);
       await tx.user.update({ where: { id: user.id }, data: { status: 'inactive' } });
       const closed = await revokeAllSessions(tx, user.id, 'account_deactivated', by.at);
+      const expired = await expireAllPendingLinks(tx, user.id, by.at);
       const changes = {
         status: { from: user.status, to: 'inactive' },
         reason: change.reason,
         sessions_closed: closed,
+        links_expired: expired,
       };
       await this.record(tx, by, { userId: user.id, changes });
     });

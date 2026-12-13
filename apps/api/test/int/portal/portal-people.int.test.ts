@@ -7,6 +7,7 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import type { Person } from '../iam/support/access-scenario.js';
+import { expectLinksExpired, storeLinks } from '../iam/support/link-fixtures.js';
 import { PortalScenario } from './support/portal-scenario.js';
 
 // Las personas en el portal (B30, ficha 17.10): el administrador del cliente invita, cambia de rol y
@@ -71,6 +72,23 @@ it('cambia el rol y desactiva a otro, nunca a sí mismo, con su auditoría', asy
   const actions = await scenario.auditActionsOf(world.user.id);
   expect(actions).toEqual(expect.arrayContaining(['iam.role.assign', 'iam.portal_user.status']));
 });
+
+it('desactivar vence los enlaces pendientes de la cuenta (hallazgo T2)', async () => {
+  const world = await scenario.clientWorld();
+  const owner = { tenantId: scenario.tenant.id, userId: world.user.id };
+  const links = await storeLinks((work) => scenario.inTenant(work), owner, scenario.clock.now());
+  const row = (await users(world.admin)).data.find((user) => user.id === world.user.id);
+  const body = { role: 'CLIENTE_USUARIO', active: false };
+  const off = await scenario.put(
+    `/v1/portal/users/${world.user.id}`,
+    world.admin,
+    body,
+    row?.version ?? 0,
+  );
+  expect(off.status, off.text).toBe(204);
+  await expectLinksExpired((work) => scenario.inTenant(work), links, scenario.clock.now());
+});
+
 it('rechaza cambios de rol con una versión obsoleta', async () => {
   const world = await scenario.clientWorld();
   const row = (await users(world.admin)).data.find((user) => user.id === world.user.id);

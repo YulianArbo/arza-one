@@ -26,6 +26,7 @@ import {
   type AiModel,
 } from '../infrastructure/ai-model.js';
 import { reserveSiteUse } from '../infrastructure/site-quota.js';
+import { reserveUserUse } from '../infrastructure/user-quota.js';
 import {
   aiActorOf,
   aiSystemActor,
@@ -161,6 +162,24 @@ export class AiGateway {
     return true;
   }
 
+  /** Reserva un uso de la persona antes de llamar al modelo (hallazgo A2, 13/12/2026). */
+  private async admitUser(
+    tx: TenantTransaction,
+    person: { readonly tenantId: string; readonly userId: string },
+  ): Promise<boolean> {
+    const now = this.clock.now();
+    const use = { ...person, now, limit: this.settings.dailyLimit };
+    if (!(await reserveUserUse(tx, use))) return false;
+    await recordAiChange(tx, aiActorOf(person, now, null), {
+      action: 'ai.user_quota.reserve',
+      event: 'ai.user.quota.reserved',
+      entityType: 'ai_user_daily_quota',
+      entityId: person.userId,
+      changes: { day: bogotaToday(now) },
+    });
+    return true;
+  }
+
   /** Revisa que se pueda usar: proveedor, uso activo y límite del día. */
   async admit(viewer: AiCaller, useCase: AiUseCase): Promise<Admission> {
     const model = this.model;
@@ -174,7 +193,7 @@ export class AiGateway {
       const admitted =
         userId === null
           ? await this.admitSite(tx, viewer.principal.tenantId)
-          : (await this.usedToday(tx, userId)) < limit;
+          : await this.admitUser(tx, { tenantId: viewer.principal.tenantId, userId });
       if (!admitted) throw dailyLimitReached(limit);
       const approved = await tx.aiPrompt.findFirst({
         where: { useCase, status: 'approved', deletedAt: null },
