@@ -27,7 +27,8 @@ export interface PreparedCall {
 
 export interface Minimized {
   readonly question: string | null;
-  readonly sources: readonly (PreparedSource & { readonly ref: string })[];
+  /** label: código y título ya minimizados; es lo que se envía como título de la fuente. */
+  readonly sources: readonly (PreparedSource & { readonly ref: string; readonly label: string })[];
   readonly redactions: number;
   readonly truncated: boolean;
   readonly chars: number;
@@ -51,22 +52,21 @@ export function minimized(call: PreparedCall, maxChars: number): Minimized {
       return [];
     }
     const clean = redactPersonalData(source.body);
-    redactions += clean.count;
+    // El título también llega al modelo (el asunto de un tiquete o una PQRSF puede traer un
+    // correo o un número): pasa por la misma minimización que el cuerpo (revisión 13/12/2026, A1).
+    const label = redactPersonalData(`${source.code} · ${source.title}`);
+    redactions += clean.count + label.count;
     const body = clean.text.slice(0, budget);
     truncated ||= body.length < clean.text.length;
     budget -= body.length;
-    return [{ ...source, body, ref: `F${String(index + 1)}` }];
+    return [{ ...source, body, ref: `F${String(index + 1)}`, label: label.text }];
   });
   const chars = maxChars - budget;
   return { question: question?.text ?? null, sources, redactions, truncated, chars };
 }
 
 export function frameSources(sources: Minimized['sources']): FrameSource[] {
-  return sources.map((source) => ({
-    ref: source.ref,
-    label: `${source.code} · ${source.title}`,
-    body: source.body,
-  }));
+  return sources.map((source) => ({ ref: source.ref, label: source.label, body: source.body }));
 }
 
 /** Las fuentes citadas, una vez cada registro (la búsqueda envía varios pasajes de uno). */
