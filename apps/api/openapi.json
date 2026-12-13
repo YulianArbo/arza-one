@@ -148857,6 +148857,11 @@
             "type": "boolean",
             "const": true
           },
+          "accept_marketing": {
+            "default": false,
+            "description": "Casilla aparte y opcional: acepta recibir información comercial",
+            "type": "boolean"
+          },
           "nickname": {
             "default": "",
             "description": "No lo llene: es una trampa para robots",
@@ -148953,6 +148958,11 @@
           "accept_privacy": {
             "type": "boolean",
             "const": true
+          },
+          "accept_marketing": {
+            "default": false,
+            "description": "Casilla aparte y opcional: acepta recibir información comercial",
+            "type": "boolean"
           },
           "nickname": {
             "default": "",

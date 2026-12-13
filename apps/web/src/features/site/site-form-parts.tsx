@@ -1,6 +1,11 @@
 'use client';
 
-import { publicFormInfoSchema, type FormNotice, type PublicFormInfo } from '@arza/contracts';
+import {
+  MARKETING_PURPOSE,
+  publicFormInfoSchema,
+  type FormNotice,
+  type PublicFormInfo,
+} from '@arza/contracts';
 import { Checkbox, FormField } from '@arza/ui';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -10,8 +15,9 @@ import type { SummaryField } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
 
 // Piezas comunes de los formularios de contacto y cotización (B41, decisión 7): los datos de la
-// persona, la casilla de autorización con el aviso vigente (nunca viene marcada) y el campo trampa
-// para robots, que las personas no ven (decisión 8).
+// persona, la casilla de autorización con el aviso vigente (nunca viene marcada), la casilla aparte
+// y opcional de información comercial (también desmarcada) y el campo trampa para robots, que las
+// personas no ven (decisión 8).
 
 export interface VisitorValues {
   readonly first_name: string;
@@ -20,6 +26,7 @@ export interface VisitorValues {
   readonly phone: string;
   readonly company: string;
   readonly accepts: boolean;
+  readonly acceptsMarketing: boolean;
   readonly nickname: string;
 }
 
@@ -30,6 +37,7 @@ export const EMPTY_VISITOR: VisitorValues = {
   phone: '',
   company: '',
   accepts: false,
+  acceptsMarketing: false,
   nickname: '',
 };
 
@@ -49,6 +57,11 @@ export function visitorProblems(values: VisitorValues): Record<string, string> {
   return found;
 }
 
+/** El aviso ofrece la finalidad comercial: solo entonces se muestra su casilla. */
+export function offersMarketing(notice: FormNotice): boolean {
+  return notice.purposes.includes(MARKETING_PURPOSE);
+}
+
 export function visitorBody(values: VisitorValues, notice: FormNotice): object {
   const optional = (value: string): string | null => (value.trim() === '' ? null : value.trim());
   return {
@@ -59,6 +72,7 @@ export function visitorBody(values: VisitorValues, notice: FormNotice): object {
     company: optional(values.company),
     notice_id: notice.id,
     accept_privacy: values.accepts,
+    accept_marketing: offersMarketing(notice) && values.acceptsMarketing,
     nickname: values.nickname,
   };
 }
@@ -184,6 +198,31 @@ export function ConsentBox(props: {
         </p>
       )}
     </div>
+  );
+}
+
+/** Casilla aparte de información comercial: opcional, nunca marcada y sin ella se puede enviar. */
+export function MarketingBox(props: {
+  readonly prefix: string;
+  readonly checked: boolean;
+  readonly onChange: (checked: boolean) => void;
+}): JSX.Element {
+  const id = `${props.prefix}-comercial`;
+  return (
+    <label htmlFor={id} className="flex items-start gap-2 text-sm">
+      <Checkbox
+        id={id}
+        className="mt-0.5"
+        checked={props.checked}
+        onChange={(event) => {
+          props.onChange(event.target.checked);
+        }}
+      />
+      <span>
+        (Opcional) Además, autorizo el envío de información comercial, novedades y eventos de ARZA
+        TECH S.A.S. Puedo darme de baja en cualquier momento.
+      </span>
+    </label>
   );
 }
 

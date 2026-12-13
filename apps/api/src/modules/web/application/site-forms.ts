@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  MARKETING_PURPOSE,
   QUOTE_TIMEFRAMES,
   SITE_SERVICES,
   type ContactForm,
@@ -31,7 +32,9 @@ import {
 // Formularios de contacto y cotización del sitio (B41, ficha 17.18; decisión 7). Cada envío crea
 // el prospecto con origen «Sitio web», su tarea «Contactar al prospecto» y la autorización con la
 // versión exacta del aviso que se mostró; el acuse lo envía el worker. La casilla de autorización
-// nunca viene marcada. Si el campo trampa llega lleno, se responde igual y no se guarda nada.
+// nunca viene marcada. La información comercial va en otra casilla opcional: sin ella, la
+// autorización se guarda sin esa finalidad. Si el campo trampa llega lleno, se responde igual y no
+// se guarda nada.
 
 const NOTICE_KEY = 'authorization_contact';
 const SUBMISSION_SEQUENCE = 'web.submission';
@@ -44,7 +47,8 @@ type SiteForm =
 async function formNotice(tx: TenantTransaction): Promise<FormNotice | null> {
   const notices = await publishedAuthorizationNotices(tx);
   const notice = notices.find((item) => item.key === NOTICE_KEY);
-  if (notice === undefined) return null;
+  // Un aviso que solo ofrece información comercial no sirve para pedir contacto o cotización.
+  if (notice === undefined || serviceOnly(notice.purposes).length === 0) return null;
   return {
     id: notice.id,
     title: notice.title,
@@ -52,6 +56,15 @@ async function formNotice(tx: TenantTransaction): Promise<FormNotice | null> {
     version_number: notice.version_number,
     purposes: notice.purposes,
   };
+}
+
+function serviceOnly(purposes: readonly string[]): string[] {
+  return purposes.filter((purpose) => purpose !== MARKETING_PURPOSE);
+}
+
+/** Las finalidades que el visitante aceptó: la comercial solo si marcó su casilla. */
+function acceptedPurposes(form: SiteForm, notice: FormNotice): string[] {
+  return form.accept_marketing ? [...notice.purposes] : serviceOnly(notice.purposes);
 }
 
 /** La necesidad que verá Comercial en el prospecto. */
@@ -95,7 +108,7 @@ function leadRequest(form: SiteForm, notice: FormNotice, at: Date): CreateLeadRe
     consent: {
       notice_id: notice.id,
       accepted: true,
-      purposes: notice.purposes,
+      purposes: acceptedPurposes(form, notice),
       channel: 'digital',
       granted_on: bogotaToday(at),
       evidence_file_id: null,
