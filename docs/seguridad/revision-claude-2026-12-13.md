@@ -111,12 +111,11 @@ Bien en lo revisado:
 
 Hallazgos:
 
-- **T1 (medio, queda abierto).** Una regla de vinculación de cuentas con fichas, combinada con el
-  retiro de acceso, puede dejar a la empresa sin ningún administrador de la plataforma si se usa
-  mal. El detalle técnico no se publica aquí porque el repositorio es público; queda en el informe
-  entregado al representante legal. Recomendación: corregirlo en un cambio propio, con pruebas, antes
-  de producción. Mientras tanto: registrar primero la ficha del representante legal y mantener dos
-  administradores de la plataforma.
+- **T1 (medio, corregido después de esta revisión).** Una regla de vinculación de cuentas con
+  fichas, combinada con el retiro de acceso, podía dejar a la empresa sin ningún administrador de la
+  plataforma si se usaba mal: el retiro desde Talento Humano desactivaba la cuenta vinculada a la
+  ficha sin revisar si era la última que administraba la plataforma. Se corrigió en un cambio
+  propio, con pruebas. Ver «Corrección del hallazgo T1» al final de este documento.
 - **T2 (bajo, higiene).** Al desactivar una cuenta no se vencen sus enlaces pendientes. No se pueden
   usar, porque cada uso revisa el estado de la cuenta, pero conviene vencerlos.
 
@@ -135,7 +134,7 @@ Hallazgos:
 
 1. **El repositorio es público.** Cualquiera puede leer el código y este informe. El 05/12/2026 se
    decidió volverlo privado; conviene hacerlo antes de producción.
-2. **T1** debe corregirse antes de producción, en un cambio con pruebas.
+2. **T1** quedó corregido en un cambio propio con pruebas (ver «Corrección del hallazgo T1»).
 3. **C1, A2 y T2** son bajos y pueden ir en un bloque de mantenimiento.
 4. **A3:** la IA queda apagada en producción hasta que la evaluación de impacto y el contrato con el
    proveedor estén firmados.
@@ -148,3 +147,47 @@ Hallazgos:
 - **Revisó:** Claude (IA), 13/12/2026. Revisión no independiente.
 - **Aprobó y aceptó el riesgo:** Yulian Arboleda, representante legal de ARZA TECH S.A.S.,
   13/12/2026, por mensaje escrito en el proyecto de trabajo con Claude.
+
+## Corrección del hallazgo T1 (13/12/2026)
+
+**Quién corrigió:** Claude (inteligencia artificial de Anthropic), en una sesión de Claude Code, a
+pedido del representante legal, que escribió: "Corrige ese riesgo". **Quién aprueba:** Yulian
+Arboleda, representante legal de ARZA TECH S.A.S., al revisar y fusionar el cambio en `main`. Igual
+que la revisión, la corrección **no es independiente**: la hizo la misma IA que escribió el código y
+la revisó. La revisión externa por un tercero sigue pendiente y debe comprobar también este punto.
+
+Qué cambió:
+
+- **Al registrar un retiro.** Talento Humano no puede registrar el retiro de una persona cuya cuenta
+  es la última que administra la plataforma. El sistema responde con un mensaje que pide asignar el
+  rol de administrador de la plataforma a otra persona primero. Aplica tanto si el último día ya pasó
+  como si es una fecha futura.
+- **En el trabajo diario de medianoche.** Si entre el registro y el último día la persona quedó como
+  la única administradora (por ejemplo, porque a otra le quitaron el rol), el trabajo diario no
+  desactiva su cuenta: el retiro queda pendiente, se registra un evento de seguridad de severidad alta
+  y se avisa a la administración y a la Dirección. Cuando otra cuenta activa tenga el rol, el trabajo
+  diario completa el retiro.
+- **En la desactivación misma.** La función que desactiva la cuenta por retiro también se niega a
+  desactivar la última cuenta administradora, como segunda barrera.
+- **Simultaneidad.** La revisión de "última cuenta administradora" toma un candado por empresa hasta
+  el final de la transacción. Así, dos retiros o inactivaciones al mismo tiempo no pueden contarse el
+  uno al otro y dejar a la empresa sin administrador. Esto aplica también a la inactivación desde
+  Administración → Usuarios, que ya tenía la regla.
+
+Archivos principales: `apps/api/src/modules/iam/application/platform-admins.ts`,
+`apps/api/src/modules/iam/application/offboarding-access.ts`,
+`apps/api/src/modules/hr/application/offboardings.ts` y
+`apps/api/src/modules/hr/application/daily-work.ts`.
+
+Pruebas: `apps/api/test/int/hr/offboarding-last-admin.int.test.ts` comprueba que el retiro se
+rechaza (con permiso denegado para quien no es de Talento Humano y sin contar administradores de otra
+empresa), que el trabajo diario deja activa la cuenta y avisa, que el retiro se completa cuando hay
+otra cuenta administradora y que la desactivación directa también se niega. La comprobación final es
+la integración continua del cambio.
+
+La recomendación de mantener dos administradores de la plataforma sigue vigente como buena práctica.
+
+### Registro de aprobación de la corrección
+
+- **Corrigió:** Claude (IA), 13/12/2026. Corrección no independiente.
+- **Aprobó:** Yulian Arboleda, representante legal de ARZA TECH S.A.S., al fusionar el cambio.

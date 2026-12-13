@@ -16,7 +16,7 @@ import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
 import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
-import { activeUsersWithRoles } from '../../iam/index.js';
+import { activeUsersWithRoles, isLastPlatformAdmin } from '../../iam/index.js';
 import {
   auditHr,
   hrConflict,
@@ -56,6 +56,24 @@ async function assertStartable(tx: TenantTransaction, employee: HrEmployee, last
     where: { employeeId: employee.id, status: { not: 'cancelled' }, deletedAt: null },
   });
   if (open > 0) throw hrConflict('El colaborador ya tiene un retiro registrado.');
+}
+
+/**
+ * El retiro desactiva la cuenta vinculada a la ficha: no se registra si es la última que administra
+ * la plataforma (hallazgo T1 de la revisión de seguridad del 13/12/2026).
+ */
+async function assertKeepsPlatformAdmin(
+  tx: TenantTransaction,
+  actor: HrActor,
+  employee: HrEmployee,
+): Promise<void> {
+  if (employee.userId === null) return;
+  const account = { tenantId: actor.tenantId, userId: employee.userId };
+  if (await isLastPlatformAdmin(tx, account, actor.at)) {
+    throw hrConflict(
+      'La cuenta de esta persona es la última que administra la plataforma. Asigne el rol de administrador de la plataforma a otra persona antes de registrar el retiro.',
+    );
+  }
 }
 
 /** La lista de chequeo con el responsable de cada ítem (decisión 10). */
@@ -143,6 +161,7 @@ export class Offboardings {
       const employee = await requireActiveEmployee(tx, input.employee_id);
       await lockKey(tx, `hr.offboarding.employee:${employee.id}`);
       await assertStartable(tx, employee, input.last_day);
+      await assertKeepsPlatformAdmin(tx, actor, employee);
       const row = await storeStarted(tx, actor, employee, { ...input, key });
       if (input.last_day < bogotaToday(actor.at)) {
         await applyTermination(tx, actor, row, employee);

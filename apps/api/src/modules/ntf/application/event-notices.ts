@@ -2,7 +2,11 @@ import { z } from 'zod';
 
 import type { OutboxEvent } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { activeUsersWithRoles, noticeRecipients } from '../../iam/index.js';
+import {
+  activeUsersWithRoles,
+  LAST_PLATFORM_ADMIN_KEPT,
+  noticeRecipients,
+} from '../../iam/index.js';
 import { taskNoticeFacts } from '../../wf/index.js';
 import { bogotaDateTime } from '../domain/bogota-time.js';
 import { excerpt } from '../domain/delivery-rules.js';
@@ -36,6 +40,7 @@ const SECURITY_ALERT_LABELS: Readonly<Record<string, string>> = {
   'iam.mfa.disabled': 'una persona desactivó su segundo factor',
   'iam.mfa.failures': 'hubo varios códigos de segundo factor incorrectos seguidos',
   'iam.login.admin': 'un administrador de la plataforma inició sesión',
+  [LAST_PLATFORM_ADMIN_KEPT]: 'no se desactivó la última cuenta que administra la plataforma',
   'data.export.bulk': 'alguien hizo una exportación masiva de datos',
 };
 
