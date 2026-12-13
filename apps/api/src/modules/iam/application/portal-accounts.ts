@@ -6,7 +6,7 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
 import { activeAssignmentWhere } from '../infrastructure/access-store.js';
-import { revokeAllSessions } from '../infrastructure/accounts-store.js';
+import { expireAllPendingLinks, revokeAllSessions } from '../infrastructure/accounts-store.js';
 import { findRoleByCode, lockUser, revokeAssignment } from '../infrastructure/assignment-store.js';
 import { roleNotFound, userNotFound, userStateInvalid } from './access-messages.js';
 import { grantRole } from './role-assignment.js';
@@ -177,7 +177,7 @@ export async function changePortalRole(
   return true;
 }
 
-/** Activa o desactiva la cuenta; al desactivarla se cierran todas sus sesiones. */
+/** Activa o desactiva la cuenta; al desactivarla se cierran sus sesiones y se vencen sus enlaces. */
 export async function setPortalAccountActive(
   tx: TenantTransaction,
   actor: PortalAdminActor,
@@ -192,7 +192,13 @@ export async function setPortalAccountActive(
   const closed = target.active
     ? 0
     : await revokeAllSessions(tx, user.id, 'remote_revoke', actor.at);
-  const changes = { status: { from: user.status, to: status }, sessions_closed: closed };
+  // Hallazgo T2 (13/12/2026): un enlace pendiente no vuelve a servir si la cuenta se reactiva.
+  const expired = target.active ? 0 : await expireAllPendingLinks(tx, user.id, actor.at);
+  const changes = {
+    status: { from: user.status, to: status },
+    sessions_closed: closed,
+    links_expired: expired,
+  };
   await auditAccount(tx, actor, { action: 'iam.portal_user.status', userId: user.id, changes });
   await addOutboxEvent(tx, {
     tenantId: actor.tenantId,

@@ -135,7 +135,8 @@ Hallazgos:
 1. **El repositorio es público.** Cualquiera puede leer el código y este informe. El 05/12/2026 se
    decidió volverlo privado; conviene hacerlo antes de producción.
 2. **T1** quedó corregido en un cambio propio con pruebas (ver «Corrección del hallazgo T1»).
-3. **C1, A2 y T2** son bajos y pueden ir en un bloque de mantenimiento.
+3. **C1, A2 y T2** son bajos y quedaron corregidos en un cambio propio con pruebas (ver «Corrección
+   de los hallazgos C1, A2 y T2»).
 4. **A3:** la IA queda apagada en producción hasta que la evaluación de impacto y el contrato con el
    proveedor estén firmados.
 5. **Revisión externa independiente y prueba de intrusión:** siguen pendientes. El representante
@@ -188,6 +189,50 @@ la integración continua del cambio.
 La recomendación de mantener dos administradores de la plataforma sigue vigente como buena práctica.
 
 ### Registro de aprobación de la corrección
+
+- **Corrigió:** Claude (IA), 13/12/2026. Corrección no independiente.
+- **Aprobó:** Yulian Arboleda, representante legal de ARZA TECH S.A.S., al fusionar el cambio.
+
+## Corrección de los hallazgos C1, A2 y T2 (13/12/2026)
+
+**Quién corrigió:** Claude (inteligencia artificial de Anthropic), en una sesión de Claude Code, a
+partir de la tarea «Corregir los riesgos de la revisión de seguridad» que el representante legal
+asignó a Claude. **Quién aprueba:** Yulian Arboleda, representante legal de ARZA TECH S.A.S., al
+revisar y fusionar el cambio en `main`. La corrección **no es independiente**: la hizo la misma IA
+que escribió el código y la revisó. La revisión externa por un tercero sigue pendiente y debe
+comprobar también estos puntos.
+
+Qué cambió:
+
+- **C1, chat público.** Cada visitante tiene un tope de 20 respuestas con IA al día, contado por
+  empresa, dirección de origen y día de Bogotá. El tope se revisa antes del cupo diario de la
+  empresa, así que un visitante que lo pasa sigue recibiendo lo que encontró la búsqueda, sin IA, y
+  no gasta el cupo de los demás. El conteo vive en Valkey con una huella (SHA-256) de la dirección y
+  vence al terminar el día; la dirección no se guarda en la base de datos ni en el conteo. El tope de
+  20 está en `apps/api/src/modules/ai/application/site-chat.ts` y se puede cambiar.
+- **A2, límite diario por persona.** El asistente interno ya no cuenta los usos del día y registra
+  después. Ahora reserva el uso en la tabla `ai_user_daily_quotas` con una sola instrucción de
+  PostgreSQL, igual que el cupo del chat público. Dos peticiones simultáneas de la misma persona no
+  pueden pasar el límite. Cada reserva queda en la auditoría como `ai.user_quota.reserve`.
+- **T2, enlaces pendientes.** Al desactivar una cuenta (desde Administración, por retiro de Talento
+  Humano o desde el portal de clientes), los enlaces de invitación y de cambio de contraseña que no
+  se han usado vencen en ese momento. La auditoría de la desactivación anota cuántos vencieron. Para
+  volver a dar acceso, se reactiva la cuenta y se envía una invitación nueva.
+
+Archivos principales: `apps/api/src/modules/ai/infrastructure/site-visitor-quota.ts`,
+`apps/api/src/modules/ai/infrastructure/user-quota.ts`,
+`apps/api/src/modules/ai/application/gateway.ts`,
+`apps/api/src/modules/iam/infrastructure/accounts-store.ts` y la migración
+`20261220000000_ai_user_daily_quota`.
+
+Pruebas: `apps/api/test/int/site/site-chat-visitor.int.test.ts` (tope por visitante, sin guardar la
+dirección y sin gastar el cupo de la empresa), la prueba de peticiones simultáneas en
+`apps/api/test/int/ai/ai-governance.int.test.ts`, y las de enlaces vencidos en
+`apps/api/test/int/iam/account-status.int.test.ts` y
+`apps/api/test/int/portal/portal-people.int.test.ts`. La comprobación final es la integración
+continua del cambio.
+
+### Registro de aprobación de la corrección de C1, A2 y T2
 
 - **Corrigió:** Claude (IA), 13/12/2026. Corrección no independiente.
 - **Aprobó:** Yulian Arboleda, representante legal de ARZA TECH S.A.S., al fusionar el cambio.

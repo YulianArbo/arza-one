@@ -169,25 +169,47 @@ describe('registro de usos', () => {
   });
 });
 
+/** Usos anteriores de la persona en el día, para acercarla a su límite. */
+async function spendUses(userId: string, count: number): Promise<void> {
+  await scenario.inTenant((tx) =>
+    tx.aiRequest.createMany({
+      data: Array.from({ length: count }, () => ({
+        tenantId: scenario.tenant.id,
+        userId,
+        useCase: 'doc_search',
+        provider: 'rehearsal',
+        model: 'ensayo-local',
+        inputClass: 'none',
+        outcome: 'no_sources',
+      })),
+    }),
+  );
+}
+
 describe('límite diario', () => {
   it('al llegar al límite del día no responde más (decisión 8)', async () => {
     await enable(scenario, officer, ['doc_search']);
     const busy = await scenario.person('limite-gobierno', ['COLABORADOR']);
-    await scenario.inTenant((tx) =>
-      tx.aiRequest.createMany({
-        data: Array.from({ length: 50 }, () => ({
-          tenantId: scenario.tenant.id,
-          userId: busy.id,
-          useCase: 'doc_search',
-          provider: 'rehearsal',
-          model: 'ensayo-local',
-          inputClass: 'none',
-          outcome: 'no_sources',
-        })),
-      }),
-    );
+    await spendUses(busy.id, 50);
     const response = await scenario.post('/v1/ai/search', busy.session, { question: 'Una más' });
     expect(response.status).toBe(429);
     expect(errorCode(response)).toBe(AI_ERROR_CODES.dailyLimit);
+  });
+
+  it('dos peticiones a la vez no pasan el límite (hallazgo A2 del 13/12/2026)', async () => {
+    await enable(scenario, officer, ['doc_search']);
+    const busy = await scenario.person('limite-simultaneo', ['COLABORADOR']);
+    await spendUses(busy.id, 49);
+    const question = { question: 'La última del día' };
+    const responses = await Promise.all([
+      scenario.post('/v1/ai/search', busy.session, question),
+      scenario.post('/v1/ai/search', busy.session, question),
+    ]);
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 429]);
+    const quota = await scenario.inTenant((tx) =>
+      tx.aiUserDailyQuota.findMany({ where: { userId: busy.id } }),
+    );
+    expect(quota).toMatchObject([{ reserved: 50 }]);
+    expect(await auditActions(scenario, busy.id)).toContain('ai.user_quota.reserve');
   });
 });

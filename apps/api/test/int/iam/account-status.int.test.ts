@@ -2,6 +2,7 @@ import { userDetailResponseSchema } from '@arza/contracts';
 import { expect, it } from 'vitest';
 
 import { keepOnePlatformAdmin } from '../../../src/modules/iam/application/account-status-records.js';
+import { revokeEmployeeAccess } from '../../../src/modules/iam/application/offboarding-access.js';
 import { AccessScenario, type Person } from './support/access-scenario.js';
 import {
   accountEmailJobs,
@@ -10,6 +11,7 @@ import {
   profileOf,
   signInWithPassword,
 } from './support/iam-fixtures.js';
+import { expectLinksExpired, storeLinks } from './support/link-fixtures.js';
 
 // B51, E2: Administración inactiva y reactiva cuentas internas desde Usuarios. Reactivar conserva
 // identificador, número y correo, y devuelve la cuenta invitada, sin contraseña, sin segundo
@@ -140,4 +142,32 @@ it('sin el permiso no inactiva ni reactiva; otra empresa no ve la cuenta', async
   expect((await act(foreign, target.id, 'reactivate')).status).toBe(404);
   expect((await act(foreign, admin.id, 'deactivate')).status).toBe(404);
   expect((await stored(target.id)).user.status).toBe('inactive');
+});
+
+it('inactivar vence los enlaces pendientes de la cuenta (hallazgo T2)', async () => {
+  const admin = await scenario.person('enlaces', ['ADMIN_PLATAFORMA']);
+  const target = await scenario.newUser('enlaces-cuenta');
+  const owner = { tenantId: scenario.tenant.id, userId: target.id };
+  const links = await storeLinks((work) => scenario.inTenant(work), owner, scenario.clock.now());
+  expect((await act(admin, target.id, 'deactivate')).status).toBe(204);
+  await expectLinksExpired((work) => scenario.inTenant(work), links, scenario.clock.now());
+  const event = await scenario.inTenant((tx) =>
+    tx.auditEvent.findFirstOrThrow({
+      where: { entityId: target.id, action: 'iam.user.deactivate' },
+    }),
+  );
+  expect(event.changes).toMatchObject({ links_expired: 2 });
+});
+
+it('el retiro desde Talento Humano también vence los enlaces pendientes (hallazgo T2)', async () => {
+  const target = await scenario.newUser('enlaces-retiro');
+  const owner = { tenantId: scenario.tenant.id, userId: target.id };
+  const at = scenario.clock.now();
+  const links = await storeLinks((work) => scenario.inTenant(work), owner, at);
+  await scenario.inTenant((tx) => revokeEmployeeAccess(tx, { ...owner, actorId: null, at }));
+  await expectLinksExpired((work) => scenario.inTenant(work), links, at);
+  const event = await scenario.inTenant((tx) =>
+    tx.auditEvent.findFirstOrThrow({ where: { entityId: target.id, action: 'iam.user.offboard' } }),
+  );
+  expect(event.changes).toMatchObject({ links_expired: 2 });
 });
