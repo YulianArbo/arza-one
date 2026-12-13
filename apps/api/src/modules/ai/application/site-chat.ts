@@ -93,9 +93,8 @@ export class SiteChat {
     }
   }
 
-  /** Con el proveedor configurado, reserva un uso del visitante; sin proveedor no cuenta nada. */
+  /** Reserva un uso del visitante; el cupo de la empresa y el proveedor se revisan después. */
   private async visitorMayUseAi(tenantId: string, meta: RequestMeta): Promise<boolean> {
-    if (this.gateway.modelInUse === null) return false;
     return reserveVisitorUse(this.valkey, {
       tenantId,
       ip: meta.ip,

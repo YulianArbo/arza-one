@@ -4,6 +4,7 @@ import {
   aiRequestListResponseSchema,
   aiStatusSchema,
 } from '@arza/contracts';
+import { v7 as uuidv7 } from 'uuid';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { errorCode } from '../iam/support/iam-fixtures.js';
@@ -130,7 +131,43 @@ describe('instrucciones del asistente', () => {
   });
 });
 
+describe('instrucciones sin aprobar', () => {
+  it('el borrador aparece sin aprobación y aprobar una que no existe da 404', async () => {
+    const body = { use_case: 'doc_summary', body: 'Resuma en un párrafo y cite el código.' };
+    const draft = createdId(await scenario.post('/v1/ai/prompts', admin.session, body));
+    const list = aiPromptListResponseSchema.parse(
+      (await scenario.get('/v1/ai/prompts', admin.session)).body,
+    );
+    expect(list.data.find((prompt) => prompt.id === draft)).toMatchObject({
+      status: 'draft',
+      approved_by: null,
+      approved_at: null,
+    });
+    const missing = await scenario.post(`/v1/ai/prompts/${uuidv7()}/approve`, quality.session);
+    expect(missing.status).toBe(404);
+  });
+});
+
 describe('registro de usos', () => {
+  it('la decisión sobre una propuesta se toma una sola vez', async () => {
+    const used = await scenario.inTenant((tx) =>
+      tx.aiRequest.create({
+        data: {
+          tenantId: scenario.tenant.id,
+          userId: worker.id,
+          useCase: 'doc_search',
+          provider: 'rehearsal',
+          model: 'ensayo-local',
+          inputClass: 'none',
+          outcome: 'answered',
+        },
+      }),
+    );
+    const path = `/v1/ai/requests/${used.id}/review`;
+    expect((await scenario.post(path, worker.session, { decision: 'accepted' })).status).toBe(204);
+    expect((await scenario.post(path, worker.session, { decision: 'discarded' })).status).toBe(409);
+  });
+
   it('cada persona decide una vez sobre su propuesta; nadie más', async () => {
     await enable(scenario, officer, ['doc_search']);
     const answer = await ask(scenario, worker, 'Otra pregunta sin documentos');
