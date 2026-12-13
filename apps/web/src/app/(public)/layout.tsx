@@ -1,8 +1,18 @@
+import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import type { JSX, ReactNode } from 'react';
 
 import { CookieConsentProvider } from '../../features/site/cookie-consent';
 import { SiteChat } from '../../features/site/site-chat';
 import { SiteFooter, SiteHeader } from '../../features/site/site-chrome';
+import { siteMetadata } from '../../features/site/site-metadata';
+import { SITE_PATH_HEADER, siteOrigin } from '../../features/site/site-origin';
+import { loadWebEnv } from '../../lib/config/web-env';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const request = await headers();
+  return siteMetadata(siteOrigin(request.get('host'), loadWebEnv()), request.get(SITE_PATH_HEADER));
+}
 
 /** Vitrina pública (B22A): encabezado y pie comunes a sus páginas, con el aviso de cookies (B41). */
 export default function PublicLayout({ children }: { children: ReactNode }): JSX.Element {

@@ -14,7 +14,8 @@ import type { z } from 'zod';
 
 const TIMEOUT_MS = 3000;
 
-async function read<T extends z.ZodType>(
+/** Lee una respuesta pública de la API; null si no existe, no responde o no cumple el esquema. */
+export async function readPublic<T extends z.ZodType>(
   url: URL,
   schema: T,
   fetcher: typeof fetch,
@@ -38,7 +39,7 @@ export async function loadPublishedEntry(
 ): Promise<PublicEntry | null> {
   if (!entrySlugSchema.safeParse(address.slug).success) return null;
   const url = new URL(`/v1/public/entries/${address.kind}/${address.slug}`, apiUrl);
-  return read(url, publicEntrySchema, fetcher);
+  return readPublic(url, publicEntrySchema, fetcher);
 }
 
 export async function loadPublishedEntries(
@@ -47,5 +48,5 @@ export async function loadPublishedEntries(
   fetcher: typeof fetch = fetch,
 ): Promise<readonly PublicEntrySummary[]> {
   const url = new URL(`/v1/public/entries?kind=${kind}`, apiUrl);
-  return (await read(url, publicEntryListResponseSchema, fetcher))?.data ?? [];
+  return (await readPublic(url, publicEntryListResponseSchema, fetcher))?.data ?? [];
 }

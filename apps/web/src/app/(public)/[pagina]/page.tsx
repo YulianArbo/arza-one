@@ -1,8 +1,9 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { JSX } from 'react';
 
 import { PublicPageView } from '../../../features/site/public-content';
-import { isPublishedPage } from '../../../features/site/published-page';
+import { isPublishedPage, loadPublishedPage } from '../../../features/site/published-page';
 import { loadWebEnv } from '../../../lib/config/web-env';
 
 // Páginas institucionales administrables (B41, ficha 17.18), como «Nosotros». Las direcciones de la
@@ -11,6 +12,12 @@ import { loadWebEnv } from '../../../lib/config/web-env';
 
 interface Props {
   readonly params: Promise<{ pagina: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const page = await loadPublishedPage(loadWebEnv().API_URL, (await params).pagina);
+  if (page === null) return {};
+  return { title: page.title, ...(page.summary === null ? {} : { description: page.summary }) };
 }
 
 export default async function InstitutionalPage({ params }: Props): Promise<JSX.Element> {
