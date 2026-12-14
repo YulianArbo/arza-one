@@ -88,6 +88,12 @@ export const purposeCodeSchema = z
   .trim()
   .regex(/^[A-Z0-9][A-Z0-9_-]{0,19}$/, 'Opción inválida');
 
+/**
+ * Finalidad de envío de información comercial. Siempre es opcional: se acepta en su propia casilla,
+ * desmarcada, y nunca es condición para usar un formulario (Ley 1581 de 2012, art. 4, lit. c).
+ */
+export const MARKETING_PURPOSE = 'MARKETING';
+
 const purposeList = z
   .array(purposeCodeSchema)
   .max(20)

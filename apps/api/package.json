@@ -87,8 +87,8 @@
   },
   "scripts": {
     "postinstall": "prisma generate",
-    "build": "tsc -p tsconfig.build.json",
-    "typecheck": "tsc --noEmit",
+    "build": "NODE_OPTIONS=--max-old-space-size=6144 tsc -p tsconfig.build.json",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=6144 tsc --noEmit",
     "test": "vitest run --coverage",
     "test:int": "vitest run --config vitest.int.config.ts --coverage",
     "start": "node --env-file-if-exists=../../.env dist/main.js",

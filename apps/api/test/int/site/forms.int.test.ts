@@ -8,7 +8,7 @@ import {
 import { expect, it } from 'vitest';
 import { v7 as uuidv7 } from 'uuid';
 
-import { isUnsubscribed } from '../../../src/modules/web/index.js';
+import { isUnsubscribed, mayContactCommercially } from '../../../src/modules/web/index.js';
 import { tenantScope } from '../iam/support/iam-fixtures.js';
 import { contactNoticeId } from '../party/support/party-scenario.js';
 import { SiteScenario, unsubscribeToken } from './support/site-scenario.js';
@@ -45,6 +45,35 @@ it('el contacto crea el prospecto con su tarea y la versión exacta del aviso ac
   expect(consent).toMatchObject({ noticeId: form['notice_id'], channel: 'digital' });
   expect(consent.ipAddress).not.toBeNull();
   expect(row.noticeVersion).toBeGreaterThan(0);
+});
+
+/** Lo que quedó autorizado con un envío: finalidades y si se le puede escribir con publicidad. */
+async function grantedBy(receiptCode: string) {
+  return scenario.inTenant(async (tx) => {
+    const row = await tx.webFormSubmission.findFirstOrThrow({ where: { code: receiptCode } });
+    const lead = await tx.crmLead.findFirstOrThrow({ where: { id: row.createdLeadId ?? '' } });
+    const consent = await tx.privacyConsent.findFirstOrThrow({ where: { id: lead.consentId } });
+    const commercial = await mayContactCommercially(tx, {
+      email: row.email ?? '',
+      partyId: consent.partyId,
+    });
+    return { purposes: consent.purposes, commercial };
+  });
+}
+
+it('sin la casilla comercial la autorización no incluye información comercial', async () => {
+  const receipt = await scenario.submit('contact', await scenario.contactForm());
+  const granted = await grantedBy(receipt.code);
+  expect(granted.purposes).toContain('COMMERCIAL');
+  expect(granted.purposes).not.toContain('MARKETING');
+  expect(granted.commercial).toBe(false);
+});
+
+it('con la casilla comercial marcada sí la incluye', async () => {
+  const form = await scenario.quoteForm({ accept_marketing: true });
+  const granted = await grantedBy((await scenario.submit('quote', form)).code);
+  expect(granted.purposes).toContain('MARKETING');
+  expect(granted.commercial).toBe(true);
 });
 
 it('la cotización lleva el servicio y el plazo a la necesidad del prospecto', async () => {

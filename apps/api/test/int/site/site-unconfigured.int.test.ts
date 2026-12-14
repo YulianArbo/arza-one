@@ -31,6 +31,7 @@ const VISITOR = {
   company: null,
   notice_id: '01900000-0000-7000-8000-000000000001',
   accept_privacy: true as const,
+  accept_marketing: false,
   nickname: '',
 };
 

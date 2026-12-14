@@ -138,6 +138,7 @@ it('el contacto exige la casilla, que viene sin marcar, y muestra la referencia'
   renderWithApi(<ContactForm />);
   const box = await screen.findByRole('checkbox');
   expect(box).not.toBeChecked();
+  expect(screen.queryByText(/información comercial/u)).toBeNull();
   await fillVisitor();
   await userEvent.type(screen.getByLabelText('Su mensaje'), 'Quiero conocer sus servicios.');
   await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
@@ -148,8 +149,30 @@ it('el contacto exige la casilla, que viene sin marcar, y muestra la referencia'
   expect(sent.find((request) => request.method === 'POST')?.body).toMatchObject({
     notice_id: NOTICE.id,
     accept_privacy: true,
+    accept_marketing: false,
     nickname: '',
     phone: null,
+  });
+});
+
+it('la información comercial va en otra casilla, opcional y sin marcar', async () => {
+  const notice = { ...NOTICE, purposes: ['COMMERCIAL', 'MARKETING'] };
+  const sent = mockApi({
+    'GET /v1/public/forms/notice': () => json({ available: true, notice }),
+    'POST /v1/public/forms/contact': () =>
+      json({ code: 'FRM-2026-0002', received_at: '2026-11-22T15:00:00.000Z' }, 201),
+  });
+  renderWithApi(<ContactForm />);
+  const marketing = await screen.findByRole('checkbox', { name: /información comercial/u });
+  expect(marketing).not.toBeChecked();
+  await fillVisitor();
+  await userEvent.type(screen.getByLabelText('Su mensaje'), 'Quiero conocer sus servicios.');
+  await userEvent.click(screen.getByRole('checkbox', { name: /Autorizo el tratamiento/u }));
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar mensaje' }));
+  expect(await screen.findByText('FRM-2026-0002')).toBeVisible();
+  expect(sent.find((request) => request.method === 'POST')?.body).toMatchObject({
+    accept_privacy: true,
+    accept_marketing: false,
   });
 });
 

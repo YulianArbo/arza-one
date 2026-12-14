@@ -84,6 +84,15 @@ describe('formularios del sitio', () => {
     );
   });
 
+  it('la información comercial es opcional y llega desmarcada si no se envía', () => {
+    const parsed = contactFormSchema.parse(CONTACT);
+    expect(parsed.accept_marketing).toBe(false);
+    expect(contactFormSchema.parse({ ...CONTACT, accept_marketing: true }).accept_marketing).toBe(
+      true,
+    );
+    expect(contactFormSchema.safeParse({ ...CONTACT, accept_marketing: 'si' }).success).toBe(false);
+  });
+
   it('la cotización exige un servicio conocido y su plazo', () => {
     const base = {
       first_name: 'Ana',

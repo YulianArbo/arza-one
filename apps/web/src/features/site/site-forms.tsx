@@ -29,6 +29,8 @@ import {
   ConsentBox,
   EMPTY_VISITOR,
   Honeypot,
+  MarketingBox,
+  offersMarketing,
   VisitorFields,
   useFormNotice,
   visitorBody,
@@ -180,6 +182,38 @@ interface SiteFormProps {
   readonly extra?: (values: Values, set: (patch: Partial<Values>) => void) => ReactNode;
 }
 
+/** La autorización obligatoria y, si el aviso la ofrece, la casilla comercial opcional. */
+function Consents(props: {
+  readonly form: SiteFormProps;
+  readonly values: Values;
+  readonly problems: Record<string, string>;
+  readonly set: (patch: Partial<Values>) => void;
+}): JSX.Element {
+  const { form, values, problems, set } = props;
+  return (
+    <>
+      <ConsentBox
+        prefix={form.prefix}
+        notice={form.notice}
+        checked={values.accepts}
+        problem={problems['accept_privacy']}
+        onChange={(accepts) => {
+          set({ accepts });
+        }}
+      />
+      {offersMarketing(form.notice) ? (
+        <MarketingBox
+          prefix={form.prefix}
+          checked={values.acceptsMarketing}
+          onChange={(acceptsMarketing) => {
+            set({ acceptsMarketing });
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Detalle, autorización y campo trampa: lo que sigue a los datos de la persona. */
 function DetailAndConsent(props: {
   readonly form: SiteFormProps;
@@ -199,15 +233,7 @@ function DetailAndConsent(props: {
           set({ detail: event.target.value });
         }}
       />
-      <ConsentBox
-        prefix={form.prefix}
-        notice={form.notice}
-        checked={values.accepts}
-        problem={problems['accept_privacy']}
-        onChange={(accepts) => {
-          set({ accepts });
-        }}
-      />
+      <Consents form={form} values={values} problems={problems} set={set} />
       <Honeypot
         prefix={form.prefix}
         value={values.nickname}

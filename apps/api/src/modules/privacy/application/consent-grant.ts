@@ -2,6 +2,7 @@ import {
   consentChannelSchema,
   consentStatusSchema,
   isAuthorizationNotice,
+  MARKETING_PURPOSE,
   NOTICE_KINDS,
   noticeKeySchema,
   type ConsentGrant,
@@ -191,9 +192,6 @@ export async function publishedNotices(
   });
   return rows.map(noticeView);
 }
-
-/** Finalidad que permite enviar información comercial (catálogo personal_data_purposes). */
-const MARKETING_PURPOSE = 'MARKETING';
 
 /**
  * El titular tiene vigente la autorización de envío de información comercial (ficha 17.19: revocar

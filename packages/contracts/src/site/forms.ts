@@ -4,7 +4,8 @@ import { siteDateTimeSchema, siteEnumOf, siteIdSchema } from './common.js';
 
 // Formularios del sitio (B41, ficha 17.18): contacto y cotización. Los dos crean el prospecto en
 // Comercial con su tarea y su autorización (decisión 7). La casilla de autorización nunca viene
-// marcada y sin ella no se guarda nada. El campo «nickname» es una trampa para robots: las
+// marcada y sin ella no se guarda nada. La información comercial se acepta en otra casilla,
+// opcional y también desmarcada: sin ella, la autorización no incluye esa finalidad. El campo «nickname» es una trampa para robots: las
 // personas no lo ven y debe llegar vacío (decisión 8).
 
 export const SITE_FORMS = { contact: 'Contacto', quote: 'Solicitud de cotización' } as const;
@@ -45,6 +46,10 @@ const visitorFields = {
   company: z.string().trim().max(160).nullable().default(null).describe('Empresa, si aplica'),
   notice_id: siteIdSchema.describe('Versión del texto de autorización que se mostró'),
   accept_privacy: z.literal(true, 'Marque la casilla de autorización para continuar.'),
+  accept_marketing: z
+    .boolean()
+    .default(false)
+    .describe('Casilla aparte y opcional: acepta recibir información comercial'),
   nickname: z.string().max(200).default('').describe('No lo llene: es una trampa para robots'),
 };
 
