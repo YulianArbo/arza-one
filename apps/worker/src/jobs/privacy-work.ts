@@ -4,6 +4,8 @@ import {
   tenantsWithPrivacyDailyWork,
   type PrivacyWorkDependencies,
 } from '@arza/api/privacy';
+import { purgeExpiredAiRequests } from '@arza/api/ai';
+import { purgeExpiredAccessLogs } from '@arza/api/iam';
 import { anonymizeExpiredSubmissions } from '@arza/api/web';
 
 export type PrivacyJobDependencies = PrivacyWorkDependencies &
@@ -24,12 +26,17 @@ export interface PrivacyDailyJobResult {
   readonly desisted: number;
   readonly cookiesPurged: number;
   readonly formsAnonymized: number;
+  readonly sessionsPurged: number;
+  readonly loginAttemptsPurged: number;
+  readonly aiRequestsPurged: number;
 }
 
 /**
  * El trabajo diario de Privacidad en cada empresa con algo pendiente (B42): avisos de plazo,
- * desistimiento, cookies de más de tres años y formularios del sitio de más de dos años. El sitio
- * vuelve anónimos sus propios formularios: Privacidad no toca sus tablas.
+ * desistimiento, cookies de más de tres años y formularios del sitio de más de dos años. Además,
+ * la retención de los registros técnicos: sesiones e intentos de ingreso de más de dos años y usos
+ * del asistente de más de tres. Cada módulo borra o vuelve anónimas sus propias tablas: Privacidad
+ * no las toca.
  */
 export async function processPrivacyDailyWork(
   deps: PrivacyJobDependencies,
@@ -42,5 +49,11 @@ export async function processPrivacyDailyWork(
     total.cookiesPurged += result.cookiesPurged;
     total.formsAnonymized += await anonymizeExpiredSubmissions(deps, tenantId);
   }
-  return total;
+  const access = await purgeExpiredAccessLogs(deps);
+  return {
+    ...total,
+    sessionsPurged: access.sessions,
+    loginAttemptsPurged: access.attempts,
+    aiRequestsPurged: await purgeExpiredAiRequests(deps),
+  };
 }

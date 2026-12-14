@@ -23,6 +23,14 @@ vi.mock('@arza/api/privacy', () => ({
   ),
 }));
 
+vi.mock('@arza/api/iam', () => ({
+  purgeExpiredAccessLogs: vi.fn(async () => Promise.resolve({ sessions: 7, attempts: 9 })),
+}));
+
+vi.mock('@arza/api/ai', () => ({
+  purgeExpiredAiRequests: vi.fn(async () => Promise.resolve(2)),
+}));
+
 vi.mock('@arza/api/web', () => ({
   anonymizeExpiredSubmissions: vi.fn(async (_deps: unknown, tenantId: string) =>
     Promise.resolve(tenantId === 'empresa-dos' ? 5 : 0),
@@ -51,12 +59,15 @@ describe('trabajo de Privacidad', () => {
     expect(await processPrivacyWork(dependencies())).toEqual({ mails: 3, exports: 1 });
   });
 
-  it('el trabajo diario suma avisos, desistimientos, cookies y formularios de cada empresa', async () => {
+  it('el trabajo diario suma lo de cada empresa y la retención de los registros técnicos', async () => {
     expect(await processPrivacyDailyWork(dependencies())).toEqual({
       alerts: 3,
       desisted: 1,
       cookiesPurged: 4,
       formsAnonymized: 5,
+      sessionsPurged: 7,
+      loginAttemptsPurged: 9,
+      aiRequestsPurged: 2,
     });
   });
 });
