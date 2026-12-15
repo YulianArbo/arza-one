@@ -15,10 +15,11 @@ export interface AiRetentionDependencies {
 }
 
 async function purgeIn(tx: TenantTransaction, tenantId: string, at: Date, cutoff: Date) {
-  const [row] = await tx.$queryRaw<{ removed: number }[]>`
+  // La función devuelve una sola fila; sumar evita suponer que llegó.
+  const rows = await tx.$queryRaw<{ removed: number }[]>`
     SELECT ai_purge_requests(${cutoff}::timestamptz) AS removed
   `;
-  const removed = row?.removed ?? 0;
+  const removed = rows.reduce((n, row) => n + row.removed, 0);
   if (removed > 0) {
     await recordAuditEvent(tx, {
       tenantId,

@@ -20,6 +20,12 @@ export interface AccessRetentionResult {
   readonly attempts: number;
 }
 
+const NOTHING: AccessRetentionResult = { sessions: 0, attempts: 0 };
+
+function add(a: AccessRetentionResult, b: AccessRetentionResult): AccessRetentionResult {
+  return { sessions: a.sessions + b.sessions, attempts: a.attempts + b.attempts };
+}
+
 function retentionCutoff(at: Date): Date {
   const cutoff = new Date(at);
   cutoff.setUTCFullYear(cutoff.getUTCFullYear() - ACCESS_LOG_RETENTION_YEARS);
@@ -32,10 +38,11 @@ async function purgeIn(
   at: Date,
   cutoff: Date,
 ): Promise<AccessRetentionResult> {
-  const [row] = await tx.$queryRaw<{ sessions: number; attempts: number }[]>`
+  // La función devuelve una sola fila; sumar evita suponer que llegó.
+  const rows = await tx.$queryRaw<AccessRetentionResult[]>`
     SELECT sessions, attempts FROM iam_purge_access_logs(${cutoff}::timestamptz)
   `;
-  const removed = { sessions: row?.sessions ?? 0, attempts: row?.attempts ?? 0 };
+  const removed = rows.reduce(add, NOTHING);
   if (removed.sessions + removed.attempts > 0) {
     await recordAuditEvent(tx, {
       tenantId,
@@ -63,19 +70,18 @@ export async function purgeExpiredAccessLogs(
       SELECT iam_tenants_with_expired_access_logs(${cutoff}::timestamptz) AS id
     `,
   );
-  const total = { sessions: 0, attempts: 0 };
+  let total = NOTHING;
   for (const { id } of tenants) {
     const removed = await deps.database.withTenant({ tenantId: id, userId: null }, (tx) =>
       purgeIn(tx, id, at, cutoff),
     );
-    total.sessions += removed.sessions;
-    total.attempts += removed.attempts;
+    total = add(total, removed);
   }
-  const [anonymous] = await deps.database.withoutTenant(
+  const anonymous = await deps.database.withoutTenant(
     (tx) => tx.$queryRaw<{ removed: number }[]>`
       SELECT iam_purge_anonymous_login_attempts(${cutoff}::timestamptz) AS removed
     `,
   );
-  total.attempts += anonymous?.removed ?? 0;
-  return total;
+  const withoutTenant = anonymous.reduce((n, row) => n + row.removed, 0);
+  return { sessions: total.sessions, attempts: total.attempts + withoutTenant };
 }
