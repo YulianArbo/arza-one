@@ -115,7 +115,8 @@ jobs:
     needs: plan
     if: needs.plan.outputs.tests == 'true'
     runs-on: ${{ fromJSON(needs.plan.outputs.runner) }}
-    timeout-minutes: 15
+    # Límites de las tareas 4, 5 y 9: ver «Tiempo y minutos» en docs/runbooks/integracion-continua.md.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -132,7 +133,8 @@ jobs:
     if: needs.plan.outputs.tests == 'true'
     runs-on: ${{ fromJSON(needs.plan.outputs.runner) }}
     # La suite completa comparte PostgreSQL con cuatro workers; incluye generación de cobertura.
-    timeout-minutes: 25
+    # Tarda de 11 a 25 minutos según la máquina que asigne GitHub (diciembre de 2026).
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -283,7 +285,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.tests == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

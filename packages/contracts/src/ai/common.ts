@@ -106,3 +106,9 @@ export const aiRefSchema = z.object({ id: z.uuid(), name: z.string() });
 export type AiRef = z.infer<typeof aiRefSchema>;
 
 export const aiCreatedResponseSchema = z.object({ id: z.uuid() });
+
+/**
+ * El registro de usos del asistente se borra a los tres años (Tabla de Retención, RE-PLT-008). Solo
+ * guarda cifras y referencias, nunca la pregunta ni la respuesta.
+ */
+export const AI_LOG_RETENTION_YEARS = 3;

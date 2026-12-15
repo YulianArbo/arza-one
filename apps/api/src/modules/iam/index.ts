@@ -110,3 +110,8 @@ export {
   systemRoleId,
   type AccountUsage,
 } from './application/tenant-accounts.js';
+export {
+  purgeExpiredAccessLogs,
+  type AccessRetentionDependencies,
+  type AccessRetentionResult,
+} from './application/access-retention.js';

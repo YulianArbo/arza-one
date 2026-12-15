@@ -90,3 +90,10 @@ export type SecondFactorStatusResponse = z.infer<typeof secondFactorStatusRespon
 export type ActiveSession = z.infer<typeof activeSessionSchema>;
 export type ActiveSessionsResponse = z.infer<typeof activeSessionsResponseSchema>;
 export type ClosedSessionsResponse = z.infer<typeof closedSessionsResponseSchema>;
+
+/**
+ * Las sesiones vencidas y los intentos de ingreso se borran a los dos años (Tabla de Retención,
+ * RE-PLT-006): bastan para investigar un acceso indebido y caben en la caducidad de tres años de la
+ * facultad sancionatoria (Ley 1437 de 2011, art. 52) contada desde el último hecho.
+ */
+export const ACCESS_LOG_RETENTION_YEARS = 2;

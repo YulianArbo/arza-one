@@ -3,3 +3,4 @@
 // más lee las tablas ai_; el asistente lee Gestión documental y Servicio por sus index.ts.
 export { AiModule } from './interface/ai.module.js';
 export { refreshAiIndex, type AiIndexResult } from './application/index-work.js';
+export { purgeExpiredAiRequests } from './application/usage-retention.js';

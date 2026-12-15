@@ -133,6 +133,7 @@ export const DATABASE_BOUND_FILES = [
   'src/modules/golive/application/**/*.ts',
   // Tableros de la Dirección (B46): las cifras leen la base de cada módulo.
   'src/modules/iam/application/access-figures.ts',
+  'src/modules/iam/application/access-retention.ts',
   'src/modules/dashboard/application/**/*.ts',
   'src/modules/dashboard/interface/**/*.ts',
   // Asistente de IA (B47): la pasarela, sus usos y lo que lee de Documentos y Servicio.
