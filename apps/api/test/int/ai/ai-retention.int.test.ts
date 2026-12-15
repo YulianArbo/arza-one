@@ -79,14 +79,8 @@ async function exists(tenantId: string, id: string): Promise<boolean> {
   return (await inTenant(tenantId, (tx) => tx.aiRequest.count({ where: { id } }))) > 0;
 }
 
-describe('retención del registro de usos del asistente', () => {
-  it('el trabajo diario no borra usos recientes', async () => {
-    const id = await used(tenant.id);
-    await purgeExpiredAiRequests({ database: apiDatabase(), clock: { now: () => new Date() } });
-    expect(await exists(tenant.id, id)).toBe(true);
-  });
-
-  it('el trabajo diario borra lo de más de tres años, deja lo reciente y lo audita', async () => {
+describe('el trabajo diario de borrado del registro de usos', () => {
+  it('borra lo de más de tres años, deja lo reciente y lo audita', async () => {
     const old = await used(tenant.id);
     await backdate(tenant.id, old, 1200);
     const recent = await used(tenant.id);
@@ -101,6 +95,14 @@ describe('retención del registro de usos del asistente', () => {
       tx.auditEvent.findFirst({ where: { action: 'ai.request_log.purge' } }),
     );
     expect(audit?.result).toBe('success');
+  });
+});
+
+describe('retención del registro de usos del asistente', () => {
+  it('el trabajo diario no borra usos recientes', async () => {
+    const id = await used(tenant.id);
+    await purgeExpiredAiRequests({ database: apiDatabase(), clock: { now: () => new Date() } });
+    expect(await exists(tenant.id, id)).toBe(true);
   });
 
   it('borra lo anterior al corte solo en la empresa de la transacción (aislamiento)', async () => {
