@@ -56,7 +56,13 @@ END $$;
 REVOKE EXECUTE ON FUNCTION "iam_purge_anonymous_login_attempts"(TIMESTAMPTZ) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION "iam_purge_anonymous_login_attempts"(TIMESTAMPTZ) TO app_user;
 
--- Empresas con usos del asistente de más de tres años.
+-- Empresas con usos del asistente de más de tres años. La función corre como dueña del esquema, y
+-- ai_requests fuerza la seguridad por fila: sin esta política de solo lectura no vería ninguna
+-- empresa y el trabajo diario nunca borraría nada. Devuelve solo cuáles empresas, como
+-- doc_tenants_with_ready_texts.
+CREATE POLICY "ai_requests_retention_lookup" ON "ai_requests"
+    FOR SELECT TO migration_user USING (true);
+
 CREATE FUNCTION "ai_tenants_with_expired_requests"(cutoff TIMESTAMPTZ)
     RETURNS SETOF UUID
     LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public

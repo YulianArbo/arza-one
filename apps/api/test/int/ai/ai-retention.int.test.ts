@@ -84,11 +84,8 @@ describe('el trabajo diario de borrado del registro de usos', () => {
     const old = await used(tenant.id);
     await backdate(tenant.id, old, 1200);
     const recent = await used(tenant.id);
-    const removed = await purgeExpiredAiRequests({
-      database: apiDatabase(),
-      clock: { now: () => new Date() },
-    });
-    expect(removed).toBeGreaterThanOrEqual(1);
+    // El conteo es de todas las empresas; lo que se comprueba es lo de esta.
+    await purgeExpiredAiRequests({ database: apiDatabase(), clock: { now: () => new Date() } });
     expect(await exists(tenant.id, old)).toBe(false);
     expect(await exists(tenant.id, recent)).toBe(true);
     const audit = await inTenant(tenant.id, (tx) =>
