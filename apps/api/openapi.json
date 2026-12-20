@@ -23898,6 +23898,59 @@
         ]
       }
     },
+    "/v1/public/privacy-requests/notice": {
+      "get": {
+        "description": "Acompaña a las PQRSF y a las solicitudes sobre datos personales.",
+        "operationId": "PublicPrivacyRequestsController_notice",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Aviso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestNoticeInfoResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El sitio no tiene empresa configurada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPublicErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "El aviso de privacidad vigente",
+        "tags": [
+          "Sitio público"
+        ]
+      }
+    },
     "/v1/public/privacy-requests": {
       "post": {
         "description": "Responde el código y la fecha límite; la constancia llega por correo.",
@@ -23920,6 +23973,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PrivacyRequestReceiptResponse_Output"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El aviso de privacidad que se mostró ya no es el vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPublicErrorResponse_Output"
                 }
               }
             }
@@ -24140,6 +24203,16 @@
               }
             }
           },
+          "409": {
+            "description": "El aviso de privacidad que se mostró ya no es el vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPublicErrorResponse_Output"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Límite de peticiones superado",
             "content": {
@@ -24162,6 +24235,69 @@
           }
         },
         "summary": "Presentar una consulta o un reclamo sobre mis datos",
+        "tags": [
+          "Portal del cliente"
+        ]
+      }
+    },
+    "/v1/portal/me/privacy-requests/notice": {
+      "get": {
+        "description": "Acompaña a las PQRSF y a las solicitudes sobre datos personales del portal.",
+        "operationId": "PortalPrivacyRequestsController_notice",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Aviso",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestNoticeInfoResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "El aviso de privacidad vigente de la empresa",
         "tags": [
           "Portal del cliente"
         ]
@@ -102686,6 +102822,32 @@
               "null"
             ]
           },
+          "privacy_notice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "version_number": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "title",
+                  "version_number"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aviso de privacidad que se le mostró; vacío si no quedó registrado"
+          },
           "verification": {
             "anyOf": [
               {
@@ -103037,6 +103199,7 @@
           "document_number",
           "description",
           "source_code",
+          "privacy_notice",
           "verification",
           "requirement",
           "extension_reason",
@@ -103149,105 +103312,48 @@
         ],
         "additionalProperties": false
       },
-      "PublicPrivacyRequestBody": {
+      "RequestNoticeInfoResponse_Output": {
         "type": "object",
         "properties": {
-          "right": {
-            "type": "string",
-            "enum": [
-              "know",
-              "proof",
-              "usage",
-              "update",
-              "rectify",
-              "erase",
-              "revoke",
-              "complaint"
-            ],
-            "description": "Derecho que ejerce el titular"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 160
-          },
-          "document_number": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9.-]{4,20}$",
-            "description": "Número de documento de identidad"
-          },
-          "email": {
-            "description": "Aquí llegan la constancia y la respuesta",
-            "type": "string"
-          },
-          "phone": {
-            "default": null,
+          "notice": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[+\\d][\\d\\s-]{6,19}$"
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "version_number": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "title",
+                  "body",
+                  "version_number"
+                ],
+                "additionalProperties": false
               },
               {
                 "type": "null"
               }
-            ]
-          },
-          "description": {
-            "type": "string",
-            "minLength": 10,
-            "maxLength": 8000
-          },
-          "accepts_privacy": {
-            "type": "boolean",
-            "const": true
-          },
-          "website": {
-            "default": "",
-            "description": "Déjelo vacío",
-            "type": "string",
-            "const": ""
+            ],
+            "description": "Vacío si la empresa no ha publicado su aviso: la solicitud se recibe igual"
           }
         },
         "required": [
-          "right",
-          "name",
-          "document_number",
-          "email",
-          "description",
-          "accepts_privacy"
-        ],
-        "additionalProperties": false
-      },
-      "PrivacyRequestReceiptResponse_Output": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "inquiry",
-              "claim"
-            ]
-          },
-          "received_at": {
-            "type": "string",
-            "format": "date-time",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-          },
-          "due_on": {
-            "type": "string",
-            "format": "date",
-            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
-            "description": "Fecha límite de respuesta"
-          }
-        },
-        "required": [
-          "code",
-          "kind",
-          "received_at",
-          "due_on"
+          "notice"
         ],
         "additionalProperties": false
       },
@@ -103302,6 +103408,121 @@
         },
         "required": [
           "error"
+        ],
+        "additionalProperties": false
+      },
+      "PublicPrivacyRequestBody": {
+        "type": "object",
+        "properties": {
+          "right": {
+            "type": "string",
+            "enum": [
+              "know",
+              "proof",
+              "usage",
+              "update",
+              "rectify",
+              "erase",
+              "revoke",
+              "complaint"
+            ],
+            "description": "Derecho que ejerce el titular"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160
+          },
+          "document_number": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9.-]{4,20}$",
+            "description": "Número de documento de identidad"
+          },
+          "email": {
+            "description": "Aquí llegan la constancia y la respuesta",
+            "type": "string"
+          },
+          "phone": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[+\\d][\\d\\s-]{6,19}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 8000
+          },
+          "accepts_privacy": {
+            "type": "boolean",
+            "const": true
+          },
+          "notice_id": {
+            "description": "Versión del aviso de privacidad que se mostró; vacío si no había uno publicado",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "website": {
+            "default": "",
+            "description": "Déjelo vacío",
+            "type": "string",
+            "const": ""
+          }
+        },
+        "required": [
+          "right",
+          "name",
+          "document_number",
+          "email",
+          "description",
+          "accepts_privacy"
+        ],
+        "additionalProperties": false
+      },
+      "PrivacyRequestReceiptResponse_Output": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "inquiry",
+              "claim"
+            ]
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+          },
+          "due_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Fecha límite de respuesta"
+          }
+        },
+        "required": [
+          "code",
+          "kind",
+          "received_at",
+          "due_on"
         ],
         "additionalProperties": false
       },
@@ -103596,6 +103817,19 @@
             "type": "string",
             "minLength": 10,
             "maxLength": 8000
+          },
+          "notice_id": {
+            "description": "Versión del aviso de privacidad que se mostró; vacío si no había uno publicado",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -120426,6 +120660,32 @@
               "null"
             ]
           },
+          "privacy_notice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "version_number": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "title",
+                  "version_number"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aviso de privacidad que se le mostró; vacío si no quedó registrado"
+          },
           "term_days": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -120683,6 +120943,7 @@
           "description",
           "requester_email",
           "requester_phone",
+          "privacy_notice",
           "term_days",
           "warn_on",
           "response_draft",
@@ -121424,6 +121685,19 @@
           "accepts_privacy": {
             "type": "boolean",
             "const": true
+          },
+          "notice_id": {
+            "description": "Versión del aviso de privacidad que se mostró; vacío si no había uno publicado",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "website": {
             "default": "",
@@ -123205,6 +123479,19 @@
             "type": "string",
             "minLength": 10,
             "maxLength": 8000
+          },
+          "notice_id": {
+            "description": "Versión del aviso de privacidad que se mostró; vacío si no había uno publicado",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [

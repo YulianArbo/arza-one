@@ -43,6 +43,7 @@ export function requestDetail(overrides: object = {}): Record<string, unknown> {
     ...requestSummary(),
     requester_email: 'titular@ejemplo.test',
     requester_phone: null,
+    privacy_notice: { title: 'Aviso de privacidad', version_number: 3 },
     document_number: '1000000001',
     description: 'Quiero conocer mis datos.',
     source_code: null,

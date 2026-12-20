@@ -5,6 +5,7 @@ export const PRIVACY_B42_PATHS = [
   '/v1/parties/{id}/personal-data/erase',
   '/v1/parties/{id}/personal-data/export',
   '/v1/portal/me/privacy-requests',
+  '/v1/portal/me/privacy-requests/notice',
   '/v1/privacy-incidents',
   '/v1/privacy-incidents/export',
   '/v1/privacy-incidents/{id}',
@@ -29,5 +30,6 @@ export const PRIVACY_B42_PATHS = [
   '/v1/privacy/cookie-consents/report',
   '/v1/processors/{id}/contract/download-link',
   '/v1/public/privacy-requests',
+  '/v1/public/privacy-requests/notice',
   '/v1/public/privacy-requests/status',
 ];

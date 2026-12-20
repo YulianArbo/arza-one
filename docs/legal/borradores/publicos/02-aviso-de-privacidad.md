@@ -15,7 +15,8 @@ datos personales.
 
 **Para qué usamos sus datos.** Los recolectamos, guardamos, usamos y, cuando ya no se necesitan,
 suprimimos o volvemos anónimos para: responder sus solicitudes y cotizaciones; ejecutar los
-contratos y la relación comercial; facturar y gestionar pagos; prestar soporte y atender PQRSF;
+contratos y la relación comercial; facturar y gestionar pagos; prestar soporte, atender PQRSF y
+las solicitudes sobre sus datos personales;
 gestionar la relación laboral y los procesos de selección; gestionar proveedores; proteger las
 cuentas y la seguridad de la plataforma; y, **solo si usted lo autoriza**, enviarle información
 comercial.

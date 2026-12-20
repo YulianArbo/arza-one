@@ -12,6 +12,7 @@ import {
   privacyRequestStatusSchema,
   privacyRightSchema,
 } from './request-rules.js';
+import { registeredNoticeSchema, shownNoticeIdSchema } from './shown-notice.js';
 
 // Solicitudes de los titulares de datos personales (M18, B42; ficha 17.19; Ley 1581 de 2012,
 // arts. 8, 14 y 15). Recorrido: recibida → en verificación de identidad → en trámite → respondida →
@@ -53,6 +54,7 @@ export const publicPrivacyRequestSchema = z.strictObject({
   accepts_privacy: z.literal(true, {
     error: 'Para enviar la solicitud debe aceptar el tratamiento de sus datos.',
   }),
+  notice_id: shownNoticeIdSchema,
   /** Campo trampa: las personas no lo ven; los programas que llenan todo, sí. */
   website: z.literal('').default('').describe('Déjelo vacío'),
 });
@@ -64,6 +66,7 @@ export const portalPrivacyRequestSchema = z.strictObject({
   right: privacyRightSchema,
   document_number: documentSchema,
   description: descriptionSchema,
+  notice_id: shownNoticeIdSchema,
 });
 
 export type PortalPrivacyRequest = z.infer<typeof portalPrivacyRequestSchema>;
@@ -198,6 +201,7 @@ export const privacyRequestSchema = privacyRequestSummarySchema.extend({
   document_number: z.string().nullable(),
   description: z.string(),
   source_code: z.string().nullable().describe('Radicado de la PQRSF de origen'),
+  privacy_notice: registeredNoticeSchema,
   verification: z
     .object({
       method: identityMethodSchema,

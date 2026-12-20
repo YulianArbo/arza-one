@@ -17,6 +17,7 @@ import {
 import type { Prisma, SvcKbArticle, SvcTicket } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { nextBusinessCode, toCalendarDate } from '../../core/index.js';
+import { acceptShownNotice } from '../../privacy/index.js';
 import { projectRefs } from '../../project/index.js';
 import { filePqrsf } from './pqrsf-intake.js';
 import {
@@ -271,7 +272,7 @@ export async function fileClientPqrsf(
     subject: input.subject,
     description: input.description,
     partyId: scope.partyId,
-    privacyNoticeId: null,
+    notice: await acceptShownNotice(tx, input.notice_id),
   });
   return { id: pqrsf.id, code: pqrsf.code, dueOn: toCalendarDate(pqrsf.dueOn) };
 }

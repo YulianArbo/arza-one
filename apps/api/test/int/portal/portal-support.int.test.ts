@@ -1,9 +1,11 @@
 import {
+  createdResponseSchema,
   portalArticleListSchema,
   portalPqrsfFiledSchema,
   portalPqrsfListSchema,
   portalTicketDetailSchema,
   portalTicketListSchema,
+  requestNoticeInfoSchema,
   ticketDetailSchema,
 } from '@arza/contracts';
 import { describe, expect, it } from 'vitest';
@@ -197,6 +199,47 @@ describe('PQRSF y artículos', () => {
       (await scenario.get(`/v1/portal/articles/${ids.internal}`, world.user.session)).status,
     ).toBe(404);
   });
+});
+
+it('el portal entrega el aviso vigente y la PQRSF guarda su versión (B11)', async () => {
+  const world = await scenario.clientWorld();
+  const officer = await scenario.person('oficial-aviso', ['OFICIAL_DATOS']);
+  const draft = await scenario.post('/v1/notices', officer.session, {
+    key: 'privacy_notice',
+    title: 'Aviso de prueba',
+    body: 'Texto ficticio del aviso de privacidad con la extensión mínima que se exige.',
+    purposes: [],
+  });
+  expect(draft.status, draft.text).toBe(201);
+  const { id } = createdResponseSchema.parse(draft.body);
+  const published = await scenario
+    .post(`/v1/notices/${id}/actions/publish`, officer.session)
+    .set('If-Match', '"1"');
+  expect(published.status, published.text).toBe(200);
+  const info = requestNoticeInfoSchema.parse(
+    await scenario.read(world.user, '/v1/portal/me/privacy-requests/notice'),
+  );
+  expect(info.notice?.id).toBe(id);
+  const filed = await scenario.portalPost(world.user, '/v1/portal/pqrsf', {
+    type: 'petition',
+    subject: 'Aviso mostrado',
+    description: 'Solicitud ficticia con la versión del aviso.',
+    notice_id: id,
+  });
+  expect(filed.status, filed.text).toBe(201);
+  const { code } = portalPqrsfFiledSchema.parse(filed.body);
+  const right = await scenario.portalPost(world.user, '/v1/portal/me/privacy-requests', {
+    right: 'know',
+    document_number: '1000000001',
+    description: 'Quiero conocer mis datos ficticios.',
+    notice_id: id,
+  });
+  expect(right.status, right.text).toBe(201);
+  const rows = await scenario.inTenant(async (tx) => [
+    await tx.svcPqrsf.findFirstOrThrow({ where: { code } }),
+    await tx.privacyRequest.findFirstOrThrow({ where: { portalUserId: world.user.id } }),
+  ]);
+  expect(rows.map((row) => row.privacyNoticeId)).toEqual([id, id]);
 });
 
 /** Un artículo publicado para clientes y uno interno. */

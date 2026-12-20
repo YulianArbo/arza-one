@@ -223,7 +223,7 @@ cliente; allí llega la encuesta al resolver el tiquete si no lo pidió un usuar
 | `responded_at` | timestamptz | Sí | | Cuándo se aprobó |
 | `transferred_at` | timestamptz | Sí | | Trasladada a Privacidad |
 | `nonconformity_at` | timestamptz | Sí | | Se pidió la no conformidad a Calidad |
-| `privacy_notice_id` | uuid | Sí | | Aviso de autorización que aceptó (`prv_notices`, por identificador) |
+| `privacy_notice_id` | uuid | Sí | | Versión del aviso de privacidad (`privacy_notice`) que se le mostró al radicar en el sitio o en el portal (B11). Antes de B11 guardaba la autorización de contactos, que no se mostraba: la ficha no la presenta como mostrada |
 | `privacy_accepted_at` | timestamptz | Sí | | Obligatorio si llegó por el sitio |
 | `mail_pending` | text | Sí | | `ack` o `response`: el correo que el worker debe enviar |
 | `ack_sent_at` | timestamptz | Sí | | Se envió el acuse |

@@ -17,6 +17,7 @@ import { actorOf } from './privacy-support.js';
 import { fileRequest } from './request-intake.js';
 import { requestDateInvalid, requestNotFound } from './request-messages.js';
 import { requestDetail, requestSummaries } from './request-views.js';
+import { NO_SHOWN_NOTICE } from './shown-notice.js';
 
 // Solicitudes de titulares para el Oficial de Protección de Datos (B42): la bandeja, el detalle con
 // su historia y el registro de lo que llega por correo, teléfono, en persona o por escrito.
@@ -93,7 +94,7 @@ export class RequestsUseCase {
         partyId: null,
         portalUserId: null,
         sourceCode: null,
-        privacyNoticeId: null,
+        notice: NO_SHOWN_NOTICE,
       });
       return row.id;
     });

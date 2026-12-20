@@ -32,6 +32,7 @@ const DETAIL = {
   description: 'El entregable del portal llegó dos semanas tarde.',
   requester_email: 'ana@ejemplo.test',
   requester_phone: null,
+  privacy_notice: { title: 'Aviso de privacidad', version_number: 3 },
   term_days: 15,
   warn_on: '2026-11-25',
   response_draft: 'Ajustamos el cronograma de entregas.',
@@ -126,6 +127,16 @@ const API: ApiRoutes = {
       recommend_question: SURVEY.recommend_question,
       satisfaction_question: SURVEY.satisfaction_question,
       comment_question: SURVEY.comment_question,
+    },
+  },
+  '/v1/public/privacy-requests/notice': {
+    body: {
+      notice: {
+        id: '01999a00-0000-7000-8000-0000000b1101',
+        title: 'Aviso de privacidad',
+        body: 'Usaremos sus datos para atender esta solicitud. Texto ficticio de prueba.',
+        version_number: 3,
+      },
     },
   },
   '/v1/public/pqrsf': {

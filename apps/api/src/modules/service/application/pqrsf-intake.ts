@@ -18,7 +18,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { nextBusinessCode, tenantIdByTaxId, toCalendarDate } from '../../core/index.js';
-import { publishedAuthorizationNotices } from '../../privacy/index.js';
+import { acceptShownNotice, NO_SHOWN_NOTICE, type ShownNotice } from '../../privacy/index.js';
 import { pqrsfAudit, pqrsfDeadline, pqrsfPayload } from './pqrsf-records.js';
 import {
   publicUnavailable,
@@ -38,9 +38,6 @@ import { usableParty } from './ticket-links.js';
 const PQRSF_SEQUENCE = 'svc.pqrsf';
 const PQRSF_CODES = { name: 'PQRSF', prefix: 'PQRSF', padding: 4 } as const;
 
-/** El aviso de autorización que acepta quien radica: el de contactos (decisión 12). */
-const CONSENT_NOTICE_KEY = 'authorization_contact';
-
 export interface PqrsfIntake {
   readonly channel: 'web' | 'email' | 'phone' | 'in_person' | 'portal';
   readonly type: PqrsfType;
@@ -50,12 +47,8 @@ export interface PqrsfIntake {
   readonly subject: string;
   readonly description: string;
   readonly partyId: string | null;
-  readonly privacyNoticeId: string | null;
-}
-
-async function consentNoticeId(tx: TenantTransaction): Promise<string | null> {
-  const notices = await publishedAuthorizationNotices(tx);
-  return notices.find((notice) => notice.key === CONSENT_NOTICE_KEY)?.id ?? null;
+  /** El aviso de privacidad que vio quien la radicó (B11). */
+  readonly notice: ShownNotice;
 }
 
 /** Crea la PQRSF con su radicado, su plazo y el acuse pendiente si hay correo. */
@@ -80,7 +73,7 @@ export async function filePqrsf(
       description: intake.description,
       receivedAt: actor.at,
       ...deadline,
-      privacyNoticeId: intake.privacyNoticeId,
+      privacyNoticeId: intake.notice.id,
       privacyAcceptedAt: fromWeb ? actor.at : null,
       mailPending: intake.email === null ? null : 'ack',
     },
@@ -90,7 +83,7 @@ export async function filePqrsf(
     event: 'service.pqrsf.filed',
     entityType: 'svc_pqrsf',
     entityId: pqrsf.id,
-    changes: { ...pqrsfAudit(pqrsf), privacy_accepted: fromWeb },
+    changes: { ...pqrsfAudit(pqrsf), privacy_accepted: fromWeb, ...intake.notice.changes },
     payload: pqrsfPayload(pqrsf),
   });
   return pqrsf;
@@ -126,7 +119,7 @@ export class PqrsfIntakeUseCase {
         subject: input.subject,
         description: input.description,
         partyId: null,
-        privacyNoticeId: await consentNoticeId(tx),
+        notice: await acceptShownNotice(tx, input.notice_id),
       });
       return {
         code: pqrsf.code,
@@ -197,7 +190,7 @@ export class PqrsfIntakeUseCase {
         subject: input.subject,
         description: input.description,
         partyId,
-        privacyNoticeId: null,
+        notice: NO_SHOWN_NOTICE,
       });
       return pqrsf.id;
     });

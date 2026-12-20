@@ -20,6 +20,7 @@ import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { FactsCard, type Fact } from '../crm/crm-facts';
 import { RecordDialog } from '../organization/record-dialog';
+import { registeredNoticeLabel } from '../privacy/request-notice';
 import { AssistantPanel } from '../assistant/assistant-panel';
 import { usePqrsf } from './care-queries';
 import {
@@ -97,6 +98,7 @@ function facts(pqrsf: PqrsfDetail): Fact[] {
     ['Datos personales', pqrsf.privacy_kind === null ? 'No' : PRIVACY_KINDS[pqrsf.privacy_kind]],
     ['Canal', PQRSF_CHANNELS[pqrsf.channel]],
     ...requesterFacts(pqrsf),
+    ['Aviso de privacidad mostrado', registeredNoticeLabel(pqrsf.privacy_notice)],
     ['Radicada', formatDateTime(pqrsf.received_at)],
     ['Plazo', `${String(pqrsf.term_days)} días hábiles: vence el ${formatDate(pqrsf.due_on)}`],
     [

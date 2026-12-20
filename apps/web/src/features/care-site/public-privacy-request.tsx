@@ -28,6 +28,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
+import { isNoticeOutdated, RequestNoticeText, useRequestNotice } from '../privacy/request-notice';
 
 // Derechos del titular en el sitio público (B42, decisión 1; Ley 1581, arts. 8, 14 y 15): conocer,
 // corregir, suprimir o revocar, sin sesión. Al enviar aparecen el código y la fecha límite, y la
@@ -240,11 +241,21 @@ function Consent({ values, problems, set }: PartProps): JSX.Element {
 
 export function PublicPrivacyRequestForm(): JSX.Element {
   const api = useApiClient();
+  const shown = useRequestNotice('site');
   const [values, setValues] = useState(EMPTY);
   const [problems, setProblems] = useState<Record<string, string>>({});
   const file = useMutation({
     mutationFn: (body: object) =>
-      api.post('/v1/public/privacy-requests', { body, schema: privacyRequestReceiptSchema }),
+      shown.send((notice) =>
+        api.post('/v1/public/privacy-requests', {
+          body: { ...body, ...notice },
+          schema: privacyRequestReceiptSchema,
+        }),
+      ),
+    // La casilla se marca de nuevo después de leer el aviso vigente.
+    onError: (error) => {
+      if (isNoticeOutdated(error)) setValues((current) => ({ ...current, accepts: false }));
+    },
   });
   const set = (patch: Partial<Values>): void => {
     setValues({ ...values, ...patch });
@@ -262,6 +273,7 @@ export function PublicPrivacyRequestForm(): JSX.Element {
       {file.isError ? <FormError error={file.error} /> : null}
       <Request values={values} problems={problems} set={set} />
       <Contact values={values} problems={problems} set={set} />
+      <RequestNoticeText notice={shown.notice} />
       <Consent values={values} problems={problems} set={set} />
       <SubmitButton label="Enviar la solicitud" pendingLabel="Enviando…" pending={file.isPending} />
     </form>

@@ -243,6 +243,16 @@ export const PORTAL_API: ApiRoutes = {
       version: 2,
     },
   },
+  '/v1/portal/me/privacy-requests/notice': {
+    body: {
+      notice: {
+        id: '01999a00-0000-7000-8000-0000000b1101',
+        title: 'Aviso de privacidad',
+        body: 'Usaremos sus datos para atender esta solicitud. Texto ficticio de prueba.',
+        version_number: 3,
+      },
+    },
+  },
   '/v1/portal/me/privacy-requests': {
     body: {
       data: [

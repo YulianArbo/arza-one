@@ -27,6 +27,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
+import { isNoticeOutdated, RequestNoticeText, useRequestNotice } from '../privacy/request-notice';
 
 // Radicar una PQRSF en el sitio público (B29, ficha 17.9; Ley 1480, art. 50): sin sesión, con
 // aceptación del tratamiento de datos. Al enviarla, el radicado y la fecha límite aparecen en
@@ -261,11 +262,21 @@ function TextFields({ values, problems, set }: FieldsProps): JSX.Element {
 /** El formulario: valores, problemas y el envío al sitio público. */
 function usePublicFiling() {
   const api = useApiClient();
+  const shown = useRequestNotice('site');
   const [values, setValues] = useState(EMPTY);
   const [problems, setProblems] = useState<Record<string, string>>({});
   const file = useMutation({
     mutationFn: (body: object) =>
-      api.post('/v1/public/pqrsf', { body, schema: publicPqrsfFiledSchema }),
+      shown.send((notice) =>
+        api.post('/v1/public/pqrsf', {
+          body: { ...body, ...notice },
+          schema: publicPqrsfFiledSchema,
+        }),
+      ),
+    // La casilla se marca de nuevo después de leer el aviso vigente.
+    onError: (error) => {
+      if (isNoticeOutdated(error)) setValues((current) => ({ ...current, accepts: false }));
+    },
   });
   const set = (patch: Partial<Values>): void => {
     setValues({ ...values, ...patch });
@@ -276,11 +287,11 @@ function usePublicFiling() {
     setProblems(found);
     if (Object.keys(found).length === 0) file.mutate(bodyOf(values));
   };
-  return { values, problems, set, submit, file };
+  return { values, problems, set, submit, file, notice: shown.notice };
 }
 
 export function PublicPqrsfForm(): JSX.Element {
-  const { values, problems, set, submit, file } = usePublicFiling();
+  const { values, problems, set, submit, file, notice } = usePublicFiling();
   if (file.data !== undefined) return <Filed filed={file.data} />;
   return (
     <form noValidate onSubmit={submit} className="relative flex flex-col gap-4">
@@ -293,6 +304,7 @@ export function PublicPqrsfForm(): JSX.Element {
         </AlertDescription>
       </Alert>
       <TextFields values={values} problems={problems} set={set} />
+      <RequestNoticeText notice={notice} />
       <ConsentBox
         checked={values.accepts}
         problem={problems['accepts_privacy']}

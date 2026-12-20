@@ -91,7 +91,8 @@ Quien radica una PQRSF o una solicitud sobre sus datos entrega esos datos precis
 le responda. Esa es una **conducta inequívoca** que vale como autorización para esa sola finalidad
 (Decreto 1377 de 2013, art. 7, verificado el 13/12/2026). Por eso llevan **aviso** con la finalidad
 y no una casilla de consentimiento; cualquier otro uso, como el comercial, sí necesita autorización.
-La plataforma debe guardar qué versión del aviso se mostró (ver `../checklist-tecnico.md`).
+La plataforma muestra el «Aviso de privacidad» vigente (`privacy_notice`) y guarda la versión que la
+persona vio (checklist B11). El texto de abajo resume su finalidad para estos formularios.
 
 > ARZA TECH S.A.S. usará los datos de esta solicitud solo para radicarla, tramitarla, responderle y
 > demostrar que la atendió dentro del plazo legal. [datos del responsable]. Política de Tratamiento
