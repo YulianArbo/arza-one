@@ -124,10 +124,14 @@ const LISTS = [
   '/v1/portal/me/privacy-requests',
 ] as const;
 
-/** Lo que no lleva identificador de otro cliente (términos, artículos y la cuenta propia). */
+/**
+ * Lo que no lleva identificador de otro cliente (términos, artículos, la cuenta propia y el aviso
+ * de privacidad de la empresa, el mismo para todos sus clientes).
+ */
 const OWN_ONLY = [
   '/v1/portal/terms',
   '/v1/portal/terms/acceptance',
+  '/v1/portal/me/privacy-requests/notice',
   '/v1/portal/me/export',
   '/v1/portal/pqrsf',
   '/v1/portal/users',
