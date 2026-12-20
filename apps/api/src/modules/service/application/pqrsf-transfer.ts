@@ -24,5 +24,6 @@ export async function transferToPrivacy(
     description: `${pqrsf.subject}\n\n${pqrsf.description}`,
     partyId: pqrsf.partyId,
     receivedAt: pqrsf.receivedAt,
+    privacyNoticeId: pqrsf.privacyNoticeId,
   });
 }

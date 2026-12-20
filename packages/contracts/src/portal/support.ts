@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { requiredText } from '../contract/common.js';
 import { calendarDateSchema, dateTimeSchema } from '../crm/common.js';
+import { shownNoticeIdSchema } from '../privacy/shown-notice.js';
 import {
   ticketCategorySchema,
   ticketPrioritySchema,
@@ -59,6 +60,7 @@ export const portalPqrsfRequestSchema = z.strictObject({
   type: pqrsfTypeSchema,
   subject: requiredText(3, 160, 'Escriba un asunto corto.'),
   description: requiredText(10, 8000, 'Cuéntenos con detalle (al menos 10 letras).'),
+  notice_id: shownNoticeIdSchema,
 });
 
 export const portalPqrsfSchema = z.object({

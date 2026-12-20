@@ -10,6 +10,7 @@ import {
   versionSchema,
 } from '../crm/common.js';
 import { emailSchema } from '../iam/auth.js';
+import { registeredNoticeSchema, shownNoticeIdSchema } from '../privacy/shown-notice.js';
 
 // PQRSF: peticiones, quejas, reclamos, sugerencias y felicitaciones (B29, ficha 17.9, FT-SAC-002,
 // PR-SAC-002). Se radican en el sitio público o las registra Servicio al cliente; reciben acuse con
@@ -158,6 +159,7 @@ export const publicPqrsfRequestSchema = z.strictObject({
   accepts_privacy: z.literal(true, {
     error: 'Para radicar debe aceptar el tratamiento de sus datos.',
   }),
+  notice_id: shownNoticeIdSchema,
   /** Campo trampa: las personas no lo ven; los programas que llenan todo, sí (decisión 12). */
   website: z.literal('').default('').describe('Déjelo vacío'),
 });
@@ -264,6 +266,7 @@ export const pqrsfDetailSchema = pqrsfSummarySchema.extend({
   description: z.string(),
   requester_email: z.string().nullable(),
   requester_phone: z.string().nullable(),
+  privacy_notice: registeredNoticeSchema,
   term_days: z.number().int().describe('Días hábiles del plazo'),
   warn_on: calendarDateSchema.describe('Desde este día avisa que está por vencer'),
   response_draft: z.string().nullable(),

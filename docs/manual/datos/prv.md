@@ -150,6 +150,7 @@ empresa de la transacción.
 | `party_id`                | uuid        | Sí   | Titular en Terceros; obligatorio al verificar                                             |
 | `portal_user_id`          | uuid        | Sí   | Cuenta del portal que la presentó                                                         |
 | `source_code`             | text        | Sí   | Radicado de la PQRSF trasladada                                                           |
+| `privacy_notice_id` | uuid | Sí | Versión del aviso de privacidad (`privacy_notice`) que se le mostró en el sitio o el portal, o la de la PQRSF de la que nació (B11). Antes de B11 guardaba la política vigente, que no se mostraba |
 | `received_at`             | timestamptz | No   | El plazo corre desde el día hábil siguiente                                               |
 | `due_on`                  | date        | Sí   | Fecha límite legal; vacía solo mientras un reclamo espera que lo completen                |
 | `extended_at` · `extension_reason` | | Sí | Una sola prórroga, con su motivo                                                          |

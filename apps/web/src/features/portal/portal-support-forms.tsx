@@ -14,6 +14,7 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { RecordDialog } from '../organization/record-dialog';
+import { RequestNoticeText, useRequestNotice } from '../privacy/request-notice';
 import {
   ChoiceFields,
   DialogForm,
@@ -216,10 +217,17 @@ function FiledNotice({ filed, close }: { readonly filed: Filed; readonly close: 
 /** Radica la PQRSF y guarda el radicado para mostrarlo. */
 function usePqrsfForm() {
   const api = useApiClient();
+  const shown = useRequestNotice('portal');
   const [filed, setFiled] = useState<Filed | null>(null);
   const file = usePortalAction<object, Filed>(
     async (body, csrfToken) =>
-      api.post('/v1/portal/pqrsf', { body, schema: portalPqrsfFiledSchema, csrfToken }),
+      shown.send((notice) =>
+        api.post('/v1/portal/pqrsf', {
+          body: { ...body, ...notice },
+          schema: portalPqrsfFiledSchema,
+          csrfToken,
+        }),
+      ),
     setFiled,
   );
   const form = useDialogForm(
@@ -233,11 +241,11 @@ function usePqrsfForm() {
       });
     },
   );
-  return { filed, file, form };
+  return { filed, file, form, notice: shown.notice };
 }
 
 function PqrsfForm({ close }: { readonly close: () => void }): JSX.Element {
-  const { filed, file, form } = usePqrsfForm();
+  const { filed, file, form, notice } = usePqrsfForm();
   const change = (key: PqrsfKey, value: string): void => {
     form.set({ [key]: value });
   };
@@ -257,6 +265,7 @@ function PqrsfForm({ close }: { readonly close: () => void }): JSX.Element {
         onChange={change}
       />
       <Fields specs={PQRSF_TEXTS} values={form.values} problems={form.problems} onChange={change} />
+      <RequestNoticeText notice={notice} />
     </DialogForm>
   );
 }

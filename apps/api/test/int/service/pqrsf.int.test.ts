@@ -81,6 +81,55 @@ describe('radicación pública', () => {
   });
 });
 
+/** Publica una versión del aviso de privacidad y reemplaza la vigente. */
+async function publishPrivacyNotice(versionNumber: number) {
+  return scenario.inTenant(async (tx) => {
+    const key = 'privacy_notice';
+    await tx.privacyNotice.updateMany({
+      where: { key, status: 'published' },
+      data: { status: 'replaced' },
+    });
+    return tx.privacyNotice.create({
+      data: {
+        tenantId: scenario.tenant.id,
+        key,
+        purposes: [],
+        versionNumber,
+        title: 'Aviso de prueba',
+        body: 'Texto ficticio del aviso de privacidad con la extensión mínima que se exige.',
+        status: 'published',
+        effectiveFrom: scenario.clock.now(),
+      },
+    });
+  });
+}
+
+describe('aviso de privacidad mostrado (B11)', () => {
+  it('queda en la ficha y pasa a la solicitud del titular; si cambió, responde 409', async () => {
+    const agent = await scenario.agent();
+    const first = await publishPrivacyNotice(901);
+    const filed = await scenario.filePublic({ type: 'petition', notice_id: first.id });
+    const id = await scenario.pqrsfId(agent, filed.code);
+    const label = { title: 'Aviso de prueba', version_number: 901 };
+    expect((await scenario.pqrsfOf(agent, id)).privacy_notice).toEqual(label);
+    await scenario.pqrsfStepOk(agent, id, 'classify', {
+      type: 'petition',
+      privacy_kind: 'inquiry',
+      assignee_id: agent.id,
+    });
+    const transferred = await scenario.inTenant((tx) =>
+      tx.privacyRequest.findFirstOrThrow({ where: { sourceCode: filed.code } }),
+    );
+    expect(transferred.privacyNoticeId).toBe(first.id);
+    await publishPrivacyNotice(902);
+    const late = await scenario.public('pqrsf', scenario.pqrsfForm({ notice_id: first.id }));
+    expect(late.status).toBe(409);
+    const silent = await scenario.filePublic();
+    const silentId = await scenario.pqrsfId(agent, silent.code);
+    expect((await scenario.pqrsfOf(agent, silentId)).privacy_notice).toBeNull();
+  });
+});
+
 describe('registro interno y clasificación', () => {
   it('Servicio registra la que llegó por teléfono, sin correo: sin acuse pendiente', async () => {
     const agent = await scenario.agent();

@@ -20,6 +20,7 @@ import { usePermissions } from '../session/permissions';
 import { ErasureCard, ExportsCard, HistoryCard, ResponseCard } from './request-cards';
 import { dialogsOf, ExportClick, OPEN_STATUSES, StepClick } from './request-dialogs';
 import { REQUEST_STATUS_TONES } from './request-labels';
+import { registeredNoticeLabel } from './request-notice';
 import { usePrivacyRequest } from './request-queries';
 
 // Ficha de la solicitud de un titular (B42, ficha 17.19): su plazo legal, lo que se puede hacer según
@@ -71,6 +72,7 @@ function facts(request: PrivacyRequest): Fact[] {
     ['Correo', request.requester_email ?? 'Sin correo'],
     ['Teléfono', request.requester_phone ?? '—'],
     ['Documento', request.document_number ?? '—'],
+    ['Aviso de privacidad mostrado', registeredNoticeLabel(request.privacy_notice)],
     ['Recibida', formatDateTime(request.received_at)],
     [
       'Fecha límite',

@@ -40,11 +40,14 @@ describe('sitio público', () => {
       'Quiero que borren mis datos.',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Enviar la solicitud' }));
-    expect(sent).toHaveLength(0);
+    expect(sent.filter((request) => request.method === 'POST')).toHaveLength(0);
     await userEvent.click(screen.getByRole('checkbox'));
     await userEvent.click(screen.getByRole('button', { name: 'Enviar la solicitud' }));
     expect(await screen.findByText('PRV-2026-0007')).toBeInTheDocument();
-    expect(sent[0]?.body).toMatchObject({ right: 'erase', accepts_privacy: true, website: '' });
+    const body = sent.find((request) => request.method === 'POST')?.body;
+    expect(body).toMatchObject({ right: 'erase', accepts_privacy: true, website: '' });
+    // El aviso no cargó: la solicitud se presenta igual y la API anota que no se informó.
+    expect(body).not.toHaveProperty('notice_id');
   });
 });
 

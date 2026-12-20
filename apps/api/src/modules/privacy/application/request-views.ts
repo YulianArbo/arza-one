@@ -23,6 +23,7 @@ import { peopleById } from '../../iam/index.js';
 import type { PartyDirectory } from './party-directory.js';
 import { partyNames } from './privacy-support.js';
 import { requirementOpenUntil } from './request-steps.js';
+import { registeredNotice } from './shown-notice.js';
 
 // Cómo se ven las solicitudes de titulares en la API (B42).
 
@@ -132,6 +133,7 @@ export async function requestDetail(
     document_number: row.documentNumber,
     description: row.description,
     source_code: row.sourceCode,
+    privacy_notice: await registeredNotice(tx, row.privacyNoticeId),
     verification: verificationOf(row, nameOf),
     requirement: requirementOf(row),
     extension_reason: row.extensionReason,

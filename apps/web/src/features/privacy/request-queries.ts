@@ -31,6 +31,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
 import { save } from '../audit/audit-export-button';
 import { queryString } from '../parties/queries';
+import type { ShownNotice } from './request-notice';
 
 // Consultas y acciones de las solicitudes de titulares, la entrega y supresión de datos, los
 // incidentes y las cookies (B42). La API revisa el permiso y el aislamiento en cada una.
@@ -259,15 +260,18 @@ export function useMyPrivacyRequests(): UseQueryResult<PortalPrivacyRequestList>
 
 export function useFileMyPrivacyRequest(
   onFiled: (receipt: PrivacyRequestReceipt) => void,
+  shown: ShownNotice,
 ): AdminAction<PortalPrivacyRequest, PrivacyRequestReceipt> {
   const api = useApiClient();
   return useAdminAction<PortalPrivacyRequest, PrivacyRequestReceipt>({
     run: (body, csrfToken) =>
-      api.post('/v1/portal/me/privacy-requests', {
-        body,
-        schema: privacyRequestReceiptSchema,
-        csrfToken,
-      }),
+      shown.send((notice) =>
+        api.post('/v1/portal/me/privacy-requests', {
+          body: { ...body, ...notice },
+          schema: privacyRequestReceiptSchema,
+          csrfToken,
+        }),
+      ),
     invalidate: [KEYS.mine],
     onSuccess: onFiled,
     reason: REASON,

@@ -67,7 +67,7 @@ describe('radicar una PQRSF', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Radicar' }));
     expect(await screen.findByText('PQRSF-2026-0007')).toBeVisible();
     expect(screen.getByText(/30\/11\/2026/u)).toBeVisible();
-    expect(sent[0]?.body).toMatchObject({
+    expect(sent.find((request) => request.method === 'POST')?.body).toMatchObject({
       type: 'complaint',
       phone: null,
       website: '',

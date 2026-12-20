@@ -47,6 +47,16 @@ export function noticeOutdated(): AppError {
   );
 }
 
+/** PQRSF y solicitudes sobre datos personales: el aviso que se mostró ya no es el vigente. */
+export function requestNoticeOutdated(): AppError {
+  return new AppError(
+    HttpStatus.CONFLICT,
+    PRIVACY_ERROR_CODES.noticeOutdated,
+    'El aviso de privacidad cambió mientras usted llenaba el formulario. Lea el aviso vigente y ' +
+      'vuelva a enviar; lo que escribió sigue en la pantalla.',
+  );
+}
+
 export function purposeInvalid(): AppError {
   return new AppError(
     HttpStatus.UNPROCESSABLE_ENTITY,

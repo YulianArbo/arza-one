@@ -29,6 +29,7 @@ const DETAIL = {
   ...SUMMARY,
   requester_email: 'laura@ejemplo.test',
   requester_phone: null,
+  privacy_notice: { title: 'Aviso de privacidad', version_number: 3 },
   document_number: '1000000001',
   description: 'Quiero conocer mis datos.',
   source_code: null,
@@ -92,6 +93,16 @@ const API: ApiRoutes = {
       only_necessary: 2,
       by_category: [{ category: 'necessary', count: 3 }],
       by_version: [{ policy_version: 1, count: 3 }],
+    },
+  },
+  '/v1/public/privacy-requests/notice': {
+    body: {
+      notice: {
+        id: '01999a00-0000-7000-8000-0000000b1101',
+        title: 'Aviso de privacidad',
+        body: 'Usaremos sus datos para atender esta solicitud. Texto ficticio de prueba.',
+        version_number: 3,
+      },
     },
   },
   '/v1/public/privacy-requests': {

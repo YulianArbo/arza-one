@@ -137,7 +137,7 @@ export function pqrsfDetail(
   pqrsf: SvcPqrsf,
   summary: PqrsfSummary,
   names: ReadonlyMap<string, string>,
-  can: PqrsfDetail['can'],
+  extra: Pick<PqrsfDetail, 'can' | 'privacy_notice'>,
 ): PqrsfDetail {
   return {
     ...summary,
@@ -161,7 +161,7 @@ export function pqrsfDetail(
     closed_at: iso(pqrsf.closedAt),
     created_by: personRef(names, pqrsf.createdBy),
     version: pqrsf.version,
-    can,
+    ...extra,
   };
 }
 

@@ -70,6 +70,7 @@ export function pqrsfDetail(overrides: Partial<PqrsfDetail> = {}): PqrsfDetail {
     description: 'El entregable del portal llegó dos semanas tarde.',
     requester_email: 'ana@ejemplo.test',
     requester_phone: null,
+    privacy_notice: { title: 'Aviso de privacidad', version_number: 3 },
     term_days: 15,
     warn_on: '2026-11-25',
     response_draft: null,

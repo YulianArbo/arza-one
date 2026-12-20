@@ -9,6 +9,7 @@ import {
   publicPrivacyRequestSchema,
   publicPrivacyStatusRequestSchema,
   publicPrivacyStatusSchema,
+  requestNoticeInfoSchema,
 } from '@arza/contracts';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
@@ -26,6 +27,7 @@ class PortalPrivacyRequestBody extends createZodDto(portalPrivacyRequestSchema) 
 class PrivacyRequestReceiptResponse extends createZodDto(privacyRequestReceiptSchema) {}
 class PublicPrivacyStatusBody extends createZodDto(publicPrivacyStatusRequestSchema) {}
 class PublicPrivacyStatusResponse extends createZodDto(publicPrivacyStatusSchema) {}
+class RequestNoticeInfoResponse extends createZodDto(requestNoticeInfoSchema) {}
 class PortalPrivacyRequestList extends createZodDto(portalPrivacyRequestListSchema) {}
 // El nombre de la clase es el nombre del esquema en el OpenAPI.
 class PrivacyPublicErrorResponse extends createZodDto(errorResponseSchema) {}
@@ -38,6 +40,11 @@ const UNAVAILABLE = {
   status: HttpStatus.SERVICE_UNAVAILABLE,
   type: PrivacyPublicErrorResponse.Output,
   description: 'El sitio no tiene empresa configurada',
+};
+const OUTDATED = {
+  status: HttpStatus.CONFLICT,
+  type: PrivacyPublicErrorResponse.Output,
+  description: 'El aviso de privacidad que se mostró ya no es el vigente',
 };
 const NOT_FOUND = {
   status: HttpStatus.NOT_FOUND,
@@ -56,6 +63,17 @@ const NOT_FOUND = {
 export class PublicPrivacyRequestsController {
   constructor(@Inject(PublicRequestsUseCase) private readonly requests: PublicRequestsUseCase) {}
 
+  @Get('notice')
+  @ApiOperation({
+    summary: 'El aviso de privacidad vigente',
+    description: 'Acompaña a las PQRSF y a las solicitudes sobre datos personales.',
+  })
+  @ZodResponse({ status: HttpStatus.OK, type: RequestNoticeInfoResponse, description: 'Aviso' })
+  @ApiResponse(UNAVAILABLE)
+  async notice(@Meta() meta: RequestMeta): Promise<RequestNoticeInfoResponse> {
+    return this.requests.publicNotice(meta);
+  }
+
   @Post()
   @Throttle(FORM_THROTTLE)
   @ApiOperation({
@@ -68,6 +86,7 @@ export class PublicPrivacyRequestsController {
     description: 'Recibida',
   })
   @ApiResponse(UNAVAILABLE)
+  @ApiResponse(OUTDATED)
   async file(
     @Body() body: PublicPrivacyRequestBody,
     @Meta() meta: RequestMeta,
@@ -112,6 +131,16 @@ export class PortalPrivacyRequestsController {
     return { data: await this.requests.mine(principal) };
   }
 
+  @Get('notice')
+  @ApiOperation({
+    summary: 'El aviso de privacidad vigente de la empresa',
+    description: 'Acompaña a las PQRSF y a las solicitudes sobre datos personales del portal.',
+  })
+  @ZodResponse({ status: HttpStatus.OK, type: RequestNoticeInfoResponse, description: 'Aviso' })
+  async notice(@CurrentPrincipal() principal: Principal): Promise<RequestNoticeInfoResponse> {
+    return this.requests.portalNotice(principal);
+  }
+
   @Post()
   @Throttle(FORM_THROTTLE)
   @ApiOperation({
@@ -123,6 +152,7 @@ export class PortalPrivacyRequestsController {
     type: PrivacyRequestReceiptResponse,
     description: 'Recibida',
   })
+  @ApiResponse(OUTDATED)
   async file(
     @CurrentPrincipal() principal: Principal,
     @Body() body: PortalPrivacyRequestBody,

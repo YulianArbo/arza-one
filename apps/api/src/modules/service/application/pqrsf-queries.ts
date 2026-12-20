@@ -15,6 +15,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { bogotaToday, fromCalendarDate } from '../../core/index.js';
 import { commercialParties } from '../../party/index.js';
+import { registeredNotice } from '../../privacy/index.js';
 import {
   findPqrsf,
   OPEN_STATUSES,
@@ -104,7 +105,8 @@ export class PqrsfQueries {
       const names = await peopleNames(tx, peopleOfPqrsf(pqrsf));
       const summary = pqrsfSummary(pqrsf, names, await partyNames(tx, [pqrsf]), now);
       const can = pqrsfAbilities(ability, pqrsf, principal.userId);
-      return pqrsfDetail(pqrsf, summary, names, can);
+      const notice = await registeredNotice(tx, pqrsf.privacyNoticeId);
+      return pqrsfDetail(pqrsf, summary, names, { can, privacy_notice: notice });
     });
   }
 

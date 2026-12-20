@@ -18,6 +18,8 @@ export interface PqrsfTransfer {
   readonly description: string;
   readonly partyId: string | null;
   readonly receivedAt: Date;
+  /** El aviso que vio al radicar la PQRSF: es el mismo de la solicitud que nace de ella. */
+  readonly privacyNoticeId: string | null;
 }
 
 export interface TransferActor {
@@ -48,7 +50,7 @@ export async function receivePqrsfTransfer(
       partyId: pqrsf.partyId,
       portalUserId: null,
       sourceCode: pqrsf.code,
-      privacyNoticeId: null,
+      notice: { id: pqrsf.privacyNoticeId, changes: {} },
     },
   );
   return row.code;

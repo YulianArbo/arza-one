@@ -14,6 +14,12 @@ export {
   publishedNotices,
   canEraseRecruitmentIdentity,
 } from './application/consent-grant.js';
+export {
+  acceptShownNotice,
+  NO_SHOWN_NOTICE,
+  registeredNotice,
+  type ShownNotice,
+} from './application/shown-notice.js';
 export { actorOf } from './application/privacy-support.js';
 export { recordCookieConsent } from './application/cookie-consents.js';
 export {

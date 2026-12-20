@@ -12,6 +12,7 @@ import { useState, type JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RequestNoticeText, useRequestNotice } from '../privacy/request-notice';
 import { useFileMyPrivacyRequest, useMyPrivacyRequests } from '../privacy/request-queries';
 import { DialogForm, Fields, useDialogForm, type FieldSpec } from '../projects/form-bits';
 
@@ -58,7 +59,8 @@ function problemsOf(values: Values): Record<string, string> {
 }
 
 function RequestForm({ onFiled }: { readonly onFiled: (receipt: PrivacyRequestReceipt) => void }) {
-  const file = useFileMyPrivacyRequest(onFiled);
+  const shown = useRequestNotice('portal');
+  const file = useFileMyPrivacyRequest(onFiled, shown);
   const form = useDialogForm(START, problemsOf, (values) => {
     file.execute(portalPrivacyRequestSchema.parse(bodyOf(values)));
   });
@@ -87,6 +89,7 @@ function RequestForm({ onFiled }: { readonly onFiled: (receipt: PrivacyRequestRe
           form.set({ [key]: value });
         }}
       />
+      <RequestNoticeText notice={shown.notice} />
     </DialogForm>
   );
 }

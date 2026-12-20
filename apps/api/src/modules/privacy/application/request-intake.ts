@@ -23,6 +23,7 @@ import { seedPublishedFlow, startWorkflow } from '../../wf/index.js';
 import { REQUEST_FLOW, REQUEST_FLOW_DATA } from '../domain/privacy-flows.js';
 import { recordPrivacyChange, type PrivacyActor } from './privacy-support.js';
 import { addRequestEvent } from './request-records.js';
+import type { ShownNotice } from './shown-notice.js';
 
 // Recepción de una solicitud de titular por cualquier canal (B42, decisión 1): el sitio público,
 // el portal, el registro del Oficial o el traslado de una PQRSF. Recibe su código, la fecha límite
@@ -45,7 +46,8 @@ export interface RequestIntake {
   readonly partyId: string | null;
   readonly portalUserId: string | null;
   readonly sourceCode: string | null;
-  readonly privacyNoticeId: string | null;
+  /** El aviso de privacidad que vio quien la presentó (B11). */
+  readonly notice: ShownNotice;
 }
 
 /** Fecha límite legal: los días del plazo, y los de la prórroga si ya se concedió. */
@@ -117,7 +119,7 @@ async function createRow(
       partyId: intake.partyId,
       portalUserId: intake.portalUserId,
       sourceCode: intake.sourceCode,
-      privacyNoticeId: intake.privacyNoticeId,
+      privacyNoticeId: intake.notice.id,
       receivedAt: receivedAt(actor, intake.receivedOn),
       dueOn: fromCalendarDate(dueOn),
       workflowInstanceId: await openTask(tx, actor, target),
@@ -143,7 +145,13 @@ export async function fileRequest(
     event: 'privacy.request.received',
     entityType: 'prv_request',
     entityId: row.id,
-    changes: { code: row.code, right: row.right, kind: row.kind, channel: row.channel },
+    changes: {
+      code: row.code,
+      right: row.right,
+      kind: row.kind,
+      channel: row.channel,
+      ...intake.notice.changes,
+    },
     payload: { id: row.id, code: row.code, kind: row.kind, due_on: dueOn },
   });
   return row;

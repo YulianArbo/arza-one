@@ -9,6 +9,7 @@ import {
   type PublicPrivacyRequest,
   type PublicPrivacyStatus,
   type PublicPrivacyStatusRequest,
+  type RequestNoticeInfo,
 } from '@arza/contracts';
 
 import type { PrivacyRequest } from '../../../generated/prisma/client.js';
@@ -17,16 +18,15 @@ import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { CONFIG } from '../../../platform/config/config.module.js';
 import type { Env } from '../../../platform/config/env-schema.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
-import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { bogotaToday, tenantIdByTaxId, toCalendarDate } from '../../core/index.js';
 import { portalAccountOf } from '../../iam/index.js';
-import { publishedNotices } from './consent-grant.js';
 import { PARTY_DIRECTORY, type PartyDirectory } from './party-directory.js';
 import { actorOf, auditPrivacy, privacySystemActor, type PrivacyActor } from './privacy-support.js';
 import { fileRequest } from './request-intake.js';
 import { requestNotFound, requestUnavailable } from './request-messages.js';
 import { requestSummaries } from './request-views.js';
+import { acceptShownNotice, currentRequestNotice } from './shown-notice.js';
 
 // Solicitudes que el titular presenta él mismo (B42, decisión 1): en el sitio público, sin sesión,
 // y en el portal del cliente con su cuenta. Recibe en pantalla el código y la fecha límite, y la
@@ -39,11 +39,6 @@ function receiptOf(row: PrivacyRequest): PrivacyRequestReceipt {
     received_at: row.receivedAt.toISOString(),
     due_on: toCalendarDate(row.dueOn ?? row.receivedAt),
   };
-}
-
-async function policyNoticeId(tx: TenantTransaction): Promise<string | null> {
-  const [policy] = await publishedNotices(tx, ['privacy_policy']);
-  return policy?.id ?? null;
 }
 
 function publicStatusOf(row: PrivacyRequest): PublicPrivacyStatus {
@@ -79,6 +74,17 @@ export class PublicRequestsUseCase {
     return privacySystemActor(tenantId, this.clock.now(), meta);
   }
 
+  /** El aviso vigente del sitio, para las PQRSF y las solicitudes sobre datos (B11). */
+  async publicNotice(meta: RequestMeta): Promise<RequestNoticeInfo> {
+    const actor = await this.siteActor(meta);
+    return { notice: await this.database.withTenant(actor, currentRequestNotice) };
+  }
+
+  /** El aviso vigente de la empresa del cliente, para los mismos formularios del portal. */
+  async portalNotice(principal: Principal): Promise<RequestNoticeInfo> {
+    return { notice: await this.database.withTenant(principal, currentRequestNotice) };
+  }
+
   async filePublic(input: PublicPrivacyRequest, meta: RequestMeta): Promise<PrivacyRequestReceipt> {
     const actor = await this.siteActor(meta);
     return this.database.withTenant(actor, async (tx) => {
@@ -94,7 +100,7 @@ export class PublicRequestsUseCase {
         partyId: null,
         portalUserId: null,
         sourceCode: null,
-        privacyNoticeId: await policyNoticeId(tx),
+        notice: await acceptShownNotice(tx, input.notice_id),
       });
       return receiptOf(row);
     });
@@ -143,7 +149,7 @@ export class PublicRequestsUseCase {
         partyId: account.partyId,
         portalUserId: principal.userId,
         sourceCode: null,
-        privacyNoticeId: await policyNoticeId(tx),
+        notice: await acceptShownNotice(tx, input.notice_id),
       });
       return receiptOf(row);
     });
