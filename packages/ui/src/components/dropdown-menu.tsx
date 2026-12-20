@@ -13,18 +13,23 @@ export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 const ITEM_CLASSES =
   'relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-60 [&_svg]:size-4';
 
-/** Menú desplegable accesible: se abre con Enter o flechas y se recorre con el teclado. */
+/**
+ * Menú desplegable accesible: se abre con Enter o flechas y se recorre con el teclado. Si no cabe
+ * en la pantalla, se desplaza por dentro.
+ */
 export function DropdownMenuContent({
   className,
   sideOffset = 4,
+  collisionPadding = 8,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Content>): JSX.Element {
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
         sideOffset={sideOffset}
+        collisionPadding={collisionPadding}
         className={cn(
-          'z-50 min-w-48 rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
+          'z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-48 overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md',
           className,
         )}
         {...props}

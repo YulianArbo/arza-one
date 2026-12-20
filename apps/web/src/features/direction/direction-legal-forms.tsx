@@ -254,7 +254,7 @@ export function EvaluationHistory({ item }: { readonly item: LegalRequirement })
       >
         Historial
       </Button>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Evaluaciones de {item.code}</DialogTitle>
           <DialogDescription>{item.norm}</DialogDescription>

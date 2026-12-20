@@ -214,7 +214,7 @@ export function ReviewDialog(props: {
         if (!open) props.onClose();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>
             Revisar el código de {props.item === null ? '' : itemLabel(props.item)}
