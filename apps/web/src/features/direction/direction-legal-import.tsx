@@ -155,7 +155,7 @@ export function LegalImport(): JSX.Element | null {
       >
         Cargar archivo
       </Button>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Cargar el normograma</DialogTitle>
           <DialogDescription>

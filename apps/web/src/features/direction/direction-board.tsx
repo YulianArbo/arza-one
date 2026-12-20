@@ -82,7 +82,7 @@ function Drilldown(props: {
       >
         Ver registros
       </Button>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>{props.figure.label}</DialogTitle>
           <DialogDescription>{props.figure.how}</DialogDescription>

@@ -47,7 +47,8 @@ export function FloatingChat(props: {
         </Button>
       </DialogTrigger>
       <DialogContent
-        className="top-auto right-4 bottom-20 left-auto z-40 flex h-[min(38rem,calc(100dvh-6rem))] translate-x-0 translate-y-0 flex-col gap-3 p-4 sm:max-w-md"
+        className="top-auto right-4 bottom-20 left-auto z-40 h-[min(38rem,calc(100dvh-6rem))] translate-x-0 translate-y-0 sm:max-w-md"
+        bodyClassName="flex flex-col gap-3 p-4"
         onInteractOutside={(event) => {
           event.preventDefault();
         }}

@@ -51,7 +51,7 @@ export function PreviewButton(props: {
           Vista previa
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl">
+      <DialogContent className="sm:max-w-4xl">
         <DialogHeader>
           <DialogTitle>Vista previa: {props.title}</DialogTitle>
           <DialogDescription>

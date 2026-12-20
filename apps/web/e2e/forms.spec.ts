@@ -157,6 +157,15 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+test('la vista previa del formato abre en una ventana ancha', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await mockApi(page, API);
+  await page.goto(`/app/documentos/formatos/${TEMPLATE}`);
+  await page.getByRole('button', { name: 'Vista previa' }).first().click();
+  // 56 rem (max-w-4xl): antes se quedaba en los 512 px de un formulario.
+  expect((await page.getByRole('dialog').boundingBox())?.width).toBe(896);
+});
+
 test.describe('diligenciar un formato', () => {
   test.slow();
   test('se diligencia con el teclado y el borrador lleva a la ficha del registro', async ({

@@ -21,24 +21,38 @@ export function DialogOverlay({
   );
 }
 
-/** Ventana modal centrada. Atrapa el foco y se cierra con Escape. */
+/**
+ * Ventana modal centrada. Atrapa el foco y se cierra con Escape. Nunca supera el alto de la
+ * pantalla: el contenido se desplaza por dentro y el botón de cerrar queda siempre visible.
+ * `className` ajusta la ventana (ancho y posición); `bodyClassName`, la zona del contenido.
+ */
 export function DialogContent({
   className,
+  bodyClassName,
   children,
   ...props
-}: ComponentProps<typeof DialogPrimitive.Content>): JSX.Element {
+}: ComponentProps<typeof DialogPrimitive.Content> & {
+  readonly bodyClassName?: string;
+}): JSX.Element {
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-lg border bg-popover p-6 text-popover-foreground shadow-md sm:max-w-lg',
+          'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border bg-popover text-popover-foreground shadow-md sm:max-w-lg',
           className,
         )}
         {...props}
       >
-        {children}
-        <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm text-muted-foreground hover:text-foreground [&_svg]:size-4">
+        <div
+          className={cn(
+            'grid min-h-0 flex-1 gap-4 overflow-y-auto overscroll-contain rounded-lg p-6',
+            bodyClassName,
+          )}
+        >
+          {children}
+        </div>
+        <DialogPrimitive.Close className="absolute top-4 right-4 rounded-sm bg-popover text-muted-foreground hover:text-foreground [&_svg]:size-4">
           <X aria-hidden="true" />
           <span className="sr-only">Cerrar</span>
         </DialogPrimitive.Close>
