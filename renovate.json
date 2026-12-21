@@ -46,6 +46,17 @@
       "dependencyDashboardApproval": true
     },
     {
+      "description": "Vitest y jsdom van juntos y aparte: Vitest lee por dentro los Blob de jsdom, y una versión de jsdom que Vitest aún no conoce rompe las pruebas de la web sin tocar el código (issue #170). Así un choque entre los dos no detiene la propuesta semanal de dependencias menores.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vitest", "@vitest/**", "jsdom"],
+      "groupName": "vitest y jsdom"
+    },
+    {
+      "description": "jsdom 31.3 movió el archivo interno del que Vitest 5.1 lee los Blob (vitest-dev/vitest#12288). Retirar esta regla cuando Vitest publique la corrección.",
+      "matchPackageNames": ["jsdom"],
+      "allowedVersions": "<31.3.0"
+    },
+    {
       "description": "Acciones de GitHub e imágenes Docker: una propuesta semanal, fijadas por huella.",
       "matchManagers": ["github-actions", "dockerfile", "docker-compose", "custom.regex"],
       "groupName": "acciones e imágenes"

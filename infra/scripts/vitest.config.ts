@@ -19,6 +19,7 @@ export default defineConfig({
         'ci/check-migrations.ts',
         'ci/check-vulnerabilities.ts',
         'ci/plan-ci.ts',
+        'ci/lint.ts',
         'local/dev-watch.ts',
         'local/env-local.ts',
         'local/infra.ts',

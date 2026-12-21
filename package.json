@@ -37,7 +37,7 @@
     "puesta:revisar": "turbo run build --filter=@arza/api --output-logs=errors-only && pnpm --filter @arza/api puesta:revisar",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint . --max-warnings 0",
+    "lint": "node infra/scripts/ci/lint.ts",
     "boundaries": "depcruise apps packages --config .dependency-cruiser.cjs",
     "unused": "knip",
     "secrets": "gitleaks git --no-banner --redact",

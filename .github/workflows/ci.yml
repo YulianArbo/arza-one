@@ -134,8 +134,9 @@ jobs:
     if: needs.plan.outputs.tests == 'true'
     runs-on: ${{ fromJSON(needs.plan.outputs.runner) }}
     # La suite completa comparte PostgreSQL con cuatro workers; incluye generación de cobertura.
-    # Tarda de 11 a 25 minutos según la máquina que asigne GitHub (diciembre de 2026).
-    timeout-minutes: 40
+    # En la máquina de 2 núcleos de GitHub tardó de 27 a más de 40 minutos en diciembre de 2026
+    # (issue #170): 60 deja margen para una máquina lenta sin que haya que relanzarla.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
