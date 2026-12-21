@@ -1,5 +1,17 @@
 # Estado del proyecto ARZA ONE
 
+**Gotenberg con 110 s por conversión, 21/12/2026 (Claude Code).** Plan aprobado por el propietario.
+
+- **El problema:** Gotenberg cortaba toda conversión a los 30 s, su límite de fábrica. DC-SGC-001 (Word de 26 páginas) tarda unos 66 s y no se podía publicar.
+- **El ajuste:** `infra/compose/local.yml`, `staging.yml` y `production.yml` arrancan Gotenberg con `--api-timeout=110s`, por debajo de los 120 s que espera el worker. Sin cambios de código ni de secretos.
+- **Verificado:**
+  - `docker compose config` de los tres archivos;
+  - el Gotenberg local, sano, con la opción nueva;
+  - las pruebas de los scripts de infraestructura de la pila local, `release` y `deploy` (54).
+- **Pendiente:** producción lo toma en el próximo despliegue.
+
+Rama `fix/gotenberg-api-timeout`.
+
 **Integración continua estable para Renovate (issue #170), 21/12/2026 (Claude Code).** Pedido del propietario: que la propuesta semanal de dependencias no falle sin cambiar el código. Había tres causas, ninguna del código de la plataforma: jsdom 31.3 movió un archivo interno que Vitest 5.1 lee para los Blob (vitest-dev/vitest#12288) y dos pruebas de la web fallaban; ESLint de todo el repositorio en un proceso llegaba a 8,2 GB y la máquina de 2 núcleos de GitHub tiene unos 7; la integración tardó de 27 a más de 40 minutos según la máquina y GitHub la cortaba a los 40. Cambios: las actualizaciones de Renovate del 21/12/2026 con jsdom en 31.2.0; Renovate propone Vitest y jsdom aparte y no sube jsdom a 31.3 hasta que Vitest lo corrija; `pnpm lint` revisa por partes (`infra/scripts/ci/lint.ts`, máximo 5,2 GB, mismo resultado; en GitHub bajó de 7-11 a 3 minutos); límite de la integración en 60 minutos (en el PR #171 tardó 34). Verificado en este equipo: Prettier, ESLint completo, tipado, límites, knip, Vitest de la web (1.231), de componentes (60) e infra (216). En la CI del PR #171 pasaron las 11 verificaciones. Detalle en «Tiempo y minutos» de `docs/runbooks/integracion-continua.md`. Rama `fix/ci-renovate-estable`.
 
 **Gestión documental cargada en el entorno local y plantillas de Word publicadas (pendientes de Calidad de B49), 21/12/2026 (Claude Code).** Autorizado por el propietario, sin cambios de código y con datos ficticios. Solo afecta el entorno local, empresa «Demo Uno»; producción no se tocó.
