@@ -153,8 +153,34 @@ Del propietario:
 
 De Calidad:
 
-- **Resolver las 10 filas** sin archivo, repetidas, sin consecutivo o sin proceso.
-- **Publicar las plantillas marcadas** de FT-GTH-096, FT-SGC-006 y FT-SGC-001 en Plantillas de salida. Sin la primera no se expiden certificados.
+- ~~**Resolver las 10 filas** sin archivo, repetidas, sin consecutivo o sin proceso.~~ Resuelto el 20/12/2026 en el listado maestro RE-SGC-001 de la carpeta oficial (ver «Avance del 20 y 21/12/2026»).
+- **Publicar las plantillas marcadas** de FT-GTH-096, FT-SGC-006 y FT-SGC-001 en Plantillas de salida. Sin la primera no se expiden certificados. Hecho y probado **solo en el entorno local** (empresa «Demo Uno»); falta repetirlo en producción con el kit de carga.
+
+### Avance del 20 y 21/12/2026 (Claude Code)
+
+Autorizado por el propietario. Sin cambios de código; todo con datos ficticios y solo en el entorno local.
+
+- **Listado maestro (RE-SGC-001, carpeta oficial de OneDrive).** DC-DG-002, RE-COM-002 y PL-FIN-001 pasan a «Pendiente de elaborar»; la fila 12 de DC-SGC-001 queda como «Anexo A de DC-SGC-001 — Organigrama»; FT-GTH-XXX pasa a FT-GTH-103 (archivo renombrado). RE-SST-001 (vigente y obsoleto) es correcto y no cambia. MN-APO-001 y MN-MIS-001 solo necesitaban los procesos APO y MIS en la plataforma.
+- **Copias con campos (ADR-029).** Las tres copias de Word con campos quedan en la carpeta oficial, en `Plantillas con campos (ARZA ONE)` junto a cada original. FT-SGC-001 se publicó con el código **FT-SGC-001-W**, porque el código FT-SGC-001 ya lo usa la plantilla HTML del sistema y un mismo código no admite dos motores; la plantilla HTML queda sin enlazar, no se borró.
+- **Carga en «Demo Uno» (local).** 295 documentos vigentes importados con `pnpm doc:importar-listado`, con el informe final «SIN DIFERENCIAS». No se cargaron los 21 documentos con datos personales ni los tres «Pendiente de elaborar». Se crearon los procesos APO y MIS y sus carpetas `SGC-APO` y `SGC-MIS`. DC-SGC-001 (3 MB, 26 páginas) necesitó subir el límite de Gotenberg a 110 s (ajuste local, se pierde con `pnpm infra:up`).
+- **Pruebas con datos ficticios:**
+  - acta FT-SGC-006-2026-0001;
+  - certificado CER-2026-0001 de la colaboradora ficticia «Laura Prueba Ficticia»;
+  - SAD-2026-0001, radicada por ella y aprobada por la Dirección, con su registro FT-SGC-001-2026-0001.
+
+  Los tres PDF salieron bien con las plantillas de Word.
+
+- **Kit para repetir la carga en producción.** Está en la carpeta oficial, en `Kit de carga ARZA ONE\`:
+  - el instructivo «LEAME»;
+  - el programa `preparar-carga.cjs`, que reconstruye el mismo listado de 295 filas (verificado);
+  - el listado cargado y el informe final;
+  - el ajuste de Gotenberg.
+
+Pendientes nuevos:
+
+- **Calidad:** corregir en los Word originales el encabezado «Actualización: dd/mm/aaaa» y el correo de ejemplo `[talento.humano@dominio corporativo]` de FT-GTH-096.
+- **Propietario:** desactivar en la base local la cuenta de prueba `laura.prueba@demo-uno.test`.
+- **Producción:** repetir la carga con el kit, una vez constituida la empresa y aprobados los documentos.
 
 ## Texto para ESTADO-PROYECTO y ENTREGA-AGENTES
 
