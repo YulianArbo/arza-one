@@ -93,6 +93,9 @@ services:
   gotenberg:
     <<: *service
     image: gotenberg/gotenberg:8.37.0@sha256:f29984bd1e226bf1b93ba90af06000afa8b315853e99d27b9aaa41b93f15c769
+    # Hasta 110 s por conversión (30 s de fábrica): un Word largo como DC-SGC-001 tarda más de un
+    # minuto. Queda por debajo de los 120 s que espera el worker (CONVERSION_TIMEOUT_MS).
+    command: ['gotenberg', '--api-timeout=110s']
     ports:
       - '127.0.0.1:${GOTENBERG_PORT:-3001}:3000'
     mem_limit: 768m

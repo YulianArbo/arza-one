@@ -1,5 +1,11 @@
 # Entrega entre agentes — ARZA ONE
 
+**Gotenberg con 110 s, 21/12/2026 (Claude Code).** Rama `fix/gotenberg-api-timeout`. Para quien continúe:
+
+1. El límite está en `command:` del servicio `gotenberg` de los tres compose.
+2. Si lo cambia, déjelo por debajo de `CONVERSION_TIMEOUT_MS` (120 s, en `apps/worker/src/worker.module.ts`). Así Gotenberg responde con su error antes de que el worker aborte la espera.
+3. Ya no hace falta el archivo `gotenberg-tiempo.yml` del kit de carga.
+
 **Carga documental en «Demo Uno» y plantillas de Word, 21/12/2026 (Claude Code).** Rama `docs/b49-quality-load-demo`, solo documentación. Para quien continúe:
 
 1. Para repetir la carga, siga el «LEAME» de `Kit de carga ARZA ONE\`, en la carpeta oficial de OneDrive. `preparar-carga.cjs` arma el listado y los archivos fuera de OneDrive, y luego se ejecuta `pnpm doc:importar-listado` (primero sin `--aplicar`). Antes cree los procesos APO y MIS y sus carpetas `SGC-<proceso>` (`seedDocFolders`).
