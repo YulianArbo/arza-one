@@ -186,13 +186,13 @@ del código:
 - **ESLint por partes.** `pnpm lint` (`infra/scripts/ci/lint.ts`) revisa cada carpeta de `apps/` y `packages/` en su propio
   proceso y luego los archivos de la raíz. Revisar todo junto llegaba a 8,2 GB de memoria y la
   máquina de GitHub tiene unos 7: se cortaba con «JavaScript heap out of memory» (código 134). Por
-  partes, la que más usa es la API, con 5,2 GB, y tarda lo mismo. El resultado es idéntico: cada
+  partes, la que más usa es la API, con 5,2 GB, y en GitHub ESLint bajó de 7-11 minutos a 3. El resultado es idéntico: cada
   archivo se revisa una vez con la misma configuración.
-- **El recorrido de auditoría empieza primero.** `test/int/audit/write-routes-audited.int.test.ts`
-  llama más de 600 rutas y tarda de 5 a 6 minutos, pero es un archivo corto, y Vitest empieza por
-  los archivos grandes: quedaba de último, solo. `vitest.int.config.ts` lo pone de primero
-  (`test/int/support/long-files-first.ts`). Si otro archivo corto llega a tardar minutos, agréguelo
-  a `LONG_FILES`.
+- **Integración con 60 minutos.** En la máquina de 2 núcleos de GitHub la integración tardó 27,
+  34 y 36 minutos el 21/12/2026, y una ejecución lenta llevaba 269 de 281 archivos cuando GitHub la
+  canceló a los 40 (le faltaban unos 6 minutos). El tiempo depende de la máquina: con 2 núcleos, cambiar el
+  orden de los archivos no lo reduce (se probó en el PR #171). Si llegara a acercarse a 60, la
+  salida es repartir la suite en dos máquinas (`vitest --shard`) y unir la cobertura al final.
 - **Vitest y jsdom van juntos.** Vitest lee por dentro los archivos de jsdom; jsdom 31.3 los movió
   y Vitest 5.1 ya no puede leer sus Blob (vitest-dev/vitest#12288), así que dos pruebas de la web
   fallaban sin cambiar el código. Renovate propone Vitest y jsdom en su propio pull request y no

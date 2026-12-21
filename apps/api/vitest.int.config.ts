@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 
-import { LongFilesFirst } from './test/int/support/long-files-first.js';
 import { DATABASE_BOUND_FILES, ENTRY_POINTS } from './vitest.shared.js';
 
 // Pruebas de integración con PostgreSQL y Valkey reales (capítulo 11.4, paso 5). Requieren Docker.
@@ -15,8 +14,6 @@ export default defineConfig({
     maxWorkers: 4,
     // Sin aislar cada archivo: comparten los módulos ya cargados (ninguna prueba cambia globales).
     isolate: false,
-    // El recorrido de auditoría (5 a 6 minutos) empieza primero y no queda solo al final.
-    sequence: { sequencer: LongFilesFirst },
     hookTimeout: 300_000,
     coverage: {
       provider: 'v8',
