@@ -5,6 +5,7 @@ import { MY_SPACE } from '../src/features/hr/hr-b36-fixtures';
 import { INTERNAL_SESSION, apiError, fulfillJson, mockApi, mockSession } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
+import { WORK_RULES_API } from './support/work-rules-api';
 
 // Pantallas de acceso (B08, numeral 16.7) con la API simulada. El recorrido contra la API real
 // está en las pruebas de integración de apps/api (test/int/iam).
@@ -151,22 +152,6 @@ function choiceCatalog(key: string, code: string, label: string) {
   };
 }
 
-// Reglamento interno de trabajo vigente y sin confirmar, para la tarjeta de «Mi perfil».
-const WORK_RULES = {
-  document: {
-    id: '01999a00-0000-7000-8000-00000000d201',
-    code: 'RIT-001',
-    title: 'Reglamento interno de trabajo',
-  },
-  version: {
-    id: '01999a00-0000-7000-8000-00000000d202',
-    label: '00',
-    published_at: '2026-12-20T15:00:00.000Z',
-    pdf_ready: true,
-  },
-  acknowledged_at: null,
-};
-
 async function mockLaborProfile(page: Page): Promise<void> {
   await mockApi(page, {
     '/v1/me': { body: ME },
@@ -205,13 +190,12 @@ async function mockLaborProfile(page: Page): Promise<void> {
         },
       },
     },
-    '/v1/hr/me/work-rules': { body: WORK_RULES },
-    '/v1/hr/work-rules': { body: { document: WORK_RULES.document, version: 1 } },
   });
 }
 
 test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
   await mockLaborProfile(page);
+  await mockApi(page, WORK_RULES_API);
   await page.goto('/app/perfil');
   await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Cuenta y foto' })).toBeVisible();
