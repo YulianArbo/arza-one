@@ -173,12 +173,31 @@ límite de 15 minutos (20 la de imágenes, que construye las cuatro). Un cambio 
 request cancela la ejecución anterior para no gastar minutos de la cuota de GitHub Actions.
 
 Las tareas de pruebas tienen más margen: 25 minutos las pruebas unitarias (4) y las de navegador
-(9), y 40 la integración (5). La tarea de formato, análisis, tipos y fronteras (1-3) también tiene
+(9), y 60 la integración (5). La tarea de formato, análisis, tipos y fronteras (1-3) también tiene
 25: suele tardar de 7 a 11 minutos, pero en el PR #168 solo ESLint tardó casi 11 y GitHub la canceló
 al llegar a 15, en el último paso. La misma suite tarda casi el doble según la máquina que asigne
 GitHub: en diciembre de 2026 la integración tardó de 11 a 25 minutos sin cambiar las pruebas, y
 GitHub canceló el PR #164 al llegar a 25 cuando le faltaban 23 de 279 archivos. Una tarea cancelada
 por tiempo cobra sus minutos y hay que repetirla; el límite más alto solo se usa cuando hace falta.
+
+Tres cambios del issue #170 (propuesta de Renovate del 21/12/2026) evitan fallas que no dependen
+del código:
+
+- **ESLint por partes.** `pnpm lint` (`infra/scripts/ci/lint.ts`) revisa cada carpeta de `apps/` y `packages/` en su propio
+  proceso y luego los archivos de la raíz. Revisar todo junto llegaba a 8,2 GB de memoria y la
+  máquina de GitHub tiene unos 7: se cortaba con «JavaScript heap out of memory» (código 134). Por
+  partes, la que más usa es la API, con 5,2 GB, y en GitHub ESLint bajó de 7-11 minutos a 3. El resultado es idéntico: cada
+  archivo se revisa una vez con la misma configuración.
+- **Integración con 60 minutos.** En la máquina de 2 núcleos de GitHub la integración tardó 27,
+  34 y 36 minutos el 21/12/2026, y una ejecución lenta llevaba 269 de 281 archivos cuando GitHub la
+  canceló a los 40 (le faltaban unos 6 minutos). El tiempo depende de la máquina: con 2 núcleos, cambiar el
+  orden de los archivos no lo reduce (se probó en el PR #171). Si llegara a acercarse a 60, la
+  salida es repartir la suite en dos máquinas (`vitest --shard`) y unir la cobertura al final.
+- **Vitest y jsdom van juntos.** Vitest lee por dentro los archivos de jsdom; jsdom 31.3 los movió
+  y Vitest 5.1 ya no puede leer sus Blob (vitest-dev/vitest#12288), así que dos pruebas de la web
+  fallaban sin cambiar el código. Renovate propone Vitest y jsdom en su propio pull request y no
+  sube jsdom a 31.3 o más hasta que Vitest publique la corrección; entonces se retira esa regla
+  de `renovate.json`.
 
 GitHub cobra cada tarea por separado y redondea cada una al minuto. Con ADR-024 un bloque gasta
 unos 58 minutos (pull request más fusión) en lugar de 116. El consumo del mes se consulta en
