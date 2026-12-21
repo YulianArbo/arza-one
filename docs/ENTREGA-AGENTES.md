@@ -1,5 +1,21 @@
 # Entrega entre agentes — ARZA ONE
 
+**Carga documental en «Demo Uno» y plantillas de Word, 21/12/2026 (Claude Code).** Rama `docs/b49-quality-load-demo`, solo documentación. Para quien continúe:
+
+1. Para repetir la carga, siga el «LEAME» de `Kit de carga ARZA ONE\`, en la carpeta oficial de OneDrive. `preparar-carga.cjs` arma el listado y los archivos fuera de OneDrive, y luego se ejecuta `pnpm doc:importar-listado` (primero sin `--aplicar`). Antes cree los procesos APO y MIS y sus carpetas `SGC-<proceso>` (`seedDocFolders`).
+2. El importador usa el tiempo fijo de 5 s de las transacciones de Prisma. Con poca memoria falla: reintente, o detenga la web, el worker o ClamAV mientras importa. Es idempotente.
+3. Los documentos grandes (DC-SGC-001) necesitan Gotenberg con `--api-timeout=110s`. El ajuste está en el kit (`gotenberg-tiempo.yml`) y `pnpm infra:up` lo revierte.
+4. Plantilla de Word desde un documento:
+   - créela con `POST /v1/output-templates/from-document`;
+   - suba el Word con `POST /v1/files` y un `PUT` al enlace de un solo uso;
+   - asígnelo con `PATCH` (`file_id`) y publíquela;
+   - enlácela creando una versión nueva del formulario con `output_template_id`.
+
+   Un código no admite dos motores; por eso se usa FT-SGC-001-W.
+
+5. Los certificados laborales salen de Talento Humano (`POST /v1/hr/employees/:id/certificates`), no de `form-records`.
+6. En la base local quedan la colaboradora ficticia «Laura Prueba Ficticia» y su cuenta `laura.prueba@demo-uno.test`. El propietario decidirá si se desactiva.
+
 **Reglamento interno en «Mi perfil», 20/12/2026 (Claude Code).** Rama `feat/work-rules-in-profile`. Para quien continúe: (1) la gestión documental expone `designatableByCode` y `designatedReading`, y los casos de uso `AcknowledgementsUseCase.confirmDesignated` y `VersionDownloadsUseCase.issueDesignatedLink`, en `doc/application/designated-documents.ts` y su índice; sirven para cualquier documento que otro módulo designe para todo el personal; (2) Talento Humano guarda solo el identificador del documento en `hr_work_rules_settings`, sin llave foránea hacia `doc_`, porque los módulos no se enlazan por tablas; (3) en la web, `features/profile/profile-work-rules.tsx`; (4) los roles existentes reciben los permisos nuevos cuando se sincroniza el acceso (`pnpm db:seed`, `seedAccessControl`); (5) el anexo G del manual (`27-anexos.md`) no se tocó: ya estaba desactualizado frente al catálogo; `docs/manual/datos/permisos-por-rol.md` sí se regeneró.
 
 **Aviso mostrado (B11), 20/12/2026 (Claude Code).** Rama `fix/privacy-notice-shown` en `../arza-one-wt-notice`. Para quien continúe: (1) la pieza es `privacy/application/shown-notice.ts` (`acceptShownNotice`, `registeredNotice`, `NO_SHOWN_NOTICE`), expuesta por el índice de privacidad; en la web, `features/privacy/request-notice.tsx` (`useRequestNotice`, `RequestNoticeText`); (2) un formulario nuevo de solicitud debe enviar `notice_id` con `useRequestNotice().send`; (3) `notice_id` es opcional en la API para no romper páginas abiertas antes del cambio; (4) se corrieron localmente contratos (24), pantallas (140), OpenAPI y 5 archivos de integración (40); `pnpm check` completo y Playwright quedan para la CI.
