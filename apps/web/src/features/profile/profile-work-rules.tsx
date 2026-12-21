@@ -21,7 +21,7 @@ import { usePermissions } from '../session/permissions';
 // escogió Talento humano, su PDF y la confirmación de lectura. Con cada versión nueva se pide
 // confirmar otra vez.
 
-export const MY_WORK_RULES_PATH = '/v1/hr/me/work-rules';
+const MY_WORK_RULES_PATH = '/v1/hr/me/work-rules';
 const SETTING_PATH = '/v1/hr/work-rules';
 
 /** Talento humano y la Dirección escogen, por su código, cuál documento es el reglamento. */

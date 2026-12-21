@@ -151,6 +151,22 @@ function choiceCatalog(key: string, code: string, label: string) {
   };
 }
 
+// Reglamento interno de trabajo vigente y sin confirmar, para la tarjeta de «Mi perfil».
+const WORK_RULES = {
+  document: {
+    id: '01999a00-0000-7000-8000-00000000d201',
+    code: 'RIT-001',
+    title: 'Reglamento interno de trabajo',
+  },
+  version: {
+    id: '01999a00-0000-7000-8000-00000000d202',
+    label: '00',
+    published_at: '2026-12-20T15:00:00.000Z',
+    pdf_ready: true,
+  },
+  acknowledged_at: null,
+};
+
 async function mockLaborProfile(page: Page): Promise<void> {
   await mockApi(page, {
     '/v1/me': { body: ME },
@@ -189,6 +205,8 @@ async function mockLaborProfile(page: Page): Promise<void> {
         },
       },
     },
+    '/v1/hr/me/work-rules': { body: WORK_RULES },
+    '/v1/hr/work-rules': { body: { document: WORK_RULES.document, version: 1 } },
   });
 }
 
@@ -208,6 +226,9 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
   await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
   await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
   await expect(page.getByRole('button', { name: 'Cambiar soporte de Hoja de vida' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Confirmo que leí el reglamento RIT-001 versión 00' }),
+  ).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
   await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');
