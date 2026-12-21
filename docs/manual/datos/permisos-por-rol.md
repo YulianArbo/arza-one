@@ -13,27 +13,27 @@ permisos de una persona son la suma de sus roles vigentes.
 
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
-| Dirección | `DIRECCION` | Interno | 87 | 1 |
-| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 41 | 1 |
-| Calidad | `CALIDAD` | Interno | 74 | 1 |
-| Comercial | `COMERCIAL` | Interno | 57 | 10 |
-| Líder técnico | `LIDER_TECNICO` | Interno | 51 | 9 |
-| Equipo de proyecto | `EQUIPO_PROYECTO` | Interno | 24 | 18 |
-| Servicio al cliente | `SERVICIO` | Interno | 48 | 10 |
-| Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 65 | 6 |
-| Contador | `CONTADOR` | Interno | 22 | 2 |
-| Talento humano | `TALENTO_HUMANO` | Interno | 45 | 10 |
-| Seguridad y salud en el trabajo | `SST` | Interno | 34 | 9 |
-| Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 41 | 6 |
-| Colaborador | `COLABORADOR` | Interno | 27 | 21 |
-| Auditor | `AUDITOR` | Interno | 43 | 0 |
+| Dirección | `DIRECCION` | Interno | 89 | 1 |
+| Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 42 | 1 |
+| Calidad | `CALIDAD` | Interno | 75 | 1 |
+| Comercial | `COMERCIAL` | Interno | 58 | 10 |
+| Líder técnico | `LIDER_TECNICO` | Interno | 52 | 9 |
+| Equipo de proyecto | `EQUIPO_PROYECTO` | Interno | 25 | 18 |
+| Servicio al cliente | `SERVICIO` | Interno | 49 | 10 |
+| Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 66 | 6 |
+| Contador | `CONTADOR` | Interno | 23 | 2 |
+| Talento humano | `TALENTO_HUMANO` | Interno | 47 | 10 |
+| Seguridad y salud en el trabajo | `SST` | Interno | 35 | 9 |
+| Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 42 | 6 |
+| Colaborador | `COLABORADOR` | Interno | 28 | 21 |
+| Auditor | `AUDITOR` | Interno | 44 | 0 |
 | Operador de la plataforma | `OPERADOR_PLATAFORMA` | Interno | 3 | 0 |
 | Administrador del cliente | `CLIENTE_ADMIN` | Portal | 9 | 0 |
 | Usuario del cliente | `CLIENTE_USUARIO` | Portal | 4 | 4 |
 
 ## Dirección (`DIRECCION`)
 
-Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 87 permisos.
+Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 89 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema · Administrar los comunicados del acceso · Exportar todos los datos de la empresa
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -51,14 +51,14 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Ver presupuestos · Aprobar presupuestos · Aprobar gastos · Ver gastos, caja menor y conciliaciones
 - **Compras y activos (M11):** Aprobar solicitudes de compra · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Aprobar compras del tramo alto
-- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver salarios · Ver la historia laboral · Resolver las impugnaciones disciplinarias
+- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver salarios · Ver la historia laboral · Resolver las impugnaciones disciplinarias
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Cerrar no conformidades · Verificar la eficacia de las acciones · Aprobar el acta de revisión por la dirección · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Evaluar ideas · Aprobar ideas
 
 ## Administrador de plataforma (`ADMIN_PLATAFORMA`)
 
-Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 41 permisos.
+Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acceso al contenido restringido por el solo hecho de administrar. 42 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Cambiar los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Administrar sedes, procesos, cargos y centros de costo · Administrar los catálogos · Ver los parámetros y el estado del sistema · Cambiar los parámetros · Administrar los consecutivos · Administrar los comunicados del acceso
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Invitar usuarios · Cambiar los datos de un usuario · Bloquear, desbloquear e inactivar usuarios · Reactivar cuentas inactivas · Reiniciar el segundo factor de otra persona · Ver los roles y sus permisos · Crear y editar roles personalizados · Asignar y retirar roles · Cerrar las sesiones de otras personas · Delegar aprobaciones · Ver el informe de revisión de accesos
@@ -69,11 +69,12 @@ Responsable técnico. Usuarios, roles, parámetros, flujos y catálogos, sin acc
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Administrar las instrucciones del asistente · Ver el registro de usos del asistente
 - **Servicio al cliente (M08):** Leer la base de conocimiento
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Ver las lecciones aprendidas
 
 ## Calidad (`CALIDAD`)
 
-Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 74 permisos.
+Coordinador de Calidad e Innovación. Control documental, riesgos, no conformidades, auditorías, indicadores. 75 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
@@ -89,14 +90,14 @@ Coordinador de Calidad e Innovación. Control documental, riesgos, no conformida
 - **Proyectos (M07):** Ver todos los proyectos · Ver los proyectos donde es miembro
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Compras y activos (M11):** Ver compras, proveedores y viajes · Ver activos
-- **Talento humano (M12):** Ver colaboradores · Ver la historia laboral
+- **Talento humano (M12):** Ver colaboradores · Ver la historia laboral · Ver el reglamento interno de trabajo
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Administrar procesos y su contexto · Gestionar riesgos · Reportar no conformidades · Gestionar no conformidades · Cerrar no conformidades · Gestionar acciones de mejora · Verificar la eficacia de las acciones · Planear auditorías internas · Ejecutar auditorías internas · Administrar indicadores · Registrar mediciones de indicadores · Gestionar la revisión por la dirección · Administrar la matriz de requisitos legales · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Proponer ideas · Evaluar ideas · Aprobar ideas · Administrar la hoja de ruta · Administrar la propiedad intelectual · Gestionar la vigilancia tecnológica
 
 ## Comercial (`COMERCIAL`)
 
-Gerente y analistas comerciales. Prospectos, oportunidades, cotizaciones, clientes; contratos en borrador. 57 permisos.
+Gerente y analistas comerciales. Prospectos, oportunidades, cotizaciones, clientes; contratos en borrador. 58 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -111,12 +112,13 @@ Gerente y analistas comerciales. Prospectos, oportunidades, cotizaciones, client
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Ver presupuestos
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 - **Innovación (M15):** Proponer ideas (solo lo propio)
 
 ## Líder técnico (`LIDER_TECNICO`)
 
-Gerente de Desarrollo, líder técnico. Todos los proyectos, liberaciones, incidentes. 51 permisos.
+Gerente de Desarrollo, líder técnico. Todos los proyectos, liberaciones, incidentes. 52 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
@@ -129,12 +131,13 @@ Gerente de Desarrollo, líder técnico. Todos los proyectos, liberaciones, incid
 - **Proyectos (M07):** Ver todos los proyectos · Ver los proyectos donde es miembro · Crear proyectos · Editar proyectos · Cerrar proyectos · Administrar los miembros de un proyecto · Gestionar tareas e ítems del proyecto · Registrar horas · Aprobar horas · Enviar entregables al cliente · Gestionar liberaciones · Gestionar incidentes
 - **Servicio al cliente (M08):** Ver tiquetes · Crear tiquetes · Asignar tiquetes · Resolver tiquetes · Cerrar tiquetes · Ver PQRSF · Clasificar PQRSF · Responder PQRSF · Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Proponer ideas · Gestionar la vigilancia tecnológica
 
 ## Equipo de proyecto (`EQUIPO_PROYECTO`)
 
-Desarrolladores, QA, diseñadores. Solo los proyectos donde es miembro. 24 permisos.
+Desarrolladores, QA, diseñadores. Solo los proyectos donde es miembro. 25 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros (solo lo propio)
@@ -144,12 +147,13 @@ Desarrolladores, QA, diseñadores. Solo los proyectos donde es miembro. 24 permi
 - **Proyectos (M07):** Ver los proyectos donde es miembro (solo lo propio) · Gestionar tareas e ítems del proyecto (solo lo propio) · Registrar horas (solo lo propio)
 - **Servicio al cliente (M08):** Ver tiquetes (solo lo propio) · Crear tiquetes (solo lo propio) · Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 - **Innovación (M15):** Proponer ideas (solo lo propio)
 
 ## Servicio al cliente (`SERVICIO`)
 
-Líder y técnicos de servicio al cliente. Tiquetes, PQRSF, encuestas, base de conocimiento. 48 permisos.
+Líder y técnicos de servicio al cliente. Tiquetes, PQRSF, encuestas, base de conocimiento. 49 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -162,12 +166,13 @@ Líder y técnicos de servicio al cliente. Tiquetes, PQRSF, encuestas, base de c
 - **Proyectos (M07):** Ver todos los proyectos · Ver los proyectos donde es miembro
 - **Servicio al cliente (M08):** Ver tiquetes · Crear tiquetes · Asignar tiquetes · Resolver tiquetes · Cerrar tiquetes · Ver PQRSF · Clasificar PQRSF · Responder PQRSF · Aprobar respuestas de PQRSF · Administrar encuestas de satisfacción · Leer la base de conocimiento · Administrar la base de conocimiento · Aprobar compensaciones al cliente · Configurar los acuerdos de tiempo y las garantías
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 - **Innovación (M15):** Proponer ideas (solo lo propio)
 
 ## Administrativo y financiero (`ADMIN_FINANCIERO`)
 
-Gerente administrativo, asistente. Facturación, cartera, compras, activos, presupuesto, caja menor. 65 permisos.
+Gerente administrativo, asistente. Facturación, cartera, compras, activos, presupuesto, caja menor. 66 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero · Ver las cuentas bancarias de terceros · Registrar cuentas bancarias de terceros · Aprobar cuentas bancarias de terceros
@@ -181,11 +186,12 @@ Gerente administrativo, asistente. Facturación, cartera, compras, activos, pres
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Solicitar facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Registrar pagos · Gestionar la cartera · Ver presupuestos · Elaborar presupuestos · Aprobar presupuestos · Registrar gastos · Aprobar gastos · Gestionar la caja menor · Hacer conciliaciones bancarias · Administrar parámetros tributarios · Exportar información contable · Ver gastos, caja menor y conciliaciones · Certificar costos de desarrollo · Cerrar periodos contables
 - **Compras y activos (M11):** Solicitar compras · Aprobar solicitudes de compra · Emitir órdenes de compra · Recibir órdenes de compra · Evaluar proveedores · Solicitar viajes · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Administrar activos · Asignar activos · Dar de baja activos
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Contador (`CONTADOR`)
 
-Contador Público externo. Lectura financiera, exportaciones contables, parámetros tributarios. 22 permisos.
+Contador Público externo. Lectura financiera, exportaciones contables, parámetros tributarios. 23 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Ver las cuentas bancarias de terceros
@@ -197,12 +203,12 @@ Contador Público externo. Lectura financiera, exportaciones contables, parámet
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Ver presupuestos · Ver gastos, caja menor y conciliaciones · Exportar información contable · Administrar parámetros tributarios · Cerrar periodos contables
 - **Compras y activos (M11):** Ver compras, proveedores y viajes · Ver activos
-- **Talento humano (M12):** Ver salarios
+- **Talento humano (M12):** Ver salarios · Ver el reglamento interno de trabajo
 - **Calidad (M14):** Ver las lecciones aprendidas
 
 ## Talento humano (`TALENTO_HUMANO`)
 
-Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 45 permisos.
+Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 47 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -213,13 +219,13 @@ Coordinador de talento humano. Colaboradores, selección, novedades, formación,
 - **Contratos y firma (M06):** Ver contratos (solo lo propio)
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
-- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver la historia laboral · Ver salarios
+- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver la historia laboral · Ver salarios
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Seguridad y salud en el trabajo (`SST`)
 
-Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnósticos. 34 permisos.
+Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnósticos. 35 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Gestión documental (M03):** Ver documentos · Crear documentos · Editar documentos · Enviar una versión a revisión · Solicitar cambios documentales · Diligenciar formatos
@@ -228,12 +234,13 @@ Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnó
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Gestionar la matriz de peligros · Gestionar el plan de trabajo de SST · Reportar incidentes y actos inseguros · Investigar incidentes · Cerrar incidentes · Gestionar inspecciones · Ver las actas del comité · Gestionar el comité · Gestionar los estándares mínimos · Registrar la entrega de elementos de protección · Ver conceptos de aptitud (nunca diagnósticos) · Registrar conceptos de aptitud y restricciones
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Oficial de protección de datos (`OFICIAL_DATOS`)
 
-Oficial de Protección de Datos. Módulo de privacidad, consentimientos, solicitudes de titulares. 41 permisos.
+Oficial de Protección de Datos. Módulo de privacidad, consentimientos, solicitudes de titulares. 42 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros
@@ -245,11 +252,12 @@ Oficial de Protección de Datos. Módulo de privacidad, consentimientos, solicit
 - **Auditoría (M19):** Ver la auditoría · Ver los eventos de seguridad · Verificar la cadena de la auditoría
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial · Activar los usos del asistente · Ver el registro de usos del asistente
 - **Servicio al cliente (M08):** Ver PQRSF · Leer la base de conocimiento
+- **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Colaborador (`COLABORADOR`)
 
-Todo colaborador. Sus tareas, sus solicitudes, sus datos, documentos vigentes de su proceso. 27 permisos.
+Todo colaborador. Sus tareas, sus solicitudes, sus datos, documentos vigentes de su proceso. 28 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Identidad y acceso (M01):** Delegar aprobaciones (solo lo propio)
@@ -261,14 +269,14 @@ Todo colaborador. Sus tareas, sus solicitudes, sus datos, documentos vigentes de
 - **Servicio al cliente (M08):** Ver tiquetes (solo lo propio) · Crear tiquetes (solo lo propio) · Leer la base de conocimiento
 - **Finanzas (M10):** Registrar gastos (solo lo propio)
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
-- **Talento humano (M12):** Ver colaboradores (solo lo propio) · Solicitar permisos y vacaciones (solo lo propio)
+- **Talento humano (M12):** Ver colaboradores (solo lo propio) · Solicitar permisos y vacaciones (solo lo propio) · Ver el reglamento interno de trabajo
 - **Seguridad y salud en el trabajo (M13):** Reportar incidentes y actos inseguros (solo lo propio)
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 - **Innovación (M15):** Proponer ideas (solo lo propio)
 
 ## Auditor (`AUDITOR`)
 
-Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo limitado. 43 permisos.
+Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo limitado. 44 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -286,7 +294,7 @@ Auditor interno o externo. Solo lectura de evidencias y auditoría, por tiempo l
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Ver presupuestos · Ver gastos, caja menor y conciliaciones
 - **Compras y activos (M11):** Ver compras, proveedores y viajes · Ver activos
-- **Talento humano (M12):** Ver colaboradores
+- **Talento humano (M12):** Ver colaboradores · Ver el reglamento interno de trabajo
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas
 - **Innovación (M15):** Ver innovación y propiedad intelectual

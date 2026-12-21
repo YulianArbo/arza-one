@@ -5,6 +5,7 @@ import { MY_SPACE } from '../src/features/hr/hr-b36-fixtures';
 import { INTERNAL_SESSION, apiError, fulfillJson, mockApi, mockSession } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
+import { WORK_RULES_API } from './support/work-rules-api';
 
 // Pantallas de acceso (B08, numeral 16.7) con la API simulada. El recorrido contra la API real
 // está en las pruebas de integración de apps/api (test/int/iam).
@@ -194,6 +195,7 @@ async function mockLaborProfile(page: Page): Promise<void> {
 
 test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
   await mockLaborProfile(page);
+  await mockApi(page, WORK_RULES_API);
   await page.goto('/app/perfil');
   await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Cuenta y foto' })).toBeVisible();
@@ -208,6 +210,9 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
   await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
   await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
   await expect(page.getByRole('button', { name: 'Cambiar soporte de Hoja de vida' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Confirmo que leí el reglamento RIT-001 versión 00' }),
+  ).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel('Dirección', { exact: true }).fill('Calle ficticia 20');
   await expect(page.getByLabel('Dirección', { exact: true })).toHaveValue('Calle ficticia 20');

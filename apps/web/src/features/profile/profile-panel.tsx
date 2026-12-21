@@ -29,6 +29,7 @@ import { SESSIONS_PATH } from '../session/access-routes';
 import { useSession } from '../session/session-provider';
 import { MyRolesCard } from './my-roles-card';
 import { ProfileEmployment } from './profile-employment';
+import { ProfileWorkRules } from './profile-work-rules';
 import { SecondFactorCard } from './second-factor-card';
 
 function ProfileData(): JSX.Element {
@@ -226,6 +227,7 @@ export function ProfilePanel(): JSX.Element {
         </div>
       </section>
       <ProfileEmployment />
+      <ProfileWorkRules />
       <section aria-labelledby="perfil-seguridad">
         <h2 id="perfil-seguridad" className="mb-3 text-lg font-semibold">
           Seguridad y accesos

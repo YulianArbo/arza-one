@@ -33,6 +33,8 @@ const PROFILE_API: ApiRoutes = {
   '/v1/me': { body: ME },
   '/v1/me/mfa': { body: MFA },
   '/v1/hr/me': { body: { employment: null } },
+  '/v1/hr/me/work-rules': { body: { document: null, version: null, acknowledged_at: null } },
+  '/v1/hr/work-rules': { body: { document: null, version: null } },
 };
 
 // Pantallas de B04, B08 y B09, el texto que indica que terminaron de cargar, la sesión simulada y

@@ -173,10 +173,12 @@ límite de 15 minutos (20 la de imágenes, que construye las cuatro). Un cambio 
 request cancela la ejecución anterior para no gastar minutos de la cuota de GitHub Actions.
 
 Las tareas de pruebas tienen más margen: 25 minutos las pruebas unitarias (4) y las de navegador
-(9), y 40 la integración (5). La misma suite tarda casi el doble según la máquina que asigne GitHub:
-en diciembre de 2026 la integración tardó de 11 a 25 minutos sin cambiar las pruebas, y GitHub
-canceló el PR #164 al llegar a 25 cuando le faltaban 23 de 279 archivos. Una tarea cancelada por
-tiempo cobra sus minutos y hay que repetirla; el límite más alto solo se usa cuando hace falta.
+(9), y 40 la integración (5). La tarea de formato, análisis, tipos y fronteras (1-3) también tiene
+25: suele tardar de 7 a 11 minutos, pero en el PR #168 solo ESLint tardó casi 11 y GitHub la canceló
+al llegar a 15, en el último paso. La misma suite tarda casi el doble según la máquina que asigne
+GitHub: en diciembre de 2026 la integración tardó de 11 a 25 minutos sin cambiar las pruebas, y
+GitHub canceló el PR #164 al llegar a 25 cuando le faltaban 23 de 279 archivos. Una tarea cancelada
+por tiempo cobra sus minutos y hay que repetirla; el límite más alto solo se usa cuando hace falta.
 
 GitHub cobra cada tarea por separado y redondea cada una al minuto. Con ADR-024 un bloque gasta
 unos 58 minutos (pull request más fusión) en lugar de 116. El consumo del mes se consulta en
