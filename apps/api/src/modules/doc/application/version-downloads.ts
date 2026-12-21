@@ -15,6 +15,7 @@ import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { FileStorage } from '../infrastructure/file-storage.js';
 import { logDownload } from './access-log.js';
 import { integrityFailed, pdfNotReady } from './doc-messages.js';
+import { currentVersionOf, designatedDocument } from './designated-documents.js';
 import { actorOf, auditDoc, readerOf } from './doc-support.js';
 import { FileLinkIssuer } from './file-link-issuer.js';
 import { findVisibleVersion } from './versions.js';
@@ -34,6 +35,15 @@ interface Resolved {
 function pdfToDownload(version: DocVersion): string | null {
   const copy = version.status === 'current' ? version.copyFileId : null;
   return copy ?? version.pdfFileId;
+}
+
+async function availableFile(tx: TenantTransaction, fileId: string | null): Promise<File> {
+  const file =
+    fileId === null
+      ? null
+      : await tx.file.findFirst({ where: { id: fileId, scanStatus: 'available' } });
+  if (file === null) throw pdfNotReady();
+  return file;
 }
 
 function sha256Of(content: Buffer): string {
@@ -56,9 +66,32 @@ export class VersionDownloadsUseCase {
     request: VersionDownloadRequest,
     meta: RequestMeta,
   ): Promise<DownloadLinkResponse> {
-    const resolved = await this.database.withTenant(principal, (tx) =>
+    return this.issueResolved(principal, meta, request.file, (tx) =>
       this.resolve(tx, principal, ability, versionId, request),
     );
+  }
+
+  /** El PDF vigente de un documento designado por otro módulo (ajuste del 20/12/2026). */
+  async issueDesignatedLink(
+    principal: Principal,
+    documentId: string,
+    meta: RequestMeta,
+  ): Promise<DownloadLinkResponse> {
+    return this.issueResolved(principal, meta, 'pdf', async (tx) => {
+      const document = await designatedDocument(tx, documentId);
+      const version = await currentVersionOf(tx, document);
+      if (version === null) throw pdfNotReady();
+      return { document, version, file: await availableFile(tx, pdfToDownload(version)) };
+    });
+  }
+
+  private async issueResolved(
+    principal: Principal,
+    meta: RequestMeta,
+    kind: VersionDownloadRequest['file'],
+    resolve: (tx: TenantTransaction) => Promise<Resolved>,
+  ): Promise<DownloadLinkResponse> {
+    const resolved = await this.database.withTenant(principal, resolve);
     const content = await this.storage.read(resolved.file.storageKey);
     if (sha256Of(content) !== resolved.file.sha256) {
       await this.reportTampering(principal, resolved, meta);
@@ -66,13 +99,13 @@ export class VersionDownloadsUseCase {
     }
     const actor = { ...actorOf(principal, meta, this.clock.now()), userId: principal.userId };
     return this.database.withTenant(principal, async (tx) => {
-      const current = await this.resolve(tx, principal, ability, versionId, request);
+      const current = await resolve(tx);
       const link = await this.issuer.issue(principal, 'download', current.file.id);
       await auditDoc(tx, actor, {
         action: 'doc.version.download_link',
         entityType: 'doc_version',
         entityId: current.version.id,
-        changes: { code: current.document.code, file: request.file, expires_at: link.expires_at },
+        changes: { code: current.document.code, file: kind, expires_at: link.expires_at },
       });
       await logDownload(tx, actor, current.document, current.version.id);
       return link;
@@ -91,12 +124,7 @@ export class VersionDownloadsUseCase {
     const { document, version } = await findVisibleVersion(tx, reader, versionId);
     if (request.file === 'source' && !reader.canEdit) throw permissionDenied();
     const fileId = request.file === 'source' ? version.sourceFileId : pdfToDownload(version);
-    const file =
-      fileId === null
-        ? null
-        : await tx.file.findFirst({ where: { id: fileId, scanStatus: 'available' } });
-    if (file === null) throw pdfNotReady();
-    return { document, version, file };
+    return { document, version, file: await availableFile(tx, fileId) };
   }
 
   private async reportTampering(

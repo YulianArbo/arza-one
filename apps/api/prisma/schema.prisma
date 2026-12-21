@@ -215,6 +215,7 @@ model Tenant {
   innCompetitors           InnCompetitor[]
   webPages                 WebPage[]
   webSiteProfile           WebSiteProfile?
+  hrWorkRulesSetting       HrWorkRulesSetting?
   webEntries               WebEntry[]
   webLegalTexts            WebLegalText[]
   webLegalAcceptances      WebLegalAcceptance[]
@@ -5088,6 +5089,24 @@ model HrDisciplinaryMemo {
 }
 
 /// Faltas del Reglamento Interno de Trabajo con las sanciones que prevé (B51, decisión 51).
+/// Reglamento Interno de Trabajo en «Mi perfil» (ajuste del 20/12/2026): cuál documento de la
+/// gestión documental es el reglamento. Uno por empresa.
+model HrWorkRulesSetting {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  tenantId   String    @unique @map("tenant_id") @db.Uuid
+  documentId String    @map("document_id") @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy  String?   @map("created_by") @db.Uuid
+  updatedAt  DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy  String?   @map("updated_by") @db.Uuid
+  version    Int       @default(1)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@map("hr_work_rules_settings")
+}
+
 model HrDisciplinaryFault {
   id          String                    @id @default(uuid(7)) @db.Uuid
   tenantId    String                    @map("tenant_id") @db.Uuid

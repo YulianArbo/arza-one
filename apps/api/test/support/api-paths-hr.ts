@@ -109,6 +109,9 @@ const HR_PATHS = [
   '/v1/hr/me/team/overtime',
   '/v1/hr/me/team/performance-reviews',
   '/v1/hr/me/trainings',
+  '/v1/hr/me/work-rules',
+  '/v1/hr/me/work-rules/actions/acknowledge',
+  '/v1/hr/me/work-rules/download-link',
   '/v1/hr/offboardings',
   '/v1/hr/offboardings/{id}/actions/cancel',
   '/v1/hr/offboardings/{id}/actions/clear',
@@ -137,6 +140,7 @@ const HR_PATHS = [
   '/v1/hr/vacancies',
   '/v1/hr/vacancies/positions',
   '/v1/hr/vacancies/{id}/actions/close',
+  '/v1/hr/work-rules',
 ];
 
 /** Talento humano, Seguridad y salud en el trabajo (B37) y Calidad (B38). */

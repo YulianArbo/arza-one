@@ -25,6 +25,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
       ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],
+      ['hr.work_rules.read', 'read', 'Ver el reglamento interno de trabajo'],
+      ['hr.work_rules.manage', 'approve', 'Escoger el reglamento interno de trabajo'],
     ],
   },
   {

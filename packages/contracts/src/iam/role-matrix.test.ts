@@ -208,3 +208,15 @@ describe('permisos de Servicio del B29', () => {
     expect(codesOf('OFICIAL_DATOS')).not.toContain('service.pqrsf.respond');
   });
 });
+
+describe('reglamento interno de trabajo en Mi perfil (ajuste del 20/12/2026)', () => {
+  it('todo rol interno lo lee; Talento humano y la Dirección lo escogen; el portal no', () => {
+    for (const role of INTERNAL_ROLE_CODES) {
+      expect(codesOf(role, false)).toContain('hr.work_rules.read');
+    }
+    expect(codesOf('CLIENTE_ADMIN')).not.toContain('hr.work_rules.read');
+    expect(codesOf('TALENTO_HUMANO', false)).toContain('hr.work_rules.manage');
+    expect(codesOf('DIRECCION', false)).toContain('hr.work_rules.manage');
+    expect(codesOf('COLABORADOR')).not.toContain('hr.work_rules.manage');
+  });
+});

@@ -10,7 +10,8 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { positionsById } from '../../core/index.js';
 import { peopleById, positionOfUser } from '../../iam/index.js';
-import { actorOf, auditDoc, readerOf, type DocReader } from './doc-support.js';
+import { currentVersionOf, designatedDocument } from './designated-documents.js';
+import { actorOf, auditDoc, readerOf, type DocActor, type DocReader } from './doc-support.js';
 import { findChangeableDocument, findVisibleDocument } from './documents.js';
 import { requestReading } from './reading-requests.js';
 import { notAcknowledgeable } from './request-messages.js';
@@ -23,11 +24,6 @@ type Section = AcknowledgementReport['positions'][number];
 
 function iso(date: Date | null): string | null {
   return date === null ? null : date.toISOString();
-}
-
-async function currentVersionOf(tx: TenantTransaction, document: DocDocument) {
-  if (document.status !== 'current' || document.currentVersionId === null) return null;
-  return tx.docVersion.findFirst({ where: { id: document.currentVersionId, status: 'current' } });
 }
 
 function sections(
@@ -109,6 +105,31 @@ async function createConfirmed(
   });
 }
 
+async function confirmReading(
+  tx: TenantTransaction,
+  actor: DocActor & { readonly userId: string },
+  document: DocDocument,
+): Promise<void> {
+  const version = await currentVersionOf(tx, document);
+  if (version === null) throw notAcknowledgeable();
+  const where = { versionId: version.id, userId: actor.userId, deletedAt: null };
+  const existing = await tx.docAcknowledgement.findFirst({ where });
+  if ((existing?.acknowledgedAt ?? null) !== null) return;
+  const row =
+    existing === null
+      ? await createConfirmed(tx, { ...actor, ...where, documentId: document.id })
+      : await tx.docAcknowledgement.update({
+          where: { id: existing.id },
+          data: { acknowledgedAt: actor.at },
+        });
+  await auditDoc(tx, actor, {
+    action: 'doc.acknowledgement.confirm',
+    entityType: 'doc_acknowledgement',
+    entityId: row.id,
+    changes: { code: document.code, label: version.versionLabel },
+  });
+}
+
 @Injectable()
 export class AcknowledgementsUseCase {
   constructor(
@@ -138,24 +159,19 @@ export class AcknowledgementsUseCase {
     await this.database.withTenant(principal, async (tx) => {
       const reader = await readerOf(tx, principal, ability);
       const document = await findChangeableDocument(tx, reader, documentId);
-      const version = await currentVersionOf(tx, document);
-      if (version === null) throw notAcknowledgeable();
-      const where = { versionId: version.id, userId: principal.userId, deletedAt: null };
-      const existing = await tx.docAcknowledgement.findFirst({ where });
-      if ((existing?.acknowledgedAt ?? null) !== null) return;
-      const row =
-        existing === null
-          ? await createConfirmed(tx, { ...actor, ...where, documentId: document.id })
-          : await tx.docAcknowledgement.update({
-              where: { id: existing.id },
-              data: { acknowledgedAt: actor.at },
-            });
-      await auditDoc(tx, actor, {
-        action: 'doc.acknowledgement.confirm',
-        entityType: 'doc_acknowledgement',
-        entityId: row.id,
-        changes: { code: document.code, label: version.versionLabel },
-      });
+      await confirmReading(tx, { ...actor, userId: principal.userId }, document);
+    });
+  }
+
+  /** Confirma la lectura de un documento designado por otro módulo (ajuste del 20/12/2026). */
+  async confirmDesignated(
+    principal: Principal,
+    documentId: string,
+    meta: RequestMeta,
+  ): Promise<void> {
+    const actor = { ...actorOf(principal, meta, this.clock.now()), userId: principal.userId };
+    await this.database.withTenant(principal, async (tx) => {
+      await confirmReading(tx, actor, await designatedDocument(tx, documentId));
     });
   }
 

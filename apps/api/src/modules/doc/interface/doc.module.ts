@@ -91,7 +91,13 @@ import { VersionsController } from './versions.controller.js';
     { provide: FileLinks, useFactory: (valkey: Redis) => new FileLinks(valkey), inject: [VALKEY] },
     { provide: FILE_LINKS_BASE_URL, useFactory: (config: Env) => config.API_URL, inject: [CONFIG] },
   ],
-  exports: [AttachedFileLinks, FilesUseCase, FileStorage],
+  exports: [
+    AttachedFileLinks,
+    FilesUseCase,
+    FileStorage,
+    AcknowledgementsUseCase,
+    VersionDownloadsUseCase,
+  ],
 })
 export class DocModule implements OnModuleInit {
   onModuleInit(): void {

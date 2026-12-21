@@ -18,6 +18,7 @@ import { DOC_ROUTE_CALLS } from './doc-route-calls.js';
 import { FINANCE_ROUTE_CALLS } from './finance-route-calls.js';
 import { HR_ABSENCE_ROUTE_CALLS } from './hr-absence-route-calls.js';
 import { HR_DISCIPLINE_FOLLOWUP_ROUTE_CALLS } from './hr-discipline-followup-route-calls.js';
+import { HR_WORK_RULES_ROUTE_CALLS } from './hr-work-rules-route-calls.js';
 import { HR_DISCIPLINE_ROUTE_CALLS } from './hr-discipline-route-calls.js';
 import { HR_PEOPLE_ROUTE_CALLS } from './hr-people-route-calls.js';
 import { HR_ROUTE_CALLS } from './hr-route-calls.js';
@@ -68,6 +69,7 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_PEOPLE_ROUTE_CALLS,
   ...HR_DISCIPLINE_ROUTE_CALLS,
   ...HR_DISCIPLINE_FOLLOWUP_ROUTE_CALLS,
+  ...HR_WORK_RULES_ROUTE_CALLS,
   ...SST_ROUTE_CALLS,
   ...SST_PEOPLE_ROUTE_CALLS,
   ...QMS_ROUTE_CALLS,
