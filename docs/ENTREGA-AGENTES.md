@@ -1,5 +1,12 @@
 # Entrega entre agentes — ARZA ONE
 
+**Auditoría general y limpieza, 22/12/2026 (Claude Code).** Rama `chore/remove-module-placeholder`. Para quien continúe:
+
+1. Un módulo nuevo del menú necesita su propia ruta en `app/(app)/app/`: ya no hay pantalla «en construcción» que lo cubra.
+2. No borre `app/(app)/app/[modulo]/page.tsx`: da la página «no encontrada» dentro de la aplicación (`e2e/shell.spec.ts`).
+3. `apps/web/AGENTS.md` lo crea Next.js al arrancar; si reaparece, se puede borrar.
+4. Los volúmenes de recuperación y la demostración `arza-one-demo` de Docker se borraron con autorización del propietario. La base local y las ramas remotas siguen intactas y esperan su decisión.
+
 **Vitrina con material propio, 21/12/2026 (Claude Code).** Rama `feat/vitrina-material-propio`. Para quien continúe:
 
 1. Siguen sin commit y no son de este trabajo: `CLAUDE.md`, `.agents/`, `.claude/`, `Preparar-ARZA-ONE-Agentes.ps1`, `apps/web/AGENTS.md`, `docs/diagnosticos/` y `skills-lock.json`. `piezas-para-aprobar/` son los flyers y el folleto del propietario; no van en Git.

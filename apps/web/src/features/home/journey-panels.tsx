@@ -55,7 +55,7 @@ export function ContinuePanel(): JSX.Element {
   const recent = useRecentModules(userId, (item) => canSee(item, granted));
   const fallback = visibleNavigation(granted)
     .flatMap((group) => group.items)
-    .filter((item) => item.slug !== '' && item.block === undefined)
+    .filter((item) => item.slug !== '')
     .slice(0, 4);
   const modules = recent.length > 0 ? recent : fallback;
   return (
