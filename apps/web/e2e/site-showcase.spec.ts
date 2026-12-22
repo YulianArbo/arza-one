@@ -31,7 +31,7 @@ for (const width of [320, 390] as const) {
     const trigger = page.getByRole('button', { name: 'Menú' });
     await trigger.click();
     const menu = page.getByRole('dialog', { name: 'Menú' });
-    await expect(menu.getByLabel('Apariencia')).toBeVisible();
+    await expect(menu.getByRole('group', { name: 'Apariencia' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -136,7 +136,7 @@ test('al revocar las preferencias se olvida la apariencia elegida', async ({ pag
   await mockApi(page, CONSENT);
   await page.goto('/');
   await page.getByRole('button', { name: 'Aceptar todas' }).click();
-  await page.getByRole('banner').getByLabel('Apariencia').selectOption('dark');
+  await page.getByRole('banner').getByRole('button', { name: 'Oscuro' }).click();
   await expect
     .poll(async () => (await context.cookies()).map((c) => c.name))
     .toContain('arza_theme');

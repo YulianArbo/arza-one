@@ -137,7 +137,7 @@ export function PlatformShowcase(): JSX.Element {
     <section
       aria-labelledby="plataforma-titulo"
       id="plataforma"
-      className="site-band relative overflow-x-clip border-y bg-brand-panel text-brand-panel-foreground"
+      className="site-band relative overflow-x-clip border-b bg-brand-panel text-brand-panel-foreground"
     >
       <div className="site-frame flex flex-col gap-12 py-20 sm:py-28">
         <Intro />

@@ -14,9 +14,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type JSX, type ReactNode } from 'react';
 
-import { SiteThemeSelect } from './site-theme-select';
-import { sectionHref, type SiteNavItem } from './site-content';
-import { useActiveSection, useHeaderHeight, useScrollProgress } from './use-site-scroll';
+import { ThemeMenu } from '../../components/theme-menu';
+import { navHref, type SiteNavItem } from './site-content';
+import {
+  useActiveSection,
+  useHeaderHeight,
+  useHeaderOverPhoto,
+  useScrollProgress,
+} from './use-site-scroll';
 
 // Barra del encabezado de la vitrina (ajuste de la vitrina, 12/2026): menú principal con la
 // sección que se está leyendo, apariencia, acceso, menú compacto en celular y línea de avance.
@@ -34,20 +39,22 @@ function NavLinks({
   onSelect,
   vertical = false,
 }: NavProps & { readonly vertical?: boolean }): JSX.Element {
+  const pathname = usePathname();
   return (
-    <ul className={cn('flex', vertical ? 'flex-col gap-1' : 'items-center gap-1')}>
+    <ul className={cn('flex', vertical ? 'flex-col gap-1' : 'items-center xl:gap-1')}>
       {items.map((item) => {
-        const current = item.section === active;
+        const onPage = item.page === pathname;
+        const current = onPage || item.section === active;
         return (
           <li key={item.section}>
             <Link
-              href={sectionHref(item.section)}
-              aria-current={current ? 'location' : undefined}
+              href={navHref(item)}
+              aria-current={onPage ? 'page' : current ? 'location' : undefined}
               onClick={() => {
                 onSelect?.();
               }}
               className={cn(
-                'flex min-h-11 items-center border-b-2 px-2.5 font-medium transition-colors duration-200',
+                'flex min-h-11 items-center border-b-2 px-2.5 font-medium lg:max-xl:px-1.5 transition-colors duration-200',
                 vertical ? 'text-base' : 'text-nav',
                 current
                   ? 'border-primary text-foreground'
@@ -104,7 +111,12 @@ function MobileMenu({ items, active }: NavProps): JSX.Element {
         <nav aria-label="Secciones del sitio">
           <NavLinks items={items} active={active} onSelect={close} vertical />
         </nav>
-        <SiteThemeSelect id="apariencia-menu" />
+        <div className="flex items-center justify-between gap-4 border-t pt-6">
+          <span aria-hidden="true" className="font-medium">
+            Apariencia
+          </span>
+          <ThemeMenu />
+        </div>
       </SheetContent>
     </Sheet>
   );
@@ -132,19 +144,20 @@ export function SiteHeaderBar(props: {
   const home = usePathname() === '/';
   const row = useRef<HTMLDivElement>(null);
   useHeaderHeight(row);
+  useHeaderOverPhoto(row);
   const active = useActiveSection(
     props.items.map((item) => item.section),
     home,
   );
   return (
     <>
-      <div ref={row} className="site-frame flex min-h-16 items-center gap-3 py-2 lg:gap-6">
+      <div ref={row} className="site-frame flex min-h-16 items-center gap-3 py-2 lg:gap-4 xl:gap-6">
         {props.logo}
         <nav aria-label="Secciones del sitio" className="mx-auto hidden lg:block">
           <NavLinks items={props.items} active={active} />
         </nav>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <SiteThemeSelect id="apariencia" className="hidden sm:flex" />
+          <ThemeMenu className="hidden sm:inline-flex" />
           <LoginButton />
           <MobileMenu items={props.items} active={active} />
         </div>

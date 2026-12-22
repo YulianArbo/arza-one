@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 import { PRIVATE_PAGES } from '../../lib/security/security-headers';
+import { ABOUT_PATH } from './about-content';
 import { loadPublishedEntries } from './published-entry';
 import { loadPublishedPageSlugs } from './published-page';
 import { LEGAL_TEXTS, SITE_ENTRY_PATHS, legalPath } from './site-content';
@@ -15,6 +16,7 @@ const FIXED_PATHS: readonly string[] = [
   ...Object.values(SITE_ENTRY_PATHS),
   '/pqrsf',
   '/derechos-del-titular',
+  ABOUT_PATH,
   ...LEGAL_TEXTS.map(legalPath),
 ];
 
@@ -30,7 +32,7 @@ export async function siteMapEntries(
     loadPublishedPageSlugs(apiUrl, fetcher),
   ]);
   return [
-    ...[...FIXED_PATHS, ...pages.map((slug) => `/${slug}`)].map((path) => ({
+    ...[...new Set([...FIXED_PATHS, ...pages.map((slug) => `/${slug}`)])].map((path) => ({
       url: `${origin}${path}`,
     })),
     ...[...projects, ...news, ...faqs].map((entry) => ({

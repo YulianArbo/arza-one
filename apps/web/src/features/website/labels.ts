@@ -59,4 +59,4 @@ export const ENTRY_PUBLIC_PATHS: Readonly<Record<EntryKind, string>> = {
 };
 
 export const BODY_HELP =
-  'Texto sencillo: una línea que empieza con «## » es un título; con «- », un elemento de lista; una línea en blanco separa párrafos.';
+  'Texto sencillo: una línea que empieza con «## » es un título; con «- », un elemento de lista; una línea en blanco separa párrafos. Un párrafo con solo «[video:arza-one]» muestra el video de ARZA ONE.';

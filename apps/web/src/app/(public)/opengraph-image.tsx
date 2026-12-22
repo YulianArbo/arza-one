@@ -10,7 +10,7 @@ import { COMPANY } from '../../features/site/site-content';
 // Tarjeta al compartir un enlace de la vitrina (Open Graph, 12/2026): 1200 × 630, fondo azul noche
 // de la marca, el logotipo oficial y el lema de la portada en Montserrat. Se genera al compilar.
 
-export const alt = 'ARZA ONE: gestione su operación en un solo lugar';
+export const alt = 'ARZA ONE: su empresa, conectada de la A a la Z';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -60,7 +60,7 @@ export default async function OpenGraphImage(): Promise<ImageResponse> {
       <Logo />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, maxWidth: 900 }}>
-          Gestione su operación en un solo lugar.
+          Su empresa, conectada de la A a la Z.
         </div>
         <div style={{ fontSize: 30, fontWeight: 600, color: MUTED }}>
           {`Plataforma empresarial de ${COMPANY.legalName} · Colombia`}

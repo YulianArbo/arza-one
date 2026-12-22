@@ -30,7 +30,13 @@ const PAGE = {
 it('muestra la página publicada y los enlaces del pie', async () => {
   mockApi({
     'GET /v1/public/pages/nosotros': () => json(PAGE),
-    'GET /v1/public/pages': () => json({ data: [{ slug: 'nosotros', title: 'Nosotros' }] }),
+    'GET /v1/public/pages': () =>
+      json({
+        data: [
+          { slug: 'nosotros', title: 'Nosotros' },
+          { slug: 'aliados', title: 'Aliados' },
+        ],
+      }),
   });
   renderWithApi(
     <>
@@ -40,10 +46,9 @@ it('muestra la página publicada y los enlaces del pie', async () => {
   );
   expect(await screen.findByRole('heading', { name: 'Cómo trabajamos' })).toBeVisible();
   expect(screen.getByText('Actualizada el 22/11/2026')).toBeVisible();
-  expect(await screen.findByRole('link', { name: 'Nosotros' })).toHaveAttribute(
-    'href',
-    '/nosotros',
-  );
+  expect(await screen.findByRole('link', { name: 'Aliados' })).toHaveAttribute('href', '/aliados');
+  // «Nosotros» ya tiene su enlace fijo en el pie: aquí no se repite.
+  expect(screen.queryByRole('link', { name: 'Nosotros' })).toBeNull();
 });
 
 it('una página que no existe lo dice; si la API falla, muestra el error', async () => {

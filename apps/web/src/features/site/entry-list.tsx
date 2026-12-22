@@ -6,7 +6,7 @@ import {
   type EntryKind,
   type PublicEntrySummary,
 } from '@arza/contracts';
-import { LoadingState } from '@arza/ui';
+import { LoadingState, cn } from '@arza/ui';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
@@ -46,40 +46,110 @@ function usePublicEntries(
   });
 }
 
-function EntryCard({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
+function EntryMeta({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
   return (
-    <div className="site-lift relative flex h-full flex-col gap-3 rounded-2xl border bg-card p-5 focus-within:border-primary">
-      {entry.image_alt === null ? null : (
-        <EntryImage path={entryImagePath(entry.id)} alt={entry.image_alt} />
-      )}
-      <p className="text-xs text-muted-foreground">
-        {entry.category === null ? null : `${NEWS_CATEGORIES[entry.category]} · `}
-        {formatDayOf(entry.published_at)}
-      </p>
-      <h3 className="font-medium">
-        <Link
-          href={`${SITE_ENTRY_PATHS[entry.kind]}/${entry.slug}`}
-          className="after:absolute after:inset-0"
-        >
-          {entry.title}
-        </Link>
-      </h3>
-      <p className="text-sm text-muted-foreground">{entry.summary}</p>
+    <p className="text-sm text-muted-foreground">
+      {entry.category === null ? null : `${NEWS_CATEGORIES[entry.category]} · `}
+      {formatDayOf(entry.published_at)}
+    </p>
+  );
+}
+
+function EntryLink({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
+  return (
+    <Link
+      href={`${SITE_ENTRY_PATHS[entry.kind]}/${entry.slug}`}
+      className="after:absolute after:inset-0"
+    >
+      {entry.title}
+    </Link>
+  );
+}
+
+const CARD =
+  'site-lift site-zoom relative h-full overflow-hidden rounded-2xl border bg-card focus-within:border-primary';
+
+function CardImage(props: {
+  readonly entry: PublicEntrySummary;
+  readonly className?: string;
+}): JSX.Element | null {
+  const { entry, className } = props;
+  if (entry.image_alt === null) return null;
+  return (
+    <div className={cn('aspect-video overflow-hidden', className)}>
+      <EntryImage
+        path={entryImagePath(entry.id)}
+        alt={entry.image_alt}
+        className="aspect-auto h-full rounded-none"
+      />
     </div>
   );
 }
 
-function EntryList(props: {
+function EntryCard({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
+  return (
+    <div className={cn(CARD, 'flex flex-col')}>
+      <CardImage entry={entry} />
+      <div className="flex flex-col gap-2 p-6">
+        <EntryMeta entry={entry} />
+        <h3 className="text-lg font-semibold text-balance">
+          <EntryLink entry={entry} />
+        </h3>
+        <p className="text-sm text-muted-foreground">{entry.summary}</p>
+      </div>
+    </div>
+  );
+}
+
+/** La más reciente, en grande: con otras al lado llena su altura; sola, va foto y texto en paralelo. */
+function LeadCard(props: {
+  readonly entry: PublicEntrySummary;
+  readonly alone: boolean;
+}): JSX.Element {
+  const { entry, alone } = props;
+  const layout =
+    alone && entry.image_alt !== null ? 'grid lg:grid-cols-[1.25fr_1fr]' : 'flex flex-col';
+  return (
+    <div className={cn(CARD, layout)}>
+      <CardImage
+        entry={entry}
+        className={alone ? 'lg:h-full' : 'lg:aspect-auto lg:min-h-0 lg:grow'}
+      />
+      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8 lg:p-10">
+        <EntryMeta entry={entry} />
+        <h3 className="text-section text-balance">
+          <EntryLink entry={entry} />
+        </h3>
+        <p className="max-w-2xl text-lg text-muted-foreground">{entry.summary}</p>
+      </div>
+    </div>
+  );
+}
+
+/** Portada: la primera en grande y las demás al lado. */
+function EntryFeature(props: {
   readonly kind: EntryKind;
   readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
 }): JSX.Element {
-  return <EntryGrid {...props} columns="flex flex-col gap-4" />;
+  const [lead, ...rest] = props.query.data ?? [];
+  if (lead === undefined) return <EntryGrid {...props} />;
+  return (
+    <ul className={cn('grid gap-5', rest.length > 0 && 'lg:grid-cols-[1.7fr_1fr]')}>
+      <li className={cn(rest.length > 1 && 'lg:row-span-2')}>
+        <LeadCard entry={lead} alone={rest.length === 0} />
+      </li>
+      {rest.map((entry) => (
+        <li key={entry.id}>
+          <EntryCard entry={entry} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 function EntryGrid(props: {
   readonly kind: EntryKind;
   readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
-  readonly columns?: string;
 }): JSX.Element {
   const { data, isError } = props.query;
   if (data === undefined && !isError) return <LoadingState label="Cargando" />;
@@ -91,7 +161,7 @@ function EntryGrid(props: {
     );
   }
   return (
-    <ul className={props.columns ?? 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3'}>
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {data.map((entry) => (
         <li key={entry.id}>
           <EntryCard entry={entry} />
@@ -110,11 +180,15 @@ export function EntriesSection(props: {
 }): JSX.Element {
   const query = usePublicEntries(props.kind, HOME_LIMIT);
   return (
-    <section aria-labelledby={`${props.id}-titulo`} id={props.id} className="flex flex-col gap-6">
+    <section
+      aria-labelledby={`${props.id}-titulo`}
+      id={props.id}
+      className="flex flex-col gap-6 not-first:border-t not-first:pt-12"
+    >
       <h2 id={`${props.id}-titulo`} className="text-section">
         {props.title}
       </h2>
-      <EntryList kind={props.kind} query={query} />
+      <EntryFeature kind={props.kind} query={query} />
       {(query.data?.length ?? 0) === 0 ? null : (
         <Link
           href={SITE_ENTRY_PATHS[props.kind]}

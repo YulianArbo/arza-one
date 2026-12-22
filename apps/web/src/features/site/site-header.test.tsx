@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -69,6 +69,7 @@ describe('menú principal de la vitrina', () => {
     expect(siteNav([]).map((item) => item.label)).toEqual([
       'Plataforma',
       'Servicios',
+      'Nosotros',
       'Recursos',
       'Atención',
     ]);
@@ -112,7 +113,7 @@ describe('menú compacto en celular', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(trigger);
     const menu = screen.getByRole('dialog', { name: 'Menú' });
-    expect(within(menu).getByLabelText('Apariencia')).toBeVisible();
+    expect(within(menu).getByRole('group', { name: 'Apariencia' })).toBeVisible();
     await userEvent.click(within(menu).getByRole('link', { name: 'Recursos' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(trigger);
@@ -123,17 +124,21 @@ describe('menú compacto en celular', () => {
 });
 
 describe('apariencia y avance de lectura', () => {
-  it('aplica Oscuro, Claro y Sistema al elegirlos', async () => {
+  it('usa el mismo selector de la plataforma: Claro, Oscuro y Según el sistema', async () => {
     renderHeader();
-    const select = screen.getByLabelText('Apariencia');
-    expect(select).toHaveValue('system');
-    await userEvent.selectOptions(select, 'dark');
-    expect(document.documentElement).toHaveClass('dark');
-    await userEvent.selectOptions(select, 'light');
-    expect(document.documentElement).toHaveClass('light');
-    await userEvent.selectOptions(select, 'system');
-    expect(document.documentElement).not.toHaveClass('light');
-    expect(document.documentElement).not.toHaveClass('dark');
+    const choices = within(screen.getByRole('group', { name: 'Apariencia' }));
+    const root = document.documentElement;
+    expect(choices.getByRole('button', { name: 'Según el sistema' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await userEvent.click(choices.getByRole('button', { name: 'Oscuro' }));
+    expect(root).toHaveClass('dark');
+    await userEvent.click(choices.getByRole('button', { name: 'Claro' }));
+    expect(root).toHaveClass('light');
+    await userEvent.click(choices.getByRole('button', { name: 'Según el sistema' }));
+    expect(root).not.toHaveClass('light');
+    expect(root).not.toHaveClass('dark');
   });
 
   it('la línea avanza con el desplazamiento y se oculta si todo cabe', () => {
@@ -151,5 +156,26 @@ describe('apariencia y avance de lectura', () => {
     });
     expect(line.style.opacity).toBe('1');
     expect(line.style.transform).toBe('scaleX(0.5)');
+  });
+});
+
+describe('encabezado sobre la foto y en «Nosotros»', () => {
+  it('en «Nosotros» marca su enlace como la página actual', () => {
+    route.pathname = '/nosotros';
+    renderHeader();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del sitio' });
+    const link = within(nav).getByRole('link', { name: 'Nosotros' });
+    expect(link).toHaveAttribute('href', '/nosotros');
+    expect(link).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('el encabezado sabe si está sobre la foto de la portada', () => {
+    vi.stubGlobal('scrollY', 0);
+    renderHeader();
+    const header = screen.getByRole('banner');
+    expect(header).toHaveAttribute('data-top', 'true');
+    vi.stubGlobal('scrollY', 300);
+    fireEvent.scroll(window);
+    expect(header).toHaveAttribute('data-top', 'false');
   });
 });

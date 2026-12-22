@@ -1,7 +1,7 @@
 'use client';
 
 import { NEWS_CATEGORIES, type PublicEntry } from '@arza/contracts';
-import { Badge } from '@arza/ui';
+import { Badge, cn } from '@arza/ui';
 import Image from 'next/image';
 import type { JSX } from 'react';
 
@@ -14,9 +14,12 @@ import { SiteBlocks } from './site-blocks';
 export function EntryImage(props: {
   readonly path: string;
   readonly alt: string;
+  readonly className?: string;
 }): JSX.Element | null {
   const url = useImageUrl(props.path);
-  if (url === null) return <div className="aspect-video w-full rounded-lg bg-muted" />;
+  if (url === null) {
+    return <div className={cn('aspect-video w-full rounded-lg bg-muted', props.className)} />;
+  }
   return (
     <Image
       src={url}
@@ -24,7 +27,7 @@ export function EntryImage(props: {
       width={960}
       height={540}
       unoptimized
-      className="aspect-video w-full rounded-lg object-cover"
+      className={cn('aspect-video w-full rounded-lg object-cover', props.className)}
     />
   );
 }
@@ -46,14 +49,18 @@ export function EntryArticle(props: {
             {NEWS_CATEGORIES[entry.category]}
           </Badge>
         )}
-        <h1 className="text-3xl font-semibold tracking-tight">{entry.title}</h1>
-        <p className="text-lg text-muted-foreground">{entry.summary}</p>
+        <h1 className="text-title text-balance">{entry.title}</h1>
+        <p className="text-xl text-muted-foreground">{entry.summary}</p>
         {entry.published_at === null ? null : (
           <p className="text-sm text-muted-foreground">{formatDayOf(entry.published_at)}</p>
         )}
       </header>
-      {imagePath === null ? null : <EntryImage path={imagePath} alt={entry.image_alt ?? ''} />}
-      <SiteBlocks body={entry.body} />
+      {imagePath === null ? null : (
+        <EntryImage path={imagePath} alt={entry.image_alt ?? ''} className="rounded-2xl" />
+      )}
+      <div className="text-lg">
+        <SiteBlocks body={entry.body} />
+      </div>
     </article>
   );
 }

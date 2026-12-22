@@ -17,6 +17,7 @@ import type { JSX } from 'react';
 import { ApiError, CLIENT_ERROR_MESSAGES } from '../../lib/api/api-error';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDayOf } from '../../lib/format/date-time';
+import { ABOUT_SLUG } from './about-content';
 import { SiteBlocks } from './site-blocks';
 
 // Lo publicado del sitio (B41): los textos legales vigentes, la política de tratamiento que vive en
@@ -124,7 +125,7 @@ export function PublicPageView({ slug }: { readonly slug: string }): JSX.Element
   );
 }
 
-/** Enlaces del pie a las páginas publicadas. */
+/** Enlaces del pie a las páginas publicadas; «Nosotros» ya tiene su enlace fijo. */
 export function SitePageLinks(): JSX.Element | null {
   const api = useApiClient();
   const query = useQuery({
@@ -133,7 +134,7 @@ export function SitePageLinks(): JSX.Element | null {
     queryFn: ({ signal }) =>
       api.get('/v1/public/pages', { schema: publicPageListResponseSchema, signal }),
   });
-  const pages = query.data?.data ?? [];
+  const pages = (query.data?.data ?? []).filter((page) => page.slug !== ABOUT_SLUG);
   if (pages.length === 0) return null;
   return (
     <>

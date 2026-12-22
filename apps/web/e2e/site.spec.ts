@@ -35,7 +35,7 @@ for (const theme of ['light', 'dark'] as const) {
     await mockSession(page, 'none');
     await mockApi(page, { '/v1/public/forms/notice': { body: NOTICE } });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Gestione su operación');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Su empresa, conectada');
     await expect(page.getByRole('region', { name: 'Usamos cookies' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Solicitar cotización' })).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
@@ -107,7 +107,7 @@ test('con las cookies rechazadas, el navegador solo tiene las necesarias (ficha 
   const banner = page.getByRole('region', { name: 'Usamos cookies' });
   await banner.getByRole('button', { name: 'Rechazar las no necesarias' }).click();
   await expect(banner).toBeHidden();
-  await page.getByRole('banner').getByLabel('Apariencia').selectOption('dark');
+  await page.getByRole('banner').getByRole('button', { name: 'Oscuro' }).click();
   await expect(page.locator('html')).toHaveClass('dark');
   await page.reload();
   await expect(page.getByRole('region', { name: 'Usamos cookies' })).toBeHidden();
@@ -123,10 +123,13 @@ test('al aceptar las preferencias, el sitio recuerda el modo oscuro', async ({ p
   });
   await page.goto('/');
   await page.getByRole('button', { name: 'Aceptar todas' }).click();
-  await page.getByRole('banner').getByLabel('Apariencia').selectOption('dark');
+  await page.getByRole('banner').getByRole('button', { name: 'Oscuro' }).click();
   const names = (await context.cookies()).map((cookie) => cookie.name).sort();
   expect(names).toEqual(['arza_cookie_consent', 'arza_theme']);
   await page.reload();
   await expect(page.locator('html')).toHaveClass('dark');
-  await expect(page.getByRole('banner').getByLabel('Apariencia')).toHaveValue('dark');
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Oscuro' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });

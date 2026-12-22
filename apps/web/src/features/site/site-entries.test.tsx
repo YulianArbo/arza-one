@@ -55,6 +55,25 @@ it('la portada muestra las tres primeras y enlaza a todas', async () => {
   expect(sent[0]?.search).toBe('?kind=news&limit=3');
 });
 
+it('la más reciente va en grande y las demás al lado', async () => {
+  const more = { ...NEWS, id: NEWS.id.replace(/1$/u, '2'), slug: 'otra', title: 'Otra noticia' };
+  mockApi({
+    'GET /v1/public/entries': () =>
+      json({
+        data: [
+          { ...NEWS, image_alt: null },
+          { ...more, image_alt: null },
+        ],
+      }),
+  });
+  renderWithApi(section);
+  expect(await screen.findByRole('link', { name: 'Otra noticia' })).toBeVisible();
+  expect(screen.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual([
+    'Feria ficticia',
+    'Otra noticia',
+  ]);
+});
+
 it('sin contenido lo dice; si la API falla, también', async () => {
   mockApi({ 'GET /v1/public/entries': () => json({ data: [] }) });
   const first = renderWithApi(section);

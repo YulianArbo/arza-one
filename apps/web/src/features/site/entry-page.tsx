@@ -38,7 +38,7 @@ export async function renderEntryPage(
   const entry = await load(kind, (await props.params).direccion);
   if (entry === null) notFound();
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-16">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-16">
       <Link
         href={SITE_ENTRY_PATHS[kind]}
         className="text-sm text-primary underline underline-offset-4"

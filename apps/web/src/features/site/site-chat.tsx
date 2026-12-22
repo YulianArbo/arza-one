@@ -9,6 +9,7 @@ import { useState, type JSX } from 'react';
 import { ChatInput, ChatLog, FloatingChat } from '../../components/floating-chat';
 import { useApiClient } from '../../lib/api/api-provider';
 import { SITE_ENTRY_PATHS, siteContentPath } from './site-content';
+import { Yu } from './yu';
 
 // Chat público de autogestión (B49, E7): responde con lo publicado en el sitio y lleva a los
 // formularios de contacto y PQRSF, que conservan su aviso y su verificación. Nada se guarda.
@@ -107,9 +108,10 @@ export function SiteChat(): JSX.Element {
   };
   return (
     <FloatingChat
-      title="¿En qué le ayudamos?"
-      description="No escriba datos personales. Esta conversación no se guarda."
-      labels={{ open: 'Abrir el chat de ayuda', close: 'Cerrar el chat de ayuda' }}
+      title="Soy YU. ¿En qué le ayudo?"
+      description="Asistente automático de ARZA TECH. No escriba datos personales. Esta conversación no se guarda."
+      labels={{ open: 'Hablar con YU, el asistente', close: 'Cerrar el chat con YU' }}
+      face={<Yu view="face" className="size-full" />}
       open={open}
       onOpenChange={setOpen}
     >

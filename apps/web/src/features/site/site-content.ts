@@ -1,5 +1,7 @@
 import type { EntryKind, SiteContentKind, SiteService, SiteSocialNetwork } from '@arza/contracts';
 
+import { ABOUT_PATH } from './about-content';
+
 // Contenido de la vitrina (B22A, boceto final aprobado; ajuste de la vitrina, 12/2026). Los datos
 // de la empresa los edita el dueño del producto en la plataforma; no se inventan.
 
@@ -12,9 +14,9 @@ export const COMPANY = { legalName: 'ARZA TECH S.A.S.' } as const;
 
 /** Título y resumen de la portada para buscadores y para la tarjeta al compartir el enlace. */
 export const SITE_SUMMARY = {
-  title: 'ARZA ONE · Gestione su operación en un solo lugar',
+  title: 'ARZA ONE · Su empresa, conectada de la A a la Z',
   description:
-    'Documentos, proyectos, clientes, contratos, talento humano y SST en una plataforma hecha para Colombia, de ARZA TECH S.A.S.',
+    'Documentos, proyectos, clientes, contratos y talento humano en una plataforma hecha para Colombia, de ARZA TECH S.A.S.',
 } as const;
 
 export interface SocialNetwork {
@@ -82,11 +84,14 @@ export interface SiteNavItem {
   /** Id de la sección de la portada; la línea de avance marca la que se está leyendo. */
   readonly section: string;
   readonly label: string;
+  /** Página propia, si la tiene; sin ella el enlace baja hasta la sección. */
+  readonly page?: string;
 }
 
 const NAV_ITEMS: readonly SiteNavItem[] = [
   { section: 'plataforma', label: 'Plataforma' },
   { section: 'servicios', label: 'Servicios' },
+  { section: 'nosotros', label: 'Nosotros', page: ABOUT_PATH },
   { section: 'campanas', label: 'Campañas' },
   { section: 'recursos', label: 'Recursos' },
   { section: 'atencion', label: 'Atención' },
@@ -95,6 +100,10 @@ const NAV_ITEMS: readonly SiteNavItem[] = [
 /** Menú principal; «Campañas» solo aparece si hay alguna aprobada. */
 export function siteNav(campaigns: readonly SiteCampaign[]): readonly SiteNavItem[] {
   return NAV_ITEMS.filter((item) => item.section !== 'campanas' || campaigns.length > 0);
+}
+
+export function navHref(item: SiteNavItem): string {
+  return item.page ?? sectionHref(item.section);
 }
 
 export function sectionHref(section: string): string {
