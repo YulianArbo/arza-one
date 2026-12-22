@@ -4,7 +4,6 @@ import {
   BookUser,
   BriefcaseBusiness,
   Building2,
-  CalendarClock,
   ChartColumn,
   FileSignature,
   FileText,
@@ -43,8 +42,6 @@ export interface NavigationItem {
   icon: LucideIcon;
   /** Permisos del anexo G; basta con tener uno. Sin permisos, todos lo ven. */
   permissions: readonly string[];
-  /** Bloque que construye el módulo, para la pantalla «en construcción». */
-  block?: string;
 }
 
 export interface NavigationGroup {
@@ -245,12 +242,6 @@ const APP_NAVIGATION: readonly NavigationGroup[] = [
       'estado-del-sistema',
       'sistema-de-diseno',
     ),
-  },
-  {
-    key: 'posteriores',
-    label: 'Bloques posteriores',
-    icon: CalendarClock,
-    items: ITEMS.filter((item) => item.block !== undefined),
   },
 ];
 

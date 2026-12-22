@@ -10,7 +10,6 @@ import {
 } from '../../test-support/admin-fixtures';
 import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { AdminHome } from '../administration/admin-home';
-import { ModulePage } from '../modules/module-page';
 import { MyRolesCard } from '../profile/my-roles-card';
 import { RequireSession } from './session-provider';
 import { RequirePermission, permissionViewOf } from './permissions';
@@ -82,7 +81,7 @@ describe('permisos que no cargan', () => {
   });
 });
 
-describe('administración y módulos según el permiso', () => {
+describe('administración según el permiso', () => {
   it('el colaborador solo ve Delegaciones en Administración', async () => {
     serve(WORKER_PERMISSIONS);
     renderWithApi(withSession(<AdminHome />));
@@ -97,12 +96,6 @@ describe('administración y módulos según el permiso', () => {
   it('sin ninguna sección, Administración dice que no tiene acceso', async () => {
     serve(NO_PERMISSIONS);
     renderWithApi(withSession(<AdminHome />));
-    expect(await screen.findByRole('alert')).toHaveTextContent('No tiene acceso');
-  });
-
-  it('un módulo en construcción respeta los permisos', async () => {
-    serve(NO_PERMISSIONS);
-    renderWithApi(withSession(<ModulePage slug="finanzas" />));
     expect(await screen.findByRole('alert')).toHaveTextContent('No tiene acceso');
   });
 

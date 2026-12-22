@@ -1,12 +1,20 @@
 # Estado del proyecto ARZA ONE
 
+**Auditoría general, limpieza y lista de pendientes, 22/12/2026 (Claude Code).** Pedido del propietario.
+
+- **Informe:** `docs/diagnosticos/05-auditoria-general-y-pendientes-2026-12-22.md`, solo en el equipo del propietario. Trae todos los pendientes con responsable y prioridad.
+- **Código retirado:** la pantalla «módulo en construcción» (`features/modules`), el campo `block` y el grupo «Bloques posteriores» del menú. Ya no queda ningún módulo sin construir. `/app/[modulo]` se conserva solo para responder «no encontrada».
+- **Equipo local:** respaldos viejos a la Papelera, dos copias de trabajo y siete ramas ya unidas a `main`, y caché de compilación.
+- **Hallazgos nuevos:** ningún módulo atiende `party.merged` al fusionar terceros; 389 de 502 acciones de auditoría se muestran con su nombre técnico.
+- **Estado:** rama `chore/remove-module-placeholder`, desde `main` con la vitrina (PR #174) ya unida. Producción no se tocó.
+
 **Vitrina con material propio, YU y página «Nosotros», 21/12/2026 (Claude Code).** Rediseño aprobado por el propietario, con ilustraciones propias en lugar de fotos de banco.
 
 - **La vitrina:** portada ilustrada con YU, banda animada de accesos, video hablado de 1 min 11 s con subtítulos en español e inglés, piezas publicitarias, ilustraciones por servicio y trámite, y movimiento 3D. No menciona SST.
 - **El chat:** se llama YU y se mueve a cualquier parte de la pantalla. El asistente interno comparte ese comportamiento.
 - **«Nosotros»:** botón en el menú y el pie, y página `/nosotros` con los textos del MN-SGC-001.
 - **Sin cambios** en la API, la base de datos ni los permisos. Sin dependencias nuevas.
-- **Estado:** rama `feat/vitrina-material-propio`, pendiente de revisión del propietario. Producción y la copia de Cloudflare no se tocaron.
+- **Estado:** unida a `main` con el PR #174. Producción y la copia de Cloudflare no se tocaron.
 
 Pruebas, datos de ejemplo locales y pendientes en `docs/bloques/mantenimiento-2026-12-21-vitrina-material-real.md`.
 
