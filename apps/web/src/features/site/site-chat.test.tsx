@@ -29,7 +29,7 @@ function reply(overrides: Partial<SiteAnswer>): Response {
 
 async function askIn(question: string) {
   renderWithApi(<SiteChat />);
-  await userEvent.click(screen.getByRole('button', { name: 'Abrir el chat de ayuda' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Hablar con YU, el asistente' }));
   const chat = within(screen.getByRole('dialog'));
   await userEvent.type(chat.getByLabelText('Escriba su pregunta'), `${question}{Enter}`);
   return chat;

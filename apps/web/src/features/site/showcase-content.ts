@@ -99,7 +99,6 @@ export const MORE_MODULES: readonly string[] = [
   'Finanzas',
   'Compras y activos',
   'Talento humano',
-  'Seguridad y salud en el trabajo',
   'Calidad',
   'Mesa de ayuda y PQRSF',
   'Portal de clientes',

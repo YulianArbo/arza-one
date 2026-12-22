@@ -65,6 +65,22 @@ export function useHeaderHeight(inner: RefObject<HTMLElement | null>): void {
   }, [inner]);
 }
 
+/** Marca el encabezado mientras está sobre la foto de la portada: ahí va transparente (globals.css). */
+export function useHeaderOverPhoto(inner: RefObject<HTMLElement | null>): void {
+  useEffect(() => {
+    const header = inner.current?.closest('header');
+    if (header === null || header === undefined) return undefined;
+    const mark = (): void => {
+      header.dataset['top'] = String(window.scrollY < 24);
+    };
+    mark();
+    window.addEventListener('scroll', mark, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', mark);
+    };
+  }, [inner]);
+}
+
 /** Avance de lectura de la portada. */
 export function useScrollProgress(bar: RefObject<HTMLElement | null>, enabled: boolean): void {
   useEffect(() => {

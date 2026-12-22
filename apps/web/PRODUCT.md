@@ -10,7 +10,7 @@ web
 
 - **Primary (vitrina pública):** gerentes, directores y responsables de procesos de pequeñas y
   medianas empresas colombianas que buscan ordenar su operación (documentos, proyectos, clientes,
-  aprobaciones, talento humano, SST, calidad, privacidad) o contratar desarrollo de software.
+  aprobaciones, talento humano, calidad, privacidad) o contratar desarrollo de software.
   Llegan desde una referencia, una búsqueda o una campaña y deciden si piden una demostración o
   una cotización. _(Inferido del Manual Maestro y del contenido de la vitrina; confirmar.)_
 - **Secundarios:** clientes de ARZA TECH que entran al portal de clientes, colaboradores que
@@ -28,7 +28,7 @@ en la primera pantalla y pide una cotización, una demostración o completa su t
 ## Positioning
 
 Hecha para la empresa colombiana: plazos en días hábiles de Colombia con festivos, Ley 1581 de
-datos personales, firma electrónica con verificación pública, PQRSF, SST con GTC 45, contratos y
+datos personales, firma electrónica con verificación pública, PQRSF, contratos y
 debido proceso según el Código Sustantivo del Trabajo. Un solo sistema en vez de hojas de cálculo
 y herramientas sueltas.
 
@@ -61,6 +61,8 @@ consultar una solicitud).
 - Español de Colombia con trato de usted; fechas dd/mm/aaaa; pesos con $.
 - La vitrina tiene lenguaje visual propio, más inmersivo que la plataforma interna (decisión del
   propietario, 11/12/2026). La plataforma interna conserva los lineamientos B22A.
+- YU es el nombre del avatar y del asistente (decisión del propietario, 21/12/2026).
+- La vitrina es solo comercial: no menciona la gestión interna de SST.
 - El pie de página se conserva tal como está.
 - Vitrina: el propietario eligió el estándar de la categoría (página de software clásica) el
   11/12/2026, ejecutado al nivel de acabado de Linear, Stripe y Vercel, sin perder la cercanía
@@ -69,7 +71,10 @@ consultar una solicitud).
 ## Evidence on Hand
 
 - Pantallas reales de la plataforma, que pueden capturarse con datos de ejemplo.
-- No hay testimonios, clientes, cifras, precios ni fotografías propias: no se inventan.
+- No hay testimonios, clientes, cifras ni precios: no se inventan. Las ilustraciones, el
+  avatar YU y el video son propios (`src/features/site/media/LEAME.md`).
+- Historia, misión, visión y valores: `src/features/site/about-content.ts`, tomados del manual de
+  calidad MN-SGC-001 y del manual de marca.
 - Campañas: ninguna aprobada todavía.
 - Proyectos y noticias: se publican desde la plataforma; hoy no hay ninguno publicado.
 

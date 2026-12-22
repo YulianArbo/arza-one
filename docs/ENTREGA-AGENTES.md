@@ -1,5 +1,16 @@
 # Entrega entre agentes — ARZA ONE
 
+**Vitrina con material propio, 21/12/2026 (Claude Code).** Rama `feat/vitrina-material-propio`. Para quien continúe:
+
+1. Siguen sin commit y no son de este trabajo: `CLAUDE.md`, `.agents/`, `.claude/`, `Preparar-ARZA-ONE-Agentes.ps1`, `apps/web/AGENTS.md`, `docs/diagnosticos/` y `skills-lock.json`. `piezas-para-aprobar/` son los flyers y el folleto del propietario; no van en Git.
+2. `apps/web/public/` es nueva: la salida autónoma de Next no la incluye, por eso el Dockerfile la copia. La publicación en Cloudflare también debe incluirla.
+3. El encabezado va fijo y transparente cuando la página tiene `data-site-hero`; `data-top` lo cambia `useHeaderOverPhoto`.
+4. Las islas usan `animation-timeline`; `animation-timeline` y `animation-range` se escriben después de `animation`, porque el atajo las borra.
+5. Una página publicada con la dirección `nosotros` reemplaza solo la historia; la ruta fija gana sobre `/[pagina]`.
+6. `site-tilt` usa `transform`; `site-reveal` y `site-float` usan `translate` y `scale`, para no pisarse.
+7. Las pruebas de navegador corren con movimiento reducido: para probar animaciones, active `no-preference`.
+8. Fuentes de las ilustraciones y del video: `C:\Users\yeaze\arza-one-piezas-fuente`, fuera del repositorio.
+
 **Gotenberg con 110 s, 21/12/2026 (Claude Code).** Rama `fix/gotenberg-api-timeout`. Para quien continúe:
 
 1. El límite está en `command:` del servicio `gotenberg` de los tres compose.
@@ -46,7 +57,7 @@
 
 **Vitrina inmersiva, 12/12/2026 (Claude Code).** Fusionada en `main` con el PR #153 (`138ef47b`), CI en verde; no hay trabajo de la vitrina sin fusionar. Registro en `docs/bloques/mantenimiento-2026-12-12-vitrina-inmersiva.md`; lenguaje visual en `apps/web/DESIGN.md`. Para quien continúe:
 
-1. Los estilos de la vitrina viven en `#inicio`, sin capa, en `app/globals.css`. Una utilidad arbitraria de Tailwind pierde contra esas reglas: use una clase propia (`site-stage-cut`, `site-close .site-display`).
+1. Los estilos de la vitrina viven en `#inicio`, sin capa, en `app/globals.css`. Una utilidad arbitraria de Tailwind pierde contra esas reglas: use una clase propia (`site-close .site-display`).
 2. Todo halo (`site-stage::before`) sale de su caja: la sección que lo contiene necesita `overflow-x-clip` o `overflow-hidden`, o habrá desplazamiento lateral. `e2e/site-layout.spec.ts` lo vigila de 320 a 1440 px.
 3. Capítulos de la plataforma: `useActiveChapter` observa `ol > li[data-index]` y lee la referencia solo dentro del efecto (regla `react-hooks/refs`).
 4. Datos de la empresa: el evento de la bandeja de salida no admite guion bajo (`web.profile.updated`); la acción de auditoría sí (`web.site_profile.update`). Una ruta pública nueva debe sumarse a `OTHER_PUBLIC_PATHS` de `test/access.test.ts` y a `api-paths-site.ts`, y su respuesta por defecto a `e2e/support/fixtures.ts`.

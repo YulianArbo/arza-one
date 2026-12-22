@@ -5,6 +5,7 @@ import type { JSX, ReactNode } from 'react';
 import { CookieConsentProvider } from '../../features/site/cookie-consent';
 import { SiteChat } from '../../features/site/site-chat';
 import { SiteFooter, SiteHeader } from '../../features/site/site-chrome';
+import { SiteMotion } from '../../features/site/site-motion';
 import { siteMetadata } from '../../features/site/site-metadata';
 import { SITE_PATH_HEADER, siteOrigin } from '../../features/site/site-origin';
 import { loadWebEnv } from '../../lib/config/web-env';
@@ -31,6 +32,7 @@ export default function PublicLayout({ children }: { children: ReactNode }): JSX
         </main>
         <SiteFooter />
         <SiteChat />
+        <SiteMotion />
       </div>
     </CookieConsentProvider>
   );

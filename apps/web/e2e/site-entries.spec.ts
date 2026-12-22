@@ -60,8 +60,8 @@ test('el chat público responde en un celular y lleva a la PQRSF', async ({ page
     '/v1/public/chat': { body: { text: null, rehearsal: false, results } },
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Abrir el chat de ayuda' }).click();
-  const chat = page.getByRole('dialog', { name: '¿En qué le ayudamos?' });
+  await page.getByRole('button', { name: 'Hablar con YU, el asistente' }).click();
+  const chat = page.getByRole('dialog', { name: 'Soy YU. ¿En qué le ayudo?' });
   await chat.getByLabel('Escriba su pregunta').fill('¿Habrá alguna feria?');
   await chat.getByLabel('Escriba su pregunta').press('Enter');
   await expect(chat.getByRole('link', { name: title })).toBeVisible();

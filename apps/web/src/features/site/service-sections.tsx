@@ -3,6 +3,7 @@ import { LogIn, SquareUser } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
+import { SiteArt } from './site-art';
 import { ContactForm, QuoteForm } from './site-forms';
 import { ContactDetails } from './site-profile';
 import { SectionHeading } from './site-sections';
@@ -25,6 +26,9 @@ export function QuoteSection(): JSX.Element {
               plazo y valor.
             </p>
           </SectionHeading>
+          <div className="site-tilt site-zoom relative mt-8 hidden aspect-square overflow-hidden rounded-2xl lg:block">
+            <SiteArt name="comunidad" sizes="(min-width: 64rem) 36vw, 1px" />
+          </div>
         </div>
         <div className="site-stage relative">
           <div className="site-panel relative rounded-2xl border bg-card p-6 sm:p-8">

@@ -86,14 +86,6 @@ html:has(#inicio > header) {
   background-color: rgb(0 90 254 / 0.32);
 }
 
-/* Campo de luz de la portada: la luz azul baja desde arriba, sin bordes duros. */
-#inicio .site-aurora {
-  background-image:
-    radial-gradient(56% 46% at 50% -6%, var(--site-glow), transparent 72%),
-    radial-gradient(34% 30% at 82% 8%, var(--site-glow-soft), transparent 70%),
-    radial-gradient(30% 28% at 14% 18%, var(--site-glow-soft), transparent 70%);
-}
-
 /* Botones y controles: responden al cursor y al presionar (100-200 ms, salida rápida). */
 #inicio .site-press {
   transition:
@@ -207,10 +199,6 @@ html:has(#inicio > header) {
   isolation: isolate;
 }
 
-#inicio .site-stage-cut {
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
-}
-
 /* Franja de la plataforma: el panel oscuro de la marca con una luz azul en la esquina. */
 #inicio .site-band {
   background-image:
@@ -261,4 +249,556 @@ html:has(#inicio > header) {
 
 #inicio .site-close .site-display {
   font-size: clamp(2.25rem, 4.6vw, 4rem);
+}
+
+/*
+ * Vitrina con material real (12/2026): portada fotográfica, islas que convergen, fotos y «Nosotros».
+ * Sobre la foto de la portada el encabezado va transparente y fijo, sin ocupar espacio.
+ */
+#inicio:has([data-site-hero]) > header {
+  position: fixed;
+  inset-inline: 0;
+}
+
+#inicio:has([data-site-hero]) > header[data-top='true'] {
+  --foreground: #fff;
+  --muted-foreground: rgb(255 255 255 / 0.86);
+  --primary: var(--brand-accent);
+  --border: rgb(255 255 255 / 0.18);
+  --input: rgb(255 255 255 / 0.45);
+  --ring: var(--brand-accent);
+  --background: transparent;
+  --card: transparent;
+  color: #fff;
+  /* Velo propio: el menú se lee aunque el cielo de la foto sea claro. */
+  background-image: linear-gradient(rgb(8 17 28 / 0.72), rgb(8 17 28 / 0.4));
+  backdrop-filter: none;
+}
+
+#inicio > header[data-top='true'] button[aria-pressed='true'] {
+  color: #0d1b2a;
+}
+
+/* La foto llega un poco ampliada y se asienta: una sola vez, al cargar. */
+#inicio .site-hero-photo {
+  animation: site-settle 2200ms var(--ease-out) both;
+}
+
+@keyframes site-settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+#inicio .site-hero-shade {
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(8 17 28 / 0.88) 0%,
+      rgb(8 17 28 / 0.66) 42%,
+      rgb(8 17 28 / 0.2) 100%
+    ),
+    linear-gradient(0deg, rgb(8 17 28 / 0.8), transparent 45%, rgb(8 17 28 / 0.55));
+}
+
+#inicio .site-about-shade,
+#inicio .site-tile-shade {
+  background-image: linear-gradient(
+    0deg,
+    rgb(8 17 28 / 0.92) 0%,
+    rgb(8 17 28 / 0.78) 64%,
+    rgb(8 17 28 / 0.12) 100%
+  );
+}
+
+#inicio .site-about-shade {
+  background-image:
+    linear-gradient(0deg, rgb(8 17 28 / 0.88) 0%, rgb(8 17 28 / 0.5) 55%, transparent 100%),
+    linear-gradient(180deg, rgb(8 17 28 / 0.6), transparent 26%);
+}
+
+#inicio .site-banner-shade {
+  background-image: linear-gradient(0deg, rgb(8 17 28 / 0.94) 30%, rgb(8 17 28 / 0.2));
+}
+
+@media (width >= 40rem) {
+  #inicio .site-banner-shade {
+    background-image: linear-gradient(90deg, rgb(8 17 28 / 0.94) 38%, rgb(8 17 28 / 0.05) 75%);
+  }
+}
+
+/* La ilustración es clara: el texto va sobre el lado oscuro y YU queda a plena luz. */
+@media (width >= 64rem) {
+  #inicio :is(.site-about-shade, .site-tile-shade) {
+    background-image:
+      linear-gradient(90deg, rgb(8 17 28 / 0.9) 25%, rgb(8 17 28 / 0.78) 52%, transparent 84%),
+      linear-gradient(0deg, rgb(8 17 28 / 0.45), transparent 40%, rgb(8 17 28 / 0.35));
+  }
+}
+
+/* Entre 1.024 y 1.360 px la pantalla de muestra se reduce entera, para que nada se monte. */
+@media (64rem <= width < 85rem) {
+  #inicio .site-hero-product > * {
+    zoom: 0.76;
+  }
+}
+
+/* Fotos en tarjeta: se acercan apenas dentro de su marco. */
+#inicio .site-zoom img {
+  transition: transform 600ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #inicio .site-zoom:hover img {
+    transform: scale(1.025);
+  }
+
+  #inicio .site-film-start:hover .site-film-play {
+    transform: scale(1.06);
+  }
+}
+
+#inicio .site-film-play {
+  transition: transform 200ms var(--ease-out);
+}
+
+#inicio .site-film-start:active .site-film-play {
+  transform: scale(0.97);
+}
+
+/* Servicios: la foto sigue al servicio señalado o enfocado; sin ninguno, la primera. */
+#inicio .site-services-photos > * {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+#inicio .site-services-photos > :first-child {
+  opacity: 1;
+}
+
+#inicio
+  .site-services:has([data-service='digital_consulting']:is(:hover, :focus-within))
+  [data-photo='digital_consulting'],
+#inicio .site-services:has([data-service='cloud']:is(:hover, :focus-within)) [data-photo='cloud'],
+#inicio .site-services:has([data-service='saas']:is(:hover, :focus-within)) [data-photo='saas'],
+#inicio
+  .site-services:has([data-service='support']:is(:hover, :focus-within))
+  [data-photo='support'] {
+  opacity: 1;
+}
+
+/* Islas: base sin animación (celular, movimiento reducido o navegador sin soporte). */
+#inicio .site-islands-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-block: 5rem;
+}
+
+#inicio .site-islands-title {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4.6vw, 4.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+#inicio .site-islands-after {
+  color: var(--primary);
+}
+
+#inicio .site-islands-pieces {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 48rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+#inicio .site-island[data-island='nota'] {
+  grid-column: 1 / -1;
+}
+
+#inicio .site-island-core {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@supports (animation-timeline: view()) {
+  @media (width >= 64rem) and (height >= 38rem) and (prefers-reduced-motion: no-preference) {
+    #inicio .site-islands {
+      height: 260vh;
+      view-timeline-name: --islands;
+      view-timeline-axis: block;
+    }
+
+    #inicio .site-islands-stage {
+      position: sticky;
+      top: 0;
+      display: block;
+      height: 100vh;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #inicio .site-islands-title {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #inicio .site-islands-title > span {
+      grid-area: 1 / 1;
+      max-width: 15ch;
+    }
+
+    #inicio .site-islands-after {
+      align-self: start;
+      max-width: none;
+      padding-top: calc(var(--site-header-height, 4.5rem) + 6vh);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      white-space: nowrap;
+    }
+
+    #inicio .site-islands-pieces {
+      position: absolute;
+      inset: 0;
+      display: block;
+      max-width: none;
+      padding: 0;
+    }
+
+    #inicio .site-island {
+      position: absolute;
+      width: var(--island-width);
+      box-shadow: 0 24px 60px -30px rgb(0 0 0 / 0.4);
+    }
+
+    #inicio .site-island[data-island='hoja'] {
+      --island-width: 19rem;
+      --to-x: 34vw;
+      --to-y: 28vh;
+      top: 14vh;
+      left: 5vw;
+    }
+
+    #inicio .site-island[data-island='papel'] {
+      --island-width: 21rem;
+      --to-x: -33vw;
+      --to-y: 30vh;
+      top: 12vh;
+      right: 5vw;
+    }
+
+    #inicio .site-island[data-island='chat'] {
+      --island-width: 20rem;
+      --to-x: 33vw;
+      --to-y: -22vh;
+      bottom: 11vh;
+      left: 7vw;
+    }
+
+    #inicio .site-island[data-island='correo'] {
+      --island-width: 19rem;
+      --to-x: -32vw;
+      --to-y: -20vh;
+      right: 7vw;
+      bottom: 17vh;
+    }
+
+    #inicio .site-island[data-island='nota'] {
+      --island-width: 17rem;
+      --to-x: 0vw;
+      --to-y: -30vh;
+      bottom: 6vh;
+      left: calc(50% - 8.5rem);
+    }
+
+    #inicio .site-island-core {
+      position: absolute;
+      top: calc(var(--site-header-height, 4.5rem) + 19vh);
+      left: 50%;
+      width: min(56rem, 80vw);
+      margin-left: calc(min(56rem, 80vw) / -2);
+      padding: 0;
+    }
+
+    #inicio .site-island {
+      animation: site-island-in linear both;
+      animation-timeline: --islands;
+      animation-range: contain 20% contain 60%;
+    }
+
+    #inicio .site-islands-before {
+      animation: site-island-out linear both;
+      animation-timeline: --islands;
+      animation-range: contain 20% contain 34%;
+    }
+
+    #inicio .site-islands-after,
+    #inicio .site-island-core {
+      animation: site-island-core linear both;
+      animation-timeline: --islands;
+      animation-range: contain 50% contain 72%;
+    }
+  }
+}
+
+@keyframes site-island-in {
+  to {
+    opacity: 0;
+    transform: translate(var(--to-x), var(--to-y)) scale(0.35);
+  }
+
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes site-island-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes site-island-core {
+  from {
+    opacity: 0;
+    transform: translateY(6vh) scale(0.94);
+  }
+}
+
+/* «Nosotros»: las tres líneas se dibujan hasta volverse una al bajar. */
+#inicio .site-converge path {
+  stroke-dasharray: 1;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #inicio .site-converge path {
+      animation: arza-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 42%;
+    }
+
+    #inicio .site-converge .site-converge-out {
+      animation-range: cover 40% cover 54%;
+    }
+  }
+}
+
+#inicio .site-story p:first-child {
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+#inicio .site-wordmark {
+  font-family: var(--font-heading);
+  font-size: clamp(3.25rem, 13.5vw, 12.5rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+#inicio .site-steps > li {
+  border-top: 3px solid var(--primary);
+  padding-top: 1.25rem;
+}
+
+#inicio .site-details summary::-webkit-details-marker {
+  display: none;
+}
+
+#inicio .site-chevron {
+  transition: transform 200ms var(--ease-out);
+}
+
+#inicio .site-details[open] .site-chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio .site-hero-photo {
+    animation: none;
+  }
+
+  #inicio .site-zoom img,
+  #inicio .site-film-play,
+  #inicio .site-chevron,
+  #inicio .site-services-photos > * {
+    transition: none;
+  }
+}
+
+/*
+ * Vitrina animada (12/2026): YU, la banda de accesos, la inclinación en 3D y la llegada de cada
+ * pieza al bajar. Todo es adorno: con movimiento reducido queda quieto y completo.
+ */
+#inicio .site-hero-yu {
+  position: absolute;
+  right: 0.5rem;
+  bottom: -5.5rem;
+  z-index: 1;
+  width: 7rem;
+  aspect-ratio: 5 / 6;
+  pointer-events: none;
+  filter: drop-shadow(0 18px 22px rgb(4 12 24 / 0.45));
+}
+
+@media (width >= 64rem) {
+  #inicio .site-hero-yu {
+    right: auto;
+    bottom: -4.25rem;
+    left: -4.5rem;
+    width: 15rem;
+  }
+}
+
+/* Banda de accesos: dos vueltas iguales seguidas; al llegar a la mitad vuelve a empezar. */
+#inicio .site-marquee {
+  mask-image: linear-gradient(90deg, transparent, #000 2.5rem calc(100% - 2.5rem), transparent);
+}
+
+#inicio .site-chip {
+  background-image: linear-gradient(rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03));
+  transition:
+    transform 220ms var(--ease-out),
+    border-color 220ms ease;
+}
+
+#inicio .site-chip-icon {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -3px 0 rgb(4 20 60 / 0.35),
+    0 6px 14px -6px rgb(0 90 254 / 0.8);
+  transition: transform 320ms var(--ease-out);
+}
+
+#inicio .site-chip:active {
+  transform: scale(0.96);
+}
+
+/* Botones con cuerpo: tienen canto y bajan al presionarlos. */
+#inicio .site-press[class*='bg-action'] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 -3px 0 rgb(4 20 60 / 0.32);
+}
+
+#inicio .site-press[class*='bg-action']:active {
+  box-shadow: inset 0 2px 4px rgb(4 20 60 / 0.4);
+}
+
+.site-burst {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem;
+  border-radius: 0.125rem;
+  box-shadow: inset -1px -2px 0 rgb(4 20 60 / 0.3);
+}
+
+#inicio .site-slider {
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #inicio .site-marquee {
+    overflow-x: auto;
+  }
+
+  #inicio .site-marquee-toggle,
+  #inicio .site-marquee-repeat {
+    display: none;
+  }
+
+  #inicio .site-chip,
+  #inicio .site-chip-icon {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #inicio .site-marquee-track {
+    animation: site-marquee 48s linear infinite;
+  }
+
+  #inicio .site-marquee:is(:hover, :focus-within, [data-paused='true']) .site-marquee-track {
+    animation-play-state: paused;
+  }
+
+  #inicio .site-hero-yu {
+    animation: site-float 5s ease-in-out infinite;
+  }
+
+  #inicio button > .site-yu {
+    animation: site-float 4s ease-in-out infinite;
+    --float: -2px;
+  }
+
+  #inicio .site-bar {
+    transform-origin: bottom;
+    animation: site-grow 700ms var(--ease-out) both;
+  }
+
+  #inicio .site-tilt {
+    transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 260ms var(--ease-out);
+  }
+
+  /* La llegada usa propiedades sueltas (translate, scale) para no pisar la inclinación. */
+  @supports (animation-timeline: view()) {
+    #inicio .site-reveal {
+      animation: site-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #inicio .site-chip:hover {
+      transform: translateY(-3px);
+      border-color: var(--brand-accent);
+    }
+
+    #inicio .site-chip:hover .site-chip-icon {
+      transform: perspective(300px) rotateY(180deg) scaleX(-1);
+    }
+  }
+}
+
+@keyframes site-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes site-float {
+  50% {
+    translate: 0 var(--float, -10px);
+  }
+}
+
+@keyframes site-grow {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+
+@keyframes site-arrive {
+  from {
+    translate: 0 3.5rem;
+    scale: 0.95;
+  }
 }

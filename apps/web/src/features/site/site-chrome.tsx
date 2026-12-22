@@ -3,6 +3,7 @@ import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { BrandLogo } from '../../components/brand-logo';
+import { ABOUT_PATH } from './about-content';
 import { CookiePreferencesLink } from './cookie-consent';
 import { SitePageLinks } from './public-content';
 import {
@@ -38,13 +39,17 @@ function CampaignBar({ campaign }: { readonly campaign: SiteCampaign }): JSX.Ele
 export function SiteHeader(): JSX.Element {
   const campaign = SITE_CAMPAIGNS[0];
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+    <header
+      data-top="true"
+      className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur transition-colors duration-200"
+    >
       {campaign === undefined ? null : <CampaignBar campaign={campaign} />}
       <SiteHeaderBar
         items={siteNav(SITE_CAMPAIGNS)}
         logo={
           <Link href="/" aria-label="ARZA ONE, inicio" className="shrink-0 text-foreground">
-            <BrandLogo className="h-5 w-auto sm:h-6" />
+            {/* En escritorio, la altura deja el «1» en 6 píxeles justos: se ve nítido al 100 %. */}
+            <BrandLogo className="h-6 w-auto lg:h-[2.0231rem]" />
           </Link>
         }
       />
@@ -58,6 +63,7 @@ interface FooterLink {
 }
 
 const COMPANY_LINKS: readonly FooterLink[] = [
+  { href: ABOUT_PATH, label: 'Nosotros' },
   { href: sectionHref('servicios'), label: 'Servicios' },
   ...(SITE_CAMPAIGNS.length > 0
     ? [{ href: sectionHref('campanas'), label: 'Campañas y ofertas' }]
@@ -118,7 +124,7 @@ function FooterColumns(): JSX.Element {
 
 function FooterIdentity(): JSX.Element {
   return (
-    <div className="site-frame flex flex-col gap-3 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <div className="site-frame flex flex-col gap-3 pt-5 pb-28 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <CompanyLine />
       <a
         href="#inicio"

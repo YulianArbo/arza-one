@@ -12,7 +12,7 @@ const MENU = [
   'Proyectos',
   'Comercial',
   'Talento humano',
-  'SST',
+  'Contratos',
   'Calidad',
 ] as const;
 
@@ -65,8 +65,11 @@ function Week(): JSX.Element {
         {BARS.map((height, index) => (
           <span
             key={String(index)}
-            style={{ height: `${String(height)}%` }}
-            className={`flex-1 rounded-sm ${index === BARS.length - 1 ? 'bg-action' : 'bg-primary/30'}`}
+            style={{
+              height: `${String(height)}%`,
+              animationDelay: `${String(500 + index * 70)}ms`,
+            }}
+            className={`site-bar flex-1 rounded-sm ${index === BARS.length - 1 ? 'bg-action' : 'bg-primary/30'}`}
           />
         ))}
       </div>

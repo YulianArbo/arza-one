@@ -1,5 +1,15 @@
 # Estado del proyecto ARZA ONE
 
+**Vitrina con material propio, YU y página «Nosotros», 21/12/2026 (Claude Code).** Rediseño aprobado por el propietario, con ilustraciones propias en lugar de fotos de banco.
+
+- **La vitrina:** portada ilustrada con YU, banda animada de accesos, video hablado de 1 min 11 s con subtítulos en español e inglés, piezas publicitarias, ilustraciones por servicio y trámite, y movimiento 3D. No menciona SST.
+- **El chat:** se llama YU y se mueve a cualquier parte de la pantalla. El asistente interno comparte ese comportamiento.
+- **«Nosotros»:** botón en el menú y el pie, y página `/nosotros` con los textos del MN-SGC-001.
+- **Sin cambios** en la API, la base de datos ni los permisos. Sin dependencias nuevas.
+- **Estado:** rama `feat/vitrina-material-propio`, pendiente de revisión del propietario. Producción y la copia de Cloudflare no se tocaron.
+
+Pruebas, datos de ejemplo locales y pendientes en `docs/bloques/mantenimiento-2026-12-21-vitrina-material-real.md`.
+
 **Gotenberg con 110 s por conversión, 21/12/2026 (Claude Code).** Plan aprobado por el propietario.
 
 - **El problema:** Gotenberg cortaba toda conversión a los 30 s, su límite de fábrica. DC-SGC-001 (Word de 26 páginas) tarda unos 66 s y no se podía publicar.
