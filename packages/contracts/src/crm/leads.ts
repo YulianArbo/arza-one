@@ -1,5 +1,11 @@
 import { z } from 'zod';
 
+import {
+  checkOther,
+  otherDetailSchema,
+  otherDetailViewSchema,
+  requireNoteForOther,
+} from '../core/other-detail.js';
 import { consentGrantSchema } from '../privacy/consents.js';
 import {
   calendarDateSchema,
@@ -60,6 +66,7 @@ const leadFields = {
     .describe('Empresa que dice representar, si la mencionó'),
   need: z.string().trim().min(3, 'Cuéntenos qué necesita.').max(2000).describe('Necesidad'),
   source: crmCatalogCodeSchema.describe('Código del catálogo «Orígenes de los prospectos»'),
+  other_detail: otherDetailSchema,
   campaign_id: z.uuid().nullable().default(null),
   owner_id: z.uuid().nullable().default(null).describe('Responsable; por defecto, quien registra'),
 };
@@ -71,17 +78,22 @@ export const createLeadRequestSchema = z
     ...leadFields,
     consent: consentGrantSchema.describe('Autorización de tratamiento y finalidades'),
   })
+  .superRefine(checkOther('source', 'OTHER'))
   .refine((lead) => (lead.party_id === null) !== (lead.person === null), {
     path: ['person'],
     message: 'Elija una persona registrada o escriba los datos de una nueva.',
   });
 
-export const updateLeadRequestSchema = z.strictObject(leadFields);
+export const updateLeadRequestSchema = z
+  .strictObject(leadFields)
+  .superRefine(checkOther('source', 'OTHER'));
 
-export const discardLeadRequestSchema = z.strictObject({
-  reason: crmCatalogCodeSchema.describe('Código del catálogo «Motivos de descarte»'),
-  note: optionalNoteSchema,
-});
+export const discardLeadRequestSchema = z
+  .strictObject({
+    reason: crmCatalogCodeSchema.describe('Código del catálogo «Motivos de descarte»'),
+    note: optionalNoteSchema,
+  })
+  .superRefine(requireNoteForOther('reason', 'OTHER'));
 
 /** Convertir: nace la oportunidad, a nombre de la persona o de una organización registrada. */
 export const convertLeadRequestSchema = z.strictObject({
@@ -101,6 +113,7 @@ export const leadSummarySchema = z.object({
   phone: z.string().nullable(),
   company_name: z.string().nullable(),
   source: optionRefSchema,
+  other_detail: otherDetailViewSchema,
   campaign: z.object({ id: z.uuid(), name: z.string() }).nullable(),
   owner: personRefSchema.nullable(),
   created_at: dateTimeSchema,

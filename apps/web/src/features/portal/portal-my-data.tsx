@@ -9,7 +9,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 import { Fact } from './portal-bits';
 import { PortalPrivacyRequests } from './portal-privacy-requests';
 import { usePortalAction, usePortalMyData } from './portal-queries';

@@ -55,6 +55,35 @@ const catalog = (key: string, code: string, label: string) => ({
   },
 });
 
+const LOCATIONS = {
+  '/v1/locations/municipalities': {
+    body: {
+      source: 'DANE',
+      source_date: '2024-12-30',
+      departments: [
+        {
+          code: '08',
+          name: 'Atlántico',
+          municipalities: [
+            { code: '08001', name: 'Barranquilla' },
+            { code: '08758', name: 'Soledad' },
+          ],
+        },
+      ],
+    },
+  },
+  '/v1/locations/municipalities/08001/neighborhoods': {
+    body: {
+      data: {
+        source: 'Alcaldía de Barranquilla',
+        source_date: '2021-12-30',
+        division: 'Localidad',
+        zones: [{ name: 'Riomar', neighborhoods: ['Villa Santos'] }],
+      },
+    },
+  },
+};
+
 const PARTY_API: ApiRoutes = {
   '/v1/parties': { body: { data: [SUMMARY], next_cursor: null } },
   '/v1/parties/search': { body: { data: [] } },
@@ -112,6 +141,7 @@ const PARTY_API: ApiRoutes = {
   ),
   '/v1/catalogs/banks': catalog('banks', 'BANCOLOMBIA', 'Bancolombia'),
   '/v1/files': { body: { data: [] } },
+  ...LOCATIONS,
   '/v1/parties/authorization-notices': {
     body: {
       data: [
@@ -179,6 +209,26 @@ test.describe('registro de un tercero', () => {
       2,
     );
     await expect(page.getByRole('link', { name: /^Dígito de verificación:/ })).toBeVisible();
+  });
+});
+
+test.describe('ubicación de un tercero', () => {
+  test('el municipio, la localidad y el barrio se eligen con el teclado', async ({ page }) => {
+    await mockApi(page, PARTY_API);
+    await page.goto('/app/terceros/nuevo');
+    const choose = async (label: string, text: string): Promise<void> => {
+      await page.getByLabel(label).fill(text);
+      await expect(page.getByRole('listbox').getByRole('option').first()).toBeVisible();
+      await page.keyboard.press('Enter');
+    };
+    await choose('Departamento', 'atlantico');
+    await choose('Municipio', 'barran');
+    await choose('Barrio', 'villa');
+    await expect(page.getByLabel('Localidad')).toHaveValue('Riomar');
+    await expect(page.getByLabel('Barrio')).toHaveValue('Villa Santos');
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await page.getByLabel('Vereda').fill('Las Nubes');
+    await expect(page.getByLabel('Barrio')).toHaveValue('');
   });
 });
 

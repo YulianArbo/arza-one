@@ -1,5 +1,52 @@
 # Entrega entre agentes — ARZA ONE
 
+**Reportes en Excel, 26/12/2026 (Claude Code).** Sin commit, junto con las etapas 1 a 5. Para quien continúe:
+
+1. Un reporte nuevo se agrega en `REPORTS` (`packages/contracts/src/core/reports.ts`). El módulo arma columnas y filas, y `reportFile` (`core`) hace el resto. En la web use `<ReportExport report="…" />`.
+2. Las celdas van sin formato: fechas AAAA-MM-DD o ISO, números con punto decimal. El tipo de columna les da la presentación.
+3. En las pruebas de integración use `excelOf` (`test/int/support/excel-steps.ts`); en las de pantalla, `downloadReport` (`test-support/report-export.ts`).
+4. `iam` no puede usar `core`: por eso la revisión de accesos se exporta desde `core`.
+
+**Parámetros tributarios y laborales, 26/12/2026 (Claude Code).** Sin commit, junto con las etapas 1 a 4. Para quien continúe:
+
+1. Para leer un valor use solo los autorizados (`approvedOf` en `fin/application/tax-parameters.ts`). `taxRatesOn` entrega únicamente el grupo `vat`.
+2. Un valor inicial nuevo va en `fin/domain/parameter-seed-*.ts`, con su norma. Si no se leyó en la fuente oficial, lleva `tentative`.
+3. En las pruebas de cotizaciones, una tarifa nueva se autoriza con `approveTax(key)`.
+4. Recompile `apps/api` antes de probar el worker. En este equipo necesita `NODE_OPTIONS=--max-old-space-size=4096`.
+
+**Contratos y otrosíes con formato oficial, 23/12/2026 (Claude Code).** Sin commit, junto con las etapas 1 a 3. Para quien continúe:
+
+1. Un contrato laboral nuevo nace en `preparing` si no trae PDF. Después de las firmas, Talento Humano pulsa «Vincular colaborador»: es un paso aparte.
+2. Los textos legales nunca van en el código ni en el repositorio: entran con `pnpm contratos:cargar-oficiales`. Los Word traen datos del representante legal; tampoco se suben a Git.
+3. Una plantilla es oficial si sus cláusulas tienen llaves como `ct-com-001-01`. Los campos de cada ficha están en `packages/contracts/src/contract/contract-form-fields.ts`.
+4. Los registros y archivos de contratos laborales son privados: `private-forms.ts` los saca de Documentos y de Archivos.
+5. En las pruebas use `officialForm` y `publishOfficialWord`. No siembre todos los formatos en la empresa compartida: rompe otras rutas.
+6. El recorrido `write-routes-audited` tarda unos 30 minutos en este equipo. No corra nada pesado a la vez: hay rutas que pasan del límite de 30 s.
+
+**Bloque B52, ficha del colaborador, 22/12/2026 (Claude Code).** Sin commit, junto con las etapas 1 y 2. Para quien continúe:
+
+1. Para elegir a un colaborador en un formulario use el campo `type: 'employee'` de `HrForm`. No vuelva a pedir `GET /v1/hr/employees`: solo la Dirección recibe toda la planta.
+2. Cada sección de la ficha es un documento cifrado en `hr_employee_record_sections` y se guarda completa con su versión. Los datos personales van en `hr_employees.personal_details` y los de contacto siguen en `personal_contact`, que también edita el colaborador.
+3. Toda lectura de la ficha de otra persona debe llamar a `auditView`. La auditoría lleva nombres de campos, nunca valores.
+4. `assertRiskCovered` impide vincular sin ARL. En las pruebas use `riskCovered` (`test/int/hr/support/record-fixture.ts`).
+5. Los menores de edad están bloqueados. La autorización del inspector para aprendices va en la etapa 4.
+
+**Ajustes de 12/2026, etapa 2: formularios, listas y ubicaciones, 22/12/2026 (Claude Code).** Sin commit, junto con la etapa 1. Para quien continúe:
+
+1. Los campos de `@arza/ui` marcan el asterisco solos. Un campo es opcional si su etiqueta dice «(opcional)» o lleva `required={false}`. La ayuda va en `help`.
+2. Para una dirección use `LocationFields` (`features/organization/location-fields.tsx`) y, en el contrato, `locationFields` con `checkLocation`.
+3. Para una opción «Otro» use `otherDetailSchema` con `checkOther`, o `requireNoteForOther` si ya hay una nota.
+4. Una lista oficial se agrega en `core/application/entity-seed-catalogs.ts` con su fuente y su fecha.
+5. Con poca memoria libre, corra las pruebas por módulo y con `--maxWorkers=2`; en paralelo Windows falla al abrir archivos.
+
+**Ajustes de 12/2026, etapa 1: menús y arreglos visibles, 22/12/2026 (Claude Code).** Sin commit, sobre `chore/remove-module-placeholder` (su contenido es igual al de `main`). Para quien continúe:
+
+1. Un submódulo nuevo se agrega solo en `components/app-shell/submodule-catalog.ts`. No lo repita con pestañas ni botones en la pantalla.
+2. `within` limita una entrada a una parte del módulo; lo usa Seguridad y salud.
+3. Dirección es la excepción aprobada: sus botones están en `features/direction/direction-nav.tsx`.
+4. Para subir archivos use `useFileSender` y `UploadProgress` (`features/files`): muestran el porcentaje.
+5. Playwright 1.66.1 pide un navegador (1260) que no está en este equipo; está el 1255. Se puede instalar con `npx playwright install chromium`, con permiso del propietario.
+
 **Auditoría general y limpieza, 22/12/2026 (Claude Code).** Rama `chore/remove-module-placeholder`. Para quien continúe:
 
 1. Un módulo nuevo del menú necesita su propia ruta en `app/(app)/app/`: ya no hay pantalla «en construcción» que lo cubra.

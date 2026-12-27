@@ -125,6 +125,7 @@ function ClientPicker(props: PartProps): JSX.Element {
       <FormField
         id="tiquete-buscar-cliente"
         label="Buscar el cliente en Terceros"
+        required={false}
         type="search"
         value={search}
         onChange={(event) => {

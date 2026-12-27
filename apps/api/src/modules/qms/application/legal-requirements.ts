@@ -13,10 +13,11 @@ import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { toCsv } from '../../../platform/export/csv.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { bogotaToday, nextPlainCode } from '../../core/index.js';
+import { bogotaToday, nextPlainCode, reportColumns, reportFile } from '../../core/index.js';
+import { reportFormat } from '../../doc/index.js';
 import { evaluationView, legalFileRow, loadRequirements } from './legal-views.js';
 import {
   assertPerson,
@@ -124,23 +125,31 @@ export class LegalRequirements {
     });
   }
 
-  /** El normograma en CSV para Excel; la descarga queda en la auditoría. */
-  async export(
-    principal: Principal,
-    meta: RequestMeta,
-  ): Promise<{ readonly fileName: string; readonly content: string }> {
+  /** El normograma en Excel; la descarga queda en la auditoría. */
+  async export(principal: Principal, meta: RequestMeta): Promise<ExcelFile> {
     const actor = qmsActorOf(principal, this.clock.now(), meta);
     const { data } = await this.list(principal);
-    const content = toCsv(LEGAL_FILE_COLUMNS, data.map(legalFileRow));
-    await this.database.withTenant(principal, async (tx) => {
+    return this.database.withTenant(principal, async (tx) => {
       await auditQms(tx, actor, {
         action: 'qms.legal_requirement.export',
         entityType: 'qms_legal_requirement',
         entityId: actor.tenantId,
         changes: { rows: data.length },
       });
+      return reportFile(
+        tx,
+        { principal, meta, at: actor.at },
+        {
+          key: 'legal_requirements',
+          filters: 'todos los requisitos',
+          table: {
+            columns: reportColumns(LEGAL_FILE_COLUMNS, { 'Última evaluación': 'date' }),
+            rows: data.map(legalFileRow),
+          },
+          format: await reportFormat(tx, 'legal_requirements'),
+        },
+      );
     });
-    return { fileName: `normograma-${bogotaToday(actor.at)}.csv`, content };
   }
 
   async create(

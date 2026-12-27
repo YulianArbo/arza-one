@@ -30,7 +30,7 @@ const REVIEW_FIELDS: readonly HrField[] = [
       { value: 'rejected', label: 'Rechazado' },
     ],
   },
-  { key: 'reason', label: 'Motivo del rechazo' },
+  { key: 'reason', label: 'Motivo del rechazo', required: false },
 ];
 
 function itemPath(employeeId: string, entry: FileEntry): string {
@@ -104,7 +104,7 @@ export function AttachSupport(props: {
           submitLabel="Adjuntar soporte"
           run={(input, csrfToken) =>
             api.post(`${itemPath(props.employeeId, entry)}/supports`, {
-              body: { file_id: input.fileId, note: input.note },
+              body: { file_id: input.fileId, note: input.note, expires_on: input.expiresOn },
               csrfToken,
               version: entry.version,
             })
@@ -151,6 +151,23 @@ export function ReviewSupport(props: {
   );
 }
 
+function statusFields(entry: FileEntry): readonly HrField[] {
+  return [
+    {
+      key: 'status',
+      label: 'Estado',
+      value: entry.default_source === null ? entry.status : 'pending',
+      options: MANUAL_STATUS.map((value) => ({ value, label: FILE_ITEM_STATUS[value] })),
+    },
+    {
+      key: 'note',
+      label: 'Observación o justificación',
+      required: false,
+      value: entry.note ?? '',
+    },
+  ];
+}
+
 export function EditFileStatus(props: {
   readonly employeeId: string;
   readonly entry: FileEntry;
@@ -169,15 +186,7 @@ export function EditFileStatus(props: {
     >
       {(close) => (
         <HrForm
-          fields={[
-            {
-              key: 'status',
-              label: 'Estado',
-              value: entry.default_source === null ? entry.status : 'pending',
-              options: MANUAL_STATUS.map((value) => ({ value, label: FILE_ITEM_STATUS[value] })),
-            },
-            { key: 'note', label: 'Observación o justificación', value: entry.note ?? '' },
-          ]}
+          fields={statusFields(entry)}
           schema={updateFileEntrySchema}
           prepare={(values) => ({ ...values, note: optionalText(values['note']) })}
           run={(body, csrfToken) =>

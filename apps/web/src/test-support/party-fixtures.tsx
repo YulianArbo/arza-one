@@ -212,6 +212,46 @@ const CATALOGS = {
 
 type Routes = Record<string, (r: SentRequest) => Response>;
 
+/** Parte del banco de ubicaciones: un distrito con barrios y un municipio sin lista. */
+export const LOCATION_ROUTES: Routes = {
+  'GET /v1/locations/municipalities': () =>
+    json({
+      source: 'DANE',
+      source_date: '2024-12-30',
+      departments: [
+        {
+          code: '05',
+          name: 'Antioquia',
+          municipalities: [
+            { code: '05001', name: 'Medellín' },
+            { code: '05002', name: 'Abejorral' },
+          ],
+        },
+        {
+          code: '08',
+          name: 'Atlántico',
+          municipalities: [
+            { code: '08001', name: 'Barranquilla' },
+            { code: '08758', name: 'Soledad' },
+          ],
+        },
+      ],
+    }),
+  'GET /v1/locations/municipalities/08001/neighborhoods': () =>
+    json({
+      data: {
+        source: 'Alcaldía',
+        source_date: '2024-01-01',
+        division: 'Localidad',
+        zones: [
+          { name: 'Riomar', neighborhoods: ['Villa Santos'] },
+          { name: 'Metropolitana', neighborhoods: ['Carrizal'] },
+        ],
+      },
+    }),
+  'GET /v1/locations/municipalities/05002/neighborhoods': () => json({ data: null }),
+};
+
 /** API simulada de terceros con la sesión de Ana y los permisos dados. */
 export function serveParties(permissions: object, extra: Routes = {}): SentRequest[] {
   return mockApi({
@@ -229,6 +269,7 @@ export function serveParties(permissions: object, extra: Routes = {}): SentReque
     'GET /v1/catalogs/banks': () => json(CATALOGS.banks),
     'GET /v1/parties/authorization-notices': () => json({ data: [AUTHORIZATION_NOTICE] }),
     'GET /v1/files': () => json({ data: [] }),
+    ...LOCATION_ROUTES,
     ...extra,
   });
 }

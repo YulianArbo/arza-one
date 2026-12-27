@@ -55,7 +55,7 @@ function CompleteTask({
         <HrForm
           fields={[
             { key: 'done_on', label: 'Fecha de realización', type: 'date', value: bogotaToday() },
-            { key: 'note', label: 'Observación' },
+            { key: 'note', label: 'Observación', required: false },
           ]}
           attachment={taskSupport(task.support_required)}
           schema={completeOnboardingTaskSchema}

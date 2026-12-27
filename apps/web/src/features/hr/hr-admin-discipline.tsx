@@ -24,7 +24,6 @@ import { SupportButton } from '../files/support-button';
 import { AppealView } from './discipline-appeal-view';
 import { FaultCatalog } from './discipline-faults';
 import { Steps } from './discipline-steps';
-import { useActiveEmployees } from './hr-admin-absences';
 import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
 import { MemoAdmin } from './hr-admin-memos';
 import { useHrQuery } from './hr-queries';
@@ -36,7 +35,6 @@ import { useHrQuery } from './hr-queries';
 
 function OpenCase(): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   return (
     <HrDialogForm
       allowed
@@ -44,8 +42,13 @@ function OpenCase(): JSX.Element {
       title="Abrir un proceso disciplinario"
       description="Describa los hechos, conductas u omisiones con claridad: qué, cuándo y dónde. El colaborador los verá en la citación."
       fields={[
-        { key: 'employee_id', label: 'Colaborador', options: employees },
-        { key: 'facts', label: 'Hechos, conductas u omisiones', type: 'textarea' },
+        { key: 'employee_id', label: 'Colaborador', type: 'employee' },
+        {
+          key: 'facts',
+          label: 'Hechos, conductas u omisiones',
+          help: 'Qué pasó, cuándo, dónde y quién lo vio. Escriba hechos, no opiniones ni conclusiones.',
+          type: 'textarea',
+        },
       ]}
       schema={openDisciplinarySchema}
       run={(body, csrfToken, key) =>

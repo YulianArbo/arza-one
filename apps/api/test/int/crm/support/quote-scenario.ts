@@ -1,4 +1,8 @@
-import { quoteDetailSchema, type QuoteDetail } from '@arza/contracts';
+import {
+  quoteDetailSchema,
+  taxParameterHistoryResponseSchema,
+  type QuoteDetail,
+} from '@arza/contracts';
 import { beforeAll, expect } from 'vitest';
 
 import {
@@ -54,6 +58,23 @@ export class QuoteScenario extends CrmScenario {
 
   director(tenantId = this.tenant.id): Promise<Person> {
     return this.person('direccion', ['DIRECCION'], { tenantId });
+  }
+
+  /** Autoriza, con otra persona de Finanzas, los valores por autorizar de un parámetro. */
+  async approveTax(key: string): Promise<void> {
+    const approver = await this.person('finanzas-autoriza', ['ADMIN_FINANCIERO']);
+    const path = `/v1/finance/tax-parameters/${key}/history`;
+    const { data } = taxParameterHistoryResponseSchema.parse(
+      (await this.get(path, approver.session)).body,
+    );
+    for (const value of data.filter((row) => row.status === 'proposed').reverse()) {
+      const decided = await this.post(
+        `/v1/finance/tax-parameters/versions/${value.id}/decision`,
+        approver.session,
+        { decision: 'approve' },
+      ).set('If-Match', `"${String(value.version)}"`);
+      expect(decided.status, decided.text).toBe(204);
+    }
   }
 
   /** Fecha de Colombia a tantos días de hoy, según el reloj de la prueba. */

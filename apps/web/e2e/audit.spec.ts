@@ -84,8 +84,8 @@ test.describe('la auditoría solo la ve quien puede', () => {
       .getByRole('link', { name: 'Auditoría' })
       .click();
     await expect(page).toHaveURL(/\/app\/auditoria$/);
-    const sections = page.getByRole('navigation', { name: 'Secciones de la auditoría' });
-    await sections.getByRole('link', { name: 'Eventos de seguridad' }).click();
+    const menu = page.getByRole('navigation', { name: 'Menú principal' });
+    await menu.getByRole('link', { name: 'Eventos de seguridad' }).click();
     await expect(page.getByText('Cuenta bloqueada por intentos fallidos')).toBeVisible();
   });
 

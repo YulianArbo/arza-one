@@ -11,18 +11,15 @@ import {
   verifyQmsActionSchema,
   type QmsAction,
 } from '@arza/contracts';
-import { Badge, Button, PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { FormError, FormSuccess } from '../access/form-alert';
-import { save } from '../audit/audit-export-button';
-import { useHrAction } from '../hr/hr-queries';
 import { QMS_REFRESH, bogotaToday, useQmsPeople, useQmsQuery } from './quality-queries';
 
 // Bitácora de acciones correctivas y de mejora (RE-SGC-002, decisión 10): cada acción con su
@@ -171,36 +168,6 @@ function ActionRow({ action }: { readonly action: QmsAction }): JSX.Element {
   );
 }
 
-/** Descarga el CSV de la bitácora; la descarga queda en la auditoría. */
-function ExportLog(): JSX.Element {
-  const api = useApiClient();
-  const action = useHrAction<undefined, DownloadedFile>(
-    (_input, csrfToken) => api.download('/v1/qms/actions/export', { body: {}, csrfToken }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        {action.pending ? 'Descargando…' : 'Descargar bitácora (CSV)'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
-}
-
 export function QualityActions(): JSX.Element {
   const query = useQmsQuery('/v1/qms/actions', qmsActionListResponseSchema);
   return (
@@ -211,7 +178,7 @@ export function QualityActions(): JSX.Element {
       />
       <div className="flex flex-wrap gap-3">
         <NewImprovement />
-        <ExportLog />
+        <ReportExport report="quality_actions" />
       </div>
       <HrSection id="acciones" title="Acciones">
         <QueryState query={query} loadingLabel="Cargando la bitácora">

@@ -3,7 +3,6 @@
 import {
   downloadLinkResponseSchema,
   fileListResponseSchema,
-  uploadLinkResponseSchema,
   type DownloadLinkResponse,
   type FileListResponse,
 } from '@arza/contracts';
@@ -18,6 +17,7 @@ import {
 import { useApiClient } from '../../lib/api/api-provider';
 import { useSession } from '../session/session-provider';
 import { inProgress } from './labels';
+import { useFileSender } from './send-file';
 
 // Consultas de archivos (B14). La API revisa el permiso y el aislamiento en cada una.
 
@@ -35,21 +35,17 @@ export function useFiles(): UseQueryResult<FileListResponse> {
 }
 
 /** Pide el enlace de subida y envía el archivo por él; el análisis sigue en el worker. */
-export function useUploadFile(): UseMutationResult<void, unknown, File> {
-  const api = useApiClient();
-  const { session } = useSession();
+export function useUploadFile(): {
+  readonly upload: UseMutationResult<string, unknown, File>;
+  readonly progress: number | null;
+} {
+  const { progress, send } = useFileSender('/v1/files');
   const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const link = await api.post('/v1/files', {
-        body: { file_name: file.name, mime_type: file.type, size_bytes: file.size },
-        schema: uploadLinkResponseSchema,
-        csrfToken: session.csrf_token,
-      });
-      await api.putFile(link.upload_url, file);
-    },
+  const upload = useMutation({
+    mutationFn: send,
     onSettled: () => queryClient.invalidateQueries({ queryKey: FILES_KEY }),
   });
+  return { upload, progress };
 }
 
 /** Enlace de descarga de cinco minutos; pedirlo queda en la auditoría. */

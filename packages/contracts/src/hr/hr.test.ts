@@ -4,9 +4,9 @@ import {
   NEXT_STAGE,
   OPEN_CANDIDATE_STAGES,
   hireCandidateSchema,
-  needsEndDate,
   registerCandidateSchema,
 } from './selection.js';
+import { needsEndDate } from './contract-dates.js';
 import { FILE_ITEMS, updateFileEntrySchema } from './employee-file.js';
 import { ONBOARDING_TASKS, onboardingTaskListQuerySchema } from './employees.js';
 
@@ -60,22 +60,27 @@ describe('proceso de selección (ficha 17.13)', () => {
 });
 
 describe('contrato laboral', () => {
-  it('exige identificar el PDF que se enviará a firma', () => {
-    expect(hireCandidateSchema.safeParse({ ...HIRE, contract_file_id: undefined }).success).toBe(
-      false,
-    );
+  it('sin PDF propio se genera con el formato oficial; con PDF, exige identificarlo', () => {
+    const generated = hireCandidateSchema.parse({ ...HIRE, contract_file_id: undefined });
+    expect(generated.contract_file_id).toBeNull();
     expect(
       hireCandidateSchema.safeParse({ ...HIRE, contract_file_id: 'contrato.pdf' }).success,
     ).toBe(false);
   });
 
-  it('el término indefinido no lleva terminación; los demás sí', () => {
+  it('el indefinido no lleva terminación; fijo y aprendizaje, siempre; obra o labor, si se conoce', () => {
     expect(needsEndDate('indefinite')).toBe(false);
     expect(needsEndDate('fixed')).toBe(true);
+    expect(needsEndDate('apprenticeship')).toBe(true);
+    expect(needsEndDate('work')).toBe(false);
+    expect(hireCandidateSchema.safeParse({ ...HIRE, contract_type: 'work' }).success).toBe(true);
+    expect(hireCandidateSchema.safeParse({ ...HIRE, ends_on: '2027-11-30' }).success).toBe(false);
     expect(hireCandidateSchema.safeParse(HIRE).success).toBe(true);
     expect(hireCandidateSchema.safeParse({ ...HIRE, contract_type: 'fixed' }).success).toBe(false);
     const fixed = { ...HIRE, contract_type: 'fixed', ends_on: '2027-11-30' };
     expect(hireCandidateSchema.safeParse(fixed).success).toBe(true);
+    const tooLong = { ...fixed, ends_on: '2030-12-02' };
+    expect(hireCandidateSchema.safeParse(tooLong).success).toBe(false);
     const backwards = { ...fixed, ends_on: '2026-11-30' };
     expect(hireCandidateSchema.safeParse(backwards).success).toBe(false);
   });

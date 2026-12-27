@@ -33,6 +33,7 @@ import { PROJECT_CONTROL_ROUTE_CALLS } from './project-control-route-calls.js';
 import { PROJECT_ROUTE_CALLS } from './project-route-calls.js';
 import { PURCHASE_ROUTE_CALLS } from './purchase-route-calls.js';
 import { QUOTE_ROUTE_CALLS } from './quote-route-calls.js';
+import { REPORT_ROUTE_CALLS } from './report-route-calls.js';
 import { SERVICE_ROUTE_CALLS } from './service-route-calls.js';
 import { QMS_AUDIT_ROUTE_CALLS } from './qms-audit-route-calls.js';
 import { INN_ROUTE_CALLS } from './inn-route-calls.js';
@@ -97,6 +98,7 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...PORTAL_ROUTE_CALLS,
   ...FINANCE_ROUTE_CALLS,
   ...LEDGER_ROUTE_CALLS,
+  ...REPORT_ROUTE_CALLS,
   ...PURCHASE_ROUTE_CALLS,
   ...SUPPORT_LINK_ROUTE_CALLS,
   ...ASSET_ROUTE_CALLS,

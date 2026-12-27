@@ -77,6 +77,7 @@ function ClientPicker(props: {
       <FormField
         id="oportunidad-buscar-cliente"
         label="Buscar el cliente en Terceros"
+        required={false}
         type="search"
         value={values.search}
         onChange={(event) => {
@@ -98,12 +99,19 @@ function ClientPicker(props: {
 }
 
 const FIELDS: readonly TextFieldSpec<'title' | 'value' | 'expectedClose'>[] = [
-  { key: 'title', field: 'title', id: 'oportunidad-titulo', label: 'Título' },
+  {
+    key: 'title',
+    field: 'title',
+    id: 'oportunidad-titulo',
+    label: 'Título',
+    help: 'Qué se le va a vender al cliente, en pocas palabras. Por ejemplo: Aplicación de inventarios.',
+  },
   {
     key: 'value',
     field: 'estimated_value',
     id: 'oportunidad-valor',
     label: 'Valor estimado (pesos)',
+    help: 'El valor aproximado de la venta, antes de cotizar. Puede cambiarlo después.',
     decimal: true,
   },
   {

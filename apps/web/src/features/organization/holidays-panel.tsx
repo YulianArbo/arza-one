@@ -224,6 +224,7 @@ export function HolidaysPanel(): JSX.Element {
           <SelectField
             id="festivos-ano"
             label="Año"
+            required={false}
             options={years}
             value={String(year)}
             onChange={(e) => {

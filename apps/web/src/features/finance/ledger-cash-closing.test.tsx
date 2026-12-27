@@ -13,6 +13,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { CertificationsPanel } from './certifications-panel';
 import { ClosingPanel } from './closing-panel';
 import {
@@ -163,11 +164,9 @@ describe('cierre y exportación (B32)', () => {
         period: '2026-10',
       });
     });
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Exportar preliminar del mes 11/2026' }),
-    );
+    await downloadReport('Exportar preliminar del mes 11/2026', 'Descargar CSV para el software');
     expect(
-      await screen.findByText('Descargamos contabilidad-2026-11-preliminar.csv.'),
+      await screen.findByText('Descargamos el archivo contabilidad-2026-11-preliminar.csv.'),
     ).toBeVisible();
     expect(createObjectURL).toHaveBeenCalledOnce();
   });

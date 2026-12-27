@@ -120,6 +120,7 @@ function Filters({ onApply }: { readonly onApply: (filters: PartyFilters) => voi
       <FormField
         id="buscar-tercero"
         label="Buscar por nombre, documento o correo"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -130,6 +131,7 @@ function Filters({ onApply }: { readonly onApply: (filters: PartyFilters) => voi
           key={id}
           id={id}
           label={label}
+          required={false}
           options={options}
           value={values[key]}
           onChange={(event) => {

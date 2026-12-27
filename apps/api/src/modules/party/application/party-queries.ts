@@ -88,6 +88,10 @@ function detailOf(
     legal_name: party.legalName,
     trade_name: party.tradeName,
     address: party.address,
+    municipality_code: party.municipalityCode,
+    zone: party.zone,
+    neighborhood: party.neighborhood,
+    rural_area: party.ruralArea,
     status_reason: party.statusReason,
     authorizations,
     role_history: party.roles.map((row) => ({

@@ -15,10 +15,11 @@ import { changesBetween } from '../../../platform/audit/audit-recorder.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { toCsv } from '../../../platform/export/csv.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { bogotaToday, nextPlainCode } from '../../core/index.js';
+import { bogotaToday, nextPlainCode, reportColumns, reportFile } from '../../core/index.js';
+import { reportFormat } from '../../doc/index.js';
 import { indicatorRefs, indicatorView, matrixRow, seriesView } from './indicator-views.js';
 import type { QmsViewer } from './nonconformities.js';
 import {
@@ -138,23 +139,31 @@ export class Indicators {
     });
   }
 
-  /** La matriz en CSV para Excel; la descarga queda en la auditoría. */
-  async export(
-    principal: Principal,
-    meta: RequestMeta,
-  ): Promise<{ readonly fileName: string; readonly content: string }> {
+  /** La matriz en Excel; la descarga queda en la auditoría. */
+  async export(principal: Principal, meta: RequestMeta): Promise<ExcelFile> {
     const actor = qmsActorOf(principal, this.clock.now(), meta);
     const indicators = await this.list(principal);
-    const content = toCsv(INDICATOR_MATRIX_COLUMNS, indicators.map(matrixRow));
-    await this.database.withTenant(principal, async (tx) => {
+    return this.database.withTenant(principal, async (tx) => {
       await auditQms(tx, actor, {
         action: 'qms.indicator.export',
         entityType: 'qms_indicator',
         entityId: actor.tenantId,
         changes: { rows: indicators.length },
       });
+      return reportFile(
+        tx,
+        { principal, meta, at: actor.at },
+        {
+          key: 'indicators',
+          filters: 'todos los indicadores',
+          table: {
+            columns: reportColumns(INDICATOR_MATRIX_COLUMNS, { Resultado: 'number' }),
+            rows: indicators.map(matrixRow),
+          },
+          format: await reportFormat(tx, 'indicators'),
+        },
+      );
     });
-    return { fileName: `matriz-indicadores-${bogotaToday(actor.at)}.csv`, content };
   }
 
   async create(

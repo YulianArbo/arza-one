@@ -73,6 +73,11 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'party.due_diligence.approve',
     'purchase.request.approve_high',
     'hr.salary.read',
+    // Los demás buscan a cada colaborador; la lista de la planta es de la Dirección (B52).
+    'hr.employee.list',
+    // Contratos laborales y otrosíes en Contratos: solo la Dirección y Talento Humano (B52).
+    'hr.contract.read',
+    'hr.staff_report.export',
     'core.announcement.manage',
     'core.tenant.export',
     // Autoriza el retiro de soportes de la historia laboral; para eso debe poder verla (B51,
@@ -85,7 +90,9 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
   // Quien administra la plataforma vigila el uso del asistente (B47, decisión 6).
   ADMIN_PLATAFORMA: ['ai.request.read'],
   // Las cuentas bancarias de terceros se registran y aprueban en finanzas (doble aprobación).
+  // Los parámetros los autoriza Finanzas, nunca la misma persona que los cargó (B52, etapa 5).
   ADMIN_FINANCIERO: [
+    'finance.tax_parameter.approve',
     'party.bank_account.read',
     'party.bank_account.manage',
     'party.bank_account.approve',
@@ -96,10 +103,11 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'party.bank_account.read',
     'finance.export',
     'finance.tax_parameter.manage',
+    'finance.tax_parameter.approve',
     'finance.period.close',
     'hr.salary.read',
   ],
-  TALENTO_HUMANO: ['hr.file.read', 'hr.salary.read'],
+  TALENTO_HUMANO: ['hr.file.read', 'hr.salary.read', 'hr.contract.read', 'hr.staff_report.export'],
   // La Coordinación de Calidad diligencia la verificación de RE-GTH-002: consulta las fichas y su
   // historia laboral, sin salario (B51, decisión 13).
   CALIDAD: ['hr.employee.read', 'hr.file.read'],

@@ -62,6 +62,7 @@ function Filters(props: {
         <SelectField
           id="tablero-estado"
           label="Estado"
+          required={false}
           options={STATUS_OPTIONS}
           value={props.filters.status}
           onChange={(event) => {

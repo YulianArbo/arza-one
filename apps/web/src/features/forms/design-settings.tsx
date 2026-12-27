@@ -46,6 +46,7 @@ function Approval({ settings, onChange }: SettingsProps): JSX.Element {
       <SelectField
         id="formato-flujo"
         label="Aprobación de los registros"
+        required={false}
         value={settings.workflowKey}
         options={FLOW_OPTIONS}
         onChange={(event) => {
@@ -55,6 +56,7 @@ function Approval({ settings, onChange }: SettingsProps): JSX.Element {
       <SelectField
         id="formato-registro"
         label="Se une a"
+        required={false}
         value={settings.entityType}
         options={ENTITY_OPTIONS}
         onChange={(event) => {
@@ -72,6 +74,7 @@ function Output({ settings, onChange }: SettingsProps): JSX.Element {
     <SelectField
       id="formato-plantilla"
       label="Plantilla de salida del PDF"
+      required={false}
       hint="Sin plantilla, el PDF usa la maqueta institucional del formato."
       value={settings.outputTemplateId}
       options={[{ value: '', label: 'Maqueta institucional' }, ...options]}

@@ -13,6 +13,7 @@ import {
   Button,
   DialogFooter,
   EmptyState,
+  SearchSelectField,
   SelectField,
   SimpleTable,
   TableCell,
@@ -27,7 +28,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
-import { useCatalog } from '../organization/queries';
+import { sourceHint, useCatalog } from '../organization/queries';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSession } from '../session/session-provider';
@@ -62,12 +63,11 @@ const EMPTY_ACCOUNT: AccountValues = {
 };
 
 function useBanks() {
-  const banks = useCatalog('banks').data?.items ?? [];
+  const catalog = useCatalog('banks').data;
+  const banks = catalog?.items ?? [];
   return {
-    options: [
-      { value: '', label: 'Elija el banco' },
-      ...banks.filter((b) => b.is_active).map((b) => ({ value: b.code, label: b.label })),
-    ],
+    options: banks.filter((b) => b.is_active).map((b) => ({ value: b.code, label: b.label })),
+    hint: sourceHint(catalog),
     label: (code: string) => banks.find((bank) => bank.code === code)?.label ?? code,
   };
 }
@@ -123,18 +123,20 @@ function AccountFields({ values, onChange }: FieldProps): JSX.Element {
   const banks = useBanks();
   return (
     <>
-      <SelectField
+      <SearchSelectField
         id="cuenta-banco"
         label="Banco"
+        hint={banks.hint}
         options={banks.options}
         value={values.bank}
-        onChange={(event) => {
-          onChange({ ...values, bank: event.target.value });
+        onValueChange={(bank) => {
+          onChange({ ...values, bank });
         }}
       />
       <SelectField
         id="cuenta-tipo"
         label="Tipo de cuenta"
+        help="Aparece en la certificación bancaria."
         options={TYPE_OPTIONS}
         value={values.accountType}
         onChange={(event) => {

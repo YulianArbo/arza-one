@@ -21,7 +21,6 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
-import { useActiveEmployees } from './hr-admin-absences';
 import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
@@ -29,12 +28,7 @@ import { NewReview, ScoreReview } from './review-forms';
 
 // Desempeño, formación y bienestar para Talento humano (B36, decisión 7).
 
-interface Option {
-  readonly value: string;
-  readonly label: string;
-}
-
-function trainingFields(employees: readonly Option[]): HrField[] {
+function trainingFields(): HrField[] {
   return [
     { key: 'title', label: 'Título' },
     { key: 'kind', label: 'Clase', options: optionsOf(TRAINING_KINDS) },
@@ -42,18 +36,29 @@ function trainingFields(employees: readonly Option[]): HrField[] {
     { key: 'hours', label: 'Duración en horas', type: 'number', value: '1' },
     { key: 'facilitator', label: 'Facilitador (opcional)' },
     {
-      key: 'employee_id',
+      key: 'audience',
       label: 'Participantes',
-      options: [{ value: ALL, label: 'Todos los colaboradores activos' }, ...employees],
+      value: ALL,
+      options: [
+        { value: ALL, label: 'Todos los colaboradores activos' },
+        { value: ONE, label: 'Una persona' },
+      ],
+    },
+    {
+      key: 'employee_ids',
+      label: 'Colaborador',
+      type: 'employee',
+      showWhen: { key: 'audience', value: ONE },
     },
     { key: 'description', label: 'Descripción (opcional)' },
   ];
 }
 
 const ALL = 'todos';
+const ONE = 'una';
 
-function trainingBody(values: Record<string, string>, employees: readonly Option[]) {
-  const chosen = values['employee_id'] ?? '';
+function trainingBody(values: Record<string, string>) {
+  const chosen = values['employee_ids'] ?? '';
   return {
     title: values['title'],
     kind: values['kind'],
@@ -61,23 +66,22 @@ function trainingBody(values: Record<string, string>, employees: readonly Option
     hours: Number(values['hours']),
     facilitator: orNull(values['facilitator']),
     description: orNull(values['description']),
-    employee_ids:
-      chosen === ALL ? employees.map(({ value }) => value) : chosen === '' ? [] : [chosen],
+    all_active: values['audience'] === ALL,
+    employee_ids: chosen === '' ? [] : [chosen],
   };
 }
 
 function NewTraining(): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   return (
     <HrDialogForm
       allowed
       label="Programar formación"
       title="Programar una formación o actividad de bienestar"
       description="Convoque a una persona o a todos los colaboradores activos."
-      fields={trainingFields(employees)}
+      fields={trainingFields()}
       schema={saveTrainingSchema}
-      prepare={(values) => trainingBody(values, employees)}
+      prepare={trainingBody}
       run={(body, csrfToken, key) =>
         api.post('/v1/hr/trainings', {
           body,
@@ -200,10 +204,9 @@ function Trainings(): JSX.Element {
 
 function Reviews(): JSX.Element {
   const query = useHrQuery('/v1/hr/performance-reviews', performanceReviewListResponseSchema);
-  const employees = useActiveEmployees();
   return (
     <HrSection id="desempeno" title="Evaluaciones de desempeño">
-      <NewReview employees={employees.map(({ value, label }) => ({ id: value, name: label }))} />
+      <NewReview />
       <QueryState query={query} loadingLabel="Cargando evaluaciones">
         {({ data }) => (
           <HrList

@@ -148,8 +148,6 @@ it('quien solo lee SST entra directo a la portada de SST', async () => {
   expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument();
   expect(await screen.findByText('Crítico')).toBeInTheDocument();
   expect(screen.getByText('Plazo: 2 días hábiles')).toBeInTheDocument();
-  const link = screen.getByRole('link', { name: 'Matriz de peligros' });
-  expect(link).toHaveAttribute('href', '/app/talento-y-sst/sst/peligros');
 });
 
 it('la portada de SST cuenta los accidentes con plazo vencido', async () => {

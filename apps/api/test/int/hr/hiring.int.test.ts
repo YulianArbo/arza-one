@@ -11,6 +11,7 @@ import type { Person } from '../iam/support/access-scenario.js';
 import { apiDatabase } from '../support/integration-database.js';
 import { hiringFixture, readyToSign, type HiringBody } from './support/hiring-fixture.js';
 import { availableFile } from './support/people-fixture.js';
+import { riskCovered } from './support/record-fixture.js';
 
 const scenario = new SignatureScenario('contrato laboral');
 
@@ -105,6 +106,10 @@ async function signedByDirector(context: HiringContext): Promise<void> {
 
 /** Activación efectiva: cuenta, inducción y expediente del colaborador. */
 async function activatedEmployee(context: HiringContext): Promise<LinkedEmployee> {
+  const uncovered = await activation(context.recruiter.session, context.employee.id);
+  expect(uncovered.status).toBe(409);
+  expect(uncovered.text).toContain('afiliación a la ARL');
+  await riskCovered(scenario, context.recruiter, context.employee.id);
   const activated = await activation(context.recruiter.session, context.employee.id);
   expect(activated.status, activated.text).toBe(204);
   const linked = await scenario.inTenant((tx) =>
@@ -130,7 +135,7 @@ async function activatedEmployee(context: HiringContext): Promise<LinkedEmployee
     `/v1/hr/employees/${context.employee.id}`,
     context.recruiter.session,
   );
-  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(20);
+  expect(employeeDetailResponseSchema.parse(detail.body).file).toHaveLength(22);
   expect((await activation(context.recruiter.session, context.employee.id)).status).toBe(204);
   return linked;
 }

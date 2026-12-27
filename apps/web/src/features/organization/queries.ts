@@ -5,6 +5,8 @@ import {
   catalogListResponseSchema,
   costCenterListResponseSchema,
   holidayListResponseSchema,
+  municipalityListResponseSchema,
+  neighborhoodListResponseSchema,
   orgUnitListResponseSchema,
   parameterHistoryResponseSchema,
   parameterListResponseSchema,
@@ -16,6 +18,8 @@ import {
   type CatalogListResponse,
   type CostCenterListResponse,
   type HolidayListResponse,
+  type MunicipalityListResponse,
+  type NeighborhoodListResponse,
   type OrgUnitListResponse,
   type ParameterHistoryResponse,
   type ParameterListResponse,
@@ -28,6 +32,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { formatDate } from '../../lib/format/date-time';
 
 // Consultas de los datos maestros de la empresa (B12). La API revisa el permiso en cada una.
 
@@ -43,15 +48,22 @@ export const CORE_KEYS = {
   parameterHistory: (key: string) => ['core', 'parameters', key] as const,
   sequences: ['core', 'sequences'] as const,
   holidays: (year: number) => ['core', 'holidays', year] as const,
+  municipalities: ['core', 'municipalities'] as const,
+  neighborhoods: (code: string) => ['core', 'municipalities', code] as const,
 };
 
 function useCoreQuery<T>(
   key: readonly unknown[],
   path: string,
   schema: z.ZodType<T>,
+  options: { readonly staleTime?: number; readonly enabled?: boolean } = {},
 ): UseQueryResult<T> {
   const api = useApiClient();
-  return useQuery({ queryKey: key, queryFn: ({ signal }) => api.get(path, { schema, signal }) });
+  return useQuery({
+    queryKey: key,
+    queryFn: ({ signal }) => api.get(path, { schema, signal }),
+    ...options,
+  });
 }
 
 export function useTenant(): UseQueryResult<TenantProfile> {
@@ -80,6 +92,29 @@ export function useCatalogs(): UseQueryResult<CatalogListResponse> {
 
 export function useCatalog(key: string): UseQueryResult<CatalogDetailResponse> {
   return useCoreQuery(CORE_KEYS.catalog(key), `/v1/catalogs/${key}`, catalogDetailResponseSchema);
+}
+
+/** De dónde sale una lista oficial y qué hacer si falta una entidad; vacío en las listas propias. */
+export function sourceHint(catalog: CatalogDetailResponse | undefined): string | undefined {
+  if (catalog === undefined || catalog.source_date === null) return undefined;
+  return `Lista con corte al ${formatDate(catalog.source_date)}; si no encuentra la entidad, avise a Administración.`;
+}
+
+/** Departamentos y municipios: cambian con una versión nueva, no durante la sesión. */
+export function useMunicipalities(): UseQueryResult<MunicipalityListResponse> {
+  const path = '/v1/locations/municipalities';
+  return useCoreQuery(CORE_KEYS.municipalities, path, municipalityListResponseSchema, {
+    staleTime: Infinity,
+  });
+}
+
+/** Localidades o comunas y barrios del municipio elegido. */
+export function useNeighborhoods(code: string): UseQueryResult<NeighborhoodListResponse> {
+  const path = `/v1/locations/municipalities/${code}/neighborhoods`;
+  return useCoreQuery(CORE_KEYS.neighborhoods(code), path, neighborhoodListResponseSchema, {
+    staleTime: Infinity,
+    enabled: code !== '',
+  });
 }
 
 export function useParameters(): UseQueryResult<ParameterListResponse> {

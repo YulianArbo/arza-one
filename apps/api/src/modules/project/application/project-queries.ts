@@ -61,7 +61,7 @@ export async function progressByProject(
 }
 
 /** Nombres, clientes, contratos y avance de los proyectos, para mostrarlos. */
-async function contextsOf(
+export async function projectContexts(
   tx: TenantTransaction,
   projects: readonly PrjProject[],
   people: readonly (string | null)[] = [],
@@ -100,7 +100,7 @@ async function contextOf(
   project: PrjProject,
   people: readonly (string | null)[],
 ): Promise<ProjectContext> {
-  const context = (await contextsOf(tx, [project], people)).get(project.id);
+  const context = (await projectContexts(tx, [project], people)).get(project.id);
   if (context === undefined) throw new Error('El proyecto quedó sin contexto.');
   return context;
 }
@@ -158,7 +158,7 @@ export class ProjectQueries {
       });
       const page = rows.slice(0, query.limit);
       const next = rows.length > query.limit ? (page.at(-1)?.id ?? null) : null;
-      const contexts = await contextsOf(tx, page);
+      const contexts = await projectContexts(tx, page);
       const data = page.flatMap((project) => {
         const context = contexts.get(project.id);
         return context === undefined ? [] : [summaryView(project, context)];

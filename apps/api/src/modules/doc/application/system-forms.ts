@@ -9,6 +9,7 @@ import type { Prisma } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { nextBusinessCode } from '../../core/index.js';
 import { recordSequenceKey } from '../domain/form-rules.js';
+import { isPrivateFormEntity, type PrivateFormEntity } from '../domain/private-forms.js';
 import { auditDoc, type DocActor } from './doc-support.js';
 import { completion } from './form-record-flow.js';
 
@@ -20,7 +21,7 @@ import { completion } from './form-record-flow.js';
 /** Lo que el otro módulo entrega para llenar el formato. */
 export interface SystemFormInput {
   readonly templateCode: string;
-  readonly entityType: FormEntityType | 'hr_employee_certificate';
+  readonly entityType: FormEntityType | PrivateFormEntity;
   readonly entityId: string;
   readonly data: Prisma.InputJsonObject;
 }
@@ -54,16 +55,19 @@ function recordCode(tx: TenantTransaction, templateCode: string, at: Date): Prom
   });
 }
 
+/** Un registro privado solo se llena con su Word oficial y clasificado como confidencial. */
+const PRIVATE_TEMPLATE = {
+  classification: 'confidential',
+  outputTemplate: { engine: 'docx', fileId: { not: null }, sourceVersionId: { not: null } },
+} satisfies Prisma.DocFormTemplateWhereInput;
+
 function publishedSystemTemplate(tx: TenantTransaction, input: SystemFormInput) {
   return tx.docFormTemplate.findFirst({
     where: {
       code: input.templateCode,
       status: 'published',
       deletedAt: null,
-      ...(input.entityType === 'hr_employee_certificate' && {
-        classification: 'confidential',
-        outputTemplate: { engine: 'docx', fileId: { not: null }, sourceVersionId: { not: null } },
-      }),
+      ...(isPrivateFormEntity(input.entityType) && PRIVATE_TEMPLATE),
     },
   });
 }
@@ -112,6 +116,17 @@ export async function isFormPublished(
 ): Promise<boolean> {
   const count = await tx.docFormTemplate.count({
     where: { code: templateCode, status: 'published', deletedAt: null },
+  });
+  return count > 0;
+}
+
+/** ¿Calidad ya publicó este formato privado con su Word oficial? */
+export async function isPrivateFormReady(
+  tx: TenantTransaction,
+  templateCode: string,
+): Promise<boolean> {
+  const count = await tx.docFormTemplate.count({
+    where: { code: templateCode, status: 'published', deletedAt: null, ...PRIVATE_TEMPLATE },
   });
   return count > 0;
 }

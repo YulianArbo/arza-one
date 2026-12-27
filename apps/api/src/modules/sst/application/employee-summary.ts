@@ -13,7 +13,7 @@ import { activeEmployeeForSst, sstInductionOfEmployee } from '../../hr/index.js'
 import { risksOfEmployee } from './hazards.js';
 import { auditExamRead, examSummary, fullExam } from './medical-exams.js';
 import { ppeStatusFor } from './ppe-status.js';
-import { sstNotFound, type SstActor } from './sst-support.js';
+import { auditSst, sstNotFound, type SstActor } from './sst-support.js';
 
 // Resumen de SST en la ficha (B51, E7.2, decisión 62): riesgos, EPP, inducción de SST y próxima
 // evaluación médica para quien tiene `sst.read`. El concepto y las restricciones solo con
@@ -79,12 +79,21 @@ export class SstEmployeeSummaries {
     const today = bogotaToday(target.actor.at);
     const status = examSummary(row, target.name, today);
     const dates = {
+      kind: status.kind,
+      provider: status.provider,
       last_exam_on: status.exam_date,
       next_due_on: status.next_due_on,
       due_soon: status.due_soon,
     };
     if (!target.medicalRead) return { ...dates, concept: null, restrictions: null };
     await auditExamRead(tx, target.actor, row, 'sst.medical.read');
+    // También en el registro de consultas de la ficha (B52).
+    await auditSst(tx, target.actor, {
+      action: 'hr.employee.view',
+      entityType: 'hr_employee',
+      entityId: target.employeeId,
+      changes: { section: 'health' },
+    });
     const exam = fullExam(this.cipher, row, target.name, today);
     return { ...dates, concept: exam.concept, restrictions: exam.restrictions };
   }

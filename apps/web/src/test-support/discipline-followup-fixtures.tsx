@@ -46,19 +46,3 @@ export function sentTo(sent: readonly SentRequest[], ending: string): SentReques
 export function show(element: React.ReactNode): void {
   renderWithApi(<Screen>{element}</Screen>);
 }
-
-export const ANA_EMPLOYEE = {
-  id: B36_ID(1),
-  name: 'Ana Prueba',
-  position: { id: B36_ID(3), name: 'Analista' },
-  hire_date: '2025-11-19',
-  contract_type: 'indefinite',
-  work_mode: 'on_site',
-  status: 'active',
-  origin: 'hiring',
-  user_id: B36_ID(1),
-  candidate_id: null,
-  has_photo: false,
-  site: null,
-  version: 2,
-};

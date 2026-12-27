@@ -73,6 +73,7 @@ function CenterFields(props: {
       <FormField
         id="centro-codigo"
         label="Código"
+        help="Un código corto que no se repita. Por ejemplo: ADM-01."
         hint="Por ejemplo CC-010."
         value={values.code}
         onChange={(event) => {

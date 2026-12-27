@@ -44,7 +44,12 @@ function identityFields(processes: Options, people: Options, risk?: QmsRisk): Hr
   return [
     { key: 'kind', label: 'Tipo', options: optionsOf(QMS_RISK_KINDS), value: risk?.kind ?? '' },
     { key: 'process_id', label: 'Proceso', options: processes, value: risk?.process.id ?? '' },
-    { key: 'description', label: 'Descripción', value: risk?.description ?? '' },
+    {
+      key: 'description',
+      label: 'Descripción',
+      help: 'Qué podría pasar y cómo afectaría al proceso.',
+      value: risk?.description ?? '',
+    },
     { key: 'causes', label: 'Causas (opcional)', value: risk?.causes ?? '' },
     { key: 'owner_id', label: 'Responsable', options: people, value: risk?.owner.id ?? '' },
   ];

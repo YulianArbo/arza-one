@@ -7,50 +7,39 @@ import {
   candidateListResponseSchema,
   employeeListResponseSchema,
   vacancyListResponseSchema,
+  type Employee,
 } from '@arza/contracts';
-import { HighlightCard, QuickLinks, type QuickLink } from '@arza/ui';
+import { HighlightCard } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
-import { visibleSubmodules } from '../../components/app-shell/submodules';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
+import { EMPLOYEE_PATH } from './employee-finder';
 import { useHrQuery } from './hr-queries';
 import { CandidateActions, NewCandidate } from './candidate-forms';
 import { CloseVacancy, NewVacancy } from './vacancy-forms';
 import { PositionReviews } from './position-reviews';
 import { RegisterEmployee } from './register-employee';
 
-// Mi espacio no es parte de Talento, pero quien ve colaboradores lo usa a diario (B36).
-const MY_SPACE: QuickLink = { href: '/app/mi-espacio', label: 'Mi espacio' };
-
-/** Portada de Talento y SST (B22B, boceto 12): selección arriba, colaboradores y accesos debajo. */
+/** Portada de Talento y SST (B22B, boceto 12): selección arriba y colaboradores debajo. */
 export function HrHome(): JSX.Element {
-  const { can, granted, grantedAll } = usePermissions();
-  const links: QuickLink[] = [
-    ...(can('hr.employee.read') ? [MY_SPACE] : []),
-    ...visibleSubmodules('talento-y-sst', granted, grantedAll).map((entry) => ({
-      href: entry.href,
-      label: entry.label,
-      icon: <entry.icon />,
-    })),
-  ];
+  const { can } = usePermissions();
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Talento y SST"
         description="Pase de las vacantes abiertas a la selección y la activación del expediente laboral."
+        action={<ReportExport report="staff" />}
       />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         {can('hr.vacancy.manage') ? <Vacancies /> : null}
         {can('hr.candidate.manage') ? <Candidates /> : null}
       </div>
       {can('hr.employee.read') ? <Employees /> : null}
-      {links.length > 0 ? (
-        <QuickLinks title="También en Talento y SST" links={links} linkAs={Link} />
-      ) : null}
     </div>
   );
 }
@@ -118,35 +107,52 @@ function Candidates(): JSX.Element {
   );
 }
 
+/**
+ * La API entrega la planta a la Dirección, las vinculaciones pendientes a Talento Humano y su
+ * propia ficha a los demás (B52). Las otras fichas se buscan una a una.
+ */
 function Employees(): JSX.Element {
+  const { can, canAll } = usePermissions();
   const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema);
+  const title = canAll('hr.employee.list')
+    ? 'Colaboradores'
+    : can('hr.employee.manage')
+      ? 'Vinculaciones pendientes'
+      : 'Mi ficha';
   return (
-    <HighlightCard title="Colaboradores">
+    <HighlightCard title={title}>
+      {canAll('hr.employee.read') ? (
+        <p>
+          Para abrir otra ficha,{' '}
+          <Link className="font-semibold underline" href={EMPLOYEE_PATH}>
+            busque al colaborador
+          </Link>
+          .
+        </p>
+      ) : null}
       <RegisterEmployee />
       <PositionReviews />
       <QueryState query={query} loadingLabel="Cargando colaboradores">
-        {({ data }) =>
-          data.length === 0 ? (
-            <p>No hay colaboradores visibles.</p>
-          ) : (
-            <ul className="divide-y">
-              {data.map((employee) => (
-                <li key={employee.id} className="flex flex-wrap justify-between gap-2 py-3">
-                  <Link
-                    className="font-semibold underline"
-                    href={`/app/talento-y-sst/colaboradores/${employee.id}`}
-                  >
-                    {employee.name}
-                  </Link>
-                  <span>
-                    {employee.position.name} · {EMPLOYEE_STATUS[employee.status]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )
-        }
+        {({ data }) => <EmployeeRows employees={data} />}
       </QueryState>
     </HighlightCard>
+  );
+}
+
+function EmployeeRows({ employees }: { readonly employees: readonly Employee[] }): JSX.Element {
+  if (employees.length === 0) return <p>No hay fichas para mostrar.</p>;
+  return (
+    <ul className="divide-y">
+      {employees.map((employee) => (
+        <li key={employee.id} className="flex flex-wrap justify-between gap-2 py-3">
+          <Link className="font-semibold underline" href={`${EMPLOYEE_PATH}/${employee.id}`}>
+            {employee.name}
+          </Link>
+          <span>
+            {employee.position.name} · {EMPLOYEE_STATUS[employee.status]}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

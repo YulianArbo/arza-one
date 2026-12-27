@@ -146,11 +146,11 @@ describe('las rutas «según el registro»', () => {
     routes = [];
   });
 
-  it('«según el registro» solo se usa en los comentarios y adjuntos', () => {
+  it('«según el registro» solo se usa en comentarios, adjuntos y el historial de reportes', () => {
     const record = routes.filter((route) => route.access === 'record');
     expect(record.length).toBeGreaterThan(0);
     for (const route of record) {
-      expect(route.path, route.route).toMatch(/^\/v1\/(comments|attachments)(\/|$)/);
+      expect(route.path, route.route).toMatch(/^\/v1\/(comments|attachments|reports)(\/|$)/);
     }
   });
 });

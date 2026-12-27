@@ -7,12 +7,21 @@ import { recordNameSchema } from './org.js';
 
 const versionField = z.number().int().positive();
 
+/** Datos de la entidad que nombra una opción, como el NIT y el régimen de una EPS. */
+export const catalogItemDetailsSchema = z.object({
+  nit: z.string().optional(),
+  official_code: z.string().optional().describe('Código que le da la entidad que la vigila'),
+  regime: z.string().optional().describe('Régimen, departamento u otra clasificación'),
+  note: z.string().optional().describe('Medida u observación de la fuente'),
+});
+
 export const catalogItemSchema = z.object({
   id: z.uuid(),
   code: z.string(),
   label: z.string(),
   sort_order: z.number().int(),
   is_active: z.boolean(),
+  details: catalogItemDetailsSchema.nullable().default(null),
   version: versionField,
 });
 
@@ -21,6 +30,8 @@ export const catalogSummarySchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   item_count: z.number().int(),
+  source: z.string().nullable().default(null).describe('Entidad que publica la lista'),
+  source_date: z.iso.date().nullable().default(null).describe('Fecha de corte de la lista'),
 });
 
 export const catalogListResponseSchema = z.object({ data: z.array(catalogSummarySchema) });
@@ -44,6 +55,7 @@ export const updateCatalogItemRequestSchema = z.strictObject({
   is_active: z.boolean(),
 });
 
+export type CatalogItemDetails = z.infer<typeof catalogItemDetailsSchema>;
 export type CatalogItem = z.infer<typeof catalogItemSchema>;
 export type CatalogSummary = z.infer<typeof catalogSummarySchema>;
 export type CatalogListResponse = z.infer<typeof catalogListResponseSchema>;

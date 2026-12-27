@@ -125,6 +125,7 @@ function IdentityFields(props: {
       <FormField
         id="flujo-descripcion"
         label="Descripción"
+        required={false}
         value={draft.description}
         onChange={(event) => {
           set({ description: event.target.value });

@@ -59,6 +59,7 @@ function PositionForm({ user, onSave, pending }: PositionFormProps): JSX.Element
       <SelectField
         id="cargo-usuario"
         label="Cargo"
+        required={false}
         hint="Solo aparecen los cargos activos del organigrama."
         options={options}
         value={positionId}

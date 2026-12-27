@@ -13,6 +13,7 @@ import {
   type ConsentErrors,
   type ConsentValues,
 } from '../privacy/consent-values';
+import { EMPTY_LOCATION, type LocationValues } from '../organization/location-fields';
 import { queryString } from './queries';
 
 // Valores del formulario del tercero y su paso al contrato (B13). El mismo esquema del contrato
@@ -30,7 +31,7 @@ export interface PartyFormValues {
   readonly checkDigit: string;
   readonly email: string;
   readonly phone: string;
-  readonly city: string;
+  readonly location: LocationValues;
   readonly address: string;
   readonly consent: ConsentValues;
   readonly roles: readonly PartyRole[];
@@ -48,7 +49,7 @@ export const EMPTY_PARTY: PartyFormValues = {
   checkDigit: '',
   email: '',
   phone: '',
-  city: '',
+  location: EMPTY_LOCATION,
   address: '',
   consent: EMPTY_CONSENT,
   roles: [],
@@ -67,7 +68,13 @@ export function valuesOf(party: PartyDetail): PartyFormValues {
     checkDigit: party.check_digit === null ? '' : String(party.check_digit),
     email: party.email ?? '',
     phone: party.phone ?? '',
-    city: party.city ?? '',
+    location: {
+      city: party.city ?? '',
+      municipalityCode: party.municipality_code ?? '',
+      zone: party.zone ?? '',
+      neighborhood: party.neighborhood ?? '',
+      ruralArea: party.rural_area ?? '',
+    },
     address: party.address ?? '',
     consent: EMPTY_CONSENT,
     roles: party.roles,
@@ -82,6 +89,7 @@ function text(value: string): string | null {
 
 /** Datos del tercero como los pide la API; lo que no aplica a su tipo va vacío. */
 export function partyBody(values: PartyFormValues): Record<string, unknown> {
+  const { location } = values;
   const person = values.kind === 'person';
   const isNit = values.idType === NIT_ID_TYPE;
   const idNumber = values.idNumber.trim().toUpperCase();
@@ -93,7 +101,11 @@ export function partyBody(values: PartyFormValues): Record<string, unknown> {
     check_digit: isNit && values.checkDigit.trim() !== '' ? Number(values.checkDigit) : null,
     email: text(values.email),
     phone: text(values.phone),
-    city: text(values.city),
+    city: text(location.city),
+    municipality_code: text(location.municipalityCode),
+    zone: text(location.zone),
+    neighborhood: text(location.neighborhood),
+    rural_area: text(location.ruralArea),
     address: text(values.address),
     legal_name: person ? null : text(values.legalName),
     trade_name: person ? null : text(values.tradeName),

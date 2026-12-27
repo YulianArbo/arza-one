@@ -73,6 +73,7 @@ export async function registrationBody(scenario: AccessScenario): Promise<Regist
   return {
     vacancy_id: vacancy.id,
     source: 'referral',
+    other_detail: null,
     applied_on: bogotaToday(scenario.clock.now()),
     person: {
       first_name: 'Ana',

@@ -9,10 +9,10 @@ import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog } from '../organization/record-dialog';
 import { optionsOf } from '../projects/form-bits';
+import { ReportExport } from '../reports/report-export';
 import { IncidentForm } from './incident-form';
 import { B42_PATHS, INCIDENT_STATUS_TONES } from './request-labels';
 import { usePrivacyIncidents } from './request-queries';
-import { RegisterButton } from './requests-panel';
 
 // Privacidad › Incidentes (B42; numeral 15.7): los incidentes con datos personales, su fecha límite
 // para reportarlos a la SIC y el registro en CSV.
@@ -87,6 +87,7 @@ export function IncidentsPanel(): JSX.Element {
           <SelectField
             id="incidentes-estado"
             label="Estado"
+            required={false}
             options={STATUS_OPTIONS}
             value={status}
             onChange={(event) => {
@@ -101,7 +102,7 @@ export function IncidentsPanel(): JSX.Element {
         >
           {() => <IncidentForm />}
         </RecordDialog>
-        <RegisterButton path="/v1/privacy-incidents/export" label="Descargar el registro (CSV)" />
+        <ReportExport report="privacy_incidents" />
       </div>
       <QueryState query={incidents} loadingLabel="Cargando los incidentes">
         {(page) => <IncidentTable data={page.data} />}

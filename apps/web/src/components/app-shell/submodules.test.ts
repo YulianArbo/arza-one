@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { breadcrumbFor } from './navigation';
-import { currentSubmodule, inVisibleSubmodule, visibleSubmodules } from './submodules';
+import {
+  currentSubmodule,
+  inVisibleSubmodule,
+  submodulesInMenu,
+  visibleSubmodules,
+} from './submodules';
 
 /** Conjunto que concede cualquier permiso: deja ver todos los submódulos. */
 class EveryPermission extends Set<string> {
@@ -28,11 +33,17 @@ describe('submódulos por permiso (B22B)', () => {
 
   it('sin permisos, o en un módulo sin submódulos, no muestra ninguno', () => {
     expect(labels('compras', [])).toEqual([]);
-    expect(labels('contratos', ['contract.read'])).toEqual([]);
+    expect(labels('terceros', ['party.read'])).toEqual([]);
   });
 
   it('cada submódulo pide al menos un permiso y su dirección es única', () => {
     const slugs = [
+      'mis-tareas',
+      'contratos',
+      'proyectos',
+      'calidad',
+      'innovacion',
+      'talento-y-sst',
       'comercial',
       'servicio',
       'compras',
@@ -45,7 +56,7 @@ describe('submódulos por permiso (B22B)', () => {
     const all = slugs.flatMap((slug) => visibleSubmodules(slug, EVERYTHING));
     expect(all.every((entry) => entry.anyOf.length > 0)).toBe(true);
     expect(new Set(all.map((entry) => entry.href)).size).toBe(all.length);
-    expect(all).toHaveLength(59);
+    expect(all).toHaveLength(94);
   });
 });
 
@@ -83,6 +94,24 @@ describe('submódulo visible (B22B)', () => {
     expect(inVisibleSubmodule('compras', '/app/compras/ordenes/3', buyer)).toBe(true);
     expect(inVisibleSubmodule('compras', '/app/compras/activos', buyer)).toBe(false);
     expect(inVisibleSubmodule('compras', '/app/compras', buyer)).toBe(false);
+  });
+});
+
+describe('partes de Seguridad y salud (B37)', () => {
+  it('se despliegan solo dentro de Seguridad y salud', () => {
+    const reader = new Set(['sst.read']);
+    const names = (pathname: string) =>
+      submodulesInMenu('talento-y-sst', pathname, reader).map((entry) => entry.label);
+    expect(names('/app/talento-y-sst')).toEqual(['Seguridad y salud']);
+    expect(names('/app/talento-y-sst/sst/plan')).toEqual([
+      'Seguridad y salud',
+      'Incidentes y reportes',
+      'Matriz de peligros',
+      'Plan anual de trabajo',
+      'Inspecciones',
+      'Salud y protección',
+      'Estándares mínimos',
+    ]);
   });
 });
 

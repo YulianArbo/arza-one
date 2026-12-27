@@ -103,6 +103,7 @@ export function ChangeRequestList(): JSX.Element {
         <SelectField
           id="solicitudes-estado"
           label="Estado"
+          required={false}
           value={status}
           options={STATUS_OPTIONS}
           onChange={(event) => {

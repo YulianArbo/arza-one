@@ -24,7 +24,7 @@ function factsOf(lead: LeadDetail): Fact[] {
     ['Correo', lead.email ?? '—'],
     ['Teléfono', lead.phone ?? '—'],
     ['Empresa', lead.company_name ?? '—'],
-    ['Origen', lead.source.label],
+    ['Origen', lead.other_detail ?? lead.source.label],
     ['Campaña', lead.campaign?.name ?? '—'],
     ['Responsable', lead.owner?.name ?? '—'],
     ['Registrado', formatDateTime(lead.created_at)],

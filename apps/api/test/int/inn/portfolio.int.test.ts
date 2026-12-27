@@ -20,6 +20,7 @@ import {
   software,
   trademark,
 } from './support/inn-fixture.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Portafolio de propiedad intelectual (B40, ficha 17.16; RE-INN-001) con su cadena de
 // titularidad (decisión 8). Lo administra Calidad; lo leen la Dirección, el Líder técnico y el
@@ -144,11 +145,12 @@ it('descarga el portafolio RE-INN-001 y el certificado del activo', async () => 
   const { id, code } = coded(
     await scenario.post('/v1/innovation/ip-assets', f.quality.session, body),
   );
-  const csv = await scenario.post('/v1/innovation/ip-assets/export', f.auditor.session);
-  expect(csv.status).toBe(200);
-  expect(csv.headers['content-type']).toContain('text/csv');
-  expect(csv.text).toContain('Clases de Niza');
-  expect(csv.text).toContain(code);
+  const portfolio = await excelOf(
+    scenario.post('/v1/innovation/ip-assets/export', f.auditor.session),
+  );
+  expect(portfolio.fileName).toMatch(/^RE-INN-001-/u);
+  expect(portfolio.text).toContain('Clases de Niza');
+  expect(portfolio.text).toContain(code);
   expect((await scenario.post('/v1/innovation/ip-assets/export', f.worker.session)).status).toBe(
     403,
   );

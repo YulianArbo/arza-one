@@ -130,10 +130,13 @@ const DETAIL = {
   renewal: 'by_agreement',
   client_signer_name: 'Laura Gómez',
   client_signer_document: 'CC 43000000',
+  company_signer_id: null,
+  particulars: {},
   template: {
     id: '01999a00-0000-7000-8000-0000000d0101',
     code: 'CT-COM-001',
     name: 'Contrato de desarrollo de software',
+    official: false,
   },
   quote: null,
   author: OWNER,

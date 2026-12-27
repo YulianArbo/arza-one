@@ -1,6 +1,7 @@
 import { versionResponseSchema } from '@arza/contracts';
 import { describe, expect, it, vi } from 'vitest';
 
+import { apiError, mockApi, noContent } from '../../test-support/fake-api';
 import { apiEndpoint, createApiClient } from './api-client';
 import { ApiError, CLIENT_ERROR_CODES, CLIENT_ERROR_MESSAGES } from './api-error';
 
@@ -225,6 +226,21 @@ describe('cliente de la API: enlaces temporales de archivos (B14)', () => {
     expect(url).toEqual(new URL(LINK));
     expect(init?.method).toBe('PUT');
     expect(init?.headers).toMatchObject({ 'Content-Type': 'application/pdf' });
+  });
+
+  it('avisa el porcentaje enviado cuando se le pide', async () => {
+    const fetchImpl = vi.fn<typeof fetch>();
+    mockApi({ 'PUT /v1/files/uploads/llave': () => noContent() });
+    const onProgress = vi.fn();
+    await createApiClient(BASE_URL, fetchImpl).putFile(LINK, new Blob(['x']), onProgress);
+    expect(onProgress).toHaveBeenCalledWith(50);
+    mockApi({ 'PUT /v1/files/uploads/llave': () => apiError(404, 'FILE_LINK_INVALID', 'Venció') });
+    const expired = createApiClient(BASE_URL, fetchImpl).putFile(LINK, new Blob(['x']), onProgress);
+    expect((await errorOf(expired)).code).toBe('FILE_LINK_INVALID');
+    mockApi({});
+    const offline = createApiClient(BASE_URL, fetchImpl).putFile(LINK, new Blob(['x']), onProgress);
+    expect((await errorOf(offline)).code).toBe(CLIENT_ERROR_CODES.network);
+    vi.unstubAllGlobals();
   });
 
   it('un enlace vencido llega como error con su mensaje', async () => {

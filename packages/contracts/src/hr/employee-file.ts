@@ -30,7 +30,7 @@ export const FILE_SECTIONS = {
 export type FileSection = keyof typeof FILE_SECTIONS;
 export const fileSectionSchema = enumOf(FILE_SECTIONS);
 
-/** Los 19 ítems de RE-GTH-002, en su orden, y el complementario. */
+/** Los 19 ítems de RE-GTH-002, en su orden, y los complementarios. */
 export const FILE_ITEMS = {
   id_document: 'Cédula de ciudadanía o documento de identidad vigente',
   rut: 'RUT actualizado, cuando el cargo o la vinculación lo requiera',
@@ -39,7 +39,7 @@ export const FILE_ITEMS = {
   personnel_requisition: 'Requisición de Personal Aprobada (RPA)',
   selection_report: 'Informe Técnico de Selección del candidato elegido (PR-GTH-001)',
   background_checks: 'Verificación de antecedentes académicos y laborales',
-  medical_concept: 'Concepto de aptitud médica ocupacional de ingreso',
+  medical_concept: 'Concepto médico ocupacional de pre-ingreso',
   health_affiliation: 'Afiliación a EPS',
   pension_affiliation: 'Afiliación a fondo de pensión',
   risk_affiliation: 'Afiliación a la ARL, con la clase de riesgo correcta',
@@ -52,6 +52,8 @@ export const FILE_ITEMS = {
   bank_certificate: 'Datos bancarios para el pago de nómina',
   emergency_contact: 'Datos de contacto de emergencia',
   data_authorization: 'Autorización de tratamiento de datos personales',
+  severance_choice: 'Fondo de cesantías elegido por el colaborador',
+  sensitive_data_authorization: 'Autorización de tratamiento de datos sensibles (salud)',
 } as const;
 export type FileItem = keyof typeof FILE_ITEMS;
 export const fileItemSchema = enumOf(FILE_ITEMS);
@@ -80,6 +82,8 @@ export const FILE_ITEM_PLACES: Readonly<
   bank_certificate: { number: 18, section: 'onboarding' },
   emergency_contact: { number: 19, section: 'onboarding' },
   data_authorization: { number: null, section: 'complementary' },
+  severance_choice: { number: null, section: 'complementary' },
+  sensitive_data_authorization: { number: null, section: 'complementary' },
 };
 
 /** Ítems que se llenan con los documentos de la vinculación: no se editan a mano. */
@@ -107,6 +111,7 @@ export const fileItemStatusSchema = enumOf(FILE_ITEM_STATUS);
 export const FILE_DEFAULT_SOURCES = {
   position: 'Definido en el cargo',
   origin: 'Personal que ya trabajaba',
+  optional: 'Solo si entrega datos de salud',
 } as const;
 export const fileDefaultSourceSchema = enumOf(FILE_DEFAULT_SOURCES);
 
@@ -126,6 +131,7 @@ export const fileEntrySchema = z.object({
   default_source: fileDefaultSourceSchema.nullable(),
   /** Se edita a mano: los de la vinculación no. */
   editable: z.boolean(),
+  expires_on: dateSchema.nullable().describe('Vencimiento del soporte vigente, si tiene'),
   version: z.number().int().positive(),
 });
 
@@ -177,7 +183,22 @@ export const fileSupportListResponseSchema = z.object({ data: z.array(fileSuppor
 export const attachFileSupportSchema = z.strictObject({
   file_id: idSchema.describe('Archivo que subió quien adjunta, ya revisado por el antivirus'),
   note: optionalText(500),
+  expires_on: dateSchema.nullable().default(null).describe('Vencimiento del soporte, si tiene'),
 });
+
+export const FILE_EXPIRY = { soon: 'Por vencer', expired: 'Vencido' } as const;
+const EXPIRY_NOTICE_DAYS = 30;
+
+/** Vencido, o por vencer desde 30 días antes; null si no vence o falta más. */
+export function fileExpiry(
+  expiresOn: string | null,
+  today: string,
+): keyof typeof FILE_EXPIRY | null {
+  if (expiresOn === null) return null;
+  const days = (Date.parse(expiresOn) - Date.parse(today)) / 86_400_000;
+  if (days < 0) return 'expired';
+  return days <= EXPIRY_NOTICE_DAYS ? 'soon' : null;
+}
 
 export const reviewFileSupportSchema = z
   .strictObject({

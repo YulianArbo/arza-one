@@ -1,0 +1,630 @@
+[
+  {
+    "municipality": "08001",
+    "division": "Localidad",
+    "source": "Alcaldía de Barranquilla (datos.gov.co, qui6-qeux)",
+    "source_date": "2021-12-30",
+    "zones": [
+      {
+        "name": "",
+        "neighborhoods": "Corregimiento Juan Mina|Corregimiento la Playa|Villas de San Pablo"
+      },
+      {
+        "name": "Metropolitana",
+        "neighborhoods": "20 de Julio|7 de Abril|Buenos Aires|Carrizal|Cevillar|Ciudadela 20 de Julio|El Santuario|Kennedy|La Sierra|La Sierrita|Las Americas|Las Cayenas|Las Gardenias|Las Granjas|Los Continentes|Los Girasoles|San Luis|San Nicolas|Santa Maria|Santo Domingo de Guzman|Villa Blanca|Villa San Carlos|Villa San Pedro II|Villa Sevilla"
+      },
+      {
+        "name": "Norte - Centro Histórico",
+        "neighborhoods": "Alto Prado|America|Barlovento|Barrio Abajo|Bellavista|Betania|Boston|Campo Alegre|Centro|Ciudad Jardin|Colombia|El Castillo|El Golf|El Porvenir|El Prado|El Recreo|El Rosario|El Tabor|Granadillo|Industrial Via 40|La Campiña|La Concepcion|La Cumbre|Las Delicias|Las Mercedes|Las Tres Ave Marias|Los Alpes|Los Jobos|Los Nogales|Miramar|Modelo|Montecristo|Nuevo Horizonte|Paraiso|San Francisco|Santa Ana|Villa Country|Villanueva|Zona Franca"
+      },
+      {
+        "name": "Riomar",
+        "neighborhoods": "Altamira|Altos de Riomar|Altos del Limon|Andalucia|Buenavista|El Limoncito|El Poblado|Industrial Norte|La Floresta|Las Flores|Las Tres Ave Marias|Palmas del Rio|Paseo de la Castellana|Riomar|San Marino|San Salvador|San Vicente|Santa Monica|Siape|Solaire Norte|Villa Carolina|Villa del Este|Villa Santos"
+      },
+      {
+        "name": "Suroccidente",
+        "neighborhoods": "7 de Agosto|Alfonso Lopez|Bernardo Hoyos|Buena Esperanza|California|Carlos Meisel|Ciudad Modesto|Ciudadela de la Salud|Colina Campestre|Cordialidad|Cuchilla de Villate|El Bosque|El Carmen|El Eden 2000|El Eden I|El Golfo|El Pueblo|El Recreo|El Romance|El Rubi|El Silencio|El Valle|Evaristo Sourdis|Kalamary|La Ceiba|La Esmeralda|La Florida|La Gloria|La Libertad|La Manga|La Paz|La Pradera|Las Colinas|Las Estrellas|Las Malvinas|Las Terrazas|Lipaya|Loma Fresca|Los Andes|Los Angeles I|Los Angeles II|Los Angeles III|Los Olivos I|Los Olivos II|Los Pinos|Los Rosales|Lucero|Me Quejo|Mercedes Sur|Nueva Colombia|Nueva Granada|Olaya|Por Fin|Pumarejo|San Felipe|San Isidro|San Pedro|San Pedro Alejandrino|Santodomingo|Villa del Rosario|Villa Flor|Villa San Carlos II|Villate"
+      },
+      {
+        "name": "Suroriente",
+        "neighborhoods": "Atlantico|Bella Arena|Boyaca|Chiquinquira|El Campito|El Milagro|Jose Antonio Galan|La Alboraya|La Chinita|La Luz|La Magdalena|La Union|La Victoria|Las Dunas|Las Nieves|Las Palmas|Las Palmeras|Limon|Los Laureles|Los Trupillos|Montes|Pasadena|Primero de Mayo|Rebolo|San Jose|San Nicolas|San Roque|Santa Helena|Simon Bolivar|Tayrona|Universal|Villa Blanca|Villa del Carmen|Zona Franca"
+      }
+    ]
+  },
+  {
+    "municipality": "11001",
+    "division": "Localidad",
+    "source": "Catastro Distrital de Bogotá, sector catastral",
+    "source_date": "2026-12-10",
+    "zones": [
+      {
+        "name": "Antonio Nariño",
+        "neighborhoods": "Caracas|Ciudad Berna|Ciudad Jardin Sur|Eduardo Frey|La Fragua|La Fraguita|La Hortua|Policarpa|Restrepo|Restrepo Occidental|San Antonio|Santander|Santander Sur|Sena|Sevilla|Villa Mayor Oriental"
+      },
+      {
+        "name": "Barrios Unidos",
+        "neighborhoods": "Alcazares|Alcazares Norte|Baquero|Benjamin Herrera|Colombia|Concepcion Norte|Doce de Octubre|El Rosario|Entrerios|Escuela Militar|Jorge Eliecer Gaitan|Jose Joaquin Vargas|Juan XXIII|La Aurora|La Castellana|La Esperanza|La Libertad|La Merced Norte|La Patria|La Paz|Los Andes|Metropolis|Muequeta|Once de Noviembre|Parque Distrital Salitre|Parque Popular Salitre|Polo Club|Popular Modelo|Quinta Mutis|Rafael Uribe|Rionegro|San Felipe|San Fernando|San Fernando Occidental|San Miguel|Santa Sofia|Siete de Agosto|Simon Bolivar"
+      },
+      {
+        "name": "Bosa",
+        "neighborhoods": "Andalucia II|Antonia Santos|Argelia II|Betania|Bosa|Bosa 37|Bosa Nova|Bosa Nova el Porvenir|Brasil|Brasilia|Campo Verde|Canaveralejo|Canaveralejo Rural|Cañaveralejo I|Cementerio Jardines Apogeo|Charles de Gaulle|Chicala|Chico Sur|Ciudadela el Recreo|Ciudadela el Recreo II|Corredor Ferreo del Sur|El Corzo|El Corzo I|El Corzo II|El Danubio Azul|El Jardin|El Portal del Brasil|El Remanso|El Remanso I|El Retazo|Escocia|Gran Colombiano|Gualoche|Islandia|Jimenez de Quesada|Jimenez de Quesada II Sector|Jorge Uribe Botero|Jose Antonio Galan|Jose Maria Carbonel|La Cabana|La Estacion Bosa|La Independencia|La Libertad|La Paz Bosa|La Vega San Bernardino|Las Margaritas|Los Laureles|Los Sauces|Nueva Granada Bosa|Olarte|Osorio X|Osorio X Urbano|Osorio XXIII|Parcela el Porvenir|Paso Ancho|Remanso Urbano|San Antonio|San Bernardino I|San Bernardino II|San Bernardino IX|San Bernardino Potreritos|San Bernardino X|San Bernardino XIX|San Bernardino XVIII|San Bernardino XXII Urbano|San Bernardino XXV|San Bernardino XXV Urbano|San Diego-Bosa|San Martin|San Pablo Bosa|San Pedro|Santa Fe Bosa|Villa Anny I|Villa Anny II|Villa del Rio|Villa Emma|Villas del Progreso"
+      },
+      {
+        "name": "Chapinero",
+        "neighborhoods": "Antiguo Country|Bellavista|Bosque Calderon|Cataluna|Chapinero Central|Chapinero Norte|Chico Norte|Chico Norte II Sector|Chico Norte III Sector|El Bagazal|El Chico|El Nogal|El Paraiso|El Refugio|El Refugio I|El Refugio II|El Refugio Zona II|El Retiro|Emaus|Espartillal|Granada|Ingemar|Ingemar I|Ingemar Oriental I|Ingemar Oriental II|Ingemar Oriental Rural|Juan XXIII|La Cabrera|La Esperanza|La Salle|Lago Gaitan|Las Acacias|Los Rosales|Maria Cristina|Marly|Paramo I|Paramo I Rural|Paramo II|Paramo IV|Paramo Urbano|Pardo Rubio|Pardo Rubio I|Porciuncula|Quinta Camacho|San Isidro|San Isidro Rural|San Isidro Rural II|San Luis Altos del Cabo Rural|San Luis Altos del Cabo Rural II|Seminario|Siberia|Siberia Central|Siberia II|Siberia Urbano|Sucre"
+      },
+      {
+        "name": "Ciudad Bolívar",
+        "neighborhoods": "Arabia|Arabia I|Arabia II|Arborizadora Alta|Arborizadora Alta I|Arborizadora Alta II|Arborizadora Baja|Atlanta|Barlovento|Bella Flor|Bella Flor Rural|Bella Flor Sur|Bella Flor Sur Rural|Bellavista|Bellavista Lucero Alto|Brazuelos Occidental|Brazuelos Occidental Rural|Brisas del Volador|Candelaria la Nueva|Caracoli|Casa de Teja|Cedritos del Sur|Central de Mezclas|Cerro Colorado|Ciudad Bolivar|Ciudad Bolivar Rural I|Ciudad Bolivar Rural III|Compartir|Cordillera del Sur|El Chircal Sur|El Ensueno|El Minuto de Maria|El Mirador|El Mirador de la Estancia|El Mirador II|El Mochuelo|El Mochuelo Alto Rural|El Mochuelo II|El Mochuelo II Norte|El Mochuelo II Rural|El Mochuelo II Urbano|El Mochuelo III|El Mochuelo III Rural|El Mochuelo Oriental|El Mochuelo Urbano|El Mochuelo V|El Mochuelo VI|El Penon del Cortijo|El Satelite|El Tesoro|Espino|Espino I|Estrella del Sur|Galicia|Gibraltar Sur|Guadalupe|Ismael Perdomo|Jerusalen|Juan Jose Rondon|Juan Pablo II|La Alameda|La Coruna|La Estancia|La Pradera|La Primavera I|La Torre|La Valvanera|Lagunitas|Lagunitas Urbano|Las Acacias|Las Brisas|Las Manas|Las Mercedes|Los Alpes Sur|Los Laureles II|Los Tres Reyes|Los Tres Reyes I|Lucero Alto|Lucero del Sur|Madelena|Maria Cano|Meissen|Mexico|Millan|Mochuelo Alto Rural|Mochuelo Alto Urbano|Mochuelo V|Naciones Unidas|Nueva Esperanza|Paraiso Quiba|Pasquilla|Pasquilla Urbana|Pasquillita|Perdomo Alto|Potosi|Primavera II|Quiba|Quiba Alto|Quiba Bajo|Quiba Bajo I|Quiba Bajo II|Quiba Bajo III|Quiba Bajo IV|Quiba Bajo Urbano|Quiba Bajo V|Quiba I|Quiba Rural|Quiba Urbano|Quintas del Sur|Rafael Escamilla|Rincon de Galicia|Rincon de la Valvanera|Ronda|San Antonio del Mirador|San Francisco|San Rafael|Santa Barbara|Santa Rosa|Santa Viviana|Santo Domingo|Sierra Morena|Sierra Morena II|Sotavento|Sumapaz|Verona|Villa Candelaria|Villa Gloria|Villas el Diamante"
+      },
+      {
+        "name": "Engativá",
+        "neighborhoods": "Alamos|Autopista Medellin|Bellavista Occidental|Bochica|Bochica II|Bolivia|Bolivia Oriental|Bonanza|Bosque Popular|Boyaca|Centro Engativa II|Ciudad Bachue|Ciudad Bachue I Etapa|Ciudad Bachue II|Ciudadela Colsubsidio|Dorado Industrial I|El Cedro|El Cedro I|El Cortijo|El Dorado|El Dorado Industrial|El Dorado Rural|El Encanto|El Gaco|El Laurel|El Madrigal|El Minuto de Dios|El Muelle|El Pantano|El Real|Engativa el Dorado|Engativa Zona Urbana|Florencia|Florida Blanca|Garces Navas|Garces Navas Oriental|Garces Navas Sur|Gran Granada|Jardin Botanico|La Cabana|La Estrada|La Estradita|La Faena|La Granja|La Riviera|La Serena|La Soledad Norte|Las Ferias|Las Ferias Occidental|Los Alamos|Los Angeles|Los Cerezos|Luis Carlos Galan|Marandu|Normandia|Normandia Occidental|Palo Blanco|Paris|Paris Gaitan|Primavera|Quirigua I|Quirigua II|Quirigua Oriental|Sabana del Dorado|San Antonio Engativa|San Antonio Urbano|San Ignacio|San Joaquin|Santa Cecilia|Santa Helenita|Santa Maria|Santa Monica|Tabora|Villa Amalia|Villa del Mar|Villa Gladys|Villa Luz|Villa Sagrario|Villas de Alcala|Villas de Granada|Villas de Granada I"
+      },
+      {
+        "name": "Fontibón",
+        "neighborhoods": "Aeropuerto el Dorado|Atahualpa|Belen Fontibon|Bosque de Modelia|Brisas Aldea Fontibon|Capellania|Centro Fontibon|Charco Rural|Charco Urbano|Ciudad Hayuelos|El Carmen Fontibon|El Chanco I|El Chanco II|El Chanco III|El Chanco Rural II|El Chanco Rural III|El Charco|El Refugio|El Tintal|El Tintal Central|El Tintal II|El Vergel|Ferrocaja Fontibon|Franco|Granjas de Techo|Guadual Fontibon|Interindustrial|Kasandra|La Cabana Fontibon|La Esperanza Norte|La Esperanza Sur|La Giralda|La Laguna Fontibon|Las Navetas|Modelia|Modelia Occidental|Montevideo|Moravia|Pueblo Viejo|Puente Grande|Puerta de Teja|Sabana Grande|Sabana Grande Rural|Salitre Occidental|San Jose de Fontibon|San Pablo Jerico|San Pedro|San Pedro de los Robles|Santa Cecilia|Terminal de Transportes|Versalles Fontibon|Villa Carmenza|Villemar|Zona Franca"
+      },
+      {
+        "name": "Kennedy",
+        "neighborhoods": "Alqueria la Fragua|Alqueria la Fragua II|Alqueria la Fragua Norte|Bavaria|Boita|Calandaima|Campo Hermoso|Casa Blanca Sur|Casablanca|Castilla|Catalina|Catalina II|Chucua de la Vaca I|Chucua de la Vaca II|Chucua de la Vaca III|Ciudad de Cali|Ciudad Kennedy|Ciudad Kennedy Central|Ciudad Kennedy Norte|Ciudad Kennedy Occidental|Ciudad Kennedy Oriental|Ciudad Kennedy Sur|Ciudad Techo II|Class|Cooperativa de Sub-Oficiales|Corabastos|Dindalito|Dintalito|El Carmelo|El Jazmin|El Paraiso|El Paraiso Bosa|El Rubi|El Tintal III|El Tintal IV|El Vergel Oriental|Galan|Galan Rural|Gran Britalia|Gran Britalia I|Hipotecho|Hipotecho Occidental|Hipotecho Sur|Jacqueline|La Campina|La Cecilia|La Magdalena|La Magdalena I|La Magdalena Rural|La Pampa|Las Acacias|Las Acacias Rural|Las Delicias|Las Dos Avenidas|Las Margaritas|Llano Grande|Los Almendros|Lusitania|Mandalay|Maria Paz|Marsella|Nueva York|Nuevo Techo|Osorio|Osorio II|Osorio III|Osorio IV|Osorio XII|Osorio XII Rural|Pastrana|Patio Bonito|Patio Bonito II|Patio Bonito III|Pio XII|Provivienda|Provivienda Occidental|Provivienda Oriental|Renania Urapanes|Roma|Santa Catalina|Saucedal|Tairona|Techo|Timiza|Timiza A|Timiza B|Timiza C|Tintala|Tintalito|Tocarema|Tundama|Valladolid|Vereda el Tintal|Vereda el Tintal Rural|Vereda el Tintal Urbano|Vergel Occidental|Villa Alsacia|Villa Alsacia II|Villa Nelly III Sector|Vision de Oriente"
+      },
+      {
+        "name": "La Candelaria",
+        "neighborhoods": "Belen|Centro Administrativo|Egipto|La Catedral|La Concordia|Las Aguas|Parque Nacional Urbano|Santa Barbara"
+      },
+      {
+        "name": "Los Mártires",
+        "neighborhoods": "Colseguros|Eduardo Santos|El Liston|El Progreso|El Vergel|La Estanzuela|La Favorita|La Pepita|La Sabana|Paloquemao|Ricaurte|Samper Mendoza|San Victorino|Santa Fe|Santa Isabel|Santa Isabel Sur|Usatama|Veraguas|Voto Nacional"
+      },
+      {
+        "name": "Puente Aranda",
+        "neighborhoods": "Alcala|Alqueria|Autopista Muzu|Autopista Muzu Oriental|Autopista Sur|Barcelona|Batallon Caldas|Bochica|Centro Industrial|Colon|Comuneros|Cundinamarca|El Ejido|Estacion Central|Galan|Gorgonzola|Industrial Centenario|Jorge Gaitan Cortes|La Asuncion|La Camelia|La Camelia II|La Florida Occidental|La Pradera|La Trinidad|Los Ejidos|Montes|Ortezal|Ospina Perez|Ospina Perez Sur|Pensilvania|Primavera Occidental|Provivienda Norte|Puente Aranda|Remanso|Remanso Sur|Salazar Gomez|San Eusebio|San Francisco|San Gabriel|San Rafael|San Rafael Industrial|Santa Matilde|Tejar|Tibana"
+      },
+      {
+        "name": "Rafael Uribe Uribe",
+        "neighborhoods": "Arboleda Sur|Bravo Paez|Callejon Santa Barbara|Carmen del Sol|Centenario|Cerros de Oriente|Claret|Diana Turbay|Diana Turbay Arrayanes|Diana Turbay Cultivos|El Playon|Granjas de Santa Sofia|Granjas San Pablo|Guiparma|Gustavo Restrepo|Hospital San Carlos|Ingles|La Paz|La Picota|La Picota Oriental|La Resurreccion|La Resurreccion I|Libertador|Los Arrayanes II|Los Molinos|Marco Fidel Suarez|Marco Fidel Suarez I|Marruecos|Molinos del Sur|Murillo Toro|Olaya|Palermo Sur|Puerto Rico|Quiroga|Quiroga Central|Quiroga I|Quiroga Sur|San Agustin|San Jorge Sur|San Jose Sur|San Luis|Santa Lucia|Santiago Perez|Sosiego Sur|Villa Mayor"
+      },
+      {
+        "name": "San Cristóbal",
+        "neighborhoods": "Aguas Claras|Aguas Claras I|Altamira|Altos del Poblado|Altos del Zipa|Altos del Zuque|Arboleda Santa Teresita|Atenas|Barcelona Sur|Bellavista Sur|Bello Horizonte|Bosque de los Alpes|Buenos Aires|Calvo Sur|Canada O Guira|Chiguaza Urbano|Ciudad Londres I|Ciudad Londres I Rural|Colmena I los Pinares|Cordoba|El Paraiso|El Pinar|El Triangulo|El Triangulo I|El Triangulo II|Granada Sur|Hoya San Cristobal|Juan Rey (La Paz)|La Arboleda Rural|La Belleza|La Gloria Occidental|La Gloria Oriental|La Maria|La Victoria|Las Brisas|Las Gaviotas|Las Guacamayas I|Las Guacamayas II|Las Guacamayas III|Las Guacamayas IV|Las Lomas|Las Mercedes|Los Alpes|Los Laureles Sur Oriental I|Los Libertadores|Modelo Sur|Molino Rural|Molinos de Oriente|Monte Carlo|Montebello|Moralba|Narino Sur|Nueva Delhi|Nueva Gloria|Primero de Mayo|Puente Colorado|Quindio|Quinta Ramos|Ramajal|San Blas|San Blas II|San Cristobal Sur|San Isidro|San Javier|San Jose Sur Oriental|San Martin Sur|San Pedro|San Rafael Usme|San Rafael Usme Rural I|San Vicente|Santa Ana Sur|Santa Ines Sur|Santa Ines Sur II|Santa Rita Sur Oriental|Sociego|Suramerica|Tibaque|Tibaque I|Tibaque III|Tibaque Urbano|Veinte de Julio|Velodromo|Villa de los Alpes|Villa de los Alpes I|Villa del Cerro|Villabel|Vitelma|Yomasa"
+      },
+      {
+        "name": "Santa Fe",
+        "neighborhoods": "Bosque Izquierdo|El Dorado|El Guavio|El Rocio|Girardot|Hoya Teusaca|La Alameda|La Capuchina|La Macarena|La Merced|La Pena|La Perseverancia|La Perseverancia I|La Peña I|La Peña Rural|Las Cruces|Las Nieves|Los Laches|Lourdes|Parque Nacional|Parque Nacional Oriental|Ramirez|Sagrado Corazon|Samper|San Bernardo|San Diego|San Francisco Rural|San Martin|Santa Ines|Veracruz"
+      },
+      {
+        "name": "Suba",
+        "neighborhoods": "Almirante Colon|Altos de Chozica|Altos de Suba|Andes Norte|Atenas|Aures|Aures II|Barajas Norte|Batan|Berlin|Bilbao|Bilbao Rural|Bosques de San Jorge|Britalia|Campanella|Canodromo|Cantagallo|Casa Blanca Suba I|Casa Blanca Suba III|Casablanca Suba|Casablanca Suba I|Casablanca Suba II|Casablanca Suba Otoño|Casablanca Suba Urbano|Casablanca Suba Urbano I|Casablanca Suba Urbano II|Chorillos|Ciudad Hunza|Ciudad Jardin Norte|Club de los Lagartos|Conejera|Costa Azul|Delmonte|El Otoño|El Otoño I|El Pino|El Plan|El Poa|El Rincon|El Rincon Norte|Escuela de Carabineros|Estoril|Gilmar|Granada Norte|Guaymaral|Iberia|Iragua|Julio Florez|La Candelaria|La Carolina de Suba|La Chucua|La Gaitana|La Gaitana Oriental|La Lomita|Lago de Suba|Las Flores|Las Mercedes I|Las Mercedes Suba|Las Mercedes Suba Rural|Las Villas|Lech Walesa|Lisboa|Lombardia|Los Naranjos|Mazuren|Mirandela|Monaco|Niza Norte|Niza Suba|Niza Sur|Nuestra Senora del Rosario|Nueva Tibabuyes|Nueva Zelandia|Pasadena|Pinos de Lombardia|Portales del Norte|Potosi|Potrerillo|Prado Pinzon|Prado Veraniego|Prado Veraniego Norte|Prado Veraniego Sur|Puente Largo|Puerta del Sol|Rincon Altamar|Rincon de Santa Ines|Rincon de Suba|Sabana de Tibabuyes|Sabana de Tibabuyes Norte|Salitre Suba|San Carlos de Suba|San Cayetano|San Jose de Bavaria|San Jose del Prado|San Jose V Sector|San Pedro|San Pedro Rural|Santa Cecilia|Santa Cecilia de Suba I|Santa Cecilia de Suba I Rural|Santa Cecilia de Suba II|Santa Helena|Santa Rita de Suba|Santa Rosa|Santa Teresa de Suba|Suba Cerros|Suba Urbano|Tibabuyes|Tibabuyes II|Tibabuyes II Rural|Tibabuyes Occidental|Tibabuyes Universal|Toscana|Ttes de Colombia|Tuna|Tuna Alta|Tuna Baja|Tuna Rural|Vereda Suba Cerros II|Vereda Suba Naranjos|Victoria Norte|Villa Alcazar|Villa del Prado|Villa Elisa|Villa Hermosa|Villa Maria|Villa Maria I"
+      },
+      {
+        "name": "Sumapaz",
+        "neighborhoods": "Betania|Capitolio|Chorreras|Concepcion|El Itsmo|El Tabaco|El Toldo|La Union|La Union Urbano|Laguna Verde|Lagunitas|Las Animas|Las Auras|Las Palmas|Las Sopas|Las Vegas|Los Rios|Nazareth|Nazareth Urbano|Nueva Granada|Penalisa|Raizal|San Antonio|San Jose|San Juan|San Juan Urbano|Santa Rosa Alta|Santa Rosa Baja|Santo Domingo|Taquecitos|Tunal Alto|Tunal Bajo"
+      },
+      {
+        "name": "Teusaquillo",
+        "neighborhoods": "Acevedo Tejada|Alfonso Lopez|Armenia|Banco Central|Belalcazar|Campin|Campin Occidental|Campo Eucaristico|Centro Administrativo Occ.|Centro Narino|Chapinero Occidental|Ciudad Salitre Nor-Oriental|Ciudad Salitre Sur-Oriental|Ciudad Universitaria|El Recuerdo|El Salitre|Estrella|Florida|Galerias|Gran America|La Esmeralda|La Magdalena|La Soledad|Las Americas|Nicolas de Federman|Pablo VI Norte|Palermo|Paulo VI|Quesada|Quinta Paredes|Rafael Nunez|San Luis|Santa Teresita|Teusaquillo"
+      },
+      {
+        "name": "Tunjuelito",
+        "neighborhoods": "Abraham Lincoln|Area Artilleria|El Carmen|Escuela General Santander|Fatima|Isla del Sol|Muzu|Nuevo Muzu|Parque el Tunal|Samore|San Benito|San Carlos|San Vicente Ferrer|Tunal Oriental|Tunjuelito|Venecia|Venecia Occidental"
+      },
+      {
+        "name": "Usaquén",
+        "neighborhoods": "Acacias Usaquen|Altos de Serrezuela|Barrancas|Barrancas Norte|Barrancas Oriental I|Barrancas Oriental Rural|Bella Suiza|Bosque de Pinos|Bosque de Pinos I|Bosque de Pinos III|Bosque de Pinos III Rural|Buenavista|Canaima|Caobos Salazar|Cedritos|Cedro Narvaez|Cedro Salazar|Country Club|El Cerezo|El Contador|El Redil|El Rocio Norte|El Toberin|El Vervenal|Escuela de Caballeria I|Escuela de Caballeria II|Escuela de Infanteria|Estrella del Norte|Ginebra|Ginebra II|Horizontes Norte|La Calleja|La Carolina|La Cita|La Estrellita|La Estrellita I|La Estrellita III|La Granja Norte|La Liberia|La Pradera Norte|La Uribe|Las Delicias del Carmen II Sector|Las Margaritas|Las Orquideas|Lisboa|Los Cedros|Los Cedros Oriental|Mirador del Norte|Molinos Norte|Paramo|Paramo II Rural|Paramo III Rural|Paramo Rural V|Paramo Urbano I|Rincon del Chico|San Antonio Noroccidental|San Antonio Norte|San Cristobal Norte|San Gabriel Norte|San Gabriel Norte II|San Jose de Usaquen|San Patricio|Santa Ana|Santa Ana Occidental|Santa Barbara Central|Santa Barbara Occidental|Santa Barbara Oriental|Santa Bibiana|Santa Cecilia Puente Norte|Santa Teresa|Segundo Contador|Tibabita|Tibabita el Rosario|Tibabita I|Tibabita II|Tibabita Rural|Tibabita Rural I|Torca|Torca I|Torca II|Torca III|Torca Rural I|Torca Rural II|Usaquen|Verbenal San Antonio"
+      },
+      {
+        "name": "Usme",
+        "neighborhoods": "Alaska|Antonio Jose de Sucre|Arrayan|Arrayanes I|Arrayanes V|Arrayanes VI|Barranquillita|Bolonia|Bolonia I|Brisas del Llano|Centro Usme|Centro Usme Rural|Centro Usme Rural II|Centro Usme Urbano|Centro Usme Urbano I|Chapinerito|Charala|Chiguaza Rural|Chisaca|Chuniza|Ciudad Londres Rural|Comuneros|Curubital|Danubio|Danubio II|Desarrollo Brazuelos|Desarrollo Brazuelos I|Dona Liliana|Duitama|El Bosque|El Bosque Central|El Bosque Central I|El Bosque Sur Oriental|El Bosque Sur Oriental Rural I|El Bosque Sur Oriental Rural III|El Curubo|El Destino|El Hato|El Mochuelo Oriental Rural|El Nevado|El Nevado II|El Nuevo Portal|El Nuevo Portal II|El Nuevo Portal II Rural|El Pedregal|El Pedregal II|El Portal del Divino|El Portal Urbano|El Porvenir de los Soches|El Progreso Usme|El Refugio I|El Salteador|El Tuno|El Uval|El UVAL I|El Uval II|El Uval III|El Uval Rural|El Virrey|Fiscala Alta|Gran Yomasa|Granada Sur|Juan Jose Rondon I|Juan Rey Sur|La Andrea|La Aurora|La Cabana|La Comuna|La Esperanza de Usme|La Esperanza Sur|La Esperanza Sur I|La Fiscala|La Fiscala Norte|La Huerta|La Marichuela|La Orquidea de Usme|La Reforma|La Regadera|La Requilina|La Requilina Rural|La Requilina Rural II|La Requilina Rural III|La Union|Las Margaritas|Las Violetas|Las Violetas Rural|Liliana|Los Andes|Los Arrayanes|Los Olivares|Los Soches|Monteblanco|Nuevo San Andres|Olarte|Pepinitos|Portal|Portal Rural II|Porvenir|Puerta al Llano de Usme|Puerta al Llano I|Puerta al Llano Rural|Salazar Usme|San Benito|San Felipe de Usme|San Felipe de Usme Rural|San Juan Bautista|San Pedro Sur|Santa Librada|Santa Librada Norte|Serranias|Serranias I|Tibaque II|Tibaque Sur|Tihuaque|Tihuaque Rural|Tocaimita Oriental|Tocaimita Oriental I|Tocaimita Sur|Tunjuelito|Tunjuelito Rural|Usminia|Villa Anita|Villa Diana|Villa Israel|Yomasa Norte|Yomasa Norte Rural"
+      }
+    ]
+  },
+  {
+    "municipality": "13001",
+    "division": "Localidad",
+    "source": "Secretaría de Planeación de Cartagena (datos.gov.co, 7ukm-gc2c)",
+    "source_date": "2026-08-24",
+    "zones": [
+      {
+        "name": "De la Virgen y Turística",
+        "neighborhoods": "Alcibia|Boston|Chapacua|Chipre|Chiquinquira|Ciudad Bicentenario|El Gallo|El Pozon|Flor del Campo|Fredonia|La Candelaria|La Castellana|La Esperanza|La Floresta|La India|La Maria|La Quinta|Las Gaviotas|Las Palmeras|Los Alpes|Nuevo Paraiso|Nuevo Porvenir|Olaya St. Central|Olaya St. la Magdalena|Olaya St. la Puntilla|Olaya St. Playa Blanca|Olaya St. Progreso|Olaya St. Rafael Nu?ez|Olaya St. Ricaurte|Olaya St. Stella|Olaya St. Zarabanda|Olaya St.11 de Noviembre|Olaya Villa Olimpica|Republica de Venezuela|Republica del Libano|San Antonio|San Jose Obrero|Tesca|Trece de Junio|Urbanizacion Colombiaton|Viejo Porvenir|Villa Estrella|Villas de Aranjuez|Villas de la Candelaria"
+      },
+      {
+        "name": "Histórica y del Caribe Norte",
+        "neighborhoods": "Alto Bosque|Altos de San Isidro|Amberes|Barrio Chino|Bocachica|Bocagrande|Bosquecito|Bruselas|Buenos Aires|Calamares|Camaguey|Canapote|Castillogrande|Centro|Cerro de la Popa|Chambacu|Crespo|Daniel Lemaitre|El Bosque|El Cabrero|El Carmen|El Country|El Laguito|El Prado|Escallon Villa|Espa?a|Espinal|Getsemani|Jose Antonio Galan|Juan XXIII|Junin|La Campiña|La Matuna|La Paz|La Troncal|Las Brisas|Las Delicias|Lo Amador|Loma Fresca|Los Angeles|Los Cerros|Los Comuneros|Los Ejecutivos|Manga|Marbella|Martinez Martelo|Nariño|Nueva Granada|Nueve de Abril|Nuevo Bosque|Pablo VI - I|Pablo VI - II|Palestina|Paraguay|Paraiso II|Pedro Salazar|Petare|Pie de la Popa|Pie del Cerro|Piedra de Bolivar|Republica de Chile|Republica del Caribe|Rubi|San Bernardo|San Diego|San Francisco|San Isidro|San Pedro y Libertad|Santa Maria|Siete de Agosto|Tacarigua|Torices|Villa Sandra|Zaragocilla|Zona Industrial"
+      },
+      {
+        "name": "Industrial de la Bahía",
+        "neighborhoods": "Alameda la Victoria|Albornoz|Almirante Colon|Anita|Antonio Jose de Sucre|Arroz Barato|Bellavista|Blas de Lezo|Camilo Torres|Ceballos|Cesar Florez|Ciudadela 11 de Noviembre|Ciudadela 2000|El Campestre|El Carmelo|El Educador|El Libertador|El Milagro|El Recreo|El Reposo|El Socorro|Henequen|Jaime Pardo Leal|Jorge Eliecer Gaitan|La Carolina|La Central|La Concepcion|La Consolata|La Esmeralda I|La Esmeralda II|La Florida|La Sierrita|La Victoria|Los Caracoles|Los Corales|Los Jardines|Los Santanderes|Luis Carlos Galan|Mamonal|Manuela Vergara de Curi|Maria Cano|Nazareno|Nelson Mandela|Nueva Delhi|Nueva Jerusalen|Policarpa|Providencia|Puerta de Hierro|Recreo|Rossedal|San Fernando|San Jose de los Campanos|San Pedro|San Pedro Martir|Santa Clara|Santa Lucia|Santa Monica|Sectores Unidos|Ternera|Urbanizacion Simon Bolivar|Veinte de Julio Sur|Villa Barraza|Villa Fanny|Villa Hermosa|Villa Rosa|Villa Rosita|Villa Rubia|Vista Hermosa"
+      }
+    ]
+  },
+  {
+    "municipality": "76001",
+    "division": "Comuna",
+    "source": "Alcaldía de Cali, IDESC, barrios y sectores",
+    "source_date": "2026-12-22",
+    "zones": [
+      {
+        "name": "Comuna 1",
+        "neighborhoods": "Aguacatal|Patio Bonito|Terrón Colorado|Vista Hermosa"
+      },
+      {
+        "name": "Comuna 2",
+        "neighborhoods": "Alto Normandía|Arboledas|Brisas de los Álamos|Centenario|Chipichape|Ciudad Los Álamos|El Bosque|Granada|Juanambú|La Campiña|La Flora|La Paz|Menga|Normandía|Prados del Norte|San Vicente|Santa Mónica|Santa Rita|Santa Teresita|Sector Altos de Menga|Senderos de La Flora|Urbanización La Flora|Urbanización La Merced|Versalles|Vipasa"
+      },
+      {
+        "name": "Comuna 3",
+        "neighborhoods": "Ciudad Paraíso|El Manantial|El Nacional|El Peñón|El Piloto|La Merced|Los Libertadores|Navarro - La Chanca|San Antonio|San Cayetano|San Juan Bosco|San Nicolás|San Pascual|San Pedro|Santa Rosa"
+      },
+      {
+        "name": "Comuna 4",
+        "neighborhoods": "Bolivariano|Calima|Evaristo García|Flora Industrial|Fátima|Guillermo Valencia|Ignacio Rengifo|Jorge Isaacs|La Alianza|La Esmeralda|La Isla|Las Delicias|Manzanares|Marco Fidel Suárez|Olaya Herrera|Popular|Porvenir|Salomia|Santander|Sector Industria de Licores|Sultana - Berlín - San Francisco|Unidad Residencial Bueno Madrid"
+      },
+      {
+        "name": "Comuna 5",
+        "neighborhoods": "Chiminangos Primera Etapa|Chiminangos Segunda Etapa|El Sena|Los Andes|Los Andes B - La Riviera|Los Guayacanes|Los Parques - Barranquilla|Metropolitano del Norte|Paseo de Los Almendros|Torres de Comfandi|Villa del Prado - El Guabito|Villa del Sol"
+      },
+      {
+        "name": "Comuna 6",
+        "neighborhoods": "Ciudadela Floralia|Fonaviemcali|Jorge Eliécer Gaitán|La Rivera Primera Etapa|Los Alcázares Primera Etapa|Los Alcázares Segunda Etapa|Los Alcázares Tercera Etapa|Los Guaduales|Paso del Comercio|Petecuy Primera Etapa|Petecuy Segunda Etapa|Petecuy Tercera Etapa|Portada de Comfandi - Las Encinas|Puente del Comercio|San Luis|San Luis II|Urbanización Calimio"
+      },
+      {
+        "name": "Comuna 7",
+        "neighborhoods": "Alfonso Lopez Pumarejo 1a Etapa|Alfonso Lopez Pumarejo 2a Etapa|Alfonso Lopez Pumarejo 3a Etapa|Fepicol|Las Ceibas|Los Pinos|Puerto Mallarino|San Marino|Sector Base Aérea|Sector Parque de la Caña|Siete de Agosto|Urbanización El Ángel del Hogar"
+      },
+      {
+        "name": "Comuna 8",
+        "neighborhoods": "Atanasio Girardot|Benjamín Herrera|Chapinero|El Troncal|El Trébol|Industrial|La Base|La Floresta|Las Américas|Municipal|Primitivo Crespo|Rafael Uribe Uribe|Saavedra Galindo|Santa Fé|Santa Mónica Popular|Simón Bolívar|Urbanización La Nueva Base|Villa Colombia"
+      },
+      {
+        "name": "Comuna 9",
+        "neighborhoods": "Alameda|Aranjuez|Barrio Obrero|Belalcázar|Bretaña|Guayaquil|Junín|Manuel María Buenaventura|Santa Mónica Belalcázar|Sucre"
+      },
+      {
+        "name": "Comuna 10",
+        "neighborhoods": "Colseguros Andes|Cristóbal Colón|Departamental|El Dorado|El Guabal|Jorge Zawadsky|La Libertad|La Selva|Las Acacias|Las Granjas|Olímpico|Panamericano|Pasoancho|San Cristóbal|San Judas Tadeo I|San Judas Tadeo II|Santa Elena|Santo Domingo"
+      },
+      {
+        "name": "Comuna 11",
+        "neighborhoods": "20 de Julio|Aguablanca|El Jardín|El Prado|El Recuerdo|José Holguín Garcés|José María Córdoba|La Esperanza|La Fortaleza|La Gran Colombia|La Independencia|León XIII|Los Conquistadores|Los Sauces - Ciudad Modelo|Maracaibo|Prados de Oriente|Primavera|San Benito|San Carlos|San Pedro Claver|Urbanización Boyaca|Villa del Sur"
+      },
+      {
+        "name": "Comuna 12",
+        "neighborhoods": "Alfonso Barberena A.|Asturias|Bello Horizonte|Doce de Octubre|Eduardo Santos|El Paraíso|El Rodeo|Fenalco Kennedy|Julio Rincón|Nueva Floresta|Sindical|Villanueva"
+      },
+      {
+        "name": "Comuna 13",
+        "neighborhoods": "Asprosocial - Diamante|Calipso|Charco Azul|El Diamante|El Poblado I|El Poblado II|El Pondaje|El Vergel|Lleras Restrepo|Lleras Restrepo II|Los Comuneros II Etapa|Los Lagos|Los Robles|Marroquín III|Omar Torrijos|Ricardo Balcázar|Rodrigo Lara Bonilla|Sector Laguna del Pondaje|Ulpiano Lloreda|Villa del Lago|Villablanca|Yira Castro"
+      },
+      {
+        "name": "Comuna 14",
+        "neighborhoods": "Alfonso Bonilla Aragón|Alirio Mora Beltrán|José Manuel Marroquín Primera Etapa|José Manuel Marroquín Segunda Etapa|Las Orquídeas|Los Naranjos I|Los Naranjos II|Manuela Beltrán|Promociones Populares B|Puerta del Sol"
+      },
+      {
+        "name": "Comuna 15",
+        "neighborhoods": "Ciudad Córdoba|El Morichal|El Retiro|El Vallado|Laureano Gómez|Los Comuneros I|Mojica"
+      },
+      {
+        "name": "Comuna 16",
+        "neighborhoods": "Antonio Nariño|Brisas del Limonar|Ciudad 2000|La Alborada|Mariano Ramos|República de Israel|Sector Vendimia|Unión de Vivienda Popular"
+      },
+      {
+        "name": "Comuna 17",
+        "neighborhoods": "Bosques del Limonar|Caney|Cañaverales - Los Samanes|Ciudad Capri|Ciudadela Comfandi|Ciudadela Pasoancho|El Gran Limonar|El Gran Limonar - Cataya|El Ingenio|El Limonar|La Hacienda|La Playa|Las Quintas de Don Simón|Lili|Los Portales - Nuevo Rey|Mayapan - Las Vegas|Prados del Limonar|Primero de Mayo|Santa Anita - La Selva|Sector Ciudad Universitaria|Unicentro Cali|Urbanización San Joaquín"
+      },
+      {
+        "name": "Comuna 18",
+        "neighborhoods": "Alférez Real|Altos de Santa Elena|Altos del Madrigal|Bajo Meléndez|Buenos Aires|Caldas|Colinas del Sur|El Jordán|Francisco Eladio Ramírez|Horizontes|Los Chorros|Los Farallones|Lourdes|Mario Correa Rengifo|Meléndez|Nápoles|Prados del Sur|Sector Alto de los Chorros|Sector Alto Jordán|Sector Alto Nápoles|Sector Cuarteles de Nápoles|Sector Polvorines"
+      },
+      {
+        "name": "Comuna 19",
+        "neighborhoods": "3 de Julio|Altos de Santa Isabel|Bellavista|Camino Real - Joaquín Borrero Sinisterra|Camino Real - Los Fundadores|Cañaveral|Cañaveralejo - Seguros Patria|Cañaveralejo Guadalupe|Champagnat|Cuarto de Legua - Guadalupe|El Cedro|El Lido|El Mortiñal|El Refugio|Eucarístico|La Cascada|Los Cámbulos|Miraflores|Nueva Tequendama|Pampa Linda|San Fernando Nuevo|San Fernando Viejo|Santa Bárbara|Santa Isabel|Sector Unidad Deportiva Alberto Galindo Plaza de Toros|Sector Unidad Deportiva Jaime Aparicio|Tejares - Cristales|Unidad Residencial El Coliseo|Unidad Residencial Santiago de Cali|Urbanización Colseguros|Urbanización Militar|Urbanización Nueva Granada|Urbanización Tequendama"
+      },
+      {
+        "name": "Comuna 20",
+        "neighborhoods": "Belisario Caicedo|Belén|Brisas de Mayo|Cañaveralejo|El Cortijo|Lleras Camargo|Pueblo Joven|Sector La Sultana|Siloé|Tierra Blanca|Venezuela"
+      },
+      {
+        "name": "Comuna 21",
+        "neighborhoods": "Calimio Desepaz|Ciudad Talanga|Ciudadela del Rio|Ciudadela Río Cauca|Compartir|Desepaz Invicali|El Remanso|Los Líderes|Nuevo Amanecer|Pizamos I|Pizamos II|Pizamos III - Las Dalias|Sector Planta de Tratamiento|Sector Villamercedes I - Villa Luz - Las Garzas|Valle Grande"
+      },
+      {
+        "name": "Comuna 22",
+        "neighborhoods": "Ciudad Campestre|Club Campestre|Parcelaciones Pance|Urbanización Ciudad Jardín|Urbanización Río Lili"
+      }
+    ]
+  },
+  {
+    "municipality": "66001",
+    "division": "Comuna",
+    "source": "Alcaldía de Pereira (datos.gov.co, ebsr-7cb7)",
+    "source_date": "2026-06-16",
+    "zones": [
+      {
+        "name": "Boston",
+        "neighborhoods": "Belalcazar|Bosques de La Salle|Boston|Caminos de Canaan|Centenario|Central|Ciudad Palermo|Ciudad Pereira|El Vergel|Guaduales de Canaan|La Arboleda|La Florida|La Laguna|La Lorena I|La Lorena II|La Lorena III|La Lorena IV|La Platanera|La Unidad|Las Gaviotas|Los Almendros|Los Profesionales|Mejia Robledo|Olaya Herrera|Pereira|Providencia|San Luis Gonzaga|San Remo|Santa Catalina II|Terminal|Travesuras - La Churria|Tulcan I|Tulcan II|Tulcan III|Vasconia|Venecia|Verona|Villa Colombia|Villa Del Sol"
+      },
+      {
+        "name": "Centro",
+        "neighborhoods": "Bloques Primero de Febrero|Buenos Aires|La Paz|La Victoria|Las Garzas|Los Nogales|Los Periodistas|Primero de Febrero|Ricardo Ramirez Carmona|San Esteban|Santander|Sector 30 de Agosto|Sector Galeria Central|Sector Lago Uribe|Sector Parque La Libertad|Sector Plaza de Bolivar|Turin|Venecia"
+      },
+      {
+        "name": "Consota",
+        "neighborhoods": "Aguas Claras|Antonio Jose de Sucre|Antonio Jose Valencia|Bella Sardi|Dorado I|Dorado II|El Futuro|El Paraiso|El Rosal|La Divisa|La Idalia II|Las Piramides|Los Nogales|Mirador de Bella Sardi|Mirador de Naranjito|Miraflores|Naranjito|Normandia|Panorama I|Plan Camilo|Porvenir|Quintas de Panorama I|Quintas de Panorama II|Restrepo|Sanai II|Vendedores Ambulantes|Villa Andrea|Villa Cecilia|Villa Consota|Villa de La Paz|Villa Elena"
+      },
+      {
+        "name": "Cuba",
+        "neighborhoods": "Barberos|Brisas Del Consota|Cortes|Cuba|La Independencia|La Playita|La Union|Rafael Uribe I|San Fernando"
+      },
+      {
+        "name": "Del Café",
+        "neighborhoods": "Alameda del Cafe|Alamos Del Cafe|Altos de Llano Grande II|Altos de Los Angeles|Antonio Ricaurte|Carlos Enrique Soto|Ciudad Boquia|Ciudadela Comfamiliar Boquia|Comfamiliar Boquia|Horizontes|Luis Alberto Duque|Malaga|Mirador de Llano Grande|Nuevo Horizonte|Paz Verde|Portal de Llano Grande|Rincon Del Cafe|Sector B|Villa Del Cafe|Villa Los Comunales"
+      },
+      {
+        "name": "El Jardín",
+        "neighborhoods": "Alcazar de Maraya|Altos de Tananbi|Andalucia|Arco Iris de la Colina|Balcones Condominio|Bosques de Santa Elena I|Brasilia|Caminos de Maraya|Cedritos|Conjunto Residencial Tisu|Jardin de Velez Y Velez|Jardin I|Jardin II|Jardin III|Jardines de Tanambi|La Castellana|La Elvira|Las Mangas|Los Andes|Los Arrayanes|Los Cedros|Los Quimbayas|Maraya|Mayorca|Niza I|Niza II|Paseo de la Castellana|Portal de Los Cedros|Rincon de Las Quintas|Sector 30 de Agosto|Villas Del Jardin I|Villas Del Jardin II|Villas Del Jardin III"
+      },
+      {
+        "name": "El Oso",
+        "neighborhoods": "Alameda|Alejandria|Altos de Panorama|Cinco de Octubre|Ciudadela Villa de Leyva|El Acuario|Even-Ezer|Guadacanal|Guadalupe|Hacienda Cuba|Jaime Pardo Leal|La Acuarela|La Bretana|La Floresta|La Habana|La Idalia|La Nueva Villa|Libertador|Libertador II|Los Cristales|Los Pinos|Los Prados|Mirador de Panorama I|Mirador de Panorama II|Mirador de Panorama III|Montelibano|Nueva Colombia|Olimpia|Portal de Las Mercedes|Porto Alegre|Porto Alegre Etp 2|Pueblito Paisa|Quintas de La Acuarela I|Quintas de La Acuarela II|Quintas de Los Sauces|San Felipe|Santafe|Sauces I|Sauces II|Sauces III|Sauces IV|Sauces V|Terranova|Torres de La Acuarela|Villa Del Bosque|Villa Del Sur|Villa Elisa|Villa Ligia|Villa Ligia III|Villa Navarra|Vista Hermosa"
+      },
+      {
+        "name": "El Poblado",
+        "neighborhoods": "Balcones de Villa Del Prado|Barajas|Cachipay|Hamburgo|Poblado I|Poblado II|Portal de San Jacinto|Rocio Bajo|Samaria I|Samaria II|Villa Del Palmar|Villa Del Prado"
+      },
+      {
+        "name": "El Rocío",
+        "neighborhoods": "Caracol La Curva|Rocio Alto"
+      },
+      {
+        "name": "Ferrocarril",
+        "neighborhoods": "Catalan|El Plumón|El Plumón Alto|El Plumón Bajo|Gabriel Trujillo|Jose Hilario Lopez I|Jose Hilario Lopez II|La Hacienda|La Libertad|Matecana|Nacederos|Nueva Esperanza|Portal de La Villa|Simon Bolivar|Sureste de la Sierra|Torres de San Mateo"
+      },
+      {
+        "name": "Olímpica",
+        "neighborhoods": "Alcazares|Alegrias de la Villa|Alfa|Alhambra|Altos de Belmonte|Belmonte|Belmonte B|Bosques de Cantabria|Canaveral|Canaveral II|Colores de La Villa|Coral Plaza|El Campin I-II|El Campin III|El Palmar|El Pizamo|Fegove|Gamma II|Gamma III|Gamma IV|Gamma V|Jardines de La Villa|La Glorieta|La Italia|La Villa|Los Arrevoles|Los Corales|Los Nogales|Mirador de La Cien|Multifamiliar La Villa|Obelisco de la VIlla|Olimpico I|Olimpico II|Olivar de los Vientos|Olivar de los Vientos II|Pinar de Belmonte|Pinar de Gamma|Reserva de La Villa|Rincon de La Palma|Rincon de La Villa|Rincon de Unicentro|Rivera Campestre|Samanes de Belmonte|San Felipe|San Sebastian|Santa Cruz de Gamma|Santa Monica|Senderos de Unicentro|Serrezuela|Toluca|Villa Alicia|Villa Ilusion|Villas de La Madrid|Villasol Parque Residencial"
+      },
+      {
+        "name": "Oriente",
+        "neighborhoods": "20 de Julio|Alfonso Lopez|Altos Del Otun ,|Antonio Narino|Arboleda Del Rio|Brisas Del Otun|Castano Robledo|Cesar Nader Nader|Chico Restrepo|El Pizamo|Hernando Velez Marulanda|Kennedy|La Pupi|La Rivera|Ormaza|Paz Del Rio|Pimpollo - Libare|San Francisco|San Gregorio|Santander|Simon Bolivar"
+      },
+      {
+        "name": "Perla del Otún",
+        "neighborhoods": "Aranjuez|Carlos Alberto Benavides|Departamento|El Bosque|El Paraiso|Gaviria Trujillo|Heroes I|Heroes II|Independientes|La Albania|La Francia|La Policia|Los Almendros|Metropolitano|Neyra Marquez|Sinai|Villa Kennedy|Villa Maria|Villa Rocio"
+      },
+      {
+        "name": "Río Otún",
+        "neighborhoods": "America|Bavaria|Byron Gaviria|Campina del Otun|Colinas Del Triunfo|Constructores|El Prado|El Progreso|El Triunfo|Enrique Millan Rubio|Getsemani|Gualanday|Jaime Salazar Robledo|Jorge Eliecer Gaitan|Jose Antonio Galan|Jose Marti|La Esperanza|La Palmera|La Sirena|Las Palmas|Los Alcazares|Mirasol|Nuevo Penol|Primero de Mayo|Remigio Antonio Canarte|Risaralda|Salazar Londono|Salvador Allende|San Antonio|San Camilo|San Jorge|San Juan|San Juan de Dios|Santa Elena|Santa Teresita|Zea"
+      },
+      {
+        "name": "San Joaquín",
+        "neighborhoods": "Alcala del Campo|Altos de Corales|Atenas|Bello Horizonte|Bulevar de las Villas|Bulevar del Bosque|Bulevar del Cafe|Campo Alegre|Ciudadela Comfamiliar I|Ciudadela Comfamiliar II|Codelmar I|Codelmar II|Codelmar III|Codelmar IV|Coralina|El Cardal|El Crucero|El Eden|EL Nogal Club Residencial|El Recreo|Gibraltar|Guayacanes|Jose Maria Cordoba|La Isla|Laureles I|Laureles II|Leningrado II|Leningrado III|Letras|Los Cisnes|Los Conquistadores|Los Geranios|Los Girasoles|Perla Del Sur|Plan Carvajal|Portal de Corales|Portal de San Joaquin I|Portal de San Joaquin II|Portales de Birmania|Quintas de Corazal|Rafael Uribe II|Rafael Uribe III|San Joaquin|San Marcos|Santa Clara de Las Villas|Santa Juana de Las Villas|Tinajas"
+      },
+      {
+        "name": "San Nicolas",
+        "neighborhoods": "Brisas de Las Americas|La Dulcera|Las Antillas|Nuevo Mejico|San Martin de Loba|San Nicolas|Villa Mery|Villa Nohemy"
+      },
+      {
+        "name": "Universidad",
+        "neighborhoods": "Altos de Canaan|Cambulos|Canaan|Ciudad Jardin|El Bosque ,|Favi Utp|La Aurora|La Ensenanza|La Julia|La Julita|La Parcela|La Sierra|Los Alamos|Los Alpes|Los Angeles|Los Rosales|Pinares de San Martin|Popular Modelo|Puerta de Abacanto|Quintanar Del Cerro ,|San Jose|San Jose Sur|Villa Los Alamos"
+      },
+      {
+        "name": "Villa Santana",
+        "neighborhoods": "Bellavista|Ciudadela Tokio|Comfamiliar Villasantana|El Danubio ,|El Otono|Intermedio|La Isla|Las Brisas|Las Margaritas|Monserrate|Nuevo Plan|San Vicente|Veracruz|Veracruz II"
+      },
+      {
+        "name": "Villavicencio",
+        "neighborhoods": "Berlin|Corocito|Los Andes|Villavicencio"
+      }
+    ]
+  },
+  {
+    "municipality": "66170",
+    "division": "Comuna",
+    "source": "Alcaldía de Dosquebradas (datos.gov.co, xnfr-r7re)",
+    "source_date": "2023-10-18",
+    "zones": [
+      {
+        "name": "Comuna 1",
+        "neighborhoods": "Aromas del Café|El Balso|El Danubio|El Ensueño|Inquilinos - Jorge Eliécer Gaitán|La Badea|La Esneda|La Graciela|Las Vegas|Minuto de Dios|Otún|Pedregales|Vallarta|Villa Alexandra"
+      },
+      {
+        "name": "Comuna 2",
+        "neighborhoods": "Alonso Valencia – la Popa|Altos de Santa Mónica|Altos del Edén|Boreal|Camilo Mejía Duque|Casa del Pobre|Coogemela|Diana Turbay I y II|El Carmen|El Japón|El Paraíso|Fabio León|La Aurora|La Cabaña|La Giralda|La Okarina|La Sultana|Las Garzas|Los Abedules|Los Cámbulos|Los Héroes|Los Leones|Mirador de Frailes - Bloque M|Mirador de la Estancia|Olaya Herrera|Panorama Center|Portal del Parque|Pío XII|San Gregorio|San Rafael|Santiago Londoño|Saturno|Valher|Vela I y II|Villa Alquín|Villa Clara|Villa Fanny|Villa Laura|Villa Mariela|Villas de Santa Mónica|Álvaro Patiño I y II"
+      },
+      {
+        "name": "Comuna 3",
+        "neighborhoods": "Altos de Santa Clara|Aranjuez|Bosques de San Martín|Campestres A, B, C y D|Ciudad Natura|El Limonar|El Oasis|El Refugio|La Macarena|Los Cerezos|Los Olivos|Maracay|Mitaca|Monte Bonito 1, 2 y 3|Papiro|Portal de la Macarena|Porvenir|Quintas de el Refugio|Quintas del Campestre|Tairona|Tayrona|Torres del Sol|Villa del Campestre"
+      },
+      {
+        "name": "Comuna 4",
+        "neighborhoods": "Altos de Navarra|Balcones de Segovia|Lucitania|Pasadena|Poblado|Quintas de San Sebastián|Quintas de Santa Isabel|Quintas del Sena|Santa Clara|Santa Isabel I y II|Ziutama"
+      },
+      {
+        "name": "Comuna 5",
+        "neighborhoods": "Agrupación Santa Mónica|Alta Pradera I y II|Apartamentos de Santa Mónica|Barlovento|Castellar de Santa Mónica|Catalina|Cocolí|Diego Jaramillo Cuartas|El Arco Iris|El Prado|El Remanso|Horizontes|Jacaranda|La Calleja|La Campiña|La Floresta|La Pradera|Lara Bonilla|Las Palmitas|Las Quintas de Don Abel|Las Violetas|Los Almendros|Los Lagos-Procasa|Los Rosales|Mandalay|Mansardas|Marabel|Maru|Mirador de Santa Maria|Mirador de Santa Mónica|Muebles Pereira|Normandía|Portal de Santa Mónica|Prado Verde|Quintas de Santa Mónica|Rincón del Lago|San Simón|Santa Mónica|Senderos de la Pradera|Terranova|Tominejo"
+      },
+      {
+        "name": "Comuna 6",
+        "neighborhoods": "Andalucía|Bombay|Buenos Aires|Bulevar del Norte|Coramur|El Recreo|Félix Montoya|Garma|Guayacanes|Inducentro|La Estación|La Manuela|La Pilarica|La Primavera|Los Arrayanes|Los Reyes|Montana|Pinar de Playa Rica|Playa Rica|Quintas de Aragón|Quintas del Bosque|San Félix|Sociedad Playa Rica|Tarena|Tulipanes|Veracruz|Villa del Campo|Villa Diana|Villa Helena|Villa Mery|Villa Perla|Villa Turi"
+      },
+      {
+        "name": "Comuna 7",
+        "neighborhoods": "Balalaika|Bosques de Milán|Casas de Milán|Catalán|Colmenares|Colorama|Coomnes|El Paisaje|El Progreso|Girasol|Guaduales de Milán|Jardines de Milán|Jardín Colonial I y II|La Esmeralda|Las Colinas|Los Cámbulos|Los Molinos|Milán|Molivento|Molivento de las Villas|Pablo VI|Pinar de Milán|Quintas de Jardín Colonial|Quintas de Milán|Rafael García Herreros|Reservas de Milán|Santa Bárbara|Santa Lucía|Terrazas de Milán|Torredales|Villa de los Molinos I y II|Villa del Pilar I y II|Villalón|Villavento"
+      },
+      {
+        "name": "Comuna 8",
+        "neighborhoods": "Barro Blanco|Cerro Azul|El Mirador|Guadualito|Maglosa|Modelo|Nueva Granada|San Diego|Terracino|Versalles|Villa Tula"
+      },
+      {
+        "name": "Comuna 9",
+        "neighborhoods": "Altos de la Capilla|Bella Vista|Camilo Torres 1, 2 y 3|César Augusto López Arias|Divino Niño Jesús|El Prado|El Zafiro|Emaús|Júpiter|La Independencia|La Mariana|Los Alpes|Los Libertadores|Luis Carlos Galán Sarmiento|Mercurio|Portal de los Alpes|Puerto Nuevo|Sinaí|Solidaridad Por Colombia- Pueblo Sol Alto – Bajo|Venus 1 y 2|Villa María|Zaguán de las Villas"
+      },
+      {
+        "name": "Comuna 10",
+        "neighborhoods": "Bosque de la Acuarela|Carlos Ariel Escobar|Colina del Bosque|Coomevip|El Bosque Carbonero|El Chicó|El Rosal|Estación Gutiérrez|Galaxia|La Floresta|La Romelia|La Romelia Alta|La Semilla|Lara Bonilla|Las Acacias|Laureles|Los Guamos|Los Pinos|Multifamiliares San Marcos|Nuevo Bosque|Tejares de la Loma|Urbanización Agua Azul|Villa Carola|Villa Colombia"
+      },
+      {
+        "name": "Comuna 11",
+        "neighborhoods": "Arturo López|El Diamante|La Capilla|La Castellana|La Soledad|Los Milagros|Los Naranjos|Primero de Agosto|Santa Teresita|Siete de Agosto"
+      },
+      {
+        "name": "Comuna 12",
+        "neighborhoods": "Buenos Aires 1 Mz. Sobre la Avenida Simón Bolívar|Casa de la Cultura|Centros Administrativos|Cruz Roja|Guadalupe|La Carmelita|Los Naranjos 1 Mz. Sobre la Avenida Simón Bolívar,|Omnes|San Fernando|San Nicolás"
+      }
+    ]
+  },
+  {
+    "municipality": "20001",
+    "division": "Comuna",
+    "source": "Alcaldía de Valledupar (datos.gov.co, emp6-672w)",
+    "source_date": "2023-08-22",
+    "zones": [
+      {
+        "name": "Comuna 1",
+        "neighborhoods": "11 de Noviembre|9 de Marzo|Alta Gracia|Centro|El Carmen|Gaitan|Guatapuri|Kenedy|La Esperanza Oriente|La Garita|La Granja|Las Delicias|Las Palmas|Loperena|Nueva Colombia|Pablo VI|Paraiso I|Paraiso II|Pescadito|San Antonio|San Jorge|San Vicente|Santa Ana|Santo Domingo|Sicarare|Zapato en Mano"
+      },
+      {
+        "name": "Comuna 2",
+        "neighborhoods": "12 de Octubre|5 de Noviembre|Amaneceres del Valle|Argentina|Bariloche|Brasil|Candelaria Sur|Chile|Colombia|Conjunto San Francisco de Asis|Doña Clara|Florencia|La Rivera|Los Cocos|Los Milagros|Mar del Pata|Mayales Etapa I|Montecarlo|Palmares I|Palmares II|Panama|Panama II|San Fernando|San Juan|Santa Rita|Santa Rosa|Simon Bolivar|Toscana|Urb Mayales|Urb. George Dangond|Urb. Luis Carlos Galan|Urb. Rosamery|Valparaiso|Villa Castro|Villa Clara|Villa del Rosario|Vive Alto"
+      },
+      {
+        "name": "Comuna 3",
+        "neighborhoods": "1 de Mayo|20 de Marzo|25 de Diciembre|7 de Agosto|Altos de Ziruma I|Altos de Ziruma II|Altos de Ziruma III|Altos de Ziruma IV|Chiriqui Norte|Conjunto Armonia|Conjunto los Guayacanes Alcala|Don Carmelo|Don Felipe|Efrain Quintero|El Eden|El Oasis|El Paramo|El Prado|Emanuel|Entresierras|La Felicidad|La Primavera 1|Las Manuelitas|Leandro Diaz|Los Alamos|Mareigua|Mayales Aeropuerto|Nuevo Milenio|Ogb|Parque la Primavera la Primavera|Rincon de Ziruma|Rueda|San Antonio|San Francisco|San Martin|Terrazza 64|Tierra Prometida|Torres de Villa del Rosario|Urb. Lorenzo Morales|Urb. Nando Marin|Valle Meza|Villa Fuente|Villa Haydith|Villa Leonor|Villa Olga|Villa Uribe"
+      },
+      {
+        "name": "Comuna 4",
+        "neighborhoods": "8 de Diciembre|9 de Abril|Acacias|Alamos II|Alamos III|Altos del Valle|Buena Vista|Casas de la Pradera|Casimiro Raul Maestre|Ciceron Maestre|Ciudadela 450 Años|Ciudadela Comfacesar|Conjunto Residencial el Cerrito|Edgardo Pupo|El Cerrito|El Hogar|El Progreso|El Rocio|Flores de Maria|Francisco Paula Santander|Fundadores|Galan|Gerizim|Jorge Dangond|La Floresta|La Fontana Urb la Fontana II|La Victoria|Las Cabañas|Las Palmeras|Limonar|Los Caciques|Manantial|Maria Camila|Maria Valeria|Populandia|Portal del Cerrito|Rafael Escalona|Sabanas del Valle|San Jeronimo|San Marino|Tobias Daza|Torres Don Jose|Urb Miraflores|Urb. Maria Paula|Urbanizacion Lindaraja|Villa Algenia|Villa Arcadia|Villa Corelca|Villa Dariana|Villa Luz|Villa Magdala|Villa Maruamake|Villa Mirian|Villa Taxi|Villas de Catalina"
+      },
+      {
+        "name": "Comuna 5",
+        "neighborhoods": "20 de Julio|5 de Enero|6 de Enero|Acuarelas|Alta Vista|Altos de Comfacesar|Altos de Don Alberto VIII|Altos de Pimiento|Altos del Rosario|Ana Maria|Apartamentos Loft38|Arizona|Atlantis|Azucar Buena|Balcones de Santa Helena|Bali|Bambu|Bambuterra|Barcelona|Barcelona II|Bella Vista|Bello Horizonte|Bilbao|Brisas de la Popa|Callejas del Norte|Campo Romero|Candelaria Norte|Cantagiron|Ceiba Alta Gracia|Citaringa Club House|Ciudad Tayrona|Ciudadela Rosario Real|Club House|Club House II|Conjunto Arizona|Conjunto Callejas|Conjunto Citaringa|Conjunto Granadillo|Conjunto las Margaritas|Conjunto las Orquideas|Conjunto los Rosales|Conjunto los Rosales I|Conjunto los Rosales II|Conjunto Marcella Real|Conjunto Maria Isabella|Conjunto Quintas del Country|Conjunto San Pedro|Conjunto Santillana|Diomedez Daza|Divino Niño|Don Alberto|Don Alberto V|Don Alberto VI|Don Alberto VII|Don Miguel|Doña Fina|Dundakare|El Amparo|El Refugio|Eneal|Enrique Pupo|Francisco el Hombre|Francisco Javier|Futuro de los Niños|Garupal|Ichagua|Iracal|La Castellana|La Ceiba|La Esperanza|La Fortuna|La Nevada|La Popa|La Rioja|Las Cayenas|Las Flores|Las Trinitarias|Los Cañaguates|Los Corales|Los Cortijos|Los Guasimales|Los Musicos|Maria Camila Norte|Mirador de la Sierra I|Mirador de la Sierra II|Mirador de la Sierra III|Mirador de la Sierra IV|Norte de Don Alberto IX|Nueva Esperanza|Nuevo Amanecer|Oriente de Callejas|Palmeto|Portal del Rosario|Portobelo|Quintas del Rosario|Reserva Upar|Rocas del Valle|Rosario Norte I|Rosario Norte II|San Isidro|Terranova|Torres del Norte|Urb Casa Blanca|Urb la Sabana|Urb las Marias|Urb. Santa Rosa|Villa Andres|Villa Carel|Villa Concha|Villa Consuelo|Villa Elvia|Villa Erika|Villa Fanny|Villa Janeth|Villa Ligia I|Villa Ligia II|Villa Ligia III|Villa Ligia IV|Villa Lucy|Villa Monica|Villa Rosa|Villa Tayrona|Villa Valeria|Villalba"
+      },
+      {
+        "name": "Comuna 6",
+        "neighborhoods": "Alfonzo Lopez|Cañaguate|Chimila|Ciudad Jardin|Conjunto Aremasain|Conjunto Pasadena|Conjunto Residencial del Norte|Conjunto Rosas del Ateneo|Guajira|Los Angeles|Los Campanos|Maria Daniela|Novalito|Obrero|Pontevedra|San Carlos|San Clemente|San Joaquin|Santa Rosalia|Serranilla|Villa del Rosario Norte"
+      }
+    ]
+  },
+  {
+    "municipality": "68001",
+    "division": "Comuna",
+    "source": "Alcaldía de Bucaramanga (datos.gov.co, kn95-8dei)",
+    "source_date": "2025-12-13",
+    "zones": [
+      {
+        "name": "Comuna 1 Norte",
+        "neighborhoods": "Altos del Kennedy|Altos del Progreso|Balcones del Kenedy|Balcones del Kennedy|Barrio Nuevo|Betania|Bonanza Campestre|Brisas de Suratá|Cafe Madrid|Caminos de Paz I|Caminos de Paz II|Campestre Norte|Cerviunion|Cervunión|Claveriano|Colorados|Colseguros Norte|Divino Niño|Divino Niño I|Divino Niño II|El Pablon|El Pablón|El Rosal|Kennedy|Las Hamacas|Luz de Esperanza|Maria Paz|Minuto de Dios|Miradores del Kennedy|Miramar|Olas Altas|Olas Bajas|Omaga I|Omaga II|Paisajes del Norte|Paisajes Norte|Rosal|Rosalta|San Valentin|Tejar Norte|Tejarcito|Tejarcitos|Villa Alegria I|Villa Alegria II|Villa Lina|Villa Maria I|Villa Maria I (Media)|Villa Maria II|Villa Maria II (Alta)|Villa Maria III|Villa Maria III (Baja)|Villa Rosa|Villas de San Ignacio"
+      },
+      {
+        "name": "Comuna 2 Nororiental",
+        "neighborhoods": "13 de Junio|Bosque Norte|Chitota|El Plan|Esperanza I|Esperanza II|Esperanza III|Granjitas Barrio Norte|La Independencia|La Juventud|Lizcano I|Lizcano II|Los Angeles|Los Cuadros|Mirador Norte|Moneque|Nueva Colombia|Nuevo Horizonte|Nuevo Horizonte de la Mano de|Olas II|Portal de los Angeles Asovipo|Puerto Rico|Regadero Norte|Regaderos Norte|San Cristobal|Transicion|Transicion I-V|Villa Helena I|Villa Helena II|Villa Mercedes"
+      },
+      {
+        "name": "Comuna 3 San Francisco",
+        "neighborhoods": "Alarcon|Chapinero|Comuneros|El Cinal|Modelo|Mutualidad|Norte Bajo|San Francisco|San Rafael|Universidad"
+      },
+      {
+        "name": "Comuna 4 Occidental",
+        "neighborhoods": "23 de Junio|5 de Enero|Camilo Torres|Carlos Pizarro|Cuyanita|Divino Niño (Ciudad Perdida)|Don Bosco|Gaitan|Gallineral|Girardot|Granada|La Feria|La Gloria|Maria Auxiliadora|María Auxiliadora|Milagro de Dios|Napoles|Nariño|Nivino Niño|Pio XII|Puente Nariño|Rio de Oro I|Rìo de Oro|Santander|Villas de Girardot|Zarabanda"
+      },
+      {
+        "name": "Comuna 5 García Rovira",
+        "neighborhoods": "1 de Mayo|Alfonso Lopez|Campo Hermoso|Charta|Chorreras de Don Juan|La Estrella|La Joya|Pantano II|Pantano III|Pantano Santander|Quinta Estrella|Rincon de la Paz|Rincon de la Paz (17ene-12feb)"
+      },
+      {
+        "name": "Comuna 6 La Concordia",
+        "neighborhoods": "Candiles|Gomez Niño|La Ceiba|La Concordia|La Salle|La Victoria|Ricaurte|San Miguel"
+      },
+      {
+        "name": "Comuna 7 La Ciudadela",
+        "neighborhoods": "Real de Minas"
+      },
+      {
+        "name": "Comuna 8 Sur Occidente",
+        "neighborhoods": "20 Dde Julio|20 de Julio|Africa|Antigua Colombia|Bosconia|Bucaramanga|Canelos|Cordoncillo I|Cordoncillo II|El Fonce|Juan XXIII|La Guacamaya|Laureles I|Manzana 10|Pablo VI|Quebrada la Iglesia II|San Gerardo|San Gerardo I|San Gerardo II"
+      },
+      {
+        "name": "Comuna 9 La Pedregosa",
+        "neighborhoods": "Antonia Santos Sur|Asturias|Diamante I|La Libertad|La Pedregosa|Las Casitas|Nueva Granada|Porto Fino|Quebrada la Iglesia|San Martin|San Pedro Claver|Villa Diamante|Villa Ines"
+      },
+      {
+        "name": "Comuna 10 Provenza",
+        "neighborhoods": "Brisas de Provenza|Cristal Alto|Cristal Bajo|Diamante II|El Cristal|El Porvenir|Fontana|Granjas de Provenza|Luz de Salvacion I|Luz de Salvación I|Nueva Fontana|Porvenir|Provenza|San Luis|Viveros de Provenza"
+      },
+      {
+        "name": "Comuna 11 Sur",
+        "neighborhoods": "Balcones del Sur|Brisas del Palmar|Brisas del Paraiso|Candado|Ciudad Venecia|Condado de Gibraltar|Conquistadores|Dangond|Delicias|Delicias Altas|Delicias Bajas|El Rocio|Granjas de Julio Rincon|Granjas Reagan|Granjas Regan|Igsabelar|Jardines de Coaviconsa|Las Delicias|Los Conquistadores|Luz de Salvación II|Malpaso|Manuela Beltran|Nogal I y II|Punta Paraiso|Robles|Santa Maria|Toledo Plata|Villa Alicia|Villa del Nogal|Villa Flor|Villa Real del Sur|Villa Sara"
+      },
+      {
+        "name": "Comuna 12 Cabecera del Llano",
+        "neighborhoods": "Altos del Jardin|Antiguo Campestre|Bolarqui|Cabecera del Llano|Campestre|Conucos|El Jardin|La Floresta|Los Cedros|Mercedes|Nuevo Sotomayor|Pan de Azucar|Puerta del Sol|Sotomayor|Terrazas"
+      },
+      {
+        "name": "Comuna 13 Oriental",
+        "neighborhoods": "Alvarez|Alvarez las Americas|Antonia Santos Centro|Bolivar|El Prado|Galan|José Antonio Galán|La Aurora|Los Pinos|Mejoras Publicas|Quinta Brigada|Quinta Dania|Quintadania|Quintq Brigada|San Alonso"
+      },
+      {
+        "name": "Comuna 14 Morrorico",
+        "neighborhoods": "Albania|Buenavista|Buenos Aires|El Diviso|Limoncito|Limoncito I|Los Anaya|Los Sauces|Miraflores|Morrorico|Sauces|Vegas de Morrorico|Vegas de Morrorrico|Venado de Oro"
+      },
+      {
+        "name": "Comuna 15 Centro",
+        "neighborhoods": "Centro|Garcia Rovira"
+      },
+      {
+        "name": "Comuna 16 Lagos del Cacique",
+        "neighborhoods": "Altos del Cacique|Altos del Lago|Balcon del Lago|Bosques del Cacique|El Tejar|Hacienda San Juan|Lagos del Cacique|Los Guayacanes|Prados del Mutis|Prados Mutis|San Expedito"
+      },
+      {
+        "name": "Comuna 17 Mutis",
+        "neighborhoods": "Balconcitos|Brisas del Mutis|Estoraques|La Gran Ladera|Los Heroes|Manzanares|Monterredondo|Mutis|Quebrada la Iglesia I"
+      },
+      {
+        "name": "Corregimiento 1",
+        "neighborhoods": "Vereda Vijagual|Vijagual|Villa Luz"
+      },
+      {
+        "name": "Corregimiento 2",
+        "neighborhoods": "Asopofavi|Santa Barbara"
+      },
+      {
+        "name": "Corregimiento 3",
+        "neighborhoods": "La Malaña|Malaña|Miramanga"
+      }
+    ]
+  },
+  {
+    "municipality": "15001",
+    "division": "Sector",
+    "source": "Alcaldía de Tunja (datos.gov.co, 4ryc-k7fx)",
+    "source_date": "2022-03-06",
+    "zones": [
+      {
+        "name": "Sector 1",
+        "neighborhoods": "Antonia Santos|Ciudad Jardin|Doña Leonilde|La Florida|La Perla|Nazareth|San Carlos|San Francisco|Tunjuelito"
+      },
+      {
+        "name": "Sector 2",
+        "neighborhoods": "Altos del Triunfo|Bolivar|Centenario|El Topo|El Triunfo|La Sierra|Las Americas|Libertador|Mirador Escandinavo|Obrero|Paraiso|Ricaurte|Surinama|Trinidad|Urazandy"
+      },
+      {
+        "name": "Sector 3",
+        "neighborhoods": "Altos de Cooservicios|Bochica|Cooservicios|Doña Eva|Hunza|Jordan|Los Patriotas|Mirador de Oriente|Peñitas|Portal de Otoño|San Antonio|Santa Marta|Sol de Oriente|Villa Bachue|Xativilla"
+      },
+      {
+        "name": "Sector 4",
+        "neighborhoods": "Avenida Circunvalar|Curubal|El Dorado|El Rodeo|Fuente Higueras|Los Lanceros|Manzanarez|Prado de San Luis|Prados de Alcala"
+      },
+      {
+        "name": "Sector 5",
+        "neighborhoods": "Aquimin|Centro|El Bosque|El Consuelo|Las Nieves|Lidueña|Maldonado|Nueva Santa Barbara|Parque de los Martires|Popular|San Ignacio|San Laureano|Santa Barbara|Suarez"
+      },
+      {
+        "name": "Sector 6",
+        "neighborhoods": "20 de Julio|Altamira|Altos de la Maria|Belalcazar|Bello Horizonte|El Carmen|El Milagro|Jorge Eliecer Gaitan|Kennedy|La Calleja|La Fuente|La Maria|Los Cojines|Los Trigales|San Lazaro|Santa Lucia"
+      },
+      {
+        "name": "Sector 7",
+        "neighborhoods": "Canapro|Colinas del Norte|Estancia el Roble|Florencia|Jose Joaquin Camacho|La Colina|La Granja|Los Cristales|Los Rosales|Los Urapanes|Pozo de Donato|Prados del Norte|San Rafael|Villa Toledo|Villa Universitaria"
+      },
+      {
+        "name": "Sector 8",
+        "neighborhoods": "Ciudadela Comfaboy|La Esmeralda|La Gran Reserva|Las Quintas|Lirio Real|Lombardia|Mesopotamia|Quince de Mayo|Remansos de Santa Ines|Rincon de la Pradera|Santa Ines|Terrazas de Santa Ines"
+      },
+      {
+        "name": "Sector 9",
+        "neighborhoods": "Alameda|Alameda del Bosque|Alcala Real|Altagracia|Altos de San Martin|Altos de Suamox|Arboleda|Caminitos de Oicata|Capitolio|Coeducadores|Colinas del Zue|Condominio Seminario Parque|Los Muiscas|Portales de Mamore|Reina Cecilia|Reserva Campestre|Santa Ana|Santa Elena|Seminario Parque|Suamox|Tejares del Norte|Torres de Neuchatel|Ventus|Villas del Lago|Villita"
+      },
+      {
+        "name": "Sector 10",
+        "neighborhoods": "Asis Boyacense|Buenavista|Compes|El Poblado|Jose Antonio Galan|Manantial|Manantial del Norte|Montecarlo|Nueva Santa Catalina|Parques del Nogal|Portal de Hunzahua|Santa Catalina|Santa Rita|Villa Luz|Villas del Norte"
+      }
+    ]
+  },
+  {
+    "municipality": "50001",
+    "division": "Comuna",
+    "source": "Alcaldía de Villavicencio (datos.gov.co, x5yx-u8uk)",
+    "source_date": "2026-05-19",
+    "zones": [
+      {
+        "name": "",
+        "neighborhoods": "Agua Dulce - Luna Roja|Amanecer Llanero|Bosques de Normandia|Caño Negro Reservado|Club Condominio Odontologos Bosques de la Calleja|Condominio Camp Entrepinos - Sector Medio|Condominio Montebello|El Carajo|El Laurel|Garcitas del Sol|Jardin de las Lomas|La Granja|Nuevo Amanecer Pompeya|Parcelas Francisco Diaz|Paulina Casas Viejas|Quintas del Ocoa|Reservas del Cocuy|Reservas del Mediterraneo|San Fernando|San Francisco|San Rafael|Sector Guayuriba|Sector la Alameda|Sector la Maria 4|Sector Montemadero|Sector Morichalito|Sector_santa Barbara|Sultana|Valles de Mesetas|Villa Francia|Villa Martha Sector Naranjal|Villa Sofia|Villas de San Luis"
+      },
+      {
+        "name": "Comuna 1",
+        "neighborhoods": "Alcazares|Alcazares Subnormal|Altos de Panorama|Andes|Balcones de Sain Nicolas|Bosques de San Francisco|Cambulos|Campiña|Campiña Subnormal|Catalana|Caudal Norte Primer Sector|Caudal Oriental|Caudal Sector Occidental|Caño Fistoles|Cedritos|Cedros|Cerezos|Cerezos Subnormal|Cerro Campestre|Chapinerito|Chorrera|Conjunto Residencial la Juliana|Distrito|Doce de Octubre|El Caudal|El Triangulo|El Triangulo del Caudal Oriental|Emporio|Emporio Bajo|Emporio Subnormal|Esmeralda|Esmeralda Norte Subnormal|Esmeralda Subnormal|Galan|Girasoles|Grama|Manaure|Nueva Granada|Nueva Granada Subnormal Sector Dos|Nueva Granada Subnormal Sector Uno|Panorama|Panorama del Campo|Patarroyo|Playa de Caño Parrado|Poblado|Poblado de San Pablo|Pradera|Prados de San Francisco|Puerta del Sol|Recuerdo|Rincon del Paraiso|Rondinella|Rosal|San Angel|San Felipe|Santa Josefa|Tejares del Norte|Torres de Marsella|Triunfo|Triunfo Subnormal|Villa del Rosario|Villa Julia Subnormal|Villa Patricia|Virrey"
+      },
+      {
+        "name": "Comuna 2",
+        "neighborhoods": "Altamira|Azotea|Azotea Subnormal|Balata|Balcones de la Calleja|Balcones de San Soucci|Balcones de Toledo|Barzal|Barzal Bajo|BARZAL O NO BARZAL definir|Barzal Subnormal|Bosque Alto|Brisas del Buque Alto|Buganbiles|Buque|Camilo Torres|Camoa|Centro|Colinas|Emporio Bajo|Espejo|Estacion Piscicola|Favorita|Guaduales Condominio|Hacienda el Trapiche|Isla|Libertadores|Maizaro|Maizaro Alto|Margaritas|Mesetas|Mirador del Llano|Nueva Andalucia|Nuevo Maizaro|Pinos|Portal de los Ocobos|Portales del Trapiche|Pozo Veinte|Primavera Urbana|Quintas de San Soucci|Rincon de las Margaritas|Rosal|Saint Nicolas|Salle|San Fernando|San Isidro|San Isidro Bajo|San Jose|Santa Ines|Santa Maria del Buque|Siete de Agosto|Siete de Agosto Subnormal|Terrazas de Ibiza|Trapiche|Venecia Subnormal|Villa Codem|Villa Julia|Villa Maria"
+      },
+      {
+        "name": "Comuna 3",
+        "neighborhoods": "Antonio Ricaurte|Brisas del Guatiquia|Brisas del Pastrana|Delicias|Dos Mil Alto|Emporio|Ferias|Guayabal I|Guayabal II|Industrial|Jorge Eliecer Gaitan|Nuevo Maizaro|Porvenir|Porvenir el Hueco|San Gregorio|San Isidro|San Isidro Bajo|San Luis|San Luis Sur|San Marcos|Santa Fe|Santa Ines|Santander|Simon Bolivar|Vainilla|Vainilla Bajo|Veinte de Julio|Villa Julia|Villa Julia Subnormal"
+      },
+      {
+        "name": "Comuna 4",
+        "neighborhoods": "Alcala|Almeria Palma Real|Altos de Okavango (Ph Esmeralda)|Antonio Villavicencio|Antonio Villavicencio Subnormal|Balcones de Pontevedra|Bambu|Barcelona|Barlovento|Bastilla|Bosque|Bosque de Palma|Bosques de Abajam|Bosques de Abajam Subnormal|Bosques de Santiago|Brisas del Valle|Calamar|Calasanz|Camino Real|Canaan|Castilla|Caudales|Cedritos|Ceiba|Ceiba A|Ceiba B|Ciudad Salitre|Consuelo|Copecal|Cristales|Delirio - Covisan|Desmontadora|Desmotadora Sector Cuatro|Desmotadora Sector Dos|Desmotadora Sector Tres|Desmotadora Sector Uno|Dos Mil|El Refugio|Emmanuel|Florencia|Forestal|Fortaleza|Gaitana|Gaitana Subnormal|Galicia|Gemelos|Girasol|Girasoles|Girasoles del Turpial|Guayabal II|Hierbabuena|Jordan|Jordan Alto|Jordan Reservado|Juanambu|Llano Grande|Madrigal|Malibu|Malvinas|Manantial|Maria II|Mi Ranchito|Milagro|Morichal|Nueva Colombia I|Nueva Colombia II|Paraiso|Parcelas del Progreso|Parque Habitacional la Esmeralda - Etapa 1|Parques de Castilla|Parques de Sevilla|Popular Olimpico|Portales de Covisan|Portales del Llano|Prados de Abajam|Prados de Castilla|Prados de Hierbabuena|Prados de Siberia|Quintas de la Esperanza|Quintas de la Esperanza Subnormal|Recreo|Recreo Sector Tres|Recreo Subnormal|Rincon de los Rosales|Rincon de Santa Helena|Rodeo Subnormal|Rosales|San Carlos Sub Normal|San Felipe|San Gerardo III|San Gerardo V|San Luis|San Luis Sur|Santa Catalina|Santa Helena|Santa Lucia|Santander|Sauces|SECOR TOTUMO NUEVA ESPERANZA Y MAR├ìA SABOGAL|Seis de Abril|Seis de Abril Subnormal|Topacio|Tulipanes|Uniportales|Vencedores|Villa Alejandra|Villa Campestre|Villa Cristina|Villa del Sol|Villa Fabiola|Villa Karina|Villa Monica|Villa Paulina|Villa Suarez|Villas de Catama|Villas del Progreso"
+      },
+      {
+        "name": "Comuna 5",
+        "neighborhoods": "Acapulco|Acapulco Subnormal|Aguas Claras|Alameda del Bosque|Almendros|Aranjuez I|Aranjuez II|Ariguani|Ay MI Llanura|Balcones de Aguas Claras|Balcones del Danubio|Bello Horizonte|Bello Horizonte Subnormal|Bifamiliar Hacaritama|Bifamiliares la Primavera|Bochica|Bosques de Morelia|Bosques de Santiago|Bosques de Vizcaya|Brisas del Ocoa Tercer Milenio|Buenos Aires|Bulevar Codem|Calasanz|Camelias|Camino del Sol|Caminos de Sevilla|Cantarrana|Carolina|Cataluña|Cataluña Subnormal|Catatumbo Subnormal|Cavivir|Ceiba|Cerro Campestre Alto|Ciudad Real|Ciudadela del Prado|Ciudadela Divino Niño|Ciudadela Divino Niño Subnormal|Ciudadela la Maria|Conquista|Danubio|Delicias|Dos Mil|Doña Luz|Duary II|Estero|Fikus|Galicia|Gaviotas|Gaviotas Subnormal|Gracielita|Guadalajara|Hacaritama|JERIC├ô|Juanambu|Kirpas|Laguna|Las Margaritas|Leticia|Macunayma|Maracos|Marco Antonio Pinilla|Maria II|Menegua|Milagro|Mirador del Llano II|Nueva Esperanza|Nueva Esperanza II|Nueva Floresta|Oasis|Pacande|Palmas de Vallarta|Parcelas de Kirpas|Parque de Canaguay|Parque Lineal Vizcaya|Popular Olimpico|Popular Olimpico Subnormal|Portal del Molino|Portales de la Primavera|Primavera|Primavera Subnormal|Quintas de Aguas Claras|Quintas de Morelia|Quintas de Santa Clara|Quintas de Toscana|Recreo|Remanso|Remansos del Llano|Reserva de Vizcaya|Rincon de la Maria|Rincon de las Colinas|Rodeo|Rodeo Subnormal|Rosita|Rosita Subnormal Cooperativa|Sabana|San Carlos|San Carlos Sub Normal|San Diego|San Felipe|San Gerardo III|San Gerardo V|San Ignacio|Santa Cecilia|Santa Cecilia Subnormal|Santa Isabel|Sector Chorillano|Sector Terminal|Sindamanoy|Sociego|Torres del Mediterraneo|Toscana|Triunfadores del Ocoa|Valles de Aragon|Villa Alejandra|Villa Encanto|Villa Helena|Villa Johanna|Villa Melida|Villa Nieves|Villa Nieves Subnormal|Villa Oriente|Villa Ortiz|Villa Samper|Villa Valeria|Villas del Alcaravan|Villavento|Vizcaya|Viña del Mar"
+      },
+      {
+        "name": "Comuna 6",
+        "neighborhoods": "Amaral|Antonio Ricaurte|Brisas del Caney|Brisas del Pastrana|Canaima|Caney|Cantarrana|Catatumbo Subnormal|Dos Mil|Dos Mil Alto|Embudo|Esperanza|Florida|Florida Baja|Florida Subnormal|Garcia Bohorquez|Guatiquia|Jorge Eliecer Gaitan|Lomonaco|Macarena|Marsella|Nogal|Nuevo Maizaro|Nuevo Ricaurte|Nuevo Ricaurte Subnormal|Oasis|Porvenir el Hueco|Retiro|San Benito|San Cristobal|San Francisco|San Marcos|Sausalito|Simon Bolivar|Teusaca|Vainilla Bajo|Villa Adriana"
+      },
+      {
+        "name": "Comuna 7",
+        "neighborhoods": "Acacias|Aguas Claras|Alborada|Alborada Baja|Alborada Subnormal|Altagracia|Balcones de Gratamira|Barcelona Veredal II|Bosques de los Centauros|Bosques de Rosablanca|Brisas de la Esperanza|Brisas del Buque|Bulevar Codem|Cabaña|Carulu|Casibarito|Casibarito Sec Villa Lucero|Cecilia Subnormal|Centauros|Cerezos|Ciudadela Centauros|Comuneros|Comuneros Subnormal|Coralina|Diamante|Embudo|Esperanza|Esperanza 2001|Esperanza Subnormal|Esperanza Subnormal Sector Dos|Esperanza Subnormal Sector Uno|Gran Airico|Guayuriba|Hacienda Rosa Blanca|Jardin|Jardin Subnormal|Jose Otter|Juan Pablo II|Juan Pablo II Subnormal|Leon XIII Sector Norte|Leon XIII Sector Sur|Madeira|Maporal|Montearroyo|Mp1-Mp2-Mp3|Nuevo Ricaurte|O&l|Ocoa I|Palmar|Parcelacion Balmoral|Parcelacion San Carlos|Parques de la Calleja|Piamonte|Plenavida|Portal de Casibare|Portales de Gratamira|Portales de la Alameda|Prados de Mavicure|Primavera Urbana|Primero de Mayo|Quintas de las Acacias|Quintas de San Fernando|Refugio|Remansos de Rosa Blanca|Reserva|Rincon de Casibarito|Rincon de las Acacias|Rosa Blanca|Rosa Blanca Oriental|Rosalinda|Rosita|Rosita Subnormal|Rosita Subnormal Cooperativa|San Cayetano|San Sebastian|Santa Ana|Santa Maria|Santa Maria del Buque|Santa Marta|Sector Chorillano|Serrania|Sesquicentenario|Sociego|Torres de San Juan|Vega|Villa Bolivar|Villa Claudia|Villa del Palmar|Villa Hermosa|Villa Humberto|Villas del Paraiso"
+      },
+      {
+        "name": "Comuna 8",
+        "neighborhoods": "Alamos Santa Rosa|Alamos Sur|Alpes|Altamira|Altos de Guatape|Americas|Araguaney|Araguaney Subnormal|Bosques de Manuel Alejandro|Brisas de Caño Grande|Buenos Aires Sector Americas|Caminos de Montecarlo|Campo Alegre|Casera de Santillana|Catumare|Cañito|Ciudad del Campo|Cuadro|Divino Niño|Divino Niño Subnormal|Florida|Gardenias de Montecarlo|Guaduales|Guatape I|Guatape II|Guayabo|Hacienda Rosa Blanca|Heroes|Isla|Islita|La Union|Leon XIII Sector Norte|Leon XIII Sector Sur|Llano Lindo|Loma Azul|Loma Linda|Loma Linda Montecarlo|Maranatha|Margaritas|Maria Paz|Monte Real|Monte Verde|Montecarlo|Montecarlo Alto|Montecarlo Avenida|Montecarlo Subnormal|Montecarlo Tercer Sector|Mp1-Mp2-Mp3|Multifamiliar de Baja Altura 3 Cond Alana|Nueva Era Amor y Vida|Nueva Jerusalen|Nuevo Amanecer|Nuevo Amanecer Subnormal|Nuevo Horizonte|O&l|Parcelacion Caracoli|Playa Rica|Portales de Nuevo Horizonte|Portales de San Jorge|Pradera|Prados de Caño Grande|Prados de Caño Grande Subnormal|Puente Caido|Quintas de Montecarlo|Quintas de San Jorge|Remanente de la Finca la Cabaña|Rincon de Alamos|Rincon de las Margaritas|Rochela|Rochela Subnormal|Rochela Subnormal Sector Dos|Rochela Subnormal Sector Uno|Rubi|San Cayetano|San Jorge Etapa IV|San Jorge III|San Jorge V|Santa Librada|Santillana del Llano|Sector Palmar|Serramonte|Teusaquillo|Tigana|Urbanizacion San Jorge|Villa del Rio|Villa del Rio II|Villa del Rio Subnormal|Villa Lorena|Villa Marina|Villa Milena|Villa Oriente|Villa Sonia|Villa Union|Villa Valero|Villas del Progreso"
+      },
+      {
+        "name": "Comuna 9",
+        "neighborhoods": "Alcaravan|Atlantida|Balcones de Brasilia|Bosques de la Rivera 1 y 2|Bosques de la Rivera 3|Brasilia|Brisas del Ocoa|Cambulos|Camelia I|Camelia IV|Charrascal|Ciudad Jardin|Ciudad Porfia|Ciudad Porfia Subnormal|Cucharon|Darien|El Palmar|Gramalote|Habitat|La Aldea|La Nohora|La Nohora Subnormal|Las Palmas|Madrid|Maporita|Mariana|Miramar|Piedemonte|Pinares de Oriente|Rincon de las Lomas|Riviera|Saman de la Rivera|San Agustin|San Bernardino|San Cipriano|Sector la Playa de Ciudad Porfia|Villa Juliana|Villa Luciana|Villas de Paz|Villas del Alcaravan 1|Villas del Lago|Villas del Lago Subnormal|Villas del Ocoa"
+      },
+      {
+        "name": "Comuna 10",
+        "neighborhoods": "Aguas Arriba|Amistad|Brillante Subnormal|Brisas de Apiay|Ciudadela Carlos Javier Savogal|Ciudadela San Antonio|El Brillante|La Antonia|Los Lagos|Maizaro|Quintas de Rubiales|Reliquia|RELIQUIA LA UNI├ôN (BETTY CAMACHO)|Reliquia Subnormal Sector Dos|Reliquia Subnormal Sector Uno|San Diego|Trece de Mayo|Villa Marina|Villas del Tunal"
+      }
+    ]
+  },
+  {
+    "municipality": "25290",
+    "division": "Comuna",
+    "source": "Alcaldía de Fusagasugá (datos.gov.co, qegj-5qiz)",
+    "source_date": "2026-10-28",
+    "zones": [
+      {
+        "name": "Comuna Centro",
+        "neighborhoods": "Barrio Centro|Barrio Emilio Sierra|Barrio Luxemburgo|Barrio Olaya|Barrio Potosí|Barrio Santander"
+      },
+      {
+        "name": "Comuna Norte",
+        "neighborhoods": "Barrio Altos del Prado|Barrio Carlos Lleras|Barrio Ciudadela Campestre Villa Natalia|Barrio Ciudadela Campestre Villa Natalia II|Barrio El Edén|Barrio El Lucero|Barrio El Porvenir Asbembapor (Norte)|Barrio El Progreso|Barrio El Rosal|Barrio Gaitán|Barrio Gaitán II Etapa|Barrio Gaitán III Etapa (Andalucía)|Barrio José Antonio Galán|Barrio La Cabaña|Barrio La Esmeralda I Etapa|Barrio La Esmeralda II Etapa|Barrio La Esperanza|Barrio La Florida|Barrio La Independencia|Barrio La Nueva Esperanza|Barrio La Palma|Barrio La Sultana|Barrio La Victoria|Barrio Las Margaritas|Barrio Los Andes|Barrio Los Fundadores|Barrio Los Guaduales|Barrio Mi Tesoro|Barrio Monteverde|Barrio Nueva Jerusalén|Barrio San Antonio|Barrio San Diego II|Barrio Santa Librada|Barrio Simón Bolivar|Barrio Villa Armerita|Barrio Villa Luz|Barrio Villa Rosalia"
+      },
+      {
+        "name": "Comuna Occidental",
+        "neighborhoods": "Barrio Antiguo Balmoral|Barrio Bonanza|Barrio Ciudadela Cootransfusa|Barrio Ciudalcampo|Barrio Cucharal Urbano|Barrio El Caney|Barrio El Caribe|Barrio El Comboy|Barrio El Encanto|Barrio El Manantial|Barrio El Portal de San José|Barrio Fontanar|Barrio La Marsella|Barrio Mandalay|Barrio Manila|Barrio Manila sector Camino al Cuja|Barrio Nuevo Balmoral I Sector|Barrio Nuevo Balmoral II Sector|Barrio Piedra Grande|Barrio Porvenir (La Salle)|Barrio Quinta Balmoral|Barrio Sabaneta|Barrio San Jorge|Barrio San Mateo|Barrio Santa Anita|Barrio Santa Clara|Barrio Triángulo de Desarrollo|Barrio Valencia|Barrio Villa Adriana|Barrio Villa Country|Barrio Villa Lenny|Barrio Villa María"
+      },
+      {
+        "name": "Comuna Oriental",
+        "neighborhoods": "Barrio Altos de Pekín|Barrio Antonio Nariño|Barrio Bella Vista I Sector|Barrio Bella Vista II Sector|Barrio Bosque Bonnet|Barrio Bosques del Marquez|Barrio Cedritos|Barrio Coburgo|Barrio El Naranjal|Barrio El Tejar|Barrio La Alejandra|Barrio La Palma Etapa I|Barrio La Palma Etapa II|Barrio La Palma Etapa III|Barrio Los Robles|Barrio Los Sauces|Barrio Pekin I Sector|Barrio Pekin II Sector|Barrio Pekin IV Sector|Barrio Santa María de los Ángeles|Barrio Villa Aranzazu|Barrio Villa de los Sutagaos"
+      },
+      {
+        "name": "Comuna Sur Occidental",
+        "neighborhoods": "Barrio 15 de mayo|Barrio Caminos de Llano Largo (San Francisco)|Barrio Ciudad Jardín (La Venta)|Barrio Eben Ezer|Barrio El Recreo|Barrio La Gran Colombia|Barrio La Pampa|Barrio La Venta|Barrio Leidy Di|Barrio Llano Largo III Sector|Barrio Llano Verde|Barrio Los Cámbulos|Barrio Los Girasoles|Barrio Villa Celeste|Barrio Villa Patricia - San Marcos"
+      },
+      {
+        "name": "Comuna Sur Oriental",
+        "neighborhoods": "Barrio Aires del QuininÍ|Barrio Akropolis|Barrio Balmoral|Barrio Bosques del Oriente Etapas I y II|Barrio Brisas del Quininí|Barrio Camino Real I Etapa|Barrio Camino Real II y III Etapa|Barrio Contigo, Con todo|Barrio El Mirador|Barrio El Vergel|Barrio Florida Blanca|Barrio Fusacatán|Barrio Jaime Pardo Leal|Barrio La Glorieta|Barrio La Macarena|Barrio Las Américas|Barrio Las Delicias|Barrio Los Comuneros|Barrio Los Sauces Bajo|Barrio Lusitania|Barrio Pedro Pablo Bello|Barrio Popular Obrero|Barrio Prados de Altagracia|Barrio Prados de Bethel I Etapa|Barrio Prados de Bethel II Etapa|Barrio Reserva de Bethel|Barrio San Fernando|Barrio Santa Bárbara|Barrio Santa Rosa|Barrio Santo Domingo|Barrio Toluca|Barrio Villa Lady"
+      }
+    ]
+  }
+]

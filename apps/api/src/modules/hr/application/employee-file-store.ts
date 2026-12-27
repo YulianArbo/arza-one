@@ -2,7 +2,7 @@ import { FILE_ITEMS, type FileEntry, type FileItem, type FileResult } from '@arz
 
 import type { HrFileSupport } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { bogotaToday, catalogLabels } from '../../core/index.js';
+import { bogotaToday, catalogLabels, fromCalendarDate, toCalendarDate } from '../../core/index.js';
 import {
   fileEntries,
   fileTally,
@@ -62,6 +62,23 @@ async function requirementsOf(
   return { notApplicable, extras };
 }
 
+async function expirationsOf(tx: TenantTransaction, employeeId: string) {
+  const supports = await tx.hrFileSupport.findMany({
+    where: {
+      employeeId,
+      state: { in: CURRENT_SUPPORT_STATES },
+      expiresOn: { not: null },
+      deletedAt: null,
+    },
+    select: { item: true, expiresOn: true },
+  });
+  return new Map(
+    supports.flatMap(({ item, expiresOn }) =>
+      expiresOn === null ? [] : [[item, toCalendarDate(expiresOn)] as const],
+    ),
+  );
+}
+
 async function loadFileContext(tx: TenantTransaction, owner: FileOwner): Promise<FileContext> {
   const labels = await catalogLabels(tx, EXTRA_FILE_ITEMS);
   const rows = await tx.hrFileChecklistItem.findMany({
@@ -71,6 +88,7 @@ async function loadFileContext(tx: TenantTransaction, owner: FileOwner): Promise
     origin: owner.origin,
     requirements: await requirementsOf(tx, owner, labels),
     rows,
+    expirations: await expirationsOf(tx, owner.id),
     extraLabels: labels,
   };
 }
@@ -162,14 +180,17 @@ export async function addSupport(
     readonly state: 'in_review' | 'received';
     /** Quién subió el archivo, si no es quien lo registra (B51, E5.2). */
     readonly uploadedBy?: string;
+    /** Vencimiento del soporte, si tiene (B52). */
+    readonly expiresOn?: string | null;
   },
 ): Promise<void> {
   const decided = support.state === 'received';
-  const { uploadedBy, ...row } = support;
+  const { uploadedBy, expiresOn = null, ...row } = support;
   await tx.hrFileSupport.create({
     data: {
       tenantId: actor.tenantId,
       ...row,
+      expiresOn: expiresOn === null ? null : fromCalendarDate(expiresOn),
       uploadedBy: uploadedBy ?? actor.userId,
       uploadedAt: actor.at,
       decidedBy: decided ? actor.userId : null,

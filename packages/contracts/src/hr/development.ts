@@ -134,19 +134,25 @@ export const trainingSchema = z.object({
 });
 export const trainingListResponseSchema = z.object({ data: z.array(trainingSchema) });
 
-export const saveTrainingSchema = z.strictObject({
-  title: textSchema(3, 200),
-  kind: trainingKindSchema,
-  scheduled_on: dateSchema,
-  hours: trainingHoursSchema,
-  facilitator: optionalText(200),
-  description: optionalText(2000),
-  employee_ids: z
-    .array(idSchema)
-    .min(1, 'Seleccione al menos una persona.')
-    .max(500)
-    .refine((ids) => new Set(ids).size === ids.length, 'Hay personas repetidas.'),
-});
+export const saveTrainingSchema = z
+  .strictObject({
+    title: textSchema(3, 200),
+    kind: trainingKindSchema,
+    scheduled_on: dateSchema,
+    hours: trainingHoursSchema,
+    facilitator: optionalText(200),
+    description: optionalText(2000),
+    employee_ids: z
+      .array(idSchema)
+      .max(500)
+      .refine((ids) => new Set(ids).size === ids.length, 'Hay personas repetidas.')
+      .default([]),
+    all_active: z.boolean().default(false).describe('Convoca a todos los colaboradores activos'),
+  })
+  .refine((training) => training.all_active !== training.employee_ids.length > 0, {
+    path: ['employee_ids'],
+    message: 'Seleccione al menos una persona.',
+  });
 
 export const recordAttendanceSchema = z
   .strictObject({

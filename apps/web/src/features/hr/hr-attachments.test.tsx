@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { AbsencesAdmin } from './hr-admin-absences';
 import { DevelopmentAdmin } from './hr-admin-development';
@@ -57,27 +58,11 @@ function stored(status: string) {
   };
 }
 
-const EMPLOYEE = {
-  id: B36_ID(1),
-  name: 'Ana Prueba',
-  position: { id: B36_ID(3), name: 'Analista' },
-  hire_date: '2025-11-19',
-  contract_type: 'indefinite',
-  work_mode: 'on_site',
-  status: 'active',
-  origin: 'hiring',
-  user_id: B36_ID(1),
-  candidate_id: null,
-  has_photo: false,
-  site: null,
-  version: 2,
-};
-
 function serve(fileStatus: string, routes: object): SentRequest[] {
   return mockApi({
     'GET /v1/auth/session': () => json(SESSION),
     'GET /v1/me/permissions': () => json(permissionsOf(HR)),
-    'GET /v1/hr/employees': () => json({ data: [EMPLOYEE] }),
+    ...searchRoute(B36_ID(1)),
     'POST /v1/files': () => json(LINK, 201),
     'PUT /v1/files/uploads/soporte': () => noContent(),
     'GET /v1/files': () => json({ data: [stored(fileStatus)] }),
@@ -111,7 +96,7 @@ async function fillAbsence(): Promise<HTMLElement> {
     </Screen>,
   );
   const dialog = await openDialog('Registrar ausencia');
-  await userEvent.selectOptions(await within(dialog).findByLabelText('Colaborador'), B36_ID(1));
+  await pickEmployee(dialog);
   await userEvent.selectOptions(await within(dialog).findByLabelText('Tipo'), 'INCAPACIDAD');
   await userEvent.upload(within(dialog).getByLabelText('Soporte (opcional): PDF o imagen'), PDF);
   return dialog;

@@ -1,25 +1,23 @@
 'use client';
 
 import {
+  REPORTS,
   exportBatchListResponseSchema,
   financePeriodListResponseSchema,
   type ExportBatch,
   type FinancePeriod,
 } from '@arza/contracts';
-import { Badge, Button, Card, CardContent, CardHeader, CardTitle, SimpleTable } from '@arza/ui';
-import { Download } from 'lucide-react';
+import { Badge, Card, CardContent, CardHeader, CardTitle, SimpleTable } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDateTime } from '../../lib/format/date-time';
 import { useApiClient } from '../../lib/api/api-provider';
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { formatPesos } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import { ActionButton, monthLabel, useLedgerAction, useLedgerQuery } from './ledger-ui';
+import { ActionButton, LEDGER_KEY, monthLabel, useLedgerQuery } from './ledger-ui';
 
 // Cierre de periodo y exportación contable (B32). Al cerrar un mes se genera su archivo definitivo
 // y nada con fecha en ese mes vuelve a cambiar. Un mes abierto se exporta como preliminar. Formato
@@ -32,13 +30,47 @@ export function ClosingPanel(): JSX.Element {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Cierre y exportación contable"
-        description="Cierre los meses terminados y entregue al Contador el archivo del mes (CSV, pendiente de validar su formato)."
+        description="Cierre los meses terminados y entregue al Contador el archivo del mes. El CSV para el software contable está pendiente de validar."
       />
       <QueryState query={periods} loadingLabel="Cargando los meses">
         {(result) => <PeriodTable periods={result.data} />}
       </QueryState>
+      <FinanceReportsCard />
       {can('finance.export') ? <BatchList /> : null}
     </div>
+  );
+}
+
+const FINANCE_REPORTS = [
+  'income',
+  'expenses',
+  'petty_cash',
+  'costs',
+  'budget',
+  'reconciliations',
+] as const;
+
+/** Los reportes de Finanzas reunidos; cada uno está también en su pantalla. */
+function FinanceReportsCard(): JSX.Element {
+  const { can } = usePermissions();
+  const reports = FINANCE_REPORTS.filter((report) => can(REPORTS[report].permission));
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Reportes financieros en Excel</CardTitle>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-3">
+        <p className="text-sm text-muted-foreground">
+          El balance general y el estado de resultados los genera el software contable: la
+          plataforma no lleva la contabilidad por partida doble.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {reports.map((report) => (
+            <ReportExport key={report} report={report} label={REPORTS[report].title} />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -64,6 +96,7 @@ function PeriodTable({ periods }: { readonly periods: readonly FinancePeriod[] }
 function PeriodActions({ period }: { readonly period: FinancePeriod }): JSX.Element {
   const api = useApiClient();
   const { can } = usePermissions();
+  const kind = period.status === 'closed' ? 'definitivo' : 'preliminar';
   return (
     <div className="flex flex-wrap gap-2">
       {period.closable && can('finance.period.close') ? (
@@ -76,44 +109,15 @@ function PeriodActions({ period }: { readonly period: FinancePeriod }): JSX.Elem
           }
         />
       ) : null}
-      {can('finance.export') ? <ExportButton period={period} /> : null}
-    </div>
-  );
-}
-
-function ExportButton({ period }: { readonly period: FinancePeriod }): JSX.Element {
-  const api = useApiClient();
-  const action = useLedgerAction<undefined, DownloadedFile>(
-    (_args, csrfToken) =>
-      api.download('/v1/finance/exports/accounting', {
-        body: { period: period.period },
-        csrfToken,
-      }),
-    save,
-  );
-  const kind = period.status === 'closed' ? 'definitivo' : 'preliminar';
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
+      <ReportExport
+        report="accounting"
         size="sm"
-        variant="outline"
-        aria-label={`Exportar ${kind} del mes ${monthLabel(period.period)}`}
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {action.pending ? 'Exportando…' : `Exportar ${kind}`}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
+        label="Exportar"
+        ariaLabel={`Exportar ${kind} del mes ${monthLabel(period.period)}`}
+        start={{ period: period.period }}
+        csv={(month) => ({ path: '/v1/finance/exports/accounting', body: { period: month } })}
+        invalidate={[LEDGER_KEY]}
+      />
     </div>
   );
 }

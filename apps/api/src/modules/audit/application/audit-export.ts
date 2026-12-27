@@ -5,33 +5,58 @@ import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { toCsv } from '../domain/audit-csv.js';
+import { reportFile, type ReportTable } from '../../core/index.js';
 import { auditEventsForExport, auditWhere } from '../infrastructure/audit-store.js';
 import { exportTooLarge, recordAuditAccess, usedFilters } from './audit-record.js';
 import { auditEventViews } from './audit-views.js';
 
-const HEADER = [
-  'posicion',
-  'fecha_utc',
-  'tipo_actor',
-  'actor_id',
-  'actor_numero',
-  'actor_correo',
-  'accion',
-  'tipo_registro',
-  'registro_id',
-  'resultado',
-  'cambios',
-  'ip',
-  'correlacion',
-  'hash',
+const COLUMNS = [
+  { header: 'Posición', kind: 'number' },
+  { header: 'Fecha y hora', kind: 'datetime' },
+  { header: 'Quién' },
+  { header: 'Correo' },
+  { header: 'Número de cuenta' },
+  { header: 'Acción' },
+  { header: 'Tipo de registro' },
+  { header: 'Registro' },
+  { header: 'Resultado' },
+  { header: 'Cambios' },
+  { header: 'Dirección IP' },
+  { header: 'Correlación' },
+  { header: 'Huella' },
 ] as const;
 
-export interface AuditCsv {
-  readonly fileName: string;
-  readonly content: string;
+const ACTORS = { user: 'Persona', system: 'Sistema', anonymous: 'Sin sesión' } as const;
+
+const RESULTS = { success: 'Exitoso', denied: 'Denegado', failure: 'Fallido' } as const;
+
+const FILTER_NAMES: Readonly<Record<string, string>> = {
+  from: 'desde',
+  to: 'hasta',
+  actor_id: 'persona',
+  action: 'acción',
+  entity_type: 'tipo de registro',
+  entity_id: 'registro',
+  result: 'resultado',
+};
+
+/** Los filtros en palabras; las fechas, en hora de Colombia. */
+function filterText(scope: Readonly<Record<string, unknown>>): string {
+  const parts = Object.entries(scope).map(([key, value]) => {
+    const shown =
+      key === 'from' || key === 'to' ? AT.format(new Date(String(value))) : String(value);
+    return `${FILTER_NAMES[key] ?? key} ${shown}`;
+  });
+  return parts.length === 0 ? 'sin filtros' : parts.join(', ');
 }
+
+const AT = new Intl.DateTimeFormat('es-CO', {
+  timeZone: 'America/Bogota',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
 
 /**
  * Exportación de la auditoría (audit.event.export, numeral 13.2). Queda en aud_exports y en la
@@ -49,7 +74,7 @@ export class AuditExportUseCase {
     principal: Principal,
     filter: AuditExportRequest,
     meta: RequestMeta,
-  ): Promise<AuditCsv> {
+  ): Promise<ExcelFile> {
     const now = this.clock.now();
     return this.database.withTenant(principal, async (tx) => {
       const events = await auditEventsForExport(tx, auditWhere(filter), AUDIT_EXPORT_MAX_ROWS);
@@ -74,37 +99,36 @@ export class AuditExportUseCase {
           changes: { scope, row_count: events.length },
         },
       );
-      return { fileName: fileNameAt(now), content: await this.csvOf(tx, events) };
+      return reportFile(
+        tx,
+        { principal, meta, at: now },
+        { key: 'audit', filters: filterText(scope), table: await tableOf(tx, events) },
+      );
     });
   }
+}
 
-  private async csvOf(
-    tx: TenantTransaction,
-    events: Parameters<typeof auditEventViews>[1],
-  ): Promise<string> {
-    const views = await auditEventViews(tx, events);
-    const rows = views.map((event) => [
-      event.seq,
+async function tableOf(
+  tx: TenantTransaction,
+  events: Parameters<typeof auditEventViews>[1],
+): Promise<ReportTable> {
+  const views = await auditEventViews(tx, events);
+  return {
+    columns: COLUMNS,
+    rows: views.map((event) => [
+      String(event.seq),
       event.occurred_at,
-      event.actor.kind,
-      event.actor.id,
-      event.actor.account_number,
+      event.actor.display_name ?? ACTORS[event.actor.kind],
       event.actor.email,
+      event.actor.account_number,
       event.action,
       event.entity_type,
       event.entity_id,
-      event.result,
+      RESULTS[event.result],
       JSON.stringify(event.changes),
       event.ip,
       event.correlation_id,
       event.hash,
-    ]);
-    return toCsv(HEADER, rows);
-  }
-}
-
-/** auditoria-2026-10-09T1530Z.csv: la hora va en UTC, como en el archivo. */
-function fileNameAt(now: Date): string {
-  const stamp = now.toISOString().slice(0, 16).replaceAll(':', '');
-  return `auditoria-${stamp}Z.csv`;
+    ]),
+  };
 }

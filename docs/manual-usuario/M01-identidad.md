@@ -34,7 +34,7 @@
 
 1. Entre a Administración › Revisión de accesos.
 2. Revise roles, segundo factor y cuentas sin uso en 60 días.
-3. Descargue el CSV o imprímalo como evidencia y retire lo que sobre.
+3. Pulse «Exportar a Excel» y guarde el archivo como evidencia y retire lo que sobre.
 
 ## Bueno saber
 

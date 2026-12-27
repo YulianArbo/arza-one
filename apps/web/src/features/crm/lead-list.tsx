@@ -52,7 +52,7 @@ function LeadRow({ lead }: { readonly lead: LeadSummary }): JSX.Element {
         </p>
       </TableCell>
       <TableCell>{lead.email ?? lead.phone ?? '—'}</TableCell>
-      <TableCell>{lead.source.label}</TableCell>
+      <TableCell>{lead.other_detail ?? lead.source.label}</TableCell>
       <TableCell>{lead.owner?.name ?? '—'}</TableCell>
       <TableCell>{formatDate(bogotaToday(new Date(lead.created_at)))}</TableCell>
       <TableCell>
@@ -77,6 +77,7 @@ function Filters({ onApply }: { readonly onApply: (filters: LeadFilters) => void
       <FormField
         id="buscar-prospecto"
         label="Buscar por código, nombre o empresa"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -85,6 +86,7 @@ function Filters({ onApply }: { readonly onApply: (filters: LeadFilters) => void
       <SelectField
         id="estado-prospecto"
         label="Estado"
+        required={false}
         options={STATUS_OPTIONS}
         value={values.status}
         onChange={(event) => {

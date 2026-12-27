@@ -14,7 +14,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 import { CodeStep, SIGNATURE_KEY, SignStep } from './signature-steps';
 
 // La página de firma (B25, numeral 16.3): quien firma por el cliente la abre desde el enlace de su

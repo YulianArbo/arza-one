@@ -57,13 +57,13 @@ for (const theme of ['light', 'dark'] as const) {
       });
     }
 
-    test('la portada de Compras lleva al inventario de activos', async ({ page }) => {
+    test('el menú de Compras lleva al inventario de activos', async ({ page }) => {
       await useTheme(page, theme);
       await mockApi(page, API);
       await page.goto('/app/compras');
       await page
-        .getByRole('main')
-        .getByRole('link', { name: /^Activos/u })
+        .getByRole('navigation', { name: 'Menú principal' })
+        .getByRole('link', { name: 'Activos' })
         .click();
       await expect(page.getByRole('heading', { name: 'Activos', level: 1 })).toBeVisible();
       await expect(page.getByText('Comodato CT-ADM-001-2026-0001 firmado')).toBeVisible();

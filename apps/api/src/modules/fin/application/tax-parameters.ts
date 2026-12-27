@@ -1,36 +1,27 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type {
-  CreateTaxParameterVersionRequest,
+  TaxGroup,
   TaxParameterHistoryResponse,
   TaxParameterSummary,
   TaxParameterVersion,
+  TaxUnit,
 } from '@arza/contracts';
 
 import type { FinTaxParameter } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
-import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
-import {
-  bogotaToday,
-  currentAndScheduled,
-  fromCalendarDate,
-  previousValidTo,
-  toCalendarDate,
-  validFromProblem,
-} from '../../core/index.js';
+import { bogotaToday, currentAndScheduled, toCalendarDate } from '../../core/index.js';
 import { peopleById } from '../../iam/index.js';
-import { taxLabelRequired, taxParameterUnknown, taxValidFromInvalid } from './fin-messages.js';
+import { taxParameterUnknown } from './fin-messages.js';
 
-// Parámetros tributarios vigentes (numeral 12.4; B23). Como los parámetros del núcleo, un cambio
-// nunca sobrescribe: crea una vigencia nueva, cierra la anterior el día antes y deja auditoría con
-// la tarifa anterior y la nueva. Los registra el Contador (o Finanzas); las cotizaciones leen la
-// tarifa vigente con taxRatesOn.
+// Parámetros tributarios y laborales vigentes (numeral 12.4; B23 y B52). Aquí se consultan; los
+// cambios están en tax-parameter-changes.ts. Solo un valor autorizado rige. Las cotizaciones leen
+// la tarifa vigente con taxRatesOn, que entrega únicamente el grupo del IVA: un salario o una
+// retención nunca puede aparecer como impuesto de una cotización.
 
-interface Dated {
+export interface Dated {
   readonly row: FinTaxParameter;
   readonly validFrom: string;
   readonly validTo: string | null;
@@ -44,38 +35,59 @@ function dated(row: FinTaxParameter): Dated {
   };
 }
 
-/** Vigencias de cada clave, de la más reciente a la más antigua. */
-async function versionsByKey(tx: TenantTransaction, key?: string): Promise<Map<string, Dated[]>> {
+/** Valores de cada clave, del más reciente al más antiguo, en cualquier estado. */
+export async function versionsByKey(
+  tx: TenantTransaction,
+  where: { readonly key?: string; readonly groupKey?: TaxGroup } = {},
+): Promise<Map<string, Dated[]>> {
   const rows = await tx.finTaxParameter.findMany({
-    where: { ...(key === undefined ? {} : { key }), deletedAt: null },
-    orderBy: [{ key: 'asc' }, { validFrom: 'desc' }],
+    where: { ...where, deletedAt: null },
+    orderBy: [{ key: 'asc' }, { validFrom: 'desc' }, { createdAt: 'desc' }],
   });
   const byKey = new Map<string, Dated[]>();
   for (const row of rows) byKey.set(row.key, [...(byKey.get(row.key) ?? []), dated(row)]);
   return byKey;
 }
 
-/** La tarifa como texto con dos decimales: «19.00». */
-function rateText(row: FinTaxParameter): string {
-  return row.rate.toFixed(2);
+export function approvedOf(versions: readonly Dated[]): Dated[] {
+  return versions.filter(({ row }) => row.status === 'approved');
 }
 
-async function viewOf(tx: TenantTransaction, versions: readonly Dated[]) {
-  const ids = versions.flatMap(({ row }) => (row.createdBy === null ? [] : [row.createdBy]));
-  const people = await peopleById(tx, ids);
-  return (version: Dated): TaxParameterVersion => {
-    const person = version.row.createdBy === null ? undefined : people.get(version.row.createdBy);
-    return {
-      id: version.row.id,
-      rate: rateText(version.row),
-      valid_from: version.validFrom,
-      valid_to: version.validTo,
-      legal_basis: version.row.legalBasis,
-      created_at: version.row.createdAt.toISOString(),
-      created_by:
-        person === undefined ? null : { id: person.id, name: person.displayName ?? person.email },
-    };
+/** El valor como texto, con dos decimales o los que tenga: «19.00», «0.522». */
+export function rateText(row: FinTaxParameter): string {
+  return row.rate.toFixed(Math.max(2, row.rate.decimalPlaces()));
+}
+
+/** Quien cargó el valor. Las tarifas anteriores a B52 solo tienen el autor de la fila. */
+export function proposerOf(row: FinTaxParameter): string | null {
+  return row.proposedBy ?? row.createdBy;
+}
+
+async function viewOf(tx: TenantTransaction, viewerId: string, versions: readonly Dated[]) {
+  const ids = versions.flatMap(({ row }) => [proposerOf(row), row.decidedBy]);
+  const people = await peopleById(tx, [...new Set(ids.filter((id) => id !== null))]);
+  const personOf = (id: string | null): { id: string; name: string } | null => {
+    const person = id === null ? undefined : people.get(id);
+    return person === undefined
+      ? null
+      : { id: person.id, name: person.displayName ?? person.email };
   };
+  return ({ row, validFrom, validTo }: Dated): TaxParameterVersion => ({
+    id: row.id,
+    rate: rateText(row),
+    valid_from: validFrom,
+    valid_to: validTo,
+    legal_basis: row.legalBasis,
+    status: row.status as TaxParameterVersion['status'],
+    tentative: row.tentative,
+    created_at: row.createdAt.toISOString(),
+    created_by: personOf(proposerOf(row)),
+    mine: proposerOf(row) === viewerId,
+    decided_at: row.decidedAt?.toISOString() ?? null,
+    decided_by: personOf(row.decidedBy),
+    decision_note: row.decisionNote,
+    version: row.version,
+  });
 }
 
 /** Tarifa vigente de un impuesto en una fecha: su nombre y la tarifa con dos decimales. */
@@ -85,14 +97,14 @@ export interface TaxRate {
   readonly rate: string;
 }
 
-/** Los impuestos con tarifa vigente en la fecha, por clave. Los demás módulos usan este. */
+/** Los impuestos de venta (IVA) con tarifa vigente en la fecha. Los demás módulos usan este. */
 export async function taxRatesOn(
   tx: TenantTransaction,
   date: string,
 ): Promise<Map<string, TaxRate>> {
   const rates = new Map<string, TaxRate>();
-  for (const [key, versions] of await versionsByKey(tx)) {
-    const { current } = currentAndScheduled(versions, date);
+  for (const [key, versions] of await versionsByKey(tx, { groupKey: 'vat' })) {
+    const { current } = currentAndScheduled(approvedOf(versions), date);
     if (current !== null) {
       rates.set(key, { key, label: current.row.label, rate: rateText(current.row) });
     }
@@ -100,10 +112,10 @@ export async function taxRatesOn(
   return rates;
 }
 
-/** Nombre de cada impuesto, aunque hoy no tenga tarifa vigente. */
+/** Nombre de cada impuesto de venta, aunque hoy no tenga tarifa vigente. */
 export async function taxLabels(tx: TenantTransaction): Promise<Map<string, string>> {
   const labels = new Map<string, string>();
-  for (const [key, versions] of await versionsByKey(tx)) {
+  for (const [key, versions] of await versionsByKey(tx, { groupKey: 'vat' })) {
     const latest = versions[0];
     if (latest !== undefined) labels.set(key, latest.row.label);
   }
@@ -120,115 +132,35 @@ export class TaxParametersUseCase {
   async list(principal: Principal): Promise<TaxParameterSummary[]> {
     const today = bogotaToday(this.clock.now());
     return this.database.withTenant(principal, async (tx) => {
-      const summaries: TaxParameterSummary[] = [];
-      for (const [key, versions] of await versionsByKey(tx)) {
-        const view = await viewOf(tx, versions);
-        const { current, scheduled } = currentAndScheduled(versions, today);
-        summaries.push({
-          key,
-          label: versions[0]?.row.label ?? key,
-          current: current === null ? null : view(current),
-          scheduled: scheduled === null ? null : view(scheduled),
-        });
-      }
-      return summaries;
+      const byKey = await versionsByKey(tx);
+      const view = await viewOf(tx, principal.userId, [...byKey.values()].flat());
+      return [...byKey.values()].flatMap((versions) => {
+        const latest = versions[0]?.row;
+        if (latest === undefined) return [];
+        const { current, scheduled } = currentAndScheduled(approvedOf(versions), today);
+        const pending = versions.filter(({ row }) => row.status === 'proposed').reverse();
+        return [
+          {
+            key: latest.key,
+            label: latest.label,
+            group: latest.groupKey as TaxGroup,
+            unit: latest.unit as TaxUnit,
+            annual: latest.annual,
+            current: current === null ? null : view(current),
+            scheduled: scheduled === null ? null : view(scheduled),
+            pending: pending.map(view),
+          },
+        ];
+      });
     });
   }
 
   async history(principal: Principal, key: string): Promise<TaxParameterHistoryResponse> {
     return this.database.withTenant(principal, async (tx) => {
-      const versions = (await versionsByKey(tx, key)).get(key);
+      const versions = (await versionsByKey(tx, { key })).get(key);
       if (versions === undefined) throw taxParameterUnknown();
-      const view = await viewOf(tx, versions);
+      const view = await viewOf(tx, principal.userId, versions);
       return { key, label: versions[0]?.row.label ?? key, data: versions.map(view) };
     });
   }
-
-  /** Vigencia nueva de un impuesto; si la clave es nueva, exige su nombre. */
-  async createVersion(
-    principal: Principal,
-    input: CreateTaxParameterVersionRequest,
-    meta: RequestMeta,
-  ): Promise<void> {
-    const at = this.clock.now();
-    await this.database.withTenant(principal, async (tx) => {
-      const [latest] = (await versionsByKey(tx, input.key)).get(input.key) ?? [];
-      const label = input.label ?? latest?.row.label;
-      if (label === undefined) throw taxLabelRequired();
-      const problem = validFromProblem(
-        input.valid_from,
-        bogotaToday(at),
-        latest?.validFrom ?? null,
-      );
-      if (problem !== null) throw taxValidFromInvalid(problem);
-      const previousTo = await closePrevious(tx, latest, input.valid_from);
-      const created = await tx.finTaxParameter.create({
-        data: {
-          tenantId: principal.tenantId,
-          key: input.key,
-          label,
-          rate: input.rate,
-          validFrom: fromCalendarDate(input.valid_from),
-          legalBasis: input.legal_basis,
-        },
-      });
-      const change = { created, previous: latest?.row ?? null, previousTo };
-      await recordTaxChange(tx, { principal, meta, at }, change);
-    });
-  }
-}
-
-/** Cierra la vigencia anterior el día antes de la nueva; la anterior queda intacta. */
-async function closePrevious(
-  tx: TenantTransaction,
-  latest: Dated | undefined,
-  validFrom: string,
-): Promise<string | null> {
-  if (latest === undefined) return null;
-  const previousTo = previousValidTo(validFrom);
-  await tx.finTaxParameter.update({
-    where: { id: latest.row.id },
-    data: { validTo: fromCalendarDate(previousTo) },
-  });
-  return previousTo;
-}
-
-/** Auditoría con la tarifa anterior y la nueva, y el evento de la bandeja de salida. */
-async function recordTaxChange(
-  tx: TenantTransaction,
-  actor: { readonly principal: Principal; readonly meta: RequestMeta; readonly at: Date },
-  change: {
-    readonly created: FinTaxParameter;
-    readonly previous: FinTaxParameter | null;
-    readonly previousTo: string | null;
-  },
-): Promise<void> {
-  const { principal, meta, at } = actor;
-  const { created, previous } = change;
-  const validFrom = toCalendarDate(created.validFrom);
-  await recordAuditEvent(tx, {
-    tenantId: principal.tenantId,
-    occurredAt: at,
-    actor: { kind: 'user', id: principal.userId },
-    action: 'finance.tax_parameter.update',
-    entityType: 'fin_tax_parameter',
-    entityId: created.id,
-    result: 'success',
-    changes: {
-      key: created.key,
-      label: created.label,
-      rate: { from: previous === null ? null : rateText(previous), to: rateText(created) },
-      valid_from: validFrom,
-      previous_valid_to: change.previousTo,
-      legal_basis: created.legalBasis,
-    },
-    meta,
-  });
-  await addOutboxEvent(tx, {
-    tenantId: principal.tenantId,
-    eventType: 'fin.tax.parameter.changed',
-    actorId: principal.userId,
-    occurredAt: at,
-    payload: { id: created.id, key: created.key, valid_from: validFrom },
-  });
 }

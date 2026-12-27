@@ -9,9 +9,9 @@ import {
   Param,
   Post,
   Query,
-  Res,
+  type StreamableFile,
 } from '@nestjs/common';
-import { ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   auditEventListQuerySchema,
   auditEventListResponseSchema,
@@ -25,7 +25,6 @@ import {
   securityEventListQuerySchema,
   securityEventListResponseSchema,
 } from '@arza/contracts';
-import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import {
@@ -33,6 +32,7 @@ import {
   RequirePermission,
 } from '../../../platform/access/access.decorators.js';
 import { CurrentPrincipal, type Principal } from '../../../platform/access/principal.js';
+import { ApiExcelFile, excelResponse } from '../../../platform/http/excel-file.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors.js';
 import { AuditExportUseCase } from '../application/audit-export.js';
@@ -119,14 +119,12 @@ export class AuditController {
   @RecentAuthentication()
   @Post('audit-exports')
   @HttpCode(HttpStatus.OK)
-  @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: 'Exportar la auditoría a CSV',
+    summary: 'Exportar la auditoría a Excel',
     description: 'Con los mismos filtros de la consulta. Exige confirmar la identidad.',
   })
-  @ApiProduces('text/csv')
-  @ApiResponse({ status: HttpStatus.OK, description: 'Archivo CSV en UTF-8' })
+  @ApiExcelFile()
   @ApiResponse({
     status: HttpStatus.UNPROCESSABLE_ENTITY,
     type: ErrorResponse.Output,
@@ -136,11 +134,8 @@ export class AuditController {
     @CurrentPrincipal() principal: Principal,
     @Body() body: AuditExportRequest,
     @Meta() meta: RequestMeta,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
-    const file = await this.exporter.export(principal, body, meta);
-    response.attachment(file.fileName);
-    return file.content;
+  ): Promise<StreamableFile> {
+    return excelResponse(await this.exporter.export(principal, body, meta));
   }
 
   @RequirePermission('audit.chain.verify')

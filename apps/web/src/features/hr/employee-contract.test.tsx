@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -49,12 +50,13 @@ function serve(
   });
 }
 
-function show(): void {
+async function show(tab = 'Contrato y otrosíes'): Promise<void> {
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab(tab);
 }
 
 function sentTo(sent: readonly SentRequest[], ending: string): SentRequest | undefined {
@@ -77,7 +79,7 @@ it('abre el certificado de evidencias de la firma', async () => {
   const sent = serve(employeeDetail({ contract: { evidence_available: true } }), HR, {
     [`POST ${PATH}/contract/evidence-link`]: () => json(LINK),
   });
-  show();
+  await show();
   await userEvent.click(await screen.findByRole('button', { name: 'Certificado de evidencias' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith(LINK.url, '_self');
@@ -87,7 +89,7 @@ it('abre el certificado de evidencias de la firma', async () => {
 
 it('sin certificado no ofrece el botón', async () => {
   serve(employeeDetail(), HR);
-  show();
+  await show();
   expect(await screen.findByRole('button', { name: 'Abrir contrato' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Certificado de evidencias' })).toBeNull();
 });
@@ -101,7 +103,7 @@ it('la Dirección ve lo que falta en la historia laboral y todavía no puede fir
     },
   });
   serve(record, ['hr.employee.read', 'hr.file.read']);
-  show();
+  await show();
   const intro = await screen.findByText(/Talento Humano debe completar/u);
   const notice = intro.closest('[role="status"]');
   if (!(notice instanceof HTMLElement)) throw new Error('Falta el aviso');
@@ -147,7 +149,7 @@ it('Talento Humano adjunta el PDF de un contrato registrado con la versión que 
     ...UPLOAD_ROUTES,
     [`PUT ${PATH}/contract/document`]: () => noContent(),
   });
-  show();
+  await show();
   await userEvent.click(await screen.findByRole('button', { name: 'Adjuntar contrato en PDF' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.upload(

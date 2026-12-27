@@ -11,9 +11,9 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
-  Res,
+  type StreamableFile,
 } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   evaluateLegalRequirementSchema,
   importLegalRequirementsSchema,
@@ -24,11 +24,11 @@ import {
   qmsCreatedResponseSchema,
   saveLegalRequirementSchema,
 } from '@arza/contracts';
-import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequirePermission } from '../../../platform/access/access.decorators.js';
 import { CurrentPrincipal, type Principal } from '../../../platform/access/principal.js';
+import { ApiExcelFile, excelResponse } from '../../../platform/http/excel-file.js';
 import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors.js';
@@ -71,19 +71,13 @@ export class LegalController {
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
   @RequirePermission('qms.read')
-  @ApiOperation({ summary: 'Descargar el normograma (CSV)' })
-  @ApiProduces('text/csv')
-  @ApiResponse({ status: HttpStatus.OK, description: 'Archivo CSV en UTF-8' })
+  @ApiOperation({ summary: 'Descargar el normograma en Excel' })
+  @ApiExcelFile()
   async export(
     @CurrentPrincipal() principal: Principal,
     @Meta() meta: RequestMeta,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
-    const file = await this.requirements.export(principal, meta);
-    // El tipo se fija aquí y no en la ruta: un error debe seguir respondiendo JSON.
-    response.type('text/csv; charset=utf-8');
-    response.attachment(file.fileName);
-    return file.content;
+  ): Promise<StreamableFile> {
+    return excelResponse(await this.requirements.export(principal, meta));
   }
 
   @Post('import')

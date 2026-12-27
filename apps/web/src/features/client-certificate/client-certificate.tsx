@@ -9,7 +9,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDayOf } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 
 // El certificado laboral del personal retirado (B51, decisión 34): la persona abre el enlace de su
 // correo personal, sin sesión, y guarda el PDF. La llave va en el cuerpo de cada petición, nunca en

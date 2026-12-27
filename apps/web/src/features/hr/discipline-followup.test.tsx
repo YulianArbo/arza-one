@@ -3,7 +3,6 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
-  ANA_EMPLOYEE,
   DECIDED,
   MEMO,
   sentTo,
@@ -11,6 +10,7 @@ import {
   show,
 } from '../../test-support/discipline-followup-fixtures';
 import { SESSION, json, noContent } from '../../test-support/fake-api';
+import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
 import { AppealsAdmin } from './discipline-appeals';
 import { MemoAdmin } from './hr-admin-memos';
 import { B36_ID, disciplinaryCaseOf } from './hr-b36-fixtures';
@@ -131,7 +131,7 @@ it('la Dirección abre el caso impugnado y lo resuelve con una sanción más lev
 it('Talento humano emite un memorando de instrucción', async () => {
   const sent = serve(['hr.disciplinary.manage', 'hr.employee.read'], {
     'GET /v1/hr/disciplinary-memos': () => json({ data: [MEMO] }),
-    'GET /v1/hr/employees': () => json({ data: [{ ...ANA_EMPLOYEE }] }),
+    ...searchRoute(B36_ID(1)),
     'POST /v1/hr/disciplinary-memos': () => json({ id: B36_ID(71) }, 201),
   });
   show(<MemoAdmin />);
@@ -140,7 +140,7 @@ it('Talento humano emite un memorando de instrucción', async () => {
   const dialog = await openDialog('Emitir memorando');
   expect(within(dialog).getByText(/no para reprochar una falta/u)).toBeVisible();
   const field = (label: string) => within(dialog).getByLabelText(label);
-  await userEvent.selectOptions(field('Colaborador'), B36_ID(1));
+  await pickEmployee(dialog);
   await userEvent.type(field('Asunto'), 'Uso del uniforme');
   await userEvent.type(
     field('Instrucción u orientación'),

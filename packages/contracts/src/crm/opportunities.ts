@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { requireNoteForOther } from '../core/other-detail.js';
 import {
   calendarDateSchema,
   crmCatalogCodeSchema,
@@ -77,10 +78,12 @@ export const moveOpportunityRequestSchema = z.strictObject({
   probability: probability.nullable().default(null).describe('Vacío: la de la nueva etapa'),
 });
 
-export const loseOpportunityRequestSchema = z.strictObject({
-  reason: crmCatalogCodeSchema.describe('Código del catálogo «Motivos de pérdida»'),
-  note: optionalNoteSchema,
-});
+export const loseOpportunityRequestSchema = z
+  .strictObject({
+    reason: crmCatalogCodeSchema.describe('Código del catálogo «Motivos de pérdida»'),
+    note: optionalNoteSchema,
+  })
+  .superRefine(requireNoteForOther('reason', 'OTHER'));
 
 export const opportunitySummarySchema = z.object({
   id: z.uuid(),

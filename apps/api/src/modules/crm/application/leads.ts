@@ -73,6 +73,7 @@ export class LeadsUseCase {
         companyName: input.company_name,
         need: input.need,
         source: input.source,
+        otherDetail: input.other_detail,
         campaignId: input.campaign_id,
         ownerId,
       });

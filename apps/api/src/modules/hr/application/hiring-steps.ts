@@ -3,18 +3,16 @@ import { HttpStatus } from '@nestjs/common';
 import { HR_ERROR_CODES } from '@arza/contracts';
 
 import type { Principal } from '../../../platform/access/principal.js';
-import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
+import type { FieldCipher } from '../../../platform/crypto/field-cipher.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { AppError } from '../../../platform/errors/app-error.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
-import {
-  cancelEmploymentSignature,
-  sealedEmploymentContract,
-  signEmploymentAsCompany,
-} from '../../contract/index.js';
+import { sealedEmploymentContract, signEmploymentAsCompany } from '../../contract/index.js';
 import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
 import type { InvitationUseCase } from '../../iam/index.js';
 import { candidateParties } from '../../party/index.js';
+import { assertMinorAuthorized } from './contract-terms-store.js';
+import { assertRiskCovered } from './employee-record.js';
 import { openEmployeeFile } from './employee-file-store.js';
 import { announceHiring, createOnboardingTasks } from './hiring-onboarding.js';
 import { openFirstPrimary } from './position-records.js';
@@ -27,62 +25,6 @@ import {
 import { assertReadyToSign } from './signature-readiness.js';
 
 export type { HiringActor };
-
-async function auditCancellation(
-  tx: TenantTransaction,
-  actor: HiringActor,
-  employeeId: string,
-): Promise<void> {
-  await recordAuditEvent(tx, {
-    tenantId: actor.tenantId,
-    occurredAt: actor.at,
-    actor: { kind: 'user', id: actor.userId },
-    action: 'hr.hiring.cancel',
-    entityType: 'hr_employee',
-    entityId: employeeId,
-    result: 'success',
-    changes: { status: 'cancelled' },
-    meta: actor.meta,
-  });
-}
-
-/** Cancela la vinculación pendiente y su contrato en firma, dejando auditoría. */
-export async function cancelPendingHiring(
-  tx: TenantTransaction,
-  actor: HiringActor,
-  target: { readonly id: string; readonly version: number },
-  reason: string,
-): Promise<void> {
-  const { tenantId, userId, at, meta } = actor;
-  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`hr.activate:${tenantId}:${target.id}`}, 0))`;
-  const employee = await tx.hrEmployee.findFirst({
-    where: { id: target.id, tenantId, deletedAt: null },
-  });
-  if (employee === null) throw recordNotFound();
-  if (employee.version !== target.version) throw versionConflict();
-  if (employee.status !== 'pending') throw statusInvalid('La vinculación ya se resolvió.');
-  const contract = await tx.hrContract.findFirst({
-    where: { tenantId, employeeId: employee.id, status: 'in_signature', deletedAt: null },
-  });
-  const envelopeId = contract?.envelopeId ?? null;
-  if (contract === null || envelopeId === null) {
-    throw statusInvalid('El contrato laboral no está en firma.');
-  }
-  await cancelEmploymentSignature(
-    tx,
-    { tenantId, userId, at, meta },
-    { contractId: contract.id, envelopeId, reason },
-  );
-  await tx.hrContract.update({
-    where: { id: contract.id },
-    data: { status: 'cancelled', closedReason: reason },
-  });
-  await tx.hrEmployee.update({
-    where: { id: employee.id },
-    data: { status: 'cancelled', closedReason: reason },
-  });
-  await auditCancellation(tx, actor, employee.id);
-}
 
 /** Devuelve la cuenta ya creada si la petición se repite con la misma versión esperada. */
 function replayActivation(
@@ -208,11 +150,16 @@ async function finalizeActivation(
   await announceHiring(tx, actor, { employeeId: employee.id, accountId }, tasks);
 }
 
+export interface ActivationTools {
+  readonly invitations: InvitationUseCase;
+  readonly cipher: FieldCipher;
+}
+
 /** Activa el colaborador: cuenta de acceso, contrato firmado, inducción y expediente. */
 export async function activatePendingEmployee(
   tx: TenantTransaction,
   principal: Principal,
-  invitations: InvitationUseCase,
+  { invitations, cipher }: ActivationTools,
   actor: HiringActor,
   employeeId: string,
   version: number,
@@ -223,7 +170,9 @@ export async function activatePendingEmployee(
   if (accountId !== null) return accountId;
   const candidateId = employee.candidateId;
   if (candidateId === null) throw statusInvalid('El colaborador no está pendiente de vinculación.');
+  await assertRiskCovered(tx, cipher, employee);
   const { contract, signed } = await signedContract(tx, tenantId, employeeId);
+  assertMinorAuthorized(cipher, employee, contract);
   const person = (await candidateParties(tx, [employee.partyId])).get(employee.partyId);
   if (person === undefined) throw personNotReady('La persona no está disponible.');
   const id = await invitations.createEmployeeInvitation(tx, principal, meta, {

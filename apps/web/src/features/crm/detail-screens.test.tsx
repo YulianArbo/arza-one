@@ -86,10 +86,14 @@ describe('ficha del prospecto', () => {
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }));
     expect(await within(dialog).findByText('Elija el motivo del descarte.')).toBeVisible();
-    await userEvent.selectOptions(
-      await within(dialog).findByLabelText('Motivo del descarte'),
-      'NOT_TARGET',
+    const reason = await within(dialog).findByLabelText('Motivo del descarte');
+    await userEvent.selectOptions(reason, 'OTHER');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }));
+    expect(within(dialog).getByLabelText('Otro motivo, ¿cuál?')).toHaveAccessibleDescription(
+      'Escriba cuál.',
     );
+    expect(sentTo(sent, '/actions/discard'), '«Otro» sin explicar no se envía').toBeUndefined();
+    await userEvent.selectOptions(reason, 'NOT_TARGET');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Descartar' }));
     await vi.waitFor(() => {
       expect(sentTo(sent, '/actions/discard')?.body).toEqual({ reason: 'NOT_TARGET', note: null });

@@ -1,6 +1,12 @@
+export * from './contract-dates.js';
+export * from './contract-terms.js';
 export * from './selection.js';
 export * from './employees.js';
 export * from './employee-file.js';
+export * from './employee-history.js';
+export * from './employee-social-security.js';
+export * from './employee-search.js';
+export * from './employee-record.js';
 export * from './labor-rules.js';
 export * from './absences.js';
 export * from './payroll.js';
@@ -18,3 +24,4 @@ export * from './amendments.js';
 export * from './certificates.js';
 export * from './employee-changes.js';
 export * from './work-rules.js';
+export * from './labor-contracts.js';

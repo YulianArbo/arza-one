@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { CANDIDATE, CANDIDATE_ID, EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -77,7 +78,7 @@ afterEach(() => {
   push.mockReset();
 });
 
-async function fillHiring(dialog: HTMLElement): Promise<void> {
+async function fillHiring(dialog: HTMLElement, document: 'official' | 'own'): Promise<void> {
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.selectOptions(field('Cargo'), ID(4));
   await userEvent.clear(field('Fecha de ingreso'));
@@ -88,7 +89,8 @@ async function fillHiring(dialog: HTMLElement): Promise<void> {
   await userEvent.selectOptions(field('Banda salarial'), 'BANDA_1');
   await userEvent.type(field('Salario mensual en pesos'), '3500000');
   await userEvent.type(field('Correo de la cuenta de trabajo'), 'ana.prueba@empresa.test');
-  await userEvent.selectOptions(field('PDF disponible'), ID(1));
+  await userEvent.selectOptions(field('Documento del contrato'), document);
+  if (document === 'own') await userEvent.selectOptions(field('PDF disponible'), ID(1));
   await userEvent.selectOptions(field('Firma por la empresa'), ID(5));
 }
 
@@ -121,8 +123,8 @@ it('prepara el contrato con la banda de la lista y abre la ficha nueva', async (
   const band = await within(dialog).findByLabelText('Banda salarial');
   expect(within(band).queryByText('Retirada')).not.toBeInTheDocument();
   expect(within(dialog).queryByText('Sin vincular')).not.toBeInTheDocument();
-  await fillHiring(dialog);
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Enviar contrato a firma' }));
+  await fillHiring(dialog, 'own');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Preparar contrato' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/prepare-hiring')?.body).toMatchObject({
       contract_type: 'fixed',
@@ -159,6 +161,7 @@ function fileEntry(item: keyof typeof PLACES, overrides: Partial<FileEntry>): Fi
     note: null,
     rejection_reason: null,
     default_source: null,
+    expires_on: null,
     editable: item !== 'signed_contract',
     version: 1,
     ...overrides,
@@ -210,6 +213,7 @@ it('marca un ítem como no aplica con su justificación y la versión que vio', 
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab('Documentos');
   expect(await screen.findByText(/No conforme: faltan 18 de 19/)).toBeInTheDocument();
   const mark = await screen.findByRole('button', { name: `Marcar estado de ${RUT}` });
   expect(
@@ -242,6 +246,7 @@ it('rechaza el soporte que subió el colaborador con el motivo', async () => {
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab('Documentos');
   const review = await screen.findByRole('button', { name: `Revisar el soporte de ${RESUME}` });
   expect(screen.getByRole('button', { name: `Abrir soporte de ${RESUME}` })).toBeInTheDocument();
   expect(
@@ -271,6 +276,7 @@ it('completa una tarea de inducción con su fecha y observación', async () => {
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab('Documentos');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Completar Inducción institucional' }),
   );

@@ -15,7 +15,7 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { save as saveFile } from '../audit/audit-export-button';
+import { save as saveFile } from '../reports/save-file';
 import { whileScanning } from '../media/image-upload';
 
 // Consultas y acciones de los proyectos y las noticias del sitio (B49, E6). La API revisa el

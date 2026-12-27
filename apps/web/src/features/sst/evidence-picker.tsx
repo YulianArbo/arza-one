@@ -1,12 +1,13 @@
 'use client';
 
-import { fileListResponseSchema, uploadLinkResponseSchema, type FileStatus } from '@arza/contracts';
+import { fileListResponseSchema, type FileStatus } from '@arza/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { STATUS_LABELS } from '../files/labels';
-import { useSession } from '../session/session-provider';
+import { useFileSender } from '../files/send-file';
+import { UploadProgress } from '../files/upload-progress';
 
 // Adjuntar una foto o una evidencia sin salir del formulario (B37). El archivo se sube, el
 // antivirus lo revisa y solo cuando queda «Disponible» se puede usar: mientras tanto el formulario
@@ -36,28 +37,22 @@ function useFileStatus(fileId: string | null) {
   });
 }
 
-/** Sube el archivo por el enlace de un solo uso y entrega su identificador. */
+/** Sube el archivo y entrega su identificador, o el mensaje de la falla. */
 function useUpload(
   uploadPath: string,
   onUploaded: (id: string) => void,
   onError: (message: string | null) => void,
 ) {
-  const api = useApiClient();
-  const { session } = useSession();
-  return async (file: File) => {
+  const { progress, send } = useFileSender(uploadPath);
+  const upload = async (file: File): Promise<void> => {
     onError(null);
     try {
-      const link = await api.post(uploadPath, {
-        body: { file_name: file.name, mime_type: file.type, size_bytes: file.size },
-        schema: uploadLinkResponseSchema,
-        csrfToken: session.csrf_token,
-      });
-      await api.putFile(link.upload_url, file);
-      onUploaded(link.id);
+      onUploaded(await send(file));
     } catch {
       onError(UPLOAD_FAILED);
     }
   };
+  return { progress, upload };
 }
 
 function StatusLine(props: { readonly status: FileStatus | null; readonly error: string | null }) {
@@ -95,7 +90,7 @@ export function EvidencePicker(props: {
     const done = status === 'available' || status === 'rejected';
     onChange({ fileId: status === 'available' ? fileId : null, busy: fileId !== null && !done });
   }, [fileId, status, onChange]);
-  const upload = useUpload(props.uploadPath ?? '/v1/files', setFileId, setError);
+  const { progress, upload } = useUpload(props.uploadPath ?? '/v1/files', setFileId, setError);
   return (
     <div className="flex flex-col gap-1">
       <label htmlFor={props.id} className="text-sm font-medium">
@@ -111,6 +106,7 @@ export function EvidencePicker(props: {
           if (file !== undefined) void upload(file);
         }}
       />
+      <UploadProgress percent={progress} />
       <StatusLine status={status} error={error} />
     </div>
   );

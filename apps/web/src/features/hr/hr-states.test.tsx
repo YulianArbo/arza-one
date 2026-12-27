@@ -11,6 +11,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { CANDIDATE, CANDIDATE_ID, EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -65,7 +66,7 @@ it('explica cuando no hay vacantes, candidaturas ni colaboradores', async () => 
   home();
   expect(await screen.findByText('No hay vacantes registradas.')).toBeInTheDocument();
   expect(await screen.findByText('No hay candidaturas registradas.')).toBeInTheDocument();
-  expect(await screen.findByText('No hay colaboradores visibles.')).toBeInTheDocument();
+  expect(await screen.findByText('No hay fichas para mostrar.')).toBeInTheDocument();
 });
 
 it('lleva a la ficha laboral de la candidatura que ya tiene colaborador', async () => {
@@ -130,6 +131,7 @@ it('muestra la ficha sin contrato ni historia laboral y la tarea ya realizada', 
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab('Documentos');
   expect(await screen.findByText('Realizada el 04/12/2026')).toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Contrato laboral' })).not.toBeInTheDocument();
   expect(screen.queryByRole('heading', { name: 'Historia laboral' })).not.toBeInTheDocument();

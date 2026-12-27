@@ -19,13 +19,13 @@ Los pasos siguen los criterios de la ficha 17.20 del Manual Maestro.
 
 ## Pasos
 
-| N.º | Paso                                                                            | Resultado esperado                                                      | ¿Cumple? (Sí/No) | Observación |
-| --- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- | ----------- |
-| 1   | Abra el historial de cualquier registro.                                        | Muestra quién hizo cada cambio, cuándo, y los valores anterior y nuevo. |                  |             |
-| 2   | Consulte Auditoría › Consulta de eventos.                                       | La consulta también queda en la auditoría.                              |                  |             |
-| 3   | Exporte eventos de un periodo.                                                  | Se descarga el archivo y la exportación queda registrada.               |                  |             |
-| 4   | Corra Auditoría › Verificación de integridad.                                   | La cadena está íntegra.                                                 |                  |             |
-| 5   | Revise la prueba automática de escrituras auditadas en la integración continua. | Está en verde.                                                          |                  |             |
+| N.º | Paso                                                                            | Resultado esperado                                                                     | ¿Cumple? (Sí/No) | Observación |
+| --- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ---------------- | ----------- |
+| 1   | Abra el historial de cualquier registro.                                        | Muestra quién hizo cada cambio, cuándo, y los valores anterior y nuevo.                |                  |             |
+| 2   | Consulte Auditoría › Consulta de eventos.                                       | La consulta también queda en la auditoría.                                             |                  |             |
+| 3   | Exporte eventos de un periodo a Excel.                                          | Se descarga el archivo con el formato de la empresa y la exportación queda registrada. |                  |             |
+| 4   | Corra Auditoría › Verificación de integridad.                                   | La cadena está íntegra.                                                                |                  |             |
+| 5   | Revise la prueba automática de escrituras auditadas en la integración continua. | Está en verde.                                                                         |                  |             |
 
 ## Resultado
 

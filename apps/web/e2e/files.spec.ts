@@ -1,4 +1,5 @@
-import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
+import { fulfillJson, mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
+import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
 
 // Pantalla de archivos de B14: accesibilidad WCAG 2.2 AA en modo claro y oscuro, los estados del
@@ -68,6 +69,34 @@ test.describe('carga de archivos', () => {
     });
     await expect(page.getByText(/Ese tipo de archivo no está permitido/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Subir archivo' })).toBeDisabled();
+  });
+
+  test('muestra el porcentaje mientras envía el archivo', async ({ page }) => {
+    const upload = `${E2E_API_URL}/v1/files/upload/prueba`;
+    await mockApi(page, {
+      ...FILES_API,
+      '/v1/files': {
+        body: { id: FILE.id, upload_url: upload, expires_at: '2026-12-31T15:00:00.000Z' },
+      },
+    });
+    let finish = (): void => undefined;
+    const sent = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    await page.route(upload, async (route) => {
+      await sent;
+      await fulfillJson(route, 200, FILE);
+    });
+    await page.goto('/app/archivos');
+    await page.getByLabel('Elija un archivo o arrástrelo aquí').setInputFiles({
+      name: 'acta.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.7 prueba'),
+    });
+    await page.getByRole('button', { name: 'Subir archivo' }).click();
+    await expect(page.getByRole('progressbar', { name: 'Avance de la subida' })).toBeVisible();
+    finish();
+    await expect(page.getByRole('progressbar', { name: 'Avance de la subida' })).toBeHidden();
   });
 });
 

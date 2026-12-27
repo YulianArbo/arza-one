@@ -20,6 +20,7 @@ import { ListChecks } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
@@ -59,7 +60,10 @@ function ItemFields(props: {
   readonly onChange: (values: ItemValues) => void;
   readonly editing: boolean;
 }): JSX.Element {
-  const { values, onChange } = props;
+  const { values } = props;
+  const change = (key: keyof ItemValues) => (event: { target: { value: string } }) => {
+    props.onChange({ ...values, [key]: event.target.value });
+  };
   return (
     <>
       <FormField
@@ -68,28 +72,23 @@ function ItemFields(props: {
         hint="Corto y en mayúsculas, por ejemplo CC. No se cambia después."
         disabled={props.editing}
         value={values.code}
-        onChange={(event) => {
-          onChange({ ...values, code: event.target.value });
-        }}
+        onChange={change('code')}
       />
       <FormField
         id="opcion-texto"
         label="Texto que se muestra"
         value={values.label}
-        onChange={(event) => {
-          onChange({ ...values, label: event.target.value });
-        }}
+        onChange={change('label')}
       />
       <FormField
         id="opcion-orden"
         label="Orden"
+        help="Posición en la lista: el número menor aparece primero."
         type="number"
         min={0}
         hint="Las opciones se muestran de menor a mayor."
         value={values.sortOrder}
-        onChange={(event) => {
-          onChange({ ...values, sortOrder: event.target.value });
-        }}
+        onChange={change('sortOrder')}
       />
     </>
   );
@@ -135,6 +134,14 @@ function ItemForm(props: {
   );
 }
 
+/** NIT, régimen o departamento y nota de la entidad, si la fuente los trae. */
+function ItemDetails({ item }: { readonly item: CatalogItem }): JSX.Element | null {
+  if (item.details === null) return null;
+  const { nit, official_code: code, regime, note } = item.details;
+  const parts = [nit && `NIT ${nit}`, code && `Código ${code}`, regime, note].filter(Boolean);
+  return <p className="text-sm text-muted-foreground">{parts.join(' · ')}</p>;
+}
+
 function ItemRow(props: {
   readonly catalogKey: string;
   readonly item: CatalogItem;
@@ -144,7 +151,10 @@ function ItemRow(props: {
   return (
     <TableRow>
       <TableCell className="font-medium">{item.code}</TableCell>
-      <TableCell>{item.label}</TableCell>
+      <TableCell>
+        {item.label}
+        <ItemDetails item={item} />
+      </TableCell>
       <TableCell className="text-right">{item.sort_order}</TableCell>
       <TableCell>
         <ActiveBadge active={item.is_active} />
@@ -179,6 +189,11 @@ function CatalogItems(props: {
             {catalog.name}
           </h2>
           <p className="text-sm text-muted-foreground">{catalog.description}</p>
+          {catalog.source === null || catalog.source_date === null ? null : (
+            <p className="text-sm text-muted-foreground">
+              Fuente: {catalog.source}, con corte al {formatDate(catalog.source_date)}.
+            </p>
+          )}
         </div>
         {canManage ? (
           <RecordDialog
@@ -232,6 +247,7 @@ function CatalogPicker({ catalogs }: { readonly catalogs: CatalogListResponse['d
         <SelectField
           id="catalogo"
           label="Catálogo"
+          required={false}
           options={options}
           value={current}
           onChange={(event) => {

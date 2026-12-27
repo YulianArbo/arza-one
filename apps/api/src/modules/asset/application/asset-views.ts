@@ -70,6 +70,7 @@ function assetView(
     code: asset.code,
     name: asset.name,
     category: assetCategorySchema.parse(asset.category),
+    other_detail: asset.otherDetail,
     serial: asset.serial,
     purchase_date: purchaseDate,
     cost,

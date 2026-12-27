@@ -16,13 +16,19 @@ import { CONTRACT_RENEWALS } from './labels';
 type TextKey = 'title' | 'value' | 'startsOn' | 'endsOn' | 'signerName' | 'signerDocument';
 
 const TEXTS: readonly TextFieldSpec<TextKey>[] = [
-  { key: 'title', field: 'title', id: 'contrato-titulo', label: 'Título corto' },
+  {
+    key: 'title',
+    field: 'title',
+    id: 'contrato-titulo',
+    label: 'Título corto',
+    help: 'Un nombre que permita reconocer el contrato en la lista. Por ejemplo: Desarrollo del portal de clientes.',
+  },
   {
     key: 'value',
     field: 'value',
     id: 'contrato-valor',
     label: 'Valor total en pesos, impuestos incluidos',
-    hint: 'Sin puntos de miles: 12000000.50. Vacío solo en un acuerdo de confidencialidad.',
+    hint: 'Sin puntos de miles: 12000000.50. Vacío solo en acuerdos de confidencialidad o de datos.',
     decimal: true,
   },
   { key: 'startsOn', field: 'starts_on', id: 'contrato-inicio', label: 'Inicio', type: 'date' },
@@ -32,6 +38,7 @@ const TEXTS: readonly TextFieldSpec<TextKey>[] = [
     field: 'client_signer_name',
     id: 'contrato-firmante',
     label: 'Quién firma por el cliente',
+    help: 'Nombre completo del representante legal o de la persona con poder para firmar, como aparece en el certificado de Cámara de Comercio.',
   },
   {
     key: 'signerDocument',
@@ -44,7 +51,11 @@ const TEXTS: readonly TextFieldSpec<TextKey>[] = [
 
 export const DATA_FIELDS: readonly SummaryField[] = [
   ...TEXTS.slice(0, 1),
-  { field: 'object', id: 'contrato-objeto', label: 'Objeto' },
+  {
+    field: 'object',
+    id: 'contrato-objeto',
+    label: 'Objeto',
+  },
   ...TEXTS.slice(1, 2),
   { field: 'payment_terms', id: 'contrato-pago', label: 'Forma de pago' },
   ...TEXTS.slice(2),
@@ -84,6 +95,8 @@ interface FieldsProps {
   readonly values: ContractValues;
   readonly problems: Readonly<Record<string, string>>;
   readonly set: Set;
+  /** Código del formato oficial del contrato, si lo usa. */
+  readonly official: string | null;
 }
 
 function Texts(props: FieldsProps & { readonly specs: readonly TextFieldSpec<TextKey>[] }) {
@@ -99,6 +112,20 @@ function Texts(props: FieldsProps & { readonly specs: readonly TextFieldSpec<Tex
   );
 }
 
+/** Formatos oficiales que imprimen el valor seguido de «más IVA». */
+const BEFORE_TAX = ['CT-COM-002', 'CT-GTH-002', 'OS-COM-001'];
+
+/** El campo del valor dice si lleva impuestos, según lo que imprime el formato. */
+function valueSpecs(official: string | null): readonly TextFieldSpec<TextKey>[] {
+  const specs = TEXTS.slice(1, 2);
+  if (official === null || !BEFORE_TAX.includes(official)) return specs;
+  return specs.map((spec) => ({
+    ...spec,
+    label: 'Valor en pesos, antes de IVA',
+    hint: `Sin puntos de miles: 12000000.50. El formato ${official} agrega «más IVA»; si el valor vino de una cotización, réstele el impuesto.`,
+  }));
+}
+
 /** Qué se contrata, cuánto vale y cómo se paga. */
 function WhatFields(props: FieldsProps): JSX.Element {
   const { values, problems, set } = props;
@@ -107,6 +134,7 @@ function WhatFields(props: FieldsProps): JSX.Element {
       <Texts {...props} specs={TEXTS.slice(0, 1)} />
       <TextareaField
         id="contrato-objeto"
+        help="Qué se compromete a hacer la empresa. Escríbalo completo: el texto pasa igual al contrato."
         label="Objeto: qué se contrata"
         rows={3}
         value={values.object}
@@ -115,10 +143,11 @@ function WhatFields(props: FieldsProps): JSX.Element {
           set({ object: event.target.value });
         }}
       />
-      <Texts {...props} specs={TEXTS.slice(1, 2)} />
+      <Texts {...props} specs={valueSpecs(props.official)} />
       <TextareaField
         id="contrato-pago"
         label="Forma de pago"
+        required={false}
         rows={2}
         value={values.paymentTerms}
         error={problems['payment_terms'] ?? null}

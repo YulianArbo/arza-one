@@ -9,7 +9,7 @@ import { useCatalog } from '../organization/queries';
 import { useCrmAction } from './crm-action';
 
 // Motivo de una decisión del CRM (B22): descartar un prospecto o perder una oportunidad. El
-// motivo sale de su catálogo (Administración › Catálogos) y el detalle es opcional.
+// motivo sale de su catálogo (Administración › Catálogos); el detalle es opcional, menos con «Otro».
 
 interface Reason {
   readonly reason: string;
@@ -41,18 +41,25 @@ function useReasonForm(props: ReasonFormProps) {
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [problem, setProblem] = useState<string | undefined>(undefined);
+  const [noteProblem, setNoteProblem] = useState<string | null>(null);
+  const isOther = reason === 'OTHER';
   const action = useCrmAction<Reason>(props.run, props.onDone);
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     setProblem(reason === '' ? props.missing : undefined);
-    if (reason !== '') action.execute({ reason, note: note.trim() === '' ? null : note.trim() });
+    const missing = isOther && note.trim().length < 3;
+    setNoteProblem(missing ? 'Escriba cuál.' : null);
+    if (reason !== '' && !missing) {
+      action.execute({ reason, note: note.trim() === '' ? null : note.trim() });
+    }
   };
-  return { reason, setReason, note, setNote, problem, action, submit };
+  return { reason, setReason, note, setNote, problem, noteProblem, isOther, action, submit };
 }
 
 export function ReasonForm(props: ReasonFormProps): JSX.Element {
   const options = useReasonOptions(props.catalog);
-  const { reason, setReason, note, setNote, problem, action, submit } = useReasonForm(props);
+  const form = useReasonForm(props);
+  const { reason, setReason, note, setNote, problem, action, submit } = form;
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-4">
       {action.error === null ? null : <FormError error={action.error} />}
@@ -68,7 +75,8 @@ export function ReasonForm(props: ReasonFormProps): JSX.Element {
       />
       <TextareaField
         id={`${props.idPrefix}-nota`}
-        label="Detalle (opcional)"
+        label={form.isOther ? 'Otro motivo, ¿cuál?' : 'Detalle (opcional)'}
+        error={form.noteProblem}
         value={note}
         maxLength={2000}
         onChange={(event) => {

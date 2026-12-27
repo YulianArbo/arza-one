@@ -59,6 +59,24 @@ function positionField(positions: readonly HrRef[]): HrField {
   };
 }
 
+/** La terminación solo se pide si el contrato la lleva. */
+const END_FIELDS: readonly HrField[] = [
+  {
+    key: 'ends_on',
+    label: 'Fecha de terminación',
+    type: 'date',
+    showWhen: { key: 'contract_type', value: ['fixed', 'apprenticeship'] },
+  },
+  {
+    key: 'ends_on',
+    label: 'Fecha estimada de terminación',
+    required: false,
+    help: 'El contrato por obra termina cuando termina la obra. Escríbala solo si la conoce.',
+    type: 'date',
+    showWhen: { key: 'contract_type', value: 'work' },
+  },
+];
+
 /** Datos del contrato que no dependen de otras consultas. */
 function hiringDetailFields(bands: readonly SalaryBand[]): readonly HrField[] {
   return [
@@ -68,7 +86,7 @@ function hiringDetailFields(bands: readonly SalaryBand[]): readonly HrField[] {
       label: 'Tipo de contrato',
       options: Object.entries(CONTRACT_TYPES).map(([value, label]) => ({ value, label })),
     },
-    { key: 'ends_on', label: 'Fecha de terminación', type: 'date' },
+    ...END_FIELDS,
     {
       key: 'work_mode',
       label: 'Modalidad',
@@ -77,19 +95,36 @@ function hiringDetailFields(bands: readonly SalaryBand[]): readonly HrField[] {
     {
       key: 'salary_band',
       label: 'Banda salarial',
+      help: 'El rango de salario del cargo. Quien no tiene permiso para ver salarios ve solo la banda.',
       options: bands
         .filter(({ is_active }) => is_active)
         .map(({ code, label }) => ({ value: code, label })),
     },
-    { key: 'salary', label: 'Salario mensual en pesos' },
+    {
+      key: 'salary',
+      label: 'Salario mensual en pesos',
+      help: 'Sin puntos de miles ni signo de pesos. Por ejemplo: 2500000.',
+    },
     { key: 'work_email', label: 'Correo de la cuenta de trabajo', type: 'email' },
   ];
 }
+
+const DOCUMENT_FIELD: HrField = {
+  key: 'document',
+  label: 'Documento del contrato',
+  options: [
+    { value: 'official', label: 'Generarlo con el formato oficial' },
+    { value: 'own', label: 'Adjuntar un PDF ya elaborado' },
+  ],
+  value: 'official',
+  help: 'Con el formato oficial, la plataforma llena el contrato con la ficha. Usted lo revisa antes de enviarlo a firma.',
+};
 
 function contractFileField(files: FileListResponse['data']): HrField {
   return {
     key: 'contract_file_id',
     label: 'PDF disponible',
+    showWhen: { key: 'document', value: 'own' },
     options: files
       .filter((item) => item.status === 'available' && item.mime_type === 'application/pdf')
       .map(({ id, file_name }) => ({ value: id, label: file_name })),
@@ -115,31 +150,32 @@ function hiringFields(
   return [
     positionField(positions),
     ...hiringDetailFields(bands),
-    contractFileField(files),
     companySignerField(signers),
-    { key: 'message', label: 'Mensaje a la persona que firma' },
+    DOCUMENT_FIELD,
+    contractFileField(files),
+    { key: 'message', label: 'Mensaje a la persona que firma (opcional)' },
   ];
 }
 
-/** La terminación y el mensaje vacíos viajan como nulos. */
 /** Opciones del catálogo «Bandas salariales» (decisión 8 del B35). */
 const SALARY_BANDS = 'hr_salary_bands';
 type SalaryBand = CatalogItem;
 
+/** La terminación y el mensaje vacíos viajan como nulos. */
 function hiringBody(values: Record<string, string>) {
-  const endsOn = values['ends_on'];
-  const message = values['message'];
+  const { document, ends_on: endsOn, message, contract_file_id: file, ...rest } = values;
   return {
-    ...values,
+    ...rest,
     ends_on: endsOn === '' ? null : endsOn,
     message: message === '' ? null : message,
+    contract_file_id: document === 'own' ? file : null,
   };
 }
 
 function MissingFileHint(): JSX.Element {
   return (
     <p className="text-sm">
-      Si el PDF aún no aparece, cargue el documento desde{' '}
+      Si va a adjuntar un PDF y aún no aparece, cargue el documento desde{' '}
       <Link className="underline" href="/app/archivos" target="_blank" rel="noreferrer">
         Archivos
       </Link>{' '}
@@ -176,7 +212,7 @@ function HiringBodyForm({ candidate, onDone, positions, signers, files }: Hiring
         });
         router.push(`/app/talento-y-sst/colaboradores/${result.id}`);
       }}
-      label="Enviar contrato a firma"
+      label="Preparar contrato"
       onDone={onDone}
     >
       <MissingFileHint />

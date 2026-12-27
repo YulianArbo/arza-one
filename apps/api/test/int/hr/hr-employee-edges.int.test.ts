@@ -82,7 +82,7 @@ it('muestra a cada rol solo lo que le corresponde de la ficha laboral', async ()
   });
   const board = await detail(director, preparing.id);
   // La Dirección ve la historia laboral desde B51 (decisión 25), y con ella el correo de trabajo.
-  expect(board.file).toHaveLength(20);
+  expect(board.file).toHaveLength(22);
   expect(board.email).not.toBeNull();
   expect(board.contract?.salary).toBe('2500000.00');
   const link = (person: Person, id: string) =>
@@ -106,13 +106,10 @@ it('no vincula ni anula lo que no está pendiente o cambió', async () => {
   expect((await step(employee.id, 'activate', 1)).status).toBe(409);
   expect((await step(MISSING, 'cancel-hiring', 1, reason)).status).toBe(404);
   expect((await step(employee.id, 'cancel-hiring', 9, reason)).status).toBe(409);
-  expect((await step(employee.id, 'cancel-hiring', 1, reason)).status).toBe(409);
-  await scenario.inTenant((tx) =>
-    tx.hrEmployee.update({
-      where: { id: employee.id },
-      data: { status: 'cancelled', closedReason: 'Prueba' },
-    }),
-  );
+  const withoutContract = await pendingEmployee({ contract: false });
+  expect((await step(withoutContract.id, 'cancel-hiring', 1, reason)).status).toBe(409);
+  // Desde el B52 el contrato en preparación, que aún no sale a firma, sí se anula.
+  expect((await step(employee.id, 'cancel-hiring', 1, reason)).status).toBe(204);
   const { version } = await scenario.inTenant((tx) =>
     tx.hrEmployee.findUniqueOrThrow({ where: { id: employee.id } }),
   );

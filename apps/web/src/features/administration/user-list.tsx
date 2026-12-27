@@ -94,6 +94,7 @@ function Filters({ onApply }: { readonly onApply: (filters: UserFilters) => void
       <FormField
         id="buscar-usuario"
         label="Buscar por nombre o correo"
+        required={false}
         value={q}
         onChange={(event) => {
           setQ(event.target.value);
@@ -102,6 +103,7 @@ function Filters({ onApply }: { readonly onApply: (filters: UserFilters) => void
       <SelectField
         id="estado-usuario"
         label="Estado"
+        required={false}
         options={STATUS_OPTIONS}
         value={status}
         onChange={(event) => {

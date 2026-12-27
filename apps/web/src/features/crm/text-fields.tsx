@@ -14,6 +14,8 @@ export interface TextFieldSpec<K extends string> {
   readonly label: string;
   readonly type?: 'text' | 'date' | 'datetime-local' | 'email' | 'tel';
   readonly hint?: string;
+  readonly help?: string;
+  readonly required?: boolean;
   /** Teclado numérico con decimales en el celular, para los pesos. */
   readonly decimal?: boolean;
 }
@@ -31,6 +33,8 @@ export function TextFields<K extends string>(props: {
           key={spec.id}
           id={spec.id}
           label={spec.label}
+          help={spec.help}
+          required={spec.required}
           type={spec.type ?? 'text'}
           value={props.values[spec.key]}
           error={props.problems[spec.field] ?? null}

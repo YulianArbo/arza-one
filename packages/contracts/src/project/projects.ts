@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { checkOther, otherDetailSchema, otherDetailViewSchema } from '../core/other-detail.js';
 import {
   calendarDateSchema,
   dateTimeSchema,
@@ -33,6 +34,7 @@ export const hoursSchema = z
 const projectDataFields = {
   name: requiredText(3, 160, 'Escriba el nombre del proyecto.'),
   type: projectTypeSchema,
+  other_detail: otherDetailSchema,
   methodology: projectMethodologySchema,
   description: optionalText(4000).describe('Alcance en pocas palabras'),
   starts_on: calendarDateSchema.describe('Inicio planeado'),
@@ -45,21 +47,25 @@ const projectDataFields = {
   manager_id: z.uuid().describe('Líder del proyecto: queda en el equipo con ese rol'),
 };
 
-export const createProjectRequestSchema = z.strictObject({
-  contract_id: z
-    .uuid()
-    .nullable()
-    .default(null)
-    .describe('Contrato vigente de origen; vacío si la Dirección autorizará el inicio'),
-  party_id: z
-    .uuid()
-    .nullable()
-    .default(null)
-    .describe('Cliente, desde Terceros; solo cuando no hay contrato'),
-  ...projectDataFields,
-});
+export const createProjectRequestSchema = z
+  .strictObject({
+    contract_id: z
+      .uuid()
+      .nullable()
+      .default(null)
+      .describe('Contrato vigente de origen; vacío si la Dirección autorizará el inicio'),
+    party_id: z
+      .uuid()
+      .nullable()
+      .default(null)
+      .describe('Cliente, desde Terceros; solo cuando no hay contrato'),
+    ...projectDataFields,
+  })
+  .superRefine(checkOther('type', 'other'));
 
-export const updateProjectRequestSchema = z.strictObject(projectDataFields);
+export const updateProjectRequestSchema = z
+  .strictObject(projectDataFields)
+  .superRefine(checkOther('type', 'other'));
 
 export const projectReasonRequestSchema = z.strictObject({
   reason: requiredText(3, 1000, 'Escriba el motivo.'),
@@ -98,6 +104,7 @@ export const controlSettingsSchema = z.object({
 
 export const projectDetailSchema = projectSummarySchema.extend({
   type: projectTypeSchema,
+  other_detail: otherDetailViewSchema,
   methodology: projectMethodologySchema,
   description: z.string().nullable(),
   budget_hours: z.number(),

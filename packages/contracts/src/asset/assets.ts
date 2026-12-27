@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { checkOther, otherDetailSchema, otherDetailViewSchema } from '../core/other-detail.js';
 import { moneySchema } from '../finance/money.js';
 
 // Activos (B34, ficha 17.12, RE-ADM-003 y CT-ADM-001): inventario de activos fijos y licencias,
@@ -99,6 +100,7 @@ export const assetSchema = z.object({
   code: z.string(),
   name: z.string(),
   category: assetCategorySchema,
+  other_detail: otherDetailViewSchema,
   serial: z.string().nullable(),
   purchase_date: dateSchema,
   cost: moneySchema,
@@ -150,15 +152,18 @@ export const assetListQuerySchema = z.strictObject({
   holder_id: idSchema.optional().describe('Solo los activos a cargo de esa persona'),
 });
 
-export const saveAssetSchema = z.strictObject({
-  name: textSchema(2, 200),
-  category: assetCategorySchema,
-  serial: optionalText(100),
-  purchase_date: dateSchema,
-  cost: moneySchema,
-  useful_life_months: z.number().int().min(1).max(600),
-  location: optionalText(200),
-});
+export const saveAssetSchema = z
+  .strictObject({
+    name: textSchema(2, 200),
+    category: assetCategorySchema,
+    other_detail: otherDetailSchema,
+    serial: optionalText(100),
+    purchase_date: dateSchema,
+    cost: moneySchema,
+    useful_life_months: z.number().int().min(1).max(600),
+    location: optionalText(200),
+  })
+  .superRefine(checkOther('category', 'other'));
 
 export const assignAssetSchema = z.strictObject({
   user_id: idSchema,

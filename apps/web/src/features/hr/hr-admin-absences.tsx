@@ -4,7 +4,6 @@ import {
   LEAVE_STATUS,
   OVERTIME_KINDS,
   OVERTIME_STATUS,
-  employeeListResponseSchema,
   hrCreatedResponseSchema,
   leaveRequestListResponseSchema,
   leaveTypeListResponseSchema,
@@ -27,19 +26,8 @@ import { useHrQuery } from './hr-queries';
 // Talento humano registra a nombre de un colaborador las incapacidades, las licencias con soporte y
 // las vacaciones anticipadas; quedan aprobadas al registrarse (decisiones 3 y 4).
 
-/** Colaboradores activos para las listas de selección. */
-export function useActiveEmployees(
-  enabled = true,
-): { readonly value: string; readonly label: string }[] {
-  const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema, enabled);
-  return (query.data?.data ?? [])
-    .filter((employee) => employee.status === 'active')
-    .map(({ id, name }) => ({ value: id, label: name }));
-}
-
 function RegisterLeave(): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   const types = useHrQuery('/v1/hr/leave-types', leaveTypeListResponseSchema);
   return (
     <HrDialogForm
@@ -48,7 +36,7 @@ function RegisterLeave(): JSX.Element {
       title="Registrar una ausencia a nombre de un colaborador"
       description="Incapacidades (sin diagnóstico), licencias con soporte o vacaciones anticipadas. Queda aprobada y llega a nómina."
       fields={[
-        { key: 'employee_id', label: 'Colaborador', options: employees },
+        { key: 'employee_id', label: 'Colaborador', type: 'employee' },
         {
           key: 'type',
           label: 'Tipo',

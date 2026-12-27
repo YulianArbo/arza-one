@@ -62,9 +62,11 @@ export {
   type AttachedFile,
   type OpenedFile,
 } from './application/attached-files.js';
+export { isOfficialWordPublished, officialWordDocument } from './application/word-templates.js';
 export { storePdf as storeGeneratedPdf } from './application/generated-pdf.js';
 export {
   isFormPublished,
+  isPrivateFormReady,
   recordSystemForm,
   systemFormPdf,
   type SystemFormInput,
@@ -97,3 +99,4 @@ export {
 } from './application/designated-documents.js';
 export { AcknowledgementsUseCase } from './application/acknowledgements.js';
 export { VersionDownloadsUseCase } from './application/version-downloads.js';
+export { reportFormat } from './application/report-format.js';

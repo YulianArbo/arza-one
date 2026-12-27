@@ -72,6 +72,7 @@ function ClientPicker(props: {
       <FormField
         id="proyecto-buscar-cliente"
         label="Buscar el cliente en Terceros"
+        required={false}
         type="search"
         value={search}
         onChange={(event) => {
@@ -137,6 +138,7 @@ function OriginStep(props: {
       <SelectField
         id="proyecto-contrato"
         label="Contrato vigente"
+        required={false}
         hint="Solo aparecen los contratos vigentes que todavía no tienen proyecto."
         options={choices}
         value={props.values.contractId}

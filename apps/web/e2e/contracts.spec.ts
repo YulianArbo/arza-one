@@ -60,7 +60,14 @@ const DETAIL = {
   renewal: 'by_agreement',
   client_signer_name: 'Laura Gómez',
   client_signer_document: 'CC 43000000',
-  template: { id: TEMPLATE, code: 'CT-COM-001', name: 'Contrato de desarrollo de software' },
+  company_signer_id: null,
+  particulars: {},
+  template: {
+    id: TEMPLATE,
+    code: 'CT-COM-001',
+    name: 'Contrato de desarrollo de software',
+    official: false,
+  },
   quote: null,
   author: OWNER,
   clauses: CLAUSES,
@@ -86,6 +93,7 @@ const TEMPLATES = [
     name: 'Contrato de desarrollo de software',
     kind: 'contract',
     version: '01',
+    official: false,
     clauses: [{ key: 'partes-contrato', title: 'Partes', required: true }],
   },
 ];
@@ -93,7 +101,9 @@ const TEMPLATES = [
 const API: ApiRoutes = {
   '/v1/contracts': { body: { data: [SUMMARY], next_cursor: null } },
   [`/v1/contracts/${CONTRACT}`]: { body: DETAIL },
-  '/v1/contracts/options': { body: { templates: TEMPLATES, signers: [], quote: null } },
+  '/v1/contracts/options': {
+    body: { templates: TEMPLATES, signers: [], company_signers: [], quote: null },
+  },
   '/v1/contract-clauses': {
     body: {
       data: [

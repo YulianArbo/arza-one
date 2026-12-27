@@ -2,6 +2,7 @@
 
 import {
   APTITUDE_CONCEPTS,
+  EXAM_KINDS,
   sstEmployeeSummarySchema,
   type SstEmployeeSummary,
   type SstInduction,
@@ -37,6 +38,9 @@ function MedicalStatus({ medical }: { readonly medical: SstMedicalStatus | null 
   if (medical === null) return <p>Aún no hay evaluaciones médicas registradas.</p>;
   return (
     <div className="flex flex-col gap-1">
+      <p>
+        {EXAM_KINDS[medical.kind]} · {medical.provider}
+      </p>
       <p>{nextExamText(medical)}</p>
       {medical.concept === null ? null : (
         <p>

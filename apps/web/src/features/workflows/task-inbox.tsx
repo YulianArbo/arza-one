@@ -8,7 +8,6 @@ import { useState, type JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { usePermissions } from '../session/permissions';
 import {
   PRIORITY_LABELS,
   PRIORITY_TONES,
@@ -95,21 +94,13 @@ function TaskTable(props: {
   );
 }
 
-/** «Mis tareas»: abiertas, vencidas o cerradas, con enlace al tablero para quien ve todas. */
+/** «Mis tareas»: abiertas, vencidas o cerradas. */
 export function TaskInbox(): JSX.Element {
   const [view, setView] = useState<InboxView>('open');
   const tasks = useMyTasks(view);
-  const permissions = usePermissions();
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <ViewSwitch view={view} onChange={setView} />
-        {permissions.canAll('wf.task.read_all') ? (
-          <Link className="text-sm text-primary underline" href={WF_PATHS.board}>
-            Ver el tablero de todas las tareas
-          </Link>
-        ) : null}
-      </div>
+      <ViewSwitch view={view} onChange={setView} />
       <QueryState query={tasks} loadingLabel="Cargando sus tareas">
         {(data) => <TaskTable tasks={data.data} view={view} />}
       </QueryState>

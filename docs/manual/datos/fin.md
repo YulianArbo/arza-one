@@ -6,33 +6,52 @@ facturas, líneas, notas crédito y recaudos; B32 agrega presupuesto, gastos, ca
 conciliación bancaria, certificación de costos, cierre de periodo y exportación contable. La cartera
 por edades, el deterioro y la programación de cobros quedan pendientes de reglas aprobadas. Migraciones: `20261028000000_crm_services_quotes_and_tax_parameters`
 `20261110000000_fin_invoices_credit_notes_payments`, `20261111000000_fin_invoices_release_voided_milestone`
-y `20261112000000_fin_budget_expenses_petty_cash_exports`.
+`20261112000000_fin_budget_expenses_petty_cash_exports` y
+`20261226000000_fin_labor_and_tax_parameters` (B52, etapa 5).
 
 ## Reglas comunes
 
 - **Columnas de control**, **seguridad por fila** (`core_current_tenant_id()`) y permisos de
   `app_user` (`SELECT`, `INSERT`, `UPDATE`; sin `DELETE`) como en las demás tablas de negocio.
-- **Auditoría**: `finance.tax_parameter.update` (con la tarifa anterior y la nueva) y
-  `finance.tax_parameter.seed`. Bandeja de salida: `fin.tax.parameter.changed`.
-- **Permiso**: `finance.tax_parameter.manage` (Contador y Administrativo y financiero).
+- **Auditoría** (`finance.tax_parameter.*`): `propose`, `correct`, `update` (al autorizar, con el
+  valor anterior y el nuevo), `reject`, `remind` y `seed`. Bandeja de salida:
+  `fin.tax.parameter.proposed`, `.changed`, `.rejected` y `fin.parameters.pending`.
+- **Permisos**: `finance.tax_parameter.manage` (cargar y corregir) y
+  `finance.tax_parameter.approve` (autorizar y rechazar). Los tienen el Contador y el
+  Administrativo y financiero.
 
-## fin_tax_parameters · Parámetros tributarios vigentes
+## fin_tax_parameters · Parámetros tributarios y laborales
 
-| Columna       | Tipo         | Nulo | Regla                                                             |
-| ------------- | ------------ | ---- | ----------------------------------------------------------------- |
-| `id`          | uuid         | No   | Llave primaria (UUID v7)                                          |
-| `tenant_id`   | uuid         | No   | Empresa                                                           |
-| `key`         | text         | No   | Clave en mayúsculas, como `IVA_GENERAL`; con `valid_from`, única |
-| `label`       | text         | No   | Nombre: 3 a 120 letras                                            |
-| `rate`        | numeric(5,2) | No   | Tarifa en porcentaje, de 0 a 100                                  |
-| `valid_from`  | date         | No   | Primer día de la vigencia                                         |
-| `valid_to`    | date         | Sí   | Último día; vacío si sigue. No antes de `valid_from`              |
-| `legal_basis` | text         | No   | Fundamento legal: 5 a 500 letras                                  |
-| control       |              |      | Columnas de control                                               |
+| Columna         | Tipo          | Nulo | Regla                                                                                        |
+| --------------- | ------------- | ---- | -------------------------------------------------------------------------------------------- |
+| `id`            | uuid          | No   | Llave primaria (UUID v7)                                                                     |
+| `tenant_id`     | uuid          | No   | Empresa                                                                                      |
+| `key`           | text          | No   | Clave en mayúsculas, como `IVA_GENERAL`; con `valid_from`, única entre los no rechazados     |
+| `label`         | text          | No   | Nombre: 3 a 120 letras                                                                       |
+| `group_key`     | text          | No   | Grupo (`TAX_GROUPS`). Solo `vat` aparece en las cotizaciones                                 |
+| `unit`          | text          | No   | Unidad (`TAX_UNITS`): porcentaje, por mil, pesos, UVT, SMMLV, horas o días                   |
+| `annual`        | boolean       | No   | Cambia cada 1 de enero: entra en el recordatorio de diciembre                                |
+| `rate`          | numeric(18,4) | No   | Valor en su unidad; el porcentaje va de 0 a 100                                              |
+| `valid_from`    | date          | No   | Primer día de la vigencia                                                                    |
+| `valid_to`      | date          | Sí   | Último día; vacío si sigue. No antes de `valid_from`                                         |
+| `legal_basis`   | text          | No   | Fundamento legal: 5 a 500 letras                                                             |
+| `status`        | text          | No   | `proposed`, `approved` o `rejected`. Solo rige un valor `approved`                           |
+| `tentative`     | boolean       | No   | Por confirmar: no se puede autorizar                                                         |
+| `proposed_by`   | uuid          | Sí   | Quién lo cargó o lo corrigió por última vez; vacío si lo cargó el sistema                     |
+| `decided_by`    | uuid          | Sí   | Quién lo autorizó o rechazó                                                                  |
+| `decided_at`    | timestamptz   | Sí   | Cuándo                                                                                       |
+| `decision_note` | text          | Sí   | Motivo: 5 a 500 letras; obligatorio al rechazar                                              |
+| control         |               |      | Columnas de control                                                                          |
 
-Una tarifa nueva empieza hoy o más adelante, después de la última, y cierra la anterior el día
-antes: el pasado nunca se reescribe. La semilla crea `IVA_GENERAL` (19 %, Estatuto Tributario art.
-468) e `IVA_EXENTO` (0 %, arts. 476 y 477), ambas marcadas «Por validar por el Contador».
+Una persona carga el valor y otra lo autoriza. Al autorizarlo se cierra el anterior el día antes: el
+pasado nunca se reescribe. El IVA empieza hoy o más adelante, porque lo usan las cotizaciones; los
+demás pueden empezar antes. Los pendientes de un mismo parámetro se deciden en orden de fecha.
+
+La semilla crea `IVA_GENERAL` (19 %) e `IVA_EXENTO` (0 %) ya autorizados. Los demás entran por
+autorizar, con su norma (`domain/parameter-seed-*.ts`).
+
+**Recordatorio.** El trabajo `fin.parameter-reminder` corre los lunes a las 6:45. Entre el 15 de
+diciembre y el 31 de enero avisa a Finanzas si falta autorizar un valor anual del año nuevo.
 
 ## Facturación y recaudos (B31)
 
@@ -75,6 +94,11 @@ papelería, servicios públicos, alimentación y otros).
 `fin_payments` y `fin_credit_notes` cuya fecha contable cae en un mes cerrado, y el registro del
 documento fiscal de `fin_invoices` (cambio de `issue_date`). La API lo revisa antes con un mensaje
 claro y serializa el cierre con las escrituras mediante un candado por empresa y mes.
+
+**Reportes en Excel** (B52, etapa 6): ingresos, gastos, caja menor (RE-FIN-008), costos certificados,
+presupuesto (RE-FIN-005), conciliaciones (RE-FIN-007) y movimientos del mes, en
+`POST /v1/reports/<reporte>/export`. No hay balance general ni estado de resultados: la plataforma
+no lleva partida doble. Ingresos no incluye facturas anuladas; en presupuesto solo cuenta el aprobado.
 
 **Archivo contable** (decisión 1, pendiente de validación del Contador): CSV UTF-8 con BOM, separado
 por punto y coma y con coma decimal. Columnas `fecha;tipo;numero;nit_tercero;tercero;centro_costo;rubro;valor;referencia`.

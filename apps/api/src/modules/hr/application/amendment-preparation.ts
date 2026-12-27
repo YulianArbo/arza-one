@@ -1,5 +1,4 @@
 import {
-  CONTRACT_AMENDMENT_KINDS,
   HIRING_SIGNATURE_DAYS,
   OPEN_AMENDMENT_STATUSES,
   type ContractAmendmentChange,
@@ -10,9 +9,9 @@ import { v7 as uuidv7 } from 'uuid';
 
 import { Prisma, type HrContract, type HrEmployee } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
+import type { FieldCipher } from '../../../platform/crypto/field-cipher.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { idempotencyKeyReused } from '../../../platform/http/idempotency-key.js';
-import { sendEmploymentSignature } from '../../contract/index.js';
 import {
   addDays,
   bogotaToday,
@@ -22,7 +21,9 @@ import {
   toCalendarDate,
 } from '../../core/index.js';
 import { attachablePdfForSignature } from '../../doc/index.js';
+import { formatTerms, recordAmendmentFormat } from './amendment-format.js';
 import { AMENDMENTS, AMENDMENT_SEQUENCE } from './amendment-records.js';
+import { openAmendmentSignature } from './amendment-send.js';
 import { latestContract } from './contract-access.js';
 import { SALARY_BANDS } from './employee-records.js';
 import { auditHr, hrConflict, hrInvalid, hrNotFound, lockKey, type HrActor } from './hr-support.js';
@@ -142,38 +143,23 @@ function newValues(input: ContractAmendmentChange) {
   };
 }
 
-async function sendToSign(
-  tx: TenantTransaction,
-  actor: HrActor,
-  base: Base,
-  document: { readonly id: string; readonly code: string; readonly signBy: string },
-  input: PrepareContractAmendment & { readonly pdf: { id: string; sha256: string } },
-) {
-  return sendEmploymentSignature(tx, actor, {
-    contractId: base.contract.id,
-    amendment: {
-      id: document.id,
-      code: document.code,
-      title: `${CONTRACT_AMENDMENT_KINDS[input.change.kind]} del contrato laboral`,
-    },
-    personId: base.employee.partyId,
-    email: base.employee.workEmail,
-    companySignerId: input.company_signer_id,
-    pdf: input.pdf,
-    expiresOn: document.signBy,
-    message: input.message,
-  });
-}
-
 interface Prepared {
   readonly id: string;
   readonly code: string;
   readonly signBy: string;
-  readonly pdfId: string;
-  readonly envelope: { readonly id: string; readonly code: string };
+  /** El PDF propio ya en firma, o el registro del formato oficial que falta revisar. */
+  readonly document:
+    | { readonly pdfId: string; readonly envelope: { readonly id: string; readonly code: string } }
+    | { readonly formRecordId: string };
 }
 
-/** Guarda la modificación en firma y deja su auditoría. */
+function documentColumns(document: Prepared['document']) {
+  if ('formRecordId' in document) return document;
+  const { pdfId, envelope } = document;
+  return { documentId: pdfId, envelopeId: envelope.id, envelopeCode: envelope.code };
+}
+
+/** Guarda la modificación, en firma o en preparación, y deja su auditoría. */
 async function recordAmendment(
   tx: TenantTransaction,
   actor: HrActor,
@@ -181,6 +167,7 @@ async function recordAmendment(
   input: PrepareContractAmendment,
 ): Promise<void> {
   const { base, target, prepared } = context;
+  const status = 'envelope' in prepared.document ? 'in_signature' : 'preparing';
   await tx.hrContractAmendment.create({
     data: {
       id: prepared.id,
@@ -190,9 +177,8 @@ async function recordAmendment(
       code: prepared.code,
       kind: input.change.kind,
       ...newValues(input.change),
-      documentId: prepared.pdfId,
-      envelopeId: prepared.envelope.id,
-      envelopeCode: prepared.envelope.code,
+      status,
+      ...documentColumns(prepared.document),
       companySignerId: input.company_signer_id,
       signBy: fromCalendarDate(prepared.signBy),
       message: input.message,
@@ -208,35 +194,66 @@ async function recordAmendment(
       employee_id: base.employee.id,
       kind: input.change.kind,
       code: prepared.code,
-      status: 'in_signature',
+      status,
     },
   });
 }
 
-/** Prepara la modificación y la envía a firma, con su auditoría. */
-export async function prepareAmendment(
+/** Con un PDF propio sale a firma; sin él, se llena el formato oficial para revisarlo. */
+async function prepareDocument(
   tx: TenantTransaction,
-  principal: Principal,
-  actor: HrActor,
-  target: Target,
+  context: { readonly principal: Principal; readonly actor: HrActor; readonly cipher: FieldCipher },
+  base: Base,
+  amendment: { readonly id: string; readonly code: string; readonly signBy: string },
   input: PrepareContractAmendment,
-): Promise<ContractAmendmentCreated> {
-  await lockKey(tx, `hr.amendment:${actor.tenantId}:${target.employeeId}`);
-  const replay = await replayed(tx, actor, target);
-  if (replay !== null) return replay;
-  const base = await amendableBase(tx, actor, target.employeeId);
-  await assertChange(tx, base, input.change);
+): Promise<Prepared['document']> {
+  const { principal, actor, cipher } = context;
+  const { change, company_signer_id: companySignerId, message } = input;
+  if (input.file_id === null) {
+    const terms = formatTerms(input);
+    const target = { id: amendment.id, companySignerId };
+    return {
+      formRecordId: await recordAmendmentFormat(tx, actor, cipher, target, { base, change, terms }),
+    };
+  }
   const pdf = await attachablePdfForSignature(tx, principal, input.file_id);
   if (pdf === null) {
     throw hrInvalid(
       'Adjunte la modificación en PDF, cargada por usted y revisada por el antivirus.',
     );
   }
+  const envelope = await openAmendmentSignature(tx, actor, base, {
+    ...amendment,
+    kind: change.kind,
+    companySignerId,
+    pdf,
+    message,
+  });
+  return { pdfId: pdf.id, envelope };
+}
+
+/** Prepara la modificación, con su auditoría; con un PDF propio la envía a firma de una vez. */
+export async function prepareAmendment(
+  tx: TenantTransaction,
+  context: { readonly principal: Principal; readonly actor: HrActor; readonly cipher: FieldCipher },
+  target: Target,
+  input: PrepareContractAmendment,
+): Promise<ContractAmendmentCreated> {
+  const { actor } = context;
+  await lockKey(tx, `hr.amendment:${actor.tenantId}:${target.employeeId}`);
+  const replay = await replayed(tx, actor, target);
+  if (replay !== null) return replay;
+  const base = await amendableBase(tx, actor, target.employeeId);
+  await assertChange(tx, base, input.change);
   const id = uuidv7();
   const code = await nextBusinessCode(tx, AMENDMENT_SEQUENCE, actor.at, AMENDMENTS);
   const signBy = addDays(base.today, HIRING_SIGNATURE_DAYS);
-  const envelope = await sendToSign(tx, actor, base, { id, code, signBy }, { ...input, pdf });
-  const prepared = { id, code, signBy, pdfId: pdf.id, envelope };
-  await recordAmendment(tx, actor, { base, target, prepared }, input);
+  const document = await prepareDocument(tx, context, base, { id, code, signBy }, input);
+  await recordAmendment(
+    tx,
+    actor,
+    { base, target, prepared: { id, code, signBy, document } },
+    input,
+  );
   return { id, code };
 }

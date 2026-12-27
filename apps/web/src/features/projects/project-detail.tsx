@@ -77,7 +77,7 @@ function summaryFacts(project: ProjectDetail): Fact[] {
         ? 'Sin contrato'
         : factLink(CONTRACT_PATHS.contract(project.contract.id), project.contract.code),
     ],
-    ['Tipo', PROJECT_TYPES[project.type]],
+    ['Tipo', project.other_detail ?? PROJECT_TYPES[project.type]],
     ['Metodología', PROJECT_METHODOLOGIES[project.methodology]],
     ['Fechas', `${formatDate(project.starts_on)} – ${formatDate(project.ends_on)}`],
     ['Líder', project.manager?.name ?? '—'],

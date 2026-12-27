@@ -147,6 +147,7 @@ function CommentField(props: {
     <TextareaField
       id="encuesta-comentario"
       label={props.label}
+      required={false}
       value={props.form.comment}
       onChange={(event) => {
         props.form.setComment(event.target.value);

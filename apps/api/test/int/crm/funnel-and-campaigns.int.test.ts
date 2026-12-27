@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Person } from '../iam/support/access-scenario.js';
 import { auditActions, errorCode, tenantScope } from '../iam/support/iam-fixtures.js';
 import { CrmScenario } from './support/crm-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Informe del embudo RE-COM-001 y campañas (B22). El informe cuenta lo de un responsable en el
 // periodo; los totales se revisan contra el cálculo a mano.
@@ -26,7 +27,7 @@ async function funnelSample(sales: Person): Promise<string> {
 }
 
 describe('informe del embudo', () => {
-  it('coincide con el cálculo a mano y se descarga en CSV con auditoría', async () => {
+  it('coincide con el cálculo a mano y se descarga en Excel con auditoría', async () => {
     const sales = await scenario.sales();
     const openCode = await funnelSample(sales);
     const query = `owner_id=${sales.id}`;
@@ -43,12 +44,11 @@ describe('informe del embudo', () => {
     expect(report.lost_reasons).toEqual([
       { code: 'PRICE', label: 'Precio', count: 1, value: '1000000.00' },
     ]);
-    const csv = await scenario.post('/v1/crm/reports/funnel/export', sales.session, {
-      owner_id: sales.id,
-    });
-    expect(csv.status).toBe(200);
-    expect(csv.headers['content-type']).toContain('text/csv');
-    expect(csv.text).toContain(openCode);
+    const file = await excelOf(
+      scenario.post('/v1/crm/reports/funnel/export', sales.session, { owner_id: sales.id }),
+    );
+    expect(file.fileName).toMatch(/^RE-COM-001-/u);
+    expect(file.text).toContain(openCode);
     const events = await tenantScope(
       scenario.db,
       scenario.tenant.id,

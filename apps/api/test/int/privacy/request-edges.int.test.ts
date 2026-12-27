@@ -6,10 +6,11 @@ import { bogotaToday } from '../../../src/modules/core/index.js';
 import type { Person } from '../iam/support/access-scenario.js';
 import { errorCode } from '../iam/support/iam-fixtures.js';
 import { RequestScenario, REQUESTS } from './support/request-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Bordes de las solicitudes de titulares (B42, decisión 4): lo que el Oficial no puede hacer fuera
 // de tiempo o fuera de orden, los filtros de la bandeja, la consulta pública de un reclamo
-// suspendido y respondido, y el registro en CSV. Datos ficticios.
+// suspendido y respondido, y el registro en Excel. Datos ficticios.
 
 const scenario = new RequestScenario('privacidad bordes de solicitudes');
 
@@ -139,9 +140,8 @@ describe('registro en CSV', () => {
     await scenario.step(dpo, claim, 'require', { text: 'Indique el dato correcto.' });
     const inquiry = await scenario.fileInternal(dpo);
     await scenario.step(dpo, inquiry, 'extend', { reason: 'Consultamos varios módulos.' });
-    const csv = await scenario.post(`${REQUESTS}/export`, dpo.session, {});
-    expect(csv.status, csv.text).toBe(200);
-    expect(csv.text).toContain('Suspendido');
-    expect(csv.text).toContain('Sí');
+    const file = await excelOf(scenario.post(`${REQUESTS}/export`, dpo.session, {}));
+    expect(file.text).toContain('Suspendido');
+    expect(file.text).toContain('Sí');
   });
 });

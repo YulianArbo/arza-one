@@ -49,6 +49,8 @@ interface InputProps {
   readonly onValue: (value: string) => void;
   readonly error?: string | undefined;
   readonly hint?: string;
+  readonly help?: string | undefined;
+  readonly required?: boolean | undefined;
 }
 
 export function TextInput(
@@ -61,6 +63,8 @@ export function TextInput(
     <FormField
       id={props.id}
       label={props.label}
+      help={props.help}
+      required={props.required}
       type={props.type ?? 'text'}
       value={props.value}
       error={props.error ?? null}
@@ -78,6 +82,8 @@ function LongText(props: InputProps): JSX.Element {
     <TextareaField
       id={props.id}
       label={props.label}
+      help={props.help}
+      required={props.required}
       value={props.value}
       error={props.error ?? null}
       {...(props.hint === undefined ? {} : { hint: props.hint })}
@@ -95,6 +101,8 @@ export function Choice(
     <SelectField
       id={props.id}
       label={props.label}
+      help={props.help}
+      required={props.required}
       options={props.options}
       value={props.value}
       error={props.error}
@@ -115,6 +123,8 @@ export interface FieldSpec<K extends string> {
   readonly type?: 'text' | 'date' | 'url' | 'datetime-local';
   readonly inputMode?: 'decimal' | 'numeric';
   readonly hint?: string;
+  readonly help?: string | undefined;
+  readonly required?: boolean | undefined;
   readonly multiline?: boolean;
 }
 
@@ -131,6 +141,8 @@ export function Fields<K extends string>(props: {
         const common = {
           id: spec.id,
           label: spec.label,
+          help: spec.help,
+          required: spec.required,
           value: props.values[spec.key],
           error: props.problems[spec.field],
           ...(spec.hint === undefined ? {} : { hint: spec.hint }),
@@ -173,6 +185,8 @@ export interface ChoiceSpec<K extends string> {
   readonly id: string;
   readonly label: string;
   readonly hint?: string;
+  readonly help?: string | undefined;
+  readonly required?: boolean | undefined;
   readonly options: readonly { readonly value: string; readonly label: string }[];
 }
 

@@ -38,7 +38,7 @@ import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 
 // Consultas del portal del cliente (B30). La API filtra todo por la empresa cliente de la persona
 // y es la única barrera: la pantalla solo decide qué mostrar. Toda acción del portal vuelve a pedir

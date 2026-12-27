@@ -16,12 +16,16 @@ import type { AdminAction } from '../administration/admin-action';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
+import { ContractPreparation } from './contract-preparation';
 import { useHrAction } from './hr-queries';
 import { HrForm } from './hr-form';
 
 // Contrato laboral en la ficha: abrirlo, firmarlo por la empresa, vincular al colaborador y, desde
 // B51 (E4), el certificado de evidencias de la firma, lo que falta en la historia laboral antes de
 // que la Dirección firme y el PDF de un contrato registrado que no lo tenía.
+
+/** Un contrato que se prepara o que está en firma todavía se puede anular. */
+const PENDING: readonly string[] = ['preparing', 'in_signature'];
 
 type ContractView = NonNullable<EmployeeDetail['contract']>;
 
@@ -50,6 +54,13 @@ export function EmployeeContract(props: {
         {props.contract.salary === null ? null : ` · ${formatPesos(props.contract.salary)}`}
       </p>
       <PendingBeforeSigning contract={props.contract} />
+      {props.contract.preparation === null ? null : (
+        <ContractPreparation
+          path={`/v1/hr/employees/${props.record.employee.id}`}
+          contract={props.contract}
+          preparation={props.contract.preparation}
+        />
+      )}
       <ContractActions record={props.record} contract={props.contract} />
     </section>
   );
@@ -119,7 +130,7 @@ function ContractActions(props: {
           allowed={
             manages &&
             props.record.employee.status === 'pending' &&
-            props.contract.status === 'in_signature'
+            PENDING.includes(props.contract.status)
           }
         />
         <AttachContractPdf

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { Person } from '../iam/support/access-scenario.js';
 import { auditActions, errorCode } from '../iam/support/iam-fixtures.js';
 import { PortalScenario } from '../portal/support/portal-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 const scenario = new PortalScenario('finanzas facturas');
 interface Actors {
@@ -185,7 +186,48 @@ async function assertInvoiceAccounting(
     credit_notes: [{ id: settlement.noteId, amount: '200.00', fiscal_number: 'NC-B31-1001' }],
   });
   expect(detail.items[0]?.tax_rate).toBe('19.00');
+  const list = await scenario.get('/v1/finance/invoices', actors.finance.session);
+  expect(list.body).toMatchObject({
+    data: [{ id: invoice.invoiceId, paid_total: '990.00', balance: '0.00' }],
+  });
+  await assertIncomeReport(actors);
+  await assertWorkReports();
   await assertAuditTrail(invoice.invoiceId, settlement);
+}
+
+/** El reporte de ingresos resta la nota crédito y el recaudo, y no deja un saldo negativo. */
+async function assertIncomeReport({ finance, financeOther }: Actors): Promise<void> {
+  const income = (person: Person) =>
+    excelOf(scenario.post('/v1/reports/income/export', person.session, {}));
+  const { rows } = await income(finance);
+  const issued = rows.find((row) => row.at(-4) === '1190.00' && row[0] !== 'Total');
+  expect(issued?.slice(-3)).toEqual(['200.00', '990.00', '0.00']);
+  expect(issued).toContain('Pagada');
+  expect((await income(financeOther)).rows.some((row) => row.includes('1190.00'))).toBe(false);
+}
+
+/** Los reportes de contratos y proyectos nombran al cliente; los del proyecto, además, su contrato. */
+async function assertWorkReports(): Promise<void> {
+  const director = await scenario.person('direccion-reportes', ['DIRECCION']);
+  const { contract, project, party } = await scenario.inTenant(async (tx) => {
+    const row = await tx.prjProject.findFirstOrThrow({ where: { contractId: { not: null } } });
+    return {
+      project: row,
+      contract: await tx.ctrContract.findUniqueOrThrow({ where: { id: row.contractId ?? '' } }),
+      party: await tx.party.findUniqueOrThrow({ where: { id: row.partyId } }),
+    };
+  });
+  const rowOf = async (name: string, code: string) => {
+    const { rows } = await excelOf(
+      scenario.post(`/v1/reports/${name}/export`, director.session, {}),
+    );
+    return rows.find((row) => row.includes(code));
+  };
+  const client = party.legalName ?? '';
+  expect(await rowOf('contracts', contract.code)).toEqual(expect.arrayContaining([client]));
+  expect(await rowOf('projects', project.code)).toEqual(
+    expect.arrayContaining([client, contract.code]),
+  );
 }
 
 async function assertAuditTrail(

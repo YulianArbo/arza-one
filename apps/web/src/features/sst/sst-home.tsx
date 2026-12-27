@@ -6,8 +6,7 @@ import {
   standardsScoreSchema,
   workPlanResponseSchema,
 } from '@arza/contracts';
-import { PageHeader, QuickLinks, StatCard } from '@arza/ui';
-import Link from 'next/link';
+import { PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { currentYear } from './sst-options';
@@ -15,17 +14,7 @@ import { useSstQuery } from './sst-queries';
 import { points } from './sst-standards';
 
 // Portada de Seguridad y salud en el trabajo (B37): lo abierto, el cumplimiento del plan y el
-// puntaje de estándares mínimos, con acceso a cada parte del SG-SST.
-
-const SST_LINKS = [
-  { href: '/app/talento-y-sst/sst/incidentes', label: 'Incidentes y reportes' },
-  { href: '/app/talento-y-sst/sst/peligros', label: 'Matriz de peligros' },
-  { href: '/app/talento-y-sst/sst/plan', label: 'Plan anual de trabajo' },
-  { href: '/app/talento-y-sst/sst/inspecciones', label: 'Inspecciones' },
-  { href: '/app/talento-y-sst/sst/salud', label: 'Salud y protección' },
-  { href: '/app/talento-y-sst/sst/comites', label: 'Comités' },
-  { href: '/app/talento-y-sst/sst/estandares', label: 'Estándares mínimos' },
-] as const;
+// puntaje de estándares mínimos. Las partes del SG-SST están en el menú lateral.
 
 function useIndicators(year: number) {
   const incidents = useSstQuery('/v1/sst/incidents', sstIncidentListResponseSchema);
@@ -75,7 +64,6 @@ export function SstHome(): JSX.Element {
         description="Ejecute y evidencie el SG-SST. Nunca se registran diagnósticos."
       />
       <Indicators />
-      <QuickLinks title="Partes del SG-SST" links={SST_LINKS} linkAs={Link} />
     </div>
   );
 }

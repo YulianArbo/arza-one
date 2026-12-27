@@ -72,6 +72,7 @@ function TestFields(props: {
       <FormField
         id={`prueba-monto-${props.id}`}
         label="Monto (dato «amount»)"
+        required={false}
         type="number"
         min={0}
         hint="Sirve para ensayar las condiciones por monto."

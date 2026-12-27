@@ -44,6 +44,7 @@ export const templateSchema = z.object({
   name: z.string(),
   kind: contractKindSchema,
   version: z.string().describe('Versión del formato: 01'),
+  official: z.boolean().describe('Usa el texto y el Word oficiales: pide su ficha y quién firma'),
   clauses: z.array(
     z.object({
       key: clauseKeySchema,

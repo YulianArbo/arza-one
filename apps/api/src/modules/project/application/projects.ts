@@ -95,6 +95,7 @@ function projectData(input: UpdateProjectRequest) {
   return {
     name: input.name,
     type: input.type,
+    otherDetail: input.other_detail,
     methodology: input.methodology,
     description: input.description,
     startsOn: fromCalendarDate(input.starts_on),

@@ -1,5 +1,6 @@
 import type { DiscountCap, PurchaseTiers, WorkSchedule } from '@arza/contracts';
 
+import { ENTITY_CATALOGS } from './entity-seed-catalogs.js';
 import type { SeedCatalog } from './seed-catalog.js';
 import { SST_CATALOGS } from './sst-seed-catalogs.js';
 
@@ -50,30 +51,7 @@ export const CATALOGS: readonly SeedCatalog[] = [
       ['PPT', 'Permiso por protección temporal'],
     ],
   },
-  {
-    key: 'banks',
-    name: 'Bancos',
-    description: 'Entidades donde los terceros tienen sus cuentas para pagos (B13).',
-    items: [
-      ['BANCOLOMBIA', 'Bancolombia'],
-      ['BOGOTA', 'Banco de Bogotá'],
-      ['DAVIVIENDA', 'Davivienda'],
-      ['BBVA', 'BBVA Colombia'],
-      ['OCCIDENTE', 'Banco de Occidente'],
-      ['POPULAR', 'Banco Popular'],
-      ['AV_VILLAS', 'Banco AV Villas'],
-      ['COLPATRIA', 'Scotiabank Colpatria'],
-      ['CAJA_SOCIAL', 'Banco Caja Social'],
-      ['AGRARIO', 'Banco Agrario de Colombia'],
-      ['ITAU', 'Itaú'],
-      ['GNB_SUDAMERIS', 'Banco GNB Sudameris'],
-      ['FALABELLA', 'Banco Falabella'],
-      ['PICHINCHA', 'Banco Pichincha'],
-      ['BANCOOMEVA', 'Bancoomeva'],
-      ['NU', 'Nu Colombia'],
-      ['LULO', 'Lulo Bank'],
-    ],
-  },
+  ...ENTITY_CATALOGS,
   {
     key: 'personal_data_purposes',
     name: 'Finalidades del tratamiento',

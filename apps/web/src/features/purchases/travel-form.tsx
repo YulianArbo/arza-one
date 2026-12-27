@@ -22,7 +22,12 @@ const FIELDS = [
   { field: 'purpose', id: 'travel-purpose', label: 'Motivo' },
   { field: 'starts_on', id: 'travel-starts', label: 'Salida' },
   { field: 'ends_on', id: 'travel-ends', label: 'Regreso' },
-  { field: 'advance_amount', id: 'travel-advance', label: 'Anticipo' },
+  {
+    field: 'advance_amount',
+    id: 'travel-advance',
+    label: 'Anticipo',
+    help: 'El dinero que necesita antes de viajar. Al volver debe legalizarlo con los soportes.',
+  },
 ];
 
 const EMPTY = { destination: '', purpose: '', starts_on: '', ends_on: '', advance_amount: '0' };

@@ -14,16 +14,12 @@ import {
   TableCell,
   TableRow,
 } from '@arza/ui';
-import { ChartNoAxesColumn, Download } from 'lucide-react';
+import { ChartNoAxesColumn } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
-import { useCrmAction } from './crm-action';
+import { ReportExport } from '../reports/report-export';
 import { OPPORTUNITY_STAGES, STAGE_TONES, formatPercent, formatPesos } from './labels';
 import { useFunnel } from './queries';
 
@@ -52,6 +48,7 @@ function PeriodFilter(props: { readonly onApply: (period: Period) => void }): JS
       <FormField
         id="informe-desde"
         label="Creadas desde"
+        required={false}
         type="date"
         value={period.from}
         onChange={(event) => {
@@ -61,6 +58,7 @@ function PeriodFilter(props: { readonly onApply: (period: Period) => void }): JS
       <FormField
         id="informe-hasta"
         label="Hasta"
+        required={false}
         type="date"
         value={period.to}
         onChange={(event) => {
@@ -173,41 +171,9 @@ function Rows({ rows }: { readonly rows: readonly FunnelRow[] }): JSX.Element {
   );
 }
 
-function ExportButton({ period }: { readonly period: Period }): JSX.Element {
-  const api = useApiClient();
-  const action = useCrmAction<Period, DownloadedFile>(
-    (current, csrfToken) =>
-      api.download('/v1/crm/reports/funnel/export', {
-        body: {
-          ...(current.from === '' ? {} : { from: current.from }),
-          ...(current.to === '' ? {} : { to: current.to }),
-        },
-        csrfToken,
-      }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(period);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {action.pending ? 'Descargando…' : 'Descargar RE-COM-001 (CSV)'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos el archivo ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
+/** Las fechas puestas en la pantalla, sin las vacías. */
+function dates(period: Period): Record<string, string> {
+  return Object.fromEntries(Object.entries(period).filter(([, value]) => value !== ''));
 }
 
 export function FunnelReportPanel(): JSX.Element {
@@ -217,7 +183,7 @@ export function FunnelReportPanel(): JSX.Element {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PeriodFilter onApply={setPeriod} />
-        <ExportButton period={period} />
+        <ReportExport report="opportunities" screenFilters={dates(period)} />
       </div>
       <QueryState query={query} loadingLabel="Calculando el informe">
         {(report) =>

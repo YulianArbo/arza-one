@@ -133,6 +133,7 @@ export class ContractScenario extends QuoteScenario {
       clock: this.clock,
       storage: storage(),
       convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
+      convertOffice: async () => Promise.resolve(samplePdf('Contrato oficial')),
     });
   }
 
@@ -142,6 +143,7 @@ export class ContractScenario extends QuoteScenario {
       clock: this.clock,
       storage: storage(),
       convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
+      convertOffice: async () => Promise.resolve(samplePdf('Contrato oficial')),
     });
   }
 

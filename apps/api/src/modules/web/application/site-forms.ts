@@ -103,6 +103,7 @@ function leadRequest(form: SiteForm, notice: FormNotice, at: Date): CreateLeadRe
     company_name: form.company,
     need: needOf(form),
     source: LEAD_SOURCE,
+    other_detail: null,
     campaign_id: null,
     owner_id: null,
     consent: {

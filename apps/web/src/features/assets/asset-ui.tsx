@@ -31,7 +31,7 @@ export function useAssetQuery<T>(
   });
 }
 
-export function useAssetAction<TArgs, TResult = unknown>(
+function useAssetAction<TArgs, TResult = unknown>(
   run: (args: TArgs, csrfToken: string) => Promise<TResult>,
   onSuccess?: (result: TResult) => void,
 ): AdminAction<TArgs, TResult> {
@@ -78,6 +78,9 @@ export interface ShortField {
   readonly type?: 'text' | 'date';
   readonly decimal?: boolean;
   readonly hint?: string;
+  readonly required?: boolean;
+  /** Solo se muestra cuando otro campo tiene ese valor. */
+  readonly showWhen?: { readonly field: string; readonly value: string };
   /** Con opciones, el campo es una lista desplegable. */
   readonly options?: readonly { readonly value: string; readonly label: string }[];
 }
@@ -97,6 +100,11 @@ interface ShortFormProps<T> {
 function fieldProblem(field: ShortField, value: string, problem?: string): string | undefined {
   if (problem === undefined) return undefined;
   return field.type === 'date' && value === '' ? 'Escriba la fecha.' : problem;
+}
+
+function isShown(values: Readonly<Record<string, string>>) {
+  return ({ showWhen }: ShortField): boolean =>
+    showWhen === undefined || values[showWhen.field] === showWhen.value;
 }
 
 /** Formulario corto: valida con el esquema del contrato y muestra cada problema junto a su campo. */
@@ -119,7 +127,7 @@ export function ShortForm<T>(props: ShortFormProps<T>): JSX.Element {
       }}
     >
       <FormSummary problems={problems} fields={[...props.fields]} />
-      {props.fields.map((field) => (
+      {props.fields.filter(isShown(form.values)).map((field) => (
         <ShortFieldInput
           key={field.id}
           field={field}
@@ -168,6 +176,7 @@ function ShortFieldInput(props: {
       {...(field.type === undefined ? {} : { type: field.type })}
       {...(field.decimal === true ? { decimal: true } : {})}
       {...(field.hint === undefined ? {} : { hint: field.hint })}
+      {...(field.required === undefined ? {} : { required: field.required })}
     />
   );
 }

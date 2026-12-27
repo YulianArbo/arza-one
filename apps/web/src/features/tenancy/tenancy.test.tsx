@@ -135,6 +135,58 @@ describe('empresas de la plataforma', () => {
   });
 });
 
+describe('empresas suspendidas', () => {
+  it('dice de cuándo es la última exportación y muestra por qué no se pudo eliminar', async () => {
+    const suspended = tenant({ status: 'suspended', last_export_at: '2026-12-20T15:00:00.000Z' });
+    serve(
+      {
+        'GET /v1/platform/tenants': () => json({ data: [suspended] }),
+        [`POST /v1/platform/tenants/${ID(1)}/deletion`]: () => json({}, 500),
+      },
+      PLATFORM,
+    );
+    show(<PlatformTenants />);
+    const dialog = await openDialog('Pedir eliminación');
+    expect(within(dialog).getByText(/Última exportación lista: 20\/12\/2026/u)).toBeVisible();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Pedir la eliminación' }));
+    expect(await within(dialog).findAllByRole('alert')).not.toHaveLength(0);
+  });
+});
+
+describe('volver atrás una suspensión o una eliminación', () => {
+  it.each([
+    {
+      button: 'Reactivar',
+      confirm: 'Reactivar la empresa',
+      due: null,
+      request: { method: 'POST', path: `/v1/platform/tenants/${ID(1)}/reactivate` },
+    },
+    {
+      button: 'Cancelar eliminación',
+      confirm: 'Cancelar la eliminación',
+      due: '2027-01-26',
+      request: { method: 'DELETE', path: `/v1/platform/tenants/${ID(1)}/deletion` },
+    },
+  ])('«$button» pide confirmar y envía la versión que vio', async (step) => {
+    const suspended = tenant({ status: 'suspended', deletion_due_on: step.due });
+    const { method, path } = step.request;
+    const sent = serve(
+      {
+        'GET /v1/platform/tenants': () => json({ data: [suspended] }),
+        [`${method} ${path}`]: () => noContent(),
+      },
+      PLATFORM,
+    );
+    show(<PlatformTenants />);
+    const dialog = await openDialog(step.button);
+    await userEvent.click(within(dialog).getByRole('button', { name: step.confirm }));
+    await vi.waitFor(() => {
+      expect(sent.find((request) => request.path === path)?.method).toBe(method);
+    });
+    expect(sent.find((request) => request.path === path)?.headers['If-Match']).toBe('"3"');
+  });
+});
+
 describe('empresas de la plataforma', () => {
   it('sin permiso de gestión no ofrece crear empresas', async () => {
     serve({ 'GET /v1/platform/tenants': () => json({ data: [tenant()] }) }, [

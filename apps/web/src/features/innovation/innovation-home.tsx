@@ -1,8 +1,7 @@
 'use client';
 
 import { ideaListResponseSchema, ipAssetListResponseSchema } from '@arza/contracts';
-import { PageHeader, QuickLinks, StatCard } from '@arza/ui';
-import Link from 'next/link';
+import { PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { QueryState } from '../administration/query-state';
@@ -12,14 +11,7 @@ import { IdeaForm, IdeaSummary } from './innovation-ideas';
 import { useInnQuery } from './innovation-queries';
 
 // Portada de Innovación (B40): todo colaborador propone ideas y ve las suyas; quien lee Innovación
-// ve además lo que requiere atención y entra a cada parte del módulo.
-
-const INNOVATION_LINKS = [
-  { href: '/app/innovacion/ideas', label: 'Banco de ideas' },
-  { href: '/app/innovacion/hoja-de-ruta', label: 'Hoja de ruta de productos' },
-  { href: '/app/innovacion/propiedad-intelectual', label: 'Propiedad intelectual' },
-  { href: '/app/innovacion/vigilancia', label: 'Vigilancia y competencia' },
-] as const;
+// ve además lo que requiere atención.
 
 function Indicators(): JSX.Element {
   const ideas = useInnQuery('/v1/innovation/ideas', ideaListResponseSchema);
@@ -85,9 +77,6 @@ export function InnovationHome(): JSX.Element {
         <IdeaForm />
       </div>
       {reads ? <Indicators /> : null}
-      {reads ? (
-        <QuickLinks title="Partes del módulo" links={INNOVATION_LINKS} linkAs={Link} />
-      ) : null}
       {can('inn.idea.create') ? <MyIdeas /> : null}
     </div>
   );

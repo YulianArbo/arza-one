@@ -10,6 +10,7 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import { addDays, bogotaToday, companyIdentity, nextBusinessCode } from '../../core/index.js';
 import { contractParty, partyVerified, type ContractParty } from '../../party/index.js';
 import { endOfBogotaDay } from '../domain/signature-rules.js';
+import { officialSignerId } from './contract-official.js';
 import type { ContractActor } from './contract-support.js';
 import {
   companyCandidates,
@@ -181,6 +182,16 @@ async function createEnvelope(
   });
 }
 
+/** El contrato oficial ya dice quién representa a la empresa: firma esa misma persona. */
+function assertPrintedSigner(document: SignableDocument, userId: string): void {
+  const printed = document.amendment === null ? officialSignerId(document.contract) : null;
+  if (printed !== null && printed !== userId) {
+    throw signersInvalid(
+      'Por la empresa firma la persona que aparece como representante en el contrato aprobado.',
+    );
+  }
+}
+
 /** Prepara el proceso en borrador; devuelve su identificador. */
 export async function prepareEnvelope(
   tx: TenantTransaction,
@@ -195,6 +206,7 @@ export async function prepareEnvelope(
   const party = await partyOf(tx, document);
   if (!(await partyVerified(tx, party.id, today))) throw partyNotVerified();
   const clients = clientSigners(party, input.client_signer_ids);
+  assertPrintedSigner(document, input.company_signer_id);
   const company = await companySigner(tx, input.company_signer_id, actor.at);
   const envelope = await createEnvelope(tx, actor, document, input);
   await createSigners(tx, { tenantId: actor.tenantId, envelopeId: envelope.id }, party, {

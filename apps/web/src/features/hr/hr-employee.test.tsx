@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -42,12 +43,13 @@ function serve(
   });
 }
 
-function show(): void {
+async function show(tab = 'Contrato y otrosíes'): Promise<void> {
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab(tab);
 }
 
 function sentTo(sent: readonly SentRequest[], ending: string): SentRequest | undefined {
@@ -66,7 +68,7 @@ it('con el contrato firmado, Talento humano vincula con la versión que vio', as
   const sent = serve(employeeDetail(), HR, {
     [`POST ${PATH}/actions/activate`]: () => noContent(),
   });
-  show();
+  await show();
   expect(await screen.findByText(/Banda salarial Banda 2/)).toHaveTextContent('3.500.000');
   await userEvent.click(await screen.findByRole('button', { name: 'Vincular colaborador' }));
   await vi.waitFor(() => {
@@ -77,7 +79,7 @@ it('con el contrato firmado, Talento humano vincula con la versión que vio', as
 it('sin permiso de salarios no muestra el valor exacto ni las acciones', async () => {
   const record = employeeDetail({ contract: { salary: null, document_available: false } });
   serve(record, ['hr.employee.read']);
-  show();
+  await show();
   expect(await screen.findByText('Banda salarial Banda 2')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Vincular colaborador' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Abrir contrato' })).not.toBeInTheDocument();
@@ -88,7 +90,7 @@ it('la Dirección firma por la empresa cuando le toca', async () => {
   const sent = serve(record, ['hr.employee.read'], {
     [`POST ${PATH}/contract/actions/sign`]: () => noContent(),
   });
-  show();
+  await show();
   await userEvent.click(
     await screen.findByRole('button', { name: 'Confirmar y firmar por la empresa' }),
   );
@@ -100,7 +102,7 @@ it('la Dirección firma por la empresa cuando le toca', async () => {
 it('anula una vinculación en firma con su motivo', async () => {
   const record = employeeDetail({ contract: { status: 'in_signature' } });
   const sent = serve(record, HR, { [`POST ${PATH}/actions/cancel-hiring`]: () => noContent() });
-  show();
+  await show();
   await userEvent.click(await screen.findByRole('button', { name: 'Anular vinculación' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Motivo'), 'Desistió del cargo');
@@ -132,7 +134,7 @@ it('muestra cada tarea de inducción con su responsable', async () => {
     ],
   };
   serve(record, HR);
-  show();
+  await show('Documentos');
   expect(await screen.findByText(/Responsable: Líder SST/)).toHaveTextContent('01/12/2026');
 });
 
@@ -143,6 +145,7 @@ it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene arc
     note: null,
     rejection_reason: null,
     default_source: null,
+    expires_on: null,
     editable: true,
     version: 1,
   } as const;
@@ -159,7 +162,7 @@ it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene arc
     [`POST ${PATH}/file/resume/download-link`]: () =>
       json({ url: 'http://api.test/enlace', expires_at: '2026-12-04T20:00:00.000Z' }),
   });
-  show();
+  await show('Documentos');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Abrir soporte de Hoja de vida' }),
   );

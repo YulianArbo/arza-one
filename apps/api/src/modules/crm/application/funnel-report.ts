@@ -7,15 +7,17 @@ import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { addDays, bogotaToday, toCalendarDate } from '../../core/index.js';
+import { addDays, bogotaToday, rangeText, reportFile, toCalendarDate } from '../../core/index.js';
+import { reportFormat } from '../../doc/index.js';
 import { funnelReport, type FunnelOpportunity } from '../domain/funnel.js';
-import { funnelCsv } from '../domain/funnel-csv.js';
+import { funnelTable } from '../domain/funnel-table.js';
 import { bogotaDayStart } from '../domain/crm-rules.js';
 import { opportunityContext, optionOf } from './crm-views.js';
 
 // Informe del embudo, RE-COM-001 Registro de Oportunidades (B22): las oportunidades creadas en el
-// periodo, en pantalla y en CSV. Descargarlo queda en la auditoría.
+// periodo, en pantalla y en Excel. Descargarlo queda en la auditoría.
 
 /** Creadas entre el primer y el último día del periodo, en fechas de Colombia. */
 function createdWithin(query: FunnelQuery): Prisma.DateTimeFilter | undefined {
@@ -81,12 +83,8 @@ export class FunnelReportUseCase {
     return this.database.withTenant(principal, (tx) => buildReport(tx, query, now));
   }
 
-  /** El RE-COM-001 en CSV para Excel; la descarga queda en la auditoría. */
-  async export(
-    principal: Principal,
-    query: FunnelQuery,
-    meta: RequestMeta,
-  ): Promise<{ readonly fileName: string; readonly content: string }> {
+  /** El RE-COM-001 en Excel; la descarga queda en la auditoría. */
+  async export(principal: Principal, query: FunnelQuery, meta: RequestMeta): Promise<ExcelFile> {
     const now = this.clock.now();
     return this.database.withTenant(principal, async (tx) => {
       const report = await buildReport(tx, query, now);
@@ -101,7 +99,16 @@ export class FunnelReportUseCase {
         changes: { report: 'RE-COM-001', rows: report.rows.length, ...query },
         meta,
       });
-      return { fileName: `RE-COM-001-${bogotaToday(now)}.csv`, content: funnelCsv(report) };
+      return reportFile(
+        tx,
+        { principal, meta, at: now },
+        {
+          key: 'opportunities',
+          filters: `creadas ${rangeText(query)}`,
+          table: funnelTable(report),
+          format: await reportFormat(tx, 'opportunities'),
+        },
+      );
     });
   }
 }

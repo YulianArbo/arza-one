@@ -32,6 +32,15 @@ Nunca comparta su contraseña ni sus códigos. Nadie de ARZA TECH se los va a pe
 - **Barra superior:** búsqueda (atajo **Ctrl K**), avisos, ayuda y su menú personal.
 - **Inicio:** sus pendientes del día y los comunicados de la empresa.
 
+### Exportar un reporte a Excel
+
+1. Pulse **Exportar a Excel** en la pantalla del reporte. Solo aparece si su rol lo puede descargar.
+2. Elija las fechas, el mes o el año, si los pide, y pulse **Descargar Excel**.
+3. Abajo ve el **historial**: cuántas veces se ha descargado, quién, cuándo y con qué filtros.
+
+El archivo trae el logo, el código, la versión, los filtros y quién lo generó. Si dice «Código por
+asignar», Calidad todavía no le ha dado código a ese formato.
+
 ## 4. Mis tareas
 
 Todo lo que espera una acción suya (aprobar, revisar, responder, firmar) llega a **Mis tareas**,

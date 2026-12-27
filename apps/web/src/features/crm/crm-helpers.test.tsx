@@ -1,12 +1,7 @@
-import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Screen } from '../../test-support/core-fixtures';
-import { CRM_READER, serveCrm } from '../../test-support/crm-fixtures';
-import { renderWithApi } from '../../test-support/fake-api';
 import { bogotaInstant } from './activity-forms';
 import { conversionProblems } from './convert-form';
-import { CrmNav } from './crm-nav';
 import { bogotaToday, formatPercent, formatPesos } from './labels';
 import { EMPTY_LEAD, leadBody, leadErrors } from './lead-form-values';
 import { opportunityProblems } from './opportunity-form';
@@ -56,19 +51,5 @@ describe('revisión de los formularios', () => {
       'party_id',
       'title',
     ]);
-  });
-});
-
-describe('secciones de Comercial', () => {
-  it('muestra solo las que la persona puede ver y marca la actual', async () => {
-    serveCrm(CRM_READER);
-    renderWithApi(
-      <Screen>
-        <CrmNav />
-      </Screen>,
-    );
-    const current = await screen.findByRole('link', { name: 'Prospectos' });
-    expect(current).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: 'Informe del embudo' })).toBeVisible();
   });
 });

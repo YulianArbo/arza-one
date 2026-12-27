@@ -109,7 +109,12 @@ const PERSON_FIELDS = [
 /** Campos del prospecto en el orden del formulario, para el resumen de errores. */
 export const LEAD_SUMMARY_FIELDS: readonly SummaryField[] = [
   ...PERSON_FIELDS.map(([, field, id, label]) => ({ field, id, label })),
-  { field: 'source', id: 'prospecto-origen', label: 'Origen' },
+  {
+    field: 'source',
+    id: 'prospecto-origen',
+    label: 'Origen',
+  },
+  { field: 'other_detail', id: 'prospecto-otro-origen', label: 'Otro origen, ¿cuál?' },
   { field: 'company_name', id: 'prospecto-empresa', label: 'Empresa' },
   { field: 'need', id: 'prospecto-necesidad', label: '¿Qué necesita?' },
 ];
@@ -146,6 +151,7 @@ function OriginFields({ values, errors, onChange }: FieldsProps): JSX.Element {
       <SelectField
         id="prospecto-origen"
         label="Origen"
+        help="Por dónde conoció la empresa a esta persona. Sirve para saber qué canal trae más ventas."
         options={sources}
         value={values.source}
         error={errors['source']}
@@ -153,9 +159,21 @@ function OriginFields({ values, errors, onChange }: FieldsProps): JSX.Element {
           onChange({ ...values, source: event.target.value });
         }}
       />
+      {values.source === 'OTHER' ? (
+        <TextInput
+          id="prospecto-otro-origen"
+          label="Otro origen, ¿cuál?"
+          value={values.otherDetail}
+          error={errors['other_detail'] ?? null}
+          onValue={(otherDetail) => {
+            onChange({ ...values, otherDetail });
+          }}
+        />
+      ) : null}
       <SelectField
         id="prospecto-campana"
         label="Campaña"
+        required={false}
         options={campaigns}
         value={values.campaignId}
         onChange={(event) => {

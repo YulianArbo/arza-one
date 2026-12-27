@@ -7,21 +7,18 @@ import {
   assetListResponseSchema,
   type Asset,
 } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable } from '@arza/ui';
-import { Download, Laptop } from 'lucide-react';
+import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Laptop } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { CodeConfirmation } from '../../components/code-confirmation';
 import { PageHeader } from '../../components/app-shell/page-header';
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { RecordDialog } from '../organization/record-dialog';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { AssetHistory } from './asset-history';
 import {
@@ -32,7 +29,7 @@ import {
   ReturnForm,
   ScheduleMaintenanceForm,
 } from './asset-forms';
-import { useAssetAction, useAssetQuery } from './asset-ui';
+import { useAssetQuery } from './asset-ui';
 
 // Inventario y libro de activos (B34, RE-ADM-003). Quien administra ve todo el inventario, asigna
 // en comodato, registra devoluciones y bajas, y descarga el libro; un colaborador ve solo los
@@ -63,7 +60,7 @@ export function AssetsPanel(): JSX.Element {
         >
           {(close) => <AssetForm onDone={close} />}
         </NewRecord>
-        {all ? <BookButton /> : null}
+        {all ? <ReportExport report="assets" /> : null}
       </div>
       <QueryState query={assets} loadingLabel="Cargando activos">
         {(result) =>
@@ -82,37 +79,6 @@ export function AssetsPanel(): JSX.Element {
   );
 }
 
-/** Descarga del libro de activos; solo para quien ve todo el inventario. */
-function BookButton(): JSX.Element {
-  const api = useApiClient();
-  const action = useAssetAction<undefined, DownloadedFile>(
-    (_args, csrfToken) => api.download('/v1/assets/book/export', { body: {}, csrfToken }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {action.pending ? 'Descargando…' : 'Descargar libro de activos'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
-}
-
 const HEADERS = ['Código', 'Activo', 'Compra', 'Valor en libros', 'Estado', 'Responsable', ''];
 
 function AssetTable({ assets }: { readonly assets: readonly Asset[] }): JSX.Element {
@@ -124,7 +90,7 @@ function AssetTable({ assets }: { readonly assets: readonly Asset[] }): JSX.Elem
           <td className="p-2">
             {asset.name}
             <span className="block text-xs text-muted-foreground">
-              {ASSET_CATEGORIES[asset.category]}
+              {asset.other_detail ?? ASSET_CATEGORIES[asset.category]}
               {asset.serial === null ? '' : ` · Serie ${asset.serial}`}
             </span>
           </td>

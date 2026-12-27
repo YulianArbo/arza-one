@@ -7,15 +7,19 @@ import {
   type LegalRequirement,
   type LegalResult,
 } from '@arza/contracts';
-import { Badge, Button, PageHeader, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import {
+  Badge,
+  DonutChart,
+  HighlightCard,
+  PageHeader,
+  SimpleTable,
+  TableCell,
+  TableRow,
+} from '@arza/ui';
 import type { JSX } from 'react';
 
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { useApiClient } from '../../lib/api/api-provider';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
-import { useHrAction } from '../hr/hr-queries';
+import { ReportExport } from '../reports/report-export';
 import { EvaluateForm, EvaluationHistory, RequirementForm } from './direction-legal-forms';
 import { LegalImport } from './direction-legal-import';
 import { shownDate, useDirectionQuery } from './direction-queries';
@@ -82,33 +86,39 @@ function RequirementRow({ item }: { readonly item: LegalRequirement }): JSX.Elem
   );
 }
 
-function ExportNormograma(): JSX.Element {
-  const api = useApiClient();
-  const action = useHrAction<undefined, DownloadedFile>(
-    (_input, csrfToken) =>
-      api.download('/v1/qms/legal-requirements/export', { body: {}, csrfToken }),
-    save,
-  );
+/** Resultado de la última evaluación de los requisitos que aplican. */
+function ComplianceChart({
+  items,
+}: {
+  readonly items: readonly LegalRequirement[];
+}): JSX.Element | null {
+  const applicable = items.filter((item) => item.applies);
+  if (applicable.length === 0) return null;
+  const count = (result: LegalResult | undefined): number =>
+    applicable.filter((item) => item.last_evaluation?.result === result).length;
   return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        {action.pending ? 'Descargando…' : 'Descargar normograma (CSV)'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
+    <HighlightCard title="Cumplimiento de los requisitos que aplican">
+      <div className="max-w-xl">
+        <DonutChart
+          title="Cumplimiento de los requisitos que aplican"
+          summary={{
+            value: String(applicable.length),
+            label: applicable.length === 1 ? 'requisito' : 'requisitos',
+          }}
+          items={[
+            { label: LEGAL_RESULTS.complies, value: count('complies'), tone: 'success' },
+            { label: LEGAL_RESULTS.partial, value: count('partial'), tone: 'warning' },
+            { label: LEGAL_RESULTS.fails, value: count('fails'), tone: 'destructive' },
+            {
+              label: LEGAL_RESULTS.not_applicable,
+              value: count('not_applicable'),
+              tone: 'primary',
+            },
+            { label: 'Sin evaluar', value: count(undefined), tone: 'muted' },
+          ]}
+        />
       </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
+    </HighlightCard>
   );
 }
 
@@ -125,11 +135,12 @@ export function Normograma(): JSX.Element {
       <div className="flex flex-wrap items-start gap-2">
         <RequirementForm />
         <LegalImport />
-        <ExportNormograma />
+        <ReportExport report="legal_requirements" />
       </div>
       <QueryState query={query} loadingLabel="Cargando el normograma">
         {(data) => (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-4">
+            <ComplianceChart items={data.data} />
             <p className="text-sm text-muted-foreground">
               Semestre en curso: {data.current_period}. Pendientes de evaluar:{' '}
               {data.data.filter((item) => item.pending).length}.

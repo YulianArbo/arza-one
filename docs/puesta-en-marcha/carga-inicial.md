@@ -181,7 +181,7 @@ Guarda `revision-puesta-en-marcha-<fecha>.csv`, que va como evidencia en la
 ## Después de cargar
 
 - En Administración › Revisión de accesos, revise que cada persona tenga solo los roles que necesita
-  y que todas tengan el segundo factor «Activo». Descargue el CSV: es el «Informe de accesos» del
+  y que todas tengan el segundo factor «Activo». Descargue el Excel: es el «Informe de accesos» del
   punto 17.
 - Guarde los informes de carga en la carpeta de evidencias de la puesta en marcha. **No** los suba
   al repositorio: llevan datos reales.

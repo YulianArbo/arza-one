@@ -155,6 +155,7 @@ function EmployeeStatus(): JSX.Element {
       <SelectField
         id="epp-colaborador"
         label="Ver lo que le falta a un colaborador"
+        required={false}
         value={employee}
         options={[{ value: '', label: 'Elija un colaborador' }, ...employees]}
         onChange={(event) => {

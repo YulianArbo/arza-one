@@ -64,7 +64,7 @@ Además: `qms_indicators.strategic_objective_id` (cada indicador mide a lo sumo 
 - **Evaluación semestral:** resultado «Cumple», «Cumple parcialmente», «No cumple» o «No aplica», con la evidencia. Parcial o no cumple exige la acción de mejora (descripción, responsable y fecha compromiso) y la abre en Calidad en la misma operación. La fecha no puede estar en el futuro.
 - Un requisito que aplica y no tiene evaluación en el semestre en curso queda «Por evaluar en el semestre».
 - **Aviso (decisión 8):** el trabajo diario de Calidad (6:15) avisa a Calidad y a la Dirección, una sola vez por semestre, cuando faltan 30 días o menos para cerrar el semestre y quedan requisitos sin evaluar (`qms_legal_due`).
-- El normograma se descarga en CSV y la descarga queda en la auditoría.
+- El normograma se descarga en Excel (RE-DG-001) y la descarga queda en la auditoría.
 
 ## Acceso
 

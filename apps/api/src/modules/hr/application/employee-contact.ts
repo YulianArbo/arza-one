@@ -29,6 +29,10 @@ export function readEmployeeContact(cipher: FieldCipher, owner: ContactOwner): E
       personal_email: null,
       personal_phone: null,
       address: null,
+      municipality_code: null,
+      zone: null,
+      neighborhood: null,
+      rural_area: null,
       emergency_contact: null,
       relatives: [],
     };
@@ -36,6 +40,14 @@ export function readEmployeeContact(cipher: FieldCipher, owner: ContactOwner): E
   return employeeContactSchema.parse(
     JSON.parse(cipher.decrypt(owner.personalContact, cipherContext(owner))),
   );
+}
+
+export function encryptEmployeeContact(
+  cipher: FieldCipher,
+  owner: Pick<ContactOwner, 'id' | 'tenantId'>,
+  contact: EmployeeContact,
+): string {
+  return cipher.encrypt(JSON.stringify(contact), cipherContext(owner));
 }
 
 @Injectable()
@@ -76,7 +88,7 @@ export class EmployeeContacts {
           version,
         },
         data: {
-          personalContact: this.cipher.encrypt(JSON.stringify(input), cipherContext(employee)),
+          personalContact: encryptEmployeeContact(this.cipher, employee, input),
         },
       });
       if (count === 0) throw versionConflict();

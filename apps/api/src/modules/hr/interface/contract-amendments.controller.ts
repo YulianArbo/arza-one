@@ -73,14 +73,14 @@ export class ContractAmendmentsController {
   @RequirePermission('hr.employee.manage')
   @ApiIdempotencyKey()
   @ApiOperation({
-    summary: 'Preparar una prórroga u otrosí y enviarlo a firma',
+    summary: 'Preparar una prórroga u otrosí',
     description:
-      'Firman el colaborador, con su correo de trabajo, y luego la persona de la Dirección elegida.',
+      'Con un PDF propio sale a firma de una vez: firman el colaborador, con su correo de trabajo, y luego la persona de la Dirección elegida. Sin él, se genera con el formato oficial para revisarlo.',
   })
   @ZodResponse({
     status: HttpStatus.CREATED,
     type: AmendmentCreatedResponse,
-    description: 'Modificación enviada a firma',
+    description: 'Modificación preparada',
   })
   async prepare(
     @CurrentPrincipal() principal: Principal,
@@ -95,6 +95,22 @@ export class ContractAmendmentsController {
       { employeeId, key: idempotencyKeyFrom(key) },
       input,
     );
+  }
+
+  @Post(':amendmentId/actions/send')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission('hr.employee.manage')
+  @ApiHeader({ name: 'If-Match', required: true, description: 'Versión de la modificación' })
+  @ApiOperation({ summary: 'Enviar a firma el otrosí generado, después de revisarlo' })
+  async send(
+    @CurrentPrincipal() principal: Principal,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) employeeId: string,
+    @Param('amendmentId', UUID) id: string,
+    @Headers('if-match') version: string | undefined,
+  ): Promise<void> {
+    const target = { employeeId, id, version: versionFromIfMatch(version) };
+    await this.amendments.send(principal, meta, target);
   }
 
   @Post(':amendmentId/actions/sign')
@@ -116,7 +132,7 @@ export class ContractAmendmentsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermission('hr.employee.manage')
   @ApiHeader({ name: 'If-Match', required: true, description: 'Versión de la modificación' })
-  @ApiOperation({ summary: 'Anular una prórroga u otrosí que sigue en firma' })
+  @ApiOperation({ summary: 'Anular una prórroga u otrosí en preparación o en firma' })
   async cancel(
     @CurrentPrincipal() principal: Principal,
     @Meta() meta: RequestMeta,

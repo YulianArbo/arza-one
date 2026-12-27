@@ -5,10 +5,10 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { startOfBogotaDay } from '../administration/labels';
 import { QueryState } from '../administration/query-state';
+import { ReportExport } from '../reports/report-export';
 import { AuditEventTable } from './audit-event-table';
-import { AuditExportButton } from './audit-export-button';
 import { RESULT_LABELS } from './labels';
-import { useAuditEvents, type AuditFilters } from './queries';
+import { AUDIT_KEYS, useAuditEvents, type AuditFilters } from './queries';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -16,6 +16,8 @@ const RESULT_OPTIONS = [
   { value: '', label: 'Todos' },
   ...Object.entries(RESULT_LABELS).map(([value, label]) => ({ value, label })),
 ];
+
+const ACTION_HINT_ID = 'auditoria-accion-ayuda';
 
 interface FormValues {
   readonly since: string;
@@ -37,9 +39,60 @@ function filtersOf(values: FormValues): AuditFilters {
   };
 }
 
+/** Solo los filtros con valor: la exportación no acepta campos vacíos. */
+function usedFilters(filters: AuditFilters): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(filters).filter((entry): entry is [string, string] => Boolean(entry[1])),
+  );
+}
+
+interface FieldProps {
+  readonly value: string;
+  readonly onChange: (event: { target: { value: string } }) => void;
+}
+
+function FilterFields({
+  field,
+}: {
+  readonly field: (name: keyof FormValues) => FieldProps;
+}): JSX.Element {
+  return (
+    <>
+      <FormField
+        id="auditoria-desde"
+        label="Desde"
+        required={false}
+        type="date"
+        {...field('since')}
+      />
+      <FormField
+        id="auditoria-hasta"
+        label="Hasta"
+        required={false}
+        type="date"
+        {...field('until')}
+      />
+      <FormField
+        id="auditoria-accion"
+        label="Acción"
+        required={false}
+        aria-describedby={ACTION_HINT_ID}
+        {...field('action')}
+      />
+      <SelectField
+        id="auditoria-resultado"
+        label="Resultado"
+        required={false}
+        options={RESULT_OPTIONS}
+        {...field('result')}
+      />
+    </>
+  );
+}
+
 function Filters({ onApply }: { readonly onApply: (filters: AuditFilters) => void }): JSX.Element {
   const [values, setValues] = useState<FormValues>(EMPTY);
-  const field = (name: keyof FormValues) => ({
+  const field = (name: keyof FormValues): FieldProps => ({
     value: values[name],
     onChange: (event: { target: { value: string } }) => {
       setValues({ ...values, [name]: event.target.value });
@@ -53,22 +106,9 @@ function Filters({ onApply }: { readonly onApply: (filters: AuditFilters) => voi
     <form
       onSubmit={submit}
       role="search"
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[10rem_10rem_1fr_10rem_auto] lg:items-end"
+      className="grid gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[10rem_10rem_1fr_10rem_auto]"
     >
-      <FormField id="auditoria-desde" label="Desde" type="date" {...field('since')} />
-      <FormField id="auditoria-hasta" label="Hasta" type="date" {...field('until')} />
-      <FormField
-        id="auditoria-accion"
-        label="Acción"
-        hint="Por ejemplo iam.role o iam.user.lock"
-        {...field('action')}
-      />
-      <SelectField
-        id="auditoria-resultado"
-        label="Resultado"
-        options={RESULT_OPTIONS}
-        {...field('result')}
-      />
+      <FilterFields field={field} />
       <Button type="submit" variant="outline">
         Buscar
       </Button>
@@ -83,14 +123,22 @@ export function AuditEvents(): JSX.Element {
   const page = useAuditEvents(filters, trail.cursor);
   return (
     <div className="flex flex-col gap-4">
+      <Filters
+        onApply={(next) => {
+          setFilters(next);
+          trail.reset();
+        }}
+      />
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <Filters
-          onApply={(next) => {
-            setFilters(next);
-            trail.reset();
-          }}
+        <p id={ACTION_HINT_ID} className="text-xs text-muted-foreground">
+          En «Acción» escriba el código completo o su comienzo, por ejemplo iam.role o
+          iam.user.lock.
+        </p>
+        <ReportExport
+          report="audit"
+          screenFilters={usedFilters(filters)}
+          invalidate={[AUDIT_KEYS.exports]}
         />
-        <AuditExportButton filters={filters} />
       </div>
       <QueryState query={page} loadingLabel="Cargando la auditoría">
         {(data) => (

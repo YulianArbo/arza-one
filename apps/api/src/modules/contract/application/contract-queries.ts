@@ -12,6 +12,7 @@ import type {
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { AppAbility } from '../../../platform/access/ability.js';
 import type { Principal } from '../../../platform/access/principal.js';
+import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
@@ -23,6 +24,7 @@ import { pdfNotReady } from './contract-messages.js';
 import { findVisibleContract, visibleContracts } from './contract-records.js';
 import { peopleNames } from './contract-support.js';
 import { detailView, summaryView } from './contract-views.js';
+import { employmentCompanySigners } from './signature-company-signers.js';
 
 // Lista y ficha de los contratos (B24), lo que necesita el asistente y los PDF para descargar.
 
@@ -62,6 +64,7 @@ export class ContractQueries {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(AttachedFileLinks) private readonly links: AttachedFileLinks,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async list(
@@ -110,7 +113,9 @@ export class ContractQueries {
       const quote = query.quote_id === undefined ? null : await acceptedQuote(tx, query.quote_id);
       const partyId = quote?.partyId ?? query.party_id;
       const party = partyId === undefined ? null : await contractParty(tx, partyId);
+      const company = await employmentCompanySigners(tx, this.clock.now());
       return {
+        company_signers: company.filter(({ ready }) => ready).map(({ id, name }) => ({ id, name })),
         templates: await activeTemplates(tx),
         signers: party?.signers.map(({ name, document }) => ({ name, document })) ?? [],
         quote: quote === null ? null : quoteOption(quote, party?.name ?? 'Cliente'),

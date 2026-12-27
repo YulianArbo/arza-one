@@ -9,12 +9,14 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
 } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   cancelHiringSchema,
   companySignerListResponseSchema,
   downloadLinkResponseSchema,
+  employeeDetailQuerySchema,
   employeeDetailResponseSchema,
   employeeListResponseSchema,
   signHiringSchema,
@@ -39,6 +41,7 @@ import { FileItemPipe } from './file-item.pipe.js';
 
 class SignHiringBody extends createZodDto(signHiringSchema) {}
 class CancelHiringBody extends createZodDto(cancelHiringSchema) {}
+class EmployeeDetailQuery extends createZodDto(employeeDetailQuerySchema) {}
 class EmployeeListResponse extends createZodDto(employeeListResponseSchema) {}
 class EmployeeDetailResponse extends createZodDto(employeeDetailResponseSchema) {}
 class ContractDownloadLinkResponse extends createZodDto(downloadLinkResponseSchema) {}
@@ -91,7 +94,11 @@ export class EmploymentController {
 
   @Get()
   @RequirePermission('hr.employee.read')
-  @ApiOperation({ summary: 'Consultar colaboradores' })
+  @ApiOperation({
+    summary: 'Consultar colaboradores',
+    description:
+      'La Dirección ve toda la planta; Talento Humano, las vinculaciones pendientes; los demás, su ficha. Para abrir otra ficha se busca a la persona.',
+  })
   @ZodResponse({ status: HttpStatus.OK, type: EmployeeListResponse, description: 'Colaboradores' })
   async list(
     @CurrentPrincipal() principal: Principal,
@@ -102,14 +109,19 @@ export class EmploymentController {
 
   @Get(':id')
   @RequirePermission('hr.employee.read')
-  @ApiOperation({ summary: 'Consultar la ficha del colaborador' })
+  @ApiOperation({
+    summary: 'Consultar la ficha del colaborador',
+    description: 'La consulta de la ficha de otra persona queda en la auditoría.',
+  })
   @ZodResponse({ status: HttpStatus.OK, type: EmployeeDetailResponse, description: 'Colaborador' })
   async detail(
     @CurrentPrincipal() principal: Principal,
     @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
     @Param('id', UUID) id: string,
+    @Query() { view }: EmployeeDetailQuery,
   ): Promise<EmployeeDetailResponse> {
-    return this.records.detail({ principal, ability }, id);
+    return this.records.detail({ principal, ability }, meta, id, view);
   }
 
   @Post(':id/contract/download-link')

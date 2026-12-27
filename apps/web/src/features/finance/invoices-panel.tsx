@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog } from '../organization/record-dialog';
+import { ReportExport } from '../reports/report-export';
 import { InvoiceRow } from './invoice-row';
 import { RequestInvoiceDialog } from './invoice-request-form';
 import { useFinanceData } from './invoice-finance-data';
@@ -20,6 +21,7 @@ export function FinanceInvoicesPanel(): JSX.Element {
       <PageHeader
         title="Facturas"
         description="Solicite facturas desde hitos y registre sus documentos fiscales y recaudos."
+        action={<ReportExport report="income" />}
       />
       <InvoiceRequestCard data={data.milestones} created={created} setCreated={setCreated} />
       <InvoiceList query={data.invoices} />

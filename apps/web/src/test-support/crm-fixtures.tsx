@@ -196,7 +196,12 @@ const CATALOG_ROUTES: Routes = {
   'GET /v1/catalogs/crm_lost_reasons': () =>
     json(catalog('crm_lost_reasons', [['PRICE', 'Precio']])),
   'GET /v1/catalogs/crm_discard_reasons': () =>
-    json(catalog('crm_discard_reasons', [['NOT_TARGET', 'No es cliente objetivo']])),
+    json(
+      catalog('crm_discard_reasons', [
+        ['NOT_TARGET', 'No es cliente objetivo'],
+        ['OTHER', 'Otro'],
+      ]),
+    ),
   'GET /v1/catalogs/personal_data_purposes': () =>
     json(catalog('personal_data_purposes', [['COMMERCIAL', 'Relación comercial']])),
 };

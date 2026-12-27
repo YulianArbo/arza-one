@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { AccessReviewReport } from '../application/access-review-report.js';
 import { AnnouncementsUseCase } from '../application/announcements.js';
 import { CalendarUseCase } from '../application/calendar.js';
 import { CatalogsUseCase } from '../application/catalogs.js';
@@ -11,10 +12,13 @@ import { PublicAnnouncementsUseCase } from '../application/public-announcements.
 import { SequencesUseCase } from '../application/sequences.js';
 import { TenantAndSitesUseCase } from '../application/tenant-and-sites.js';
 import { TenantBrandingUseCase } from '../application/tenant-branding.js';
+import { ReportDownloadsUseCase } from '../application/report-downloads.js';
+import { AccessReviewReportController, ReportsController } from './reports.controller.js';
 import { AnnouncementsController } from './announcements.controller.js';
 import { BrandingController } from './branding.controller.js';
 import { CompanyController } from './company.controller.js';
 import { ListsController } from './lists.controller.js';
+import { LocationsController } from './locations.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { PositionDirectoryModule } from './position-directory.module.js';
 import { TenantGateModule } from './tenant-gate.module.js';
@@ -35,9 +39,12 @@ import { OrgChartsController } from './org-charts.controller.js';
     StructureController,
     OrgChartsController,
     ListsController,
+    LocationsController,
     SettingsController,
     AnnouncementsController,
     PublicAnnouncementsController,
+    ReportsController,
+    AccessReviewReportController,
   ],
   providers: [
     TenantAndSitesUseCase,
@@ -52,6 +59,8 @@ import { OrgChartsController } from './org-charts.controller.js';
     CalendarUseCase,
     AnnouncementsUseCase,
     PublicAnnouncementsUseCase,
+    ReportDownloadsUseCase,
+    AccessReviewReport,
   ],
 })
 export class CoreModule {}

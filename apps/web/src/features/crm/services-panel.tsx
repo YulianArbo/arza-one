@@ -137,6 +137,7 @@ function ChoiceFields(props: { readonly form: ServiceFormState }): JSX.Element {
       <SelectField
         id="servicio-unidad"
         label="Unidad en que se cobra"
+        help="Cómo se le cobra al cliente: por hora, por mes, por proyecto u otra unidad."
         options={UNIT_OPTIONS}
         value={form.values.unit}
         onChange={(event) => {

@@ -36,6 +36,8 @@ interface Done {
   readonly onDone: () => void;
 }
 
+const OPTIONAL = { hint: 'Opcional.', required: false } as const;
+
 const ASSET_FIELDS: readonly ShortField[] = [
   { field: 'name', id: 'asset-name', label: 'Nombre' },
   {
@@ -44,7 +46,13 @@ const ASSET_FIELDS: readonly ShortField[] = [
     label: 'Categoría',
     options: optionsOf(ASSET_CATEGORIES),
   },
-  { field: 'serial', id: 'asset-serial', label: 'Serie', hint: 'Opcional.' },
+  {
+    field: 'other_detail',
+    id: 'asset-other',
+    label: 'Otra categoría, ¿cuál?',
+    showWhen: { field: 'category', value: 'other' },
+  },
+  { field: 'serial', id: 'asset-serial', label: 'Serie', ...OPTIONAL },
   { field: 'purchase_date', id: 'asset-purchase-date', label: 'Fecha de compra', type: 'date' },
   { field: 'cost', id: 'asset-cost', label: 'Costo', decimal: true, hint: 'En pesos.' },
   {
@@ -53,12 +61,13 @@ const ASSET_FIELDS: readonly ShortField[] = [
     label: 'Vida útil (meses)',
     hint: 'Para la depreciación informativa. Por ejemplo, 36.',
   },
-  { field: 'location', id: 'asset-location', label: 'Ubicación', hint: 'Opcional.' },
+  { field: 'location', id: 'asset-location', label: 'Ubicación', ...OPTIONAL },
 ];
 
 const EMPTY_ASSET = {
   name: '',
   category: '',
+  other_detail: '',
   serial: '',
   purchase_date: '',
   cost: '',
@@ -69,6 +78,8 @@ const EMPTY_ASSET = {
 function assetBody(values: Record<string, string>): unknown {
   return {
     ...values,
+    other_detail:
+      values['category'] === 'other' ? optionalText(values['other_detail'] ?? '') : null,
     serial: optionalText(values['serial'] ?? ''),
     location: optionalText(values['location'] ?? ''),
     cost: moneyText(values['cost'] ?? ''),
@@ -120,7 +131,7 @@ function useAssignFields(): readonly ShortField[] {
       field: 'message',
       id: 'assign-message',
       label: 'Mensaje para quien firma',
-      hint: 'Opcional.',
+      ...OPTIONAL,
     },
   ];
 }
@@ -242,7 +253,7 @@ export function ScheduleMaintenanceForm(props: Done & { readonly asset: Asset })
           options: optionsOf(MAINTENANCE_KINDS),
         },
         { field: 'scheduled_on', id: 'maintenance-date', label: 'Fecha programada', type: 'date' },
-        { field: 'note', id: 'maintenance-note', label: 'Nota', hint: 'Opcional.' },
+        { field: 'note', id: 'maintenance-note', label: 'Nota', ...OPTIONAL },
       ]}
       initial={{ kind: '', scheduled_on: '', note: '' }}
       schema={scheduleMaintenanceSchema}
@@ -272,7 +283,7 @@ export function CompleteMaintenanceForm(
       fields={[
         { field: 'done_on', id: 'maintenance-done', label: 'Fecha en que se hizo', type: 'date' },
         { field: 'cost', id: 'maintenance-cost', label: 'Costo', decimal: true, hint: 'En pesos.' },
-        { field: 'note', id: 'maintenance-result', label: 'Nota', hint: 'Opcional.' },
+        { field: 'note', id: 'maintenance-result', label: 'Nota', ...OPTIONAL },
       ]}
       initial={{ done_on: '', cost: '', note: '' }}
       schema={completeMaintenanceSchema}

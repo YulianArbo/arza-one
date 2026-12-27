@@ -1,11 +1,12 @@
 'use client';
 
-import { cn, Tooltip, TooltipContent, TooltipTrigger } from '@arza/ui';
+import { cn } from '@arza/ui';
 import { ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, type JSX } from 'react';
 
+import { MenuTooltip } from './menu-tooltip';
 import {
   hrefFor,
   isActive,
@@ -16,7 +17,6 @@ import {
 import { SubmoduleList } from './submodule-list';
 import { inVisibleSubmodule } from './submodules';
 import { useCollapsedGroups } from './use-collapsed-groups';
-import { useIsCompactMenu } from './use-compact-menu';
 
 export interface NavigationListProps {
   /** Permisos del usuario; los iconos no viajan desde el servidor, el menú se arma aquí. */
@@ -208,7 +208,6 @@ function NavigationLink({
   onNavigate,
 }: NavigationLinkProps): JSX.Element {
   const Icon = item.icon;
-  const compact = useIsCompactMenu();
   const link = (
     <Link
       href={hrefFor(item)}
@@ -227,15 +226,5 @@ function NavigationLink({
       <span className={cn(collapsible && 'sr-only menu-wide:not-sr-only')}>{item.label}</span>
     </Link>
   );
-  if (!collapsible) {
-    return link;
-  }
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right" className={cn(!compact && 'lg:hidden')}>
-        {item.label}
-      </TooltipContent>
-    </Tooltip>
-  );
+  return collapsible ? <MenuTooltip label={item.label}>{link}</MenuTooltip> : link;
 }

@@ -11,18 +11,15 @@ import {
   saveIndicatorSchema,
   type Indicator,
 } from '@arza/contracts';
-import { Badge, Button, PageHeader, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, PageHeader, SimpleTable, TableCell, TableRow } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
-import type { DownloadedFile } from '../../lib/api/api-client';
 import { useApiClient } from '../../lib/api/api-provider';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { HrDialogForm, HrSection, optionsOf } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
-import { useHrAction } from '../hr/hr-queries';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, useQmsPeople, useQmsProcesses, useQmsQuery } from './quality-queries';
 
@@ -42,20 +39,15 @@ export function shownValue(value: string, unit: Indicator['unit']): string {
   return unit === 'percent' ? `${value} %` : `${value} ${INDICATOR_UNITS[unit].toLowerCase()}`;
 }
 
-function sheetFields(processes: Options, people: Options, item?: Indicator): HrField[] {
+/** Meta, frecuencia y responsable de la medición. */
+function goalFields(people: Options, item?: Indicator): HrField[] {
   return [
-    { key: 'process_id', label: 'Proceso', options: processes, value: item?.process.id ?? '' },
-    { key: 'name', label: 'Nombre', value: item?.name ?? '' },
-    { key: 'objective', label: 'Objetivo', value: item?.objective ?? '' },
-    { key: 'formula', label: 'Fórmula', value: item?.formula ?? '' },
     {
-      key: 'source',
-      label: 'Fuente',
-      options: optionsOf(INDICATOR_SOURCES),
-      value: item?.source ?? 'manual',
+      key: 'target',
+      label: 'Meta',
+      help: 'El resultado que se espera alcanzar en cada periodo.',
+      value: item?.target ?? '',
     },
-    { key: 'unit', label: 'Unidad', options: optionsOf(INDICATOR_UNITS), value: item?.unit ?? '' },
-    { key: 'target', label: 'Meta', value: item?.target ?? '' },
     {
       key: 'direction',
       label: 'Sentido',
@@ -75,6 +67,28 @@ function sheetFields(processes: Options, people: Options, item?: Indicator): HrF
       value: item?.responsible.id ?? '',
     },
     { key: 'active', label: 'Activo', options: YES_NO, value: String(item?.active ?? true) },
+  ];
+}
+
+function sheetFields(processes: Options, people: Options, item?: Indicator): HrField[] {
+  return [
+    { key: 'process_id', label: 'Proceso', options: processes, value: item?.process.id ?? '' },
+    { key: 'name', label: 'Nombre', value: item?.name ?? '' },
+    { key: 'objective', label: 'Objetivo', value: item?.objective ?? '' },
+    {
+      key: 'formula',
+      label: 'Fórmula',
+      help: 'Cómo se calcula. Por ejemplo: entregas a tiempo ÷ entregas totales × 100.',
+      value: item?.formula ?? '',
+    },
+    {
+      key: 'source',
+      label: 'Fuente',
+      options: optionsOf(INDICATOR_SOURCES),
+      value: item?.source ?? 'manual',
+    },
+    { key: 'unit', label: 'Unidad', options: optionsOf(INDICATOR_UNITS), value: item?.unit ?? '' },
+    ...goalFields(people, item),
   ];
 }
 
@@ -148,36 +162,6 @@ function MatrixRow({ item }: { readonly item: Indicator }): JSX.Element {
   );
 }
 
-/** Descarga la matriz en CSV; la descarga queda en la auditoría. */
-function ExportMatrix(): JSX.Element {
-  const api = useApiClient();
-  const action = useHrAction<undefined, DownloadedFile>(
-    (_input, csrfToken) => api.download('/v1/qms/indicators/export', { body: {}, csrfToken }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        {action.pending ? 'Descargando…' : 'Descargar matriz (CSV)'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
-}
-
 const MATRIX_HEADERS = [
   'Proceso',
   'Indicador',
@@ -208,7 +192,7 @@ export function QualityIndicators(): JSX.Element {
       />
       <div className="flex flex-wrap gap-3">
         <IndicatorForm />
-        <ExportMatrix />
+        <ReportExport report="indicators" />
       </div>
       <HrSection id="matriz" title="Matriz de indicadores">
         <QueryState query={query} loadingLabel="Cargando la matriz">

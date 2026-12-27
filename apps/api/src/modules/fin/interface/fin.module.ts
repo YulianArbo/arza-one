@@ -5,15 +5,18 @@ import { AccountingUseCase } from '../application/accounting.js';
 import { BudgetsUseCase } from '../application/budgets.js';
 import { CostCertificationsUseCase } from '../application/cost-certifications.js';
 import { ExpensesUseCase } from '../application/expenses.js';
+import { FinanceReports } from '../application/finance-reports.js';
 import { InvoicesUseCase } from '../application/invoices.js';
 import { PettyCashUseCase } from '../application/petty-cash.js';
 import { ReconciliationsUseCase } from '../application/reconciliations.js';
+import { TaxParameterChangesUseCase } from '../application/tax-parameter-changes.js';
 import { TaxParametersUseCase } from '../application/tax-parameters.js';
 import { FinanceSupportLinks } from '../application/support-links.js';
 import { FinanceSupportLinksController } from './support-links.controller.js';
 import { AccountingController } from './accounting.controller.js';
 import { BudgetsController } from './budgets.controller.js';
 import { ExpensesController } from './expenses.controller.js';
+import { FinanceReportsController } from './finance-reports.controller.js';
 import { InvoicesController } from './invoices.controller.js';
 import { TaxParametersController } from './tax-parameters.controller.js';
 import { PersonalDataRegistry } from '../../privacy/index.js';
@@ -33,9 +36,11 @@ import { FIN_PERSONAL_DATA } from '../application/fin-personal-data.js';
     ExpensesController,
     AccountingController,
     FinanceSupportLinksController,
+    FinanceReportsController,
   ],
   providers: [
     TaxParametersUseCase,
+    TaxParameterChangesUseCase,
     InvoicesUseCase,
     BudgetsUseCase,
     ExpensesUseCase,
@@ -44,6 +49,7 @@ import { FIN_PERSONAL_DATA } from '../application/fin-personal-data.js';
     CostCertificationsUseCase,
     AccountingUseCase,
     FinanceSupportLinks,
+    FinanceReports,
   ],
 })
 export class FinModule {

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createdId, keyed, putVersioned, versioned } from '../fin/support/ledger-steps.js';
 import { auditActions, errorCode } from '../iam/support/iam-fixtures.js';
+import { excelOf } from '../support/excel-steps.js';
 import {
   ASSETS,
   ASSIGNMENTS,
@@ -38,13 +39,22 @@ describe('inventario de activos', () => {
     const zeroLife = s.assetBody({ useful_life_months: 0 });
     expectError(await keyed(s, t.manager, ASSETS, zeroLife), 422, 'VALIDATION_FAILED');
 
-    const id = await s.newAsset(t.manager, { category: 'software_license', serial: null });
+    const unnamed = s.assetBody({ category: 'other' });
+    expectError(await keyed(s, t.manager, ASSETS, unnamed), 422, 'VALIDATION_FAILED');
+
+    const other = { category: 'other', other_detail: 'Proyector', serial: null };
+    const id = await s.newAsset(t.manager, other);
+    expect((await s.assetDetail(t.manager, id)).asset.other_detail).toBe('Proyector');
     const renamed = s.assetBody({ name: 'Licencia de diseño', category: 'software_license' });
     const path = `${ASSETS}/${id}`;
     expect((await putVersioned(s, path, t.manager, renamed, 1)).status).toBe(204);
     expectError(await putVersioned(s, path, t.manager, renamed, 1), 409, 'VERSION_CONFLICT');
     const { asset } = await s.assetDetail(t.manager, id);
-    expect(asset).toMatchObject({ name: 'Licencia de diseño', version: 2 });
+    expect(asset).toMatchObject({
+      name: 'Licencia de diseño',
+      other_detail: null,
+      version: 2,
+    });
     expect(await auditActions(s.db, s.tenant.id, id)).toEqual([
       'asset.create:success',
       'asset.update:success',
@@ -169,10 +179,9 @@ describe('aislamiento entre empresas', () => {
     const stranger = await s.linkedCollaborator('recibe-otra', s.otherTenant.id);
     expectError(await s.assign(outsider, id, stranger), 404, 'AST_RECORD_NOT_FOUND');
     expectError(await s.assign(t.manager, id, stranger), 422, 'AST_RECORD_INVALID');
-    const book = await s.post(`${ASSETS}/book/export`, outsider.session, {});
-    expect(book.status, book.text).toBe(200);
+    const book = await excelOf(s.post(`${ASSETS}/book/export`, outsider.session, {}));
     expect(book.text).not.toContain(serial);
-    const own = await s.post(`${ASSETS}/book/export`, t.auditor.session, {});
+    const own = await excelOf(s.post(`${ASSETS}/book/export`, t.auditor.session, {}));
     expect(own.text).toContain(serial);
   });
 });

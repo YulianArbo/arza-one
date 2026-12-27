@@ -136,6 +136,7 @@ export class EmployeeFile {
         fileId: input.file_id,
         source: 'hr',
         state: 'received',
+        expiresOn: input.expires_on,
       });
       await storeItem(tx, actor, target, {
         status: 'received',

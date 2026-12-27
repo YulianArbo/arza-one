@@ -13,16 +13,16 @@ permisos de una persona son la suma de sus roles vigentes.
 
 | Rol | Código | Para | Permisos | Solo lo propio |
 | --- | --- | --- | --- | --- |
-| Dirección | `DIRECCION` | Interno | 89 | 1 |
+| Dirección | `DIRECCION` | Interno | 92 | 1 |
 | Administrador de plataforma | `ADMIN_PLATAFORMA` | Interno | 42 | 1 |
 | Calidad | `CALIDAD` | Interno | 75 | 1 |
 | Comercial | `COMERCIAL` | Interno | 58 | 10 |
 | Líder técnico | `LIDER_TECNICO` | Interno | 52 | 9 |
 | Equipo de proyecto | `EQUIPO_PROYECTO` | Interno | 25 | 18 |
 | Servicio al cliente | `SERVICIO` | Interno | 49 | 10 |
-| Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 66 | 6 |
-| Contador | `CONTADOR` | Interno | 23 | 2 |
-| Talento humano | `TALENTO_HUMANO` | Interno | 47 | 10 |
+| Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 67 | 6 |
+| Contador | `CONTADOR` | Interno | 24 | 2 |
+| Talento humano | `TALENTO_HUMANO` | Interno | 49 | 10 |
 | Seguridad y salud en el trabajo | `SST` | Interno | 35 | 9 |
 | Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 42 | 6 |
 | Colaborador | `COLABORADOR` | Interno | 28 | 21 |
@@ -33,7 +33,7 @@ permisos de una persona son la suma de sus roles vigentes.
 
 ## Dirección (`DIRECCION`)
 
-Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 89 permisos.
+Director General. Lectura transversal, aprobaciones de alto nivel, firma de contratos, tableros. 92 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema · Administrar los comunicados del acceso · Exportar todos los datos de la empresa
 - **Identidad y acceso (M01):** Ver los usuarios y sus roles · Ver los roles y sus permisos · Ver el informe de revisión de accesos
@@ -51,7 +51,7 @@ Director General. Lectura transversal, aprobaciones de alto nivel, firma de cont
 - **Servicio al cliente (M08):** Ver tiquetes · Ver PQRSF · Leer la base de conocimiento
 - **Finanzas (M10):** Ver facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Ver presupuestos · Aprobar presupuestos · Aprobar gastos · Ver gastos, caja menor y conciliaciones
 - **Compras y activos (M11):** Aprobar solicitudes de compra · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Aprobar compras del tramo alto
-- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver salarios · Ver la historia laboral · Resolver las impugnaciones disciplinarias
+- **Talento humano (M12):** Ver colaboradores · Retirar soportes de la historia laboral · Aprobar permisos y vacaciones · Autorizar horas extras · Cerrar el periodo de novedades de nómina · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver salarios · Ver la lista completa de colaboradores · Ver la lista de contratos laborales · Descargar el reporte del personal activo · Ver la historia laboral · Resolver las impugnaciones disciplinarias
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Ver el módulo de Calidad · Ver las lecciones aprendidas · Cerrar no conformidades · Verificar la eficacia de las acciones · Aprobar el acta de revisión por la dirección · Evaluar el cumplimiento legal
 - **Innovación (M15):** Ver innovación y propiedad intelectual · Evaluar ideas · Aprobar ideas
@@ -172,7 +172,7 @@ Líder y técnicos de servicio al cliente. Tiquetes, PQRSF, encuestas, base de c
 
 ## Administrativo y financiero (`ADMIN_FINANCIERO`)
 
-Gerente administrativo, asistente. Facturación, cartera, compras, activos, presupuesto, caja menor. 66 permisos.
+Gerente administrativo, asistente. Facturación, cartera, compras, activos, presupuesto, caja menor. 67 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero · Ver las cuentas bancarias de terceros · Registrar cuentas bancarias de terceros · Aprobar cuentas bancarias de terceros
@@ -184,14 +184,14 @@ Gerente administrativo, asistente. Facturación, cartera, compras, activos, pres
 - **Contratos y firma (M06):** Ver contratos · Ver las evidencias de firma
 - **Proyectos (M07):** Ver todos los proyectos · Ver los proyectos donde es miembro
 - **Servicio al cliente (M08):** Leer la base de conocimiento
-- **Finanzas (M10):** Ver facturas · Solicitar facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Registrar pagos · Gestionar la cartera · Ver presupuestos · Elaborar presupuestos · Aprobar presupuestos · Registrar gastos · Aprobar gastos · Gestionar la caja menor · Hacer conciliaciones bancarias · Administrar parámetros tributarios · Exportar información contable · Ver gastos, caja menor y conciliaciones · Certificar costos de desarrollo · Cerrar periodos contables
+- **Finanzas (M10):** Ver facturas · Solicitar facturas · Aprobar facturas · Registrar documento fiscal emitido · Anular facturas · Registrar pagos · Gestionar la cartera · Ver presupuestos · Elaborar presupuestos · Aprobar presupuestos · Registrar gastos · Aprobar gastos · Gestionar la caja menor · Hacer conciliaciones bancarias · Cargar parámetros tributarios y laborales · Exportar información contable · Ver gastos, caja menor y conciliaciones · Certificar costos de desarrollo · Cerrar periodos contables · Autorizar parámetros tributarios y laborales
 - **Compras y activos (M11):** Solicitar compras · Aprobar solicitudes de compra · Emitir órdenes de compra · Recibir órdenes de compra · Evaluar proveedores · Solicitar viajes · Aprobar viajes · Ver compras, proveedores y viajes · Ver activos · Administrar activos · Asignar activos · Dar de baja activos
 - **Talento humano (M12):** Ver el reglamento interno de trabajo
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Contador (`CONTADOR`)
 
-Contador Público externo. Lectura financiera, exportaciones contables, parámetros tributarios. 23 permisos.
+Contador Público externo. Lectura financiera, exportaciones contables, parámetros tributarios. 24 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Ver las cuentas bancarias de terceros
@@ -201,14 +201,14 @@ Contador Público externo. Lectura financiera, exportaciones contables, parámet
 - **Asistente de inteligencia artificial (M20):** Usar el asistente de inteligencia artificial
 - **Contratos y firma (M06):** Ver contratos · Ver las evidencias de firma
 - **Servicio al cliente (M08):** Leer la base de conocimiento
-- **Finanzas (M10):** Ver facturas · Ver presupuestos · Ver gastos, caja menor y conciliaciones · Exportar información contable · Administrar parámetros tributarios · Cerrar periodos contables
+- **Finanzas (M10):** Ver facturas · Ver presupuestos · Ver gastos, caja menor y conciliaciones · Exportar información contable · Cargar parámetros tributarios y laborales · Autorizar parámetros tributarios y laborales · Cerrar periodos contables
 - **Compras y activos (M11):** Ver compras, proveedores y viajes · Ver activos
 - **Talento humano (M12):** Ver salarios · Ver el reglamento interno de trabajo
 - **Calidad (M14):** Ver las lecciones aprendidas
 
 ## Talento humano (`TALENTO_HUMANO`)
 
-Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 47 permisos.
+Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 49 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -219,7 +219,7 @@ Coordinador de talento humano. Colaboradores, selección, novedades, formación,
 - **Contratos y firma (M06):** Ver contratos (solo lo propio)
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
-- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver la historia laboral · Ver salarios
+- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver la historia laboral · Ver salarios · Ver la lista de contratos laborales · Descargar el reporte del personal activo
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 

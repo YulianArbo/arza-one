@@ -54,7 +54,7 @@ export interface ApiClient {
   /** POST que responde un archivo en lugar de JSON. */
   download(path: string, options: Omit<PostOptions<never>, 'schema'>): Promise<DownloadedFile>;
   /** Envía un archivo a un enlace temporal de subida (B14); el enlace es la autorización. */
-  putFile(url: string, file: Blob): Promise<void>;
+  putFile(url: string, file: Blob, onProgress?: (percent: number) => void): Promise<void>;
   /** Trae el contenido de un enlace temporal de descarga (B14), para la vista previa. */
   fetchFile(url: string): Promise<Blob>;
   /** Foto de perfil o logo (B22A) que entrega la API con la sesión, para mostrarlo. */
@@ -119,9 +119,11 @@ export function createApiClient(baseUrl: string, fetchImpl: typeof fetch = fetch
 /** Subida y descarga por enlaces temporales (B14): la dirección completa la entrega la API. */
 function fileLinkMethods(fetchImpl: typeof fetch): Pick<ApiClient, 'putFile' | 'fetchFile'> {
   return {
-    async putFile(url, file): Promise<void> {
+    async putFile(url, file, onProgress): Promise<void> {
       const init = { method: 'PUT', headers: { 'Content-Type': file.type }, body: file };
-      const response = await send(fetchImpl, new URL(url), init);
+      const response = onProgress
+        ? await putWithProgress(new URL(url), file, onProgress)
+        : await send(fetchImpl, new URL(url), init);
       if (!response.ok) throw toApiError(response, await readJson(response));
     },
 
@@ -131,6 +133,37 @@ function fileLinkMethods(fetchImpl: typeof fetch): Pick<ApiClient, 'putFile' | '
       return response.blob();
     },
   };
+}
+
+/** Envía el archivo avisando el porcentaje: `fetch` no informa el avance de una subida. */
+function putWithProgress(
+  url: URL,
+  file: Blob,
+  onProgress: (percent: number) => void,
+): Promise<Response> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open('PUT', url);
+    request.withCredentials = true;
+    request.setRequestHeader('Content-Type', file.type);
+    request.upload.addEventListener('progress', ({ loaded, total }) => {
+      if (total > 0) onProgress(Math.round((loaded * 100) / total));
+    });
+    request.addEventListener('load', () => {
+      const correlationId = request.getResponseHeader(CORRELATION_HEADER);
+      resolve(
+        // Una respuesta 204 no admite cuerpo.
+        new Response(request.responseText === '' ? null : request.responseText, {
+          status: request.status,
+          headers: correlationId === null ? {} : { [CORRELATION_HEADER]: correlationId },
+        }),
+      );
+    });
+    request.addEventListener('error', () => {
+      reject(new ApiError(CLIENT_ERROR_CODES.network, CLIENT_ERROR_MESSAGES.network, 0));
+    });
+    request.send(file);
+  });
 }
 
 /** Nombre que la API propone en Content-Disposition; «descarga» si no trae uno. */

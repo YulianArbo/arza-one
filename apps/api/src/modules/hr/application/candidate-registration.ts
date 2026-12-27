@@ -34,6 +34,7 @@ async function replayedCandidate(
     existing.createdBy !== userId ||
     existing.vacancyId !== input.vacancy_id ||
     existing.source !== input.source ||
+    existing.otherDetail !== input.other_detail ||
     existing.talentBank !== input.talent_bank ||
     toCalendarDate(existing.appliedOn) !== input.applied_on
   ) {
@@ -99,6 +100,7 @@ async function registerCandidate(
       requestKey,
       vacancyId: input.vacancy_id,
       source: input.source,
+      otherDetail: input.other_detail,
       appliedOn: fromCalendarDate(input.applied_on),
       resumeFileId: input.resume_file_id,
       talentBank: input.talent_bank,

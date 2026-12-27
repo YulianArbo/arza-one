@@ -33,12 +33,16 @@ describe('crear desde el contrato vigente', () => {
     const leader = await scenario.leader();
     const contractId = await scenario.activeContract(await scenario.sales());
     expect(await contractOptions(leader)).toContain(contractId);
-    const body = scenario.projectBody(leader, { contract_id: contractId });
+    const other = { contract_id: contractId, type: 'other' };
+    const unnamed = scenario.projectBody(leader, other);
+    expect((await scenario.post('/v1/projects', leader.session, unnamed)).status).toBe(422);
+    const body = scenario.projectBody(leader, { ...other, other_detail: 'Capacitación' });
     const id = await scenario.create('/v1/projects', leader, body);
     expect(await contractOptions(leader)).not.toContain(contractId);
     expect(await scenario.project(leader, id)).toMatchObject({
       code: expect.stringMatching(/^PRY-\d{4}-\d{4}$/u) as string,
       status: 'planning',
+      other_detail: 'Capacitación',
       contract: { id: contractId },
       contract_status: 'active',
       budget_amount: '12000000.00',

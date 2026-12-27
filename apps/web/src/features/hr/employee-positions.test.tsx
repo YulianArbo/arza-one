@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -83,12 +84,13 @@ function serve(
   });
 }
 
-function show(): void {
+async function show(tab = 'Contrato y otrosíes'): Promise<void> {
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab(tab);
 }
 
 function sentTo(sent: readonly SentRequest[], ending: string): SentRequest | undefined {
@@ -107,7 +109,7 @@ it('muestra el historial y asigna un cargo con la versión de la ficha', async (
   const sent = serve(HR, history(), {
     [`POST ${PATH}/positions`]: () => json({ id: EXTRA_ID }, 201),
   });
-  show();
+  await show();
   expect(await screen.findByText('Brigadista')).toBeInTheDocument();
   expect(screen.getByText(/Motivo: Brigada de emergencias/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Asignar cargo' }));
@@ -128,7 +130,7 @@ it('termina un cargo adicional y confirma el cargo que dejó la migración', asy
     [`POST ${PATH}/positions/${EXTRA_ID}/actions/end`]: () => noContent(),
     [`POST ${PATH}/position-review/actions/confirm`]: () => noContent(),
   });
-  show();
+  await show();
   expect(await screen.findByText(/Cargo por confirmar/)).toHaveTextContent('sin cargo');
   await userEvent.click(screen.getByRole('button', { name: 'Confirmar el cargo de la ficha' }));
   await vi.waitFor(() => {
@@ -144,7 +146,7 @@ it('termina un cargo adicional y confirma el cargo que dejó la migración', asy
 
 it('quien solo consulta ve los cargos sin acciones', async () => {
   serve(['hr.employee.read'], history());
-  show();
+  await show();
   expect(await screen.findByText('Brigadista')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Asignar cargo' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Terminar cargo' })).toBeNull();
@@ -183,7 +185,7 @@ it('define los soportes del cargo y exige justificar lo que no aplica', async ()
     ['PUT ' + path]: () => noContent(),
     'GET /v1/catalogs/hr_file_extra_items': () => json(EXTRAS),
   });
-  show();
+  await show();
   await userEvent.click(
     await screen.findByRole('button', { name: 'Soportes del expediente del cargo Brigadista' }),
   );
@@ -209,7 +211,7 @@ it('indica la sede de trabajo con la versión de la ficha', async () => {
     'GET /v1/sites': () => json({ data: [{ id: siteId, ...site, is_active: true, version: 1 }] }),
     [`PUT ${PATH}/site`]: () => noContent(),
   });
-  show();
+  await show();
   expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
   await userEvent.click(await screen.findByRole('button', { name: 'Cambiar sede' }));
   await userEvent.selectOptions(await screen.findByLabelText('Sede'), siteId);
@@ -223,7 +225,7 @@ it('indica la sede de trabajo con la versión de la ficha', async () => {
 
 it('quien solo consulta ve la sede pero no la cambia', async () => {
   serve(['hr.employee.read'], history());
-  show();
+  await show();
   expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Cambiar sede' })).not.toBeInTheDocument();
 });
@@ -244,7 +246,7 @@ it('permite quitar la sede asignada sin ofrecer sedes inactivas', async () => {
       }),
     [`PUT ${PATH}/site`]: () => noContent(),
   });
-  show();
+  await show();
   expect(await screen.findByText(site.name)).toBeInTheDocument();
   await userEvent.click(await screen.findByRole('button', { name: 'Cambiar sede' }));
   const select = await screen.findByLabelText('Sede');

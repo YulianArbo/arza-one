@@ -5,7 +5,8 @@ import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { usePermissions } from '../../features/session/permissions';
-import { visibleSubmodules, type Submodule } from './submodules';
+import type { Submodule } from './submodule-catalog';
+import { visibleSubmodules } from './submodules';
 
 /** Un grupo de accesos de una portada: su título y las direcciones de sus submódulos. */
 export interface ShortcutGroup {

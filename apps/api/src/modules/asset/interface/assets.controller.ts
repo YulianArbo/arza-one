@@ -11,9 +11,9 @@ import {
   Post,
   Put,
   Query,
-  Res,
+  type StreamableFile,
 } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   assetDetailResponseSchema,
   assetListQuerySchema,
@@ -21,7 +21,6 @@ import {
   retireAssetSchema,
   saveAssetSchema,
 } from '@arza/contracts';
-import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { hasUnconditionalPermission, type AppAbility } from '../../../platform/access/ability.js';
@@ -29,6 +28,7 @@ import { RequirePermission } from '../../../platform/access/access.decorators.js
 import { CurrentAbility } from '../../../platform/access/authorizer.js';
 import { permissionDenied } from '../../../platform/access/permission-denied.js';
 import { CurrentPrincipal, type Principal } from '../../../platform/access/principal.js';
+import { ApiExcelFile, excelResponse } from '../../../platform/http/excel-file.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { ApiIdempotencyKey, idempotencyKeyFrom } from '../../../platform/http/idempotency-key.js';
@@ -77,21 +77,15 @@ export class AssetsController {
   @Post('book/export')
   @HttpCode(HttpStatus.OK)
   @Header('Cache-Control', 'no-store')
-  @ApiOperation({ summary: 'Descargar el libro de activos (CSV); exige ver todo el inventario' })
-  @ApiProduces('text/csv')
-  @ApiResponse({ status: HttpStatus.OK, description: 'Archivo CSV en UTF-8' })
+  @ApiOperation({ summary: 'Descargar el libro de activos en Excel; exige ver todo el inventario' })
+  @ApiExcelFile()
   async book(
     @CurrentPrincipal() principal: Principal,
     @CurrentAbility() ability: AppAbility,
     @Meta() meta: RequestMeta,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
+  ): Promise<StreamableFile> {
     if (!viewerOf(principal, ability).seesAll) throw permissionDenied();
-    const file = await this.assets.book(astActorOf(principal, meta, this.clock.now()));
-    // El tipo se fija aquí y no en la ruta: un error debe seguir respondiendo JSON.
-    response.type('text/csv; charset=utf-8');
-    response.attachment(file.fileName);
-    return file.content;
+    return excelResponse(await this.assets.book(principal, meta));
   }
 
   @RequirePermission('asset.read')

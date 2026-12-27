@@ -4,6 +4,7 @@ import { TENANCY_PATHS } from './api-paths-tenancy.js';
 import { DIRECTION_PATHS } from './api-paths-direction.js';
 import { QMS_PATHS } from './api-paths-qms.js';
 import { PRIVACY_B42_PATHS } from './api-paths-privacy.js';
+import { REPORT_PATHS } from './api-paths-reports.js';
 import { SITE_PATHS } from './api-paths-site.js';
 import { SST_PATHS } from './api-paths-sst.js';
 
@@ -37,13 +38,19 @@ const HR_PATHS = [
   '/v1/hr/disciplinary-memos/{id}/read',
   '/v1/hr/employee-authorization-notices',
   '/v1/hr/employees',
+  '/v1/hr/employees/actions/search',
   '/v1/hr/employees/company-signers',
   '/v1/hr/employees/{id}',
   '/v1/hr/employees/{id}/actions/activate',
   '/v1/hr/employees/{id}/actions/cancel-hiring',
+  '/v1/hr/contracts',
+  '/v1/hr/employees/{id}/contract/actions/generate',
+  '/v1/hr/employees/{id}/contract/actions/send',
   '/v1/hr/employees/{id}/contract/actions/sign',
+  '/v1/hr/employees/{id}/contract/terms',
   '/v1/hr/employees/{id}/contract/amendments',
   '/v1/hr/employees/{id}/contract/amendments/{amendmentId}/actions/cancel',
+  '/v1/hr/employees/{id}/contract/amendments/{amendmentId}/actions/send',
   '/v1/hr/employees/{id}/contract/amendments/{amendmentId}/actions/sign',
   '/v1/hr/employees/{id}/contract/amendments/{amendmentId}/download-link',
   '/v1/hr/employees/{id}/contract/amendments/{amendmentId}/evidence-link',
@@ -59,6 +66,11 @@ const HR_PATHS = [
   '/v1/hr/employees/{id}/onboarding/{taskId}/actions/complete',
   '/v1/hr/employees/{id}/onboarding/{taskId}/support/download-link',
   '/v1/hr/employees/{id}/photo',
+  '/v1/hr/employees/{id}/record',
+  '/v1/hr/employees/{id}/record/{section}',
+  '/v1/hr/employees/{id}/record/{section}/{item}/actions/verify',
+  '/v1/hr/employees/{id}/record/{section}/{item}/download-link',
+  '/v1/hr/employees/{id}/access-log',
   '/v1/hr/employees/{id}/site',
   '/v1/hr/employees/{id}/photo/uploads',
   '/v1/hr/employees/{id}/position-review/actions/confirm',
@@ -153,4 +165,5 @@ export const PEOPLE_PATHS = HR_PATHS.concat(
   DIRECTION_PATHS,
   AI_PATHS,
   TENANCY_PATHS,
+  REPORT_PATHS,
 );

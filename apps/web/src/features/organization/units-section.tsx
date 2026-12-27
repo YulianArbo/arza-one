@@ -116,6 +116,7 @@ function LinkFields(
       <SelectField
         id="proceso-padre"
         label="Depende de"
+        required={false}
         options={optionsOf(parents, 'Ninguno (nivel superior)')}
         value={values.parentId}
         onChange={(event) => {
@@ -125,6 +126,7 @@ function LinkFields(
       <SelectField
         id="proceso-lider"
         label="Cargo líder"
+        required={false}
         options={optionsOf(owners, 'Sin asignar')}
         value={values.ownerId}
         onChange={(event) => {

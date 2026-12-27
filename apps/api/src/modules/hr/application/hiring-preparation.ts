@@ -19,7 +19,7 @@ import {
 import { SALARY_BANDS } from './employee-records.js';
 import { attachablePdfForSignature } from '../../doc/index.js';
 import { candidateParties } from '../../party/index.js';
-import { sendEmploymentSignature } from '../../contract/index.js';
+import { companySigner, sendEmploymentSignature } from '../../contract/index.js';
 import type { HiringActor } from './hiring-errors.js';
 
 function recordInvalid(message: string): AppError {
@@ -72,6 +72,14 @@ async function hireableCandidate(
   return { candidate, replayId: null } as const;
 }
 
+/** El PDF propio del contrato, o null si se va a generar con el formato oficial. */
+async function ownPdf(tx: TenantTransaction, principal: Principal, input: HireCandidate) {
+  if (input.contract_file_id === null) return null;
+  const pdf = await attachablePdfForSignature(tx, principal, input.contract_file_id);
+  if (pdf === null) throw recordInvalid('Revise el cargo, el salario y el PDF adjunto.');
+  return pdf;
+}
+
 /** Cargo activo, PDF adjunto del contrato y correo de la persona, requisitos para enviar la firma. */
 async function hiringInputs(
   tx: TenantTransaction,
@@ -81,8 +89,8 @@ async function hiringInputs(
   salary: Prisma.Decimal,
 ) {
   const position = (await positionsById(tx, [input.position_id])).get(input.position_id);
-  const pdf = await attachablePdfForSignature(tx, principal, input.contract_file_id);
-  if (!position?.isActive || pdf === null || !salary.gt(0)) {
+  const pdf = await ownPdf(tx, principal, input);
+  if (!position?.isActive || !salary.gt(0)) {
     throw recordInvalid('Revise el cargo, el salario y el PDF adjunto.');
   }
   if (!(await isActiveCatalogCode(tx, SALARY_BANDS, input.salary_band))) {
@@ -216,12 +224,13 @@ async function openSignature(
   });
 }
 
-/** Auditoría del envío a firma del contrato laboral. */
+/** Auditoría de la vinculación: con su PDF queda en firma; con el formato oficial, en preparación. */
 async function auditPreparation(
   tx: TenantTransaction,
   actor: HiringActor,
   employeeId: string,
   contractId: string,
+  status: 'preparing' | 'in_signature',
 ): Promise<void> {
   await recordAuditEvent(tx, {
     tenantId: actor.tenantId,
@@ -231,12 +240,29 @@ async function auditPreparation(
     entityType: 'hr_contract',
     entityId: contractId,
     result: 'success',
-    changes: { status: 'in_signature', employee_id: employeeId },
+    changes: { status, employee_id: employeeId },
     meta: actor.meta,
   });
 }
 
-/** Prepara vinculación: colaborador, contrato y sobre de firma con el PDF adjunto. */
+/** Nadie cambió la candidatura mientras se preparaba. */
+async function touchCandidate(
+  tx: TenantTransaction,
+  { tenantId, at }: HiringActor,
+  target: { readonly id: string; readonly version: number },
+): Promise<void> {
+  const { id, version } = target;
+  const { count } = await tx.hrCandidate.updateMany({
+    where: { tenantId, id, version, stage: 'selected', deletedAt: null },
+    data: { updatedAt: at },
+  });
+  if (count !== 1) throw versionConflict();
+}
+
+/**
+ * Prepara la vinculación: colaborador y contrato. Con un PDF propio sale a firma de una vez; sin él,
+ * el contrato queda en preparación para generarlo con el formato oficial (B52, etapa 4).
+ */
 export async function prepareHiring(
   tx: TenantTransaction,
   principal: Principal,
@@ -244,7 +270,7 @@ export async function prepareHiring(
   target: { readonly id: string; readonly version: number; readonly key: string },
   input: HireCandidate,
 ): Promise<string> {
-  const { tenantId, at } = actor;
+  const { at } = actor;
   const { candidate, replayId } = await hireableCandidate(tx, actor, target);
   if (replayId !== null) return replayId;
   const salary = new Prisma.Decimal(input.salary);
@@ -262,18 +288,10 @@ export async function prepareHiring(
     startsOn,
     target.key,
   );
-  await openSignature(tx, actor, contract, candidate, email, pdf, signBy, input);
-  const updated = await tx.hrCandidate.updateMany({
-    where: {
-      tenantId,
-      id: candidate.id,
-      version: target.version,
-      stage: 'selected',
-      deletedAt: null,
-    },
-    data: { updatedAt: at },
-  });
-  if (updated.count !== 1) throw versionConflict();
-  await auditPreparation(tx, actor, employee.id, contract.id);
+  if (pdf === null) await companySigner(tx, input.company_signer_id, at);
+  else await openSignature(tx, actor, contract, candidate, email, pdf, signBy, input);
+  await touchCandidate(tx, actor, target);
+  const status = pdf === null ? 'preparing' : 'in_signature';
+  await auditPreparation(tx, actor, employee.id, contract.id, status);
   return employee.id;
 }

@@ -215,6 +215,11 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: 'Hola, {{nombre}}. Hay {{cantidad}} requisitos del normograma sin evaluar en {{periodo}}; el semestre termina el {{fecha}}. Evalúelos en ARZA ONE › Dirección › Normograma.',
     urgent: false,
   },
+  fin_parameters_pending: {
+    subject: 'Parámetros tributarios y laborales por revisar',
+    body: 'Hola, {{nombre}}. Valores por autorizar: {{pendientes}}. Valores que cambian el 1 de enero de {{anio}} y aún no están autorizados: {{por_cargar}}. Revíselos en ARZA ONE › Finanzas › Parámetros tributarios y laborales.',
+    urgent: false,
+  },
 };
 
 /** Variables que el texto usa y que este tipo de aviso no ofrece. */

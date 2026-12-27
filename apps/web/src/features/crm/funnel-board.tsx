@@ -241,6 +241,7 @@ export function FunnelBoard(): JSX.Element {
           <SelectField
             id="embudo-alcance"
             label="Mostrar"
+            required={false}
             options={STAGE_FILTER}
             value={scope}
             onChange={(event) => {

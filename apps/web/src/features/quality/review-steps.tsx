@@ -88,6 +88,7 @@ export function EditConclusions({ review }: ReviewProps): JSX.Element | null {
         {
           key: 'conclusions',
           label: 'Conclusiones: conveniencia, adecuación y eficacia del sistema',
+          required: false,
           value: review.conclusions ?? '',
         },
       ]}
@@ -110,7 +111,14 @@ export function CommentInput(props: {
       review={props.review}
       label={`Comentar: ${title}`}
       title={title}
-      fields={[{ key: 'comment', label: 'Comentario o análisis', value: props.comment ?? '' }]}
+      fields={[
+        {
+          key: 'comment',
+          label: 'Comentario o análisis',
+          required: false,
+          value: props.comment ?? '',
+        },
+      ]}
       change={(values) => ({
         comments: [{ key: props.inputKey, comment: orNull(values['comment']) }],
       })}

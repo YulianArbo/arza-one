@@ -24,6 +24,7 @@ import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { PrepareAmendment } from './amendment-forms';
+import { DOCUMENT_TEXT, RefreshButton, SendReviewed } from './contract-preparation';
 import { HrForm } from './hr-form';
 import { useHrAction, useHrQuery } from './hr-queries';
 
@@ -31,7 +32,9 @@ import { useHrAction, useHrQuery } from './hr-queries';
 // los anula mientras siguen en firma; la Dirección firma por la empresa; el colaborador ve los
 // suyos ya firmados y abre su PDF (decisión 30).
 
-const OPEN: readonly string[] = ['in_signature', 'signed'];
+/** Todavía no están firmados: se pueden anular. */
+const UNSIGNED: readonly string[] = ['preparing', 'in_signature'];
+const OPEN: readonly string[] = [...UNSIGNED, 'signed'];
 const SIGNED_CONTRACTS: readonly string[] = ['signed', 'registered'];
 
 function pathOf(employeeId: string): string {
@@ -68,6 +71,11 @@ function AmendmentSummary({ row }: { readonly row: ContractAmendment }): JSX.Ele
           {row.signers.map(({ name, status }) => `${name} (${signerLabel(status)})`).join(', ')}
         </p>
       ) : null}
+      {row.preparation === null ? null : (
+        <p className="text-sm">
+          Formato oficial {row.preparation.format_code}. {DOCUMENT_TEXT[row.preparation.document]}
+        </p>
+      )}
       {row.closed_reason === null ? null : <p className="text-sm">{row.closed_reason}</p>}
     </>
   );
@@ -134,12 +142,12 @@ function CancelAmendment(props: {
   const api = useApiClient();
   return (
     <NewRecord
-      allowed={props.allowed && props.row.status === 'in_signature'}
+      allowed={props.allowed && UNSIGNED.includes(props.row.status)}
       variant="outline"
       label="Anular"
       ariaLabel={`Anular ${props.row.code}`}
       title={`Anular ${props.row.code}`}
-      description="La firma pendiente se cancela. Puede preparar otra modificación."
+      description="Se cancela, con su firma pendiente si ya la tenía. Puede preparar otra modificación."
     >
       {(close) => (
         <HrForm
@@ -212,6 +220,26 @@ function RowFeedback({ actions }: { readonly actions: RowActions }): JSX.Element
   );
 }
 
+/** El otrosí generado: actualizar mientras se arma el PDF y, revisado, enviarlo a firma. */
+function PreparingButtons(props: {
+  readonly path: string;
+  readonly row: ContractAmendment;
+}): JSX.Element {
+  const { code, version, preparation } = props.row;
+  return (
+    <>
+      {preparation?.document === 'pending' ? <RefreshButton /> : null}
+      <SendReviewed
+        path={props.path}
+        version={version}
+        title={`Enviar ${code} a firma`}
+        ariaLabel={`Revisar y enviar ${code} a firma`}
+        allowed={preparation?.document === 'ready'}
+      />
+    </>
+  );
+}
+
 function AmendmentRow(props: {
   readonly employeeId: string;
   readonly row: ContractAmendment;
@@ -224,6 +252,7 @@ function AmendmentRow(props: {
       <AmendmentSummary row={props.row} />
       <div className="flex flex-wrap gap-3">
         <RowButtons row={props.row} actions={actions} />
+        {props.manages ? <PreparingButtons path={path} row={props.row} /> : null}
         <CancelAmendment path={path} row={props.row} allowed={props.manages} />
       </div>
       <RowFeedback actions={actions} />

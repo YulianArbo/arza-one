@@ -42,7 +42,11 @@ function ContainStep(props: StepProps): JSX.Element | null {
       title={`Corrección inmediata · ${props.item.code}`}
       description="Registre qué se hizo de inmediato, la clasificación y el proceso."
       fields={[
-        { key: 'containment', label: 'Corrección inmediata' },
+        {
+          key: 'containment',
+          label: 'Corrección inmediata',
+          help: 'Lo que se hizo para contener el problema, antes de buscar la causa.',
+        },
         {
           key: 'classification',
           label: 'Clasificación',
@@ -90,7 +94,11 @@ function AnalyzeStep(props: StepProps): JSX.Element | null {
           key: `cause_${key}`,
           label: `${ISHIKAWA_CATEGORIES[key]} (espina de pescado)`,
         })),
-        { key: 'root_cause', label: 'Causa raíz' },
+        {
+          key: 'root_cause',
+          label: 'Causa raíz',
+          help: 'El origen del problema: aquello que, si se corrige, evita que vuelva a pasar.',
+        },
       ]}
       schema={analyzeNonconformitySchema}
       prepare={(values) => ({ analysis: analysisOf(values), root_cause: values['root_cause'] })}

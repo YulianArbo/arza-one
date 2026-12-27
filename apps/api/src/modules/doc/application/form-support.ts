@@ -7,6 +7,7 @@ import {
 import type { Principal } from '../../../platform/access/principal.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { taskActorOf, type TaskActor } from '../../wf/index.js';
+import { PRIVATE_FORM_ENTITIES } from '../domain/private-forms.js';
 import { EMPLOYMENT_CERTIFICATE_CODE } from '../domain/priority-forms.js';
 
 // Lo que cada persona puede ver y hacer con los formatos digitales (B20, numeral 15.4). Quien ve
@@ -56,7 +57,7 @@ export function visibleRecords(reader: FormReader): Prisma.DocFormRecordWhereInp
     deletedAt: null,
     AND: [
       {
-        OR: [{ entityType: null }, { entityType: { not: 'hr_employee_certificate' } }],
+        OR: [{ entityType: null }, { entityType: { notIn: [...PRIVATE_FORM_ENTITIES] } }],
       },
     ],
   };

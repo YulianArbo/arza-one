@@ -4,40 +4,29 @@ import {
   CONTRACT_AMENDMENT_KINDS,
   companySignerListResponseSchema,
   contractAmendmentCreatedSchema,
-  extensionChangeSchema,
   hrPositionListResponseSchema,
-  positionSalaryChangeSchema,
-  prepareContractAmendmentSchema,
-  WORK_MODES,
-  workModeChangeSchema,
   type CompanySignerOption,
   type ContractAmendmentKind,
   type EmployeeDetail,
   type HrRef,
 } from '@arza/contracts';
-import { useState, type JSX } from 'react';
+import { useMemo, useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { bogotaToday } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { useCatalog } from '../organization/queries';
-import { HrForm, type HrField } from './hr-form';
+import { amendmentFields, amendmentFormSchema } from './amendment-fields';
+import { HrForm } from './hr-form';
 import { useHrQuery } from './hr-queries';
 
 // Preparar una prórroga u otrosí (B51, E4.2): Talento Humano elige el tipo, escribe el cambio,
-// adjunta el PDF y elige quién firma por la empresa. Sale a firma del colaborador y luego de la
+// genera el formato oficial o adjunta el PDF y elige quién firma por la empresa. Sale a firma del colaborador y luego de la
 // Dirección; firmada, la plataforma aplica el cambio en su fecha (decisión 28).
-
-const PREPARATION = prepareContractAmendmentSchema.omit({ change: true });
-const FORM_SCHEMAS = {
-  extension: extensionChangeSchema.omit({ kind: true }).extend(PREPARATION.shape),
-  position_salary: positionSalaryChangeSchema.omit({ kind: true }).extend(PREPARATION.shape),
-  work_mode: workModeChangeSchema.omit({ kind: true }).extend(PREPARATION.shape),
-} as const;
 
 const SALARY_BANDS = 'hr_salary_bands';
 const PDF = { key: 'file_id', label: 'Modificación en PDF', accept: 'application/pdf' } as const;
+const OPTIONAL_PDF = { ...PDF, label: 'Otrosí en PDF (si no usa el formato oficial)' } as const;
 
 interface AmendmentData {
   readonly record: EmployeeDetail;
@@ -46,76 +35,11 @@ interface AmendmentData {
   readonly bands: readonly { readonly value: string; readonly label: string }[];
 }
 
-function optionsOf(entries: Record<string, string>, except?: string) {
-  return Object.entries(entries)
-    .filter(([value]) => value !== except)
-    .map(([value, label]) => ({ value, label }));
-}
-
-function changeFields(kind: ContractAmendmentKind, data: AmendmentData): readonly HrField[] {
-  if (kind === 'extension') {
-    return [{ key: 'new_ends_on', label: 'Nueva fecha de terminación', type: 'date' }];
-  }
-  const effective: HrField = {
-    key: 'effective_on',
-    label: 'Rige desde',
-    type: 'date',
-    value: bogotaToday(),
-  };
-  if (kind === 'work_mode') {
-    return [
-      effective,
-      {
-        key: 'work_mode',
-        label: 'Nueva modalidad',
-        options: optionsOf(WORK_MODES, data.record.employee.work_mode),
-      },
-    ];
-  }
-  return [
-    effective,
-    {
-      key: 'position_id',
-      label: 'Nuevo cargo principal',
-      options: data.positions.map(({ id, name }) => ({ value: id, label: name })),
-    },
-    { key: 'salary_band', label: 'Banda salarial', options: data.bands },
-    { key: 'salary', label: 'Salario mensual en pesos' },
-  ];
-}
-
-function fieldsOf(kind: ContractAmendmentKind, data: AmendmentData): readonly HrField[] {
-  return [
-    ...changeFields(kind, data),
-    {
-      key: 'company_signer_id',
-      label: 'Firma por la empresa',
-      options: data.signers
-        .filter(({ ready }) => ready)
-        .map(({ id, name }) => ({ value: id, label: name })),
-    },
-    { key: 'message', label: 'Mensaje a quienes firman' },
-  ];
-}
-
-/** El mensaje vacío viaja como nulo. */
-function withMessage(values: Record<string, string>) {
-  const message = values['message'];
-  return { ...values, message: message === '' ? null : message };
-}
-
-/** El formulario es plano; la API recibe el cambio aparte de los datos de la firma. */
-function requestOf(
-  kind: ContractAmendmentKind,
-  input: {
-    readonly file_id: string;
-    readonly company_signer_id: string;
-    readonly message: string | null;
-  },
-) {
-  const { file_id, company_signer_id, message, ...change } = input;
-  return { change: { kind, ...change }, file_id, company_signer_id, message };
-}
+const LABEL = {
+  extension: 'Enviar a firma',
+  position_salary: 'Preparar otrosí',
+  work_mode: 'Preparar otrosí',
+} as const satisfies Record<ContractAmendmentKind, string>;
 
 function AmendmentBodyForm(props: {
   readonly kind: ContractAmendmentKind;
@@ -124,23 +48,32 @@ function AmendmentBodyForm(props: {
 }): JSX.Element {
   const api = useApiClient();
   const [key] = useState(() => crypto.randomUUID());
-  const common = {
-    fields: fieldsOf(props.kind, props.data),
-    attachment: PDF,
-    prepare: withMessage,
-    label: 'Enviar a firma',
-    onDone: props.onDone,
-    run: (input: Parameters<typeof requestOf>[1], csrfToken: string) =>
-      api.post(`/v1/hr/employees/${props.data.record.employee.id}/contract/amendments`, {
-        body: requestOf(props.kind, input),
-        csrfToken,
-        schema: contractAmendmentCreatedSchema,
-        idempotencyKey: key,
-      }),
-  };
-  if (props.kind === 'extension') return <HrForm {...common} schema={FORM_SCHEMAS.extension} />;
-  if (props.kind === 'work_mode') return <HrForm {...common} schema={FORM_SCHEMAS.work_mode} />;
-  return <HrForm {...common} schema={FORM_SCHEMAS.position_salary} />;
+  const { kind, data } = props;
+  const schema = useMemo(() => amendmentFormSchema(kind), [kind]);
+  const ready = data.signers.filter((signer) => signer.ready);
+  const named = ({ id, name }: HrRef) => ({ value: id, label: name });
+  return (
+    <HrForm
+      fields={amendmentFields(kind, {
+        workMode: data.record.employee.work_mode,
+        positions: data.positions.map(named),
+        bands: data.bands,
+        signers: ready.map(named),
+      })}
+      attachment={kind === 'extension' ? PDF : OPTIONAL_PDF}
+      schema={schema}
+      run={(body, csrfToken) =>
+        api.post(`/v1/hr/employees/${data.record.employee.id}/contract/amendments`, {
+          body,
+          csrfToken,
+          schema: contractAmendmentCreatedSchema,
+          idempotencyKey: key,
+        })
+      }
+      label={LABEL[kind]}
+      onDone={props.onDone}
+    />
+  );
 }
 
 function AmendmentForm(props: {

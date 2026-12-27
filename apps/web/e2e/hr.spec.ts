@@ -38,6 +38,7 @@ const resume: FileEntry = {
   note: null,
   rejection_reason: null,
   default_source: null,
+  expires_on: null,
   editable: true,
   version: 1,
 };
@@ -51,6 +52,7 @@ const signedContract: FileEntry = {
   note: null,
   rejection_reason: null,
   default_source: null,
+  expires_on: null,
   editable: false,
   version: 1,
 };
@@ -58,6 +60,9 @@ const signedContract: FileEntry = {
 function recordOf(state: SupportState): EmployeeDetail {
   return {
     employee,
+    document: 'CC 1000000001',
+    area: 'Operación',
+    pending_sections: [],
     email: 'ana@ejemplo.test',
     contract: null,
     file: [{ ...resume, status: state.status, version: state.version }, signedContract],
@@ -74,6 +79,21 @@ function recordOf(state: SupportState): EmployeeDetail {
   };
 }
 
+const personal = {
+  section: 'personal',
+  version: 2,
+  identity: {
+    id_type: 'CC',
+    id_type_label: 'Cédula de ciudadanía',
+    id_number: '1000000001',
+    first_name: 'Ana',
+    last_name: 'Prueba',
+  },
+  place: 'Barranquilla, Atlántico',
+  data: { personal_phone: '+57 300 000 0000' },
+  minors_hidden: false,
+};
+
 /** Ficha del colaborador y la ruta que registra el estado del soporte. */
 async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> {
   await mockApi(page, {
@@ -81,12 +101,24 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
     '/v1/hr/candidates': { body: { data: [] } },
     '/v1/hr/position-reviews': { body: { data: [] } },
     '/v1/sites': { body: { data: [] } },
+    '/v1/catalogs/identification_types': {
+      body: {
+        key: 'identification_types',
+        name: 'Tipos de documento',
+        description: '',
+        item_count: 0,
+        source: null,
+        source_date: null,
+        items: [],
+      },
+    },
     '/v1/hr/employees': { body: { data: [employee] } },
     [path + '/change-requests']: { body: { data: [] } },
     [path + '/certificates']: { body: { data: [] } },
     [path + '/positions']: { body: { data: [], review: null } },
     [path + '/contract/amendments']: { body: { data: [] } },
     [path]: () => ({ body: recordOf(state) }),
+    [path + '/record/personal']: { body: { record: personal } },
   });
   await page.route(`${E2E_API_URL}${path}/file/resume`, async (route) => {
     expect(route.request().method()).toBe('PUT');
@@ -104,14 +136,27 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
 }) => {
   const state: SupportState = { status: 'pending', version: 1 };
   await mockEmployeeFile(page, state);
-  await page.goto('/app/talento-y-sst');
-  await expect(page.getByRole('heading', { name: 'Talento y SST', level: 1 })).toBeVisible();
-  await page.getByRole('link', { name: 'Ana Prueba' }).click();
+  await page.route(`${E2E_API_URL}/v1/hr/employees/actions/search`, async (route) => {
+    expect(route.request().postDataJSON()).toEqual({ query: 'ana prueba', active_only: false });
+    const found = { id, name: 'Ana Prueba', position: 'Analista', site: null };
+    await fulfillJson(route, 200, { data: [{ ...found, document_last4: '0001' }] });
+  });
+  await page.goto('/app/talento-y-sst/colaboradores');
+  const search = page.getByLabel('Documento, o nombre y apellido');
+  await expect(search).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await search.fill('ana prueba');
+  await search.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Ana Prueba', level: 1 })).toBeVisible();
+  await expect(page.getByText('Barranquilla, Atlántico')).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.getByRole('tab', { name: 'Salud' }).click();
+  await expect(page.getByRole('button', { name: 'Ver resumen de SST', exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Documentos' }).click();
   await expect(page.getByRole('heading', { name: 'Historia laboral (RE-GTH-002)' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ver resumen de SST', exact: true })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByRole('button', { name: `Marcar estado de ${FILE_ITEMS.resume}` }).click();
   const dialog = page.getByRole('dialog');
@@ -122,4 +167,19 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   await expect(dialog).toBeHidden();
   await expect(page.getByText('Conforme: 2 recibidos y 0 no aplican, de 2.')).toBeVisible();
   expect(consoleErrors).toEqual([]);
+});
+
+test('en celular las pestañas de la ficha se deslizan sin ensanchar la pantalla', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockEmployeeFile(page, { status: 'pending', version: 1 });
+  await page.goto(`/app/talento-y-sst/colaboradores/${id}`);
+  const last = page.getByRole('tab', { name: 'Registro de consultas' });
+  await last.scrollIntoViewIfNeeded();
+  await expect(last).toBeInViewport();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
 });

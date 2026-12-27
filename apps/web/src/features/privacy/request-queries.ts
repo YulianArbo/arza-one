@@ -29,7 +29,6 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { DownloadedFile } from '../../lib/api/api-client';
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { save } from '../audit/audit-export-button';
 import { queryString } from '../parties/queries';
 import type { ShownNotice } from './request-notice';
 
@@ -149,18 +148,6 @@ export function useExportPdf(): (requestId: string, exportId: string) => Promise
   return async (requestId, exportId) => ({
     fileName: `datos-${requestId.slice(0, 8)}.pdf`,
     content: await api.image(`/v1/privacy-requests/${requestId}/exports/${exportId}/pdf`),
-  });
-}
-
-/** Descarga un registro en CSV (solicitudes o incidentes); queda en la auditoría. */
-export function useRegisterDownload(path: string): AdminAction<null, DownloadedFile> {
-  const api = useApiClient();
-  return useAdminAction<null, DownloadedFile>({
-    run: (_none, csrfToken) => api.download(path, { body: {}, csrfToken }),
-    invalidate: [],
-    onSuccess: save,
-    successMessage: null,
-    reason: REASON,
   });
 }
 

@@ -115,6 +115,7 @@ async function render(s: AccessScenario): Promise<void> {
     clock: systemClock,
     storage: storage(),
     convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
+    convertOffice: async () => Promise.resolve(samplePdf('Contrato oficial')),
   });
 }
 

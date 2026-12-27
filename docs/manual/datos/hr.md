@@ -241,6 +241,45 @@ Auditoría: `hr.contract.amendment_prepare` y `hr.contract.amendment_cancel` (Ta
 `hr.contract.amendment_signed`, `hr.contract.amendment_apply` y `hr.contract.amendment_close`
 (sistema); el cambio de cargo deja además `hr.position.assign`.
 
+### Contratos y otrosíes con el formato oficial (B52, etapa 4)
+
+| Documento | Formato | Terminación |
+| --- | --- | --- |
+| Término indefinido | CT-GTH-001 | No lleva |
+| Término fijo | CT-GTH-004 | Obligatoria |
+| Obra o labor | CT-GTH-005 | Opcional: es una estimación |
+| Aprendizaje | CT-GTH-003 | Obligatoria |
+| Otrosí de teletrabajo | AN-GTH-001 | |
+| Otrosí de cargo y salario | AN-GTH-002 | |
+
+- **Flujo:** al vincular sin PDF propio, el contrato queda `preparing`. Talento Humano escribe las
+  condiciones, genera el PDF, lo revisa y lo envía a firma. El inicio es la fecha de ingreso.
+- **De dónde salen los datos:** la persona, de su ficha; la empresa, de su identidad y de quien
+  firma. Si falta un dato, la pantalla lo nombra y no genera.
+- **Condiciones** (`hr_contracts.terms`): un documento cifrado. Al cambiarlas, el PDF deja de servir.
+- **Privacidad:** los registros y archivos de estos formatos no aparecen en Documentos ni en
+  Archivos. Solo se abren desde la ficha.
+- **Aprendices de 15 a 17 años:** no hay contrato sin la autorización del Inspector de Trabajo en
+  PDF (Ley 1098 de 2006, art. 113). Firman el aprendiz, su representante legal y la empresa. A los
+  15 y 16 años, máximo 30 horas semanales. Menores de 15 años, nunca.
+- **Otrosíes:** `hr_contract_amendments` gana `form_record_id` y el estado `preparing`. No se envía
+  si ya pasó la fecha de efecto. La prórroga y las modalidades distintas del teletrabajo no tienen
+  formato: llevan su PDF.
+- **Lista de contratos laborales:** en Contratos, sin salarios. La ven Dirección y Talento Humano.
+
+Migración `20261225000000_hr_contract_official_formats`.
+
+| Ruta | Permiso |
+| --- | --- |
+| `GET /v1/hr/contracts` | `hr.contract.read` |
+| `PUT /v1/hr/employees/{id}/contract/terms` (`If-Match`) | `hr.employee.manage` |
+| `POST /v1/hr/employees/{id}/contract/actions/generate` (`If-Match`) | `hr.employee.manage` |
+| `POST /v1/hr/employees/{id}/contract/actions/send` (`If-Match`) | `hr.employee.manage` |
+| `POST …/amendments/{amendmentId}/actions/send` (`If-Match`) | `hr.employee.manage` |
+
+Auditoría: `hr.contract.terms_save`, `hr.contract.generate`, `hr.contract.send` y
+`hr.contract.amendment_send`. No llevan los datos del contrato.
+
 ### Certificados laborales (B51, E5.1)
 
 - **Expedición directa (decisión 33):** Talento Humano expide desde la ficha, sin solicitud, con o
@@ -376,6 +415,8 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 - **Cerrar el mes** (Talento humano o Dirección) es definitivo: ninguna novedad cambia y lo que
   llegue tarde va al mes siguiente. Solo de un mes cerrado se descarga el archivo CSV para el
   software de nómina (documento, colaborador, concepto, cantidad, unidad, valor, fechas, origen).
+- **Reportes en Excel** (B52, etapa 6): personal activo, contratos laborales y otrosíes, y novedades
+  del mes cerrado (RE-GTH-003). Ninguno lleva salarios ni datos de salud.
 
 ## Desempeño, formación y bienestar
 

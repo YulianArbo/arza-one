@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 
 import { fromCalendarDate, toCalendarDate } from '../../../src/modules/core/index.js';
+import { excelOf } from '../support/excel-steps.js';
 import {
   AmendmentScenario,
   amendmentFixture,
@@ -57,6 +58,12 @@ it('la prórroga firmada por todos cambia la terminación del contrato', async (
   const [applied] = await listed(scenario, context, context.staff.hr);
   expect(applied).toMatchObject({ status: 'applied', previous_terms: { ends_on: until } });
   await ownView(context, id);
+  const report = await excelOf(
+    scenario.post('/v1/reports/labor-contracts/export', context.staff.hr.session, {}),
+  );
+  expect(report.rows.find((row) => row.includes(sent?.code ?? ''))).toEqual(
+    expect.arrayContaining(['Prórroga', 'Aplicada']),
+  );
   expect(await audits(id)).toEqual(
     expect.arrayContaining([
       'hr.contract.amendment_prepare',

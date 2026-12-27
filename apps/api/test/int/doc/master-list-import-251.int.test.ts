@@ -8,6 +8,7 @@ import {
   memoryFiles,
   type ListingRow,
 } from './support/import-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Criterio del bloque (ficha 17.4 y numeral 18.2): tras la carga inicial, el Listado Maestro en la
 // plataforma coincide con RE-SGC-001: 251 documentos vigentes. Con un listado ficticio de 251
@@ -87,9 +88,7 @@ describe('carga inicial del Listado Maestro (criterio del bloque)', () => {
   }, 300_000);
 
   it('la exportación trae las mismas 251 filas', async () => {
-    const response = await scenario.post('/v1/master-list/export', quality.session);
-    expect(response.status, response.text).toBe(200);
-    const lines = response.text.trim().split('\r\n');
-    expect(lines).toHaveLength(252);
+    const { rows } = await excelOf(scenario.post('/v1/master-list/export', quality.session));
+    expect(rows.filter((row) => /^\d+$/u.test(row[0] ?? ''))).toHaveLength(251);
   });
 });

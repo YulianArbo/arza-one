@@ -58,6 +58,7 @@ describe('PDF de contratos con dos pasadas del worker', () => {
       database: tenantWorkerDatabase(scenario.tenant.id),
       clock: scenario.clock,
       storage: storage(),
+      convertOffice: () => Promise.reject(new Error('no se usa')),
       convertHtml: async () => {
         if (otherFiles.length === 0) otherFiles = await otherPassFinishes(sales, ids);
         return samplePdf('Contrato');

@@ -18,8 +18,7 @@ import type {
   QmsMeasurement as QmsMeasurementRow,
 } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import type { CsvCell } from '../../../platform/export/csv.js';
-import { toCalendarDate } from '../../core/index.js';
+import { toCalendarDate, type ReportCell } from '../../core/index.js';
 import { optionalRef, processRefs, refOf, userRefs } from './qms-support.js';
 
 // La ficha de cada indicador con su última medición, si cumple la meta y su tendencia (decisión 8),
@@ -118,7 +117,7 @@ export function indicatorView(
 }
 
 /** Una fila de la matriz, en el orden de INDICATOR_MATRIX_COLUMNS. */
-export function matrixRow(indicator: Indicator): CsvCell[] {
+export function matrixRow(indicator: Indicator): ReportCell[] {
   const last = indicator.last;
   const trend = last?.trend ?? null;
   return [

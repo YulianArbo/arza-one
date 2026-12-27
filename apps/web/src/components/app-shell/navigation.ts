@@ -174,6 +174,8 @@ const MODULES: readonly NavigationItem[] = [
       'privacy.consent.read',
       'privacy.activity.manage',
       'privacy.processor.manage',
+      'privacy.request.manage',
+      'privacy.incident.manage',
     ],
   },
   {

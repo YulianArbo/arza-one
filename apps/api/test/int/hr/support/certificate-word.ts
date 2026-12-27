@@ -5,7 +5,8 @@ import { CHECKLIST_DATA, type FormScenario } from '../../doc/support/form-scenar
 import { wordTemplate } from '../../doc/support/word-template.js';
 import type { Person } from '../../iam/support/access-scenario.js';
 
-// El Word oficial del certificado laboral FT-GTH-096, publicado como lo hace Calidad.
+// El Word oficial de un formato, publicado como lo hace Calidad: el documento controlado, su
+// plantilla de Word y, si la plataforma lo llena, la versión del formato que la usa.
 
 async function publishWordVersion(
   scenario: FormScenario,
@@ -27,22 +28,38 @@ async function publishWordVersion(
   expect((await scenario.step(reviewer, await latest(), 'publish')).status).toBe(204);
 }
 
-/** Publica FT-GTH-096 con un Word de prueba: sin él no se expiden certificados. */
-export async function publishCertificateWord(
+export interface PublishedWord {
+  readonly author: Person;
+  readonly document: string;
+  readonly output: string;
+}
+
+/** Publica el documento controlado y su plantilla de Word con ese código. */
+export async function publishOfficialWord(
   scenario: FormScenario,
-  text = 'Cabecera oficial de prueba {numero} / {nombre} / {salario}',
-): Promise<void> {
-  const author = await scenario.quality('certificado-word');
-  const approver = await scenario.quality('certificado-aprueba');
-  const source = wordTemplate(text);
+  code: string,
+  text: string,
+): Promise<PublishedWord> {
+  const author = await scenario.quality(`word-${code.toLowerCase()}`);
+  const approver = await scenario.quality(`aprueba-${code.toLowerCase()}`);
   const document = await scenario.createDocument(author, {
-    source_file_id: await scenario.sourceFile(author, source),
+    source_file_id: await scenario.sourceFile(author, wordTemplate(text)),
   });
   await scenario.render((await scenario.latest(author, document)).id);
   await publishWordVersion(scenario, author, approver, document);
+  return { author, document, output: await publishWordOutput(scenario, author, document, code) };
+}
+
+/** Copia el Word vigente del documento a una plantilla de salida y la publica. */
+export async function publishWordOutput(
+  scenario: FormScenario,
+  author: Person,
+  document: string,
+  code: string,
+): Promise<string> {
   const created = await scenario.post('/v1/output-templates/from-document', author.session, {
     document_id: document,
-    code: 'FT-GTH-096',
+    code,
   });
   expect(created.status, created.text).toBe(201);
   const output = createdResponseSchema.parse(created.body).id;
@@ -50,7 +67,17 @@ export async function publishCertificateWord(
     .post('/v1/output-templates/' + output + '/actions/publish', author.session)
     .set('If-Match', '"1"');
   expect(published.status, published.text).toBe(204);
-  const template = await scenario.publishedTemplate(author, 'FT-GTH-096');
+  return output;
+}
+
+/** Además, la versión del formato que la plataforma llena con ese Word: nadie la llena a mano. */
+export async function publishPrivateForm(
+  scenario: FormScenario,
+  code: string,
+  text: string,
+): Promise<Person> {
+  const { author, output } = await publishOfficialWord(scenario, code, text);
+  const template = await scenario.publishedTemplate(author, code);
   const templateId = await scenario.publishNewVersion(author, template, {
     output_template_id: output,
   });
@@ -59,4 +86,13 @@ export async function publishCertificateWord(
     data: {},
   });
   expect(manual.status, manual.text).toBe(404);
+  return author;
+}
+
+/** Publica FT-GTH-096 con un Word de prueba: sin él no se expiden certificados. */
+export async function publishCertificateWord(
+  scenario: FormScenario,
+  text = 'Cabecera oficial de prueba {numero} / {nombre} / {salario}',
+): Promise<void> {
+  await publishPrivateForm(scenario, 'FT-GTH-096', text);
 }

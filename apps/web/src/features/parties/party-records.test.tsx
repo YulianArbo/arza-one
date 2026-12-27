@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { chooseOption } from '../../test-support/choose-option';
 import { Screen } from '../../test-support/core-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
 import {
@@ -70,7 +71,7 @@ describe('cuentas bancarias (2)', () => {
     );
     await userEvent.click(await screen.findByRole('button', { name: 'Registrar una cuenta' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.selectOptions(within(dialog).getByLabelText('Banco'), 'BANCOLOMBIA');
+    await chooseOption(dialog, 'Banco', 'Bancolombia');
     await userEvent.type(within(dialog).getByLabelText('Número de cuenta'), '0012-3456 789');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
     await vi.waitFor(() => {

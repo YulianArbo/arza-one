@@ -1,12 +1,15 @@
 'use client';
 
 import { Button } from '@arza/ui';
+import { useMutation } from '@tanstack/react-query';
 import Image from 'next/image';
 import { ImageUp, Trash2 } from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState, type JSX, type Ref } from 'react';
 
 import { FormError } from '../access/form-alert';
-import { imageLimit, imageProblem, useFormImageUpload, type ImageRules } from './image-upload';
+import { useFileSender } from '../files/send-file';
+import { UploadProgress } from '../files/upload-progress';
+import { imageLimit, imageProblem, type ImageRules } from './image-upload';
 import { useImageUrl } from './media-queries';
 
 // Imagen opcional dentro de un formulario: la del comunicado (B36A) y la de un proyecto o una
@@ -36,7 +39,8 @@ interface PickerProps {
 }
 
 function usePicker(props: PickerProps) {
-  const upload = useFormImageUpload(props.uploadsPath);
+  const { progress, send } = useFileSender(props.uploadsPath);
+  const upload = useMutation({ mutationFn: send });
   const [chosen, setChosen] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const local = useLocalPreview(chosen);
@@ -55,7 +59,7 @@ function usePicker(props: PickerProps) {
     upload.reset();
     props.onChange(null);
   };
-  return { upload, problem, preview: local ?? saved, choose, remove };
+  return { upload, progress, problem, preview: local ?? saved, choose, remove };
 }
 
 type Picker = ReturnType<typeof usePicker>;
@@ -153,6 +157,7 @@ export function FormImagePicker(props: PickerProps): JSX.Element {
         accept={props.rules.types.join(',')}
         label={props.inputLabel}
       />
+      <UploadProgress percent={picker.progress} />
       {picker.problem === null ? null : (
         <p className="text-sm text-destructive">{picker.problem}</p>
       )}

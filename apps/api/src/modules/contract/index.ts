@@ -37,7 +37,10 @@ export {
   sendLoanSignature,
   type LoanSignatureRequest,
 } from './application/loan-signatures.js';
-export { employmentCompanySigners } from './application/signature-company-signers.js';
+export {
+  companySigner,
+  employmentCompanySigners,
+} from './application/signature-company-signers.js';
 export {
   sendEmploymentSignature,
   type EmploymentAmendmentDocument,

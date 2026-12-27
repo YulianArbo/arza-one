@@ -21,6 +21,7 @@ export const CONTRACT_VARIABLES = {
   fecha_inicio: 'Fecha de inicio',
   fecha_fin: 'Fecha de terminación',
   cotizacion: 'Cotización de origen',
+  plazo_pago: 'Plazo de pago de las facturas, en días',
 } as const;
 
 export type ContractVariable = keyof typeof CONTRACT_VARIABLES;

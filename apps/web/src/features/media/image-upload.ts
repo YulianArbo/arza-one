@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  IMAGE_ERROR_CODES,
-  IMAGE_TYPES,
-  MAX_IMAGE_BYTES,
-  uploadLinkResponseSchema,
-} from '@arza/contracts';
+import { IMAGE_ERROR_CODES, IMAGE_TYPES, MAX_IMAGE_BYTES } from '@arza/contracts';
 import {
   useMutation,
   useQueryClient,
@@ -16,6 +11,7 @@ import {
 
 import { ApiError } from '../../lib/api/api-error';
 import { useApiClient } from '../../lib/api/api-provider';
+import { useFileSender } from '../files/send-file';
 import { useSession } from '../session/session-provider';
 import { MEDIA_KEYS } from './media-queries';
 
@@ -90,42 +86,22 @@ export async function whileScanning<T>(send: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Sube la imagen elegida en un formulario y devuelve su identificador; se usa al guardar. */
-export function useFormImageUpload(uploadsPath: string): UseMutationResult<string, Error, File> {
-  const api = useApiClient();
-  const { session } = useSession();
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const body = { file_name: file.name, mime_type: file.type, size_bytes: file.size };
-      const link = await api.post(uploadsPath, {
-        body,
-        schema: uploadLinkResponseSchema,
-        csrfToken: session.csrf_token,
-      });
-      await api.putFile(link.upload_url, file);
-      return link.id;
-    },
-  });
-}
-
-export function useImageUpload(target: ImageTarget): UseMutationResult<void, Error, File> {
+export function useImageUpload(target: ImageTarget): {
+  readonly upload: UseMutationResult<void, Error, File>;
+  readonly progress: number | null;
+} {
   const api = useApiClient();
   const { session } = useSession();
   const client = useQueryClient();
-  const csrfToken = session.csrf_token;
-  return useMutation({
+  const { progress, send } = useFileSender(target.uploads);
+  const upload = useMutation({
     mutationFn: async (file: File) => {
-      const body = { file_name: file.name, mime_type: file.type, size_bytes: file.size };
-      const link = await api.post(target.uploads, {
-        body,
-        schema: uploadLinkResponseSchema,
-        csrfToken,
-      });
-      await api.putFile(link.upload_url, file);
-      await whileScanning(() => api.put(target.image, { body: { file_id: link.id }, csrfToken }));
+      const body = { file_id: await send(file) };
+      await whileScanning(() => api.put(target.image, { body, csrfToken: session.csrf_token }));
     },
     onSuccess: () => refreshAfter(client, target),
   });
+  return { upload, progress };
 }
 
 export function useImageRemoval(target: ImageTarget): UseMutationResult<void, Error, void> {

@@ -205,7 +205,7 @@ function ComplaintRow({ complaint }: { readonly complaint: Complaint }): JSX.Ele
             label: 'Estado',
             options: optionsOf({ in_review: 'En trámite', closed: 'Cerrada' }),
           },
-          { key: 'outcome', label: 'Gestión del comité' },
+          { key: 'outcome', label: 'Gestión del comité', required: false },
         ]}
         schema={handleComplaintSchema}
         prepare={(values) => ({ ...values, outcome: orNull(values['outcome']) })}

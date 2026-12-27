@@ -14,6 +14,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import {
   ASSET,
   ASSET_ID,
@@ -130,14 +131,21 @@ async function registersAsset(): Promise<void> {
   expect(sentTo(sent, ASSETS)).toBeUndefined();
   await userEvent.type(within(dialog).getByLabelText('Nombre'), 'Portátil nuevo');
   await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'computer');
+  expect(within(dialog).queryByLabelText('Otra categoría, ¿cuál?')).toBeNull();
+  await userEvent.selectOptions(within(dialog).getByLabelText('Categoría'), 'other');
   await userEvent.type(within(dialog).getByLabelText('Fecha de compra'), '2026-11-01');
   await userEvent.type(within(dialog).getByLabelText('Costo'), '4500000,50');
   await userEvent.type(within(dialog).getByLabelText('Vida útil (meses)'), '36');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar activo' }));
+  expect(await within(dialog).findAllByText('Escriba cuál.')).not.toHaveLength(0);
+  expect(sentTo(sent, ASSETS), '«Otro» sin detalle no se envía').toBeUndefined();
+  await userEvent.type(within(dialog).getByLabelText('Otra categoría, ¿cuál?'), 'Proyector');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar activo' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, ASSETS)?.body).toEqual({
       name: 'Portátil nuevo',
-      category: 'computer',
+      category: 'other',
+      other_detail: 'Proyector',
       serial: null,
       purchase_date: '2026-11-01',
       cost: '4500000.50',
@@ -184,16 +192,14 @@ describe('libro e historial de activos (B34)', () => {
   it('descarga el libro de activos', async () => {
     const createObjectURL = vi.fn(() => 'blob:libro');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-    const csv = new Response('Código;Nombre\r\n', {
-      headers: { 'Content-Disposition': 'attachment; filename="libro-de-activos-2026-11-12.csv"' },
+    const file = new Response('PK', {
+      headers: { 'Content-Disposition': 'attachment; filename="libro-de-activos-2026-11-12.xlsx"' },
     });
-    const sent = serve(permissionsOf(MANAGER), { [`POST ${ASSETS}/book/export`]: () => csv });
+    const sent = serve(permissionsOf(MANAGER), { [`POST ${ASSETS}/book/export`]: () => file });
     show(<AssetsPanel />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Descargar libro de activos' }),
-    );
+    await downloadReport();
     expect(
-      await screen.findByText('Descargamos libro-de-activos-2026-11-12.csv.'),
+      await screen.findByText('Descargamos el archivo libro-de-activos-2026-11-12.xlsx.'),
     ).toBeInTheDocument();
     expect(sentTo(sent, '/book/export')?.body).toEqual({});
     expect(createObjectURL).toHaveBeenCalledOnce();

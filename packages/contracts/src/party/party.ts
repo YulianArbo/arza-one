@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { checkLocation, locationFields } from '../core/locations.js';
 import { consentGrantSchema, partyConsentSchema } from '../privacy/consents.js';
 import { NIT_NUMBER_PATTERN, isValidNit } from './nit.js';
 
@@ -92,6 +93,7 @@ const partyDataFields = {
     .default(null),
   city: optionalText(120),
   address: optionalText(200),
+  ...locationFields,
   legal_name: organizationName.nullable().default(null).describe('Razón social; organizaciones'),
   trade_name: organizationName
     .nullable()
@@ -194,6 +196,7 @@ export function hasDocument(value: IdentificationInput): boolean {
 function checkParty(value: PartyDataInput, context: z.RefinementCtx): void {
   checkKindFields(value, context);
   checkIdentification(value, context);
+  checkLocation(value, context);
 }
 
 /**
@@ -276,6 +279,10 @@ export const partyDetailSchema = partySummarySchema.extend({
   legal_name: z.string().nullable(),
   trade_name: z.string().nullable(),
   address: z.string().nullable(),
+  municipality_code: z.string().nullable().default(null),
+  zone: z.string().nullable().default(null),
+  neighborhood: z.string().nullable().default(null),
+  rural_area: z.string().nullable().default(null),
   status_reason: z.string().nullable(),
   authorizations: z
     .array(partyConsentSchema)

@@ -22,7 +22,6 @@ import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog } from '../organization/record-dialog';
 import { useSurveyResults, useSurveys } from './care-queries';
-import { ServiceNav } from './service-nav';
 import { SurveyEditor } from './survey-editor';
 
 // Encuestas de satisfacción y NPS (B29, FT-SAC-003): el NPS y el promedio de satisfacción del
@@ -132,6 +131,7 @@ function Period(props: { readonly onApply: (from: string, to: string) => void })
       <FormField
         id="encuestas-desde"
         label="Desde"
+        required={false}
         type="date"
         value={from}
         onChange={(event) => {
@@ -141,6 +141,7 @@ function Period(props: { readonly onApply: (from: string, to: string) => void })
       <FormField
         id="encuestas-hasta"
         label="Hasta"
+        required={false}
         type="date"
         value={to}
         onChange={(event) => {
@@ -210,7 +211,6 @@ export function SurveysPage(): JSX.Element {
   const surveys = useSurveys();
   return (
     <div className="flex flex-col gap-4">
-      <ServiceNav current="surveys" />
       <PageHeader
         title="Encuestas y NPS"
         description="Al resolver un tiquete, quien lo pidió recibe esta encuesta por correo. Sus respuestas alimentan el indicador de satisfacción."

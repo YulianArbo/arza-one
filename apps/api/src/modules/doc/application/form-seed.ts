@@ -4,12 +4,12 @@ import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { seedPublishedFlow } from '../../wf/index.js';
+import type { PilotForm } from '../domain/form-builders.js';
 import { FORM_FLOW_DATA } from '../domain/form-flows.js';
 import {
   CHANGE_REQUEST_FORM_CODE,
   CHANGE_REQUEST_OUTPUT_BODY,
   PILOT_FORMS,
-  type PilotForm,
 } from '../domain/pilot-forms.js';
 import { auditDoc, type DocActor } from './doc-support.js';
 

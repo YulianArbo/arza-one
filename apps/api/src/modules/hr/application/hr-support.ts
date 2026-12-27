@@ -54,7 +54,7 @@ export async function auditHr(
   event: {
     readonly action: string;
     readonly entityType: string;
-    readonly entityId: string;
+    readonly entityId: string | null;
     readonly changes: Prisma.InputJsonObject;
   },
 ): Promise<void> {

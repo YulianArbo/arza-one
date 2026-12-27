@@ -21,13 +21,6 @@ export const DOCUMENT_STATUS_LABELS: Readonly<Record<DocumentStatus, string>> = 
   disposed: 'Eliminado por disposición',
 };
 
-/** 2026-10-17 → 17/10/2026. */
-export function displayDate(isoDate: string | null): string | null {
-  if (isoDate === null) return null;
-  const [year, month, day] = isoDate.split('-');
-  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`;
-}
-
 /** 17/10/2026 → 2026-10-17; null si no es una fecha válida. */
 export function isoDateOf(display: string): string | null {
   const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u.exec(display.trim());

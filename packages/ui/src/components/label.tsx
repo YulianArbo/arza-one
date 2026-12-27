@@ -11,7 +11,10 @@ export function Label({
 }: ComponentProps<typeof LabelPrimitive.Root>): JSX.Element {
   return (
     <LabelPrimitive.Root
-      className={cn('text-sm leading-none font-medium text-foreground', className)}
+      className={cn(
+        "text-sm leading-none font-medium text-foreground data-required:after:ml-0.5 data-required:after:text-destructive data-required:after:content-['*'/'']",
+        className,
+      )}
       {...props}
     />
   );

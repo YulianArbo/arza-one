@@ -95,6 +95,7 @@ function Filters({ onApply }: { readonly onApply: (filters: QuoteFilters) => voi
       <FormField
         id="buscar-cotizacion"
         label="Buscar por código o cliente"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -103,6 +104,7 @@ function Filters({ onApply }: { readonly onApply: (filters: QuoteFilters) => voi
       <SelectField
         id="estado-cotizacion"
         label="Estado"
+        required={false}
         options={STATUS_OPTIONS}
         value={values.status}
         onChange={(event) => {

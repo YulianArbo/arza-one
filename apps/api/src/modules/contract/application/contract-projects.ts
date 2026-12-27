@@ -1,4 +1,4 @@
-import { IN_FORCE_STATUSES, type ContractStatus } from '@arza/contracts';
+import { CLIENT_WORK_KINDS, IN_FORCE_STATUSES, type ContractStatus } from '@arza/contracts';
 
 import type { CtrContract } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
@@ -33,14 +33,18 @@ function projectContractOf(contract: CtrContract): ProjectContract {
   };
 }
 
-/** Contratos y órdenes de servicio (no acuerdos de confidencialidad), por identificador. */
+/** Contratos y órdenes de servicio de un cliente (no acuerdos ni contratistas), por identificador. */
 export async function contractsForProjects(
   tx: TenantTransaction,
   ids: readonly string[],
 ): Promise<Map<string, ProjectContract>> {
   if (ids.length === 0) return new Map();
   const rows = await tx.ctrContract.findMany({
-    where: { id: { in: [...new Set(ids)] }, kind: { not: 'nda' }, deletedAt: null },
+    where: {
+      id: { in: [...new Set(ids)] },
+      kind: { in: [...CLIENT_WORK_KINDS] },
+      deletedAt: null,
+    },
   });
   return new Map(rows.map((row) => [row.id, projectContractOf(row)]));
 }
@@ -48,7 +52,11 @@ export async function contractsForProjects(
 /** Los contratos que rigen hoy, los más recientes primero: de ellos nace un proyecto. */
 export async function contractsInForce(tx: TenantTransaction): Promise<ProjectContract[]> {
   const rows = await tx.ctrContract.findMany({
-    where: { status: { in: [...IN_FORCE_STATUSES] }, kind: { not: 'nda' }, deletedAt: null },
+    where: {
+      status: { in: [...IN_FORCE_STATUSES] },
+      kind: { in: [...CLIENT_WORK_KINDS] },
+      deletedAt: null,
+    },
     orderBy: [{ startsOn: 'desc' }, { id: 'desc' }],
     take: 200,
   });

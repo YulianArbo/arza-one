@@ -10,7 +10,7 @@ import type { AccessScenario, Person } from '../../iam/support/access-scenario.j
 
 // El recorrido comparte la empresa con otros módulos que renderizan todos los PDF pendientes.
 // Al sembrar un archivo, guardar también sus bytes reales en Garage.
-async function storeFile(
+export async function storeFile(
   tx: TenantTransaction,
   tenantId: string,
   at: Date,
@@ -64,15 +64,20 @@ export async function readyCertificate(
   });
 }
 
-/** El documento oficial FT-GTH-096 con su versión vigente: de ella se copia el Word. */
+/** Números altos: no chocan con los que da el consecutivo de los documentos. */
+let documentNumber = 9500;
+
+/** Un documento oficial con su versión vigente: de ella se copia el Word. */
 async function wordVersion(tx: TenantTransaction, tenantId: string, at: Date, file: string) {
-  const folder = await tx.docFolder.create({ data: { tenantId, name: 'Certificados de prueba' } });
+  documentNumber += 1;
+  const name = `Formatos de prueba ${String(documentNumber)}`;
+  const folder = await tx.docFolder.create({ data: { tenantId, name } });
   const document = await tx.docDocument.create({
     data: {
       tenantId,
       folderId: folder.id,
-      code: 'DOC-2026-9096',
-      title: 'Certificado laboral',
+      code: `DOC-2026-${String(documentNumber)}`,
+      title: 'Formato de prueba',
       docType: 'FT',
       classification: 'internal',
       isControlled: false,
@@ -89,7 +94,7 @@ async function wordVersion(tx: TenantTransaction, tenantId: string, at: Date, fi
       sourceFileId: file,
       pdfFileId: await storeFile(tx, tenantId, at, pdfFile()),
       renderStatus: 'ready',
-      title: 'Certificado laboral',
+      title: 'Formato de prueba',
       classification: 'internal',
       changeSummary: 'Carga inicial',
       submittedAt: at,
@@ -100,15 +105,21 @@ async function wordVersion(tx: TenantTransaction, tenantId: string, at: Date, fi
   });
 }
 
-async function wordOutput(tx: TenantTransaction, tenantId: string, at: Date): Promise<string> {
-  const sample = wordTemplate('Certificado de prueba {numero} / {nombre}', 'FT-GTH-096.docx');
+/** La plantilla de Word publicada con ese código, copiada de su documento oficial. */
+export async function wordOutput(
+  tx: TenantTransaction,
+  tenantId: string,
+  at: Date,
+  code: string,
+): Promise<string> {
+  const sample = wordTemplate('Formato de prueba {numero} / {nombre}', `${code}.docx`);
   const file = await storeFile(tx, tenantId, at, sample);
   const version = await wordVersion(tx, tenantId, at, file);
   const output = await tx.docOutputTemplate.create({
     data: {
       tenantId,
-      code: 'FT-GTH-096',
-      name: 'Certificado laboral',
+      code,
+      name: 'Formato de prueba',
       engine: 'docx',
       outputVersion: 1,
       status: 'published',
@@ -129,7 +140,7 @@ async function certificateTemplate(tx: TenantTransaction, tenantId: string, at: 
       data: {
         ...where,
         tenantId,
-        outputTemplateId: await wordOutput(tx, tenantId, at),
+        outputTemplateId: await wordOutput(tx, tenantId, at, where.code),
         name: 'Certificado de prueba',
         formVersion: 1,
         fillMode: 'manual',

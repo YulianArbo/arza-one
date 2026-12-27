@@ -204,3 +204,19 @@ activa tiene ese NIT, sin contexto de empresa: la usa el sitio público.
 Un festivo quitado queda con `deleted_at` y se recupera si se vuelve a agregar la misma fecha. La
 semilla carga los festivos de Colombia de 2025 a 2030 (Ley 51 de 1983); un año que ya tiene
 festivos no se vuelve a cargar.
+
+### core_report_downloads · Historial de descargas de los reportes (B52, etapa 6)
+
+| Columna         | Tipo        | Nulo | Regla                                                       |
+| --------------- | ----------- | ---- | ----------------------------------------------------------- |
+| `report_key`    | text        | No   | Clave del reporte en `REPORTS` (`packages/contracts`)       |
+| `format`        | text        | No   | `xlsx` o `csv`                                              |
+| `filters`       | text        | No   | Filtros aplicados, en palabras                              |
+| `row_count`     | integer     | No   | Filas del reporte, sin el encabezado ni los totales         |
+| `downloaded_by` | uuid        | No   | Quién lo descargó                                           |
+| `downloaded_at` | timestamptz | No   | Momento                                                     |
+
+Índice (`tenant_id`, `report_key`, `downloaded_at`). Solo se agrega: `app_user` tiene `SELECT` e
+`INSERT`, sin columnas de control. El archivo no se guarda. Cada descarga deja además un evento en
+la auditoría: `core.report.export`, o `core.report.download` si el módulo ya deja su propio evento
+de exportación. Un reporte tiene máximo 10.000 filas (`REPORT_TOO_LARGE`).

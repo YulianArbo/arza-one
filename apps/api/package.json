@@ -60,6 +60,10 @@
       "types": "./dist/modules/sst/index.d.ts",
       "default": "./dist/modules/sst/index.js"
     },
+    "./fin": {
+      "types": "./dist/modules/fin/index.d.ts",
+      "default": "./dist/modules/fin/index.js"
+    },
     "./qms": {
       "types": "./dist/modules/qms/index.d.ts",
       "default": "./dist/modules/qms/index.js"
@@ -100,6 +104,7 @@
     "core:importar-organigrama": "node --env-file-if-exists=../../.env dist/modules/core/interface/cli/import-org-chart-main.js",
     "iam:invitar": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/invite-main.js",
     "iam:asignar-rol": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/assign-role-main.js",
+    "contratos:cargar-oficiales": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/load-official-main.js",
     "contratos:vincular-firmante": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/link-signer-main.js",
     "firmas:sellar-cadenas": "node --env-file-if-exists=../../.env dist/modules/contract/interface/cli/seal-chains-main.js",
     "iam:reiniciar-segundo-factor": "node --env-file-if-exists=../../.env dist/modules/iam/interface/cli/reset-second-factor-main.js",

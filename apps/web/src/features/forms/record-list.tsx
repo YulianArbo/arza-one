@@ -89,6 +89,7 @@ function Filters(props: {
       <SelectField
         id="registros-formato"
         label="Formato"
+        required={false}
         value={props.code}
         options={codeOptions}
         onChange={(event) => {
@@ -98,6 +99,7 @@ function Filters(props: {
       <SelectField
         id="registros-estado"
         label="Estado"
+        required={false}
         value={props.status}
         options={STATUS_OPTIONS}
         onChange={(event) => {

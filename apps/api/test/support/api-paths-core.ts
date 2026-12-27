@@ -13,6 +13,8 @@ export const CORE_PATHS = [
   '/v1/catalogs/{key}/items/{id}',
   '/v1/cost-centers',
   '/v1/cost-centers/{id}',
+  '/v1/locations/municipalities',
+  '/v1/locations/municipalities/{code}/neighborhoods',
   '/v1/public/announcements',
   '/v1/public/announcements/{id}/image',
 ];

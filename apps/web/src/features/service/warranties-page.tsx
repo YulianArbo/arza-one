@@ -156,6 +156,7 @@ export function WarrantiesPage(): JSX.Element {
         <SelectField
           id="garantias-vigencia"
           label="Mostrar"
+          required={false}
           options={ACTIVE_OPTIONS}
           value={active}
           onChange={(event) => {

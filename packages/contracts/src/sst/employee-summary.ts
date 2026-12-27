@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { sstDateSchema } from './common.js';
 import { hazardSchema } from './hazards.js';
-import { aptitudeConceptSchema } from './medical.js';
+import { aptitudeConceptSchema, examKindSchema } from './medical.js';
 import { ppeStatusSchema } from './ppe.js';
 
 // Resumen de SST en la ficha del colaborador (B51, E7.2, decisión 62). Lo ve quien tiene
@@ -18,6 +18,8 @@ export const sstInductionSchema = z.object({
 });
 
 export const sstMedicalStatusSchema = z.object({
+  kind: examKindSchema,
+  provider: z.string().describe('IPS que hizo la evaluación'),
   last_exam_on: sstDateSchema,
   next_due_on: sstDateSchema.nullable(),
   due_soon: z.boolean().describe('La próxima evaluación vence en 30 días o menos'),
