@@ -38,7 +38,7 @@ Soporte de la inducción (B51, E7.2, decisión 61): la inducción institucional 
 
 ## Personal que ya trabajaba y cargos con historial (B51, E1)
 
-**Registrar colaborador actual** crea la ficha de quien ya trabajaba en la empresa sin pasar por
+**Agregar colaborador** crea la ficha de quien ya trabajaba en la empresa sin pasar por
 selección ni por la firma electrónica (`POST /v1/hr/employees`, con `Idempotency-Key`). Exige la
 autorización del colaborador publicada (`GET /v1/hr/employee-authorization-notices`), un cargo
 activo, la banda de la lista, el salario y la fecha de ingreso (no futura). El contrato vigente

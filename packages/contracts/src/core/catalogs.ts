@@ -40,6 +40,27 @@ export const catalogDetailResponseSchema = catalogSummarySchema.extend({
   items: z.array(catalogItemSchema).describe('Opciones, en el orden en que se muestran'),
 });
 
+const detailText = z.string().trim().max(120).optional();
+
+/** Lo que se escribe a mano de una entidad; un dato vacío no se guarda. */
+const detailsInputSchema = z
+  .strictObject({
+    nit: z
+      .union([
+        z.literal(''),
+        z
+          .string()
+          .trim()
+          .regex(/^\d{5,15}(-\d)?$/, 'Escriba el NIT sin puntos'),
+      ])
+      .optional(),
+    official_code: detailText,
+    regime: detailText,
+    note: z.string().trim().max(300).optional(),
+  })
+  .optional()
+  .describe('Datos de la entidad; si no se envían, no cambian');
+
 export const createCatalogItemRequestSchema = z.strictObject({
   code: z
     .string()
@@ -47,12 +68,14 @@ export const createCatalogItemRequestSchema = z.strictObject({
     .regex(/^[A-Z0-9][A-Z0-9_-]{0,19}$/, 'Use mayúsculas, números, guiones; máximo 20'),
   label: recordNameSchema,
   sort_order: z.number().int().min(0).max(9999).default(0),
+  details: detailsInputSchema,
 });
 
 export const updateCatalogItemRequestSchema = z.strictObject({
   label: recordNameSchema,
   sort_order: z.number().int().min(0).max(9999),
   is_active: z.boolean(),
+  details: detailsInputSchema,
 });
 
 export type CatalogItemDetails = z.infer<typeof catalogItemDetailsSchema>;

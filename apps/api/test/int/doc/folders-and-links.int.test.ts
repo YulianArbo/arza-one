@@ -1,4 +1,8 @@
-import { createdResponseSchema, documentLinkListResponseSchema } from '@arza/contracts';
+import {
+  createdResponseSchema,
+  documentLinkListResponseSchema,
+  positionDocumentListResponseSchema,
+} from '@arza/contracts';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { seedDocFolders } from '../../../src/modules/doc/index.js';
@@ -128,5 +132,35 @@ describe('vínculos del documento', () => {
     expect(errorCode(await scenario.post(`/v1/documents/${id}/links`, person.session, body))).toBe(
       'DOC_REFERENCE_INVALID',
     );
+  });
+});
+
+async function manuals(person: Person): Promise<string[]> {
+  const response = await scenario.get('/v1/documents/positions', person.session);
+  expect(response.status, response.text).toBe(200);
+  const { data } = positionDocumentListResponseSchema.parse(response.body);
+  return data.map((item) => item.document_id);
+}
+
+describe('documentos de cada cargo', () => {
+  it('muestra el manual solo cuando está vigente y solo en su empresa', async () => {
+    const author = await scenario.quality();
+    const id = await scenario.createDocument(author);
+    const position = await scenario.inTenant((tx) => tx.position.findFirstOrThrow());
+    const body = { entity_type: 'position', entity_id: position.id, relation: 'applies_to' };
+    const linked = await scenario.post(`/v1/documents/${id}/links`, author.session, body);
+    expect(linked.status, linked.text).toBe(201);
+    expect(await manuals(author)).not.toContain(id);
+    await scenario.publishLatest(author, await scenario.quality('aprueba'), id);
+    expect(await manuals(author)).toContain(id);
+    const roles = ['CALIDAD'] as const;
+    const other = await scenario.person('otra', roles, { tenantId: scenario.otherTenant.id });
+    expect(await manuals(other)).not.toContain(id);
+  });
+
+  it('sin permiso de documentos se niega', async () => {
+    const person = await scenario.person('sin-rol', []);
+    const response = await scenario.get('/v1/documents/positions', person.session);
+    expect(errorCode(response)).toBe('PERMISSION_DENIED');
   });
 });

@@ -168,3 +168,78 @@ describe('catálogos (3)', () => {
     expect(await screen.findByText('No hay catálogos')).toBeVisible();
   });
 });
+
+const BANKS = {
+  key: 'banks',
+  name: 'Bancos',
+  description: 'Entidades.',
+  source: 'Superintendencia Financiera',
+  source_date: '2026-12-17',
+  item_count: 12,
+  items: Array.from({ length: 12 }, (_, index) => ({
+    id: `01999a00-0000-7000-8000-0000000f${String(1000 + index)}`,
+    code: `B${String(index)}`,
+    label: index === 3 ? 'Banco de Bogotá' : `Entidad ${String(index)}`,
+    sort_order: index,
+    is_active: true,
+    details: { nit: `90000000${String(index)}`, note: 'Vigilada' },
+    version: 1,
+  })),
+};
+
+describe('catálogos de entidades', () => {
+  it('pide el NIT y el régimen aunque la lista no tenga la carga oficial', async () => {
+    const old = { ...BANKS, source: null, source_date: null };
+    const sent = serveCore(CORE_ADMIN, {
+      'GET /v1/catalogs': () => json({ data: [old] }),
+      'GET /v1/catalogs/banks': () => json(old),
+      'POST /v1/catalogs/banks/items': () => json({ id: BANKS.items[0]?.id }, 201),
+    });
+    renderWithApi(
+      <Screen>
+        <CatalogsPanel />
+      </Screen>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar una opción' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.type(dialog.getByLabelText(/^Código\b(?! oficial)/), 'nuevo');
+    await userEvent.type(dialog.getByLabelText(/^Texto/), 'Banco ficticio');
+    await userEvent.type(dialog.getByLabelText(/^NIT/), '900123456-7');
+    await userEvent.type(dialog.getByLabelText(/^Régimen/), 'Privado');
+    await userEvent.click(dialog.getByRole('button', { name: 'Guardar' }));
+    await vi.waitFor(() => {
+      expect(sent.find((r) => r.method === 'POST')?.body).toMatchObject({
+        code: 'NUEVO',
+        details: { nit: '900123456-7', regime: 'Privado' },
+      });
+    });
+  });
+});
+
+describe('datos de una entidad', () => {
+  it('busca sin tildes y corrige el NIT sin perder la nota', async () => {
+    const sent = serveCore(CORE_ADMIN, {
+      'GET /v1/catalogs': () => json({ data: [BANKS] }),
+      'GET /v1/catalogs/banks': () => json(BANKS),
+      [`PATCH /v1/catalogs/banks/items/${BANKS.items[3]?.id ?? ''}`]: () => json(BANKS.items[3]),
+    });
+    renderWithApi(
+      <Screen>
+        <CatalogsPanel />
+      </Screen>,
+    );
+    await userEvent.type(await screen.findByLabelText(/Buscar en la lista/), 'bogota');
+    expect(screen.getByRole('status')).toHaveTextContent('1 de 12 opciones');
+    await userEvent.click(screen.getByRole('button', { name: 'Editar Banco de Bogotá' }));
+    const nit = within(await screen.findByRole('dialog')).getByLabelText(/^NIT/);
+    await userEvent.clear(nit);
+    await userEvent.type(nit, '860002964-4');
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+    await vi.waitFor(() => {
+      expect(sent.find((r) => r.method === 'PATCH')?.body).toMatchObject({
+        label: 'Banco de Bogotá',
+        details: { nit: '860002964-4', note: 'Vigilada' },
+      });
+    });
+  });
+});

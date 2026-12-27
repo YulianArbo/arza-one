@@ -169,6 +169,21 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   expect(consoleErrors).toEqual([]);
 });
 
+for (const width of [390, 1440]) {
+  test(`la portada busca y agrega colaboradores a ${String(width)} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mockEmployeeFile(page, { status: 'pending', version: 1 });
+    await page.goto('/app/talento-y-sst');
+    await expect(page.getByLabel('Documento, o nombre y apellido')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Agregar colaborador' })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+}
+
 test('en celular las pestañas de la ficha se deslizan sin ensanchar la pantalla', async ({
   page,
 }) => {

@@ -113,9 +113,7 @@ it('vincula una cuenta existente, envía la llave de la operación y abre la fic
       <RegisterEmployee />
     </Screen>,
   );
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Registrar colaborador actual' }),
-  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Agregar colaborador' }));
   const dialog = await screen.findByRole('dialog');
   await fillPerson(dialog);
   await fillEmployment(dialog);
@@ -151,7 +149,7 @@ it('sin permiso de gestión no ofrece el registro ni la lista de cargos por conf
   await vi.waitFor(() => {
     expect(sent.some((item) => item.path === '/v1/me/permissions')).toBe(true);
   });
-  expect(screen.queryByRole('button', { name: 'Registrar colaborador actual' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Agregar colaborador' })).toBeNull();
   expect(sent.some((item) => item.path === '/v1/hr/position-reviews')).toBe(false);
 });
 

@@ -5,6 +5,7 @@ import {
   type CreateDocumentLinkRequest,
   type DocumentLink,
   type LinkEntity,
+  type PositionDocumentListResponse,
 } from '@arza/contracts';
 
 import type { DocLink } from '../../../generated/prisma/client.js';
@@ -16,7 +17,7 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { orgUnitsById, positionsById } from '../../core/index.js';
 import { linkNotFound, referenceInvalid } from './doc-messages.js';
-import { actorOf, auditDoc, readerOf } from './doc-support.js';
+import { actorOf, auditDoc, readerOf, visibleDocuments } from './doc-support.js';
 import { findChangeableDocument, findVisibleDocument } from './documents.js';
 import { DOC_PARTY_LOOKUP, type DocPartyLookup } from './party-lookup.js';
 
@@ -51,6 +52,32 @@ export class DocumentLinksUseCase {
         entity_id: link.entityId,
         entity_name: names.get(link.entityId)?.name ?? null,
         relation: linkRelationSchema.parse(link.relation),
+      }));
+    });
+  }
+
+  /** Documentos vigentes que la persona puede ver y que aplican a un cargo (ficha 17.1). */
+  async ofPositions(
+    principal: Principal,
+    ability: AppAbility,
+  ): Promise<PositionDocumentListResponse['data']> {
+    return this.database.withTenant(principal, async (tx) => {
+      const reader = await readerOf(tx, principal, ability);
+      const links = await tx.docLink.findMany({
+        where: {
+          entityType: 'position',
+          relation: 'applies_to',
+          deletedAt: null,
+          document: { AND: [{ status: 'current' }, visibleDocuments(reader)] },
+        },
+        select: { entityId: true, document: { select: { id: true, code: true, title: true } } },
+        orderBy: { document: { code: 'asc' } },
+      });
+      return links.map(({ entityId, document }) => ({
+        position_id: entityId,
+        document_id: document.id,
+        code: document.code,
+        title: document.title,
       }));
     });
   }

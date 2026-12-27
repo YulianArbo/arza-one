@@ -18,7 +18,7 @@ import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import { EMPLOYEE_PATH } from './employee-finder';
+import { EMPLOYEE_PATH, EmployeeSearchBox } from './employee-search-box';
 import { useHrQuery } from './hr-queries';
 import { CandidateActions, NewCandidate } from './candidate-forms';
 import { CloseVacancy, NewVacancy } from './vacancy-forms';
@@ -114,24 +114,13 @@ function Candidates(): JSX.Element {
 function Employees(): JSX.Element {
   const { can, canAll } = usePermissions();
   const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema);
-  const title = canAll('hr.employee.list')
-    ? 'Colaboradores'
-    : can('hr.employee.manage')
-      ? 'Vinculaciones pendientes'
-      : 'Mi ficha';
+  const searches = canAll('hr.employee.read');
+  const pendingOnly = !canAll('hr.employee.list') && can('hr.employee.manage');
   return (
-    <HighlightCard title={title}>
-      {canAll('hr.employee.read') ? (
-        <p>
-          Para abrir otra ficha,{' '}
-          <Link className="font-semibold underline" href={EMPLOYEE_PATH}>
-            busque al colaborador
-          </Link>
-          .
-        </p>
-      ) : null}
-      <RegisterEmployee />
+    <HighlightCard title={searches ? 'Colaboradores' : 'Mi ficha'}>
+      {searches ? <EmployeeSearchBox action={<RegisterEmployee />} /> : <RegisterEmployee />}
       <PositionReviews />
+      {pendingOnly ? <h3 className="font-semibold">Vinculaciones pendientes</h3> : null}
       <QueryState query={query} loadingLabel="Cargando colaboradores">
         {({ data }) => <EmployeeRows employees={data} />}
       </QueryState>

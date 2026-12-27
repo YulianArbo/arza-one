@@ -22,7 +22,8 @@ export interface SearchSelectFieldProps extends FieldFrameProps {
   readonly name?: string | undefined;
 }
 
-function plain(text: string): string {
+/** El texto sin tildes ni mayúsculas, para buscar. */
+export function plainText(text: string): string {
   return text
     .normalize('NFD')
     .replaceAll(/\p{Diacritic}/gu, '')
@@ -31,9 +32,9 @@ function plain(text: string): string {
 
 /** Las opciones cuyo nombre contiene todas las palabras escritas, sin mirar tildes. */
 function searchOptions(options: readonly SelectOption[], text: string): SelectOption[] {
-  const words = plain(text).split(/\s+/).filter(Boolean);
+  const words = plainText(text).split(/\s+/).filter(Boolean);
   return options.filter((option) => {
-    const label = plain(option.label);
+    const label = plainText(option.label);
     return words.every((word) => label.includes(word));
   });
 }

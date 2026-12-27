@@ -1,5 +1,12 @@
 # Entrega entre agentes — ARZA ONE
 
+**Administración, 27/12/2026 (Claude Code).** Rama `feat/administracion-etapa-7`, desde `main` con las etapas 1 a 6. Para quien continúe:
+
+1. Una lista guarda NIT, código y régimen si tiene `source`. Si la petición no trae `details`, los datos no cambian.
+2. `GET /v1/documents/positions` entrega los documentos vigentes que aplican a cada cargo; respeta lo que cada persona puede ver.
+3. La cobertura de ramas de la API en integración está cerca del mínimo de 85 %. Una prueba que falla oculta esa medición en GitHub.
+4. Un proceso nuevo (`*-main.ts`) se agrega a `ENTRY_POINTS` en `apps/api/vitest.shared.ts`.
+
 **Reportes en Excel, 26/12/2026 (Claude Code).** Sin commit, junto con las etapas 1 a 5. Para quien continúe:
 
 1. Un reporte nuevo se agrega en `REPORTS` (`packages/contracts/src/core/reports.ts`). El módulo arma columnas y filas, y `reportFile` (`core`) hace el resto. En la web use `<ReportExport report="…" />`.
