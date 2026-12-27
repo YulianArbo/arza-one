@@ -188,6 +188,35 @@ const BANKS = {
 };
 
 describe('catálogos de entidades', () => {
+  it('pide el NIT y el régimen aunque la lista no tenga la carga oficial', async () => {
+    const old = { ...BANKS, source: null, source_date: null };
+    const sent = serveCore(CORE_ADMIN, {
+      'GET /v1/catalogs': () => json({ data: [old] }),
+      'GET /v1/catalogs/banks': () => json(old),
+      'POST /v1/catalogs/banks/items': () => json({ id: BANKS.items[0]?.id }, 201),
+    });
+    renderWithApi(
+      <Screen>
+        <CatalogsPanel />
+      </Screen>,
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Agregar una opción' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await userEvent.type(dialog.getByLabelText(/^Código\b(?! oficial)/), 'nuevo');
+    await userEvent.type(dialog.getByLabelText(/^Texto/), 'Banco ficticio');
+    await userEvent.type(dialog.getByLabelText(/^NIT/), '900123456-7');
+    await userEvent.type(dialog.getByLabelText(/^Régimen/), 'Privado');
+    await userEvent.click(dialog.getByRole('button', { name: 'Guardar' }));
+    await vi.waitFor(() => {
+      expect(sent.find((r) => r.method === 'POST')?.body).toMatchObject({
+        code: 'NUEVO',
+        details: { nit: '900123456-7', regime: 'Privado' },
+      });
+    });
+  });
+});
+
+describe('datos de una entidad', () => {
   it('busca sin tildes y corrige el NIT sin perder la nota', async () => {
     const sent = serveCore(CORE_ADMIN, {
       'GET /v1/catalogs': () => json({ data: [BANKS] }),

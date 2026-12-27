@@ -1,6 +1,12 @@
 'use client';
 
-import { catalogItemSchema, createdResponseSchema, type CatalogItem } from '@arza/contracts';
+import {
+  catalogItemSchema,
+  createdResponseSchema,
+  SOCIAL_SECURITY,
+  VOLUNTARY_PLANS_CATALOG,
+  type CatalogItem,
+} from '@arza/contracts';
 import { DialogFooter, FormField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -13,6 +19,17 @@ import { CheckboxField } from './record-dialog';
 
 // Agregar o editar una opción de un catálogo (ficha 17.1). Las listas de entidades, como bancos y
 // EPS, piden además el NIT, el código oficial y el régimen.
+
+const ENTITY_CATALOGS: ReadonlySet<string> = new Set([
+  'banks',
+  VOLUNTARY_PLANS_CATALOG,
+  ...Object.values(SOCIAL_SECURITY).map(({ catalog }) => catalog),
+]);
+
+/** La lista nombra entidades, tenga o no la carga oficial. */
+export function isEntityCatalog(key: string): boolean {
+  return ENTITY_CATALOGS.has(key);
+}
 
 interface ItemValues {
   readonly code: string;

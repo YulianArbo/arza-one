@@ -10,13 +10,13 @@
 
 ### Registrar a una persona que ya trabaja
 
-1. En Talento y SST use «Registrar colaborador actual».
+1. En Talento y SST use «Agregar colaborador».
 2. Escriba sus datos y, si lo tiene, adjunte el contrato en PDF.
 3. Vincule su cuenta o escriba el correo de trabajo para invitarla.
 
 ### Buscar y abrir la ficha de un colaborador
 
-1. En Talento y SST › Ficha del colaborador escriba el documento completo, o el nombre y al menos un apellido. No importan las tildes ni las mayúsculas.
+1. En Talento y SST, o en Ficha del colaborador, escriba el documento completo, o el nombre y al menos un apellido. No importan las tildes ni las mayúsculas.
 2. Si hay una sola coincidencia, la ficha se abre. Si hay varias, reconozca a la persona por el cargo, la sede y los cuatro últimos dígitos del documento.
 3. Solo la Dirección ve la lista completa. Talento humano ve las vinculaciones pendientes.
 

@@ -20,7 +20,7 @@ import { useState, type JSX } from 'react';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
-import { CatalogItemForm } from './catalog-item-form';
+import { CatalogItemForm, isEntityCatalog } from './catalog-item-form';
 import { useCatalog, useCatalogs } from './queries';
 import { ActiveBadge, RecordDialog } from './record-dialog';
 
@@ -107,7 +107,7 @@ function ItemTable(props: {
             key={item.id}
             catalogKey={catalog.key}
             item={item}
-            hasDetails={catalog.source !== null}
+            hasDetails={isEntityCatalog(catalog.key)}
             canManage={canManage}
           />
         ))}
@@ -145,7 +145,7 @@ function CatalogItems(props: {
               <CatalogItemForm
                 catalogKey={catalog.key}
                 item={null}
-                hasDetails={catalog.source !== null}
+                hasDetails={isEntityCatalog(catalog.key)}
                 onSaved={close}
               />
             )}

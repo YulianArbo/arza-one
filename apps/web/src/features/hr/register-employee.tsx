@@ -40,8 +40,8 @@ export function RegisterEmployee(): JSX.Element | null {
     <NewRecord
       allowed={can('hr.employee.manage')}
       variant="outline"
-      label="Registrar colaborador actual"
-      title="Registrar colaborador actual"
+      label="Agregar colaborador"
+      title="Agregar colaborador"
       description="Para quien ya trabaja en la empresa: no pasa por selección ni por la firma electrónica."
     >
       {(close) => <RegisterEmployeeData onDone={close} />}
