@@ -83,17 +83,18 @@ describe('respuestas sin propuesta del asistente', () => {
 });
 
 describe('estados de la pantalla del asistente', () => {
-  it('apagado o sin el uso activo lo explica, y el gobierno ve sus enlaces', async () => {
+  it('apagado o sin el uso activo lo explica', async () => {
     serve({ 'GET /v1/ai/status': () => json(status({ provider: 'off', enabled_use_cases: [] })) }, [
       'ai.assist.use',
-      'ai.request.read',
-      'ai.use_case.manage',
     ]);
     show(<AssistantHome />);
     expect(await screen.findByText('El asistente no está disponible')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Registro de usos' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Usos activos' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Instrucciones' })).toBeNull();
+  });
+
+  it('quien solo gobierna el asistente encuentra sus opciones en el menú', async () => {
+    serve({}, ['ai.request.read']);
+    show(<AssistantHome />);
+    expect(await screen.findByText('Elija una opción del Asistente en el menú')).toBeVisible();
   });
 
   it('sin la pregunta activa no muestra el formulario', async () => {

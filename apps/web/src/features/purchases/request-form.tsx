@@ -23,8 +23,16 @@ import { usePurchaseAction, usePurchaseOptions } from './purchase-ui';
 
 const FIELDS = [
   { field: 'cost_center_id', id: 'request-center', label: 'Centro de costo' },
-  { field: 'description', id: 'request-description', label: 'Descripción' },
-  { field: 'estimated_amount', id: 'request-amount', label: 'Valor estimado' },
+  {
+    field: 'description',
+    id: 'request-description',
+    label: 'Descripción',
+  },
+  {
+    field: 'estimated_amount',
+    id: 'request-amount',
+    label: 'Valor estimado',
+  },
 ];
 
 const EMPTY = { cost_center_id: '', description: '', estimated_amount: '' };
@@ -115,6 +123,7 @@ function RequestFields(props: {
       <LedgerField
         id="request-amount"
         label="Valor estimado"
+        help="El valor aproximado en pesos. De él depende quién aprueba la compra."
         decimal
         {...(hint === null ? {} : { hint })}
         value={values.estimated_amount}
@@ -134,6 +143,7 @@ function DescriptionField(props: {
     <LedgerField
       id="request-description"
       label="Descripción"
+      help="Qué necesita comprar, cuánto y con qué características, para poder pedir cotizaciones."
       hint="Qué necesita comprar y para qué."
       value={props.value}
       onChange={props.onChange}

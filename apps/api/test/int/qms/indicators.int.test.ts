@@ -18,6 +18,7 @@ import {
   today,
   type QualityStaff,
 } from './support/qms-fixture.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Indicadores con ficha, medición, análisis y tendencia, y la matriz RE-SGC-006 (B39; ficha 17.15,
 // decisiones 6 a 8 y 10).
@@ -159,14 +160,13 @@ it('sin datos que dividir no hay medición, y con mediciones no cambia la fuente
   expect(patch.status).toBe(409);
 });
 
-it('la matriz se descarga en CSV con las columnas de RE-SGC-006', async () => {
+it('la matriz se descarga en Excel con las columnas de RE-SGC-006', async () => {
   const f = await qualityFixture(scenario, 'matriz');
   await indicator(f);
   expect((await scenario.post('/v1/qms/indicators/export', f.worker.session)).status).toBe(403);
-  const response = await scenario.post('/v1/qms/indicators/export', f.auditor.session);
-  expect(response.status).toBe(200);
-  expect(response.headers['content-type']).toContain('text/csv');
-  expect(response.text.split('\n')[0]).toContain(INDICATOR_MATRIX_COLUMNS.join(';'));
+  const file = await excelOf(scenario.post('/v1/qms/indicators/export', f.auditor.session));
+  expect(file.fileName).toMatch(/^RE-SGC-006-/u);
+  expect(file.rows[5]?.slice(1)).toEqual([...INDICATOR_MATRIX_COLUMNS]);
   const list = indicatorListResponseSchema.parse(
     (await scenario.get('/v1/qms/indicators', f.director.session)).body,
   );

@@ -1,7 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
-  assetBookCsv,
-  assetBookFileName,
   type Asset,
   type AssetDetail,
   type AssetListQuery,
@@ -13,14 +11,19 @@ import type { AstAsset, Prisma } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import { idempotencyKeyReused } from '../../../platform/http/idempotency-key.js';
-import { bogotaToday, nextBusinessCode, toCalendarDate } from '../../core/index.js';
+import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { bogotaToday, nextBusinessCode, reportFile, toCalendarDate } from '../../core/index.js';
+import { reportFormat } from '../../doc/index.js';
 import { dateProblem } from '../domain/asset-rules.js';
+import { assetBook } from './asset-book.js';
 import { recordInvalid, recordNotFound, statusInvalid } from './asset-messages.js';
 import {
   changeAsset,
   dateColumn,
   findAsset,
+  astActorOf,
   recordAstEvent,
   type AstActor,
 } from './asset-support.js';
@@ -37,14 +40,16 @@ export interface AssetViewer {
   readonly seesAll: boolean;
 }
 
-export interface AssetBookFile {
-  readonly fileName: string;
-  readonly content: string;
-}
-
 type AssetData = Pick<
   Prisma.AstAssetUncheckedCreateInput,
-  'name' | 'category' | 'serial' | 'purchaseDate' | 'cost' | 'usefulLifeMonths' | 'location'
+  | 'name'
+  | 'category'
+  | 'otherDetail'
+  | 'serial'
+  | 'purchaseDate'
+  | 'cost'
+  | 'usefulLifeMonths'
+  | 'location'
 >;
 
 function assetData(input: SaveAsset, today: string): AssetData {
@@ -53,6 +58,7 @@ function assetData(input: SaveAsset, today: string): AssetData {
   return {
     name: input.name,
     category: input.category,
+    otherDetail: input.other_detail,
     serial: input.serial,
     purchaseDate: dateColumn(input.purchase_date),
     cost: input.cost,
@@ -199,20 +205,29 @@ export class AssetsUseCase {
   }
 
   /** El libro de activos (RE-ADM-003) como archivo; la descarga queda en la auditoría. */
-  async book(actor: AstActor): Promise<AssetBookFile> {
-    const today = bogotaToday(actor.at);
-    const scope = { tenantId: actor.tenantId, userId: actor.userId };
-    return this.database.withTenant(scope, async (tx) => {
+  async book(principal: Principal, meta: RequestMeta): Promise<ExcelFile> {
+    const at = this.clock.now();
+    const today = bogotaToday(at);
+    return this.database.withTenant(principal, async (tx) => {
       const assets = await assetViews(tx, today, {});
-      await recordAstEvent(tx, actor, {
+      await recordAstEvent(tx, astActorOf(principal, meta, at), {
         action: 'asset.book.export',
         event: 'ast.book.exported',
         entityType: ENTITY,
-        entityId: actor.tenantId,
+        entityId: principal.tenantId,
         payload: { rows: assets.length },
         changes: { rows: assets.length, as_of: today },
       });
-      return { fileName: assetBookFileName(today), content: assetBookCsv(assets) };
+      return reportFile(
+        tx,
+        { principal, meta, at },
+        {
+          key: 'assets',
+          filters: 'todo el inventario a la fecha',
+          table: assetBook(assets),
+          format: await reportFormat(tx, 'assets'),
+        },
+      );
     });
   }
 }

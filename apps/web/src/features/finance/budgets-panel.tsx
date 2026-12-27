@@ -30,6 +30,7 @@ import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { RecordDialog } from '../organization/record-dialog';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { BudgetLineEditor } from './budget-lines';
 import {
@@ -53,6 +54,7 @@ export function BudgetsPanel(): JSX.Element {
       <PageHeader
         title="Presupuesto"
         description="Lo planeado por centro de costo, rubro y mes, y lo ejecutado contra lo planeado."
+        action={<ReportExport report="budget" />}
       />
       {can('finance.budget.manage') ? <CreateBudgetDialog /> : null}
       <QueryState query={budgets} loadingLabel="Cargando presupuestos">

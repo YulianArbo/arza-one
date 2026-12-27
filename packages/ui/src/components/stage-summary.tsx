@@ -1,6 +1,5 @@
 import type { JSX, ReactNode } from 'react';
 
-import { cn } from '../lib/cn.js';
 import { PlainLink, type LinkComponent } from '../lib/link.js';
 
 export interface Stage {
@@ -18,7 +17,7 @@ export interface StageSummaryProps {
   /** Nombre del recorrido para el lector de pantalla, por ejemplo «Etapas de compras». */
   readonly label: string;
   readonly stages: readonly Stage[];
-  /** Etapa resaltada con borde azul; el azul de acción queda para la acción principal. */
+  /** Etapa que pide atención: se anuncia, sin borde fijo (el azul sale con el cursor o el teclado). */
   readonly current?: string | undefined;
   readonly linkAs?: LinkComponent;
 }
@@ -37,17 +36,9 @@ function StageLink({ stage, isCurrent, Link }: StageLinkProps): JSX.Element {
     <Link
       href={stage.href}
       aria-current={isCurrent ? 'step' : undefined}
-      className={cn(
-        'flex h-full flex-col gap-1 p-4 transition-colors duration-200 hover:bg-accent',
-        isCurrent && 'inset-ring-2 inset-ring-primary',
-      )}
+      className="group flex h-full flex-col gap-1 p-4 transition-colors duration-200 hover:bg-accent hover:inset-ring-2 hover:inset-ring-primary focus-visible:inset-ring-2 focus-visible:inset-ring-primary"
     >
-      <span
-        className={cn(
-          'flex items-center gap-2 text-xs [&_svg]:size-4',
-          isCurrent ? 'text-primary' : 'text-muted-foreground',
-        )}
-      >
+      <span className="flex items-center gap-2 text-xs text-muted-foreground group-hover:text-primary group-focus-visible:text-primary [&_svg]:size-4">
         {stage.icon ? <span aria-hidden="true">{stage.icon}</span> : null}
         {stage.label}
       </span>

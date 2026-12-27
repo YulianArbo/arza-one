@@ -10,6 +10,7 @@ import { ChainVerificationUseCase } from '../../../src/modules/audit/index.js';
 import { MINUTE, errorCode } from '../iam/support/iam-fixtures.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { connect, integrationDatabase } from '../support/integration-database.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Exportación auditada (numeral 13.2) y verificación de la cadena (ficha 17.20).
 
@@ -24,21 +25,36 @@ async function latest(person: Person, action: string) {
   return auditEventListResponseSchema.parse(response.body).data[0];
 }
 
+const HEADINGS = [
+  'N.º',
+  'Posición',
+  'Fecha y hora',
+  'Quién',
+  'Correo',
+  'Número de cuenta',
+  'Acción',
+  'Tipo de registro',
+  'Registro',
+  'Resultado',
+  'Cambios',
+  'Dirección IP',
+  'Correlación',
+  'Huella',
+];
+
 describe('exportación de la auditoría', () => {
-  it('entrega un CSV, la registra en exportaciones y la deja auditada', async () => {
+  it('entrega un Excel, la registra en exportaciones y la deja auditada', async () => {
     const person = await auditor();
-    const response = await scenario.post('/v1/audit-exports', person.session, { action: 'iam' });
-    expect(response.status).toBe(200);
-    expect(response.headers['content-type']).toContain('text/csv');
-    expect(response.headers['content-disposition']).toMatch(/attachment; filename="auditoria-/);
-    const [header, ...rows] = response.text.replace('﻿', '').trim().split('\r\n');
-    expect(header).toBe(
-      'posicion,fecha_utc,tipo_actor,actor_id,actor_numero,actor_correo,accion,tipo_registro,' +
-        'registro_id,resultado,cambios,ip,correlacion,hash',
+    const file = await excelOf(
+      scenario.post('/v1/audit-exports', person.session, { action: 'iam' }),
     );
+    expect(file.fileName).toMatch(/^registro-de-auditoria-/u);
+    expect(file.text).toContain('Filtros: acción iam');
+    expect(file.rows[5]).toEqual(HEADINGS);
+    const rows = file.rows.slice(6).filter((row) => /^\d+$/u.test(row[0] ?? ''));
     expect(rows.length).toBeGreaterThan(0);
     // Quien actuó lleva su número de cuenta junto a su identificador (B49).
-    expect(rows.some((row) => /,U-\d{4,},/.test(row))).toBe(true);
+    expect(rows.some((row) => /^U-\d{4,}$/u.test(row[5] ?? ''))).toBe(true);
     const list = auditExportListResponseSchema.parse(
       (await scenario.get('/v1/audit-exports', person.session)).body,
     );

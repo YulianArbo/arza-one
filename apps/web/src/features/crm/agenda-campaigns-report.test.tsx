@@ -12,6 +12,7 @@ import {
   serveCrm,
 } from '../../test-support/crm-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { downloadReport } from '../../test-support/report-export';
 import { ActivitiesPanel } from './activities-panel';
 import { ActivityAgenda } from './activity-agenda';
 import { CampaignsPanel } from './campaigns-panel';
@@ -128,7 +129,7 @@ describe('informe del embudo', () => {
     show(<FunnelReportPanel />);
     expect(await screen.findByText('25 %', { exact: false })).toBeVisible();
     expect(screen.getByText(/Precio \(1\)/u)).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar RE-COM-001 (CSV)' }));
+    await downloadReport();
     await vi.waitFor(() => {
       expect(sent.some((r) => r.path === '/v1/crm/reports/funnel/export')).toBe(true);
     });

@@ -14,6 +14,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { DisciplineAdmin } from './hr-admin-discipline';
 import { OffboardingAdmin } from './hr-admin-offboarding';
 import { PayrollAdmin } from './hr-admin-payroll';
@@ -189,10 +190,11 @@ it('un mes cerrado solo ofrece descargar el archivo', async () => {
   show(<PayrollAdmin />);
   expect(await screen.findByText('Este mes no tiene novedades.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Cerrar el mes' })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar archivo de 2026-11' }));
+  await downloadReport('Exportar 2026-11', 'Descargar CSV para el software');
   await vi.waitFor(() => {
     expect(createObjectURL).toHaveBeenCalledOnce();
   });
+  await userEvent.keyboard('{Escape}');
   await userEvent.click(screen.getByRole('button', { name: /2026-12 · Abierto/u }));
   expect(await screen.findByRole('button', { name: 'Cerrar el mes' })).toBeInTheDocument();
 });

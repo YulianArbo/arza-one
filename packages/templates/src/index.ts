@@ -69,3 +69,11 @@ export {
   type MemoDocument,
   type ReviewDocument,
 } from './disciplinary-followup.js';
+export { signedOnTexts } from './signed-on.js';
+export {
+  excelReport,
+  type ExcelReport,
+  type ReportCell,
+  type ReportColumn,
+  type ReportColumnKind,
+} from './excel-report.js';

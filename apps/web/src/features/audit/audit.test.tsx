@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LUIS_ID, ME_ID } from '../../test-support/admin-fixtures';
 import { SESSION, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { downloadReport } from '../../test-support/report-export';
 import { RequireSession } from '../session/session-provider';
 import { AuditEvents } from './audit-events';
 import { ChainVerificationPanel } from './chain-verification';
@@ -77,7 +78,7 @@ describe('consulta de eventos', () => {
     expect(cells.getByText('U-0001 Ana Pérez')).toBeInTheDocument();
     expect(cells.getByText('09/10/2026, 3:15 p. m.')).toBeInTheDocument();
     expect(cells.getByText('name: Apoyo → Apoyo comercial')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Exportar a CSV' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Exportar a Excel' })).not.toBeInTheDocument();
   });
 
   it('envía los filtros, con las fechas en hora de Colombia', async () => {
@@ -107,20 +108,22 @@ describe('exportación de la auditoría', () => {
   it('el auditor exporta con los mismos filtros y descarga el archivo', async () => {
     const createObjectURL = vi.fn(() => 'blob:auditoria');
     vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-    const csv = new Response('posicion\r\n42\r\n', {
-      headers: { 'Content-Disposition': 'attachment; filename="auditoria-2026-10-09T2015Z.csv"' },
+    const file = new Response('PK', {
+      headers: {
+        'Content-Disposition': 'attachment; filename="registro-de-auditoria-2026-10-09.xlsx"',
+      },
     });
     const sent = serve(['audit.event.read', 'audit.event.export'], {
-      'POST /v1/audit-exports': () => csv,
+      'POST /v1/audit-exports': () => file,
     });
     renderWithApi(
       <Screen>
         <AuditEvents />
       </Screen>,
     );
-    await userEvent.click(await screen.findByRole('button', { name: 'Exportar a CSV' }));
+    await downloadReport();
     expect(
-      await screen.findByText('Descargamos el archivo auditoria-2026-10-09T2015Z.csv.'),
+      await screen.findByText('Descargamos el archivo registro-de-auditoria-2026-10-09.xlsx.'),
     ).toBeInTheDocument();
     expect(sent.find((request) => request.method === 'POST')?.body).toEqual({});
     expect(createObjectURL).toHaveBeenCalledOnce();

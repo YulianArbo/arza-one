@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../../../../components/app-shell/page-header';
-import { AuditSections } from '../../../../../features/audit/audit-sections';
 import { ChainVerificationPanel } from '../../../../../features/audit/chain-verification';
 import { RequirePermission } from '../../../../../features/session/permissions';
 
@@ -15,7 +14,6 @@ export default function IntegrityPage(): JSX.Element {
         title="Verificación de integridad"
         description="Compruebe que ningún evento de la auditoría falte, sobre ni haya sido modificado."
       />
-      <AuditSections />
       <ChainVerificationPanel />
     </RequirePermission>
   );

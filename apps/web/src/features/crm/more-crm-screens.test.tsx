@@ -193,7 +193,7 @@ describe('formularios de actividad y ficha descartada', () => {
 });
 
 describe('marco y atajo del ratón', () => {
-  it('el marco muestra el título y las secciones', async () => {
+  it('el marco muestra el título sin repetir el menú', async () => {
     serveCrm(COMMERCIAL);
     show(
       <CrmScreen anyOf={['crm.lead.read']} title="Prospectos" description="Interesados">
@@ -201,7 +201,7 @@ describe('marco y atajo del ratón', () => {
       </CrmScreen>,
     );
     expect(await screen.findByRole('heading', { name: 'Prospectos' })).toBeVisible();
-    expect(screen.getByRole('navigation', { name: 'Secciones de Comercial' })).toBeVisible();
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 });
 

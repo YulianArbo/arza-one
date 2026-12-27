@@ -14,6 +14,7 @@ import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { RecordDialog } from '../organization/record-dialog';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { ExpenseForm } from './expense-form';
 import {
@@ -41,7 +42,11 @@ export function ExpensesPanel(): JSX.Element {
   const expenses = useLedgerQuery(path, expenseListResponseSchema);
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Gastos" description={all ? DESCRIPTIONS.all : DESCRIPTIONS.mine} />
+      <PageHeader
+        title="Gastos"
+        description={all ? DESCRIPTIONS.all : DESCRIPTIONS.mine}
+        action={<ReportExport report="expenses" />}
+      />
       <NewRecord
         allowed={can('finance.expense.manage')}
         label="Registrar gasto"

@@ -111,8 +111,15 @@ const TAX_VERSION = {
   valid_from: '2026-01-01',
   valid_to: null,
   legal_basis: 'Estatuto Tributario, art. 468. Por validar por el Contador.',
+  status: 'approved',
+  tentative: false,
   created_at: '2026-01-01T05:00:00.000Z',
   created_by: null,
+  mine: false,
+  decided_at: null,
+  decided_by: null,
+  decision_note: null,
+  version: 1,
 };
 
 const API: ApiRoutes = {
@@ -149,7 +156,18 @@ const API: ApiRoutes = {
   },
   '/v1/finance/tax-parameters': {
     body: {
-      data: [{ key: 'IVA_GENERAL', label: 'IVA general', current: TAX_VERSION, scheduled: null }],
+      data: [
+        {
+          key: 'IVA_GENERAL',
+          label: 'IVA general',
+          group: 'vat',
+          unit: 'percent',
+          annual: false,
+          current: TAX_VERSION,
+          scheduled: null,
+          pending: [],
+        },
+      ],
     },
   },
   '/v1/finance/tax-parameters/IVA_GENERAL/history': {
@@ -185,7 +203,7 @@ const PAGES = [
   { path: '/app/comercial/portafolio', ready: 'SRV-0001', name: 'el portafolio' },
   {
     path: '/app/finanzas/parametros-tributarios',
-    ready: 'Registrar una tarifa',
+    ready: 'Cargar un valor',
     name: 'los parámetros tributarios',
   },
   { path: `/cotizacion#token=${TOKEN}`, ready: 'Aceptar la cotización', name: 'la del cliente' },

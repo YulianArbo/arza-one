@@ -2,7 +2,9 @@
 
 import {
   FILE_DEFAULT_SOURCES,
+  FILE_EXPIRY,
   FILE_ITEM_STATUS,
+  fileExpiry,
   FILE_SECTIONS,
   type EmployeeDetail,
   type FileEntry,
@@ -12,6 +14,7 @@ import {
 import type { JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
+import { bogotaToday } from '../crm/labels';
 import {
   AttachSupport,
   EditFileStatus,
@@ -47,6 +50,17 @@ function ResultSummary({ result }: { readonly result: FileResult }): JSX.Element
   );
 }
 
+function Expiry({ entry }: { readonly entry: FileEntry }): JSX.Element | null {
+  if (entry.expires_on === null) return null;
+  const state = fileExpiry(entry.expires_on, bogotaToday());
+  return (
+    <span className={state === null ? undefined : 'font-semibold text-destructive'}>
+      {state === null ? ' · Vence el ' : ` · ${FILE_EXPIRY[state]}: `}
+      {formatDate(entry.expires_on)}
+    </span>
+  );
+}
+
 function EntryDetails({ entry }: { readonly entry: FileEntry }): JSX.Element {
   const source = entry.default_source === null ? null : FILE_DEFAULT_SOURCES[entry.default_source];
   return (
@@ -57,6 +71,7 @@ function EntryDetails({ entry }: { readonly entry: FileEntry }): JSX.Element {
           {entry.label}
         </strong>{' '}
         · {FILE_ITEM_STATUS[entry.status]}
+        <Expiry entry={entry} />
       </p>
       {entry.note === null ? null : (
         <p className="text-sm">

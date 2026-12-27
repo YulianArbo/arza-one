@@ -18,25 +18,8 @@ const NO_FILE: EvidenceState = { fileId: null, busy: false };
 export interface SupportInput {
   readonly fileId: string;
   readonly note: string | null;
-}
-
-function NoteField(props: {
-  readonly id: string;
-  readonly value: string;
-  readonly onValue: (value: string) => void;
-}): JSX.Element {
-  return (
-    <FormField
-      id={props.id}
-      name="note"
-      label="Observación (opcional)"
-      value={props.value}
-      maxLength={500}
-      onChange={(event) => {
-        props.onValue(event.target.value);
-      }}
-    />
-  );
+  /** Vencimiento del soporte, si se escribió (B52). */
+  readonly expiresOn: string | null;
 }
 
 /** El estado del archivo que se sube, con su función estable para el selector. */
@@ -48,6 +31,33 @@ function useEvidence(): [EvidenceState, (state: EvidenceState) => void] {
   return [file, onFile];
 }
 
+/** Vencimiento y observación del soporte; se leen al enviar. */
+function SupportDetails({ id }: { readonly id: string }): JSX.Element {
+  return (
+    <>
+      <FormField id={`${id}-nota`} name="note" label="Observación (opcional)" maxLength={500} />
+      <FormField
+        id={`${id}-vence`}
+        name="expires_on"
+        type="date"
+        label="Fecha de vencimiento (opcional)"
+        hint="Solo si el documento vence, como una licencia o un certificado."
+      />
+    </>
+  );
+}
+
+function detailsOf(form: HTMLFormElement): Omit<SupportInput, 'fileId'> {
+  const values = new FormData(form);
+  const read = (name: string) => {
+    const value = values.get(name);
+    return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
+  };
+  return { note: read('note'), expiresOn: read('expires_on') };
+}
+
+const NO_SUPPORT = 'Adjunte el soporte y espere a que quede disponible.';
+
 export function FileSupportForm(props: {
   readonly id: string;
   readonly label: string;
@@ -58,14 +68,13 @@ export function FileSupportForm(props: {
   readonly onDone: () => void;
 }): JSX.Element {
   const [file, onFile] = useEvidence();
-  const [note, setNote] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const action = useHrAction(props.run, props.onDone);
   const submit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setProblem(file.fileId === null ? 'Adjunte el soporte y espere a que quede disponible.' : null);
-    const trimmed = note.trim();
-    if (file.fileId !== null) action.execute({ fileId: file.fileId, note: trimmed || null });
+    setProblem(file.fileId === null ? NO_SUPPORT : null);
+    if (file.fileId === null) return;
+    action.execute({ fileId: file.fileId, ...detailsOf(event.currentTarget) });
   };
   return (
     <form noValidate className="flex flex-col gap-3" onSubmit={submit}>
@@ -76,7 +85,7 @@ export function FileSupportForm(props: {
         onChange={onFile}
         uploadPath={props.uploadPath}
       />
-      {props.withNote ? <NoteField id={`${props.id}-nota`} value={note} onValue={setNote} /> : null}
+      {props.withNote ? <SupportDetails id={props.id} /> : null}
       <FormProblem text={problem} />
       {action.error === null ? null : <FormError error={action.error} />}
       <SubmitButton

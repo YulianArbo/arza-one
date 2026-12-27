@@ -16,7 +16,6 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
-import { useActiveEmployees } from './hr-admin-absences';
 import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
@@ -26,7 +25,6 @@ import { useHrQuery } from './hr-queries';
 
 function StartOffboarding(): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   return (
     <HrDialogForm
       allowed
@@ -34,10 +32,10 @@ function StartOffboarding(): JSX.Element {
       title="Registrar el retiro de un colaborador"
       description="Si el último día ya pasó, la cuenta se desactiva de inmediato."
       fields={[
-        { key: 'employee_id', label: 'Colaborador', options: employees },
+        { key: 'employee_id', label: 'Colaborador', type: 'employee' },
         { key: 'reason', label: 'Motivo', options: optionsOf(OFFBOARDING_REASONS) },
         { key: 'last_day', label: 'Último día laborado', type: 'date', value: bogotaToday() },
-        { key: 'note', label: 'Observación (opcional)' },
+        { key: 'note', label: 'Observación (obligatoria si el motivo es otro)' },
       ]}
       schema={startOffboardingSchema}
       prepare={(values) => ({ ...values, note: orNull(values['note']) })}

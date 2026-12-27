@@ -1,5 +1,10 @@
-import type { ContractAmendment, ContractAmendmentTerms } from '@arza/contracts';
+import type {
+  ContractAmendment,
+  ContractAmendmentTerms,
+  DocumentDraftStatus,
+} from '@arza/contracts';
 import {
+  AMENDMENT_FORMATS,
   contractAmendmentKindSchema,
   contractSignerSchema,
   contractAmendmentStatusSchema,
@@ -138,10 +143,21 @@ function myTurn(viewer: Viewer, signature: EmploymentSignatureSnapshot | null): 
   );
 }
 
+/** Con qué formato se genera el PDF que se está revisando; solo mientras se prepara. */
+function preparationOf(
+  row: HrContractAmendment,
+  draft: DocumentDraftStatus | null,
+): ContractAmendment['preparation'] {
+  if (draft === null) return null;
+  const format = row.kind === 'work_mode' ? 'telework' : 'position';
+  return { format_code: AMENDMENT_FORMATS[format], document: draft };
+}
+
 export function amendmentView(
   context: ViewContext,
   row: HrContractAmendment,
   signature: EmploymentSignatureSnapshot | null,
+  draft: DocumentDraftStatus | null,
 ): ContractAmendment {
   const manages = managesAmendment(context.viewer, row);
   return {
@@ -162,7 +178,11 @@ export function amendmentView(
     applied_at: row.appliedAt?.toISOString() ?? null,
     closed_reason: row.closedReason ?? signature?.closedReason ?? null,
     my_turn: myTurn(context.viewer, signature),
-    document_available: manages || OWN_AMENDMENTS.includes(row.status),
+    preparation: preparationOf(row, draft),
+    document_available:
+      draft === null
+        ? manages || OWN_AMENDMENTS.includes(row.status)
+        : manages && draft === 'ready',
     evidence_available: manages && (signature?.evidenceFileId ?? null) !== null,
     version: row.version,
   };

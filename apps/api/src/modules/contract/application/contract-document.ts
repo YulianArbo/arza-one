@@ -1,9 +1,11 @@
 import {
   AMENDMENT_KINDS,
   CONTRACT_KINDS,
+  UNPRICED_KINDS,
   amendmentKindSchema,
   clauseOrdinal,
   contractKindSchema,
+  type ContractKind,
 } from '@arza/contracts';
 import {
   contractDocumentBody,
@@ -35,18 +37,29 @@ export interface ContractHtml {
 
 const storedValuesSchema = z.record(z.string(), z.string());
 
+/** Un acuerdo no tiene contratante: cada parte firma por su nombre. Con un contratista, lo es la empresa. */
+function signatureRoles(kind: ContractKind, client: string, company: string): [string, string] {
+  if (UNPRICED_KINDS.includes(kind)) {
+    return [`POR ${client.toUpperCase()}`, `POR ${company.toUpperCase()}`];
+  }
+  return kind === 'provider'
+    ? ['EL CONTRATISTA', 'EL CONTRATANTE']
+    : ['EL CONTRATANTE', 'EL CONTRATISTA'];
+}
+
 function signaturesOf(contract: CtrContract, company: { legalName: string; taxId: string }) {
   const values = storedValuesSchema.parse(contract.variableValues);
   const client = values['cliente_nombre'] ?? '';
-  const nda = contract.kind === 'nda';
+  const kind = contractKindSchema.parse(contract.kind);
+  const [clientRole, companyRole] = signatureRoles(kind, client, company.legalName);
   const signatures: ContractSignature[] = [
     {
-      role: nda ? `POR ${client.toUpperCase()}` : 'EL CONTRATANTE',
+      role: clientRole,
       name: contract.clientSignerName,
       detail: `${contract.clientSignerDocument} · ${client}`,
     },
     {
-      role: nda ? `POR ${company.legalName.toUpperCase()}` : 'EL CONTRATISTA',
+      role: companyRole,
       name: 'Representante legal',
       detail: `${company.legalName} · NIT ${company.taxId}`,
     },

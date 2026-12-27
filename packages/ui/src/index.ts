@@ -20,7 +20,6 @@ export {
 export { Avatar, type AvatarProps } from './components/avatar.js';
 export { HighlightCard, type HighlightCardProps } from './components/highlight-card.js';
 export { PageHeader, type PageHeaderProps } from './components/page-header.js';
-export { QuickLinks, type QuickLink, type QuickLinksProps } from './components/quick-links.js';
 export { SectionTabs, type SectionTab } from './components/section-tabs.js';
 export { StageSummary, type Stage, type StageSummaryProps } from './components/stage-summary.js';
 export { ToastProvider, useToast } from './components/toast.js';
@@ -70,7 +69,8 @@ export { Separator } from './components/separator.js';
 export { SimpleTable } from './components/simple-table.js';
 export { Textarea } from './components/textarea.js';
 export { FormField } from './fields/form-field.js';
-export { SelectField } from './fields/select-field.js';
+export { SearchSelectField, type SearchSelectFieldProps } from './fields/search-select-field.js';
+export { SelectField, type SelectOption } from './fields/select-field.js';
 export { TextareaField } from './fields/textarea-field.js';
 export {
   Sheet,

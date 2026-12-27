@@ -39,5 +39,7 @@ export const FINANCE_PATHS = [
   '/v1/finance/petty-cash/movements',
   '/v1/finance/tax-parameters',
   '/v1/finance/tax-parameters/versions',
+  '/v1/finance/tax-parameters/versions/{id}',
+  '/v1/finance/tax-parameters/versions/{id}/decision',
   '/v1/finance/tax-parameters/{key}/history',
 ];

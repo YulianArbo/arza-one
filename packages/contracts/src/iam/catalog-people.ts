@@ -9,6 +9,9 @@ export const PEOPLE_PERMISSION_GROUPS = [
     module: 'M12',
     entries: [
       ['hr.employee.read', 'read', 'Ver colaboradores', OWN],
+      ['hr.employee.list', 'restricted', 'Ver la lista completa de colaboradores'],
+      ['hr.contract.read', 'restricted', 'Ver la lista de contratos laborales'],
+      ['hr.staff_report.export', 'restricted', 'Descargar el reporte del personal activo'],
       ['hr.employee.manage', 'write', 'Administrar colaboradores'],
       ['hr.file.read', 'restricted', 'Ver la historia laboral'],
       ['hr.file.withdraw', 'approve', 'Retirar soportes de la historia laboral'],

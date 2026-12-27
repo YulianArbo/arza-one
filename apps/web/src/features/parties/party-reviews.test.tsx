@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { chooseOption } from '../../test-support/choose-option';
 import { Screen } from '../../test-support/core-fixtures';
 import { apiError, json, renderWithApi } from '../../test-support/fake-api';
 import {
@@ -78,7 +79,7 @@ describe('revisiones cerradas (2)', () => {
     expect(screen.getByText('Motivo: Cambio de banco')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Registrar una cuenta' }));
     const dialog = await screen.findByRole('dialog');
-    await userEvent.selectOptions(within(dialog).getByLabelText('Banco'), 'DAVIVIENDA');
+    await chooseOption(dialog, 'Banco', 'Davivienda');
     await userEvent.selectOptions(within(dialog).getByLabelText('Tipo de cuenta'), 'checking');
     await userEvent.type(within(dialog).getByLabelText('Número de cuenta'), '4567000011');
     await userEvent.selectOptions(

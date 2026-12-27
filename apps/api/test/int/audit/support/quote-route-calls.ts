@@ -242,4 +242,40 @@ export const QUOTE_ROUTE_CALLS: Record<string, RouteCall> = {
     };
     return { test: s.post('/v1/finance/tax-parameters/versions', person.session, body) };
   },
+  'PUT /v1/finance/tax-parameters/versions/{id}': async (s) => {
+    const { path } = await proposedTax(s);
+    const person = await s.person('contador-corrige', ['CONTADOR']);
+    const body = { rate: '18', legal_basis: 'Estatuto Tributario, art. 468.' };
+    return { test: put(s, path, person, body) };
+  },
+  'POST /v1/finance/tax-parameters/versions/{id}/decision': async (s) => {
+    const { path, version } = await proposedTax(s);
+    const person = await s.person('finanzas-decide', ['ADMIN_FINANCIERO']);
+    return {
+      test: s
+        .post(`${path}/decision`, person.session, { decision: 'approve' })
+        .set('If-Match', version),
+    };
+  },
 };
+
+/** Un valor por autorizar, cargado por el sistema. */
+async function proposedTax(s: AccessScenario): Promise<{ path: string; version: string }> {
+  const row = await s.inTenant((tx) =>
+    tx.finTaxParameter.create({
+      data: {
+        tenantId: s.tenant.id,
+        key: `IVA_DECISION_${uniqueNumber()}`,
+        label: 'IVA de recorrido',
+        rate: '19',
+        validFrom: new Date('2099-01-01'),
+        legalBasis: 'Estatuto Tributario, art. 468.',
+        status: 'proposed',
+      },
+    }),
+  );
+  return {
+    path: `/v1/finance/tax-parameters/versions/${row.id}`,
+    version: `"${String(row.version)}"`,
+  };
+}

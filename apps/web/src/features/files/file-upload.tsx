@@ -9,6 +9,7 @@ import { FormError, FormSuccess } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { ACCEPT, ALLOWED_HINT, formatSize, uploadProblem } from './labels';
 import { useUploadFile } from './queries';
+import { UploadProgress } from './upload-progress';
 
 const RECEIVED =
   'Recibido. El archivo queda «En análisis» mientras el antivirus lo revisa; la lista se actualiza sola.';
@@ -51,7 +52,7 @@ function FilePicker(props: {
 export function FileUpload(): JSX.Element {
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const upload = useUploadFile();
+  const { upload, progress } = useUploadFile();
   const choose = (chosen: File | undefined): void => {
     upload.reset();
     setFile(chosen ?? null);
@@ -74,6 +75,7 @@ export function FileUpload(): JSX.Element {
       )}
       {upload.isError ? <FormError error={upload.error} /> : null}
       {upload.isSuccess ? <FormSuccess message={RECEIVED} /> : null}
+      <UploadProgress percent={progress} />
       <SubmitButton
         label="Subir archivo"
         pendingLabel="Subiendo…"

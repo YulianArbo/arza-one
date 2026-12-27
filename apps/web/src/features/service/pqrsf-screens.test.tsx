@@ -49,11 +49,6 @@ describe('bandeja de PQRSF', () => {
     expect(await screen.findByRole('link', { name: 'PQRSF-2026-0001' })).toBeVisible();
     expect(screen.getByText('A tiempo')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Registrar una PQRSF' })).toBeVisible();
-    const nav = screen.getByRole('navigation', { name: 'Secciones de Servicio al cliente' });
-    expect(within(nav).getByRole('link', { name: 'PQRSF' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
     await userEvent.selectOptions(screen.getByLabelText('Vista'), 'pending_approval');
     await userEvent.selectOptions(screen.getByLabelText('Tipo'), 'claim');
     await userEvent.click(screen.getByRole('button', { name: 'Ver' }));

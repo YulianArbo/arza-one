@@ -7,6 +7,7 @@ import { useId, useRef, useState, type JSX } from 'react';
 
 import { ApiError } from '../../lib/api/api-error';
 import { FormError } from '../access/form-alert';
+import { UploadProgress } from '../files/upload-progress';
 import { imageProblem, useImageRemoval, useImageUpload, type ImageTarget } from './image-upload';
 import { useImageUrl } from './media-queries';
 
@@ -24,7 +25,7 @@ interface ImageFieldProps {
 }
 
 function useImageField(target: ImageTarget) {
-  const upload = useImageUpload(target);
+  const { upload, progress } = useImageUpload(target);
   const removal = useImageRemoval(target);
   const [problem, setProblem] = useState<string | null>(null);
   const choose = (file: File | undefined): void => {
@@ -38,7 +39,7 @@ function useImageField(target: ImageTarget) {
     problem === null
       ? (upload.error ?? removal.error)
       : new ApiError(IMAGE_ERROR_CODES.invalid, problem, 0);
-  return { upload, removal, choose, error };
+  return { upload, progress, removal, choose, error };
 }
 
 type FieldState = ReturnType<typeof useImageField>;
@@ -125,6 +126,7 @@ export function ImageField(props: ImageFieldProps): JSX.Element {
         </p>
       </div>
       {props.editable ? <Actions {...props} state={state} /> : null}
+      <UploadProgress percent={state.progress} />
       {props.editable && state.error !== null ? <FormError error={state.error} /> : null}
       <p role="status" className="sr-only">
         {state.upload.isSuccess ? SAVED[props.noun] : ''}

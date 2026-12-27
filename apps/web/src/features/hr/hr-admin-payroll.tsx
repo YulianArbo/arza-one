@@ -16,48 +16,44 @@ import {
 import { Button, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
-import type { DownloadedFile } from '../../lib/api/api-client';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { formatPesos } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import { useActiveEmployees } from './hr-admin-absences';
 import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
-import { useHrAction, useHrQuery } from './hr-queries';
+import { useHrQuery } from './hr-queries';
 
 // Novedades de nómina por mes (B36, decisión 6). Talento humano registra las manuales; al cerrar el
 // mes ya nada cambia y se descarga el archivo para el software de nómina.
 
-interface Option {
-  readonly value: string;
-  readonly label: string;
-}
-
 function noveltyFields(
-  employees: readonly Option[],
   concepts: readonly { readonly code: string; readonly label: string }[],
 ): HrField[] {
   return [
-    { key: 'employee_id', label: 'Colaborador', options: employees },
+    { key: 'employee_id', label: 'Colaborador', type: 'employee' },
     {
       key: 'concept',
       label: 'Concepto',
+      help: 'La novedad que afecta la nómina de esta persona.',
       options: concepts.map(({ code, label }) => ({ value: code, label })),
     },
-    { key: 'quantity', label: 'Cantidad', value: '1' },
+    {
+      key: 'quantity',
+      label: 'Cantidad',
+      help: 'El número de horas, días o unidades, según la unidad que elija.',
+      value: '1',
+    },
     { key: 'unit', label: 'Unidad', value: 'units', options: optionsOf(NOVELTY_UNITS) },
     { key: 'amount', label: 'Valor en pesos (opcional)' },
-    { key: 'note', label: 'Observación (opcional)' },
+    { key: 'note', label: 'Observación (obligatoria si el concepto es otro)' },
   ];
 }
 
 function RegisterNovelty({ period }: { readonly period: string }): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   const concepts = useHrQuery(
     '/v1/hr/payroll-novelties/concepts',
     noveltyConceptListResponseSchema,
@@ -69,7 +65,7 @@ function RegisterNovelty({ period }: { readonly period: string }): JSX.Element {
       label="Registrar novedad"
       title={`Registrar una novedad del mes ${period}`}
       description="Bonificaciones, auxilios, descuentos, ingresos y otras. Las ausencias y horas extras llegan solas."
-      fields={noveltyFields(employees, manual)}
+      fields={noveltyFields(manual)}
       schema={registerNoveltySchema}
       prepare={(values) => ({
         ...values,
@@ -90,35 +86,22 @@ function RegisterNovelty({ period }: { readonly period: string }): JSX.Element {
   );
 }
 
-function ExportButton({ period }: { readonly period: string }): JSX.Element {
-  const api = useApiClient();
-  const action = useHrAction<undefined, DownloadedFile>(
-    (_input, csrfToken) =>
-      api.download(`/v1/hr/payroll-novelties/periods/${period}/export`, { body: {}, csrfToken }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        {action.pending ? 'Descargando…' : `Descargar archivo de ${period}`}
-      </Button>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
-}
-
 function PeriodActions({ summary }: { readonly summary: PayrollPeriod }): JSX.Element {
   const api = useApiClient();
   const { can } = usePermissions();
-  if (summary.status === 'closed') return <ExportButton period={summary.period} />;
+  if (summary.status === 'closed') {
+    return (
+      <ReportExport
+        report="payroll"
+        label={`Exportar ${summary.period}`}
+        start={{ period: summary.period }}
+        csv={(period) => ({
+          path: `/v1/hr/payroll-novelties/periods/${period}/export`,
+          body: {},
+        })}
+      />
+    );
+  }
   return (
     <div className="flex flex-wrap gap-2">
       {can('hr.payroll_novelty.manage') ? <RegisterNovelty period={summary.period} /> : null}

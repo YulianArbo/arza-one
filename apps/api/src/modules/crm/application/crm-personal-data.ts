@@ -77,7 +77,7 @@ export const CRM_PERSONAL_DATA: PersonalDataSource = {
   async erase(tx, holder) {
     const leads = await tx.crmLead.updateMany({
       where: { partyId: holder.partyId, deletedAt: null },
-      data: { need: ERASED_TEXT, discardNote: null },
+      data: { need: ERASED_TEXT, discardNote: null, otherDetail: null },
     });
     const opportunities = await tx.crmOpportunity.updateMany({
       where: { partyId: holder.partyId, deletedAt: null },

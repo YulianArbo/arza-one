@@ -1,19 +1,18 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { IP_KINDS, IP_STATUSES, type DownloadLinkResponse, type IpAsset } from '@arza/contracts';
-import { printedDate } from '@arza/templates';
 
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
-import { toCsv, type CsvCell } from '../../../platform/export/csv.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { bogotaToday } from '../../core/index.js';
-import { AttachedFileLinks, systemFormPdf } from '../../doc/index.js';
+import { reportColumns, reportFile, type ReportCell } from '../../core/index.js';
+import { AttachedFileLinks, reportFormat, systemFormPdf } from '../../doc/index.js';
 import { innActorOf, innConflict, innNotFound, recordInnChange } from './inn-support.js';
 import { IpAssets } from './ip-assets.js';
 
 // Descargas de Innovación (B40): el PDF del FT-INN-003 de una idea, el certificado de un activo y el
-// portafolio RE-INN-001 en CSV para Excel (decisión 5, columnas por validar). Cada enlace vence a los
+// portafolio RE-INN-001 en Excel (decisión 5, columnas por validar). Cada enlace vence a los
 // cinco minutos y cada descarga queda en la auditoría.
 
 const PORTFOLIO_COLUMNS = [
@@ -32,11 +31,7 @@ const PORTFOLIO_COLUMNS = [
   'Soporte',
 ] as const;
 
-function printed(value: string | null): CsvCell {
-  return value === null ? null : printedDate(value);
-}
-
-function portfolioRow(asset: IpAsset): CsvCell[] {
+function portfolioRow(asset: IpAsset): ReportCell[] {
   return [
     asset.code,
     IP_KINDS[asset.kind],
@@ -45,9 +40,9 @@ function portfolioRow(asset: IpAsset): CsvCell[] {
     asset.registry_number,
     asset.office,
     asset.nice_classes,
-    printed(asset.filed_on),
-    printed(asset.granted_on),
-    printed(asset.expires_on),
+    asset.filed_on,
+    asset.granted_on,
+    asset.expires_on,
     IP_STATUSES[asset.status],
     asset.responsible.name,
     asset.certificate?.file_name ?? null,
@@ -94,15 +89,11 @@ export class InnFiles {
     });
   }
 
-  /** El portafolio RE-INN-001 en CSV; la descarga queda en la auditoría. */
-  async portfolio(
-    principal: Principal,
-    meta: RequestMeta,
-  ): Promise<{ readonly fileName: string; readonly content: string }> {
+  /** El portafolio RE-INN-001 en Excel; la descarga queda en la auditoría. */
+  async portfolio(principal: Principal, meta: RequestMeta): Promise<ExcelFile> {
     const actor = innActorOf(principal, this.clock.now(), meta);
     const assets = await this.assets.list(principal);
-    const content = toCsv(PORTFOLIO_COLUMNS, assets.map(portfolioRow));
-    await this.database.withTenant(principal, async (tx) => {
+    return this.database.withTenant(principal, async (tx) => {
       await recordInnChange(tx, actor, {
         action: 'inn.asset.export',
         event: 'inn.asset.exported',
@@ -110,7 +101,23 @@ export class InnFiles {
         entityId: actor.tenantId,
         changes: { rows: assets.length },
       });
+      return reportFile(
+        tx,
+        { principal, meta, at: actor.at },
+        {
+          key: 'ip_portfolio',
+          filters: 'todo el portafolio',
+          table: {
+            columns: reportColumns(PORTFOLIO_COLUMNS, {
+              Radicación: 'date',
+              Concesión: 'date',
+              Vencimiento: 'date',
+            }),
+            rows: assets.map(portfolioRow),
+          },
+          format: await reportFormat(tx, 'ip_portfolio'),
+        },
+      );
     });
-    return { fileName: `portafolio-propiedad-intelectual-${bogotaToday(actor.at)}.csv`, content };
   }
 }

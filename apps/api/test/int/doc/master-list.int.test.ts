@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { errorCode } from '../iam/support/iam-fixtures.js';
 import { SgcScenario } from './support/sgc-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Listado Maestro en línea y exportable (B19, RE-SGC-001 y ficha 17.4): los documentos del SGC con
 // código, nombre, tipo, proceso, versión, fecha, estado y responsable.
@@ -61,25 +62,29 @@ describe('Listado Maestro: filtros', () => {
 });
 
 describe('exportar el Listado Maestro', () => {
-  it('entrega un CSV con las columnas del RE-SGC-001 y queda en la auditoría', async () => {
+  it('entrega un Excel con las columnas del RE-SGC-001 y queda en la auditoría', async () => {
     const author = await scenario.quality('elabora');
     const id = await scenario.createDocument(author, { title: 'Exportado; con separador' });
     await scenario.publishLatest(author, await scenario.quality('aprueba'), id);
     const { code } = await scenario.document(author, id);
-    const response = await scenario.post('/v1/master-list/export', author.session, {
-      q: 'Exportado',
-    });
-    expect(response.status, response.text).toBe(200);
-    expect(response.headers['content-type']).toContain('text/csv');
-    expect(response.headers['content-disposition']).toMatch(/listado-maestro-\d{4}-\d{2}-\d{2}/u);
-    const [header, row] = response.text.replace('﻿', '').split('\r\n');
-    expect(header).toBe('Código;Nombre;Tipo;Proceso;Versión;Fecha;Estado;Responsable');
-    expect(row).toMatch(
-      new RegExp(
-        `^${code};"Exportado; con separador";PR;SGC;00;\\d{2}/\\d{2}/\\d{4};Vigente;$`,
-        'u',
-      ),
+    const file = await excelOf(
+      scenario.post('/v1/master-list/export', author.session, { q: 'Exportado' }),
     );
+    expect(file.fileName).toMatch(/^RE-SGC-001-listado-maestro-/u);
+    expect(file.rows[5]?.slice(1)).toEqual([
+      'Código',
+      'Nombre',
+      'Tipo',
+      'Proceso',
+      'Versión',
+      'Fecha',
+      'Estado',
+      'Responsable',
+    ]);
+    const row = file.rows.find((cells) => cells[1] === code);
+    expect(row?.slice(2, 6)).toEqual(['Exportado; con separador', 'PR', 'SGC', '00']);
+    expect(Number(row?.[6])).toBeGreaterThan(40_000);
+    expect(row?.slice(7)).toEqual(['Vigente', '']);
     const exports = await scenario.inTenant((tx) =>
       tx.auditEvent.findMany({ where: { action: 'doc.master_list.export' } }),
     );

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { requireNoteForOther } from '../core/other-detail.js';
 import { hrRefSchema } from './selection.js';
 
 // Retiro y paz y salvo (B36, ficha 17.13, decisiones 9 y 10; numerales 13.3 «employee.terminated» y
@@ -88,12 +89,14 @@ export const offboardingSchema = z.object({
 });
 export const offboardingListResponseSchema = z.object({ data: z.array(offboardingSchema) });
 
-export const startOffboardingSchema = z.strictObject({
-  employee_id: idSchema,
-  reason: offboardingReasonSchema,
-  last_day: dateSchema.describe('Último día laborado'),
-  note: optionalText(2000),
-});
+export const startOffboardingSchema = z
+  .strictObject({
+    employee_id: idSchema,
+    reason: offboardingReasonSchema,
+    last_day: dateSchema.describe('Último día laborado'),
+    note: optionalText(2000),
+  })
+  .superRefine(requireNoteForOther('reason', 'other'));
 
 export const completeOffboardingItemSchema = z.strictObject({
   done_on: dateSchema,

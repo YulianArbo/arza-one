@@ -6,22 +6,17 @@ import {
   type MasterListEntry,
   type MasterListQuery,
 } from '@arza/contracts';
-import { Badge, Button, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
-import { Download, ListChecks } from 'lucide-react';
+import { Badge, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { ListChecks } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
-import { useApiClient } from '../../lib/api/api-provider';
-import type { DownloadedFile } from '../../lib/api/api-client';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError, FormSuccess } from '../access/form-alert';
-import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { useCatalog, useOrgUnits } from '../organization/queries';
 import { TextInput } from '../organization/record-dialog';
-import { usePermissions } from '../session/permissions';
+import { ReportExport } from '../reports/report-export';
 import { DOCUMENT_STATUS_LABELS, DOCUMENT_STATUS_TONES, documentPath } from './labels';
 import { masterListFilters, useMasterList } from './sgc-queries';
 
@@ -51,6 +46,7 @@ function OrgFilters({ filters, onChange }: FilterProps): JSX.Element {
       <SelectField
         id="listado-proceso"
         label="Proceso"
+        required={false}
         value={filters.process_id ?? ''}
         options={[
           { value: '', label: 'Todos' },
@@ -63,6 +59,7 @@ function OrgFilters({ filters, onChange }: FilterProps): JSX.Element {
       <SelectField
         id="listado-tipo"
         label="Tipo"
+        required={false}
         value={filters.doc_type ?? ''}
         options={[
           { value: '', label: 'Todos' },
@@ -82,6 +79,7 @@ function FilterFields({ filters, onChange }: FilterProps): JSX.Element {
       <SelectField
         id="listado-estado"
         label="Estado"
+        required={false}
         value={filters.status}
         options={STATUS_OPTIONS}
         onChange={(event) => {
@@ -98,40 +96,6 @@ function FilterFields({ filters, onChange }: FilterProps): JSX.Element {
           onChange({ ...filters, q });
         }}
       />
-    </div>
-  );
-}
-
-function ExportButton({ filters }: { readonly filters: Filters }): JSX.Element | null {
-  const api = useApiClient();
-  const action = useAdminAction<Filters, DownloadedFile>({
-    run: (current, csrfToken) =>
-      api.download('/v1/master-list/export', { body: masterListFilters(current), csrfToken }),
-    invalidate: [],
-    reason: 'Exportar el Listado Maestro queda en la auditoría.',
-    onSuccess: save,
-  });
-  if (!usePermissions().can('doc.export')) return null;
-  return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(filters);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {action.pending ? 'Exportando…' : 'Exportar'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos el archivo ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
     </div>
   );
 }
@@ -191,7 +155,7 @@ export function MasterList(): JSX.Element {
       <PageHeader
         title="Listado Maestro"
         description="Los documentos del SGC (RE-SGC-001), siempre al día: se arma con los documentos mismos."
-        action={<ExportButton filters={filters} />}
+        action={<ReportExport report="master_list" screenFilters={masterListFilters(filters)} />}
       />
       <FilterFields filters={filters} onChange={setFilters} />
       <QueryState query={list} loadingLabel="Cargando el Listado Maestro">

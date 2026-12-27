@@ -20,6 +20,7 @@ import type {
   CtrContract,
   CtrContractClause,
   CtrObligation,
+  CtrTemplate,
   Prisma,
 } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
@@ -27,6 +28,7 @@ import { toCalendarDate } from '../../core/index.js';
 import { acceptedQuote } from '../../crm/index.js';
 import { attachedFiles } from '../../doc/index.js';
 import { commercialParties } from '../../party/index.js';
+import { officialSignerId, storedParticulars } from './contract-official.js';
 import { statusOf } from './contract-records.js';
 import { peopleNames, personRef } from './contract-support.js';
 
@@ -213,6 +215,25 @@ function approvalView(contract: CtrContract, names: Names): ContractDetail['appr
   };
 }
 
+/** De dónde salió: la plantilla, la cotización y, con un formato oficial, su ficha y quién firma. */
+function originView(
+  contract: CtrContract,
+  template: CtrTemplate,
+  quote: Awaited<ReturnType<typeof acceptedQuote>>,
+): Pick<ContractDetail, 'company_signer_id' | 'particulars' | 'template' | 'quote'> {
+  const signerId = officialSignerId(contract);
+  const { id, code, name } = template;
+  return {
+    company_signer_id: signerId,
+    particulars: storedParticulars(contract, code),
+    template: { id, code, name, official: signerId !== null },
+    quote:
+      quote === null
+        ? null
+        : { id: quote.id, code: quote.code, version_number: quote.versionNumber },
+  };
+}
+
 /** La ficha completa del contrato. */
 export async function detailView(
   tx: TenantTransaction,
@@ -238,11 +259,7 @@ export async function detailView(
     renewal: contractRenewalSchema.parse(contract.renewal),
     client_signer_name: contract.clientSignerName,
     client_signer_document: contract.clientSignerDocument,
-    template: { id: template.id, code: template.code, name: template.name },
-    quote:
-      quote === null
-        ? null
-        : { id: quote.id, code: quote.code, version_number: quote.versionNumber },
+    ...originView(contract, template, quote),
     author: personRef(names, contract.createdBy),
     clauses: clauseViews(parts.clauses, library, values),
     approval: approvalView(contract, names),

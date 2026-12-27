@@ -120,6 +120,7 @@ function AuthorForm(props: { readonly asset: IpAssetDetail; readonly onDone: () 
         id="autor-persona"
         name="user_id"
         label="Persona de la empresa"
+        required={false}
         options={[{ value: '', label: 'Es un autor externo' }, ...people]}
       />
       <FormField id="autor-nombre" name="name" label="Nombre del autor externo" />

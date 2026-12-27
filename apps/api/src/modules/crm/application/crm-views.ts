@@ -79,6 +79,7 @@ export function leadSummaryView(lead: CrmLead, context: ViewContext): LeadSummar
     phone: person?.phone ?? null,
     company_name: lead.companyName,
     source: optionOf(context.labels, lead.source),
+    other_detail: lead.otherDetail,
     campaign:
       lead.campaignId === null
         ? null

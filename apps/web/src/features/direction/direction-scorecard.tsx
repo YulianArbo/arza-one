@@ -8,13 +8,14 @@ import {
   SCORECARD_STATUSES,
   saveStrategicObjectiveSchema,
   scorecardResponseSchema,
+  scorecardStatusSchema,
   strategicObjectiveListResponseSchema,
   type Indicator,
   type ScorecardObjective,
   type ScorecardStatus,
   type StrategicObjective,
 } from '@arza/contracts';
-import { Badge, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, DonutChart, HighlightCard, SimpleTable, TableCell, TableRow } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -86,6 +87,40 @@ function ObjectiveCard({ objective }: { readonly objective: ScorecardObjective }
   );
 }
 
+const DONUT_TONE = {
+  meets: 'success',
+  partial: 'warning',
+  fails: 'destructive',
+  no_data: 'muted',
+} as const;
+
+/** Cuántos objetivos cumplen, cumplen en parte o no cumplen. */
+function StatusChart({
+  objectives,
+}: {
+  readonly objectives: readonly ScorecardObjective[];
+}): JSX.Element | null {
+  if (objectives.length === 0) return null;
+  return (
+    <HighlightCard title="Estado de los objetivos">
+      <div className="max-w-xl">
+        <DonutChart
+          title="Estado de los objetivos"
+          summary={{
+            value: String(objectives.length),
+            label: objectives.length === 1 ? 'objetivo' : 'objetivos',
+          }}
+          items={scorecardStatusSchema.options.map((status) => ({
+            label: SCORECARD_STATUSES[status],
+            value: objectives.filter((item) => item.status === status).length,
+            tone: DONUT_TONE[status],
+          }))}
+        />
+      </div>
+    </HighlightCard>
+  );
+}
+
 /** El cuadro de mando con sus cuatro perspectivas. */
 export function Scorecard(): JSX.Element {
   const query = useDirectionQuery('/v1/dashboards/scorecard/data', scorecardResponseSchema);
@@ -98,6 +133,7 @@ export function Scorecard(): JSX.Element {
               Ve los objetivos que miden los procesos de su cargo.
             </p>
           ) : null}
+          <StatusChart objectives={data.perspectives.flatMap((group) => group.objectives)} />
           {data.perspectives.map((group) => (
             <HrSection
               key={group.perspective}

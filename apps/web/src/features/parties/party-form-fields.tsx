@@ -5,6 +5,7 @@ import { NIT_ID_TYPE, partyRoleSchema, type PartyRole } from '@arza/contracts';
 import type { JSX } from 'react';
 
 import type { SummaryField } from '../../components/form-summary';
+import { LocationFields } from '../organization/location-fields';
 import { useCatalog } from '../organization/queries';
 import { CheckboxField } from '../organization/record-dialog';
 import { ROLE_LABELS } from './labels';
@@ -22,15 +23,7 @@ interface FieldsProps {
 }
 
 type TextKey =
-  | 'legalName'
-  | 'tradeName'
-  | 'firstName'
-  | 'lastName'
-  | 'idNumber'
-  | 'email'
-  | 'phone'
-  | 'city'
-  | 'address';
+  'legalName' | 'tradeName' | 'firstName' | 'lastName' | 'idNumber' | 'email' | 'phone' | 'address';
 
 interface TextProps {
   readonly form: FieldsProps;
@@ -91,6 +84,7 @@ function CheckDigit({ form }: { readonly form: FieldsProps }): JSX.Element {
     <FormField
       id="tercero-digito"
       label="Dígito de verificación"
+      help="El número que va después del guion en el NIT. Lo encuentra en el RUT."
       inputMode="numeric"
       maxLength={1}
       value={form.values.checkDigit}
@@ -109,7 +103,11 @@ export const PARTY_SUMMARY_FIELDS: readonly SummaryField[] = [
   { field: 'last_name', id: 'tercero-lastName', label: 'Apellidos' },
   { field: 'id_type', id: 'tercero-tipo-documento', label: 'Tipo de documento' },
   { field: 'id_number', id: 'tercero-idNumber', label: 'Número de documento' },
-  { field: 'check_digit', id: 'tercero-digito', label: 'Dígito de verificación' },
+  {
+    field: 'check_digit',
+    id: 'tercero-digito',
+    label: 'Dígito de verificación',
+  },
   { field: 'email', id: 'tercero-email', label: 'Correo' },
   { field: 'phone', id: 'tercero-phone', label: 'Teléfono' },
 ];
@@ -149,7 +147,13 @@ function ContactFields({ form }: { readonly form: FieldsProps }): JSX.Element {
     <div className="grid gap-3 sm:grid-cols-2">
       <Text form={form} name="email" label="Correo (opcional)" field="email" probe />
       <Text form={form} name="phone" label="Teléfono (opcional)" field="phone" probe />
-      <Text form={form} name="city" label="Ciudad (opcional)" />
+      <LocationFields
+        idPrefix="tercero"
+        values={form.values.location}
+        onChange={(location) => {
+          form.onChange({ ...form.values, location });
+        }}
+      />
       <Text form={form} name="address" label="Dirección (opcional)" />
     </div>
   );

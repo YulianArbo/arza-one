@@ -102,7 +102,12 @@ export const BUSINESS_PERMISSION_GROUPS = [
       ['finance.expense.approve', 'approve', 'Aprobar gastos'],
       ['finance.petty_cash.manage', 'write', 'Gestionar la caja menor'],
       ['finance.reconciliation.manage', 'write', 'Hacer conciliaciones bancarias'],
-      ['finance.tax_parameter.manage', 'manage', 'Administrar parámetros tributarios'],
+      ['finance.tax_parameter.manage', 'manage', 'Cargar parámetros tributarios y laborales'],
+      [
+        'finance.tax_parameter.approve',
+        'restricted',
+        'Autorizar parámetros tributarios y laborales',
+      ],
       ['finance.export', 'manage', 'Exportar información contable'],
       ['finance.ledger.read', 'read', 'Ver gastos, caja menor y conciliaciones'],
       ['finance.cost_certification.manage', 'manage', 'Certificar costos de desarrollo'],

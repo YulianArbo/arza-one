@@ -27,7 +27,6 @@ import { optionsOf } from '../crm/labels';
 import { usePermissions } from '../session/permissions';
 import { useKbArticles } from './care-queries';
 import { KB_AUDIENCES, KB_CATEGORIES, KB_STATUSES, KB_STATUS_TONES, SERVICE_PATHS } from './labels';
-import { ServiceNav } from './service-nav';
 
 // Base de conocimiento (B29): artículos de ayuda para el equipo y para los clientes. Todos leen lo
 // publicado; Servicio al cliente ve también borradores y archivados, y escribe.
@@ -76,6 +75,7 @@ function FilterSelects(props: {
       <SelectField
         id="kb-tema"
         label="Tema"
+        required={false}
         options={optionsOf(kbCategorySchema.options, KB_CATEGORIES, 'Todos')}
         value={values.category}
         onChange={select('category')}
@@ -83,6 +83,7 @@ function FilterSelects(props: {
       <SelectField
         id="kb-publico"
         label="Para"
+        required={false}
         options={optionsOf(kbAudienceSchema.options, KB_AUDIENCES, 'Todos')}
         value={values.audience}
         onChange={select('audience')}
@@ -91,6 +92,7 @@ function FilterSelects(props: {
         <SelectField
           id="kb-estado"
           label="Estado"
+          required={false}
           options={optionsOf(kbStatusSchema.options, KB_STATUSES, 'Todos')}
           value={values.status}
           onChange={select('status')}
@@ -125,6 +127,7 @@ function SearchForm(props: {
       <FormField
         id="kb-buscar"
         label="Buscar en los artículos"
+        required={false}
         value={values.q}
         onChange={select('q')}
       />
@@ -170,7 +173,6 @@ export function KnowledgeList(): JSX.Element {
   const [filters, setFilters] = useState(START);
   return (
     <div className="flex flex-col gap-4">
-      <ServiceNav current="knowledge" />
       <PageHeader
         title="Base de conocimiento"
         description="Respuestas a las preguntas frecuentes y guías de uso, para el equipo y para los clientes."

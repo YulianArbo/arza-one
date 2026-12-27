@@ -85,50 +85,82 @@ function personFields(): readonly HrField[] {
   return [
     { key: 'first_name', label: 'Nombres' },
     { key: 'last_name', label: 'Apellidos' },
-    { key: 'id_type', label: 'Código del tipo de documento', value: 'CC' },
+    {
+      key: 'id_type',
+      label: 'Código del tipo de documento',
+      help: 'CC es cédula de ciudadanía; CE, cédula de extranjería; PPT, permiso por protección temporal.',
+      value: 'CC',
+    },
     { key: 'id_number', label: 'Número de documento' },
     { key: 'email', label: 'Correo personal', type: 'email' },
-    { key: 'phone', label: 'Teléfono' },
+    { key: 'phone', label: 'Teléfono', required: false },
   ];
 }
 
-function employmentFields(
-  positions: readonly HrRef[],
+function salaryFields(
   bands: readonly CatalogItem[],
   files: FileListResponse['data'],
 ): readonly HrField[] {
   return [
     {
-      key: 'position_id',
-      label: 'Cargo principal',
-      options: positions.map(({ id, name }) => ({ value: id, label: name })),
-    },
-    { key: 'hire_date', label: 'Fecha de ingreso a la empresa', type: 'date' },
-    {
-      key: 'contract_type',
-      label: 'Tipo de contrato',
-      options: Object.entries(CONTRACT_TYPES).map(([value, label]) => ({ value, label })),
-    },
-    { key: 'ends_on', label: 'Fecha de terminación', type: 'date' },
-    {
-      key: 'work_mode',
-      label: 'Modalidad',
-      options: Object.entries(WORK_MODES).map(([value, label]) => ({ value, label })),
-    },
-    {
       key: 'salary_band',
       label: 'Banda salarial',
+      help: 'El rango de salario del cargo. Quien no tiene permiso para ver salarios ve solo la banda.',
       options: bands
         .filter(({ is_active }) => is_active)
         .map(({ code, label }) => ({ value: code, label })),
     },
-    { key: 'salary', label: 'Salario mensual en pesos' },
+    {
+      key: 'salary',
+      label: 'Salario mensual en pesos',
+      help: 'Sin puntos de miles ni signo de pesos. Por ejemplo: 2500000.',
+    },
     {
       key: 'contract_file_id',
       label: 'PDF del contrato vigente (opcional)',
       options: files
         .filter((item) => item.status === 'available' && item.mime_type === 'application/pdf')
         .map(({ id, file_name }) => ({ value: id, label: file_name })),
+    },
+  ];
+}
+
+function employmentFields(positions: readonly HrRef[]): readonly HrField[] {
+  return [
+    {
+      key: 'position_id',
+      label: 'Cargo principal',
+      options: positions.map(({ id, name }) => ({ value: id, label: name })),
+    },
+    {
+      key: 'hire_date',
+      label: 'Fecha de ingreso a la empresa',
+      help: 'El día en que la persona empezó a trabajar, aunque haya sido antes de usar la plataforma.',
+      type: 'date',
+    },
+    {
+      key: 'contract_type',
+      label: 'Tipo de contrato',
+      options: Object.entries(CONTRACT_TYPES).map(([value, label]) => ({ value, label })),
+    },
+    {
+      key: 'ends_on',
+      label: 'Fecha de terminación',
+      type: 'date',
+      showWhen: { key: 'contract_type', value: ['fixed', 'apprenticeship'] },
+    },
+    {
+      key: 'ends_on',
+      label: 'Fecha estimada de terminación',
+      required: false,
+      help: 'El contrato por obra termina cuando termina la obra. Escríbala solo si la conoce.',
+      type: 'date',
+      showWhen: { key: 'contract_type', value: 'work' },
+    },
+    {
+      key: 'work_mode',
+      label: 'Modalidad',
+      options: Object.entries(WORK_MODES).map(([value, label]) => ({ value, label })),
     },
   ];
 }
@@ -145,7 +177,12 @@ function accountFields(accounts: readonly LinkableAccount[]): readonly HrField[]
         }`,
       })),
     },
-    { key: 'work_email', label: 'Correo de trabajo para la invitación', type: 'email' },
+    {
+      key: 'work_email',
+      label: 'Correo de trabajo para la invitación',
+      required: false,
+      type: 'email',
+    },
   ];
 }
 
@@ -211,7 +248,8 @@ function RegisterEmployeeForm(props: {
     <HrForm
       fields={[
         ...personFields(),
-        ...employmentFields(props.positions, bands, props.files),
+        ...employmentFields(props.positions),
+        ...salaryFields(bands, props.files),
         ...accountFields(props.accounts),
       ]}
       schema={registerEmployeeSchema}

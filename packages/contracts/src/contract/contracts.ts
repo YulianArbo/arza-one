@@ -17,6 +17,7 @@ import {
   optionalText,
   requiredText,
 } from './common.js';
+import { contractParticularsSchema } from './contract-form.js';
 import { MAX_CLAUSES } from './contract-text.js';
 import { amendmentSchema, obligationSchema } from './follow-up.js';
 
@@ -31,7 +32,7 @@ const contractDataFields = {
   value: moneySchema
     .nullable()
     .default(null)
-    .describe('Valor total en pesos; vacío solo en un acuerdo de confidencialidad'),
+    .describe('Valor total en pesos; vacío solo en acuerdos de confidencialidad o de datos'),
   payment_terms: optionalText(1000).describe('Forma de pago'),
   starts_on: calendarDateSchema.describe('Desde cuándo rige'),
   ends_on: calendarDateSchema.describe('Hasta cuándo rige'),
@@ -47,6 +48,12 @@ const contractDataFields = {
     40,
     'Escriba el documento de quien firma por el cliente.',
   ),
+  company_signer_id: z
+    .uuid()
+    .nullable()
+    .default(null)
+    .describe('Quien representa a la empresa; obligatorio con el formato oficial'),
+  particulars: contractParticularsSchema.default({}),
 };
 
 export const createContractRequestSchema = z.strictObject({
@@ -157,7 +164,9 @@ export const contractDetailSchema = contractSummarySchema.extend({
   renewal: contractRenewalSchema,
   client_signer_name: z.string(),
   client_signer_document: z.string(),
-  template: codeRef.extend({ name: z.string() }),
+  company_signer_id: z.uuid().nullable(),
+  particulars: contractParticularsSchema,
+  template: codeRef.extend({ name: z.string(), official: z.boolean() }),
   quote: codeRef.extend({ version_number: z.number().int().positive() }).nullable(),
   author: personRefSchema.nullable(),
   clauses: z.array(contractClauseSchema),
@@ -215,6 +224,9 @@ export const contractOptionsQuerySchema = z.strictObject({
 export const contractOptionsSchema = z.object({
   templates: z.array(templateSchema),
   signers: z.array(z.object({ name: z.string(), document: z.string().nullable() })),
+  company_signers: z
+    .array(z.object({ id: z.uuid(), name: z.string() }))
+    .describe('Dirección con su documento en Terceros: puede firmar por la empresa'),
   quote: z
     .object({
       id: z.uuid(),

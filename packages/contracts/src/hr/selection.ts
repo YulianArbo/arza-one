@@ -1,7 +1,14 @@
 import { z } from 'zod';
 
+import { checkOther, otherDetailSchema, otherDetailViewSchema } from '../core/other-detail.js';
 import { moneySchema } from '../finance/money.js';
 import { consentGrantSchema } from '../privacy/consents.js';
+import {
+  contractDatesProblem,
+  contractLengthProblem,
+  contractTypeSchema,
+  type ContractType,
+} from './contract-dates.js';
 
 // Talento humano (B35, ficha 17.13): vacantes, candidatos y proceso de selección. Un candidato
 // pasa por postulado → preseleccionado → en evaluación → seleccionado → vinculado o descartado.
@@ -125,6 +132,7 @@ export const candidateSchema = z.object({
   name: z.string(),
   vacancy: z.object({ id: idSchema, code: z.string(), position: z.string() }),
   source: candidateSourceSchema,
+  other_detail: otherDetailViewSchema,
   stage: candidateStageSchema,
   applied_on: dateSchema,
   email: z.string().nullable(),
@@ -190,21 +198,24 @@ export const candidatePersonSchema = z.strictObject({
     .default(null),
 });
 
-export const registerCandidateSchema = z.strictObject({
-  vacancy_id: idSchema,
-  person: candidatePersonSchema,
-  source: candidateSourceSchema,
-  applied_on: dateSchema,
-  resume_file_id: idSchema
-    .nullable()
-    .default(null)
-    .describe('Hoja de vida ya revisada por el antivirus'),
-  talent_bank: z
-    .boolean()
-    .default(false)
-    .describe('Autorizó conservar su hoja de vida para futuros procesos'),
-  consent: consentGrantSchema.describe('Autorización de tratamiento de datos del candidato'),
-});
+export const registerCandidateSchema = z
+  .strictObject({
+    vacancy_id: idSchema,
+    person: candidatePersonSchema,
+    source: candidateSourceSchema,
+    other_detail: otherDetailSchema,
+    applied_on: dateSchema,
+    resume_file_id: idSchema
+      .nullable()
+      .default(null)
+      .describe('Hoja de vida ya revisada por el antivirus'),
+    talent_bank: z
+      .boolean()
+      .default(false)
+      .describe('Autorizó conservar su hoja de vida para futuros procesos'),
+    consent: consentGrantSchema.describe('Autorización de tratamiento de datos del candidato'),
+  })
+  .superRefine(checkOther('source', 'other'));
 
 export const advanceCandidateSchema = z.strictObject({ note: optionalText(1000) });
 
@@ -220,15 +231,6 @@ export const addSelectionEvaluationSchema = z.strictObject({
   note: optionalText(2000),
 });
 
-export const CONTRACT_TYPES = {
-  indefinite: 'Término indefinido',
-  fixed: 'Término fijo',
-  work: 'Obra o labor',
-  apprenticeship: 'Aprendizaje',
-} as const;
-export type ContractType = keyof typeof CONTRACT_TYPES;
-export const contractTypeSchema = enumOf(CONTRACT_TYPES);
-
 /** Modalidad de trabajo (Leyes 1221 de 2008, 2088 y 2121 de 2021). */
 export const WORK_MODES = {
   on_site: 'Presencial',
@@ -239,9 +241,17 @@ export const WORK_MODES = {
 export type WorkMode = keyof typeof WORK_MODES;
 export const workModeSchema = enumOf(WORK_MODES);
 
-/** Los contratos a término fijo, por obra o de aprendizaje llevan fecha de terminación. */
-export function needsEndDate(type: ContractType): boolean {
-  return type !== 'indefinite';
+interface DatedContract {
+  readonly contract_type: ContractType;
+  readonly hire_date: string;
+  readonly ends_on: string | null;
+}
+
+/** Valida la terminación según el tipo de contrato y la fecha de ingreso. */
+export function checkContractDates(input: DatedContract, context: z.RefinementCtx): void {
+  const dates = { startsOn: input.hire_date, endsOn: input.ends_on };
+  const message = contractDatesProblem(input.contract_type, dates);
+  if (message !== null) context.addIssue({ code: 'custom', path: ['ends_on'], message });
 }
 
 /** Lo que se pide para preparar el contrato laboral de un candidato seleccionado. */
@@ -259,17 +269,18 @@ export const hireCandidateSchema = z
       .describe('Código del catálogo «Bandas salariales»'),
     salary: moneySchema.describe('Salario mensual en pesos'),
     work_email: z.email().max(160).describe('Correo de trabajo para la cuenta del colaborador'),
-    contract_file_id: idSchema.describe('PDF del contrato laboral revisado por el antivirus'),
+    contract_file_id: idSchema
+      .nullable()
+      .default(null)
+      .describe('PDF propio del contrato; vacío para generarlo con el formato oficial'),
     company_signer_id: idSchema.describe('Persona de la Dirección que firma por la empresa'),
     message: optionalText(1000),
   })
-  .refine((input) => needsEndDate(input.contract_type) === (input.ends_on !== null), {
-    path: ['ends_on'],
-    message: 'Escriba la fecha de terminación solo si el contrato no es a término indefinido.',
-  })
-  .refine((input) => input.ends_on === null || input.ends_on > input.hire_date, {
-    path: ['ends_on'],
-    message: 'La terminación debe ser posterior al ingreso.',
+  .superRefine(checkContractDates)
+  .superRefine((input, context) => {
+    const dates = { startsOn: input.hire_date, endsOn: input.ends_on };
+    const message = contractLengthProblem(input.contract_type, dates);
+    if (message !== null) context.addIssue({ code: 'custom', path: ['ends_on'], message });
   });
 
 export type HrRef = z.infer<typeof hrRefSchema>;

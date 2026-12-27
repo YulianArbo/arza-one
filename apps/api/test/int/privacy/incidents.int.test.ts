@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { businessDeadline } from '../../../src/modules/core/index.js';
 import { errorCode } from '../iam/support/iam-fixtures.js';
 import { INCIDENTS, RequestScenario } from './support/request-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Incidentes con datos personales (B42; numeral 15.7; decisión 9): plazo de 15 días hábiles para
 // reportarlos a la SIC, contención, bitácora de medidas, reporte, aviso a los titulares y cierre
@@ -83,12 +84,11 @@ describe('incidentes', () => {
 });
 
 describe('incidentes', () => {
-  it('el registro de incidentes se descarga en CSV', async () => {
+  it('el registro de incidentes se descarga en Excel', async () => {
     const dpo = await scenario.officer();
     await scenario.incident(dpo);
-    const csv = await scenario.post(`${INCIDENTS}/export`, dpo.session, {});
-    expect(csv.status).toBe(200);
-    expect(csv.text).toContain('Fecha límite SIC');
+    const file = await excelOf(scenario.post(`${INCIDENTS}/export`, dpo.session, {}));
+    expect(file.text).toContain('Fecha límite SIC');
   });
 });
 

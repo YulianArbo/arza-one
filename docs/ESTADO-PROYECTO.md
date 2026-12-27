@@ -1,5 +1,62 @@
 # Estado del proyecto ARZA ONE
 
+**Reportes en Excel (etapa 6 de 7 de los ajustes de 12/2026), 26/12/2026 (Claude Code).**
+
+- **Hecho:** 23 reportes en Excel con el formato de la empresa, desde una sola ventana con filtros e historial de descargas. El CSV queda solo para nómina y contabilidad.
+- **Alcance:** web, API, contratos, plantillas, una migración y un permiso nuevo, `hr.staff_report.export`, para Dirección y Talento humano. Sin dependencias nuevas.
+- **Límites:** no hay balance general ni cartera por edades. A 12 reportes les falta el código de Calidad.
+- **Siguiente:** etapa 7, Administración.
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle, pruebas y pendientes en `docs/bloques/B52-etapa6-cierre.md`.
+
+**Parámetros tributarios y laborales (etapa 5 de 7 de los ajustes de 12/2026), 26/12/2026 (Claude Code).**
+
+- **Hecho:** impuestos, retenciones, salarios, recargos y aportes por grupos, con norma e historial; una persona carga y otra autoriza; recordatorio de los valores del año nuevo.
+- **Alcance:** web, API, worker, contratos, una migración y un permiso nuevo, `finance.tax_parameter.approve`, para el Contador y el Administrativo y financiero. Sin dependencias nuevas.
+- **Para usarla:** el Contador revisa y autoriza los valores cargados. Los marcados «Por confirmar» esperan la norma.
+- **Siguiente:** etapa 6, reportes en Excel.
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle, pruebas y pendientes en `docs/bloques/B52-etapa5-cierre.md`.
+
+**Contratos y otrosíes con formato oficial (etapa 4 de 7 de los ajustes de 12/2026), 23/12/2026 (Claude Code).**
+
+- **Hecho:** 13 de los 14 documentos aprobados se llenan y salen en PDF para firma en línea; contratos laborales con inicio en la fecha de ingreso; otrosíes oficiales; aprendices menores con autorización del Inspector de Trabajo; lista de contratos laborales.
+- **Alcance:** web, API, contratos, plantillas, una migración y un permiso nuevo, `hr.contract.read`, para Dirección y Talento Humano. Sin dependencias nuevas.
+- **Para usarla:** Calidad publica los Word con campos y el responsable técnico carga las cláusulas.
+- **Antes de usarla con personas reales:** revisión del abogado y revisión externa de seguridad.
+- **Pendiente:** el comodato CT-ADM-001 no quedó conectado.
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle, pruebas y pendientes en `docs/bloques/B52-etapa4-cierre.md`.
+
+**Bloque B52, ficha del colaborador (etapa 3 de 7 de los ajustes de 12/2026), 22/12/2026 (Claude Code).**
+
+- **Hecho:** búsqueda sin lista abierta; ficha con encabezado y nueve pestañas; datos personales, estudios, experiencia, referencias, antecedentes y seguridad social; soportes con vencimiento; bloqueo de la vinculación sin ARL; registro de consultas.
+- **Alcance:** web, API, contratos, una migración y un permiso nuevo, `hr.employee.list`, solo para la Dirección. Sin dependencias nuevas.
+- **Antes de usarla con personas reales:** revisión externa de seguridad, porque guarda datos personales y sensibles.
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle, fuentes, pruebas y pendientes en `docs/bloques/B52-cierre.md`.
+
+**Ajustes de 12/2026, etapa 2 de 7: formularios, listas y banco de ubicaciones, 22/12/2026 (Claude Code).**
+
+- **Hecho:** asterisco y ayuda en los formularios; listas con buscador; «Otro, ¿cuál?» obligatorio; municipio, localidad, barrio y vereda en Terceros; listas oficiales de bancos y seguridad social con fuente y corte.
+- **Alcance:** web, API, contratos y una migración que solo agrega columnas. Sin dependencias ni permisos nuevos.
+- **Siguiente:** etapa 3, ficha del colaborador (B52).
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle, fuentes y pruebas en `docs/bloques/mantenimiento-2026-12-22-formularios-y-listas.md`.
+
+**Ajustes de 12/2026, etapa 1 de 7: menús y arreglos visibles, 22/12/2026 (Claude Code).** Plan aprobado por el propietario el mismo día.
+
+- **Hecho:** submódulos solo en el menú lateral, también en tableta; botones y gráficas de Dirección; borde azul de Compras solo con cursor o teclado; barra con porcentaje al subir archivos; filtros de Auditoría en una línea.
+- **Alcance:** solo web. Sin cambios de API, contratos, base de datos, permisos ni dependencias.
+- **Estado:** cambios locales sin commit. Producción no se tocó.
+
+Detalle y pruebas en `docs/bloques/mantenimiento-2026-12-22-menus-y-arreglos-visibles.md`.
+
 **Auditoría general, limpieza y lista de pendientes, 22/12/2026 (Claude Code).** Pedido del propietario.
 
 - **Informe:** `docs/diagnosticos/05-auditoria-general-y-pendientes-2026-12-22.md`, solo en el equipo del propietario. Trae todos los pendientes con responsable y prioridad.

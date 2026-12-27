@@ -39,6 +39,27 @@ interface Choice {
   readonly label: string;
 }
 
+/** Niveles de la GTC 45 con los que se calcula el riesgo. */
+const LEVEL_FIELDS = [
+  {
+    key: 'deficiency',
+    label: 'Nivel de deficiencia',
+    help: 'Qué tan mal controlado está el peligro (GTC 45).',
+    options: levelOptions(DEFICIENCY_LEVELS),
+  },
+  {
+    key: 'exposure',
+    label: 'Nivel de exposición',
+    help: 'Con qué frecuencia la persona está expuesta al peligro (GTC 45).',
+    options: levelOptions(EXPOSURE_LEVELS),
+  },
+  {
+    key: 'consequence',
+    label: 'Nivel de consecuencia',
+    options: levelOptions(CONSEQUENCE_LEVELS),
+  },
+];
+
 function hazardFields(
   processes: readonly Choice[],
   positions: readonly Choice[],
@@ -59,17 +80,16 @@ function hazardFields(
       options: sites,
     },
     { key: 'activity', label: 'Actividad o tarea' },
-    { key: 'hazard_class', label: 'Clase de peligro', options: optionsOf(HAZARD_CLASSES) },
+    {
+      key: 'hazard_class',
+      label: 'Clase de peligro',
+      help: 'Físico, químico, biológico, biomecánico, psicosocial, de seguridad o natural.',
+      options: optionsOf(HAZARD_CLASSES),
+    },
     { key: 'hazard', label: 'Descripción del peligro' },
     { key: 'effects', label: 'Efectos posibles' },
     { key: 'existing_controls', label: 'Controles existentes (opcional)' },
-    { key: 'deficiency', label: 'Nivel de deficiencia', options: levelOptions(DEFICIENCY_LEVELS) },
-    { key: 'exposure', label: 'Nivel de exposición', options: levelOptions(EXPOSURE_LEVELS) },
-    {
-      key: 'consequence',
-      label: 'Nivel de consecuencia',
-      options: levelOptions(CONSEQUENCE_LEVELS),
-    },
+    ...LEVEL_FIELDS,
     { key: 'proposed_controls', label: 'Controles propuestos (opcional)' },
     { key: 'review_on', label: 'Próxima revisión', type: 'date' as const },
   ];

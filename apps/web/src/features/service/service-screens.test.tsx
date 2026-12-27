@@ -42,18 +42,13 @@ function show(ui: ReactNode): void {
 }
 
 describe('parte de arriba de la bandeja (B22B)', () => {
-  it('muestra los tiquetes por vencer, la primera respuesta y las demás funciones', async () => {
+  it('muestra los tiquetes por vencer y la primera respuesta', async () => {
     const sent = serveService(SERVICE_AGENT);
     show(<TicketInbox />);
     const inbox = await screen.findByRole('region', { name: 'Bandeja de atención' });
     expect(await within(inbox).findAllByRole('link')).not.toHaveLength(0);
     expect(sent.some((request) => request.search.includes('view=at_risk'))).toBe(true);
     expect(screen.getByRole('region', { name: 'Primera respuesta' })).toBeVisible();
-    const also = screen.getByRole('region', { name: 'También en Servicio' });
-    expect(within(also).getByRole('link', { name: 'Acuerdos' })).toHaveAttribute(
-      'href',
-      '/app/servicio/acuerdos',
-    );
   });
 });
 
@@ -65,7 +60,6 @@ describe('bandeja', () => {
     expect(screen.getByText('Vencido')).toBeVisible();
     expect(screen.getByText('En garantía')).toBeVisible();
     expect(screen.getByText('Pedro Colaborador')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Garantías' })).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText('Vista'), 'overdue');
     await userEvent.selectOptions(screen.getByLabelText('Prioridad'), 'critical');
     await userEvent.type(screen.getByLabelText(/Buscar/u), 'reporte');

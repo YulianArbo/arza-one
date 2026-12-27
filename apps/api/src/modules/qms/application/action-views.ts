@@ -8,8 +8,7 @@ import {
 
 import type { QmsAction as QmsActionRow } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import type { CsvCell } from '../../../platform/export/csv.js';
-import { bogotaToday, toCalendarDate } from '../../core/index.js';
+import { bogotaToday, toCalendarDate, type ReportCell } from '../../core/index.js';
 import { dateOf, optionalRef, processRefs, refOf, userRefs } from './qms-support.js';
 
 // La fila de la bitácora de acciones (RE-SGC-002, decisión 10): cada acción con su origen, el
@@ -156,12 +155,6 @@ export async function actionViews(
   return rows.map((row) => actionView(row, refs));
 }
 
-function shownDate(date: string | null): string | null {
-  if (date === null) return null;
-  const [year, month, day] = date.split('-');
-  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`;
-}
-
 function verificationResult(action: QmsAction): string | null {
   if (action.status === 'effective') return 'Eficaz';
   if (action.status === 'ineffective') return 'No eficaz';
@@ -169,10 +162,10 @@ function verificationResult(action: QmsAction): string | null {
 }
 
 /** Una fila del archivo, en el orden de ACTION_LOG_COLUMNS. */
-export function actionLogRow(action: QmsAction): CsvCell[] {
+export function actionLogRow(action: QmsAction): ReportCell[] {
   return [
     action.code,
-    shownDate(action.opened_on),
+    action.opened_on,
     ACTION_ORIGINS[action.origin_type],
     action.origin?.code ?? null,
     action.process?.name ?? null,
@@ -181,11 +174,11 @@ export function actionLogRow(action: QmsAction): CsvCell[] {
     action.description,
     ACTION_TYPES[action.action_type],
     action.responsible.name,
-    shownDate(action.due_on),
-    shownDate(action.executed_on),
+    action.due_on,
+    action.executed_on,
     ACTION_STATUSES[action.status],
     action.verified_by?.name ?? null,
-    shownDate(action.verified_on),
+    action.verified_on,
     verificationResult(action),
     action.notes,
   ];

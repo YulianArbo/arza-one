@@ -74,6 +74,7 @@ function candidateView(
       position: positions.get(row.vacancy.positionId)?.name ?? 'Cargo no disponible',
     },
     source: row.source,
+    other_detail: row.otherDetail,
     stage: row.stage,
     applied_on: toCalendarDate(row.appliedOn),
     email: person?.email ?? null,

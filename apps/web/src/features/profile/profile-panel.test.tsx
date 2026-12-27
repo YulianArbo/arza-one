@@ -120,6 +120,10 @@ it('envía los cambios de contacto con la versión del expediente', async () => 
     personal_email: null,
     personal_phone: null,
     address: null,
+    municipality_code: null,
+    neighborhood: null,
+    zone: null,
+    rural_area: null,
     emergency_contact: null,
     relatives: [],
   };

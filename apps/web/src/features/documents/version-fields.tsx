@@ -101,6 +101,7 @@ function DataFields({ prefix, values, errors, onChange }: DataProps): JSX.Elemen
       <SelectField
         id={`${prefix}-clasificacion`}
         label="Clasificación"
+        help="Quién puede ver el documento. En caso de duda elija la más restringida."
         hint={classificationHint(values.classification)}
         value={values.classification}
         options={CLASSIFICATION_OPTIONS}

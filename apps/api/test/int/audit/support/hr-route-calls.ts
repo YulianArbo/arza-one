@@ -8,6 +8,7 @@ import { candidateFixture, registrationBody } from '../../hr/support/candidate-f
 import { hiringFixture, readyToSign } from '../../hr/support/hiring-fixture.js';
 import { pendingEmployee } from '../../hr/support/employee-fixture.js';
 import { availableFile, staffFixture } from '../../hr/support/people-fixture.js';
+import { riskCovered } from '../../hr/support/record-fixture.js';
 import { HR_CHANGE_ROUTE_CALLS } from './hr-change-route-calls.js';
 import { HR_CERTIFICATE_ROUTE_CALLS } from './hr-certificate-route-calls.js';
 import { HR_AMENDMENT_ROUTE_CALLS } from './hr-amendment-route-calls.js';
@@ -15,6 +16,7 @@ import { HR_CONTRACT_ROUTE_CALLS } from './hr-contract-route-calls.js';
 import { HR_FILE_ROUTE_CALLS } from './hr-file-route-calls.js';
 import { HR_PHOTO_ROUTE_CALLS } from './hr-photo-route-calls.js';
 import { HR_POSITION_ROUTE_CALLS } from './hr-position-route-calls.js';
+import { HR_RECORD_ROUTE_CALLS } from './hr-record-route-calls.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 
 /** La petición va dentro de un objeto: una función async que la devolviera sola la enviaría. */
@@ -74,6 +76,7 @@ async function activationCall(scenario: AccessScenario) {
       },
     });
   });
+  await riskCovered(scenario, recruiter, id);
   return {
     id,
     recruiter,
@@ -91,6 +94,7 @@ export const HR_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_CHANGE_ROUTE_CALLS,
   ...HR_CONTRACT_ROUTE_CALLS,
   ...HR_AMENDMENT_ROUTE_CALLS,
+  ...HR_RECORD_ROUTE_CALLS,
   'PUT /v1/hr/me/contact': async (scenario) => {
     const { worker } = await staffFixture(scenario, 'contacto-auditoria');
     const path = '/v1/hr/me/contact';

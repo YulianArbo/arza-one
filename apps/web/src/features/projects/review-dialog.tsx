@@ -193,6 +193,7 @@ function ReviewOutcome(props: {
       <TextInput
         id="revision-notas"
         label="Observaciones"
+        required={false}
         value={form.values.notes}
         onValue={(notes) => {
           form.set({ notes });

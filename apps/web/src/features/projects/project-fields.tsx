@@ -7,7 +7,7 @@ import {
   type ProjectMethodology,
   type ProjectType,
 } from '@arza/contracts';
-import { SelectField, TextareaField } from '@arza/ui';
+import { FormField, SelectField, TextareaField } from '@arza/ui';
 import type { JSX } from 'react';
 
 import type { SummaryField } from '../../components/form-summary';
@@ -30,6 +30,7 @@ const TEXTS: readonly TextFieldSpec<TextKey>[] = [
     field: 'budget_hours',
     id: 'proyecto-horas',
     label: 'Presupuesto de horas',
+    help: 'Las horas que se espera gastar en todo el proyecto. El tablero avisa cuando se acerca a ese límite.',
     hint: 'Con un decimal como máximo: 320 o 320,5.',
     decimal: true,
   },
@@ -38,6 +39,7 @@ const TEXTS: readonly TextFieldSpec<TextKey>[] = [
     field: 'budget_amount',
     id: 'proyecto-valor',
     label: 'Presupuesto en pesos',
+    required: false,
     hint: 'Sin puntos de miles: 12000000.50. Con contrato, vacío toma su valor.',
     decimal: true,
   },
@@ -46,7 +48,12 @@ const TEXTS: readonly TextFieldSpec<TextKey>[] = [
 export const DATA_FIELDS: readonly SummaryField[] = [
   ...TEXTS.slice(0, 1),
   { field: 'type', id: 'proyecto-tipo', label: 'Tipo' },
-  { field: 'methodology', id: 'proyecto-metodologia', label: 'Metodología' },
+  { field: 'other_detail', id: 'proyecto-otro-tipo', label: 'Otro tipo, ¿cuál?' },
+  {
+    field: 'methodology',
+    id: 'proyecto-metodologia',
+    label: 'Metodología',
+  },
   { field: 'description', id: 'proyecto-alcance', label: 'Alcance' },
   ...TEXTS.slice(1),
   { field: 'manager_id', id: 'proyecto-lider', label: 'Líder del proyecto' },
@@ -77,9 +84,21 @@ function Kind(props: FieldsProps): JSX.Element {
           props.set({ type: event.target.value as ProjectType });
         }}
       />
+      {props.values.type === 'other' ? (
+        <FormField
+          id="proyecto-otro-tipo"
+          label="Otro tipo, ¿cuál?"
+          value={props.values.otherDetail}
+          error={props.problems['other_detail'] ?? null}
+          onChange={(event) => {
+            props.set({ otherDetail: event.target.value });
+          }}
+        />
+      ) : null}
       <SelectField
         id="proyecto-metodologia"
         label="Metodología"
+        help="Cómo se organiza el trabajo. Si tiene dudas, consulte con el líder del proyecto."
         options={METHODOLOGY_OPTIONS}
         value={props.values.methodology}
         error={props.problems['methodology']}

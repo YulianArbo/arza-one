@@ -64,6 +64,7 @@ describe('agenda', () => {
       opportunity.version,
       {
         reason: 'OTHER',
+        note: 'Cambió de prioridades',
       },
     );
     const closed = await scenario.post('/v1/crm/activities', sales.session, {

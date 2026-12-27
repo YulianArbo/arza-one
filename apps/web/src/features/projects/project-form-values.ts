@@ -16,6 +16,7 @@ export interface ProjectValues {
   readonly partyId: string;
   readonly name: string;
   readonly type: ProjectType;
+  readonly otherDetail: string;
   readonly methodology: ProjectMethodology;
   readonly description: string;
   readonly startsOn: string;
@@ -30,6 +31,7 @@ export const EMPTY_VALUES: ProjectValues = {
   partyId: '',
   name: '',
   type: 'development',
+  otherDetail: '',
   methodology: 'scrum',
   description: '',
   startsOn: '',
@@ -64,6 +66,7 @@ export function valuesFromDetail(project: ProjectDetail): ProjectValues {
     partyId: project.party.id,
     name: project.name,
     type: project.type,
+    otherDetail: project.other_detail ?? '',
     methodology: project.methodology,
     description: project.description ?? '',
     startsOn: project.starts_on,
@@ -90,6 +93,7 @@ function dataBody(values: ProjectValues) {
   return {
     name: values.name.trim(),
     type: values.type,
+    other_detail: values.type === 'other' ? orNull(values.otherDetail) : null,
     methodology: values.methodology,
     description: orNull(values.description),
     starts_on: values.startsOn,

@@ -16,13 +16,18 @@ interface RegisteredCandidate {
 /** Registro idempotente solo con el aviso de selección: el de contactos se rechaza. */
 async function registeredCandidate(): Promise<RegisteredCandidate> {
   const recruiter = await scenario.person('seleccion', ['TALENTO_HUMANO']);
-  const body = await registrationBody(scenario);
+  const body: RegistrationBody = {
+    ...(await registrationBody(scenario)),
+    source: 'other',
+    other_detail: 'Feria del barrio',
+  };
   const key = crypto.randomUUID();
   const post = (input: object) =>
     scenario.post('/v1/hr/candidates', recruiter.session, input).set('Idempotency-Key', key);
   const wrongNotice = await contactNoticeId(scenario);
   const rejected = await post({ ...body, consent: { ...body.consent, notice_id: wrongNotice } });
   expect(rejected.status, rejected.text).toBe(422);
+  expect((await post({ ...body, other_detail: null })).status, '«Otro» dice cuál').toBe(422);
   const created = await post(body);
   expect(created.status, created.text).toBe(201);
   const result = hrCreatedResponseSchema.parse(created.body);
@@ -44,6 +49,7 @@ async function recordedConsent(context: RegisteredCandidate): Promise<void> {
     });
     return { consent, candidate, events };
   });
+  expect(records.candidate.otherDetail).toBe('Feria del barrio');
   expect(records.consent).toMatchObject({
     source: 'hr_candidate',
     partyId: records.candidate.partyId,

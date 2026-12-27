@@ -19,10 +19,11 @@ import { changesBetween } from '../../../platform/audit/audit-recorder.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { toCsv } from '../../../platform/export/csv.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
+import type { ExcelFile } from '../../../platform/http/excel-file.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
-import { bogotaToday, fromCalendarDate } from '../../core/index.js';
+import { bogotaToday, fromCalendarDate, reportColumns, reportFile } from '../../core/index.js';
+import { reportFormat } from '../../doc/index.js';
 import { activeCollaborators } from '../../iam/index.js';
 import { assertPlan, insertAction, NO_LINK, notifyAssigned } from './action-records.js';
 import { actionLogRow, actionViews } from './action-views.js';
@@ -118,23 +119,36 @@ export class Actions {
     });
   }
 
-  /** La bitácora en CSV para Excel, con la huella de la descarga en la auditoría. */
-  async export(
-    principal: Principal,
-    meta: RequestMeta,
-  ): Promise<{ readonly fileName: string; readonly content: string }> {
+  /** La bitácora en Excel, con la huella de la descarga en la auditoría. */
+  async export(principal: Principal, meta: RequestMeta): Promise<ExcelFile> {
     const actor = qmsActorOf(principal, this.clock.now(), meta);
     const actions = await this.list(principal, {});
-    const content = toCsv(ACTION_LOG_COLUMNS, actions.map(actionLogRow));
-    await this.database.withTenant(principal, async (tx) => {
+    return this.database.withTenant(principal, async (tx) => {
       await auditQms(tx, actor, {
         action: 'qms.action.export',
         entityType: 'qms_action',
         entityId: actor.tenantId,
         changes: { rows: actions.length },
       });
+      return reportFile(
+        tx,
+        { principal, meta, at: actor.at },
+        {
+          key: 'quality_actions',
+          filters: 'todas las acciones',
+          table: {
+            columns: reportColumns(ACTION_LOG_COLUMNS, {
+              'Fecha de apertura': 'date',
+              'Fecha compromiso': 'date',
+              'Fecha de ejecución': 'date',
+              'Fecha de verificación': 'date',
+            }),
+            rows: actions.map(actionLogRow),
+          },
+          format: await reportFormat(tx, 'quality_actions'),
+        },
+      );
     });
-    return { fileName: `bitacora-acciones-${bogotaToday(actor.at)}.csv`, content };
   }
 
   async create(

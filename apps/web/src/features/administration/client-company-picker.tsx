@@ -45,6 +45,7 @@ export function ClientCompanyPicker(props: {
       <FormField
         id={`${props.prefix}-buscar-empresa`}
         label="Buscar la empresa cliente"
+        required={false}
         type="search"
         value={search}
         onChange={(event) => {

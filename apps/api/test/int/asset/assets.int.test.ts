@@ -1,4 +1,3 @@
-import { ASSET_BOOK_COLUMNS } from '@arza/contracts';
 import type { Response } from 'supertest';
 import { describe, expect, it } from 'vitest';
 
@@ -6,6 +5,7 @@ import { assetsHeldBy } from '../../../src/modules/asset/index.js';
 import { createdId, versioned } from '../fin/support/ledger-steps.js';
 import { auditActions, errorCode, tenantScope } from '../iam/support/iam-fixtures.js';
 import { ASSETS, ASSIGNMENTS, AssetScenario, type AssetTeam } from './support/asset-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Criterios del B34: «Todo activo asignado tiene comodato firmado» y «El libro coincide con
 // RE-ADM-003». Quien administra registra el activo y lo asigna; la plataforma llena el CT-ADM-001,
@@ -37,14 +37,11 @@ async function expectPendingSignature(t: AssetTeam, assetId: string): Promise<vo
 }
 
 async function expectBookRow(t: AssetTeam, code: string): Promise<void> {
-  const response = await s.post(`${ASSETS}/book/export`, t.auditor.session, {});
-  expect(response.status, response.text).toBe(200);
-  expect(response.headers['content-type']).toContain('text/csv');
-  const lines = response.text.replace('﻿', '').trimEnd().split('\r\n');
-  expect(lines[0]).toBe(ASSET_BOOK_COLUMNS.join(';'));
-  const row = lines.find((line) => line.startsWith(`${code};`));
-  expect(row).toContain(';Asignado;');
-  expect(row).toMatch(/;CT-ADM-001-\d{4}-\d{4};$/u);
+  const book = await excelOf(s.post(`${ASSETS}/book/export`, t.auditor.session, {}));
+  expect(book.fileName).toMatch(/^RE-ADM-003-libro-auxiliar-de-activos-fijos-/u);
+  const row = book.rows.find((cells) => cells[1] === code);
+  expect(row).toContain('Asignado');
+  expect(row?.[14]).toMatch(/^CT-ADM-001-\d{4}-\d{4}$/u);
 }
 
 describe('asignación en comodato con contrato firmado (CT-ADM-001)', () => {

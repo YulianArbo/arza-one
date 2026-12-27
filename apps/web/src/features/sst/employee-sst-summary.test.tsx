@@ -30,6 +30,8 @@ function summary(medical: boolean): SstEmployeeSummary {
     ppe: MY_SST.position_ppe,
     induction: { due_on: '2026-12-15', done_on: '2026-12-09', has_support: true },
     medical: {
+      kind: 'periodic',
+      provider: 'IPS ficticia',
       last_exam_on: '2026-11-01',
       next_due_on: '2026-12-01',
       due_soon: true,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { funnelCsv } from './funnel-csv.js';
+import { funnelTable } from './funnel-table.js';
 import { funnelReport, type FunnelOpportunity } from './funnel.js';
 import { moneyText, percent, sumMoney, weightedValue } from './money.js';
 
@@ -131,12 +131,22 @@ describe('informe del embudo', () => {
 describe('RE-COM-001 en CSV', () => {
   it('va con punto y coma, fechas dd/mm/aaaa y pesos con coma decimal (entre comillas)', () => {
     const report = funnelReport(SAMPLE, { count: 4, converted: 1 }, new Date());
-    const lines = funnelCsv(report).replace('﻿', '').split('\r\n');
-    expect(lines[0]).toBe(
-      'Código;Fecha de creación;Cliente;Oportunidad;Etapa;Valor estimado;Probabilidad (%);Valor ponderado;Fecha esperada de cierre;Responsable;Estado;Motivo de pérdida;Fecha de cierre',
-    );
-    expect(lines[4]).toBe(
-      'OPO-2026-0004;01/10/2026;Andina S.A.S.;Portal de clientes;Perdida;"300000,10";0;"0,00";15/12/2026;Ana Gómez;Perdida;Precio;21/10/2026',
-    );
+    const { columns, rows } = funnelTable(report);
+    expect(columns.map(({ header }) => header)).toHaveLength(rows[3]?.length ?? 0);
+    expect(rows[3]).toEqual([
+      'OPO-2026-0004',
+      '2026-10-01',
+      'Andina S.A.S.',
+      'Portal de clientes',
+      'Perdida',
+      '300000.10',
+      '0',
+      '0.00',
+      '2026-12-15',
+      'Ana Gómez',
+      'Perdida',
+      'Precio',
+      '2026-10-21',
+    ]);
   });
 });

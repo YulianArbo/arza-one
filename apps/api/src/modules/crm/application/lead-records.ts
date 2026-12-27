@@ -52,6 +52,7 @@ export function leadAudit(lead: CrmLead): AuditValues {
     code: lead.code,
     status: lead.status,
     source: lead.source,
+    other_detail: lead.otherDetail,
     campaign_id: lead.campaignId,
     owner_id: lead.ownerId,
     company_name: lead.companyName,

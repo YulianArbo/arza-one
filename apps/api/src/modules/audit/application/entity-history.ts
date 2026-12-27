@@ -16,9 +16,15 @@ interface EntityHistoryPage {
 export async function entityHistory(
   tx: TenantTransaction,
   entityIds: readonly string[],
-  page: { readonly limit: number; readonly cursor?: string | undefined },
+  page: {
+    readonly limit: number;
+    readonly cursor?: string | undefined;
+    /** Solo los eventos de esa acción. */
+    readonly action?: string;
+  },
 ): Promise<EntityHistoryPage> {
-  const where = { entityId: { in: [...entityIds] } };
+  const { action } = page;
+  const where = { entityId: { in: [...entityIds] }, ...(action === undefined ? {} : { action }) };
   const { rows, nextCursor } = await listAuditEvents(tx, where, page);
   return { events: await auditEventViews(tx, rows), nextCursor };
 }

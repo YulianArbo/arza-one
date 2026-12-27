@@ -1,4 +1,5 @@
 import { refreshAiIndex } from '@arza/api/ai';
+import { remindTaxParameters } from '@arza/api/fin';
 import { JOBS } from '@arza/api/platform';
 import {
   expireRecruitmentData,
@@ -171,6 +172,7 @@ function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
     [JOBS.astLoanWork.name, withoutData(async () => processLoanWork(deps))],
     ...talentHandlers(deps),
     [JOBS.sstDailyWork.name, withoutData(async () => runSstDailyWork(deps))],
+    [JOBS.finParameterReminder.name, withoutData(async () => remindTaxParameters(deps))],
     [JOBS.qmsDailyWork.name, withoutData(async () => runQmsDailyWork(deps))],
     [
       JOBS.qmsIndicatorWork.name,

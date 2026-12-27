@@ -29,6 +29,7 @@ const VALUES: ContractValues = {
   forma_pago: 'contado',
   fecha_inicio: '01/11/2026',
   fecha_fin: '31/10/2027',
+  plazo_pago: '30',
   cotizacion: 'COT-2026-0001 versión 1',
 };
 

@@ -12,6 +12,7 @@ import {
   serveCrm,
 } from '../../test-support/crm-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
+import { downloadReport } from '../../test-support/report-export';
 import { ActivityAgenda } from './activity-agenda';
 import { FunnelReportPanel } from './funnel-report';
 import { OpportunityDetailPanel } from './opportunity-detail';
@@ -149,7 +150,7 @@ describe('informe: pérdidas y descarga con periodo', () => {
     await userEvent.type(screen.getByLabelText('Creadas desde'), '2026-10-01');
     await userEvent.type(screen.getByLabelText('Hasta'), '2026-10-31');
     await userEvent.click(screen.getByRole('button', { name: 'Ver' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar RE-COM-001 (CSV)' }));
+    await downloadReport();
     await vi.waitFor(() => {
       const download = sent.find((r) => r.path.endsWith('/funnel/export'));
       expect(download?.body).toEqual({ from: '2026-10-01', to: '2026-10-31' });

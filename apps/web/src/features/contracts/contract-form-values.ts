@@ -1,9 +1,11 @@
 import {
   createContractRequestSchema,
+  particularsProblems,
   updateContractRequestSchema,
   type ContractClauseRequest,
   type ContractDetail,
   type ContractOptions,
+  type ContractParticulars,
   type ContractRenewal,
 } from '@arza/contracts';
 import type { z } from 'zod';
@@ -24,6 +26,9 @@ export interface ContractValues {
   readonly renewal: ContractRenewal;
   readonly signerName: string;
   readonly signerDocument: string;
+  readonly companySignerId: string;
+  /** La ficha del formato oficial; vacía en los demás. */
+  readonly particulars: ContractParticulars;
 }
 
 export const EMPTY_VALUES: ContractValues = {
@@ -39,6 +44,8 @@ export const EMPTY_VALUES: ContractValues = {
   renewal: 'by_agreement',
   signerName: '',
   signerDocument: '',
+  companySignerId: '',
+  particulars: {},
 };
 
 /** El asistente lleno con la cotización aceptada, si se abrió desde ella. */
@@ -69,6 +76,8 @@ export function valuesFromDetail(contract: ContractDetail): ContractValues {
     renewal: contract.renewal,
     signerName: contract.client_signer_name,
     signerDocument: contract.client_signer_document,
+    companySignerId: contract.company_signer_id ?? '',
+    particulars: contract.particulars,
   };
 }
 
@@ -89,6 +98,8 @@ function dataBody(values: ContractValues) {
     responsible_id: null,
     client_signer_name: values.signerName.trim(),
     client_signer_document: values.signerDocument.trim(),
+    company_signer_id: orNull(values.companySignerId),
+    particulars: values.particulars,
   };
 }
 
@@ -125,9 +136,26 @@ function problemsOf(result: z.ZodSafeParseResult<unknown>): Record<string, strin
   return problems;
 }
 
+/** El formato oficial exige su ficha y quién representa a la empresa. */
+function officialProblems(values: ContractValues, code: string | null): Record<string, string> {
+  if (code === null) return {};
+  return {
+    ...particularsProblems(code, values.particulars),
+    ...(values.companySignerId === '' && {
+      company_signer_id: 'Elija quién firma por la empresa.',
+    }),
+  };
+}
+
 /** Lo que falta o está mal antes de generar el contrato; vacío si está listo. */
-export function createProblems(values: ContractValues): Record<string, string> {
-  const problems = problemsOf(createContractRequestSchema.safeParse(createBody(values)));
+export function createProblems(
+  values: ContractValues,
+  officialCode: string | null = null,
+): Record<string, string> {
+  const problems = {
+    ...problemsOf(createContractRequestSchema.safeParse(createBody(values))),
+    ...officialProblems(values, officialCode),
+  };
   if (values.endsOn !== '' && values.startsOn !== '' && values.endsOn < values.startsOn) {
     problems['ends_on'] ??= 'Debe ser igual o posterior a la fecha de inicio.';
   }
@@ -137,8 +165,12 @@ export function createProblems(values: ContractValues): Record<string, string> {
 export function updateProblems(
   values: ContractValues,
   clauses: readonly ContractClauseRequest[],
+  officialCode: string | null = null,
 ): Record<string, string> {
-  return problemsOf(updateContractRequestSchema.safeParse(updateBody(values, clauses)));
+  return {
+    ...problemsOf(updateContractRequestSchema.safeParse(updateBody(values, clauses))),
+    ...officialProblems(values, officialCode),
+  };
 }
 
 /** Una cláusula mientras se edita: si no se tocó, va sin texto y la API usa el de la biblioteca. */

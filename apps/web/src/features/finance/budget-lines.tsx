@@ -46,7 +46,12 @@ const FIELDS = [
   { field: 'cost_center_id', id: 'line-center', label: 'Centro de costo' },
   { field: 'category', id: 'line-category', label: 'Rubro' },
   { field: 'month', id: 'line-month', label: 'Mes' },
-  { field: 'planned', id: 'line-planned', label: 'Valor planeado' },
+  {
+    field: 'planned',
+    id: 'line-planned',
+    label: 'Valor planeado',
+    help: 'Lo que se espera gastar o recibir en ese mes y rubro, en pesos y sin puntos de miles.',
+  },
 ];
 
 type LineInput = ReplaceBudgetLines['lines'][number];

@@ -19,6 +19,13 @@
 1. Entre a Terceros › Nuevo, tipo «Persona».
 2. Registre la autorización de tratamiento de datos con su finalidad: es obligatoria.
 
+### Registrar la ubicación
+
+1. Elija el departamento y el municipio. Escriba parte del nombre para encontrarlos.
+2. Si la ciudad publica su lista, elija la localidad o comuna y el barrio. Si el barrio no aparece, escríbalo.
+3. Si la dirección es rural, escriba la vereda en lugar del barrio.
+4. Si es de otro país, elija «Fuera de Colombia» y escriba la ciudad.
+
 ### Agregar una cuenta bancaria
 
 1. En la ficha del tercero, pestaña de cuentas, agregue la cuenta.

@@ -12,9 +12,9 @@ import {
   Patch,
   Post,
   Query,
-  Res,
+  type StreamableFile,
 } from '@nestjs/common';
-import { ApiOperation, ApiProduces, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   addIncidentMeasureSchema,
   closePrivacyIncidentSchema,
@@ -30,11 +30,11 @@ import {
   reportPrivacyIncidentSchema,
   updatePrivacyIncidentSchema,
 } from '@arza/contracts';
-import type { Response } from 'express';
 import { createZodDto, ZodResponse } from 'nestjs-zod';
 
 import { RequirePermission } from '../../../platform/access/access.decorators.js';
 import { CurrentPrincipal, type Principal } from '../../../platform/access/principal.js';
+import { ApiExcelFile, excelResponse } from '../../../platform/http/excel-file.js';
 import { versionFromIfMatch } from '../../../platform/http/if-match.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiPermissionErrors } from '../../../platform/openapi/api-common-errors.js';
@@ -112,22 +112,17 @@ export class PrivacyIncidentsController {
 
   @Post('export')
   @HttpCode(HttpStatus.OK)
-  @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Cache-Control', 'no-store')
   @ApiOperation({
-    summary: 'Descargar el registro de incidentes y reportes en CSV',
-    description: 'Separado por punto y coma para Excel. Queda en la auditoría.',
+    summary: 'Descargar el registro de incidentes y reportes en Excel',
+    description: 'Queda en la auditoría.',
   })
-  @ApiProduces('text/csv')
-  @ApiResponse({ status: HttpStatus.OK, description: 'Archivo CSV en UTF-8' })
+  @ApiExcelFile()
   async exportRegister(
     @CurrentPrincipal() principal: Principal,
     @Meta() meta: RequestMeta,
-    @Res({ passthrough: true }) response: Response,
-  ): Promise<string> {
-    const file = await this.reports.incidentsCsv(principal, meta);
-    response.attachment(file.fileName);
-    return file.content;
+  ): Promise<StreamableFile> {
+    return excelResponse(await this.reports.incidentsFile(principal, meta));
   }
 
   @Get(':id')

@@ -4,6 +4,8 @@ import { FILE_ERROR_CODES } from '@arza/contracts';
 import { Badge, Button, Label } from '@arza/ui';
 import { useEffect, useId, useState, type JSX } from 'react';
 
+import { useMutation } from '@tanstack/react-query';
+
 import { ApiError } from '../../lib/api/api-error';
 import { FormError } from '../access/form-alert';
 import {
@@ -13,8 +15,10 @@ import {
   formatSize,
   uploadProblem,
 } from '../files/labels';
+import { useFileSender } from '../files/send-file';
+import { UploadProgress } from '../files/upload-progress';
 import { SOURCE_ACCEPT, SOURCE_HINT, isSourceType } from './labels';
-import { useSourceFile, useUploadSource } from './queries';
+import { useSourceFile } from './queries';
 
 // Archivo fuente de una versión (B18): se sube por el enlace temporal de B14, pasa por el antivirus
 // y solo cuando queda disponible se puede guardar la versión.
@@ -57,7 +61,8 @@ function useSourceUpload(onChange: (fileId: string | null) => void) {
   const [chosen, setChosen] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [uploadedId, setUploadedId] = useState<string | null>(null);
-  const upload = useUploadSource();
+  const { progress, send: sendFile } = useFileSender('/v1/files');
+  const upload = useMutation({ mutationFn: sendFile });
   const status = useSourceFile(uploadedId).data?.status;
   useEffect(() => {
     if (uploadedId !== null) onChange(status === 'available' ? uploadedId : null);
@@ -73,7 +78,7 @@ function useSourceUpload(onChange: (fileId: string | null) => void) {
     if (chosen === null || problem !== null) return;
     upload.mutate(chosen, { onSuccess: setUploadedId });
   };
-  return { chosen, problem, uploadedId, upload, choose, send };
+  return { chosen, problem, uploadedId, upload, progress, choose, send };
 }
 
 function ChosenFile(props: {
@@ -110,6 +115,7 @@ function UploadMessages({
           onSend={state.send}
         />
       )}
+      <UploadProgress percent={state.progress} />
       {state.problem === null ? null : (
         <FormError error={new ApiError(FILE_ERROR_CODES.typeNotAllowed, state.problem, 0)} />
       )}

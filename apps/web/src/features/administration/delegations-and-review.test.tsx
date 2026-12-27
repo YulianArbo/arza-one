@@ -12,6 +12,7 @@ import {
   summary,
 } from '../../test-support/admin-fixtures';
 import { SESSION, json, mockApi, noContent, renderWithApi } from '../../test-support/fake-api';
+import { downloadReport } from '../../test-support/report-export';
 import { RequireSession } from '../session/session-provider';
 import { AccessReviewPanel } from './access-review';
 import { DelegationsPanel } from './delegations-panel';
@@ -198,16 +199,16 @@ describe('informe de revisión de accesos', () => {
     expect(screen.getByText('Activo', { selector: 'span' })).toBeVisible();
   });
 
-  it('descarga el informe en CSV', async () => {
+  it('descarga el informe en Excel', async () => {
     const sent = serveReview({
       'POST /v1/access-review/export': () =>
         new Response('Nombre;Correo', {
-          headers: { 'content-disposition': 'attachment; filename="revision-de-accesos.csv"' },
+          headers: { 'content-disposition': 'attachment; filename="revision-de-accesos.xlsx"' },
         }),
     });
     renderReview();
-    await userEvent.click(await screen.findByRole('button', { name: 'Descargar CSV' }));
-    expect(await screen.findByText(/revision-de-accesos.csv/)).toBeVisible();
+    await downloadReport();
+    expect(await screen.findByText(/revision-de-accesos.xlsx/)).toBeVisible();
     expect(sent.some((r) => r.path === '/v1/access-review/export')).toBe(true);
   });
 });

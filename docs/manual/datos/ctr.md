@@ -60,9 +60,9 @@ Disparador `ctr_clause_library_keep`: el texto de una versión aprobada no cambi
 | Columna (`ctr_templates`) | Tipo    | Nulo | Regla                                                         |
 | ------------------------- | ------- | ---- | ------------------------------------------------------------- |
 | `id`, `tenant_id`         | uuid    | No   | Llave primaria y empresa                                      |
-| `code`                    | text    | No   | `CT-COM-001` … `OS-COM-001`; único por empresa                |
+| `code`                    | text    | No   | `CT-COM-001`, `CT-DG-001` … `OS-COM-001`; único por empresa   |
 | `name`                    | text    | No   | 3 a 160 letras                                                |
-| `kind`                    | text    | No   | `contract`, `nda` (confidencialidad) o `service_order`        |
+| `kind`                    | text    | No   | `contract`, `nda`, `service_order`, `provider` (contratista) o `data_transfer` (datos personales) |
 | `format_version`          | text    | No   | Versión del formato del SGC: `01`                             |
 | `is_active`               | boolean | No   | Solo una activa se usa en el asistente                        |
 
@@ -75,6 +75,19 @@ Disparador `ctr_clause_library_keep`: el texto de una versión aprobada no cambi
 
 Semilla (`seedContracts`): las cuatro plantillas con 28 cláusulas, todas «por validar por el
 asesor jurídico». La cláusula `firma-electronica` es obligatoria en todas (numeral 19.4).
+
+### Formatos oficiales (B52, etapa 4)
+
+`pnpm contratos:cargar-oficiales` reemplaza las cláusulas de una plantilla por las del documento
+aprobado. Las llaves llevan el código y el número: `ct-com-001-01`. Una plantilla con esas llaves
+es oficial. Las cláusulas anteriores quedan borradas lógicamente, por eso `position` y `clause_key`
+son únicas solo entre las vigentes. No se carga si hay borradores o contratos en revisión.
+
+- El contrato oficial exige que Calidad haya publicado la plantilla de Word con el mismo código.
+- Sus datos propios (la ficha) y quién firma por la empresa van en `variable_values`.
+- Las cláusulas oficiales conservan su orden; las agregadas van después de la última.
+- El worker llena el Word publicado. Si Calidad lo retira, el PDF espera hasta que publique otro.
+- Al enviar a firma, por la empresa firma la misma persona que está impresa.
 
 ## ctr_contracts · Contratos y órdenes de servicio
 
@@ -90,7 +103,7 @@ firma electrónica (B25); una prórroga firmada devuelve el contrato a `active`.
 | `template_id`                                   | uuid          | No    | Plantilla (llave a `ctr_templates`)                                   |
 | `party_id`, `quote_id`                          | uuid          | No/Sí | Cliente y cotización aceptada de origen, por identificador            |
 | `title`, `object`                               | text          | No    | 3 a 160 y 10 a 4000 letras                                            |
-| `value`                                         | numeric(18,2) | Sí    | Obligatorio salvo en un acuerdo de confidencialidad                   |
+| `value`                                         | numeric(18,2) | Sí    | Obligatorio salvo en acuerdos de confidencialidad o de datos          |
 | `payment_terms`                                 | text          | Sí    | 3 a 1000 letras                                                       |
 | `starts_on`, `ends_on`                          | date          | No    | El fin no antes del inicio                                            |
 | `renewal`                                       | text          | No    | `none`, `automatic` o `by_agreement`                                  |
@@ -112,7 +125,7 @@ firma electrónica (B25); una prórroga firmada devuelve el contrato a `active`.
 `(tenant_id, quote_id)`, `(tenant_id, responsible_id)` y `(tenant_id, created_at)`.
 
 Restricciones `ctr_contracts_*_check`: código según el tipo, fechas en orden, valor salvo en
-confidencialidad, aprobado con decisión y PDF, vigente con copia firmada y terminado con fecha y
+confidencialidad y datos personales, aprobado con decisión y PDF, vigente con copia firmada y terminado con fecha y
 motivo. Disparador `ctr_contracts_keep`: **fuera de borrador el contenido no cambia**; la fecha de
 fin y el valor solo cambian sobre un contrato vigente (por un otrosí o una prórroga firmados); el
 PDF aprobado no se reemplaza y uno terminado no cambia nada más.

@@ -169,6 +169,7 @@ function ContractAndStatus({ values, errors, onChange, creating }: FieldsProps):
       <SelectField
         id="encargado-contrato"
         label="Contrato de transmisión"
+        required={false}
         hint="Súbalo antes en Archivos. Sin contrato, el encargado queda con la alerta."
         options={contracts}
         value={values.contractFileId}

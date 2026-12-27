@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { useState, type JSX } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { FormField } from './form-field.js';
+import { SearchSelectField } from './search-select-field.js';
 import { SelectField } from './select-field.js';
 import { TextareaField } from './textarea-field.js';
 
@@ -67,5 +69,82 @@ describe('lista desplegable con etiqueta (16.6)', () => {
     const select = screen.getByLabelText('Sede');
     expect(select).toHaveAccessibleDescription('Donde trabaja Elija una');
     expect(select).toHaveAttribute('aria-invalid', 'true');
+  });
+});
+
+describe('campos obligatorios y globo de ayuda', () => {
+  it('marca el obligatorio y deja sin marca el opcional y el filtro', () => {
+    render(
+      <>
+        <FormField id="a" label="Nombre" />
+        <FormField id="b" label="Correo (opcional)" />
+        <FormField id="c" label="Buscar" required={false} />
+      </>,
+    );
+    expect(screen.getByLabelText('Nombre')).toBeRequired();
+    expect(screen.getByText('Nombre')).toHaveAttribute('data-required');
+    expect(screen.getByLabelText('Correo (opcional)')).not.toBeRequired();
+    expect(screen.getByLabelText('Buscar')).not.toBeRequired();
+  });
+
+  it('el globo explica qué escribir', async () => {
+    render(<FormField id="nit" label="NIT" help="Lo encuentra en el RUT." />);
+    await userEvent.click(screen.getByRole('button', { name: 'Ayuda', description: /NIT/u }));
+    expect(screen.getByText('Lo encuentra en el RUT.')).toBeVisible();
+  });
+});
+
+const CITIES = [
+  { value: '11001', label: 'Bogotá, D. C.' },
+  { value: '08001', label: 'Barranquilla' },
+  { value: '68081', label: 'Barrancabermeja' },
+];
+
+function City({ allowText }: { readonly allowText?: boolean }): JSX.Element {
+  const [value, setValue] = useState('');
+  return (
+    <>
+      <SearchSelectField
+        id="ciudad"
+        label="Municipio"
+        options={CITIES}
+        value={value}
+        onValueChange={setValue}
+        allowText={allowText}
+      />
+      <output>{value}</output>
+    </>
+  );
+}
+
+describe('lista con buscador', () => {
+  it('encuentra sin tildes y elige con el teclado', async () => {
+    render(<City />);
+    const input = screen.getByRole('combobox', { name: 'Municipio' });
+    await userEvent.type(input, 'bogota');
+    expect(screen.getAllByRole('option')).toHaveLength(1);
+    await userEvent.keyboard('{Enter}');
+    expect(input).toHaveValue('Bogotá, D. C.');
+    expect(screen.getByRole('status')).toHaveTextContent('11001');
+  });
+
+  it('elige con el mouse y descarta lo que no está en la lista', async () => {
+    render(<City />);
+    const input = screen.getByRole('combobox', { name: 'Municipio' });
+    await userEvent.type(input, 'barran');
+    await userEvent.click(screen.getByRole('option', { name: 'Barranquilla' }));
+    expect(screen.getByRole('status')).toHaveTextContent('08001');
+    await userEvent.type(input, 'zzz');
+    expect(screen.getByText('No está en la lista.')).toBeVisible();
+    await userEvent.tab();
+    expect(input).toHaveValue('Barranquilla');
+  });
+
+  it('guarda el texto escrito cuando se permite', async () => {
+    render(<City allowText />);
+    await userEvent.type(screen.getByRole('combobox', { name: 'Municipio' }), 'Villa Nueva');
+    await userEvent.tab();
+    expect(screen.getByRole('status')).toHaveTextContent('Villa Nueva');
+    expect(screen.getByRole('combobox')).toHaveValue('Villa Nueva');
   });
 });

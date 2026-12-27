@@ -13,6 +13,17 @@
 1. Desde una cotización aceptada, cree el contrato con la plantilla.
 2. Revise las cláusulas: las que cambien quedan marcadas para aprobación.
 
+### Usar un formato oficial
+
+1. Elija la plantilla y llene la ficha del formato. Las cláusulas aprobadas ya vienen cargadas.
+2. Escriba el valor sin IVA cuando el campo lo pida.
+3. Escoja quién firma por la empresa: es la persona que sale impresa y la que debe firmar.
+
+### Consultar los contratos laborales
+
+1. Entre a Contratos › Contratos laborales. Solo la Dirección y Talento humano ven esta opción.
+2. La lista no muestra salarios. Cada fila abre la ficha de la persona.
+
 ### Enviar a firma
 
 1. Con el contrato aprobado, envíelo a firma.

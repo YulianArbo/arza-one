@@ -133,6 +133,7 @@ async function eraseCandidate(
     data: {
       erasedAt: scope.at,
       resumeFileId: null,
+      otherDetail: null,
       discardReason: 'Datos de selección eliminados',
     },
   });

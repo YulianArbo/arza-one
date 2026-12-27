@@ -56,22 +56,46 @@ function parameterOf(key: string, value: Prisma.InputJsonObject, validFrom: stri
   };
 }
 
+function sourceOf(seed: SeedCatalog) {
+  if (seed.source === undefined) return { source: null, sourceDate: null };
+  return { source: seed.source.name, sourceDate: fromCalendarDate(seed.source.date) };
+}
+
+function isNewer(before: Date | null, after: Date | null): boolean {
+  return after !== null && (before === null || after > before);
+}
+
 /** Crea el catálogo con sus opciones; si ya existe, agrega solo las opciones que le faltan. */
 function catalogOf(seed: SeedCatalog): SeedStep {
   return async (tx, tenantId) => {
     const existing = await tx.catalog.findFirst({ where: { key: seed.key } });
+    const origin = sourceOf(seed);
     const catalog =
       existing ??
       (await tx.catalog.create({
-        data: { tenantId, key: seed.key, name: seed.name, description: seed.description },
+        data: {
+          tenantId,
+          key: seed.key,
+          name: seed.name,
+          description: seed.description,
+          ...origin,
+        },
       }));
+    const updated = isNewer(catalog.sourceDate, origin.sourceDate);
+    if (updated) await tx.catalog.update({ where: { id: catalog.id }, data: origin });
     const known = new Set(
       (await tx.catalogItem.findMany({ where: { catalogId: catalog.id } })).map((i) => i.code),
     );
     const missing = seed.items
-      .map(([code, label], index) => ({ code, label, sortOrder: (index + 1) * 10 }))
+      .map(([code, label, details], index) => ({
+        code,
+        label,
+        sortOrder: (index + 1) * 10,
+        ...(details === undefined ? {} : { details }),
+      }))
       .filter((item) => !known.has(item.code));
-    if (missing.length === 0) return null;
+    if (missing.length === 0)
+      return updated ? { catalog: seed.key, source: seed.source?.date ?? null } : null;
     await tx.catalogItem.createMany({
       data: missing.map((item) => ({ tenantId, catalogId: catalog.id, ...item })),
     });

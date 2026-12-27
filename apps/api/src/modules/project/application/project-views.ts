@@ -108,6 +108,17 @@ export interface ProjectParts {
   readonly can: ProjectDetail['can'];
 }
 
+function controlView(project: PrjProject, seeMoney: boolean): ProjectDetail['control'] {
+  return {
+    hour_cost: seeMoney && project.hourCost !== null ? project.hourCost.toFixed(2) : null,
+    respond_days: project.respondDays,
+    tacit_acceptance: project.tacitAcceptance,
+    tacit_clause: project.tacitClause,
+    closing_note: project.closingNote,
+    closed_at: project.closedAt?.toISOString() ?? null,
+  };
+}
+
 export function detailView(
   project: PrjProject,
   context: ProjectContext,
@@ -117,6 +128,7 @@ export function detailView(
   return {
     ...summaryView(project, context),
     type: projectTypeSchema.parse(project.type),
+    other_detail: project.otherDetail,
     methodology: projectMethodologySchema.parse(project.methodology),
     description: project.description,
     budget_hours: project.budgetHours.toNumber(),
@@ -136,15 +148,7 @@ export function detailView(
     milestones: parts.milestones.map(milestoneView),
     sprints: parts.sprints.map(({ sprint, items }) => sprintView(sprint, items)),
     links: parts.links.map(linkView),
-    control: {
-      hour_cost:
-        parts.can.see_money && project.hourCost !== null ? project.hourCost.toFixed(2) : null,
-      respond_days: project.respondDays,
-      tacit_acceptance: project.tacitAcceptance,
-      tacit_clause: project.tacitClause,
-      closing_note: project.closingNote,
-      closed_at: project.closedAt?.toISOString() ?? null,
-    },
+    control: controlView(project, parts.can.see_money),
     can: parts.can,
   };
 }

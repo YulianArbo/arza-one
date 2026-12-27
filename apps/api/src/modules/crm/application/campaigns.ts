@@ -24,6 +24,7 @@ function columnsOf(input: CampaignRequest) {
   return {
     name: input.name,
     channel: input.channel,
+    otherDetail: input.other_detail,
     startsOn: fromCalendarDate(input.starts_on),
     endsOn: input.ends_on === null ? null : fromCalendarDate(input.ends_on),
     budget: input.budget,
@@ -34,6 +35,7 @@ function auditOf(campaign: CrmCampaign) {
   return {
     name: campaign.name,
     channel: campaign.channel,
+    other_detail: campaign.otherDetail,
     starts_on: toCalendarDate(campaign.startsOn),
     ends_on: campaign.endsOn === null ? null : toCalendarDate(campaign.endsOn),
     budget: campaign.budget === null ? null : moneyText(campaign.budget.toString()),

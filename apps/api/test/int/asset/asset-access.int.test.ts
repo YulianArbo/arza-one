@@ -38,13 +38,22 @@ describe('inventario de activos', () => {
     const zeroLife = s.assetBody({ useful_life_months: 0 });
     expectError(await keyed(s, t.manager, ASSETS, zeroLife), 422, 'VALIDATION_FAILED');
 
-    const id = await s.newAsset(t.manager, { category: 'software_license', serial: null });
+    const unnamed = s.assetBody({ category: 'other' });
+    expectError(await keyed(s, t.manager, ASSETS, unnamed), 422, 'VALIDATION_FAILED');
+
+    const other = { category: 'other', other_detail: 'Proyector', serial: null };
+    const id = await s.newAsset(t.manager, other);
+    expect((await s.assetDetail(t.manager, id)).asset.other_detail).toBe('Proyector');
     const renamed = s.assetBody({ name: 'Licencia de diseño', category: 'software_license' });
     const path = `${ASSETS}/${id}`;
     expect((await putVersioned(s, path, t.manager, renamed, 1)).status).toBe(204);
     expectError(await putVersioned(s, path, t.manager, renamed, 1), 409, 'VERSION_CONFLICT');
     const { asset } = await s.assetDetail(t.manager, id);
-    expect(asset).toMatchObject({ name: 'Licencia de diseño', version: 2 });
+    expect(asset).toMatchObject({
+      name: 'Licencia de diseño',
+      other_detail: null,
+      version: 2,
+    });
     expect(await auditActions(s.db, s.tenant.id, id)).toEqual([
       'asset.create:success',
       'asset.update:success',

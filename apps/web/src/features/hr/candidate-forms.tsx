@@ -25,6 +25,7 @@ import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { ConsentFields } from '../privacy/consent-fields';
 import { consentBody, EMPTY_CONSENT } from '../privacy/consent-values';
+import { orNull } from './hr-dialog';
 import { HrForm, type HrField } from './hr-form';
 import { ExtendRetention, TalentBankField } from './candidate-retention';
 import { PrepareHiring } from './hiring-form';
@@ -46,13 +47,18 @@ function candidateFields(vacancies: readonly Vacancy[]): readonly HrField[] {
       label: 'Origen',
       options: Object.entries(CANDIDATE_SOURCES).map(([value, label]) => ({ value, label })),
     },
+    {
+      key: 'other_detail',
+      label: 'Otro origen, ¿cuál?',
+      showWhen: { key: 'source', value: 'other' },
+    },
     { key: 'applied_on', label: 'Fecha de postulación', type: 'date', value: bogotaToday() },
     { key: 'first_name', label: 'Nombres' },
     { key: 'last_name', label: 'Apellidos' },
     { key: 'id_type', label: 'Código del tipo de documento', value: 'CC' },
     { key: 'id_number', label: 'Número de documento' },
     { key: 'email', label: 'Correo', type: 'email' },
-    { key: 'phone', label: 'Teléfono' },
+    { key: 'phone', label: 'Teléfono (opcional)' },
   ];
 }
 
@@ -62,10 +68,11 @@ function registrationBody(
   consent: Parameters<typeof consentBody>[0],
   talentBank: boolean,
 ) {
-  const { vacancy_id, source, applied_on, phone, ...person } = values;
+  const { vacancy_id, source, other_detail, applied_on, phone, ...person } = values;
   return {
     vacancy_id,
     source,
+    other_detail: orNull(other_detail),
     applied_on,
     person: { ...person, phone: phone === '' ? null : phone },
     talent_bank: talentBank,

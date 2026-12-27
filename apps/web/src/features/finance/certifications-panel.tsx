@@ -20,6 +20,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import {
   LedgerChoice,
@@ -58,6 +59,7 @@ export function CertificationsPanel(): JSX.Element {
       <PageHeader
         title="Certificación de costos"
         description="Horas aprobadas y valor certificado de los proyectos de desarrollo, por mes."
+        action={<ReportExport report="costs" />}
       />
       <NewRecord
         allowed={can('finance.cost_certification.manage')}

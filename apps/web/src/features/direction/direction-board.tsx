@@ -12,6 +12,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  FunnelBars,
+  HighlightCard,
   SimpleTable,
   TableCell,
   TableRow,
@@ -127,7 +129,37 @@ function FigureCard(props: {
   );
 }
 
-/** Las tarjetas de un tablero con la hora del corte. */
+/** Qué cifras se comparan en la gráfica de cada tablero: solo las de la misma unidad. */
+const CHARTS = {
+  executive: { title: 'Ventas, oportunidades y cartera', unit: 'pesos' },
+  compliance: { title: 'Qué requiere atención', unit: 'count' },
+} as const;
+
+/** Barras de mayor a menor; con menos de dos cifras no hay nada que comparar. */
+function BoardChart(props: {
+  readonly board: BoardKey;
+  readonly figures: readonly DashboardFigure[];
+}): JSX.Element | null {
+  const chart = CHARTS[props.board];
+  const steps = props.figures
+    // Cuántos administradores hay es un dato, no un pendiente.
+    .filter((figure) => figure.unit === chart.unit && figure.key !== 'platform_admins')
+    .filter((figure) => figure.allowed && figure.value !== null)
+    .map((figure) => ({
+      label: figure.label,
+      value: Math.max(0, Number(figure.value)),
+      display: figureValue(figure),
+    }))
+    .sort((left, right) => right.value - left.value);
+  if (steps.length < 2) return null;
+  return (
+    <HighlightCard title={chart.title}>
+      <FunnelBars title={chart.title} steps={steps} concept="Cifra" />
+    </HighlightCard>
+  );
+}
+
+/** Las tarjetas de un tablero, su gráfica y la hora del corte. */
 export function Board({ board }: { readonly board: BoardKey }): JSX.Element {
   const query = useDirectionQuery(`/v1/dashboards/${board}/data`, dashboardDataResponseSchema);
   return (
@@ -142,6 +174,7 @@ export function Board({ board }: { readonly board: BoardKey }): JSX.Element {
               <FigureCard key={figure.key} board={board} figure={figure} />
             ))}
           </div>
+          <BoardChart board={board} figures={data.figures} />
         </div>
       )}
     </QueryState>

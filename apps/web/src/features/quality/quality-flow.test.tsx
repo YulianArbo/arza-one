@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { MyQualityActions } from './my-quality';
 import {
@@ -132,16 +133,16 @@ it('agrega una acción correctiva, registra el plan y reabre la verificada', asy
   });
 });
 
-it('registra una acción de mejora y descarga la bitácora en CSV', async () => {
+it('registra una acción de mejora y descarga la bitácora en Excel', async () => {
   const createObjectURL = vi.fn(() => 'blob:bitacora');
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-  const csv = new Response('Código;Origen\r\n', {
-    headers: { 'Content-Disposition': 'attachment; filename="bitacora-acciones.csv"' },
+  const file = new Response('PK', {
+    headers: { 'Content-Disposition': 'attachment; filename="bitacora-acciones.xlsx"' },
   });
   const sent = serve({
     'GET /v1/qms/actions': () => json({ data: [EXECUTED_ACTION] }),
     'POST /v1/qms/actions': () => json({ id: QMS_ID(81), code: 'AC-2026-0010' }, 201),
-    'POST /v1/qms/actions/export': () => csv,
+    'POST /v1/qms/actions/export': () => file,
   });
   show(<QualityActions />);
   const dialog = await openDialog('Registrar acción de mejora');
@@ -156,8 +157,10 @@ it('registra una acción de mejora y descarga la bitácora en CSV', async () => 
       origin_id: null,
     });
   });
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar bitácora (CSV)' }));
-  expect(await screen.findByText('Descargamos bitacora-acciones.csv.')).toBeInTheDocument();
+  await downloadReport();
+  expect(
+    await screen.findByText('Descargamos el archivo bitacora-acciones.xlsx.'),
+  ).toBeInTheDocument();
   expect(createObjectURL).toHaveBeenCalledOnce();
 });
 

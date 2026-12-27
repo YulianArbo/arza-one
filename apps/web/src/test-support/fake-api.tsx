@@ -32,6 +32,48 @@ export function apiError(status: number, code: string, message: string): Respons
   return json({ error: { code, message, details: [], correlation_id: 'corr-1234' } }, status);
 }
 
+/** Subida con progreso (XMLHttpRequest): avisa el 50 % y responde lo que diga la API simulada. */
+class FakeUpload extends EventTarget {
+  readonly upload = new EventTarget();
+  withCredentials = false;
+  status = 0;
+  responseText = '';
+  private url = '';
+  private readonly headers: Record<string, string> = {};
+
+  open(_method: string, url: URL): void {
+    this.url = url.href;
+  }
+
+  setRequestHeader(name: string, value: string): void {
+    this.headers[name] = value;
+  }
+
+  getResponseHeader(): null {
+    return null;
+  }
+
+  send(body: Blob): void {
+    void this.respond(body);
+  }
+
+  private async respond(body: Blob): Promise<void> {
+    this.upload.dispatchEvent(new ProgressEvent('progress', { loaded: 50, total: 100 }));
+    try {
+      const response = await fetch(new URL(this.url), {
+        method: 'PUT',
+        headers: this.headers,
+        body,
+      });
+      this.status = response.status;
+      this.responseText = await response.text();
+      this.dispatchEvent(new Event('load'));
+    } catch {
+      this.dispatchEvent(new Event('error'));
+    }
+  }
+}
+
 /** Simula la API por «MÉTODO /ruta». Lo no previsto falla como si no hubiera conexión. */
 export function mockApi(routes: Record<string, Handler>): SentRequest[] {
   const sent: SentRequest[] = [];
@@ -54,6 +96,7 @@ export function mockApi(routes: Record<string, Handler>): SentRequest[] {
         : Promise.reject(new TypeError('sin conexión'));
     }),
   );
+  vi.stubGlobal('XMLHttpRequest', FakeUpload);
   return sent;
 }
 

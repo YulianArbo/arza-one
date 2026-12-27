@@ -20,11 +20,12 @@ const OBJECTIVE_ROWS = [1, 2, 3, 4] as const;
 
 function objectiveFields(): HrField[] {
   return OBJECTIVE_ROWS.flatMap((row) => [
-    { key: `title_${String(row)}`, label: `Objetivo ${String(row)}` },
+    { key: `title_${String(row)}`, label: `Objetivo ${String(row)}`, required: row === 1 },
     {
       key: `weight_${String(row)}`,
       label: `Peso del objetivo ${String(row)} (%)`,
       type: 'number' as const,
+      required: row === 1,
     },
   ]);
 }
@@ -38,11 +39,14 @@ function objectivesOf(values: Record<string, string>) {
   });
 }
 
-export function NewReview(props: { readonly employees: readonly HrRef[] }): JSX.Element | null {
+export function NewReview(props: {
+  /** El equipo directo del jefe; sin él, se busca entre todos los colaboradores activos. */
+  readonly employees?: readonly HrRef[];
+}): JSX.Element | null {
   const api = useApiClient();
   return (
     <HrDialogForm
-      allowed={props.employees.length > 0}
+      allowed={props.employees === undefined || props.employees.length > 0}
       label="Nueva evaluación"
       title="Fijar los objetivos de una evaluación"
       description="Escriba hasta cuatro objetivos; los pesos deben sumar 100 %."
@@ -50,7 +54,9 @@ export function NewReview(props: { readonly employees: readonly HrRef[] }): JSX.
         {
           key: 'employee_id',
           label: 'Colaborador',
-          options: props.employees.map(({ id, name }) => ({ value: id, label: name })),
+          ...(props.employees === undefined
+            ? { type: 'employee' as const }
+            : { options: props.employees.map(({ id, name }) => ({ value: id, label: name })) }),
         },
         { key: 'period', label: 'Periodo (por ejemplo 2026 o 2026-S2)' },
         ...objectiveFields(),

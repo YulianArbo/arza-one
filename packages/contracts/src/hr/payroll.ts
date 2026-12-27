@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { requireNoteForOther } from '../core/other-detail.js';
 import { moneySchema, periodSchema } from '../finance/money.js';
 import { hrRefSchema } from './selection.js';
 
@@ -95,15 +96,17 @@ export const payrollPeriodDetailResponseSchema = z.object({
 
 export const noveltyListResponseSchema = z.object({ data: z.array(payrollNoveltySchema) });
 
-export const registerNoveltySchema = z.strictObject({
-  period: periodSchema,
-  employee_id: idSchema,
-  concept: conceptCodeSchema,
-  quantity: noveltyQuantitySchema,
-  unit: noveltyUnitSchema,
-  amount: moneySchema.nullable().default(null).describe('Valor en pesos, si aplica'),
-  note: textSchema(1, 500).nullable().default(null),
-});
+export const registerNoveltySchema = z
+  .strictObject({
+    period: periodSchema,
+    employee_id: idSchema,
+    concept: conceptCodeSchema,
+    quantity: noveltyQuantitySchema,
+    unit: noveltyUnitSchema,
+    amount: moneySchema.nullable().default(null).describe('Valor en pesos, si aplica'),
+    note: textSchema(1, 500).nullable().default(null),
+  })
+  .superRefine(requireNoteForOther('concept', 'OTRO'));
 
 /** Mes de nómina, AAAA-MM. */
 export const payrollMonthSchema = periodSchema;

@@ -26,6 +26,7 @@ export const CONTRACT_PATHS = {
   contract: (id: string) => `${BASE}/${id}`,
   edit: (id: string) => `${BASE}/${id}/editar`,
   clauses: `${BASE}/clausulas`,
+  labor: `${BASE}/laborales`,
 } as const;
 
 export {

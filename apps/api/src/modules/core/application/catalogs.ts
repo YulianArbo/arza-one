@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type {
-  CatalogDetailResponse,
-  CatalogItem as CatalogItemView,
-  CatalogSummary,
-  CreateCatalogItemRequest,
-  UpdateCatalogItemRequest,
+import {
+  catalogItemDetailsSchema,
+  type CatalogDetailResponse,
+  type CatalogItem as CatalogItemView,
+  type CatalogSummary,
+  type CreateCatalogItemRequest,
+  type UpdateCatalogItemRequest,
 } from '@arza/contracts';
 
 import type { Catalog, CatalogItem } from '../../../generated/prisma/client.js';
@@ -15,6 +16,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { toCalendarDate } from '../domain/calendar-date.js';
 import { auditCore, type CoreActor } from './core-audit.js';
 import { codeTaken, recordNotFound } from './core-messages.js';
 import type { Versioned } from './records.js';
@@ -26,6 +28,7 @@ function itemView(item: CatalogItem): CatalogItemView {
     label: item.label,
     sort_order: item.sortOrder,
     is_active: item.isActive,
+    details: catalogItemDetailsSchema.nullable().parse(item.details),
     version: item.version,
   };
 }
@@ -40,6 +43,8 @@ function summaryOf(catalog: Catalog, itemCount: number): CatalogSummary {
     name: catalog.name,
     description: catalog.description,
     item_count: itemCount,
+    source: catalog.source,
+    source_date: catalog.sourceDate === null ? null : toCalendarDate(catalog.sourceDate),
   };
 }
 

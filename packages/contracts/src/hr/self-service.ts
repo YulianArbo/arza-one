@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
+import { locationFields } from '../core/locations.js';
 import { vacationBalanceSchema } from './absences.js';
-import { contractTypeSchema, hrRefSchema, workModeSchema } from './selection.js';
+import { contractTypeSchema } from './contract-dates.js';
+import { hrRefSchema, workModeSchema } from './selection.js';
 
 // Autoservicio del colaborador (B36, ficha 17.13 y numeral 15.4 «Propiedad»): en «Mi espacio» cada
 // persona ve sus datos laborales, su saldo de vacaciones, sus solicitudes, novedades, evaluaciones,
@@ -32,12 +34,13 @@ export const myEmploymentSchema = z.object({
 export const mySpaceResponseSchema = z.object({ employment: myEmploymentSchema.nullable() });
 
 const contactNameSchema = textSchema(2, 120);
-const personalPhoneSchema = textSchema(7, 30).regex(/^[+\d][\d ()-]+$/u);
+export const personalPhoneSchema = textSchema(7, 30).regex(/^[+\d][\d ()-]+$/u);
 
 export const employeeContactSchema = z.strictObject({
   personal_email: z.email().max(254).nullable(),
   personal_phone: personalPhoneSchema.nullable(),
   address: textSchema(3, 240).nullable(),
+  ...locationFields,
   emergency_contact: z
     .strictObject({
       name: contactNameSchema,

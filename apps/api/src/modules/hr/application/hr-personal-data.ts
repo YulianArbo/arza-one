@@ -1,7 +1,14 @@
+import {
+  DOCUMENT_SEX,
+  MARITAL_STATUS,
+  SOCIAL_SECURITY,
+  SOCIAL_SECURITY_KINDS,
+} from '@arza/contracts';
+
 import type { HrEmployee } from '../../../generated/prisma/client.js';
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { FieldCipher } from '../../../platform/crypto/field-cipher.js';
-import { bogotaToday, fromCalendarDate } from '../../core/index.js';
+import { bogotaToday, catalogLabels, fromCalendarDate, placeName } from '../../core/index.js';
 import { disposeAttachedFile } from '../../doc/index.js';
 import {
   outcomeFor,
@@ -10,6 +17,7 @@ import {
   type PersonalDataSource,
 } from '../../privacy/index.js';
 import { readEmployeeContact } from './employee-contact.js';
+import { readPersonal, readSection } from './employee-record-store.js';
 
 // Lo que Talento humano guarda de un titular, para Privacidad (B42, decisión 8). La historia
 // laboral de un colaborador se conserva por deber legal y queda bloqueada; las candidaturas que no
@@ -32,6 +40,59 @@ function discardedFor(candidate: { readonly stage: string }, at: Date) {
   return { ...reason, stage: 'discarded', discardedOn, retentionUntil };
 }
 
+/** Datos personales de la ficha (B52). */
+function recordData(cipher: FieldCipher, row: HrEmployee) {
+  const personal = readPersonal(cipher, row);
+  const sex = personal.sex === undefined ? null : DOCUMENT_SEX[personal.sex];
+  const marital = personal.marital_status ?? null;
+  const emergency = personal.emergency_contact ?? null;
+  return [
+    { label: 'Nacimiento', value: personal.birth_date ?? null },
+    { label: 'Sexo según el documento', value: sex },
+    { label: 'Nacionalidad', value: personal.nationality ?? null },
+    {
+      label: 'Municipio de residencia',
+      value: placeName(personal.municipality_code ?? '') ?? null,
+    },
+    { label: 'Barrio o vereda', value: personal.neighborhood ?? personal.rural_area ?? null },
+    { label: 'Contacto de emergencia', value: emergency === null ? null : emergency.name },
+    { label: 'Estado civil', value: marital === null ? null : MARITAL_STATUS[marital] },
+    {
+      label: 'Beneficiarios',
+      value: personal.beneficiaries?.map(({ name }) => name).join(', ') ?? null,
+    },
+  ];
+}
+
+/** Estudios, experiencia y seguridad social de la ficha (B52), en una línea cada uno. */
+async function sectionsData(
+  cipher: FieldCipher,
+  tx: Parameters<PersonalDataSource['collect']>[0],
+  row: HrEmployee,
+) {
+  const studies = (await readSection(tx, cipher, row, 'studies')).data;
+  const jobs = (await readSection(tx, cipher, row, 'experience')).data;
+  const references = (await readSection(tx, cipher, row, 'references')).data.references;
+  const social = (await readSection(tx, cipher, row, 'social_security')).data;
+  const entities = [];
+  for (const kind of SOCIAL_SECURITY_KINDS) {
+    const { label, catalog } = SOCIAL_SECURITY[kind];
+    const code = social?.[kind].entity ?? null;
+    const names = code === null ? null : await catalogLabels(tx, catalog);
+    entities.push({ label, value: code === null ? null : (names?.get(code) ?? code) });
+  }
+  const joined = (values: readonly string[]) => (values.length === 0 ? null : values.join('; '));
+  return {
+    title: 'Ficha del colaborador',
+    fields: [
+      { label: 'Estudios', value: joined(studies.map((s) => `${s.title}, ${s.institution}`)) },
+      { label: 'Experiencia', value: joined(jobs.map((j) => `${j.position}, ${j.company}`)) },
+      { label: 'Referencias', value: joined(references.map(({ name }) => name)) },
+      ...entities,
+    ],
+  };
+}
+
 function employeeData(cipher: FieldCipher, row: HrEmployee) {
   const contact = readEmployeeContact(cipher, row);
   return {
@@ -44,6 +105,7 @@ function employeeData(cipher: FieldCipher, row: HrEmployee) {
       { label: 'Correo personal', value: contact.personal_email },
       { label: 'Teléfono personal', value: contact.personal_phone },
       { label: 'Dirección', value: contact.address },
+      ...recordData(cipher, row),
     ],
   };
 }
@@ -62,8 +124,11 @@ async function collect(
     include: { vacancy: { select: { code: true } } },
     orderBy: { appliedOn: 'asc' },
   });
+  const records = [];
+  for (const row of employees) records.push(await sectionsData(cipher, tx, row));
   return [
     ...employees.map((row) => employeeData(cipher, row)),
+    ...records,
     ...candidates.map((row) => ({
       title: `Candidatura a la vacante ${row.vacancy.code}`,
       fields: [

@@ -6,19 +6,9 @@ import {
   CardHeader,
   CardTitle,
   HighlightCard,
-  QuickLinks,
   StageSummary,
 } from '@arza/ui';
-import {
-  ClipboardCheck,
-  ClipboardList,
-  Columns3,
-  FilePlus,
-  Package,
-  Plane,
-  Truck,
-  User,
-} from 'lucide-react';
+import { ClipboardCheck, ClipboardList, Columns3, FilePlus, Package, User } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
@@ -82,19 +72,14 @@ const PENDING = [
   },
 ];
 
-const LINKS = [
-  { href: '#jerarquia', label: 'Proveedores', icon: <Truck /> },
-  { href: '#jerarquia-viajes', label: 'Viajes', icon: <Plane /> },
-];
-
-/** Piezas de la nueva jerarquía (B22B): etapas, tarjeta destacada, pendientes y accesos. */
+/** Piezas de la nueva jerarquía (B22B): etapas, tarjeta destacada y pendientes. */
 export function HierarchySection(): JSX.Element {
   return (
     <Card aria-labelledby="hierarchy-title" id="jerarquia">
       <CardHeader>
         <CardTitle id="hierarchy-title">Jerarquía de pantallas</CardTitle>
         <CardDescription>
-          Recorrido por etapas, tarjetas de sección, pendientes y accesos del módulo (B22B).
+          Recorrido por etapas, tarjetas de sección y pendientes (B22B).
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
@@ -115,7 +100,6 @@ export function HierarchySection(): JSX.Element {
             <p className="text-muted-foreground">Contenido de apoyo del módulo.</p>
           </HighlightCard>
         </div>
-        <QuickLinks title="También en Compras" links={LINKS} linkAs={Link} />
       </CardContent>
     </Card>
   );

@@ -3,10 +3,11 @@ import { describe, expect, it } from 'vitest';
 
 import { MINUTE, errorCode } from './support/iam-fixtures.js';
 import { AccessScenario } from './support/access-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Informe de revisión de accesos (B10, ficha 17.2): usuarios, roles, último ingreso y cuentas
 // sin uso en 60 días. Cada consulta queda en la auditoría. B45 (anexo E, punto 17) agrega el
-// segundo factor de cada cuenta y la descarga en CSV.
+// segundo factor de cada cuenta y la descarga en Excel.
 
 const scenario = new AccessScenario('revision');
 const DAY = 24 * 60 * MINUTE;
@@ -67,17 +68,13 @@ describe('segundo factor (B45)', () => {
   });
 });
 
-describe('descarga en CSV (B45)', () => {
-  it('descarga el CSV para Excel y la descarga queda en la auditoría con sus filas', async () => {
-    const director = await scenario.person('director-csv', ['DIRECCION']);
-    const response = await scenario.post('/v1/access-review/export', director.session);
-    expect(response.status, response.text).toBe(200);
-    expect(response.headers['content-type']).toContain('text/csv');
-    expect(response.headers['content-disposition']).toMatch(
-      /revision-de-accesos-\d{4}-\d{2}-\d{2}\.csv/u,
-    );
-    expect(response.text).toContain('Nombre;Correo;Tipo;Estado;Roles vigentes;Segundo factor');
-    expect(response.text).toContain(`${director.email};Interno;Activo;Dirección;Sí`);
+describe('descarga en Excel (B45 y B52)', () => {
+  it('la descarga queda en la auditoría con sus filas', async () => {
+    const director = await scenario.person('director-excel', ['DIRECCION']);
+    const file = await excelOf(scenario.post('/v1/access-review/export', director.session));
+    expect(file.fileName).toMatch(/^revision-de-accesos-\d{4}-\d{2}-\d{2}\.xlsx$/u);
+    expect(file.text).toContain('Nombre|Correo|Tipo|Estado|Roles vigentes|Segundo factor');
+    expect(file.text).toContain(`${director.email}|Interno|Activo|Dirección|Sí`);
     const events = await scenario.inTenant((tx) =>
       tx.auditEvent.findMany({
         where: { action: 'iam.access_review.export', actorId: director.id },
@@ -88,15 +85,15 @@ describe('descarga en CSV (B45)', () => {
   });
 
   it('un colaborador no lo descarga y la descarga de una empresa no incluye a la otra', async () => {
-    const worker = await scenario.person('colaborador-csv', ['COLABORADOR']);
+    const worker = await scenario.person('colaborador-excel', ['COLABORADOR']);
     expect(errorCode(await scenario.post('/v1/access-review/export', worker.session))).toBe(
       'PERMISSION_DENIED',
     );
-    const foreign = await scenario.person('director-csv-b', ['DIRECCION'], {
+    const foreign = await scenario.person('director-excel-b', ['DIRECCION'], {
       tenantId: scenario.otherTenant.id,
     });
-    const csv = (await scenario.post('/v1/access-review/export', foreign.session)).text;
-    expect(csv).toContain(foreign.email);
-    expect(csv).not.toContain(worker.email);
+    const { text } = await excelOf(scenario.post('/v1/access-review/export', foreign.session));
+    expect(text).toContain(foreign.email);
+    expect(text).not.toContain(worker.email);
   });
 });

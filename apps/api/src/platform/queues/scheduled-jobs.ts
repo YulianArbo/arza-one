@@ -75,6 +75,13 @@ export const SCHEDULED_JOBS = [
   // Cada día a las 6:15: las acciones de calidad vencidas sin ejecutar escalan a su responsable, a
   // Calidad y a la Dirección; el aviso se repite cada 7 días (B38, decisión 11).
   { id: 'qms.daily-work.daily', job: JOBS.qmsDailyWork, pattern: '15 6 * * *' },
+  // Cada lunes a las 6:45: Finanzas recibe el recordatorio de los parámetros tributarios y laborales
+  // por autorizar y, desde el 15 de diciembre, de los que cambian el 1 de enero (B52, etapa 5).
+  {
+    id: 'fin.parameter-reminder.mondays',
+    job: JOBS.finParameterReminder,
+    pattern: '45 6 * * 1',
+  },
   // Cada día a las 6:30: los indicadores automáticos del periodo que cerró se calculan y, desde el
   // día 5, el responsable de un indicador manual sin medir recibe el aviso (B39, decisión 7).
   { id: 'qms.indicator-work.daily', job: JOBS.qmsIndicatorWork, pattern: '30 6 * * *' },

@@ -11,7 +11,7 @@ import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { bogotaToday } from '../../core/index.js';
+import { bogotaToday, monthText, recordReportDownload } from '../../core/index.js';
 import {
   accountingFileName,
   accountingTotals,
@@ -260,4 +260,14 @@ async function auditExport(
     payload: { period: batch.period, kind: batch.kind },
     changes: { period: batch.period, kind: batch.kind, row_count: batch.rowCount },
   });
+  await recordReportDownload(
+    tx,
+    { ...actor, at },
+    {
+      key: 'accounting',
+      format: 'csv',
+      filters: `${monthText(batch.period)}, ${batch.kind === 'definitive' ? 'definitivo' : 'preliminar'}`,
+      rowCount: batch.rowCount,
+    },
+  );
 }

@@ -13,6 +13,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { AbsencesAdmin } from './hr-admin-absences';
 import { DevelopmentAdmin } from './hr-admin-development';
@@ -58,26 +59,6 @@ const HR: readonly PermissionCode[] = [
   'hr.offboarding.manage',
 ];
 
-const EMPLOYEES = {
-  data: [
-    {
-      id: B36_ID(1),
-      name: 'Ana Prueba',
-      position: { id: B36_ID(3), name: 'Analista' },
-      hire_date: '2025-11-19',
-      contract_type: 'indefinite',
-      work_mode: 'on_site',
-      status: 'active',
-      origin: 'hiring',
-      user_id: B36_ID(1),
-      candidate_id: null,
-      has_photo: false,
-      site: null,
-      version: 2,
-    },
-  ],
-};
-
 const CASE = {
   id: B36_ID(50),
   code: 'DIS-2026-0001',
@@ -106,7 +87,7 @@ function serve(routes: object): SentRequest[] {
   return mockApi({
     'GET /v1/auth/session': () => json(SESSION),
     'GET /v1/me/permissions': () => json(permissionsOf(HR)),
-    'GET /v1/hr/employees': () => json(EMPLOYEES),
+    ...searchRoute(B36_ID(1)),
     'GET /v1/hr/disciplinary-memos': () => json({ data: [] }),
     ...routes,
   });
@@ -137,7 +118,7 @@ it('registra una incapacidad a nombre del colaborador y lista las horas extras',
   expect(await screen.findByText(/Decide Jefe Prueba/u)).toBeInTheDocument();
   expect(await screen.findByText('Autorizada')).toBeInTheDocument();
   const dialog = await openDialog('Registrar ausencia');
-  await userEvent.selectOptions(await within(dialog).findByLabelText('Colaborador'), B36_ID(1));
+  await pickEmployee(dialog);
   await userEvent.selectOptions(await within(dialog).findByLabelText('Tipo'), 'INCAPACIDAD');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
   await vi.waitFor(() => {
@@ -169,7 +150,7 @@ it('registra y retira una novedad y cierra el mes', async () => {
   let dialog = await openDialog('Registrar novedad');
   const concept = await within(dialog).findByLabelText('Concepto');
   expect(within(concept).queryByText('Vacaciones')).not.toBeInTheDocument();
-  await userEvent.selectOptions(within(dialog).getByLabelText('Colaborador'), B36_ID(1));
+  await pickEmployee(dialog);
   await userEvent.selectOptions(concept, 'BONIFICACION');
   await userEvent.type(within(dialog).getByLabelText('Valor en pesos (opcional)'), '1000,5');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar' }));
@@ -235,7 +216,7 @@ it('abre un proceso disciplinario con los hechos', async () => {
   });
   show(<DisciplineAdmin />);
   const dialog = await openDialog('Abrir proceso');
-  await userEvent.selectOptions(within(dialog).getByLabelText('Colaborador'), B36_ID(1));
+  await pickEmployee(dialog);
   await userEvent.type(
     within(dialog).getByLabelText('Hechos, conductas u omisiones'),
     'Incumplió el horario cinco veces.',
@@ -291,7 +272,7 @@ it('programa formación para todos, registra asistencia y lista evaluaciones', a
   await userEvent.click(within(dialog).getByRole('button', { name: 'Programar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/v1/hr/trainings')?.body).toMatchObject({
-      employee_ids: [B36_ID(1)],
+      all_active: true,
       facilitator: null,
     });
   });

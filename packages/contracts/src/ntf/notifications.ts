@@ -175,6 +175,10 @@ export const NOTIFICATION_KINDS = {
     label: 'Hay requisitos legales sin evaluar en el semestre',
     variables: ['nombre', 'cantidad', 'periodo', 'fecha'],
   },
+  fin_parameters_pending: {
+    label: 'Hay parámetros tributarios o laborales por cargar o autorizar',
+    variables: ['nombre', 'pendientes', 'por_cargar', 'anio'],
+  },
 } as const satisfies Record<string, { label: string; variables: readonly string[] }>;
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;

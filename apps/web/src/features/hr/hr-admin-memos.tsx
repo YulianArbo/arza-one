@@ -14,7 +14,6 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { SupportButton } from '../files/support-button';
-import { useActiveEmployees } from './hr-admin-absences';
 import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
@@ -26,7 +25,6 @@ const MEMOS = '/v1/hr/disciplinary-memos';
 
 function IssueMemo(): JSX.Element {
   const api = useApiClient();
-  const employees = useActiveEmployees();
   return (
     <HrDialogForm
       allowed
@@ -34,7 +32,7 @@ function IssueMemo(): JSX.Element {
       title="Memorando de instrucción"
       description="Úselo para dar una instrucción u orientación sobre el trabajo, no para reprochar una falta: si hay una falta, abra un proceso disciplinario. El colaborador lo verá en «Mi espacio»."
       fields={[
-        { key: 'employee_id', label: 'Colaborador', options: employees },
+        { key: 'employee_id', label: 'Colaborador', type: 'employee' },
         { key: 'subject', label: 'Asunto' },
         { key: 'body', label: 'Instrucción u orientación', type: 'textarea' },
       ]}

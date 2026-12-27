@@ -69,7 +69,7 @@ it('el portafolio muestra la alerta de renovación; quien solo lee no registra',
   expect(screen.getByText(/faltan 170 días/u)).toBeInTheDocument();
   expect(screen.getByText(/No vence/u)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Registrar activo' })).not.toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Descargar portafolio (CSV)' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Exportar a Excel' })).toBeInTheDocument();
 });
 
 it('Calidad registra una marca con sus fechas', async () => {

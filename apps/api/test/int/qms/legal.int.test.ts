@@ -11,6 +11,7 @@ import {
   requirement,
   requirementBody,
 } from './support/qms-legal-fixture.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Normograma y evaluación del cumplimiento legal (B46, ficha 17.17 y decisiones 6 y 7).
 
@@ -142,7 +143,7 @@ describe('aislamiento del normograma', () => {
 });
 
 describe('descarga del normograma', () => {
-  it('el normograma se descarga en CSV y la descarga queda en la auditoría', async () => {
+  it('el normograma se descarga en Excel y la descarga queda en la auditoría', async () => {
     const f = await qualityFixture(scenario, 'descarga');
     const { id, code } = await requirement(scenario, f, {
       process_id: await processId(scenario, 0),
@@ -158,13 +159,13 @@ describe('descarga del normograma', () => {
     const row = (await normograma(scenario, f.auditor)).data.find((item) => item.id === id);
     const action = row?.last_evaluation?.action?.code;
     expect(action).toMatch(/^AC-/u);
-    const response = await scenario.post(`${BASE}/export`, f.auditor.session);
-    expect(response.status).toBe(200);
-    expect(response.headers['content-type']).toContain('text/csv');
-    expect(response.text).toContain('Código;Tipo de norma;Norma');
-    const exported = response.text.split(/\r?\n/u).find((line) => line.startsWith(`${code};`));
-    expect(exported).toContain(today(scenario).split('-').reverse().join('/'));
-    expect(exported?.split(';').slice(-2)).toEqual(['No cumple', action]);
+    const file = await excelOf(scenario.post(`${BASE}/export`, f.auditor.session));
+    expect(file.fileName).toMatch(/^RE-DG-001-/u);
+    expect(file.text).toContain('Código|Tipo de norma|Norma');
+    const exported = file.rows.find((cells) => cells[1] === code);
+    // La hoja guarda la fecha como días desde el 30/12/1899.
+    const day = Date.parse(`${today(scenario)}T00:00:00Z`) / 86_400_000 + 25_569;
+    expect(exported?.slice(-3)).toEqual([String(day), 'No cumple', action]);
     expect(exported).toContain(row?.process?.name);
     expect(exported).toContain(row?.responsible?.name);
     expect(await auditActions(scenario.db, scenario.tenant.id, scenario.tenant.id)).toContain(

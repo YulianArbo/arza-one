@@ -23,6 +23,7 @@ export function ActivityAgenda(): JSX.Element {
         <SelectField
           id="agenda-vista"
           label="Mostrar"
+          required={false}
           options={VIEWS}
           value={view}
           onChange={(event) => {

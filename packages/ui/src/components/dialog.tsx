@@ -42,6 +42,12 @@ export function DialogContent({
           'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg border bg-popover text-popover-foreground shadow-md sm:max-w-lg',
           className,
         )}
+        onEscapeKeyDown={(event) => {
+          // Con una lista de búsqueda abierta, Escape cierra la lista y no la ventana.
+          if (document.activeElement?.getAttribute('aria-expanded') === 'true') {
+            event.preventDefault();
+          }
+        }}
         {...props}
       >
         <div

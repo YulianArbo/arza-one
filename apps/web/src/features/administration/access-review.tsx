@@ -2,15 +2,11 @@
 
 import type { AccessReviewResponse } from '@arza/contracts';
 import { Badge, Button, SimpleTable, TableCell, TableRow } from '@arza/ui';
-import { Download, Printer } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import type { JSX } from 'react';
 
-import { useApiClient } from '../../lib/api/api-provider';
-import type { DownloadedFile } from '../../lib/api/api-client';
 import { formatDateTime } from '../../lib/format/date-time';
-import { FormError, FormSuccess } from '../access/form-alert';
-import { save } from '../audit/audit-export-button';
-import { useAdminAction } from './admin-action';
+import { ReportExport } from '../reports/report-export';
 import { USER_KIND_LABELS, USER_STATUS_LABELS, personName } from './labels';
 import { useAccessReview } from './queries';
 import { QueryState } from './query-state';
@@ -66,39 +62,6 @@ const HEADERS = ['Persona', 'Tipo', 'Estado', 'Roles vigentes', 'Segundo factor'
 const CAPTION =
   'Revise que cada persona tenga solo los roles que necesita y retire las cuentas sin uso.';
 
-/** Descarga el mismo informe en CSV para Excel; la descarga queda en la auditoría (B45). */
-function DownloadButton(): JSX.Element {
-  const api = useApiClient();
-  const action = useAdminAction<undefined, DownloadedFile>({
-    run: (_input, csrfToken) => api.download('/v1/access-review/export', { body: {}, csrfToken }),
-    invalidate: [],
-    reason: 'Descargar el informe de revisión de accesos queda en la auditoría.',
-    onSuccess: save,
-  });
-  return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {action.pending ? 'Descargando…' : 'Descargar CSV'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos el archivo ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-      {action.dialog}
-    </div>
-  );
-}
-
 function Report({ report }: { readonly report: AccessReviewResponse }): JSX.Element {
   return (
     <div className="flex flex-col gap-4">
@@ -107,7 +70,7 @@ function Report({ report }: { readonly report: AccessReviewResponse }): JSX.Elem
           Generado el {formatDateTime(report.generated_at)}
         </p>
         <div className="flex flex-wrap items-start gap-2">
-          <DownloadButton />
+          <ReportExport report="access_review" />
           <Button
             type="button"
             variant="outline"

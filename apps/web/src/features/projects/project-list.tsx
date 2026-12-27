@@ -27,6 +27,7 @@ import { ProjectPortfolio } from './project-portfolio';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos, optionsOf } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { PROJECT_PATHS, PROJECT_STATUSES, PROJECT_STATUS_TONES } from './labels';
 import { useProjectOptions, useProjects } from './queries';
@@ -86,6 +87,7 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
       <FormField
         id="buscar-proyecto"
         label="Buscar por código, nombre o cliente"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -94,6 +96,7 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
       <SelectField
         id="estado-proyecto"
         label="Estado"
+        required={false}
         options={STATUS_OPTIONS}
         value={values.status}
         onChange={(event) => {
@@ -186,11 +189,7 @@ export function ProjectList(): JSX.Element {
         description="Elija un proyecto para revisar su avance; abajo están todos, con búsqueda y filtros."
         action={
           <div className="flex flex-wrap gap-2">
-            {can('project.time.log') ? (
-              <Link href={PROJECT_PATHS.myHours} className={buttonVariants({ variant: 'outline' })}>
-                Mis horas
-              </Link>
-            ) : null}
+            <ReportExport report="projects" />
             {canCreate ? (
               <Link href={PROJECT_PATHS.create} className={buttonVariants()}>
                 Nuevo proyecto

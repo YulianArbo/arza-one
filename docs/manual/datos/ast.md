@@ -53,8 +53,8 @@ acumulada y valor en libros. **No se contabiliza ni crea movimientos en Finanzas
 
 ## Libro de activos (RE-ADM-003)
 
-`POST /v1/assets/book/export` entrega un CSV en UTF-8 con BOM, separado por punto y coma, con coma
-decimal y fechas dd/mm/aaaa (igual que el archivo contable del B32). Columnas, **propuestas y
+`POST /v1/assets/book/export` entrega un Excel con el formato institucional (B52, etapa 6).
+Columnas, **propuestas y
 pendientes de validar contra el RE-ADM-003 original**: código, nombre, categoría, serie, fecha de
 compra, costo, vida útil (meses), depreciación acumulada, valor en libros, estado, ubicación,
 responsable, fecha de asignación, comodato y fecha de baja. Responsable, fecha de asignación y

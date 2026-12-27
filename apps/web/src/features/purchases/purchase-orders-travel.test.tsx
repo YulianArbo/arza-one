@@ -209,21 +209,12 @@ describe('viajes y legalizaciones (B33)', () => {
 });
 
 describe('portada de Compras (B33, B22B)', () => {
-  it('muestra lo que cada permiso deja ver, incluidos los activos (B34)', async () => {
-    serve(['purchase.request.create', 'asset.read']);
+  it('sin leer todas las compras no pide el recorrido y remite al menú', async () => {
+    const sent = serve(['purchase.request.create', 'asset.read']);
     show(<PurchasesHome />);
-    const also = await screen.findByRole('region', { name: 'También en Compras' });
-    expect(within(also).getByRole('link', { name: 'Solicitudes' })).toBeVisible();
-    expect(within(also).queryByRole('link', { name: 'Órdenes' })).toBeNull();
-    // Sin «purchase.read» no se piden las compras de toda la empresa ni se ven las etapas.
+    expect(await screen.findByText('Elija una opción de Compras en el menú')).toBeVisible();
     expect(screen.queryByRole('navigation', { name: 'Etapas de compras' })).toBeNull();
-    const resources = screen.getByRole('region', { name: 'Gestión de recursos' });
-    expect(within(resources).getByRole('link', { name: /^Activos/u })).toHaveAttribute(
-      'href',
-      '/app/compras/activos',
-    );
-    expect(within(resources).getByRole('link', { name: /^Mantenimientos/u })).toBeVisible();
-    expect(within(resources).queryByRole('link', { name: /^Viajes/u })).toBeNull();
+    expect(sent.some((request) => request.path === '/v1/purchase-requests')).toBe(false);
   });
 
   it('con «purchase.read» recorre las etapas y destaca la que pide atención', async () => {
@@ -244,7 +235,6 @@ describe('portada de Compras (B33, B22B)', () => {
       '/app/compras/solicitudes',
     );
     expect(within(stage).getByRole('link', { name: 'Abrir solicitudes' })).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Gestión de recursos' })).toBeVisible();
   });
 });
 
@@ -261,13 +251,13 @@ describe('«Nueva solicitud» en la portada de Compras (B22B)', () => {
   it('no lo ofrece a quien no puede pedir compras', async () => {
     serve(['asset.read']);
     show(<PurchasesHome />);
-    expect(await screen.findByRole('region', { name: 'Gestión de recursos' })).toBeVisible();
+    expect(await screen.findByText('Elija una opción de Compras en el menú')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Nueva solicitud' })).toBeNull();
   });
 });
 
 describe('portada de Compras cuando el recorrido no carga (B22B)', () => {
-  it('muestra el error con reintento y deja a la vista los recursos', async () => {
+  it('muestra el error con reintento', async () => {
     serve(['purchase.read'], {
       'GET /v1/purchase-requests': () => json({ data: [] }),
       'GET /v1/purchase-orders': () =>
@@ -275,7 +265,6 @@ describe('portada de Compras cuando el recorrido no carga (B22B)', () => {
     });
     show(<PurchasesHome />);
     expect(await screen.findByRole('button', { name: /Reintentar/u })).toBeVisible();
-    expect(screen.getByRole('region', { name: 'Gestión de recursos' })).toBeVisible();
     expect(screen.queryByRole('navigation', { name: 'Etapas de compras' })).toBeNull();
   });
 });

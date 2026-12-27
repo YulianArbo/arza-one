@@ -110,6 +110,34 @@ function PqrsfList(): JSX.Element {
   );
 }
 
+function ArticleList(props: {
+  readonly articles: NonNullable<ReturnType<typeof usePortalArticles>['data']>['data'];
+}): JSX.Element {
+  const { articles } = props;
+  if (articles.length === 0) {
+    return (
+      <EmptyState
+        icon={<BookOpen />}
+        title="No encontramos artículos"
+        description="Pruebe con otras palabras o pida soporte."
+      />
+    );
+  }
+  return (
+    <ul className="grid gap-3 md:grid-cols-2" aria-label="Artículos de ayuda">
+      {articles.map((article) => (
+        <li key={article.id}>
+          <OpenCard href={PORTAL_PATHS.article(article.id)}>
+            <h3 className="font-heading font-semibold">{article.title}</h3>
+            <p className="text-sm text-muted-foreground">{article.summary}</p>
+            <Fact label="Tema">{KB_CATEGORIES[article.category]}</Fact>
+          </OpenCard>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Articles(): JSX.Element {
   const [search, setSearch] = useState('');
   const articles = usePortalArticles(search);
@@ -118,6 +146,7 @@ function Articles(): JSX.Element {
       <FormField
         id="ayuda-buscar"
         label="Buscar en la ayuda"
+        required={false}
         type="search"
         value={search}
         onChange={(event) => {
@@ -125,27 +154,7 @@ function Articles(): JSX.Element {
         }}
       />
       <QueryState query={articles} loadingLabel="Cargando la ayuda">
-        {(data) =>
-          data.data.length === 0 ? (
-            <EmptyState
-              icon={<BookOpen />}
-              title="No encontramos artículos"
-              description="Pruebe con otras palabras o pida soporte."
-            />
-          ) : (
-            <ul className="grid gap-3 md:grid-cols-2" aria-label="Artículos de ayuda">
-              {data.data.map((article) => (
-                <li key={article.id}>
-                  <OpenCard href={PORTAL_PATHS.article(article.id)}>
-                    <h3 className="font-heading font-semibold">{article.title}</h3>
-                    <p className="text-sm text-muted-foreground">{article.summary}</p>
-                    <Fact label="Tema">{KB_CATEGORIES[article.category]}</Fact>
-                  </OpenCard>
-                </li>
-              ))}
-            </ul>
-          )
-        }
+        {({ data }) => <ArticleList articles={data} />}
       </QueryState>
     </div>
   );

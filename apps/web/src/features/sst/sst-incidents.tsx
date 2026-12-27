@@ -25,6 +25,7 @@ import { QueryState } from '../administration/query-state';
 import { SupportButton } from '../files/support-button';
 import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
+import { actionsOf, planFields } from './sst-incident-plan';
 import { useSstPeople } from './sst-options';
 import { useSstQuery } from './sst-queries';
 
@@ -36,29 +37,6 @@ interface StepProps {
   readonly summary: SstIncidentSummary;
   readonly post: Post;
 }
-const ACTION_SLOTS = ['1', '2', '3'] as const;
-
-function actionsOf(values: Record<string, string>) {
-  return ACTION_SLOTS.flatMap((slot) => {
-    const description = values[`description_${slot}`] ?? '';
-    if (description.trim() === '') return [];
-    const responsible = values[`responsible_${slot}`] ?? '';
-    return [{ description, responsible_id: responsible, due_on: values[`due_${slot}`] ?? '' }];
-  });
-}
-
-function planFields(people: readonly { value: string; label: string }[]) {
-  return [
-    { key: 'immediate_causes', label: 'Causas inmediatas' },
-    { key: 'root_causes', label: 'Causas básicas o raíz' },
-    ...ACTION_SLOTS.flatMap((slot) => [
-      { key: `description_${slot}`, label: `Acción ${slot}` },
-      { key: `responsible_${slot}`, label: `Responsable ${slot}`, options: people },
-      { key: `due_${slot}`, label: `Fecha límite ${slot}`, type: 'date' as const },
-    ]),
-  ];
-}
-
 function PlanStep(props: StepProps): JSX.Element | null {
   const people = useSstPeople(props.summary.status === 'investigating');
   return (
@@ -90,7 +68,11 @@ function ArlStep(props: StepProps): JSX.Element | null {
       description={`Fecha límite: ${formatDate(summary.arl_due_on)}.`}
       fields={[
         { key: 'reported_on', label: 'Fecha del reporte', type: 'date' },
-        { key: 'filing_number', label: 'Número de radicado del FURAT' },
+        {
+          key: 'filing_number',
+          label: 'Número de radicado del FURAT',
+          help: 'El número que entrega la ARL al recibir el reporte del accidente.',
+        },
       ]}
       schema={reportToArlSchema}
       run={(body, csrfToken) => props.post('report-arl', body, csrfToken)}

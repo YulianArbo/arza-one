@@ -76,7 +76,6 @@ it('quien lee Innovación ve los indicadores y las partes del módulo', async ()
   );
   show(<InnovationHome />);
   expect(await screen.findByText('Ideas en evaluación')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /Propiedad intelectual/u })).toBeInTheDocument();
   expect(await screen.findByText('Aún no ha propuesto ideas.')).toBeInTheDocument();
 });
 

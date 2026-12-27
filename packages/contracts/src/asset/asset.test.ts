@@ -5,42 +5,12 @@ import {
   completeMaintenanceSchema,
   retireAssetSchema,
   saveAssetSchema,
-  type Asset,
 } from './assets.js';
-import {
-  ASSET_BOOK_COLUMNS,
-  assetBookCsv,
-  assetBookFileName,
-  fullMonthsBetween,
-  straightLineDepreciation,
-} from './book.js';
+import { fullMonthsBetween, straightLineDepreciation } from './book.js';
 
 const ID = '0195f3a2-7c41-7b9e-9d2a-3f4e5a6b7c8d';
 
 const LAPTOP = { cost: '3600000.00', purchaseDate: '2026-01-15', usefulLifeMonths: 36 };
-
-function asset(overrides: Partial<Asset> = {}): Asset {
-  return {
-    id: ID,
-    code: 'ACT-2026-0001',
-    name: 'Portátil de desarrollo',
-    category: 'computer',
-    serial: 'SN-001',
-    purchase_date: '2026-01-15',
-    cost: '3600000.00',
-    useful_life_months: 36,
-    status: 'available',
-    location: 'Sede principal',
-    assignment: null,
-    retired_on: null,
-    retire_reason: null,
-    retire_note: null,
-    accumulated_depreciation: '900000.00',
-    book_value: '2700000.00',
-    version: 1,
-    ...overrides,
-  };
-}
 
 describe('depreciación informativa de activos B34', () => {
   it('cuenta meses completos desde la compra', () => {
@@ -72,47 +42,6 @@ describe('depreciación informativa de activos B34', () => {
       accumulated: '333.33',
       bookValue: '666.67',
     });
-  });
-});
-
-describe('libro de activos B34', () => {
-  it('lleva el encabezado, punto y coma, coma decimal y fechas dd/mm/aaaa', () => {
-    const lines = assetBookCsv([asset()]).replace('﻿', '').trimEnd().split('\r\n');
-    expect(lines[0]).toBe(ASSET_BOOK_COLUMNS.join(';'));
-    expect(lines[1]).toBe(
-      'ACT-2026-0001;Portátil de desarrollo;Equipo de cómputo;SN-001;15/01/2026;3600000,00;36;' +
-        '900000,00;2700000,00;Disponible;Sede principal;;;;',
-    );
-  });
-
-  it('muestra responsable y comodato solo cuando la asignación está vigente', () => {
-    const assignment = {
-      id: ID,
-      holder: { id: ID, name: 'Ana Gómez' },
-      status: 'active' as const,
-      assigned_on: '2026-11-01',
-      sign_by: '2026-11-16',
-      record_code: 'CT-ADM-001-2026-0001',
-      envelope_code: 'FE-2026-0001',
-      contract_document_id: ID,
-      returned_on: null,
-      return_note: null,
-      closed_reason: null,
-      version: 2,
-    };
-    const active = assetBookCsv([asset({ status: 'assigned', assignment })]);
-    expect(active).toContain('Asignado;Sede principal;Ana Gómez;01/11/2026;CT-ADM-001-2026-0001;');
-    const pending = assetBookCsv([
-      asset({ status: 'reserved', assignment: { ...assignment, status: 'in_signature' } }),
-    ]);
-    expect(pending).toContain('Pendiente de firma;Sede principal;;;;');
-  });
-
-  it('protege las celdas con separador o con fórmulas', () => {
-    const csv = assetBookCsv([asset({ name: 'Silla; ergonómica', serial: '=1+1' })]);
-    expect(csv).toContain('"Silla; ergonómica"');
-    expect(csv).toContain(";'=1+1;");
-    expect(assetBookFileName('2026-11-12')).toBe('libro-de-activos-2026-11-12.csv');
   });
 });
 

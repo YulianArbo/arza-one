@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { MyIndicators } from './my-quality';
 import { AUTOMATIC, INDICATOR, MEASUREMENTS } from './quality-b39-fixtures';
@@ -40,17 +41,11 @@ function serve(routes: object, codes: readonly PermissionCode[]): SentRequest[] 
   });
 }
 
-it('la matriz muestra meta, resultado y tendencia; crea la ficha y descarga el CSV', async () => {
-  const createObjectURL = vi.fn(() => 'blob:matriz');
-  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
-  const csv = new Response('Proceso;Código\r\n', {
-    headers: { 'Content-Disposition': 'attachment; filename="matriz-indicadores.csv"' },
-  });
+it('la matriz muestra meta, resultado y tendencia; crea la ficha', async () => {
   const sent = serve(
     {
       'GET /v1/qms/indicators': () => json({ data: [INDICATOR, AUTOMATIC] }),
       'POST /v1/qms/indicators': () => json({ id: QMS_ID(94), code: 'IND-003' }, 201),
-      'POST /v1/qms/indicators/export': () => csv,
     },
     QUALITY,
   );
@@ -76,8 +71,27 @@ it('la matriz muestra meta, resultado y tendencia; crea la ficha y descarga el C
       active: true,
     });
   });
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar matriz (CSV)' }));
-  expect(await screen.findByText('Descargamos matriz-indicadores.csv.')).toBeInTheDocument();
+});
+
+it('la matriz se descarga en Excel', async () => {
+  const createObjectURL = vi.fn(() => 'blob:matriz');
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+  const file = new Response('PK', {
+    headers: { 'Content-Disposition': 'attachment; filename="matriz-indicadores.xlsx"' },
+  });
+  serve(
+    {
+      'GET /v1/qms/indicators': () => json({ data: [INDICATOR] }),
+      'POST /v1/qms/indicators/export': () => file,
+    },
+    QUALITY,
+  );
+  show(<QualityIndicators />);
+  await downloadReport();
+  expect(
+    await screen.findByText('Descargamos el archivo matriz-indicadores.xlsx.'),
+  ).toBeInTheDocument();
+  expect(createObjectURL).toHaveBeenCalledOnce();
 });
 
 it('el responsable registra la medición manual del periodo pendiente y la analiza', async () => {

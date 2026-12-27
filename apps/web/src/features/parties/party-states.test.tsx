@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { chooseOption } from '../../test-support/choose-option';
 import { Screen } from '../../test-support/core-fixtures';
 import { SESSION, apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
 import {
@@ -175,16 +176,22 @@ describe('edición y listado filtrado', () => {
         <PartyForm party={party} onSaved={onSaved} />
       </Screen>,
     );
-    const city = await screen.findByLabelText('Ciudad (opcional)');
-    await userEvent.clear(city);
-    await userEvent.type(city, 'Cali');
+    await chooseOption(document.body, 'Departamento', 'Atlántico');
+    await chooseOption(document.body, 'Municipio', 'Barranquilla');
+    await chooseOption(document.body, 'Barrio', 'Villa Santos');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     await vi.waitFor(() => {
       expect(onSaved).toHaveBeenCalled();
     });
     const patch = sent.find((r) => r.method === 'PATCH');
     expect(patch?.headers['If-Match']).toBe('"2"');
-    expect(patch?.body).toMatchObject({ city: 'Cali', legal_name: ORGANIZATION.name });
+    expect(patch?.body).toMatchObject({
+      municipality_code: '08001',
+      zone: 'Riomar',
+      neighborhood: 'Villa Santos',
+      rural_area: null,
+      legal_name: ORGANIZATION.name,
+    });
     expect(screen.queryByLabelText('Tipo de tercero')).toBeNull();
   });
 });

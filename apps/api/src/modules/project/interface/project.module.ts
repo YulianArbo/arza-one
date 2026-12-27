@@ -13,6 +13,7 @@ import { ItemQueries } from '../application/item-queries.js';
 import { ItemsUseCase } from '../application/items.js';
 import { MembersUseCase } from '../application/members.js';
 import { PlanningUseCase } from '../application/planning.js';
+import { ProjectReport } from '../application/project-report.js';
 import { ProjectQueries } from '../application/project-queries.js';
 import { followProjectWorkflows } from '../application/project-seed.js';
 import { ProjectsUseCase } from '../application/projects.js';
@@ -26,6 +27,7 @@ import { ProjectSharingController } from './project-sharing.controller.js';
 import { ProjectTeamController } from './project-team.controller.js';
 import { MyTimeController, ProjectTimeController } from './project-time.controller.js';
 import { ProjectWorkController } from './project-work.controller.js';
+import { ProjectReportController } from './project-report.controller.js';
 import { ProjectsController } from './projects.controller.js';
 
 /**
@@ -40,6 +42,7 @@ import { ProjectsController } from './projects.controller.js';
   imports: [DocModule],
   controllers: [
     ProjectsController,
+    ProjectReportController,
     ProjectTeamController,
     ProjectWorkController,
     ProjectTimeController,
@@ -60,6 +63,7 @@ import { ProjectsController } from './projects.controller.js';
     ClosingUseCase,
     ControlQueries,
     ProjectQueries,
+    ProjectReport,
     ProjectsUseCase,
     MembersUseCase,
     PlanningUseCase,

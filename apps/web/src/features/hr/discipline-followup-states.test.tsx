@@ -3,7 +3,6 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import {
-  ANA_EMPLOYEE,
   DECIDED,
   MEMO,
   sentTo,
@@ -46,7 +45,6 @@ it('muestra el estado de los memorandos y solo abre el contenido al pedir el det
   const root = '/v1/hr/disciplinary-memos';
   const sent = serve(['hr.disciplinary.manage', 'hr.employee.read'], {
     [`GET ${root}`]: () => json({ data: [pending, read, answered] }),
-    'GET /v1/hr/employees': () => json({ data: [ANA_EMPLOYEE] }),
     [`POST ${root}/${pending.id}/read`]: () => json(pending),
     [`POST ${root}/${answered.id}/read`]: () => json(answered),
   });

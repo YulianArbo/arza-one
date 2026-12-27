@@ -8,6 +8,7 @@ import { DocModule } from '../../doc/index.js';
 
 import { AmendmentsUseCase } from '../application/amendments.js';
 import { ClauseLibraryUseCase } from '../application/clause-library.js';
+import { ContractReport } from '../application/contract-report.js';
 import { ContractQueries } from '../application/contract-queries.js';
 import { followContractWorkflows } from '../application/contract-seed.js';
 import { ContractsUseCase } from '../application/contracts.js';
@@ -17,6 +18,7 @@ import { SignatureVerificationUseCase } from '../application/signature-verificat
 import { SignaturesUseCase } from '../application/signatures.js';
 import { ClausesController } from './clauses.controller.js';
 import { ContractFollowUpController } from './contract-follow-up.controller.js';
+import { ContractReportController } from './contract-report.controller.js';
 import { ContractsController } from './contracts.controller.js';
 import {
   PublicSignaturesController,
@@ -37,6 +39,7 @@ import { CONTRACT_PERSONAL_DATA } from '../application/contract-personal-data.js
   imports: [DocModule],
   controllers: [
     ContractsController,
+    ContractReportController,
     ContractFollowUpController,
     ClausesController,
     SignaturesController,
@@ -45,6 +48,7 @@ import { CONTRACT_PERSONAL_DATA } from '../application/contract-personal-data.js
   ],
   providers: [
     ContractQueries,
+    ContractReport,
     ContractsUseCase,
     ObligationsUseCase,
     AmendmentsUseCase,

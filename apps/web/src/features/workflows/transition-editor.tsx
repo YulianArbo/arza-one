@@ -45,21 +45,24 @@ function ConditionEditor({ transition, index, onChange }: Omit<RowProps, 'states
   const set = (patch: Partial<ConditionFields>): void => {
     onChange({ ...transition, condition: conditionOf({ ...fields, ...patch }) });
   };
+  const setText = (key: 'fact' | 'value') => (event: { target: { value: string } }) => {
+    set({ [key]: event.target.value });
+  };
   return (
     <fieldset className="grid gap-3 rounded-md border p-3 md:grid-cols-3">
       <legend className="px-1 text-sm font-medium">Condición (opcional)</legend>
       <FormField
         id={`${id}-dato`}
         label="Dato del registro"
+        required={false}
         hint="Por ejemplo: amount"
         value={fields.fact}
-        onChange={(event) => {
-          set({ fact: event.target.value });
-        }}
+        onChange={setText('fact')}
       />
       <SelectField
         id={`${id}-comparacion`}
         label="Comparación"
+        required={false}
         options={CONDITION_OPERATORS}
         value={fields.op}
         onChange={(event) => {
@@ -69,10 +72,9 @@ function ConditionEditor({ transition, index, onChange }: Omit<RowProps, 'states
       <FormField
         id={`${id}-valor`}
         label="Valor"
+        required={false}
         value={fields.value}
-        onChange={(event) => {
-          set({ value: event.target.value });
-        }}
+        onChange={setText('value')}
       />
     </fieldset>
   );

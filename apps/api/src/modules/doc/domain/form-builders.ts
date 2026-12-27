@@ -1,7 +1,15 @@
-import type { FormField, FormSection } from '@arza/contracts';
+import type { CreateFormTemplate, FormField, FormFillMode, FormSection } from '@arza/contracts';
 
 // Piezas para escribir los formatos que trae la plataforma (B20 y B27): campos con sus valores por
 // omisión y secciones.
+
+/** Un formato que la semilla publica en cada empresa. */
+export interface PilotForm {
+  readonly template: Omit<CreateFormTemplate, 'output_template_id' | 'document_id'>;
+  readonly fillMode: FormFillMode;
+  /** Código de su plantilla de salida; null: la maqueta institucional del formato. */
+  readonly outputCode: string | null;
+}
 
 type FieldInput = Partial<FormField> & Pick<FormField, 'key' | 'label' | 'type'>;
 

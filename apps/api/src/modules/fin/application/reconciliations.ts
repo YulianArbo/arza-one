@@ -37,7 +37,7 @@ export class ReconciliationsUseCase {
         orderBy: [{ period: 'desc' }, { account: 'asc' }],
         take: 500,
       });
-      return rows.map(viewOf);
+      return rows.map(reconciliationView);
     });
   }
 
@@ -97,7 +97,7 @@ export class ReconciliationsUseCase {
     await this.database.withTenant(actor.principal, async (tx) => {
       const row = await findDraft(tx, id);
       await assertPeriodOpen(tx, row.period);
-      const unexplained = viewOf(row).unexplained;
+      const unexplained = reconciliationView(row).unexplained;
       if (!new Money(unexplained).isZero()) {
         throw recordInvalid(
           `Falta explicar una diferencia de $ ${unexplained}. Agregue las partidas que la explican.`,
@@ -145,7 +145,7 @@ function changesOf(input: SaveReconciliation) {
   };
 }
 
-function viewOf(row: FinBankReconciliation): Reconciliation {
+export function reconciliationView(row: FinBankReconciliation): Reconciliation {
   const differences: ReconciliationItem[] = itemsSchema.parse(row.differences);
   const book = row.bookBalance.toFixed(2);
   const bank = row.bankBalance.toFixed(2);

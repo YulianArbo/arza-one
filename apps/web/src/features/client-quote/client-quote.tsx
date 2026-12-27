@@ -27,7 +27,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
 import { SubmitButton } from '../access/submit-button';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 import { Conditions, ItemsTable, Totals, stateMessage } from './client-quote-parts';
 
 // La cotización que abre el cliente desde el enlace del correo, sin sesión (B23, anexo D): la ve,

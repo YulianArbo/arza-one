@@ -111,6 +111,20 @@ async function replayed(tx: TenantTransaction, tenantId: string, key: string, in
   return existing.id;
 }
 
+/** Las personas convocadas: las elegidas o todos los colaboradores activos. */
+async function attendeesOf(tx: TenantTransaction, input: SaveTraining): Promise<string[]> {
+  if (!input.all_active) {
+    await assertActiveEmployees(tx, input.employee_ids);
+    return input.employee_ids;
+  }
+  const rows = await tx.hrEmployee.findMany({
+    where: { status: 'active', deletedAt: null },
+    select: { id: true },
+  });
+  if (rows.length === 0) throw hrInvalid('No hay colaboradores activos.');
+  return rows.map(({ id }) => id);
+}
+
 @Injectable()
 export class Trainings {
   constructor(
@@ -128,7 +142,7 @@ export class Trainings {
     return this.database.withTenant(principal, async (tx) => {
       const previous = await replayed(tx, actor.tenantId, key, input);
       if (previous !== null) return previous;
-      await assertActiveEmployees(tx, input.employee_ids);
+      const attendees = await attendeesOf(tx, input);
       const row = await tx.hrTraining.create({
         data: {
           tenantId: actor.tenantId,
@@ -143,7 +157,7 @@ export class Trainings {
         },
       });
       await tx.hrTrainingAttendance.createMany({
-        data: input.employee_ids.map((employeeId) => ({
+        data: attendees.map((employeeId) => ({
           tenantId: actor.tenantId,
           trainingId: row.id,
           employeeId,
@@ -153,7 +167,7 @@ export class Trainings {
         action: 'hr.training.create',
         entityType: 'hr_training',
         entityId: row.id,
-        changes: { code: row.code, kind: input.kind, participants: input.employee_ids.length },
+        changes: { code: row.code, kind: input.kind, participants: attendees.length },
       });
       return row.id;
     });

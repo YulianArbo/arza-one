@@ -62,7 +62,24 @@ export function valueRequired(): AppError {
   return new AppError(
     HttpStatus.UNPROCESSABLE_ENTITY,
     CONTRACT_ERROR_CODES.valueRequired,
-    'Escriba el valor y la forma de pago: solo un acuerdo de confidencialidad puede ir sin valor.',
+    'Escriba el valor y la forma de pago: solo los acuerdos de confidencialidad y de datos personales pueden ir sin valor.',
+  );
+}
+
+/** El formato oficial necesita el Word que publica Calidad. */
+export function officialNotPublished(code: string): AppError {
+  return new AppError(
+    HttpStatus.CONFLICT,
+    CONTRACT_ERROR_CODES.officialNotPublished,
+    `Calidad debe publicar ${code} con su Word oficial antes de generar este contrato.`,
+  );
+}
+
+export function particularsInvalid(label: string): AppError {
+  return new AppError(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    CONTRACT_ERROR_CODES.particularsInvalid,
+    `Revise el dato «${label}»: el formato oficial lo necesita.`,
   );
 }
 

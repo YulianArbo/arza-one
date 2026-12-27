@@ -149,6 +149,7 @@ function PeriodFields({ values, set }: FieldsProps): JSX.Element {
       <FormField
         id="delega-motivo"
         label="Motivo"
+        help="Por qué delega. Por ejemplo: vacaciones o viaje. Queda en la auditoría."
         hint="Por ejemplo: vacaciones del 15 al 30 de diciembre."
         value={values.reason}
         onChange={(event) => {

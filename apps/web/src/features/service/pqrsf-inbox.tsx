@@ -39,7 +39,6 @@ import {
   PQRSF_VIEWS,
   SERVICE_PATHS,
 } from './labels';
-import { ServiceNav } from './service-nav';
 
 // Bandeja de PQRSF (B29, numeral 16.4, patrón de listado): por vista (abiertas, mías, por
 // clasificar, por aprobar, por vencer, vencidas), la que vence primero arriba, con su plazo.
@@ -106,6 +105,7 @@ function FilterFields(props: {
       <SelectField
         id="pqrsf-vista"
         label="Vista"
+        required={false}
         options={VIEW_OPTIONS}
         value={values.view}
         onChange={(event) => {
@@ -115,6 +115,7 @@ function FilterFields(props: {
       <FormField
         id="pqrsf-buscar"
         label="Buscar por radicado, asunto o nombre"
+        required={false}
         value={values.q}
         onChange={(event) => {
           onChange({ ...values, q: event.target.value });
@@ -123,6 +124,7 @@ function FilterFields(props: {
       <SelectField
         id="pqrsf-tipo"
         label="Tipo"
+        required={false}
         options={TYPE_OPTIONS}
         value={values.type}
         onChange={(event) => {
@@ -191,7 +193,6 @@ export function PqrsfInbox(): JSX.Element {
   const [filters, setFilters] = useState(START);
   return (
     <div className="flex flex-col gap-4">
-      <ServiceNav current="pqrsf" />
       <PageHeader
         title="PQRSF"
         description="Peticiones, quejas, reclamos, sugerencias y felicitaciones, con su plazo de respuesta en días hábiles."

@@ -93,6 +93,7 @@ it('un retiro anulado no lista activos ni ofrece paz y salvo', async () => {
     .post('/v1/hr/offboardings', staff.hr.session, {
       employee_id: staff.workerEmployeeId,
       reason: 'other',
+      note: 'Cambio de ciudad',
       last_day: weekdayAfter(scenario, 12),
     })
     .set('Idempotency-Key', uuidv7());

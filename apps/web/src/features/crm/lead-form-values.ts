@@ -15,6 +15,7 @@ export interface LeadFormValues {
   readonly companyName: string;
   readonly need: string;
   readonly source: string;
+  readonly otherDetail: string;
   readonly campaignId: string;
   readonly consent: ConsentValues;
 }
@@ -28,6 +29,7 @@ export const EMPTY_LEAD: LeadFormValues = {
   companyName: '',
   need: '',
   source: '',
+  otherDetail: '',
   campaignId: '',
   consent: EMPTY_CONSENT,
 };
@@ -54,6 +56,7 @@ export function leadBody(values: LeadFormValues): Record<string, unknown> {
     company_name: text(values.companyName),
     need: values.need.trim(),
     source: values.source,
+    other_detail: values.source === 'OTHER' ? text(values.otherDetail) : null,
     campaign_id: text(values.campaignId),
     consent: consentBody(values.consent),
   };

@@ -10,25 +10,54 @@
 
 ### Registrar a una persona que ya trabaja
 
-1. En Talento y SST › Colaboradores use «Registrar colaborador actual».
+1. En Talento y SST use «Registrar colaborador actual».
 2. Escriba sus datos y, si lo tiene, adjunte el contrato en PDF.
 3. Vincule su cuenta o escriba el correo de trabajo para invitarla.
 
+### Buscar y abrir la ficha de un colaborador
+
+1. En Talento y SST › Ficha del colaborador escriba el documento completo, o el nombre y al menos un apellido. No importan las tildes ni las mayúsculas.
+2. Si hay una sola coincidencia, la ficha se abre. Si hay varias, reconozca a la persona por el cargo, la sede y los cuatro últimos dígitos del documento.
+3. Solo la Dirección ve la lista completa. Talento humano ve las vinculaciones pendientes.
+
+### Diligenciar la ficha
+
+1. Arriba, la ficha dice qué pestañas faltan. Puede guardar una y seguir otro día.
+2. En cada pestaña use «Editar» o «Agregar». El asterisco marca lo obligatorio; lo recomendable y lo voluntario lo dicen en su nombre.
+3. En Estudios y Experiencia adjunte el soporte y use «Marcar verificado» cuando lo revise. Si cambia la fila, vuelve a quedar por revisar.
+4. En Referencias registre el resultado de las consultas de antecedentes. No pida el certificado ni guarde el PDF.
+5. En Seguridad social elija cada entidad de la lista. Si no la encuentra, avise a Administración.
+6. Si otra persona guardó antes que usted, la plataforma le avisa y no reemplaza lo que ella escribió.
+
+### Vincular a una persona nueva
+
+1. Registre la ARL en Seguridad social. La cobertura empieza el día siguiente a la afiliación.
+2. Si la cobertura empieza después del ingreso, no podrá vincular hasta corregir la fecha o escribir la justificación.
+
+### Preparar y firmar el contrato laboral
+
+1. Al vincular, elija el tipo de contrato y no adjunte PDF. El contrato queda en preparación.
+2. En la ficha, pestaña Contrato y otrosíes, llene las condiciones. Si falta un dato de la persona, la pantalla dice cuál.
+3. Genere el PDF y revíselo completo.
+4. Envíelo a firma. Firman la persona y quien representa a la empresa. Después, pulse «Vincular colaborador».
+5. **Aprendiz de 15 a 17 años:** adjunte la autorización del Inspector de Trabajo. También firma su representante legal.
+
 ### Cambiar el cargo
 
-1. En la ficha, sección Cargos, asigne el cargo nuevo con la fecha y el motivo. Puede agregar cargos adicionales.
+1. En la ficha, pestaña Contrato y otrosíes, sección Cargos, asigne el cargo nuevo con la fecha y el motivo. Puede agregar cargos adicionales.
 2. El cargo principal pasa solo a la cuenta; en Usuarios ya no se cambia.
 
 ### Revisar la historia laboral
 
-1. En la ficha, cada ítem de RE-GTH-002 muestra su estado.
+1. En la ficha, pestaña Documentos, cada ítem de RE-GTH-002 muestra su estado. Si el soporte vence, escriba la fecha: la plataforma avisa 30 días antes.
 2. Adjunte o reemplace el soporte, o revise el que subió el colaborador: «Recibido» o «Rechazado» con motivo.
 3. El colaborador sube sus soportes en Mi perfil › Mi historia laboral.
 
 ### Preparar una prórroga o un otrosí
 
-1. En la ficha, sección «Prórrogas y otrosíes», elija el tipo, adjunte el PDF y escoja quién firma por la Dirección.
-2. Firman el colaborador y la Dirección; el cambio se aplica solo en su fecha.
+1. En la ficha, pestaña Contrato y otrosíes, sección «Prórrogas y otrosíes», elija el tipo y escoja quién firma por la Dirección.
+2. El otrosí de teletrabajo y el de cargo y salario salen con el formato oficial: genere el PDF, revíselo y envíelo a firma. Para los demás, adjunte el PDF.
+3. Firman el colaborador y la Dirección; el cambio se aplica solo en su fecha.
 
 ### Llevar un proceso disciplinario
 
@@ -60,6 +89,11 @@
 1. Entre a la ficha del colaborador.
 2. En el ítem que tiene archivo, pulse **Abrir soporte**. Solo lo puede hacer quien tiene permiso para ver la historia laboral.
 
+### Sacar el reporte de personal activo
+
+1. En la portada de Talento humano, pulse «Exportar a Excel». Solo lo ven Talento humano y la Dirección.
+2. El archivo no lleva salarios ni datos de salud. Cada descarga queda registrada.
+
 ### Pedir y expedir un certificado laboral
 
 1. El colaborador lo pide en Mi perfil y elige si lleva el salario.
@@ -74,6 +108,9 @@
 
 ## Bueno saber
 
+- Cada vez que alguien abre la ficha de otra persona, o una de sus pestañas, queda en Registro de consultas.
+- La pestaña Salud muestra solo el concepto de aptitud y solo a quien tiene el permiso de SST. Nunca suba la historia clínica.
+- Una persona menor de 18 años no se puede registrar todavía: necesita la autorización del inspector del trabajo.
 - El salario exacto solo lo ven Talento humano, la Dirección y el Contador.
 - Los procesos disciplinarios son información restringida. Sus documentos se abren desde «Ver el caso» y cada apertura queda registrada.
 - El soporte de una ausencia lo abren Talento humano y la Dirección, no el jefe inmediato.

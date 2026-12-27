@@ -115,3 +115,4 @@ export {
   type AccessRetentionDependencies,
   type AccessRetentionResult,
 } from './application/access-retention.js';
+export { exportedAccessReview } from './application/access-review.js';

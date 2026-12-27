@@ -58,7 +58,12 @@ export function StartAudit({ audit }: AuditProps): JSX.Element | null {
 
 function checklistFields(current: AuditChecklistItem | undefined): HrField[] {
   return [
-    { key: 'requirement', label: 'Requisito o numeral', value: current?.requirement ?? '' },
+    {
+      key: 'requirement',
+      label: 'Requisito o numeral',
+      help: 'El numeral de la norma o del procedimiento que se revisa. Por ejemplo: ISO 9001, 7.5.',
+      value: current?.requirement ?? '',
+    },
     { key: 'question', label: 'Pregunta', value: current?.question ?? '' },
     {
       key: 'result',
@@ -119,9 +124,17 @@ export function AddFinding({ audit }: AuditProps): JSX.Element | null {
       description="Las no conformidades abrirán su no conformidad al emitir el informe."
       fields={[
         { key: 'type', label: 'Tipo', options: optionsOf(FINDING_TYPES) },
-        { key: 'requirement', label: 'Requisito' },
+        {
+          key: 'requirement',
+          label: 'Requisito',
+          help: 'El numeral de la norma o del procedimiento que se incumple o se puede mejorar.',
+        },
         { key: 'description', label: 'Descripción' },
-        { key: 'evidence', label: 'Evidencia objetiva' },
+        {
+          key: 'evidence',
+          label: 'Evidencia objetiva',
+          help: 'El registro, documento u observación que demuestra el hallazgo.',
+        },
       ]}
       schema={addFindingSchema}
       run={(body, csrfToken) =>

@@ -90,6 +90,7 @@ function PositionFields(props: {
       <SelectField
         id="cargo-jefe"
         label="Reporta a"
+        required={false}
         options={optionsOf(bosses, 'Nadie (cabeza de la empresa)')}
         value={values.bossId}
         onChange={(event) => {

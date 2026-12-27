@@ -25,6 +25,7 @@ import type {
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { JobQueue } from '../../../platform/queues/job-queue.js';
 import { JOBS } from '../../../platform/queues/jobs.js';
+import { PRIVATE_FORM_ENTITIES } from '../domain/private-forms.js';
 import { linkIsValid } from '../domain/file-rules.js';
 import { FileLinks, type FileLink } from '../infrastructure/file-links.js';
 import { FileStorage } from '../infrastructure/file-storage.js';
@@ -75,7 +76,7 @@ function ownFiles(principal: Principal): Prisma.FileWhereInput {
   return {
     deletedAt: null,
     createdBy: principal.userId,
-    recordPdfOf: { none: { entityType: 'hr_employee_certificate' } },
+    recordPdfOf: { none: { entityType: { in: [...PRIVATE_FORM_ENTITIES] } } },
   };
 }
 

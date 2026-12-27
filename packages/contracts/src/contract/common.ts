@@ -16,6 +16,8 @@ export const CONTRACT_ERROR_CODES = {
   clauseDuplicate: 'CONTRACT_CLAUSE_DUPLICATE',
   clauseVariableUnknown: 'CONTRACT_CLAUSE_VARIABLE_UNKNOWN',
   reviewIncomplete: 'CONTRACT_REVIEW_INCOMPLETE',
+  officialNotPublished: 'CONTRACT_OFFICIAL_NOT_PUBLISHED',
+  particularsInvalid: 'CONTRACT_PARTICULARS_INVALID',
   selfApproval: 'CONTRACT_SELF_APPROVAL',
   fileInvalid: 'CONTRACT_FILE_INVALID',
   pdfNotReady: 'CONTRACT_PDF_NOT_READY',
@@ -44,9 +46,17 @@ export const CONTRACT_KINDS = {
   contract: 'Contrato',
   nda: 'Acuerdo de confidencialidad',
   service_order: 'Orden de servicio',
+  provider: 'Contrato con un contratista',
+  data_transfer: 'Transmisión de datos personales',
 } as const;
 
 export type ContractKind = keyof typeof CONTRACT_KINDS;
+
+/** Estos contratos pueden ir sin valor ni forma de pago. */
+export const UNPRICED_KINDS: readonly ContractKind[] = ['nda', 'data_transfer'];
+
+/** De estos nace un proyecto y se cobra: son los que la empresa le presta a un cliente. */
+export const CLIENT_WORK_KINDS: readonly ContractKind[] = ['contract', 'service_order'];
 
 export const contractKindSchema = z
   .enum(Object.keys(CONTRACT_KINDS) as [ContractKind, ...ContractKind[]])

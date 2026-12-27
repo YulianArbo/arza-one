@@ -2,11 +2,11 @@ import { z } from 'zod';
 
 import { moneySchema } from '../finance/money.js';
 import { consentGrantSchema } from '../privacy/consents.js';
+import { contractTypeSchema } from './contract-dates.js';
 import {
   candidatePersonSchema,
-  contractTypeSchema,
+  checkContractDates,
   hrRefSchema,
-  needsEndDate,
   workModeSchema,
 } from './selection.js';
 
@@ -59,14 +59,7 @@ export const registerEmployeeSchema = z
       .describe('PDF del contrato vigente, ya revisado por el antivirus (opcional)'),
     account: employeeAccountSchema,
   })
-  .refine((input) => needsEndDate(input.contract_type) === (input.ends_on !== null), {
-    path: ['ends_on'],
-    message: 'Escriba la fecha de terminación solo si el contrato no es a término indefinido.',
-  })
-  .refine((input) => input.ends_on === null || input.ends_on > input.hire_date, {
-    path: ['ends_on'],
-    message: 'La terminación debe ser posterior al ingreso.',
-  });
+  .superRefine(checkContractDates);
 
 export const registerEmployeeResponseSchema = z.object({
   id: idSchema,

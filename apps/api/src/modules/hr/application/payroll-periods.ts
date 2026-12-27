@@ -17,7 +17,13 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
-import { bogotaToday, catalogLabels, toCalendarDate } from '../../core/index.js';
+import {
+  bogotaToday,
+  catalogLabels,
+  monthText,
+  recordReportDownload,
+  toCalendarDate,
+} from '../../core/index.js';
 import { candidateParties } from '../../party/index.js';
 import { periodOf } from '../domain/leave-days.js';
 import {
@@ -109,8 +115,14 @@ async function periodSummaries(tx: TenantTransaction, today: string): Promise<Pa
     });
 }
 
-/** Las filas del archivo, con el documento de identidad de cada colaborador. */
-async function fileRows(tx: TenantTransaction, period: string): Promise<NoveltyFileRow[]> {
+/** Las novedades del mes cerrado, con el documento de identidad de cada colaborador. */
+export async function closedNoveltyRows(
+  tx: TenantTransaction,
+  period: string,
+): Promise<NoveltyFileRow[]> {
+  if (!(await isClosed(tx, period))) {
+    throw hrConflict('Cierre el mes antes de descargar el archivo para nómina.');
+  }
   const rows = await noveltiesOf(tx, period);
   const views = await noveltyViews(tx, rows);
   const employees = await tx.hrEmployee.findMany({
@@ -215,16 +227,18 @@ export class PayrollPeriods {
   ): Promise<{ readonly fileName: string; readonly content: string }> {
     const actor: HrActor = { ...principal, at: this.clock.now(), meta };
     return this.database.withTenant(principal, async (tx) => {
-      if (!(await isClosed(tx, period))) {
-        throw hrConflict('Cierre el mes antes de descargar el archivo para nómina.');
-      }
-      const rows = await fileRows(tx, period);
+      const rows = await closedNoveltyRows(tx, period);
       await auditHr(tx, actor, {
         action: 'hr.payroll_period.export',
         entityType: 'hr_payroll_period',
         entityId: actor.tenantId,
         changes: { period, rows: rows.length },
       });
+      await recordReportDownload(
+        tx,
+        { principal, meta, at: actor.at },
+        { key: 'payroll', format: 'csv', filters: monthText(period), rowCount: rows.length },
+      );
       return { fileName: noveltiesFileName(period), content: noveltiesCsv(rows) };
     });
   }

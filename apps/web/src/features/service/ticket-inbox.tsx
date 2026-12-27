@@ -39,7 +39,6 @@ import {
   TICKET_VIEWS,
 } from './labels';
 import { useTickets } from './queries';
-import { ServiceNav } from './service-nav';
 import { ServiceOverview } from './service-overview';
 
 // Bandeja de tiquetes (B28, numeral 16.4, patrón de listado): por vista (míos, sin asignar, por
@@ -122,6 +121,7 @@ function FilterFields(props: {
       <SelectField
         id="tiquetes-vista"
         label="Vista"
+        required={false}
         options={VIEW_OPTIONS}
         value={values.view}
         onChange={(event) => {
@@ -131,6 +131,7 @@ function FilterFields(props: {
       <FormField
         id="tiquetes-buscar"
         label="Buscar por código o asunto"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -139,6 +140,7 @@ function FilterFields(props: {
       <SelectField
         id="tiquetes-prioridad"
         label="Prioridad"
+        required={false}
         options={PRIORITY_OPTIONS}
         value={values.priority}
         onChange={(event) => {
@@ -204,7 +206,6 @@ export function TicketInbox(): JSX.Element {
           ) : null
         }
       />
-      <ServiceNav current="tickets" />
       {can('service.ticket.read') ? <ServiceOverview /> : null}
       <h2 className="font-heading text-card-title font-semibold">Todos los tiquetes</h2>
       <SearchForm onApply={setFilters} />

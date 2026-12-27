@@ -1,6 +1,6 @@
 'use client';
 
-import { Checkbox, FormField, SelectField, TextareaField } from '@arza/ui';
+import { Checkbox, FormField, SearchSelectField, SelectField, TextareaField } from '@arza/ui';
 import type { QueryKey } from '@tanstack/react-query';
 import { useState, type JSX, type ReactNode } from 'react';
 import type { z } from 'zod';
@@ -9,17 +9,30 @@ import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { problemsOf } from '../finance/ledger-ui';
+import { EmployeePicker } from './employee-picker';
 import { ATTACHMENT_BUSY, useAttachments, type HrAttachment } from './hr-attachment';
 import { useHrAction } from './hr-queries';
 
 export interface HrField {
   readonly key: string;
   readonly label: string;
-  /** «textarea» para textos largos; «checkboxes» elige varias opciones (B51, E6.1). */
-  readonly type?: 'text' | 'date' | 'email' | 'number' | 'textarea' | 'checkboxes' | 'time';
+  /** «checkboxes» elige varias opciones (B51, E6.1); «employee» busca a un colaborador (B52). */
+  readonly type?:
+    'text' | 'date' | 'email' | 'number' | 'textarea' | 'checkboxes' | 'time' | 'employee';
   readonly options?: readonly { readonly value: string; readonly label: string }[];
   readonly value?: string;
+  /** Por defecto, obligatorio si la etiqueta no dice «(opcional)» o «(si…)». */
+  readonly required?: boolean;
+  /** Texto siempre visible bajo el campo, como la fecha de corte de una lista. */
+  readonly hint?: string | undefined;
+  /** Globo de ayuda: qué escribir o dónde encontrarlo. */
+  readonly help?: string;
+  /** Solo se muestra, y solo se envía, cuando otro campo tiene ese valor o uno de esos. */
+  readonly showWhen?: { readonly key: string; readonly value: string | readonly string[] };
 }
+
+/** Desde cuántas opciones conviene buscar escribiendo. */
+const SEARCH_FROM = 12;
 
 /** Valor de texto del formulario; los archivos no se convierten a cadena. */
 function fieldValue(form: FormData, key: string): string {
@@ -33,6 +46,17 @@ function checkedValues(form: FormData, key: string): string {
     .getAll(key)
     .filter((entry): entry is string => typeof entry === 'string')
     .join('\n');
+}
+
+/** Un campo escondido también esconde los que dependen de él. */
+function isShown(fields: readonly HrField[], choices: Readonly<Record<string, string>>) {
+  const shown = ({ showWhen }: HrField): boolean => {
+    if (showWhen === undefined) return true;
+    if (![showWhen.value].flat().includes(choices[showWhen.key] ?? '')) return false;
+    const parent = fields.find(({ key }) => key === showWhen.key);
+    return parent === undefined || shown(parent);
+  };
+  return shown;
 }
 
 function formValues(form: FormData, fields: readonly HrField[]): Record<string, string> {
@@ -70,6 +94,21 @@ function HrCheckboxes(props: { readonly field: HrField; readonly error: string |
   );
 }
 
+/** Lista larga con buscador; el valor viaja en el formulario. */
+function HrSearchSelect(props: { readonly field: HrField; readonly error: string | null }) {
+  const { key, label, options = [], required, help, hint } = props.field;
+  const [value, setValue] = useState(props.field.value ?? '');
+  return (
+    <SearchSelectField
+      {...{ label, options, value, required, help, hint }}
+      id={`hr-${key}`}
+      name={key}
+      error={props.error}
+      onValueChange={setValue}
+    />
+  );
+}
+
 /** Campo de texto o lista según tenga opciones. */
 function HrFieldControl(props: {
   readonly field: HrField;
@@ -80,12 +119,17 @@ function HrFieldControl(props: {
     name: props.field.key,
     label: props.field.label,
     defaultValue: props.field.value ?? '',
+    required: props.field.required,
+    help: props.field.help,
+    hint: props.field.hint,
   };
+  if (props.field.type === 'employee') return <EmployeePicker {...props} />;
   if (props.field.type === 'checkboxes') return <HrCheckboxes {...props} />;
   if (props.field.type === 'textarea') return <TextareaField {...common} error={props.error} />;
   if (props.field.options === undefined) {
     return <FormField {...common} type={props.field.type ?? 'text'} error={props.error} />;
   }
+  if (props.field.options.length >= SEARCH_FROM) return <HrSearchSelect {...props} />;
   return (
     <SelectField
       {...common}
@@ -150,17 +194,24 @@ function summaryFields(list: readonly HrField[], extra: readonly HrAttachment[])
 
 export function HrForm<T>(props: HrFormProps<T>): JSX.Element {
   const { problems, action, pickers, submit } = useHrSubmit(props);
+  const [choices, setChoices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(props.fields.map(({ key, value }) => [key, value ?? ''])),
+  );
+  const shown = props.fields.filter(isShown(props.fields, choices));
   return (
     <form
       noValidate
       className="flex flex-col gap-4"
+      onChange={(event) => {
+        setChoices(formValues(new FormData(event.currentTarget), props.fields));
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         submit(event.currentTarget);
       }}
     >
-      <FormSummary problems={problems} fields={summaryFields(props.fields, attachmentsOf(props))} />
-      {props.fields.map((field) => (
+      <FormSummary problems={problems} fields={summaryFields(shown, attachmentsOf(props))} />
+      {shown.map((field) => (
         <HrFieldControl key={field.key} field={field} error={problems[field.key] ?? null} />
       ))}
       {pickers}

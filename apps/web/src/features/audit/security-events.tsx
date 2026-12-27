@@ -98,6 +98,7 @@ export function SecurityEvents(): JSX.Element {
         <SelectField
           id="seguridad-gravedad"
           label="Gravedad"
+          required={false}
           options={SEVERITY_OPTIONS}
           value={severity}
           onChange={(event) => {

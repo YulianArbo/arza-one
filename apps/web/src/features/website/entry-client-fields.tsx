@@ -32,6 +32,7 @@ function AuthorizationFields({ values, problems, change, onBusy }: Props): JSX.E
       <FormField
         id="contenido-autorizado"
         label="Fecha de la autorización"
+        required={false}
         type="date"
         value={values.client_authorized_on}
         error={problems['client_authorized_on'] ?? null}

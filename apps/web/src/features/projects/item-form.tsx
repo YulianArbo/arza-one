@@ -136,6 +136,7 @@ function Choices(props: ChoicesProps): JSX.Element {
       <Choice
         id="item-padre"
         label="Pertenece a"
+        required={false}
         options={parentOptions(props)}
         value={props.values.parentId}
         onValue={(parentId) => {
@@ -145,6 +146,7 @@ function Choices(props: ChoicesProps): JSX.Element {
       <Choice
         id="item-responsable"
         label="A cargo de"
+        required={false}
         options={people}
         value={props.values.assigneeId}
         onValue={(assigneeId) => {

@@ -30,7 +30,12 @@ const FIELDS = [
   { field: 'amount', id: 'expense-amount', label: 'Valor' },
   { field: 'category', id: 'expense-category', label: 'Rubro' },
   { field: 'cost_center_id', id: 'expense-center', label: 'Centro de costo' },
-  { field: 'description', id: 'expense-description', label: 'Descripción' },
+  {
+    field: 'description',
+    id: 'expense-description',
+    label: 'Descripción',
+    help: 'Qué se pagó y para qué. Es lo que lee quien aprueba el gasto.',
+  },
   { field: 'support_file_id', id: 'expense-support', label: 'Soporte' },
 ];
 

@@ -20,6 +20,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import {
   CategoryChoice,
@@ -41,7 +42,12 @@ const FIELDS = [
   { field: 'type', id: 'cash-type', label: 'Tipo' },
   { field: 'movement_date', id: 'cash-date', label: 'Fecha' },
   { field: 'amount', id: 'cash-amount', label: 'Valor' },
-  { field: 'concept', id: 'cash-concept', label: 'Concepto' },
+  {
+    field: 'concept',
+    id: 'cash-concept',
+    label: 'Concepto',
+    help: 'Qué se compró o se recibió. Debe coincidir con el recibo.',
+  },
   { field: 'cost_center_id', id: 'cash-center', label: 'Centro de costo' },
   { field: 'category', id: 'cash-category', label: 'Rubro' },
 ];
@@ -54,6 +60,7 @@ export function PettyCashPanel(): JSX.Element {
       <PageHeader
         title="Caja menor"
         description="Fondo, vales y reembolsos con el saldo de cada movimiento."
+        action={<ReportExport report="petty_cash" />}
       />
       <NewRecord
         allowed={can('finance.petty_cash.manage')}

@@ -1,3 +1,4 @@
+import { EXECUTIVE } from '../src/features/direction/direction-fixtures';
 import { mockApi, mockHealthyApi, mockSession, type ApiRoutes } from './support/api-mock';
 import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
 import { PORTAL_API } from './support/portal-api';
@@ -44,7 +45,11 @@ const PAGES = [
   { path: '/app', ready: 'Mis tareas' },
   { path: '/app/estado-del-sistema', ready: 'Todo funciona' },
   { path: '/app/sistema-de-diseno', ready: 'Estados de pantalla' },
-  { path: '/app/direccion', ready: 'Tablero gerencial' },
+  {
+    path: '/app/direccion',
+    ready: 'Ventas facturadas del mes',
+    api: { '/v1/dashboards/executive/data': { body: EXECUTIVE } },
+  },
   { path: '/portal', ready: 'Su espacio de cliente', session: 'portal', api: PORTAL_API },
   { path: '/iniciar-sesion', ready: '¿Olvidó su contraseña?', session: 'none' },
   { path: '/recuperar-contrasena', ready: 'Enviar enlace', session: 'none' },

@@ -113,7 +113,6 @@ it('la portada cuenta abiertas, vencidas, por verificar y riesgos altos', async 
     expect(within(card('Acciones por verificar')).getByText('1')).toBeInTheDocument();
     expect(within(card('Riesgos altos o críticos')).getByText('1')).toBeInTheDocument();
   });
-  expect(screen.getByRole('link', { name: 'Lecciones aprendidas' })).toBeInTheDocument();
 });
 
 it('la matriz agrupa por tipo y el factor PESTEL viaja solo si se elige', async () => {

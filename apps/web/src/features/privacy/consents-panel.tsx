@@ -197,6 +197,7 @@ export function ConsentsPanel(): JSX.Element {
         <SelectField
           id="autorizaciones-estado"
           label="Estado"
+          required={false}
           options={STATUS_OPTIONS}
           value={status}
           onChange={(event) => {

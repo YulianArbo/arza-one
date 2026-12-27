@@ -42,9 +42,14 @@ export interface FileContext {
   readonly origin: string;
   readonly requirements: FileRequirements;
   readonly rows: readonly FileRow[];
+  /** Vencimiento del soporte vigente de cada ítem, si tiene. */
+  readonly expirations: ReadonlyMap<string, string>;
   /** Nombres de los soportes adicionales que ya no pide ningún cargo pero tienen fila. */
   readonly extraLabels: ReadonlyMap<string, string>;
 }
+
+/** Solo se pide si la persona entrega datos de salud (Ley 1581 de 2012, art. 6). */
+const SENSITIVE_REASON = 'Se pide cuando la persona entrega datos de salud';
 
 const SELECTION_ITEMS: readonly FileItem[] = ['personnel_requisition', 'selection_report'];
 
@@ -66,7 +71,10 @@ function untouched(row: FileRow | undefined): boolean {
 function defaultNotApplicable(
   item: FileItem,
   context: FileContext,
-): { readonly source: 'position' | 'origin'; readonly note: string } | null {
+): { readonly source: 'position' | 'origin' | 'optional'; readonly note: string } | null {
+  if (item === 'sensitive_data_authorization') {
+    return { source: 'optional', note: SENSITIVE_REASON };
+  }
   if (context.origin === 'existing' && SELECTION_ITEMS.includes(item)) {
     return { source: 'origin', note: ORIGIN_REASON };
   }
@@ -78,6 +86,7 @@ function entryOf(
   base: Pick<FileEntry, 'item' | 'number' | 'section' | 'label' | 'editable'>,
   row: FileRow | undefined,
   fallback: ReturnType<typeof defaultNotApplicable>,
+  expiresOn: string | null,
 ): FileEntry {
   const entry: FileEntry = {
     ...base,
@@ -86,6 +95,7 @@ function entryOf(
     note: row?.note ?? null,
     rejection_reason: row?.rejectionReason ?? null,
     default_source: null,
+    expires_on: expiresOn,
     version: row?.version ?? 1,
   };
   if (fallback === null || !untouched(row)) return entry;
@@ -106,7 +116,8 @@ function officialEntry(item: FileItem, context: FileContext, row: FileRow | unde
     label: FILE_ITEMS[item],
     editable: !SYSTEM_FILE_ITEMS.includes(item),
   };
-  return entryOf(base, row, defaultNotApplicable(item, context));
+  const expiresOn = context.expirations.get(item) ?? null;
+  return entryOf(base, row, defaultNotApplicable(item, context), expiresOn);
 }
 
 /** Soportes adicionales: los que pide algún cargo vigente y los que ya tienen fila. */
@@ -118,11 +129,11 @@ function extraEntries(context: FileContext, rows: ReadonlyMap<string, FileRow>):
   return [...codes].map((code) => {
     const label = context.requirements.extras.get(code) ?? context.extraLabels.get(code) ?? code;
     const base = { item: code, number: null, section: 'position' as const, label, editable: true };
-    return entryOf(base, rows.get(code), null);
+    return entryOf(base, rows.get(code), null, context.expirations.get(code) ?? null);
   });
 }
 
-/** La lista completa en el orden del formato: 19 ítems, los del cargo y el complementario. */
+/** La lista completa en el orden del formato: 19 ítems, los del cargo y los complementarios. */
 export function fileEntries(context: FileContext): FileEntry[] {
   const rows = new Map(context.rows.map((row) => [row.item, row]));
   const official = (Object.keys(FILE_ITEMS) as FileItem[]).map((item) =>

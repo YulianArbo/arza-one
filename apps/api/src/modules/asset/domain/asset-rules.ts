@@ -36,6 +36,7 @@ export interface LoanContractInput {
     readonly code: string;
     readonly name: string;
     readonly category: string;
+    readonly otherDetail: string | null;
     readonly serial: string | null;
     readonly cost: string;
   };
@@ -56,7 +57,7 @@ export function loanContractData(input: LoanContractInput): Record<string, strin
     comodatario_documento: input.borrower.document,
     codigo: input.asset.code,
     nombre: input.asset.name,
-    categoria: categoryLabel(input.asset.category),
+    categoria: input.asset.otherDetail ?? categoryLabel(input.asset.category),
     serie: input.asset.serial ?? 'No aplica',
     valor: `$ ${input.asset.cost}`,
     fecha_entrega: input.assignedOn,

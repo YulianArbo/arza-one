@@ -2,7 +2,10 @@ import { z } from 'zod';
 
 import { moneySchema } from '../finance/money.js';
 import { fileEntrySchema, fileResultSchema } from './employee-file.js';
-import { contractTypeSchema, hrRefSchema, workModeSchema } from './selection.js';
+import { recordSectionSchema } from './employee-record.js';
+import { contractTypeSchema } from './contract-dates.js';
+import { contractPreparationSchema } from './contract-terms.js';
+import { hrRefSchema, workModeSchema } from './selection.js';
 
 // Colaboradores, contrato laboral con firma, inducción e historia laboral (B35, ficha 17.13). El
 // contrato se firma electrónicamente (primero el colaborador, luego la empresa); con el contrato
@@ -153,6 +156,8 @@ export const employmentContractSchema = z.object({
    * (B51, decisión 23), como «1. Cédula…». Vacío si no falta nada o si no se está firmando.
    */
   pending_before_signing: z.array(z.string()),
+  /** El contrato que se arma con el formato oficial, antes de enviarlo a firma (B52). */
+  preparation: contractPreparationSchema.nullable().default(null),
   version: z.number().int().positive(),
 });
 
@@ -172,6 +177,12 @@ export const onboardingTaskSchema = z.object({
 
 export const employeeDetailResponseSchema = z.object({
   employee: employeeSchema,
+  document: z.string().nullable().default(null).describe('Tipo y número de documento'),
+  area: z.string().nullable().default(null).describe('Proceso o área del cargo'),
+  pending_sections: z
+    .array(recordSectionSchema)
+    .default([])
+    .describe('Pestañas de la ficha que nadie ha diligenciado'),
   email: z.string().nullable().describe('Correo de trabajo de la cuenta'),
   contract: employmentContractSchema.nullable(),
   /** La historia laboral (RE-GTH-002): null para quien no tiene el permiso restringido. */

@@ -6,7 +6,6 @@ import type { LinkProps } from '../lib/link.js';
 import { AttentionList } from './attention-list.js';
 import { HighlightCard } from './highlight-card.js';
 import { PageHeader } from './page-header.js';
-import { QuickLinks } from './quick-links.js';
 import { StageSummary } from './stage-summary.js';
 
 const NEED_STAGE = {
@@ -134,36 +133,5 @@ describe('recorrido por etapas (B22B)', () => {
     const link = screen.getByRole('link', { name: /Evaluar la necesidad/ });
     expect(link).not.toHaveAttribute('aria-current');
     expect(link).toHaveAttribute('data-router', 'next');
-  });
-});
-
-describe('accesos del módulo (B22B)', () => {
-  it('presenta cada acceso como enlace dentro de una sección con título', () => {
-    render(
-      <QuickLinks
-        title="También en Compras"
-        links={[
-          { href: '/app/compras/proveedores', label: 'Proveedores', icon: <svg /> },
-          { href: '/app/compras/viajes', label: 'Viajes' },
-        ]}
-      />,
-    );
-    const section = screen.getByRole('region', { name: 'También en Compras' });
-    expect(within(section).getByRole('link', { name: 'Proveedores' })).toHaveAttribute(
-      'href',
-      '/app/compras/proveedores',
-    );
-    expect(within(section).getAllByRole('link')).toHaveLength(2);
-  });
-
-  it('usa el componente de enlace que se le entrega', () => {
-    render(
-      <QuickLinks
-        title="También en Comercial"
-        linkAs={TaggedLink}
-        links={[{ href: '/c', label: 'Informe' }]}
-      />,
-    );
-    expect(screen.getByRole('link', { name: 'Informe' })).toHaveAttribute('data-router', 'next');
   });
 });

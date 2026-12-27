@@ -1,18 +1,14 @@
 'use client';
 
 import { IP_KINDS, IP_STATUSES, ipAssetListResponseSchema, type IpAsset } from '@arza/contracts';
-import { Badge, Button, PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
-import type { DownloadedFile } from '../../lib/api/api-client';
-import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../audit/audit-export-button';
 import { HrList, HrSection } from '../hr/hr-dialog';
-import { useHrAction } from '../hr/hr-queries';
+import { ReportExport } from '../reports/report-export';
 import { IpAssetForm } from './ip-asset-form';
 import { useInnQuery } from './innovation-queries';
 
@@ -59,35 +55,6 @@ export function AssetSummary({ asset }: { readonly asset: IpAsset }): JSX.Elemen
   );
 }
 
-/** Descarga el portafolio RE-INN-001 en CSV; la descarga queda en la auditoría. */
-function ExportPortfolio(): JSX.Element {
-  const api = useApiClient();
-  const action = useHrAction<undefined, DownloadedFile>(
-    (_input, csrfToken) => api.download('/v1/innovation/ip-assets/export', { body: {}, csrfToken }),
-    save,
-  );
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={action.pending}
-        onClick={() => {
-          action.execute(undefined);
-        }}
-      >
-        {action.pending ? 'Descargando…' : 'Descargar portafolio (CSV)'}
-      </Button>
-      <div aria-live="polite">
-        {action.result === undefined ? null : (
-          <FormSuccess message={`Descargamos ${action.result.fileName}.`} />
-        )}
-      </div>
-      {action.error === null ? null : <FormError error={action.error} />}
-    </div>
-  );
-}
-
 export function InnovationPortfolio(): JSX.Element {
   const query = useInnQuery('/v1/innovation/ip-assets', ipAssetListResponseSchema);
   return (
@@ -98,7 +65,7 @@ export function InnovationPortfolio(): JSX.Element {
       />
       <div className="flex flex-wrap gap-3">
         <IpAssetForm />
-        <ExportPortfolio />
+        <ReportExport report="ip_portfolio" />
       </div>
       <HrSection id="portafolio" title="Portafolio (RE-INN-001)">
         <QueryState query={query} loadingLabel="Cargando el portafolio">

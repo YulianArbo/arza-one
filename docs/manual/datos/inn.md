@@ -36,7 +36,7 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261124000000_inn_innov
   - una **marca** a seis meses de vencer y un **dominio** a 60 días le dan a su responsable la tarea «Renovar …» en Mis tareas (flujo `inn.ip`);
   - una sola tarea por vencimiento; al renovar (cambiar la fecha de vencimiento) se vuelve a avisar el nuevo;
   - lo que pasó su fecha sin renovarse queda **vencido**.
-- **Descargas.** El portafolio RE-INN-001 en CSV (13 columnas, **por validar** frente al formato original), el PDF de la evaluación de viabilidad y el certificado de cada activo. Cada descarga queda en la auditoría.
+- **Descargas.** El portafolio RE-INN-001 en Excel (13 columnas, **por validar** frente al formato original), el PDF de la evaluación de viabilidad y el certificado de cada activo. Cada descarga queda en la auditoría.
 
 ## Permisos
 

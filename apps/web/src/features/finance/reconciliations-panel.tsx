@@ -19,6 +19,7 @@ import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { RecordDialog } from '../organization/record-dialog';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import {
   ActionButton,
@@ -50,6 +51,7 @@ export function ReconciliationsPanel(): JSX.Element {
       <PageHeader
         title="Conciliación bancaria"
         description="Saldo en libros contra saldo del banco, con las partidas que explican la diferencia."
+        action={<ReportExport report="reconciliations" />}
       />
       {can('finance.reconciliation.manage') ? (
         <div>
@@ -283,6 +285,7 @@ function NewItem({ onAdd }: { readonly onAdd: (item: Item) => void }): JSX.Eleme
       <LedgerField
         id="rec-item-description"
         label="Partida"
+        help="El movimiento que aparece en el banco y no en los libros, o al revés."
         value={draft.description}
         onChange={(description) => {
           setDraft({ ...draft, description });

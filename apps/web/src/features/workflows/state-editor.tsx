@@ -122,6 +122,8 @@ function DeadlineField({ state, index, onChange }: FieldProps): JSX.Element {
     <FormField
       id={`estado-${String(index)}-plazo`}
       label="Plazo (horas hábiles)"
+      required={false}
+      help="Tiempo para atender el paso. Vacío: sin plazo."
       type="number"
       min={1}
       disabled={state.kind === 'final'}
@@ -174,6 +176,7 @@ function StateRow(props: RowProps & { readonly onRemove: () => void }): JSX.Elem
           <SelectField
             id={`estado-${String(index)}-responsable`}
             label="Quién lo atiende"
+            required={false}
             options={participantOptions(roles, 'Nadie (sin tarea)')}
             value={choiceOf(state.assignee)}
             onChange={(event) => {

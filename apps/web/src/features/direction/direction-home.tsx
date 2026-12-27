@@ -1,47 +1,20 @@
 'use client';
 
-import { PageHeader, QuickLinks } from '@arza/ui';
-import Link from 'next/link';
+import { PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
-import { usePermissions } from '../session/permissions';
 import { Board } from './direction-board';
+import { useDirectionSections } from './direction-nav';
 import { ObjectiveAdmin, Scorecard } from './direction-scorecard';
 
 // Dirección (M16, B46): tablero gerencial, cuadro de mando, tablero de cumplimiento y normograma.
 // Cada persona ve las partes que su rol le permite.
 
-const LINKS = [
-  {
-    href: '/app/direccion/tablero-gerencial',
-    label: 'Tablero gerencial',
-    permission: 'dashboard.executive.read',
-  },
-  {
-    href: '/app/direccion/cuadro-de-mando',
-    label: 'Cuadro de mando',
-    permission: 'dashboard.process.read',
-  },
-  {
-    href: '/app/direccion/cumplimiento',
-    label: 'Tablero de cumplimiento',
-    permission: 'dashboard.compliance.read',
-  },
-  { href: '/app/direccion/normograma', label: 'Normograma', permission: 'qms.read' },
-] as const;
-
+/** La portada abre el primer tablero que la persona puede ver. */
 export function DirectionHome(): JSX.Element {
-  const { canAll } = usePermissions();
-  const links = LINKS.filter((link) => canAll(link.permission));
-  return (
-    <div className="flex flex-col gap-8">
-      <PageHeader
-        title="Dirección"
-        description="Una visión actual de la empresa y de su cumplimiento legal. Toda cifra lleva a los registros que la originan."
-      />
-      <QuickLinks title="En Dirección" links={links} linkAs={Link} />
-    </div>
-  );
+  const first = useDirectionSections()[0]?.key;
+  if (first === 'executive') return <ExecutivePage />;
+  return first === 'scorecard' ? <ScorecardPage /> : <CompliancePage />;
 }
 
 export function ExecutivePage(): JSX.Element {

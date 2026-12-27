@@ -13,7 +13,7 @@ import type { JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 import { formatPesos } from '../crm/labels';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';

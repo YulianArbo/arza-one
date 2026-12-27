@@ -150,6 +150,8 @@ const hrCertificateMailJobSchema = z.object({});
 const hrDisciplinaryPdfJobSchema = z.object({});
 const sstDailyWorkJobSchema = z.object({});
 const qmsDailyWorkJobSchema = z.object({});
+/** Recordatorio de los parámetros tributarios y laborales (B52, etapa 5). Del sistema. */
+const finParameterReminderJobSchema = z.object({});
 /** Alertas de renovación de marcas y dominios de Innovación (B40, decisión 6). Del sistema. */
 const innDailyWorkJobSchema = z.object({});
 /** Índice del asistente de IA (B47, decisión 3): fragmentos del texto vigente. Del sistema. */
@@ -318,6 +320,11 @@ export const JOBS = {
     queue: QUEUES.platform,
     name: 'qms.daily-work',
     schema: qmsDailyWorkJobSchema,
+  },
+  finParameterReminder: {
+    queue: QUEUES.platform,
+    name: 'fin.parameter-reminder',
+    schema: finParameterReminderJobSchema,
   },
   innDailyWork: {
     queue: QUEUES.platform,

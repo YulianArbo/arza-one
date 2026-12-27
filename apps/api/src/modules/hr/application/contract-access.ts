@@ -7,6 +7,8 @@ import type { Principal } from '../../../platform/access/principal.js';
 import { permissionDenied } from '../../../platform/access/permission-denied.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { AppError } from '../../../platform/errors/app-error.js';
+import { systemFormPdf } from '../../doc/index.js';
+import { hrConflict } from './hr-support.js';
 import { OWN_CONTRACTS } from './registration-records.js';
 
 // Quién ve la ficha laboral y quién descarga los documentos del contrato (B36 y B51).
@@ -37,6 +39,19 @@ export function notFound(): AppError {
     HR_ERROR_CODES.recordNotFound,
     'El registro laboral no está disponible.',
   );
+}
+
+/** El PDF ya generado del formato oficial, listo para enviarlo a firma. */
+export async function generatedPdf(
+  tx: TenantTransaction,
+  formRecordId: string | null,
+  problem: string,
+): Promise<{ readonly id: string; readonly sha256: string }> {
+  const pdf = formRecordId === null ? null : await systemFormPdf(tx, formRecordId);
+  const id = pdf?.fileId ?? null;
+  const sha256 = pdf?.sha256 ?? null;
+  if (id === null || sha256 === null) throw hrConflict(problem);
+  return { id, sha256 };
 }
 
 /** Contrato vigente del colaborador, si lo tiene. */
@@ -78,7 +93,8 @@ export async function downloadableContract(
   const contract = await latestContract(tx, id);
   if (contract === null) throw notFound();
   const envelopeId = contract.envelopeId;
-  if (envelopeId === null && contract.status !== 'registered') throw notFound();
+  const withoutEnvelope = ['registered', 'preparing'].includes(contract.status);
+  if (envelopeId === null && !withoutEnvelope) throw notFound();
   const own =
     options.ownerToo &&
     employee.userId === viewer.principal.userId &&

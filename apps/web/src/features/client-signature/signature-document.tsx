@@ -6,7 +6,7 @@ import { useEffect, useMemo, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
-import { save } from '../audit/audit-export-button';
+import { save } from '../reports/save-file';
 
 // El documento por firmar en la página de firma (B25, numeral 16.3): completo y visible en la página,
 // y descargable antes de firmar (numeral 19.4). Pedirlo exige el código validado.

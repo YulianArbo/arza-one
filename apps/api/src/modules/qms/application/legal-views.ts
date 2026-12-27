@@ -10,8 +10,7 @@ import {
 
 import type { QmsLegalEvaluation, QmsLegalRequirement } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import type { CsvCell } from '../../../platform/export/csv.js';
-import { toCalendarDate } from '../../core/index.js';
+import { toCalendarDate, type ReportCell } from '../../core/index.js';
 import { optionalRef, processRefs, refOf, userRefs } from './qms-support.js';
 
 // El normograma tal como se muestra (B46, ficha 17.17): cada requisito con su última evaluación
@@ -109,13 +108,8 @@ export async function loadRequirements(
   );
 }
 
-function shownDate(date: string): string {
-  const [year, month, day] = date.split('-');
-  return `${day ?? ''}/${month ?? ''}/${year ?? ''}`;
-}
-
 /** Una fila del archivo del normograma (columnas LEGAL_FILE_COLUMNS, por validar). */
-export function legalFileRow(requirement: LegalRequirement): CsvCell[] {
+export function legalFileRow(requirement: LegalRequirement): ReportCell[] {
   const last = requirement.last_evaluation;
   return [
     requirement.code,
@@ -128,7 +122,7 @@ export function legalFileRow(requirement: LegalRequirement): CsvCell[] {
     requirement.process?.name ?? null,
     requirement.responsible?.name ?? null,
     requirement.applies ? 'Sí' : 'No',
-    last === null ? null : shownDate(last.evaluated_on),
+    last?.evaluated_on ?? null,
     last === null ? null : LEGAL_RESULTS[last.result],
     last?.action?.code ?? null,
   ];

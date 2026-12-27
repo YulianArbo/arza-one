@@ -120,6 +120,7 @@ export function UsagePage(): JSX.Element {
         <SelectField
           id="registro-uso"
           label="Uso"
+          required={false}
           value={useCase}
           options={optionsOf(AI_USE_CASES)}
           onChange={(event) => {
@@ -129,6 +130,7 @@ export function UsagePage(): JSX.Element {
         <SelectField
           id="registro-resultado"
           label="Resultado"
+          required={false}
           value={outcome}
           options={optionsOf(AI_OUTCOMES)}
           onChange={(event) => {

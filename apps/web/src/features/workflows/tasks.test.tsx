@@ -69,7 +69,6 @@ describe('bandeja «Mis tareas»', () => {
     expect(within(row).getByText('Alta')).toBeInTheDocument();
     expect(within(row).getByText('Asignada a usted')).toBeInTheDocument();
     expect(within(row).getByText('16/10/2026, 4:00 p. m.')).toBeInTheDocument();
-    expect(screen.queryByText('Ver el tablero de todas las tareas')).not.toBeInTheDocument();
   });
 });
 
@@ -99,8 +98,8 @@ describe('vistas de la bandeja', () => {
   });
 });
 
-describe('bandeja: tablero y errores', () => {
-  it('quien ve todas las tareas tiene el enlace al tablero; un error ofrece reintentar', async () => {
+describe('bandeja: errores', () => {
+  it('un error ofrece reintentar', async () => {
     serve(WF_ADMIN, {
       'GET /v1/tasks/mine': () => apiError(500, 'INTERNAL_ERROR', 'Falla inesperada.'),
     });
@@ -110,9 +109,6 @@ describe('bandeja: tablero y errores', () => {
       </Screen>,
     );
     expect(await screen.findByRole('button', { name: /Reintentar/ })).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Ver el tablero de todas las tareas' }),
-    ).toBeInTheDocument();
   });
 });
 

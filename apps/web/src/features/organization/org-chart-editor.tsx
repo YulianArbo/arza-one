@@ -93,6 +93,7 @@ function ChoiceFields({ node, onChange }: Omit<NodeEditorProps, 'onDelete'>): JS
       <SelectField
         id="caja-icono"
         label="Icono"
+        required={false}
         value={node.icon ?? ''}
         options={ICON_OPTIONS}
         onChange={(event) => {
@@ -102,6 +103,7 @@ function ChoiceFields({ node, onChange }: Omit<NodeEditorProps, 'onDelete'>): JS
       <SelectField
         id="caja-manual"
         label="Manual de funciones"
+        required={false}
         value={node.manual ?? ''}
         options={[{ value: '', label: 'No aplica' }, ...MANUALS]}
         onChange={(event) => {

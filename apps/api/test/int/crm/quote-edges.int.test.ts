@@ -107,6 +107,7 @@ describe('impuesto que aún no rige', () => {
       legal_basis: 'Ley de prueba, art. 1.',
     });
     expect(created.status, created.text).toBe(204);
+    await scenario.approveTax('IVA_FUTURO');
     const list = taxParameterListResponseSchema.parse(
       (await scenario.get('/v1/finance/tax-parameters', accountant.session)).body,
     );
@@ -129,7 +130,10 @@ describe('descarte de un prospecto nuevo', () => {
     const id = await scenario.lead(sales);
     const { version } = await scenario.leadDetail(sales, id);
     const path = `/v1/crm/leads/${id}/actions/discard`;
-    const discard = await scenario.action(path, sales, version, { reason: 'OTHER', note: null });
+    const other = await scenario.action(path, sales, version, { reason: 'OTHER', note: null });
+    expect(other.status, '«Otro» pide explicar cuál en la nota').toBe(422);
+    const body = { reason: 'DUPLICATE', note: null };
+    const discard = await scenario.action(path, sales, version, body);
     expect(discard.status, discard.text).toBe(204);
     expect(await scenario.leadDetail(sales, id)).toMatchObject({
       status: 'discarded',

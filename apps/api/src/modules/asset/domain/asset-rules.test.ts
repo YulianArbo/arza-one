@@ -23,20 +23,21 @@ describe('fechas de los activos', () => {
   });
 });
 
-describe('contrato de comodato CT-ADM-001', () => {
-  const input = {
-    company: { legalName: 'Empresa de Prueba S.A.S.', taxId: '900123456-7' },
-    borrower: { name: 'Ana Gómez', document: 'CC 1020304050' },
-    asset: {
-      code: 'ACT-2026-0001',
-      name: 'Portátil de desarrollo',
-      category: 'computer',
-      serial: null,
-      cost: '3600000.00',
-    },
-    assignedOn: '2026-11-12',
-  };
+const input = {
+  company: { legalName: 'Empresa de Prueba S.A.S.', taxId: '900123456-7' },
+  borrower: { name: 'Ana Gómez', document: 'CC 1020304050' },
+  asset: {
+    code: 'ACT-2026-0001',
+    name: 'Portátil de desarrollo',
+    category: 'computer',
+    otherDetail: null,
+    serial: null,
+    cost: '3600000.00',
+  },
+  assignedOn: '2026-11-12',
+};
 
+describe('contrato de comodato CT-ADM-001', () => {
   it('llena las partes, el activo y las cláusulas con las llaves del formato', () => {
     const data = loanContractData(input);
     expect(data).toMatchObject({
@@ -61,5 +62,10 @@ describe('contrato de comodato CT-ADM-001', () => {
     });
     expect(data['serie']).toBe('SN-9');
     expect(data['categoria']).toBe('vehiculo');
+  });
+
+  it('escribe cuál es la otra categoría', () => {
+    const other = { ...input.asset, category: 'other', otherDetail: 'Proyector' };
+    expect(loanContractData({ ...input, asset: other })['categoria']).toBe('Proyector');
   });
 });

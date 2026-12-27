@@ -24,6 +24,7 @@ const VALUES: ContractValues = {
   valor: '$ 10.000.000,00',
   valor_letras: 'DIEZ MILLONES DE PESOS M/CTE.',
   forma_pago: '50 % al iniciar y 50 % al entregar',
+  plazo_pago: '30',
   fecha_inicio: '01/11/2026',
   fecha_fin: '31/10/2027',
   cotizacion: 'COT-2026-0001 versión 1',

@@ -2,7 +2,7 @@ import type { UpdatePartyRequest } from '@arza/contracts';
 
 import { Prisma, type Party as PartyRow } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { isActiveCatalogCode } from '../../core/index.js';
+import { isActiveCatalogCode, placeName } from '../../core/index.js';
 import { catalogValueInvalid, partyDuplicate } from './party-messages.js';
 import { partyName } from './party-support.js';
 
@@ -18,6 +18,10 @@ export interface PartyColumns {
   readonly phone: string | null;
   readonly city: string | null;
   readonly address: string | null;
+  readonly municipalityCode: string | null;
+  readonly zone: string | null;
+  readonly neighborhood: string | null;
+  readonly ruralArea: string | null;
   readonly legalName: string | null;
   readonly tradeName: string | null;
   readonly firstName: string | null;
@@ -36,6 +40,12 @@ export interface PartyAudit {
   readonly [key: string]: string | number | boolean | null;
 }
 
+function municipalityName(input: PartyData): string {
+  const name = placeName(input.municipality_code ?? '');
+  if (name === undefined) throw catalogValueInvalid('El municipio');
+  return name;
+}
+
 /**
  * Columnas del tercero a partir del formulario; el contrato ya exige los datos de cada tipo. El
  * teléfono se guarda sin espacios para encontrar duplicados.
@@ -48,8 +58,13 @@ export function columnsOf(input: PartyData): PartyColumns {
     checkDigit: input.check_digit,
     email: input.email,
     phone: input.phone === null ? null : input.phone.replaceAll(' ', ''),
-    city: input.city,
+    // Con municipio de la lista, la ciudad sale de ella y no de lo que se escriba.
+    city: input.municipality_code === null ? input.city : municipalityName(input),
     address: input.address,
+    municipalityCode: input.municipality_code,
+    zone: input.zone,
+    neighborhood: input.neighborhood,
+    ruralArea: input.rural_area,
     legalName: input.legal_name,
     tradeName: input.trade_name,
     firstName: input.first_name,

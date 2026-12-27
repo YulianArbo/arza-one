@@ -13,7 +13,7 @@ import {
 // B51, E3: la lista oficial RE-GTH-002 y las reglas de sus solicitudes.
 
 describe('lista de chequeo RE-GTH-002', () => {
-  it('tiene los 19 ítems numerados en orden y el complementario sin número', () => {
+  it('tiene los 19 ítems numerados en orden y los complementarios sin número', () => {
     const numbers = Object.values(FILE_ITEM_PLACES)
       .map(({ number }) => number)
       .filter((number): number is number => number !== null);
@@ -22,7 +22,7 @@ describe('lista de chequeo RE-GTH-002', () => {
       number: null,
       section: 'complementary',
     });
-    expect(Object.keys(FILE_ITEMS)).toHaveLength(20);
+    expect(Object.keys(FILE_ITEMS)).toHaveLength(22);
   });
 
   it('acepta los soportes adicionales con el código de la lista de la empresa', () => {

@@ -40,6 +40,7 @@ const TEMPLATE = {
   name: 'Contrato de prestación de servicios de desarrollo de software',
   kind: 'contract',
   version: '01',
+  official: false,
   clauses: [
     { key: 'partes-contrato', title: 'Partes', required: true },
     { key: 'objeto-desarrollo', title: 'Objeto', required: true },
@@ -141,7 +142,9 @@ export function contractDetail(overrides: object = {}): object {
     renewal: 'by_agreement',
     client_signer_name: 'Laura Gómez',
     client_signer_document: 'CC 43000000',
-    template: { id: TEMPLATE_ID, code: 'CT-COM-001', name: TEMPLATE.name },
+    company_signer_id: null,
+    particulars: {},
+    template: { id: TEMPLATE_ID, code: 'CT-COM-001', name: TEMPLATE.name, official: false },
     quote: null,
     author: AUTHOR,
     clauses: CLAUSES.slice(0, 1),
@@ -187,9 +190,10 @@ export const ACTIVE = {
   },
 };
 
-const OPTIONS = {
+export const OPTIONS = {
   templates: [TEMPLATE],
   signers: [{ name: 'Laura Gómez', document: 'CC 43000000' }],
+  company_signers: [DIRECTOR],
   quote: null,
 };
 

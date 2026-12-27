@@ -27,8 +27,14 @@ import { EmployeeChecklists } from '../application/employee-checklists.js';
 import { EmployeeFile } from '../application/employee-file.js';
 import { ContractDocument } from '../application/contract-document.js';
 import { ContractAmendments } from '../application/contract-amendments.js';
+import { ContractPreparation } from '../application/contract-preparation.js';
+import { LaborContracts } from '../application/labor-contracts.js';
+import { PeopleReports } from '../application/people-reports.js';
 import { EmployeePhoto } from '../application/employee-photo.js';
 import { EmployeeSite } from '../application/employee-site.js';
+import { EmployeeAccessLogs } from '../application/employee-access-log.js';
+import { EmployeeRecordSections } from '../application/employee-record.js';
+import { EmployeeSearch } from '../application/employee-search.js';
 import { EmployeeFileHistory } from '../application/employee-file-history.js';
 import { MyFile } from '../application/my-file.js';
 import { PositionFileRequirementsUseCase } from '../application/position-file-requirements.js';
@@ -64,7 +70,11 @@ import { OnboardingSupportController } from './onboarding-support.controller.js'
 import { EmployeeFileController } from './employee-file.controller.js';
 import { ContractDocumentController } from './contract-document.controller.js';
 import { ContractAmendmentsController } from './contract-amendments.controller.js';
+import { ContractPreparationController } from './contract-preparation.controller.js';
+import { PeopleReportsController } from './people-reports.controller.js';
+import { LaborContractsController } from './labor-contracts.controller.js';
 import { EmployeePhotoController } from './employee-photo.controller.js';
+import { EmployeeRecordController } from './employee-record.controller.js';
 import { EmployeeSiteController } from './employee-site.controller.js';
 import { MyFileController } from './my-file.controller.js';
 import { PositionFileRequirementsController } from './position-file-requirements.controller.js';
@@ -87,6 +97,7 @@ import { VacanciesController } from './vacancies.controller.js';
     VacanciesController,
     CandidateStageController,
     EmploymentController,
+    EmployeeRecordController,
     PositionsController,
     EmployeeChecklistsController,
     OnboardingSupportController,
@@ -95,6 +106,9 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeSiteController,
     ContractDocumentController,
     ContractAmendmentsController,
+    ContractPreparationController,
+    LaborContractsController,
+    PeopleReportsController,
     MyFileController,
     PositionFileRequirementsController,
     AbsencesController,
@@ -126,6 +140,9 @@ import { VacanciesController } from './vacancies.controller.js';
     CandidateEvaluations,
     Hiring,
     EmployeeRecords,
+    EmployeeRecordSections,
+    EmployeeSearch,
+    EmployeeAccessLogs,
     EmployeeRegistration,
     PositionAssignments,
     EmployeeChecklists,
@@ -134,6 +151,9 @@ import { VacanciesController } from './vacancies.controller.js';
     EmployeeSite,
     ContractDocument,
     ContractAmendments,
+    ContractPreparation,
+    LaborContracts,
+    PeopleReports,
     EmployeeFileHistory,
     MyFile,
     PositionFileRequirementsUseCase,

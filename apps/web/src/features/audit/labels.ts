@@ -170,6 +170,8 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'audit.event.read': 'Consultó la auditoría',
   'audit.security.read': 'Consultó los eventos de seguridad',
   'audit.event.export': 'Exportó la auditoría',
+  'core.report.export': 'Descargó un reporte en Excel',
+  'core.report.download': 'Descarga anotada en el historial del reporte',
   'audit.chain.verify': 'Verificó la integridad de la auditoría',
 };
 

@@ -12,6 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -48,6 +49,7 @@ function fileEntry(item: 'rut' | 'resume', overrides: Partial<FileEntry>): FileE
     note: null,
     rejection_reason: null,
     default_source: null,
+    expires_on: null,
     editable: true,
     version: 1,
     ...overrides,
@@ -74,12 +76,13 @@ function sentTo(sent: readonly SentRequest[], ending: string): SentRequest | und
   return sent.find((request) => request.method !== 'GET' && request.path.endsWith(ending));
 }
 
-function show(): void {
+async function show(tab = 'Documentos'): Promise<void> {
   renderWithApi(
     <Screen>
       <EmployeePanel id={EMPLOYEE_ID} />
     </Screen>,
   );
+  await openRecordTab(tab);
 }
 
 beforeEach(() => {
@@ -164,7 +167,7 @@ it('muestra quién verificó el expediente y conserva las versiones retiradas', 
     [`POST ${PATH}/file/supports/${ID(6)}/download-link`]: () =>
       json({ url: 'http://api.test/historico', expires_at: '2026-12-05T16:00:00.000Z' }),
   });
-  show();
+  await show();
 
   expect(await screen.findByText(/Última verificación: Líder de Talento/)).toBeInTheDocument();
   expect(screen.getByText('Definido en el cargo: No factura')).toBeInTheDocument();
@@ -196,7 +199,7 @@ it('exige un archivo disponible y adjunta el soporte con su observación', async
     'PUT /v1/files/uploads/expediente': () => noContent(),
     [`POST ${PATH}/file/rut/supports`]: () => noContent(),
   });
-  show();
+  await show();
   await userEvent.click(
     await screen.findByRole('button', { name: `Adjuntar el soporte de ${RUT}` }),
   );
@@ -211,11 +214,13 @@ it('exige un archivo disponible y adjunta el soporte con su observación', async
   );
   expect(await form.findByText('Disponible')).toBeInTheDocument();
   await userEvent.type(form.getByLabelText('Observación (opcional)'), '  Soporte actualizado  ');
+  await userEvent.type(form.getByLabelText('Fecha de vencimiento (opcional)'), '2027-06-30');
   await userEvent.click(form.getByRole('button', { name: 'Adjuntar soporte' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/rut/supports')?.body).toEqual({
       file_id: PDF.id,
       note: 'Soporte actualizado',
+      expires_on: '2027-06-30',
     });
   });
   expect(sentTo(sent, '/rut/supports')?.headers['If-Match']).toBe('"2"');
@@ -231,7 +236,7 @@ it('permite retirar un soporte vigente solo mediante su acción versionada', asy
     ['GET ' + PATH]: () => json(record),
     [`POST ${PATH}/file/resume/actions/withdraw`]: () => noContent(),
   });
-  show();
+  await show();
   expect(
     await screen.findByRole('button', { name: `Reemplazar el soporte de ${RESUME}` }),
   ).toBeInTheDocument();

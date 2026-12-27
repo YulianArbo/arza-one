@@ -37,7 +37,7 @@ const RESOLVE_FIELDS = [
     options: optionsOf(LIGHTER_SANCTIONS),
   },
   { key: 'suspension_days', label: 'Días de suspensión (si la reduce)', type: 'number' },
-  { key: 'suspension_starts_on', label: 'Inicio de la suspensión', type: 'date' },
+  { key: 'suspension_starts_on', label: 'Inicio de la suspensión', required: false, type: 'date' },
   { key: 'reasoning', label: 'Análisis de la impugnación', type: 'textarea' },
 ] as const satisfies readonly HrField[];
 

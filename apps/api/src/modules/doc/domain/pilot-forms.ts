@@ -1,21 +1,24 @@
-import type { CreateFormTemplate, FormDefinition, FormFillMode } from '@arza/contracts';
+import type { FormDefinition } from '@arza/contracts';
 
 import { CODE_REVIEW, CODE_REVIEW_CODE, TECHNICAL_DELIVERY_CODE } from './code-review-form.js';
-import { choice, date, field, long, section, text, yesNo } from './form-builders.js';
-import { LOAN_CONTRACT, LOAN_CONTRACT_CODE } from './loan-contract-form.js';
+import {
+  choice,
+  date,
+  field,
+  long,
+  section,
+  text,
+  yesNo,
+  type PilotForm,
+} from './form-builders.js';
+import { LOAN_TEMPLATE } from './loan-contract-form.js';
+import { LABOR_FORMS } from './labor-contract-forms.js';
 import { PRIORITY_FORMS } from './priority-forms.js';
 import { VIABILITY_TEMPLATE } from './viability-form.js';
 
 // Los formatos piloto del B20 (tabla 18.3) y el FT-TEC-002 del B27, que la semilla publica en cada
 // empresa la primera vez. Sus campos son un borrador por validar contra el original: Calidad los
 // ajusta en el diseñador y publica una versión nueva, sin programar.
-
-export interface PilotForm {
-  readonly template: Omit<CreateFormTemplate, 'output_template_id' | 'document_id'>;
-  readonly fillMode: FormFillMode;
-  /** Código de su plantilla de salida; null: la maqueta institucional del formato. */
-  readonly outputCode: string | null;
-}
 
 const DOCUMENT_CHECKLIST: FormDefinition = {
   sections: [
@@ -299,19 +302,8 @@ export const PILOT_FORMS: readonly PilotForm[] = [
     fillMode: 'system',
     outputCode: null,
   },
-  {
-    template: {
-      code: LOAN_CONTRACT_CODE,
-      name: 'Contrato de Comodato',
-      definition: LOAN_CONTRACT,
-      layout: { orientation: 'portrait' },
-      workflow_key: null,
-      classification: 'internal',
-      entity_type: 'ast_assignment',
-    },
-    fillMode: 'system',
-    outputCode: null,
-  },
+  { template: LOAN_TEMPLATE, fillMode: 'system', outputCode: null },
   { template: VIABILITY_TEMPLATE, fillMode: 'system', outputCode: null },
   ...PRIORITY_FORMS,
+  ...LABOR_FORMS,
 ];

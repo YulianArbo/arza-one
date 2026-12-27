@@ -8,16 +8,20 @@ import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { addDays, bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
-import { storeGeneratedPdf, type FileStorage } from '../../doc/index.js';
+import {
+  storeGeneratedPdf,
+  type FileStorage,
+  type PdfRenderDependencies,
+} from '../../doc/index.js';
 import { hasActiveWorkflow, startWorkflow } from '../../wf/index.js';
 import { EXPIRY_FLOW } from '../domain/contract-flows.js';
 import {
   amendmentFileName,
   amendmentHtml,
   contractFileName,
-  contractHtml,
   type ContractHtml,
 } from './contract-document.js';
+import { contractSource } from './contract-official.js';
 import { contractAudit, contractEventPayload } from './contract-records.js';
 import { recordContractChange, systemActor } from './contract-support.js';
 
@@ -32,6 +36,7 @@ export interface ContractWorkDependencies {
   readonly clock: Clock;
   readonly storage: Pick<FileStorage, 'read' | 'put' | 'delete'>;
   readonly convertHtml: (document: ContractHtml) => Promise<Buffer>;
+  readonly convertOffice: PdfRenderDependencies['convertOffice'];
 }
 
 export interface ContractFollowUpResult {
@@ -58,10 +63,12 @@ async function renderContract(deps: ContractWorkDependencies, tenantId: string, 
     const contract = await tx.ctrContract.findFirst({
       where: { id, status: 'approved', pdfStatus: 'pending', deletedAt: null },
     });
-    return contract === null ? null : { contract, html: await contractHtml(tx, contract) };
+    if (contract === null) return null;
+    const convert = await contractSource(deps, tx, contract);
+    return convert === null ? null : { contract, convert };
   });
   if (prepared === null) return false;
-  const content = await deps.convertHtml(prepared.html);
+  const content = await prepared.convert();
   const sha256 = createHash('sha256').update(content).digest('hex');
   const target = { tenantId, fileName: contractFileName(prepared.contract), content };
   return storeGeneratedPdf(deps, target, async (tx, fileId, at) => {

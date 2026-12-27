@@ -62,7 +62,7 @@ describe('portafolio', () => {
 
 const TAXES = '/v1/finance/tax-parameters/versions';
 
-/** Impuesto nuevo con dos tarifas: 5 % desde hoy y 8 % dentro de diez días. */
+/** Impuesto nuevo con dos tarifas autorizadas: 5 % desde hoy y 8 % dentro de diez días. */
 async function reducedTax(key: string) {
   const accountant = await scenario.person('contador', ['CONTADOR']);
   const body = {
@@ -74,8 +74,10 @@ async function reducedTax(key: string) {
   };
   const created = await scenario.post(TAXES, accountant.session, body);
   expect(created.status, created.text).toBe(204);
+  await scenario.approveTax(key);
   const later = { ...body, label: null, rate: '8', valid_from: scenario.day(10) };
   expect((await scenario.post(TAXES, accountant.session, later)).status).toBe(204);
+  await scenario.approveTax(key);
   return { accountant, body };
 }
 

@@ -3,6 +3,7 @@
 // Reexportarlo haría que cualquier módulo que use esta interfaz arrastrara sus controladores y,
 // con ellos, la lectura de hitos de Proyectos: un ciclo entre Finanzas, Proyectos y Contratos.
 export { seedTaxParameters } from './application/tax-seed.js';
+export { remindTaxParameters } from './application/parameter-reminder.js';
 export { taxLabels, taxRatesOn } from './application/tax-parameters.js';
 export {
   clientCreditNoteFile,

@@ -51,7 +51,7 @@ describe('muestrario del sistema de diseño', () => {
 });
 
 describe('jerarquía de pantallas del muestrario (B22B)', () => {
-  it('presenta etapas, tarjeta destacada, pendientes y accesos', () => {
+  it('presenta etapas, tarjeta destacada y pendientes', () => {
     render(<HierarchySection />);
     expect(screen.getByRole('region', { name: 'Jerarquía de pantallas' })).toBeVisible();
     const stages = screen.getByRole('navigation', { name: 'Etapas de compras (ejemplo)' });
@@ -61,7 +61,6 @@ describe('jerarquía de pantallas del muestrario (B22B)', () => {
     );
     const pending = screen.getByRole('region', { name: 'Requieren su atención' });
     expect(within(pending).getAllByRole('link')).toHaveLength(3);
-    expect(screen.getByRole('region', { name: 'También en Compras' })).toBeVisible();
   });
 });
 

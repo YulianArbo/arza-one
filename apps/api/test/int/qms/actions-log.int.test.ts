@@ -13,6 +13,7 @@ import {
   qualityFixture,
   today,
 } from './support/qms-fixture.js';
+import { excelOf } from '../support/excel-steps.js';
 
 // Bitácora de acciones (RE-SGC-002, decisión 10), escalamiento de las vencidas (decisión 11) y
 // no conformidad enlazada a un incidente de SST (decisión 5).
@@ -20,7 +21,7 @@ import {
 const scenario = new AccessScenario('calidad bitacora');
 const DAY = 24 * 60 * 60 * 1000;
 
-it('la bitácora trae el origen, la causa raíz y la verificación, y se descarga en CSV', async () => {
+it('la bitácora trae el origen, la causa raíz y la verificación, y se descarga en Excel', async () => {
   const f = await qualityFixture(scenario, 'bitacora');
   const { id, actionId } = await plannedNonconformity(scenario, f);
   const log = qmsActionListResponseSchema.parse(
@@ -40,11 +41,9 @@ it('la bitácora trae el origen, la causa raíz y la verificación, y se descarg
   expect(row?.code).toMatch(/^AC-\d{4}-\d{4}$/);
   expect(row?.origin?.code).toMatch(/^NC-\d{4}-\d{4}$/);
   expect((await scenario.get('/v1/qms/actions', f.worker.session)).status).toBe(403);
-  const file = await scenario.post('/v1/qms/actions/export', f.auditor.session);
-  expect(file.status).toBe(200);
-  expect(file.headers['content-type']).toContain('text/csv');
-  const lines = file.text.replace('﻿', '').split('\r\n');
-  expect(lines[0]).toBe(ACTION_LOG_COLUMNS.join(';'));
+  const file = await excelOf(scenario.post('/v1/qms/actions/export', f.auditor.session));
+  expect(file.fileName).toMatch(/^RE-SGC-002-/u);
+  expect(file.rows[5]?.slice(1)).toEqual([...ACTION_LOG_COLUMNS]);
   expect(file.text).toContain(row?.code ?? 'sin código');
   const tenant = scenario.tenant.id;
   expect(await auditActions(scenario.db, tenant, tenant)).toContain('qms.action.export:success');

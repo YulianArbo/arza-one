@@ -17,6 +17,8 @@ export interface ContractData {
   readonly object: string;
   readonly value: string | null;
   readonly paymentTerms: string | null;
+  /** Días para pagar las facturas, si el formato oficial los pide. */
+  readonly paymentDays: string | null;
   readonly startsOn: string;
   readonly endsOn: string;
   readonly signerName: string;
@@ -75,6 +77,7 @@ export async function contractValues(
     valor: data.value === null ? NO_VALUE : pesos(data.value),
     valor_letras: data.value === null ? NO_VALUE : amountInWords(data.value),
     forma_pago: data.paymentTerms ?? NO_VALUE,
+    plazo_pago: data.paymentDays ?? NO_VALUE,
     fecha_inicio: printedDate(data.startsOn),
     fecha_fin: printedDate(data.endsOn),
     cotizacion: quoteText,

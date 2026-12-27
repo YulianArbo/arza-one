@@ -109,11 +109,16 @@ describe('permisos limitados y sensibles', () => {
     expect(codesOf('EQUIPO_PROYECTO')).not.toContain('project.read_all');
     expect(codesOf('LIDER_TECNICO', false)).toContain('project.read_all');
   });
+});
 
+describe('permisos de datos sensibles y del portal', () => {
   it('los datos sensibles solo los ven los roles que nombra el numeral 15.2', () => {
     const holders = (code: string) => ALL_ROLES.filter((role) => codesOf(role).includes(code));
     // Ficha 17.13: el salario exacto solo lo ven Talento humano, la Dirección y el Contador.
     expect(holders('hr.salary.read')).toEqual(['DIRECCION', 'CONTADOR', 'TALENTO_HUMANO']);
+    // B52: nadie más recorre la planta; se busca a cada persona.
+    expect(holders('hr.employee.list')).toEqual(['DIRECCION']);
+    expect(holders('hr.contract.read')).toEqual(['DIRECCION', 'TALENTO_HUMANO']);
     expect(holders('sst.medical.read')).toEqual(['SST']);
     // RE-GTH-002 lo verifica Calidad con Talento humano; el retiro de soportes lo autorizan Talento
     // humano y la Dirección (B51, decisiones 13 y 16).

@@ -56,7 +56,7 @@ function VacancyForm({ onDone }: { readonly onDone: () => void }): JSX.Element {
               options: Object.entries(VACANCY_REASONS).map(([value, label]) => ({ value, label })),
             },
             { key: 'opened_on', label: 'Fecha de apertura', type: 'date', value: bogotaToday() },
-            { key: 'description', label: 'Descripción' },
+            { key: 'description', label: 'Descripción', required: false },
           ]}
           schema={saveVacancySchema}
           prepare={(values) => ({ ...values, description: optionalText(values['description']) })}

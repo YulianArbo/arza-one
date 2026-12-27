@@ -116,6 +116,7 @@ async function ready(s: AccessScenario): Promise<Ready> {
     clock: systemClock,
     storage: storage(),
     convertHtml: async () => Promise.resolve(samplePdf('Contrato')),
+    convertOffice: async () => Promise.resolve(samplePdf('Contrato oficial')),
   });
   return { sales, director, contractId, signerId, email };
 }

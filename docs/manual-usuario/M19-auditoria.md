@@ -16,6 +16,12 @@
 
 1. En Auditoría › Consulta de eventos, filtre por fecha, persona o acción.
 
+### Exportar eventos
+
+1. Ponga los filtros, pulse «Buscar» y luego «Exportar a Excel».
+2. Confirme su identidad si se la pide.
+3. Con más de 10.000 eventos, acote las fechas.
+
 ### Verificar la integridad
 
 1. En Auditoría › Verificación de integridad, corra la verificación de la cadena.

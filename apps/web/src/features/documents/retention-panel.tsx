@@ -76,6 +76,7 @@ function RuleForm(props: {
       <SelectField
         id="documento-regla"
         label="Regla de retención"
+        required={false}
         hint="Sin excepción, el documento toma la regla de su tipo y su proceso."
         value={ruleId}
         options={optionsOf(options, 'Sin excepción: la de su tipo y su proceso')}

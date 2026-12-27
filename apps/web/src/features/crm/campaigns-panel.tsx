@@ -30,6 +30,7 @@ const CHANNEL_OPTIONS = optionsOf(campaignChannelSchema.options, CAMPAIGN_CHANNE
 interface CampaignValues {
   readonly name: string;
   readonly channel: string;
+  readonly otherDetail: string;
   readonly startsOn: string;
   readonly endsOn: string;
   readonly budget: string;
@@ -39,6 +40,7 @@ function valuesOf(campaign: Campaign | null): CampaignValues {
   return {
     name: campaign?.name ?? '',
     channel: campaign?.channel ?? 'email',
+    otherDetail: campaign?.other_detail ?? '',
     startsOn: campaign?.starts_on ?? '',
     endsOn: campaign?.ends_on ?? '',
     budget: campaign?.budget ?? '',
@@ -49,6 +51,10 @@ function bodyOf(values: CampaignValues) {
   return {
     name: values.name.trim(),
     channel: values.channel,
+    other_detail:
+      values.channel === 'other' && values.otherDetail.trim() !== ''
+        ? values.otherDetail.trim()
+        : null,
     starts_on: values.startsOn,
     ends_on: values.endsOn === '' ? null : values.endsOn,
     budget: values.budget.trim() === '' ? null : values.budget.trim(),
@@ -75,6 +81,15 @@ function problemsOf(values: CampaignValues): Record<string, string> {
 
 const NAME_FIELD: readonly TextFieldSpec<keyof CampaignValues>[] = [
   { key: 'name', field: 'name', id: 'campana-nombre', label: 'Nombre' },
+];
+
+const OTHER_FIELD: readonly TextFieldSpec<keyof CampaignValues>[] = [
+  {
+    key: 'otherDetail',
+    field: 'other_detail',
+    id: 'campana-otro-canal',
+    label: 'Otro canal, ¿cuál?',
+  },
 ];
 
 const DETAIL_FIELDS: readonly TextFieldSpec<keyof CampaignValues>[] = [
@@ -129,7 +144,10 @@ function CampaignForm(props: {
   return (
     <form noValidate onSubmit={form.submit} className="flex flex-col gap-4">
       {form.save.error === null ? null : <FormError error={form.save.error} />}
-      <FormSummary problems={form.problems} fields={[...NAME_FIELD, ...DETAIL_FIELDS]} />
+      <FormSummary
+        problems={form.problems}
+        fields={[...NAME_FIELD, ...OTHER_FIELD, ...DETAIL_FIELDS]}
+      />
       <TextFields specs={NAME_FIELD} {...fields} />
       <SelectField
         id="campana-canal"
@@ -140,6 +158,7 @@ function CampaignForm(props: {
           form.set('channel', event.target.value);
         }}
       />
+      {form.values.channel === 'other' ? <TextFields specs={OTHER_FIELD} {...fields} /> : null}
       <TextFields specs={DETAIL_FIELDS} {...fields} />
       <DialogFooter>
         <SubmitButton label="Guardar" pendingLabel="Guardando…" pending={form.save.pending} />
@@ -154,7 +173,7 @@ function CampaignRow(props: { readonly campaign: Campaign; readonly canManage: b
   return (
     <TableRow>
       <TableCell className="font-medium">{campaign.name}</TableCell>
-      <TableCell>{CAMPAIGN_CHANNELS[campaign.channel]}</TableCell>
+      <TableCell>{campaign.other_detail ?? CAMPAIGN_CHANNELS[campaign.channel]}</TableCell>
       <TableCell>
         {formatDate(campaign.starts_on)}
         {campaign.ends_on === null ? ' · sigue' : ` a ${formatDate(campaign.ends_on)}`}

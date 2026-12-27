@@ -8,7 +8,9 @@ import {
   type AmendmentContext,
 } from '../../hr/support/amendment-fixture.js';
 import { availableFile } from '../../hr/support/people-fixture.js';
+import { fromCalendarDate } from '../../../../src/modules/core/index.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
+import { readyRecord } from './hr-official-fixture.js';
 
 // Prórrogas y otrosíes (B51, E4.2). La firma del colaborador y el sello se dan por hechos en la
 // base, sin esperar al worker de firmas.
@@ -82,6 +84,35 @@ export const HR_AMENDMENT_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
         work_mode: 'home',
       }),
     };
+  },
+  'POST /v1/hr/employees/{id}/contract/amendments/{amendmentId}/actions/send': async (scenario) => {
+    const context = await amendmentFixture(scenario, 'otrosi-envio-auditoria');
+    const { hr, workerEmployeeId: employeeId } = context.staff;
+    const entity = { type: 'hr_contract_amendment', id: uuidv7(), code: 'AN-GTH-001' };
+    const formRecordId = await readyRecord(scenario, hr, entity);
+    await scenario.inTenant(async (tx) => {
+      const contract = await tx.hrContract.findFirstOrThrow({ where: { employeeId } });
+      await tx.hrContractAmendment.create({
+        data: {
+          id: entity.id,
+          tenantId: scenario.tenant.id,
+          employeeId,
+          contractId: contract.id,
+          code: 'OTR-2026-9901',
+          kind: 'work_mode',
+          effectiveOn: fromCalendarDate(today(scenario)),
+          newWorkMode: 'telework',
+          status: 'preparing',
+          formRecordId,
+          companySignerId: context.director.id,
+          signBy: fromCalendarDate(today(scenario, 5)),
+          sentBy: hr.id,
+          requestKey: uuidv7(),
+        },
+      });
+    });
+    const path = `${context.path}/${entity.id}/actions/send`;
+    return { test: scenario.post(path, hr.session).set('If-Match', '"1"') };
   },
   'POST /v1/hr/employees/{id}/contract/amendments/{amendmentId}/actions/sign': async (scenario) => {
     const { context, row, base } = await preparedAmendment(scenario, 'otrosi-firma-auditoria');

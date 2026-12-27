@@ -38,6 +38,9 @@ function DataCard({ party }: { readonly party: PartyDetail }): JSX.Element {
           <Row label="Correo" value={party.email ?? '—'} />
           <Row label="Teléfono" value={party.phone ?? '—'} />
           <Row label="Ciudad" value={party.city ?? '—'} />
+          {party.zone === null ? null : <Row label="Localidad o comuna" value={party.zone} />}
+          {party.neighborhood === null ? null : <Row label="Barrio" value={party.neighborhood} />}
+          {party.rural_area === null ? null : <Row label="Vereda" value={party.rural_area} />}
           <Row label="Dirección" value={party.address ?? '—'} />
           {party.status_reason === null ? null : (
             <Row label="Motivo del estado" value={party.status_reason} />

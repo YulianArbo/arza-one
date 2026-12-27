@@ -84,7 +84,12 @@ function HearingStep(props: StepProps): JSX.Element | null {
       description="Si fueron verbales, adjunte el acta firmada; si no se presentó, la constancia firmada."
       fields={[
         { key: 'mode', label: 'Cómo se defendió', options: optionsOf(HEARING_MODES) },
-        { key: 'statement', label: 'Resumen de los descargos verbales', type: 'textarea' },
+        {
+          key: 'statement',
+          label: 'Resumen de los descargos verbales',
+          required: false,
+          type: 'textarea',
+        },
         { key: 'union_representatives', label: 'Representantes sindicales presentes (opcional)' },
         { key: 'adjustments', label: 'Ajustes razonables aplicados (opcional)' },
       ]}
@@ -121,8 +126,13 @@ function DecideStep(props: StepProps & { readonly detail: DisciplinaryCase | nul
           options: faults.map((fault) => ({ value: fault.id, label: fault.article })),
         },
         { key: 'decision', label: 'Decisión', options: optionsOf(DISCIPLINARY_DECISIONS) },
-        { key: 'suspension_days', label: 'Días de suspensión', type: 'number' },
-        { key: 'suspension_starts_on', label: 'Inicio de la suspensión', type: 'date' },
+        { key: 'suspension_days', label: 'Días de suspensión', required: false, type: 'number' },
+        {
+          key: 'suspension_starts_on',
+          label: 'Inicio de la suspensión',
+          required: false,
+          type: 'date',
+        },
         { key: 'reasoning', label: 'Motivación', type: 'textarea' },
       ]}
       schema={decideDisciplinarySchema}

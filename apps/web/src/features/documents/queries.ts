@@ -8,7 +8,6 @@ import {
   downloadLinkResponseSchema,
   fileSchema,
   folderListResponseSchema,
-  uploadLinkResponseSchema,
   versionListResponseSchema,
   type CreateDocumentLinkRequest,
   type CreateDocumentRequest,
@@ -23,12 +22,7 @@ import {
   type FolderListResponse,
   type VersionListResponse,
 } from '@arza/contracts';
-import {
-  useMutation,
-  useQuery,
-  type UseMutationResult,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
@@ -113,23 +107,6 @@ export function useSourceFile(id: string | null): UseQueryResult<FileView> {
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       return status === 'scanning' || status === 'pending_upload' ? POLL_MS : false;
-    },
-  });
-}
-
-/** Pide el enlace de subida y envía el archivo; devuelve su identificador. */
-export function useUploadSource(): UseMutationResult<string, unknown, File> {
-  const api = useApiClient();
-  const { session } = useSession();
-  return useMutation({
-    mutationFn: async (file: File) => {
-      const link = await api.post('/v1/files', {
-        body: { file_name: file.name, mime_type: file.type, size_bytes: file.size },
-        schema: uploadLinkResponseSchema,
-        csrfToken: session.csrf_token,
-      });
-      await api.putFile(link.upload_url, file);
-      return link.id;
     },
   });
 }

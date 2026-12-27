@@ -23,6 +23,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos, optionsOf } from '../crm/labels';
+import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { CONTRACT_KINDS, CONTRACT_PATHS, CONTRACT_STATUSES, CONTRACT_STATUS_TONES } from './labels';
 import { useContracts } from './queries';
@@ -87,6 +88,7 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
       <FormField
         id="buscar-contrato"
         label="Buscar por código, título o cliente"
+        required={false}
         value={values.q}
         onChange={(event) => {
           setValues({ ...values, q: event.target.value });
@@ -95,6 +97,7 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
       <SelectField
         id="estado-contrato"
         label="Estado"
+        required={false}
         options={STATUS_OPTIONS}
         value={values.status}
         onChange={(event) => {
@@ -154,9 +157,7 @@ export function ContractList(): JSX.Element {
         description="Contratos, acuerdos de confidencialidad y órdenes de servicio."
         action={
           <div className="flex flex-wrap gap-2">
-            <Link href={CONTRACT_PATHS.clauses} className={buttonVariants({ variant: 'outline' })}>
-              Biblioteca de cláusulas
-            </Link>
+            <ReportExport report="contracts" />
             {can('contract.create') ? (
               <Link href={CONTRACT_PATHS.create} className={buttonVariants()}>
                 Nuevo contrato

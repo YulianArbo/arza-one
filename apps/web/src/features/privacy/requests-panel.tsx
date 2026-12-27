@@ -9,7 +9,6 @@ import {
 } from '@arza/contracts';
 import {
   Badge,
-  Button,
   EmptyState,
   Pager,
   SelectField,
@@ -18,18 +17,17 @@ import {
   TableRow,
   useCursorTrail,
 } from '@arza/ui';
-import { Download } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog } from '../organization/record-dialog';
 import { optionsOf } from '../projects/form-bits';
+import { ReportExport } from '../reports/report-export';
 import { RequestForm } from './request-form';
 import { B42_PATHS, REQUEST_STATUS_TONES } from './request-labels';
-import { usePrivacyRequests, useRegisterDownload } from './request-queries';
+import { usePrivacyRequests } from './request-queries';
 
 // Privacidad › Solicitudes de titulares (B42, ficha 17.19): la bandeja del Oficial con la fecha
 // límite legal de cada una, lo vencido resaltado, el registro de lo que llega por otros canales y
@@ -108,30 +106,6 @@ function RequestPage(props: {
   );
 }
 
-export function RegisterButton(props: {
-  readonly path: string;
-  readonly label: string;
-}): JSX.Element {
-  const download = useRegisterDownload(props.path);
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        variant="outline"
-        disabled={download.pending}
-        onClick={() => {
-          download.execute(null);
-        }}
-      >
-        <Download aria-hidden="true" />
-        {download.pending ? 'Descargando…' : props.label}
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
-    </div>
-  );
-}
-
 export function RequestsPanel(): JSX.Element {
   const [status, setStatus] = useState('');
   const trail = useCursorTrail();
@@ -143,6 +117,7 @@ export function RequestsPanel(): JSX.Element {
           <SelectField
             id="solicitudes-estado"
             label="Estado"
+            required={false}
             options={STATUS_OPTIONS}
             value={status}
             onChange={(event) => {
@@ -158,7 +133,7 @@ export function RequestsPanel(): JSX.Element {
         >
           {() => <RequestForm />}
         </RecordDialog>
-        <RegisterButton path="/v1/privacy-requests/export" label="Descargar el registro (CSV)" />
+        <ReportExport report="privacy_requests" />
       </div>
       <QueryState query={requests} loadingLabel="Cargando las solicitudes">
         {(page) => <RequestPage page={page} pager={trail.pager} />}

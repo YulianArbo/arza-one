@@ -8,11 +8,9 @@ import {
   CardContent,
   EmptyState,
   PageHeader,
-  QuickLinks,
   TextareaField,
 } from '@arza/ui';
 import { Send } from 'lucide-react';
-import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { FormError } from '../access/form-alert';
@@ -20,18 +18,11 @@ import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
 import { AnswerCard } from './assistant-answer';
 import { useAsk, useAssistantStatus } from './assistant-queries';
-import { AI_NOTICE, ASSISTANT_PATHS, MIN_QUESTION, SHORT_QUESTION } from './labels';
+import { AI_NOTICE, MIN_QUESTION, SHORT_QUESTION } from './labels';
 import { useTextForm } from './text-form';
 
 // Asistente de inteligencia artificial (M20, B47): preguntas sobre los documentos que la persona
-// puede abrir, con sus fuentes. Desde aquí también se llega al registro de usos, a la activación
-// de los usos y a las instrucciones, según el rol.
-
-const LINKS = [
-  { href: ASSISTANT_PATHS.usage, label: 'Registro de usos', permission: 'ai.request.read' },
-  { href: ASSISTANT_PATHS.useCases, label: 'Usos activos', permission: 'ai.use_case.manage' },
-  { href: ASSISTANT_PATHS.prompts, label: 'Instrucciones', permission: 'ai.prompt.manage' },
-] as const;
+// puede abrir, con sus fuentes.
 
 function AskForm(): JSX.Element {
   const ask = useAsk();
@@ -107,17 +98,20 @@ function Usable(): JSX.Element {
 }
 
 export function AssistantHome(): JSX.Element {
-  const { can, canAll } = usePermissions();
-  const links = LINKS.filter((link) => canAll(link.permission));
+  const { can } = usePermissions();
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Asistente"
         description={`Pregunte sobre los documentos de la empresa. Cada respuesta dice en qué documentos se basa. ${AI_NOTICE}`}
       />
-      {can('ai.assist.use') ? <Usable /> : null}
-      {links.length === 0 ? null : (
-        <QuickLinks title="Gobierno del asistente" links={links} linkAs={Link} />
+      {can('ai.assist.use') ? (
+        <Usable />
+      ) : (
+        <EmptyState
+          title="Elija una opción del Asistente en el menú"
+          description="Su rol consulta o administra el asistente, pero no le hace preguntas."
+        />
       )}
     </div>
   );

@@ -64,6 +64,7 @@ async function createLead(tx: TenantTransaction, actor: CrmActor, row: LeadRow):
       tenantId: actor.tenantId,
       code,
       source: row.input.source,
+      otherDetail: row.input.other_detail,
       campaignId: row.input.campaign_id,
       partyId: row.partyId,
       companyName: row.input.company_name,

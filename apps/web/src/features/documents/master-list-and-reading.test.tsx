@@ -13,6 +13,7 @@ import {
 } from '../../test-support/doc-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
 import { Screen } from '../../test-support/privacy-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { DocumentDetail } from './document-detail';
 import { MasterList } from './master-list';
 import { VersionForm } from './version-form';
@@ -61,7 +62,7 @@ describe('Listado Maestro', () => {
       'GET /v1/master-list': () => json({ data: [ENTRY], total: 1 }),
       'POST /v1/master-list/export': () =>
         new Response('Código;Nombre', {
-          headers: { 'content-disposition': 'attachment; filename="listado-maestro.csv"' },
+          headers: { 'content-disposition': 'attachment; filename="listado-maestro.xlsx"' },
         }),
     });
     renderWithApi(
@@ -73,8 +74,8 @@ describe('Listado Maestro', () => {
     expect(screen.getByText('15/03/2025')).toBeVisible();
     expect(screen.getByText('1 documentos.')).toBeVisible();
     await userEvent.type(screen.getByLabelText('Buscar por código o nombre'), 'Control');
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar' }));
-    expect(await screen.findByText(/listado-maestro.csv/)).toBeVisible();
+    await downloadReport();
+    expect(await screen.findByText(/listado-maestro.xlsx/)).toBeVisible();
     expect(sent.find((r) => r.path === '/v1/master-list/export')?.body).toEqual({
       status: 'current',
       q: 'Control',

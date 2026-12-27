@@ -90,6 +90,26 @@ test.describe('menú en tableta', () => {
     await expect(page.getByRole('tooltip')).toHaveText('Comercial');
     await expect(page.getByRole('button', { name: 'Abrir menú' })).toBeHidden();
   });
+
+  test('los submódulos del módulo abierto se ven como iconos', async ({ page }) => {
+    await page.goto('/app/calidad');
+    const menu = page.getByRole('navigation', { name: 'Menú principal' });
+    const risks = menu.getByRole('link', { name: 'Riesgos y oportunidades' });
+    await expect(risks).toBeVisible();
+    await risks.focus();
+    await expect(page.getByRole('tooltip')).toHaveText('Riesgos y oportunidades');
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+});
+
+test.describe('módulo abierto al final del menú', () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test('el menú se desplaza hasta mostrar la opción abierta', async ({ page }) => {
+    await page.goto('/app/calidad/indicadores');
+    const menu = page.getByRole('navigation', { name: 'Menú principal' });
+    await expect(menu.getByRole('link', { name: 'Indicadores' })).toBeInViewport();
+  });
 });
 
 test.describe('menú en celular', () => {

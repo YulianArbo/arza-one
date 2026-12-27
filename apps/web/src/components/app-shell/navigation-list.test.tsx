@@ -1,3 +1,4 @@
+import { TooltipProvider } from '@arza/ui';
 import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -51,6 +52,17 @@ describe('submódulos en el menú (B22B)', () => {
     expect(screen.getByRole('link', { name: 'Órdenes' })).not.toHaveAttribute('aria-current');
     // Activos pide «asset.read», que esta persona no tiene.
     expect(screen.queryByRole('link', { name: 'Activos' })).toBeNull();
+  });
+
+  it('en tableta los submódulos se ven como iconos con su nombre al enfocar', async () => {
+    route.pathname = '/app/compras';
+    render(
+      <TooltipProvider>
+        <NavigationList permissions={PERMISSIONS} collapsible />
+      </TooltipProvider>,
+    );
+    screen.getByRole('link', { name: 'Solicitudes' }).focus();
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Solicitudes');
   });
 
   it('en la portada del módulo el módulo es la página actual', () => {

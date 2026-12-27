@@ -15,6 +15,7 @@ import { DatabaseService } from '../../../platform/database/database.service.js'
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { clauseKeyTaken, clauseVariablesUnknown, contractNotFound } from './contract-messages.js';
+import { isOfficialTemplate } from './contract-official.js';
 import {
   contractActorOf,
   peopleNames,
@@ -48,6 +49,10 @@ export async function activeTemplates(tx: TenantTransaction): Promise<ContractTe
     name: template.name,
     kind: contractKindSchema.parse(template.kind),
     version: template.formatVersion,
+    official: isOfficialTemplate(
+      template.code,
+      template.clauses.map(({ clauseKey }) => clauseKey),
+    ),
     clauses: template.clauses.map((entry) => ({
       key: entry.clauseKey,
       title: library.get(entry.clauseKey)?.title ?? entry.clauseKey,

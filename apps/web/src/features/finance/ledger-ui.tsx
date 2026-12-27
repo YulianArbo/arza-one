@@ -14,7 +14,7 @@ import { RecordDialog } from '../organization/record-dialog';
 
 // Piezas comunes de las pantallas del B32: consultas, acciones auditadas, campos y mensajes.
 
-const LEDGER_KEY = ['finance', 'ledger'] as const;
+export const LEDGER_KEY = ['finance', 'ledger'] as const;
 
 export function useLedgerQuery<T>(
   path: string,
@@ -74,6 +74,8 @@ export function LedgerField(props: {
   readonly type?: 'text' | 'date' | 'month';
   readonly decimal?: boolean;
   readonly hint?: string;
+  readonly help?: string;
+  readonly required?: boolean;
 }): JSX.Element {
   return (
     <FormField
@@ -82,6 +84,8 @@ export function LedgerField(props: {
       type={props.type ?? 'text'}
       value={props.value}
       error={props.error ?? null}
+      help={props.help}
+      required={props.required}
       {...(props.hint === undefined ? {} : { hint: props.hint })}
       {...(props.decimal === true ? { inputMode: 'decimal' as const } : {})}
       onChange={(event) => {
@@ -100,6 +104,8 @@ export function LedgerChoice(props: {
   readonly options: readonly { readonly value: string; readonly label: string }[];
   readonly error?: string | undefined;
   readonly placeholder?: string;
+  readonly help?: string;
+  readonly required?: boolean;
 }): JSX.Element {
   return (
     <SelectField
@@ -107,6 +113,8 @@ export function LedgerChoice(props: {
       label={props.label}
       value={props.value}
       error={props.error}
+      help={props.help}
+      required={props.required}
       options={[{ value: '', label: props.placeholder ?? 'Seleccione…' }, ...props.options]}
       onChange={(event) => {
         props.onChange(event.target.value);
@@ -164,6 +172,7 @@ export function CostCenterChoice(props: ChoiceProps): JSX.Element {
     <LedgerChoice
       {...props}
       label="Centro de costo"
+      help="El área o proyecto al que se carga el valor."
       options={(options?.cost_centers ?? []).map((center) => ({
         value: center.id,
         label: `${center.code} · ${center.name}`,
@@ -179,6 +188,7 @@ export function CategoryChoice(props: ChoiceProps): JSX.Element {
     <LedgerChoice
       {...props}
       label="Rubro"
+      help="La clase de gasto o de ingreso, para agruparlo en los informes."
       options={(options?.categories ?? []).map((item) => ({ value: item.code, label: item.label }))}
     />
   );

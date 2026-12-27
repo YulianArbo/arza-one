@@ -116,6 +116,7 @@ export function DispositionList(): JSX.Element {
           <SelectField
             id="disposicion-estado"
             label="Estado"
+            required={false}
             value={status}
             options={STATUS_OPTIONS}
             onChange={(event) => {

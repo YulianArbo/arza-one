@@ -39,6 +39,7 @@ function ideaFields(idea?: Idea): HrField[] {
     {
       key: 'description',
       label: 'Qué problema resuelve y qué propone',
+      help: 'Cuente qué pasa hoy, a quién afecta y qué cambiaría con su idea.',
       value: idea?.description ?? '',
     },
     {

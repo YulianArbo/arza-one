@@ -14,6 +14,7 @@ import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { ClauseEditor } from './clause-editor';
 import { DATA_FIELDS, ContractDataFields } from './contract-fields';
+import { ParticularsFields, particularsSummary } from './contract-particulars';
 import {
   clauseDrafts,
   clauseRequests,
@@ -28,6 +29,11 @@ import { useContract, useContractAction, useContractOptions } from './queries';
 
 // Edición del borrador (B24): los datos y el texto, cláusula por cláusula. Al guardar, la API vuelve
 // a llenar las variables y marca las cláusulas que se apartan de la biblioteca.
+
+/** El código del formato si el contrato usa el oficial; null si no lleva ficha. */
+function officialCodeOf(contract: ContractDetail): string | null {
+  return contract.template.official ? contract.template.code : null;
+}
 
 function useEditForm(contract: ContractDetail) {
   const api = useApiClient();
@@ -45,7 +51,7 @@ function useEditForm(contract: ContractDetail) {
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const clauses = clauseRequests(drafts);
-    const found = updateProblems(values, clauses);
+    const found = updateProblems(values, clauses, officialCodeOf(contract));
     setProblems(found);
     if (Object.keys(found).length === 0) save.execute(updateBody(values, clauses));
   };
@@ -67,26 +73,55 @@ function ChangedWarning({ changed }: { readonly changed: number }): JSX.Element 
   );
 }
 
-function EditForm({ contract }: { readonly contract: ContractDetail }): JSX.Element {
-  const form = useEditForm(contract);
-  const signers = useContractOptions({ party_id: contract.party.id }).data?.signers ?? [];
+/** Los datos del contrato y, si usa un formato oficial, su ficha. */
+function DataCards(props: {
+  readonly form: ReturnType<typeof useEditForm>;
+  readonly official: string | null;
+  readonly partyId: string;
+}): JSX.Element {
+  const { official } = props;
+  const { values, problems, set } = props.form;
+  const options = useContractOptions({ party_id: props.partyId }).data;
   return (
-    <form noValidate onSubmit={form.submit} className="flex flex-col gap-4">
-      <FormSummary problems={form.problems} fields={DATA_FIELDS} />
-      {form.save.error === null ? null : <FormError error={form.save.error} />}
+    <>
       <Card>
         <CardHeader>
           <CardTitle>Datos del contrato</CardTitle>
         </CardHeader>
         <CardContent>
           <ContractDataFields
-            values={form.values}
-            problems={form.problems}
-            signers={signers}
-            set={form.set}
+            {...{ official, values, problems, set }}
+            signers={options?.signers ?? []}
           />
         </CardContent>
       </Card>
+      {official === null ? null : (
+        <Card>
+          <CardHeader>
+            <CardTitle>Ficha del formato {official}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ParticularsFields
+              {...{ ...values, problems, set }}
+              code={official}
+              companySigners={options?.company_signers ?? []}
+            />
+          </CardContent>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function EditForm({ contract }: { readonly contract: ContractDetail }): JSX.Element {
+  const form = useEditForm(contract);
+  const official = officialCodeOf(contract);
+  const summary = official === null ? [] : particularsSummary(official);
+  return (
+    <form noValidate onSubmit={form.submit} className="flex flex-col gap-4">
+      <FormSummary problems={form.problems} fields={[...DATA_FIELDS, ...summary]} />
+      {form.save.error === null ? null : <FormError error={form.save.error} />}
+      <DataCards {...{ form, official }} partyId={contract.party.id} />
       <h2 className="font-heading text-lg font-semibold">Texto del contrato</h2>
       <ChangedWarning changed={form.drafts.filter(isChanged).length} />
       <ClauseEditor drafts={form.drafts} onChange={form.setDrafts} />

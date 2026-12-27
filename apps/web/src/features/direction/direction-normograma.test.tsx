@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, SESSION, type SentRequest } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { downloadReport } from '../../test-support/report-export';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { DIR_ID, EVALUATED, IMPORT_REVIEW, ME, REQUIREMENT } from './direction-fixtures';
 import { Normograma } from './direction-normograma';
@@ -42,7 +43,7 @@ it('cada requisito muestra su última evaluación y si falta evaluarlo en el sem
   expect(
     screen.getByText(/Semestre en curso: S2 2026\. Pendientes de evaluar: 1\./u),
   ).toBeVisible();
-  expect(screen.getByText('No cumple')).toBeVisible();
+  expect(screen.getByRole('cell', { name: /No cumple.*AC-2026-0007/u })).toBeVisible();
   expect(screen.getByText(/20\/11\/2026 · acción AC-2026-0007/u)).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Evaluar' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Registrar requisito' })).toBeNull();
@@ -104,7 +105,7 @@ it('el archivo se revisa antes de guardarlo y el normograma se descarga', async 
     'POST /v1/qms/legal-requirements/import': () => json(IMPORT_REVIEW),
     'POST /v1/qms/legal-requirements/export': () =>
       new Response('Código;Norma\r\n', {
-        headers: { 'Content-Disposition': 'attachment; filename="normograma.csv"' },
+        headers: { 'Content-Disposition': 'attachment; filename="normograma.xlsx"' },
       }),
   });
   show(<Normograma />);
@@ -121,6 +122,6 @@ it('el archivo se revisa antes de guardarlo y el normograma se descarga', async 
   expect(sentTo(sent, '/import')?.body).toMatchObject({ apply: false });
   expect(within(dialog).getByRole('button', { name: 'Guardar' })).toBeEnabled();
   await userEvent.keyboard('{Escape}');
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar normograma (CSV)' }));
-  expect(await screen.findByText('Descargamos normograma.csv.')).toBeVisible();
+  await downloadReport();
+  expect(await screen.findByText('Descargamos el archivo normograma.xlsx.')).toBeVisible();
 });

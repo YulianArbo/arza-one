@@ -10,8 +10,7 @@ import {
   sstIncidentListResponseSchema,
   type NonconformitySummary,
 } from '@arza/contracts';
-import { Badge, PageHeader, QuickLinks, StatCard } from '@arza/ui';
-import Link from 'next/link';
+import { Badge, PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -22,19 +21,7 @@ import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, bogotaToday, useQmsProcesses, useQmsQuery } from './quality-queries';
 
 // Portada de Calidad (B38): todo colaborador reporta una no conformidad y ve las que reportó;
-// quien lee Calidad ve además lo abierto y entra a cada parte del sistema de gestión.
-
-const QUALITY_LINKS = [
-  { href: '/app/calidad/no-conformidades', label: 'No conformidades' },
-  { href: '/app/calidad/acciones', label: 'Bitácora de acciones' },
-  { href: '/app/calidad/riesgos', label: 'Riesgos y oportunidades' },
-  { href: '/app/calidad/procesos', label: 'Mapa de procesos' },
-  { href: '/app/calidad/contexto', label: 'Contexto y partes interesadas' },
-  { href: '/app/calidad/lecciones', label: 'Lecciones aprendidas' },
-  { href: '/app/calidad/auditorias', label: 'Programa y auditorías' },
-  { href: '/app/calidad/indicadores', label: 'Indicadores' },
-  { href: '/app/calidad/revision-direccion', label: 'Revisión por la dirección' },
-] as const;
+// quien lee Calidad ve además lo abierto. Las partes del sistema están en el menú lateral.
 
 function useIncidentOptions(enabled: boolean) {
   const query = useQmsQuery('/v1/sst/incidents', sstIncidentListResponseSchema, enabled);
@@ -46,7 +33,11 @@ function reportFields(
   incidents: readonly { value: string; label: string }[] | null,
 ) {
   return [
-    { key: 'description', label: 'Qué se detectó' },
+    {
+      key: 'description',
+      label: 'Qué se detectó',
+      help: 'Qué se incumplió, dónde y cómo se evidenció. Escriba el hecho, no la causa.',
+    },
     {
       key: 'detected_on',
       label: 'Fecha de detección',
@@ -172,7 +163,6 @@ export function QualityHome(): JSX.Element {
         <ReportNonconformity />
       </div>
       {reads ? <Indicators /> : null}
-      {reads ? <QuickLinks title="Partes del sistema" links={QUALITY_LINKS} linkAs={Link} /> : null}
       {can('qms.nonconformity.create') ? <MyReports /> : null}
     </div>
   );

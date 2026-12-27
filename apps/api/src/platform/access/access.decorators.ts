@@ -63,7 +63,8 @@ export function RequirePermission(code: PermissionCode): MethodDecorator & Class
  * Ruta sobre un registro de cualquier módulo, como sus comentarios y adjuntos (B16). El tipo de
  * registro llega en la petición, así que el permiso no se puede fijar en la ruta: el caso de uso
  * exige el permiso del anexo G que el módulo dueño define para ese tipo (403) y que la persona vea
- * el registro (404). Solo bajo /v1/comments y /v1/attachments.
+ * el registro (404). Solo bajo /v1/comments y /v1/attachments, y en el
+ * historial de descargas de /v1/reports, donde el permiso lo define cada reporte (B52).
  */
 export function RequireRecordAccess(): CustomDecorator {
   return SetMetadata(ACCESS_KEY, 'record' satisfies AccessRule);
