@@ -15,9 +15,9 @@ import { complies, requirement } from './support/qms-legal-fixture.js';
 
 const scenario = new AccessScenario('normograma aviso');
 
-/** Mediodía en Colombia del día dado. */
-function noonOf(day: string): Date {
-  return new Date(fromCalendarDate(day).getTime() + 17 * 60 * 60 * 1000);
+/** Las 11 p. m. en Colombia del día dado: después de que la prueba creó a las personas. */
+function nightOf(day: string): Date {
+  return new Date(fromCalendarDate(day).getTime() + 28 * 60 * 60 * 1000);
 }
 
 function semesterEnd(): string {
@@ -25,7 +25,7 @@ function semesterEnd(): string {
 }
 
 async function runOn(day: string) {
-  return runQmsDailyWork({ database: scenario.db, clock: { now: () => noonOf(day) } });
+  return runQmsDailyWork({ database: scenario.db, clock: { now: () => nightOf(day) } });
 }
 
 async function noticesOf(person: Person): Promise<string[]> {
@@ -55,8 +55,10 @@ it('avisa una vez los requisitos sin evaluar cuando faltan 30 días o menos', as
   const end = semesterEnd();
   await runOn(addDays(end, -40));
   expect(await noticesOf(f.quality)).toEqual([]);
-  await runOn(addDays(end, -5));
-  await runOn(addDays(end, -4));
+  // Nunca antes de hoy: las personas de la prueba tienen su rol desde hoy.
+  const warned = [addDays(end, -5), today(scenario)].sort().at(-1) ?? end;
+  await runOn(warned);
+  await runOn(end);
   const [notice, ...more] = await noticesOf(f.director);
   expect(more).toEqual([]);
   expect(notice).toContain('/app/direccion/normograma');

@@ -13,9 +13,8 @@ ALTER TABLE "hr_contracts"
         AND ("ends_on" IS NULL OR "ends_on" > "starts_on"));
 
 -- El otrosí generado se revisa antes de enviarlo: mientras tanto no tiene archivo ni firma.
-ALTER TABLE "hr_contract_amendments"
-    ADD COLUMN "form_record_id" UUID,
-    ALTER COLUMN "document_id" DROP NOT NULL;
+ALTER TABLE "hr_contract_amendments" ADD COLUMN "form_record_id" UUID;
+ALTER TABLE "hr_contract_amendments" ALTER COLUMN "document_id" DROP NOT NULL;
 ALTER TABLE "hr_contract_amendments" DROP CONSTRAINT "hr_contract_amendments_status_check";
 ALTER TABLE "hr_contract_amendments"
     ADD CONSTRAINT "hr_contract_amendments_status_check" CHECK ("status" IN

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { createdId, keyed, putVersioned, versioned } from '../fin/support/ledger-steps.js';
 import { auditActions, errorCode } from '../iam/support/iam-fixtures.js';
+import { excelOf } from '../support/excel-steps.js';
 import {
   ASSETS,
   ASSIGNMENTS,
@@ -178,10 +179,9 @@ describe('aislamiento entre empresas', () => {
     const stranger = await s.linkedCollaborator('recibe-otra', s.otherTenant.id);
     expectError(await s.assign(outsider, id, stranger), 404, 'AST_RECORD_NOT_FOUND');
     expectError(await s.assign(t.manager, id, stranger), 422, 'AST_RECORD_INVALID');
-    const book = await s.post(`${ASSETS}/book/export`, outsider.session, {});
-    expect(book.status, book.text).toBe(200);
+    const book = await excelOf(s.post(`${ASSETS}/book/export`, outsider.session, {}));
     expect(book.text).not.toContain(serial);
-    const own = await s.post(`${ASSETS}/book/export`, t.auditor.session, {});
+    const own = await excelOf(s.post(`${ASSETS}/book/export`, t.auditor.session, {}));
     expect(own.text).toContain(serial);
   });
 });

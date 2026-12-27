@@ -213,7 +213,7 @@ const CATALOGS = {
 type Routes = Record<string, (r: SentRequest) => Response>;
 
 /** Parte del banco de ubicaciones: un distrito con barrios y un municipio sin lista. */
-const LOCATION_ROUTES: Routes = {
+export const LOCATION_ROUTES: Routes = {
   'GET /v1/locations/municipalities': () =>
     json({
       source: 'DANE',

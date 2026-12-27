@@ -48,6 +48,9 @@ Siga los pasos 6 y 8 a 10 del guion [M10 Finanzas](../aceptacion/M10-finanzas.md
 - La migración `20261226000000_fin_labor_and_tax_parameters` agrega columnas. Los valores que ya existen quedan autorizados.
 - La semilla (`pnpm db:seed`) agrega los valores nuevos y el permiso `finance.tax_parameter.approve` al Contador y al Administrativo y financiero.
 
+- **Excepción en la verificación de migraciones, aceptada por el propietario el 27/12/2026.** La migración amplía la columna de los valores y lleva la marca `-- arza:contract` con su motivo. No borra ni redondea datos.
+- **Si hay que volver a la versión anterior** con los valores nuevos ya cargados, no cree cotizaciones ni cambie tarifas mientras tanto. Esa versión muestra todos los valores como impuestos y no distingue los que están por autorizar.
+
 ## Pendientes
 
 1. **Estos valores todavía no calculan nada**, salvo el IVA en las cotizaciones. La nómina la liquida el software contable.

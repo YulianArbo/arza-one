@@ -214,3 +214,44 @@ describe('ficha de la solicitud: decidida', () => {
     expect(screen.queryByRole('link', { name: 'Crear el documento' })).toBeNull();
   });
 });
+
+describe('ficha de la solicitud: lo que falta y lo que sigue', () => {
+  it.each([
+    { action: 'update', label: 'Crear la versión nueva' },
+    { action: 'obsolete', label: 'Ir al documento para declararlo obsoleto' },
+  ])('aprobada para «$action», ofrece «$label»', async ({ action, label }) => {
+    const document = { id: DOCUMENT_ID, code: 'PR-SGC-001', title: 'Control de documentos' };
+    const approved = requestOf({ action, document, process: null });
+    serveDocuments(QUALITY_SGC, { [REQUEST_PATH]: () => json(approved) });
+    renderDetail();
+    const link = await screen.findByRole('link', { name: label });
+    expect(link).toHaveAttribute('href', expect.stringContaining(DOCUMENT_ID));
+    expect(screen.getByText('PR-SGC-001 · Control de documentos')).toBeVisible();
+    expect(screen.getByText('PR · Sin proceso')).toBeVisible();
+  });
+
+  it('sin decidir, no inventa quién la pidió ni quién la decidió', async () => {
+    const filed = requestOf({
+      status: 'filed',
+      doc_type: null,
+      requested_by: null,
+      decided_by: null,
+      decided_at: null,
+    });
+    serveDocuments(QUALITY_SGC, { [REQUEST_PATH]: () => json(filed) });
+    renderDetail();
+    expect((await screen.findByText('Decidió')).nextSibling).toHaveTextContent('—');
+    expect(screen.getByText('Tipo y proceso').nextSibling).toHaveTextContent('—');
+  });
+
+  it('rechazar exige un motivo', async () => {
+    const analysis = requestOf({ status: 'in_analysis', actions: ['reject'] });
+    const sent = serveDocuments(QUALITY_SGC, { [REQUEST_PATH]: () => json(analysis) });
+    renderDetail();
+    await userEvent.click(await screen.findByRole('button', { name: 'Rechazar' }));
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Rechazar' }));
+    expect(within(dialog).getByText('Escriba el motivo (5 a 2000 caracteres).')).toBeVisible();
+    expect(sent.some(({ method }) => method === 'POST')).toBe(false);
+  });
+});

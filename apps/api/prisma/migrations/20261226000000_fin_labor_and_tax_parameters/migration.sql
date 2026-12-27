@@ -4,7 +4,13 @@
 -- salarios, los recargos y los aportes. Una persona de Finanzas carga el valor y otra lo autoriza;
 -- mientras tanto no rige. Solo agrega columnas con un valor por defecto: las tarifas que ya
 -- existían quedan autorizadas, en porcentaje y en el grupo del IVA, y la versión anterior de la
--- aplicación sigue funcionando.
+-- aplicación sigue leyendo la tabla.
+--
+-- arza:contract no quita ni reduce nada: «rate» se amplía de DECIMAL(5,2) a DECIMAL(18,4) y la versión anterior la lee igual. Excepción aceptada por el propietario el 27/12/2026.
+--
+-- Si se vuelve a la versión anterior con los valores nuevos ya cargados, no cree cotizaciones ni
+-- cambie tarifas: esa versión muestra todos los valores como impuestos y no distingue los que
+-- están por autorizar.
 
 ALTER TABLE "fin_tax_parameters"
     ALTER COLUMN "rate" TYPE DECIMAL(18,4),
