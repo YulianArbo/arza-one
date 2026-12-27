@@ -27,13 +27,11 @@ import { identification, partyPath } from '../../features/parties/labels';
 import { queryString } from '../../features/parties/queries';
 import { usePermissions } from '../../features/session/permissions';
 import { useApiClient } from '../../lib/api/api-provider';
+import { usePaused } from '../../lib/use-paused';
 
 // Búsqueda global de la zona 2 (16.3, B21): documentos (texto completo en español, sin tildes) y
 // terceros, a la vez. Solo consulta lo que la persona tiene permiso de ver, y la API además filtra
 // cada resultado: nunca aparece algo que la persona no pueda abrir.
-
-/** Espera a que la persona deje de escribir antes de buscar. */
-const PAUSE_MS = 300;
 
 /** Ctrl K (o Cmd K en Mac) abre la búsqueda desde cualquier pantalla. */
 function isSearchShortcut(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey'>): boolean {
@@ -53,19 +51,6 @@ function useSearchShortcut(setOpen: (open: boolean) => void): void {
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [setOpen]);
-}
-
-function usePaused(value: string): string {
-  const [paused, setPaused] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setPaused(value);
-    }, PAUSE_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value]);
-  return paused;
 }
 
 function usePartySearch(q: string, enabled: boolean): UseQueryResult<readonly PartySummary[]> {

@@ -2,6 +2,7 @@ import {
   catalogDetailResponseSchema,
   municipalityListResponseSchema,
   neighborhoodListResponseSchema,
+  referenceListResponseSchema,
 } from '@arza/contracts';
 import { describe, expect, it } from 'vitest';
 
@@ -36,6 +37,27 @@ describe('banco de ubicaciones', () => {
     const invalid = await scenario.get('/v1/locations/municipalities/x/neighborhoods', session);
     expect(invalid.status).toBeGreaterThanOrEqual(400);
     expect(invalid.status).toBeLessThan(500);
+  });
+});
+
+describe('listas oficiales para sugerir', () => {
+  const SENA = '/v1/reference-lists/institutions?q=sena';
+
+  it('sugiere a quien consulta la organización y exige dos letras y una lista conocida', async () => {
+    const { session } = await scenario.sales();
+    const found = referenceListResponseSchema.parse((await scenario.get(SENA, session)).body);
+    expect(found.data).toContain('SERVICIO NACIONAL DE APRENDIZAJE-SENA');
+    for (const path of [
+      '/v1/reference-lists/institutions?q=s',
+      '/v1/reference-lists/otra?q=sena',
+    ]) {
+      expect((await scenario.get(path, session)).status).toBe(422);
+    }
+  });
+
+  it('un usuario del portal no las consulta', async () => {
+    const portal = await scenario.person('portal-listas', ['CLIENTE_USUARIO'], { kind: 'portal' });
+    expect(errorCode(await scenario.get(SENA, portal.session))).toBe('PERMISSION_DENIED');
   });
 });
 

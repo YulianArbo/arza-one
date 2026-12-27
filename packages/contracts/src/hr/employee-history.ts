@@ -56,6 +56,22 @@ export const experienceSchema = z
   });
 
 export const REFERENCE_TYPES = { work: 'Laboral', personal: 'Personal' } as const;
+/** Las relaciones corrientes; se puede escribir otra. */
+export const REFERENCE_RELATIONSHIPS = [
+  'Jefe inmediato',
+  'Compañero(a) de trabajo',
+  'Persona a cargo',
+  'Talento humano de la empresa',
+  'Cliente',
+  'Proveedor',
+  'Docente',
+  'Compañero(a) de estudio',
+  'Amigo(a)',
+  'Vecino(a)',
+  'Familiar',
+  'Arrendador(a)',
+  'Líder comunitario o religioso',
+] as const;
 export const REFERENCE_RESULTS = {
   confirmed: 'Confirmada',
   no_answer: 'No contestó',

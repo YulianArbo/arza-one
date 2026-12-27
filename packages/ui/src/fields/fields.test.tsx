@@ -143,6 +143,7 @@ describe('lista con buscador', () => {
   it('guarda el texto escrito cuando se permite', async () => {
     render(<City allowText />);
     await userEvent.type(screen.getByRole('combobox', { name: 'Municipio' }), 'Villa Nueva');
+    expect(screen.getByText('Si no aparece en la lista, queda como lo escriba.')).toBeVisible();
     await userEvent.tab();
     expect(screen.getByRole('status')).toHaveTextContent('Villa Nueva');
     expect(screen.getByRole('combobox')).toHaveValue('Villa Nueva');

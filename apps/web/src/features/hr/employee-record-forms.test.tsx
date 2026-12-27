@@ -53,6 +53,12 @@ const JOB = {
   verified_on: null,
 };
 
+const noMatches = () => json({ sources: [], data: [] });
+const LISTS = {
+  'GET /v1/reference-lists/institutions': noMatches,
+  'GET /v1/reference-lists/programs': noMatches,
+};
+
 /** Abre el formulario del botón dado y devuelve cómo encontrar sus campos y guardarlo. */
 async function openForm(button: string) {
   await userEvent.click(await screen.findByRole('button', { name: button }));
@@ -198,7 +204,7 @@ it('una consulta con anotaciones exige describirlas', async () => {
 });
 
 it('un curso exige sus horas y se agrega sin tocar los demás estudios', async () => {
-  const sent = serve(HR, { studies: { section: 'studies', version: 2, data: [STUDY] } });
+  const sent = serve(HR, { studies: { section: 'studies', version: 2, data: [STUDY] } }, LISTS);
   await openRecordTab('Estudios y cursos');
   const form = await openForm('Agregar estudio');
   await userEvent.selectOptions(form.field('Nivel'), 'course');

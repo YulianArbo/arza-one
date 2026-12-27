@@ -93,6 +93,9 @@ function useSearch(props: SearchSelectFieldProps): Search {
   return { shown, active, open, show, matches, choose, close, type, onKeyDown };
 }
 
+const emptyText = ({ allowText }: SearchSelectFieldProps): string =>
+  allowText === true ? 'Si no aparece en la lista, queda como lo escriba.' : 'No está en la lista.';
+
 /** Lista con buscador: se escribe parte del nombre y se elige con el mouse o el teclado. */
 export function SearchSelectField(props: SearchSelectFieldProps): JSX.Element {
   const search = useSearch(props);
@@ -122,7 +125,9 @@ export function SearchSelectField(props: SearchSelectFieldProps): JSX.Element {
         {props.name === undefined ? null : (
           <input type="hidden" name={props.name} value={props.value} />
         )}
-        {search.open ? <OptionList id={props.id} listId={listId} search={search} /> : null}
+        {search.open ? (
+          <OptionList id={props.id} listId={listId} search={search} emptyText={emptyText(props)} />
+        ) : null}
       </div>
     </FieldFrame>
   );
@@ -138,6 +143,7 @@ function OptionList(props: {
   readonly id: string;
   readonly listId: string;
   readonly search: Search;
+  readonly emptyText: string;
 }): JSX.Element {
   const { matches, active, choose } = props.search;
   return (
@@ -147,7 +153,7 @@ function OptionList(props: {
       aria-label="Opciones"
       className="absolute z-20 mt-1 max-h-60 w-full overflow-y-auto rounded-md border bg-card py-1 text-sm shadow-md"
     >
-      {matches.length === 0 ? <p className="px-3 py-2">No está en la lista.</p> : null}
+      {matches.length === 0 ? <p className="px-3 py-2">{props.emptyText}</p> : null}
       {matches.map((option, index) => (
         <div
           key={option.value}
