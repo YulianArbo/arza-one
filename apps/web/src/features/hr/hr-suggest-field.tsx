@@ -6,14 +6,23 @@ import { useState, type JSX } from 'react';
 
 import { usePaused } from '../../lib/use-paused';
 import { useMunicipalities, useReferenceList } from '../organization/queries';
-import type { HrField } from './hr-form';
 
 // Campo de texto con sugerencias de una lista oficial: se elige, o se escribe lo que no aparezca.
 
 export type SuggestSource = ReferenceList | 'municipalities';
 
+/** Lo que se necesita del campo; no se importa de hr-form para no cerrar un ciclo. */
+interface SuggestedField {
+  readonly key: string;
+  readonly label: string;
+  readonly value?: string;
+  readonly required?: boolean;
+  readonly hint?: string | undefined;
+  readonly help?: string;
+}
+
 interface Props {
-  readonly field: HrField;
+  readonly field: SuggestedField;
   readonly error: string | null;
 }
 
