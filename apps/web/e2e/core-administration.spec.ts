@@ -89,6 +89,18 @@ const CORE_API: ApiRoutes = {
       ],
     },
   },
+  '/v1/documents/positions': {
+    body: {
+      data: [
+        {
+          position_id: DIRECTOR,
+          document_id: DG,
+          code: 'MN-GTH-001',
+          title: 'Manual de funciones',
+        },
+      ],
+    },
+  },
   '/v1/cost-centers': { body: { data: [] } },
   '/v1/announcements': {
     body: {
@@ -169,7 +181,7 @@ test('abre el organigrama y permite preparar y cancelar una edición', async ({ 
 const PAGES = [
   { path: '/app/administracion', ready: 'Identidad y acceso' },
   { path: '/app/administracion/empresa', ready: 'Sede norte' },
-  { path: '/app/administracion/procesos-y-cargos', ready: 'es provisional' },
+  { path: '/app/administracion/procesos-y-cargos', ready: 'MN-GTH-001 · Manual de funciones' },
   { path: '/app/administracion/centros-de-costo', ready: 'Todavía no hay centros de costo' },
   { path: '/app/administracion/catalogos', ready: 'Cédula de ciudadanía' },
   { path: '/app/administracion/parametros', ready: 'Sigue vigente' },

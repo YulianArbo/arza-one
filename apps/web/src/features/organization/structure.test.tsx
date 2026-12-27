@@ -50,6 +50,20 @@ describe('organigrama', () => {
   });
 });
 
+describe('manual de funciones del cargo', () => {
+  it('enlaza el documento vigente que aplica al cargo', async () => {
+    const permission = { code: 'doc.document.read', scope: 'all' };
+    const permissions = { ...CORE_READER, permissions: [...CORE_READER.permissions, permission] };
+    const document_id = '01999a00-0000-7000-8000-00000000f901';
+    const item = { position_id: POS_MANAGER, document_id, code: 'MN-GTH-003', title: 'Manual' };
+    serveCore(permissions, { 'GET /v1/documents/positions': () => json({ data: [item] }) });
+    renderStructure();
+    const link = await screen.findByRole('link', { name: 'MN-GTH-003 · Manual' });
+    expect(link).toHaveAttribute('href', `/app/documentos/${document_id}`);
+    expect(link.closest('tr')).toHaveTextContent('Gerente de Tecnología');
+  });
+});
+
 describe('organigrama (2)', () => {
   it('un cargo cuyo jefe ya no está queda en la raíz', () => {
     const orphan = {

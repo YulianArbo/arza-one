@@ -134,6 +134,21 @@ describe('catálogos', () => {
   });
 });
 
+describe('catálogos de entidades', () => {
+  it('guarda los datos de la entidad y no los borra si no llegan', async () => {
+    const admin = await scenario.admin();
+    const path = '/v1/catalogs/banks';
+    const details = { nit: '900123456-7', regime: '', note: 'Nueva' };
+    const body = { code: unique('B'), label: 'Banco Ficticio', details };
+    const id = await scenario.create(`${path}/items`, admin, body);
+    const update = { label: 'Banco Ficticio S.A.', sort_order: 1, is_active: true };
+    const saved = await scenario.patch(`${path}/items/${id}`, admin.session, update, 1);
+    expect(saved.body).toMatchObject({ details: { nit: '900123456-7', note: 'Nueva' } });
+    const wrong = { ...update, details: { nit: 'abc' } };
+    expect((await scenario.patch(`${path}/items/${id}`, admin.session, wrong, 2)).status).toBe(422);
+  });
+});
+
 describe('festivos y días hábiles', () => {
   it('2026 trae sus 18 festivos y el plazo salta Semana Santa', async () => {
     const admin = await scenario.admin();

@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import {
   catalogItemDetailsSchema,
   type CatalogDetailResponse,
+  type CatalogItemDetails,
   type CatalogItem as CatalogItemView,
   type CatalogSummary,
   type CreateCatalogItemRequest,
@@ -34,7 +35,26 @@ function itemView(item: CatalogItem): CatalogItemView {
 }
 
 function itemAudit(item: CatalogItem) {
-  return { label: item.label, sort_order: item.sortOrder, is_active: item.isActive };
+  const details = catalogItemDetailsSchema.nullable().parse(item.details);
+  return {
+    label: item.label,
+    sort_order: item.sortOrder,
+    is_active: item.isActive,
+    nit: details?.nit ?? null,
+    official_code: details?.official_code ?? null,
+    regime: details?.regime ?? null,
+    note: details?.note ?? null,
+  };
+}
+
+/** Los datos de la entidad sin los vacíos; sin datos en la petición, el registro no cambia. */
+function detailsData(details: UpdateCatalogItemRequest['details']): {
+  details?: CatalogItemDetails;
+} {
+  if (details === undefined) return {};
+  return {
+    details: Object.fromEntries(Object.entries(details).filter(([, value]) => value !== '')),
+  };
 }
 
 function summaryOf(catalog: Catalog, itemCount: number): CatalogSummary {
@@ -156,6 +176,7 @@ export class CatalogsUseCase {
           code: input.code,
           label: input.label,
           sortOrder: input.sort_order,
+          ...detailsData(input.details),
         },
       });
       await auditCore(tx, actor, {
@@ -181,7 +202,12 @@ export class CatalogsUseCase {
       const before = await findItem(tx, catalog, target.id);
       const { count } = await tx.catalogItem.updateMany({
         where: { id: before.id, version: target.version },
-        data: { label: input.label, sortOrder: input.sort_order, isActive: input.is_active },
+        data: {
+          label: input.label,
+          sortOrder: input.sort_order,
+          isActive: input.is_active,
+          ...detailsData(input.details),
+        },
       });
       if (count === 0) throw versionConflict();
       const item = await findItem(tx, catalog, before.id);

@@ -12612,6 +12612,68 @@
         ]
       }
     },
+    "/v1/documents/positions": {
+      "get": {
+        "operationId": "DocumentsController_positionDocuments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Documentos por cargo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositionDocumentListResponse_Output"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Documentos vigentes que aplican a cada cargo, como su manual",
+        "tags": [
+          "Documentos"
+        ]
+      }
+    },
     "/v1/documents/{id}/retention-rule": {
       "get": {
         "description": "Su regla (RE-SGC-005), desde cuándo corre el plazo y cuándo vence.",
@@ -89959,6 +90021,37 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9999
+          },
+          "details": {
+            "description": "Datos de la entidad; si no se envían, no cambian",
+            "type": "object",
+            "properties": {
+              "nit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{5,15}(-\\d)?$"
+                  }
+                ]
+              },
+              "official_code": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "regime": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -89982,6 +90075,37 @@
           },
           "is_active": {
             "type": "boolean"
+          },
+          "details": {
+            "description": "Datos de la entidad; si no se envían, no cambian",
+            "type": "object",
+            "properties": {
+              "nit": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": ""
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{5,15}(-\\d)?$"
+                  }
+                ]
+              },
+              "official_code": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "regime": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "additionalProperties": false
           }
         },
         "required": [
@@ -95195,6 +95319,46 @@
               "additionalProperties": false
             },
             "description": "Del más al menos relacionado"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "PositionDocumentListResponse_Output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "position_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "document_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "position_id",
+                "document_id",
+                "code",
+                "title"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

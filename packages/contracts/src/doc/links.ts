@@ -38,6 +38,18 @@ export const documentLinkListResponseSchema = z.object({
   data: z.array(documentLinkSchema),
 });
 
+/** Documentos vinculados a los cargos: por ejemplo, el manual de funciones de cada uno. */
+export const positionDocumentListResponseSchema = z.object({
+  data: z.array(
+    z.object({
+      position_id: z.uuid(),
+      document_id: z.uuid(),
+      code: z.string(),
+      title: z.string(),
+    }),
+  ),
+});
+
 export const createDocumentLinkRequestSchema = z.strictObject({
   entity_type: linkEntitySchema,
   entity_id: z.uuid(),
@@ -46,4 +58,5 @@ export const createDocumentLinkRequestSchema = z.strictObject({
 
 export type DocumentLink = z.infer<typeof documentLinkSchema>;
 export type DocumentLinkListResponse = z.infer<typeof documentLinkListResponseSchema>;
+export type PositionDocumentListResponse = z.infer<typeof positionDocumentListResponseSchema>;
 export type CreateDocumentLinkRequest = z.infer<typeof createDocumentLinkRequestSchema>;

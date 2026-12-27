@@ -98,6 +98,7 @@ const PLATFORM_PATHS = [
   '/v1/dispositions/{id}/certificate',
   '/v1/dispositions/{id}/items/{itemId}',
   '/v1/documents',
+  '/v1/documents/positions',
   '/v1/documents/search',
   '/v1/documents/{id}',
   '/v1/documents/{id}/acknowledgement-requests',

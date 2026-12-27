@@ -69,7 +69,11 @@ export { Separator } from './components/separator.js';
 export { SimpleTable } from './components/simple-table.js';
 export { Textarea } from './components/textarea.js';
 export { FormField } from './fields/form-field.js';
-export { SearchSelectField, type SearchSelectFieldProps } from './fields/search-select-field.js';
+export {
+  SearchSelectField,
+  plainText,
+  type SearchSelectFieldProps,
+} from './fields/search-select-field.js';
 export { SelectField, type SelectOption } from './fields/select-field.js';
 export { TextareaField } from './fields/textarea-field.js';
 export {

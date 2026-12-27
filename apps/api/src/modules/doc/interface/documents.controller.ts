@@ -19,6 +19,7 @@ import {
   createDocumentRequestSchema,
   createVersionRequestSchema,
   documentLinkListResponseSchema,
+  positionDocumentListResponseSchema,
   documentListQuerySchema,
   documentListResponseSchema,
   documentRetentionSchema,
@@ -51,6 +52,7 @@ class CreateDocumentRequest extends createZodDto(createDocumentRequestSchema) {}
 class VersionListResponse extends createZodDto(versionListResponseSchema) {}
 class CreateVersionRequest extends createZodDto(createVersionRequestSchema) {}
 class DocumentLinkListResponse extends createZodDto(documentLinkListResponseSchema) {}
+class PositionDocumentListResponse extends createZodDto(positionDocumentListResponseSchema) {}
 class CreateDocumentLinkRequest extends createZodDto(createDocumentLinkRequestSchema) {}
 class DocumentSearchQuery extends createZodDto(documentSearchQuerySchema) {}
 class DocumentSearchResponse extends createZodDto(documentSearchResponseSchema) {}
@@ -121,6 +123,21 @@ export class DocumentsController {
     @Query() query: DocumentSearchQuery,
   ): Promise<DocumentSearchResponse> {
     return this.finder.search(principal, ability, query);
+  }
+
+  @RequirePermission('doc.document.read')
+  @Get('positions')
+  @ApiOperation({ summary: 'Documentos vigentes que aplican a cada cargo, como su manual' })
+  @ZodResponse({
+    status: HttpStatus.OK,
+    type: PositionDocumentListResponse,
+    description: 'Documentos por cargo',
+  })
+  async positionDocuments(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+  ): Promise<PositionDocumentListResponse> {
+    return { data: await this.links.ofPositions(principal, ability) };
   }
 
   @RequirePermission('doc.document.read')

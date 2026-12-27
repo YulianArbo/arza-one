@@ -19,6 +19,14 @@
 1. Abra la ficha de la persona en Administración › Usuarios.
 2. Use «Bloquear» y escriba el motivo. Sus sesiones se cierran.
 
+### Cerrar todas las sesiones de la empresa
+
+Úselo si sospecha que alguien entró sin permiso.
+
+1. Entre a Administración › Usuarios.
+2. En «Sesiones de la empresa» pulse «Cerrar todas las sesiones de la empresa» y confirme.
+3. Todas las personas, también los clientes del portal, vuelven a iniciar sesión. La suya sigue abierta.
+
 ### Inactivar y reactivar una cuenta
 
 1. En la ficha de la persona en Administración › Usuarios use «Inactivar la cuenta» y escriba el motivo. Si la persona tiene ficha activa en Talento humano, registre allí el retiro.

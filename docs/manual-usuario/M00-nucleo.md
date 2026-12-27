@@ -14,6 +14,17 @@
 2. Elija el proceso o área y agregue el cargo, con el cargo al que reporta.
 3. Guarde. El cargo ya se puede asignar a una persona.
 
+### Ver el manual de funciones de un cargo
+
+1. En Documentos, vincule el manual al cargo con la relación «Aplica a».
+2. En Administración › Procesos y cargos, el cargo muestra el enlace cuando el documento está vigente.
+
+### Actualizar una lista (bancos, EPS, ARL y otras)
+
+1. Entre a Administración › Catálogos y elija la lista. Si es larga, use «Buscar en la lista».
+2. Agregue o edite la opción. Las listas de entidades también guardan NIT, código oficial y régimen.
+3. Para que una opción deje de ofrecerse, quite la marca «Activa». Los registros que ya la usan la conservan.
+
 ### Cambiar un parámetro
 
 1. Entre a Administración › Parámetros.

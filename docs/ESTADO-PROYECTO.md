@@ -1,5 +1,14 @@
 # Estado del proyecto ARZA ONE
 
+**Administración (etapa 7 de 7 de los ajustes de 12/2026), 27/12/2026 (Claude Code).**
+
+- **Hecho:** botón para cerrar todas las sesiones de la empresa, listas de entidades con NIT, código y régimen, buscador en las listas largas y manual de funciones en cada cargo.
+- **Alcance:** web, API y contratos. Sin migraciones, permisos ni dependencias nuevas.
+- **Etapas 1 a 6:** fusionadas en `main` el 27/12/2026 (solicitud 176), con todas las verificaciones en verde.
+- **Estado:** etapa 7 en su propia solicitud de revisión. Producción no se tocó.
+
+Detalle, pruebas y pendientes en `docs/bloques/B52-etapa7-cierre.md`.
+
 **Reportes en Excel (etapa 6 de 7 de los ajustes de 12/2026), 26/12/2026 (Claude Code).**
 
 - **Hecho:** 23 reportes en Excel con el formato de la empresa, desde una sola ventana con filtros e historial de descargas. El CSV queda solo para nómina y contabilidad.

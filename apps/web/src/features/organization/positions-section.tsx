@@ -9,6 +9,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
+import { PositionDocuments } from './position-documents';
 import { CORE_KEYS } from './queries';
 import {
   ActiveBadge,
@@ -206,6 +207,9 @@ function PositionRow(props: RowProps & { readonly canManage: boolean }): JSX.Ele
       <TableCell>{unit === undefined ? '—' : `${unit.code} · ${unit.name}`}</TableCell>
       <TableCell>{boss?.name ?? '—'}</TableCell>
       <TableCell>
+        <PositionDocuments positionId={position.id} />
+      </TableCell>
+      <TableCell>
         <ActiveBadge active={position.is_active} />
       </TableCell>
       <TableCell className="flex gap-2">
@@ -238,7 +242,9 @@ export function PositionsSection(props: {
         ) : null}
       </div>
       {remove.error === null ? null : <FormError error={remove.error} />}
-      <SimpleTable headers={['Cargo', 'Proceso o área', 'Reporta a', 'Estado', '']}>
+      <SimpleTable
+        headers={['Cargo', 'Proceso o área', 'Reporta a', 'Manual y documentos', 'Estado', '']}
+      >
         {props.lists.positions.map((position) => (
           <PositionRow
             key={position.id}
