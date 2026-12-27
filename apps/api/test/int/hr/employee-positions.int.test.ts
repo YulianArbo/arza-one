@@ -121,6 +121,34 @@ it('un cargo adicional no cambia el jefe y se termina con fecha y motivo', async
   expect(actions).toEqual(['hr.position.assign', 'hr.position.end']);
 });
 
+it('rechaza fechas fuera de la vinculación, cargos inexistentes y terminar el principal', async () => {
+  const staff = await staffFixture(scenario, 'cargo-rechazado');
+  const extra = await newPosition('Brigadista de apoyo');
+  const id = staff.workerEmployeeId;
+  const body = { position_id: extra, kind: 'additional', starts_on: today(), reason: 'Apoyo' };
+  const statusOf = async (changes: object, employeeId = id) =>
+    (await assign(staff.hr, employeeId, { ...body, ...changes })).status;
+  expect(await statusOf({ starts_on: addDays(today(), 1) })).toBe(422);
+  expect(await statusOf({ starts_on: '2000-01-01' })).toBe(422);
+  expect(await statusOf({ position_id: uuidv7() })).toBe(422);
+  const primary = { position_id: extra, kind: 'primary', starts_on: today(), reason: 'Traslado' };
+  const moved = await assign(staff.hr, id, primary);
+  expect(moved.status, moved.text).toBe(201);
+  const end = (assignmentId: string, endsOn = today()) =>
+    scenario
+      .post(`/v1/hr/employees/${id}/positions/${assignmentId}/actions/end`, staff.hr.session, {
+        ends_on: endsOn,
+        reason: 'Prueba',
+      })
+      .set('If-Match', '"1"');
+  expect((await end(hrCreatedResponseSchema.parse(moved.body).id)).status).toBe(409);
+  expect((await end(uuidv7())).status).toBe(404);
+  const other = await assign(staff.hr, id, { ...body, position_id: await newPosition('Apoyo') });
+  const { id: additional } = hrCreatedResponseSchema.parse(other.body);
+  expect((await end(additional, addDays(today(), 1))).status).toBe(422);
+  expect((await end(additional, addDays(today(), -1))).status).toBe(422);
+});
+
 it('Talento Humano confirma el cargo que la migración dejó por revisar', async () => {
   const staff = await staffFixture(scenario, 'revision');
   const old = await newPosition('Cargo de la cuenta');

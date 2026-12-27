@@ -5,8 +5,9 @@ import { expect } from 'vitest';
 import { seedCore } from '../../../../src/modules/core/index.js';
 import { systemClock } from '../../../../src/platform/clock/clock.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
+import { excelOf } from '../../support/excel-steps.js';
 import { apiDatabase } from '../../support/integration-database.js';
-import { put, signedCopy } from '../../audit/support/contract-steps.js';
+import { day, put, signedCopy } from '../../audit/support/contract-steps.js';
 
 // Pasos comunes de las pruebas del B32 (presupuesto, gastos, caja menor, conciliación, cierre y
 // exportación). Datos ficticios.
@@ -106,4 +107,27 @@ export function monthsBefore(date: string, back: number): string {
   const [year, month] = date.split('-').map(Number) as [number, number];
   const moved = new Date(Date.UTC(year, month - 1 - back, 1));
   return `${String(moved.getUTCFullYear())}-${String(moved.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** Los reportes por año muestran lo mismo que las pantallas. */
+export async function yearlyReports(s: AccessScenario, finance: Person): Promise<void> {
+  const year = Number(day(s, 0).slice(0, 4));
+  const rowsOf = async (name: string) =>
+    (await excelOf(s.post(`/v1/reports/${name}/export`, finance.session, { year }))).rows;
+  const budget = await rowsOf('budget');
+  expect(budget.find((row) => row[0] === 'Total')?.slice(-4)).toEqual([
+    '1500000.00',
+    '250000.00',
+    '1250000.00',
+    '16.67',
+  ]);
+  const costs = await rowsOf('costs');
+  expect(costs.find((row) => row.includes('Desarrollo tecnológico'))?.slice(-2)).toEqual([
+    '6.50',
+    '850000.00',
+  ]);
+  const banks = await rowsOf('reconciliations');
+  expect(banks.find((row) => row.includes('Banco ficticio ahorros ···4321'))).toContain(
+    'Conciliada',
+  );
 }

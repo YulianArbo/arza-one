@@ -8,6 +8,7 @@ import { expect, it } from 'vitest';
 
 import { addDays, bogotaToday } from '../../../src/modules/core/index.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
+import { excelOf } from '../support/excel-steps.js';
 import { staffFixture } from './support/people-fixture.js';
 
 // Novedades de nómina por mes (B36, decisión 6): las manuales, el cierre (que no se reabre ni
@@ -37,6 +38,12 @@ async function expectClosedMonth(hr: Person, director: Person, period: string): 
   expect(file.headers['content-type']).toContain('text/csv');
   expect(file.text).toContain('BONIFICACION;Bonificación;1,00;Unidades;250000,50');
   expect(file.text).toContain("'=Bono");
+  const report = await excelOf(
+    scenario.post('/v1/reports/payroll/export', director.session, { period }),
+  );
+  expect(report.rows.find((row) => row.includes('BONIFICACION'))).toEqual(
+    expect.arrayContaining(['Bonificación', '250000.50']),
+  );
   const detail = payrollPeriodDetailResponseSchema.parse(
     (await scenario.get(`/v1/hr/payroll-novelties/periods/${period}`, staff.hr.session)).body,
   );

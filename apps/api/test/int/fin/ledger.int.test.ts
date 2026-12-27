@@ -24,6 +24,7 @@ import {
   movementBody,
   putVersioned,
   versioned,
+  yearlyReports,
 } from './support/ledger-steps.js';
 
 // B32: presupuesto, gastos, caja menor, conciliación y certificación de costos, con permisos,
@@ -312,8 +313,9 @@ describe('presupuesto, gastos, caja menor, conciliación y certificación (B32)'
     await reconciliationFlow();
   });
 
-  it('la certificación toma las horas aprobadas del proyecto en el mes', async () => {
+  it('la certificación toma las horas del mes y los reportes del año dan las mismas cifras', async () => {
     await certificationFlow();
+    await yearlyReports(s, world().finance);
   });
 
   it('otra empresa no ve ni toca estos registros', async () => {

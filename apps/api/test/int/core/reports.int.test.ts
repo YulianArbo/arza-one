@@ -69,6 +69,59 @@ describe('reportes de Finanzas', () => {
   });
 });
 
+/** Un gasto de un proveedor, sin centro ni rubro conocidos, y un proyecto sin contrato. */
+async function incompleteRecords(mark: string, today: Date): Promise<void> {
+  const tenantId = s.tenant.id;
+  await s.inTenant(async (tx) => {
+    const { id: partyId } = await tx.party.create({
+      data: { tenantId, kind: 'organization', legalName: `Tercero ${mark}`, status: 'prospect' },
+    });
+    await tx.finExpense.create({
+      data: {
+        tenantId,
+        code: `GAS-${mark}`,
+        costCenterId: crypto.randomUUID(),
+        supplierId: partyId,
+        expenseDate: today,
+        amount: '10.00',
+        category: 'SIN_LISTA',
+        description: 'Gasto ficticio',
+        supportFileId: crypto.randomUUID(),
+        requestKey: crypto.randomUUID(),
+      },
+    });
+    await tx.prjProject.create({
+      data: {
+        tenantId,
+        code: `PRY-1999-${mark}`,
+        partyId,
+        name: 'Proyecto ficticio',
+        type: 'other',
+        otherDetail: 'Tipo propio',
+        methodology: 'kanban',
+        startsOn: today,
+        endsOn: today,
+        budgetHours: '1.0',
+        managerId: crypto.randomUUID(),
+      },
+    });
+  });
+}
+
+describe('registros con datos faltantes', () => {
+  it('un gasto y un proyecto sin todos sus datos también salen', async () => {
+    const finance = await s.person('faltantes', ['ADMIN_FINANCIERO']);
+    const director = await s.person('faltantes-direccion', ['DIRECCION']);
+    const mark = String(Date.now()).slice(-8);
+    await incompleteRecords(mark, new Date(`${day(s, 0)}T00:00:00.000Z`));
+    const spent = await excelOf(report(finance, 'expenses'));
+    expect(spent.text).toContain(`GAS-${mark}|Tercero ${mark}`);
+    expect(spent.text).toContain('SIN_LISTA');
+    const projects = await excelOf(report(director, 'projects'));
+    expect(projects.text).toContain(`Tercero ${mark}||Tipo propio`);
+  });
+});
+
 describe('libro de caja menor', () => {
   it('el libro de caja menor lleva su código oficial, entradas, salidas y saldo', async () => {
     const finance = await s.person('caja', ['ADMIN_FINANCIERO']);
