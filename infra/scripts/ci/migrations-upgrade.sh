@@ -11,7 +11,7 @@
 set -euo pipefail
 
 BASE_REF="${1:?Indique la rama o el commit de la versión anterior (por ejemplo origin/main)}"
-POSTGRES_IMAGE='postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9'
+POSTGRES_IMAGE='postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57'
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 WORK_DIR="$(mktemp -d)"
 BASE_DIR="${WORK_DIR}/base"
