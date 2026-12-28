@@ -106,26 +106,26 @@ Más detalles en [`apps/api/README.md`](apps/api/README.md),
 
 ## Comandos
 
-| Comando                                         | Qué hace                                                                          |
-| ----------------------------------------------- | --------------------------------------------------------------------------------- |
-| `pnpm check`                                    | Todas las verificaciones. Debe pasar antes de cada commit                         |
-| `pnpm format` · `pnpm format:check`             | Da formato al código · comprueba el formato                                       |
-| `pnpm lint`                                     | Análisis de código; falla con una sola advertencia                                |
-| `pnpm typecheck`                                | Comprobación de tipos                                                             |
-| `pnpm boundaries`                               | Fronteras entre módulos y aplicaciones (dependency-cruiser)                       |
-| `pnpm unused`                                   | Archivos, exportaciones y dependencias sin uso (knip)                             |
-| `pnpm test` · `pnpm test:int` · `pnpm test:e2e` | Pruebas unitarias · de integración (desde B03) · de extremo a extremo (desde B04) |
-| `pnpm e2e:install`                              | Descarga el navegador de las pruebas de extremo a extremo (una vez por equipo)    |
-| `pnpm build`                                    | Compila todas las aplicaciones y paquetes                                         |
-| `pnpm env:local`                                | Crea `.env` con contraseñas locales al azar y puertos libres (desde B06)          |
-| `pnpm infra:up` · `pnpm infra:down`             | Enciende los servicios locales en Docker · los apaga conservando los datos        |
-| `pnpm infra:reset`                              | Borra los datos locales ficticios y vuelve a encender todo                        |
-| `pnpm infra:status`                             | Estado de cada servicio local (debe decir `healthy`)                              |
-| `pnpm job:ejemplo [empresa]`                    | Encola el trabajo de ejemplo: un correo de prueba que llega a Mailpit             |
-| `pnpm db:migrate`                               | Aplica las migraciones pendientes de la base de datos                             |
-| `pnpm db:seed` · `pnpm db:seed:demo`            | Datos semilla · semilla más dos empresas ficticias (nunca en producción)          |
-| `pnpm secrets`                                  | Busca secretos en todo el historial de git (gitleaks)                             |
-| `pnpm dev`                                      | Levanta la API, el worker y la web; la API y el worker se reinician al guardar    |
+| Comando                                         | Qué hace                                                                             |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `pnpm check`                                    | Todas las verificaciones. Debe pasar antes de cada commit                            |
+| `pnpm format` · `pnpm format:check`             | Da formato al código · comprueba el formato                                          |
+| `pnpm lint`                                     | Análisis de código; falla con una sola advertencia                                   |
+| `pnpm typecheck`                                | Comprobación de tipos                                                                |
+| `pnpm boundaries`                               | Fronteras entre módulos y aplicaciones (dependency-cruiser)                          |
+| `pnpm unused`                                   | Archivos, exportaciones y dependencias sin uso (knip)                                |
+| `pnpm test` · `pnpm test:int` · `pnpm test:e2e` | Pruebas unitarias · de integración (desde B03) · de extremo a extremo (desde B04)    |
+| `pnpm e2e:install`                              | Descarga el navegador de las pruebas de extremo a extremo (una vez por equipo)       |
+| `pnpm build`                                    | Compila todas las aplicaciones y paquetes                                            |
+| `pnpm env:local`                                | Crea `.env` con contraseñas locales al azar y puertos libres (desde B06)             |
+| `pnpm infra:up` · `pnpm infra:down`             | Enciende los servicios locales en Docker · los apaga conservando los datos           |
+| `pnpm infra:reset`                              | Borra los datos locales ficticios y vuelve a encender todo                           |
+| `pnpm infra:status`                             | Estado de cada servicio local (debe decir `healthy`)                                 |
+| `pnpm job:ejemplo [empresa]`                    | Encola el trabajo de ejemplo: un correo de prueba que llega a Mailpit                |
+| `pnpm db:migrate`                               | Aplica las migraciones pendientes de la base de datos                                |
+| `pnpm db:seed` · `pnpm db:seed:demo`            | Datos semilla en todas las empresas · y dos empresas ficticias (nunca en producción) |
+| `pnpm secrets`                                  | Busca secretos en todo el historial de git (gitleaks)                                |
+| `pnpm dev`                                      | Levanta la API, el worker y la web; la API y el worker se reinician al guardar       |
 
 ## Integración continua
 

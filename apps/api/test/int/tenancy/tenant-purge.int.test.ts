@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import { runTenantExportWork, runTenantPurgeWork } from '../../../src/modules/tenancy/index.js';
 import { OPERATOR_TENANT_ID } from '../../../src/platform/database/operator-tenant.js';
+import { tenantsToSeed } from '../../../src/platform/database/seed/tenant-seed.js';
 import { storage } from '../doc/support/file-scenario.js';
 import { AccessScenario, type Person } from '../iam/support/access-scenario.js';
 import { createUser, tenantScope, uniqueEmail } from '../iam/support/iam-fixtures.js';
@@ -76,11 +77,13 @@ describe('eliminación definitiva', () => {
 
     await runTenantPurgeWork(workDeps(s, later(s, 1)));
     expect((await card(s, op, doomed.id)).status).toBe('suspended');
+    expect(await tenantsToSeed(s.db)).toContain(doomed.id);
     expect((await rowCounts(doomed.id, ['web_site_profiles'])).get('web_site_profiles')).toBe(1);
 
     await runTenantPurgeWork(workDeps(s, later(s, 31)));
     const closed = await card(s, op, doomed.id);
     expect(closed.status).toBe('closed');
+    expect(await tenantsToSeed(s.db)).not.toContain(doomed.id);
     expect(closed.tax_id).toBe(doomed.taxId);
     const left = await rowCounts(doomed.id, tables);
     expect([...left].filter(([, count]) => count > 0)).toEqual([]);

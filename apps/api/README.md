@@ -15,7 +15,7 @@ trabajos (B06) y la identidad (B08). Los módulos se agregan en `src/modules/`.
 | `pnpm --filter @arza/api test -u`                                | Regenera `openapi.json` después de cambiar un contrato                                      |
 | `pnpm test:int`                                                  | Pruebas con PostgreSQL y Valkey reales (requiere Docker)                                    |
 | `pnpm db:migrate`                                                | Aplica las migraciones pendientes, como `migration_user`                                    |
-| `pnpm db:seed`                                                   | Datos semilla (empresa de la plataforma); idempotente                                       |
+| `pnpm db:seed`                                                   | Datos semilla en todas las empresas no cerradas; idempotente                                |
 | `pnpm db:seed:demo`                                              | Semilla más dos empresas ficticias; nunca en producción (`pnpm infra:up` la carga en local) |
 | `pnpm --filter @arza/api db:generate`                            | Regenera el cliente de Prisma tras cambiar el modelo                                        |
 | `pnpm iam:invitar --empresa demo-uno --correo ana@demo-uno.test` | Invita a una persona (B08); ver «Identidad»                                                 |
