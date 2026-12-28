@@ -24,10 +24,11 @@
 
 1. Arriba, la ficha dice qué pestañas faltan. Puede guardar una y seguir otro día.
 2. En cada pestaña use «Editar» o «Agregar». El asterisco marca lo obligatorio; lo recomendable y lo voluntario lo dicen en su nombre.
-3. En Estudios y Experiencia adjunte el soporte y use «Marcar verificado» cuando lo revise. Si cambia la fila, vuelve a quedar por revisar.
-4. En Referencias registre el resultado de las consultas de antecedentes. No pida el certificado ni guarde el PDF.
-5. En Seguridad social elija cada entidad de la lista. Si no la encuentra, avise a Administración.
-6. Si otra persona guardó antes que usted, la plataforma le avisa y no reemplaza lo que ella escribió.
+3. El lugar de expedición, la institución, el título, el cargo y la relación se buscan escribiendo unas letras. Elija de la lista o, si no aparece, déjelo escrito.
+4. En Estudios y Experiencia adjunte el soporte y use «Marcar verificado» cuando lo revise. Si cambia la fila, vuelve a quedar por revisar.
+5. En Referencias registre el resultado de las consultas de antecedentes. No pida el certificado ni guarde el PDF.
+6. En Seguridad social elija cada entidad de la lista. Si no la encuentra, avise a Administración.
+7. Si otra persona guardó antes que usted, la plataforma le avisa y no reemplaza lo que ella escribió.
 
 ### Vincular a una persona nueva
 

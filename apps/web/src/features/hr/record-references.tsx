@@ -4,6 +4,7 @@ import {
   BACKGROUND_RESULTS,
   BACKGROUND_SOURCES,
   backgroundCheckSchema,
+  REFERENCE_RELATIONSHIPS,
   REFERENCE_RESULTS,
   REFERENCE_TYPES,
   referenceSchema,
@@ -31,6 +32,9 @@ function referenceFields(row: EmployeeReference | null): readonly HrField[] {
     {
       key: 'relationship',
       label: 'Relación con el colaborador',
+      options: REFERENCE_RELATIONSHIPS.map((name) => ({ value: name, label: name })),
+      allowText: true,
+      hint: 'Elíjala de la lista; si no aparece, escríbala.',
       value: row?.relationship ?? '',
     },
     { key: 'phone', label: 'Teléfono', value: row?.phone ?? '' },

@@ -17,4 +17,5 @@ export const CORE_PATHS = [
   '/v1/locations/municipalities/{code}/neighborhoods',
   '/v1/public/announcements',
   '/v1/public/announcements/{id}/image',
+  '/v1/reference-lists/{list}',
 ];

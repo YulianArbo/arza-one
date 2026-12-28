@@ -5,5 +5,6 @@ export * from './calendar.js';
 export * from './announcements.js';
 export * from './org-chart.js';
 export * from './locations.js';
+export * from './reference-lists.js';
 export * from './other-detail.js';
 export * from './reports.js';

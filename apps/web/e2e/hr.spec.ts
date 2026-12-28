@@ -169,6 +169,26 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   expect(consoleErrors).toEqual([]);
 });
 
+test('la institución se busca en la lista oficial o se escribe', async ({ page }) => {
+  const school = 'COLEGIO FICTICIO (Soacha, Cundinamarca)';
+  await mockEmployeeFile(page, { status: 'pending', version: 1 });
+  await mockApi(page, {
+    [path + '/record/studies']: { body: { record: { section: 'studies', version: 0, data: [] } } },
+  });
+  await page.route(`${E2E_API_URL}/v1/reference-lists/institutions?**`, (route) =>
+    fulfillJson(route, 200, { sources: [], data: [school] }),
+  );
+  await page.goto(`/app/talento-y-sst/colaboradores/${id}`);
+  await page.getByRole('tab', { name: 'Estudios y cursos' }).click();
+  await page.getByRole('button', { name: 'Agregar estudio' }).click();
+  const institution = page.getByRole('combobox', { name: 'Institución' });
+  await institution.fill('ficticio');
+  await expect(page.getByRole('option', { name: school })).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await institution.press('Enter');
+  await expect(institution).toHaveValue(school);
+});
+
 for (const width of [390, 1440]) {
   test(`la portada busca y agrega colaboradores a ${String(width)} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

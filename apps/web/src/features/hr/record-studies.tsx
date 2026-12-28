@@ -26,11 +26,25 @@ import { emptyToNull, RecordTab, useSaveSection, type SectionContext } from './r
 
 const COMPUTED = ['verification', 'verified_by', 'verified_on'] as const;
 
+const WRITE_OTHER = 'Elíjalo de la lista; si no aparece, escríbalo.';
+
 function studyFields(row: Study | null): readonly HrField[] {
   return [
     { key: 'level', label: 'Nivel', options: optionsOf(STUDY_LEVELS), value: row?.level ?? '' },
-    { key: 'title', label: 'Título o nombre del curso', value: row?.title ?? '' },
-    { key: 'institution', label: 'Institución', value: row?.institution ?? '' },
+    {
+      key: 'title',
+      label: 'Título o nombre del curso',
+      suggest: 'programs',
+      hint: WRITE_OTHER,
+      value: row?.title ?? '',
+    },
+    {
+      key: 'institution',
+      label: 'Institución',
+      suggest: 'institutions',
+      hint: 'Colegios, SENA, institutos y universidades. Si no aparece, escríbala.',
+      value: row?.institution ?? '',
+    },
     {
       key: 'finished_on',
       label: 'Fecha de grado o de terminación',
@@ -73,7 +87,13 @@ const STUDIES: RowsDefinition<Study> = {
 function experienceFields(row: Experience | null): readonly HrField[] {
   return [
     { key: 'company', label: 'Empresa', value: row?.company ?? '' },
-    { key: 'position', label: 'Cargo', value: row?.position ?? '' },
+    {
+      key: 'position',
+      label: 'Cargo',
+      suggest: 'occupations',
+      hint: WRITE_OTHER,
+      value: row?.position ?? '',
+    },
     { key: 'starts_on', label: 'Desde', type: 'date', value: row?.starts_on ?? '' },
     {
       key: 'ends_on',

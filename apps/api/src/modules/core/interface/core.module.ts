@@ -19,6 +19,7 @@ import { BrandingController } from './branding.controller.js';
 import { CompanyController } from './company.controller.js';
 import { ListsController } from './lists.controller.js';
 import { LocationsController } from './locations.controller.js';
+import { ReferenceListsController } from './reference-lists.controller.js';
 import { SettingsController } from './settings.controller.js';
 import { PositionDirectoryModule } from './position-directory.module.js';
 import { TenantGateModule } from './tenant-gate.module.js';
@@ -40,6 +41,7 @@ import { OrgChartsController } from './org-charts.controller.js';
     OrgChartsController,
     ListsController,
     LocationsController,
+    ReferenceListsController,
     SettingsController,
     AnnouncementsController,
     PublicAnnouncementsController,

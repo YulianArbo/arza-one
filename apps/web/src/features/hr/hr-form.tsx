@@ -12,6 +12,7 @@ import { problemsOf } from '../finance/ledger-ui';
 import { EmployeePicker } from './employee-picker';
 import { ATTACHMENT_BUSY, useAttachments, type HrAttachment } from './hr-attachment';
 import { useHrAction } from './hr-queries';
+import { HrSuggestField, type SuggestSource } from './hr-suggest-field';
 
 export interface HrField {
   readonly key: string;
@@ -20,6 +21,10 @@ export interface HrField {
   readonly type?:
     'text' | 'date' | 'email' | 'number' | 'textarea' | 'checkboxes' | 'time' | 'employee';
   readonly options?: readonly { readonly value: string; readonly label: string }[];
+  /** Con opciones, acepta también lo que se escriba. */
+  readonly allowText?: boolean;
+  /** Sugiere de una lista oficial mientras se escribe y acepta lo que no aparezca. */
+  readonly suggest?: SuggestSource;
   readonly value?: string;
   /** Por defecto, obligatorio si la etiqueta no dice «(opcional)» o «(si…)». */
   readonly required?: boolean;
@@ -96,11 +101,11 @@ function HrCheckboxes(props: { readonly field: HrField; readonly error: string |
 
 /** Lista larga con buscador; el valor viaja en el formulario. */
 function HrSearchSelect(props: { readonly field: HrField; readonly error: string | null }) {
-  const { key, label, options = [], required, help, hint } = props.field;
+  const { key, label, options = [], required, help, hint, allowText } = props.field;
   const [value, setValue] = useState(props.field.value ?? '');
   return (
     <SearchSelectField
-      {...{ label, options, value, required, help, hint }}
+      {...{ label, options, value, required, help, hint, allowText }}
       id={`hr-${key}`}
       name={key}
       error={props.error}
@@ -123,13 +128,16 @@ function HrFieldControl(props: {
     help: props.field.help,
     hint: props.field.hint,
   };
+  const { suggest, allowText } = props.field;
+  if (suggest !== undefined) return <HrSuggestField {...props} source={suggest} />;
   if (props.field.type === 'employee') return <EmployeePicker {...props} />;
   if (props.field.type === 'checkboxes') return <HrCheckboxes {...props} />;
   if (props.field.type === 'textarea') return <TextareaField {...common} error={props.error} />;
   if (props.field.options === undefined) {
     return <FormField {...common} type={props.field.type ?? 'text'} error={props.error} />;
   }
-  if (props.field.options.length >= SEARCH_FROM) return <HrSearchSelect {...props} />;
+  if (allowText === true || props.field.options.length >= SEARCH_FROM)
+    return <HrSearchSelect {...props} />;
   return (
     <SelectField
       {...common}

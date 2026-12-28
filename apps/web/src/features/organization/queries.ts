@@ -7,6 +7,7 @@ import {
   holidayListResponseSchema,
   municipalityListResponseSchema,
   neighborhoodListResponseSchema,
+  referenceListResponseSchema,
   orgUnitListResponseSchema,
   parameterHistoryResponseSchema,
   parameterListResponseSchema,
@@ -24,11 +25,13 @@ import {
   type ParameterHistoryResponse,
   type ParameterListResponse,
   type PositionListResponse,
+  type ReferenceList,
+  type ReferenceListResponse,
   type SequenceListResponse,
   type SiteListResponse,
   type TenantProfile,
 } from '@arza/contracts';
-import { useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -50,6 +53,7 @@ export const CORE_KEYS = {
   holidays: (year: number) => ['core', 'holidays', year] as const,
   municipalities: ['core', 'municipalities'] as const,
   neighborhoods: (code: string) => ['core', 'municipalities', code] as const,
+  referenceList: (list: ReferenceList, q: string) => ['core', 'reference-lists', list, q] as const,
 };
 
 function useCoreQuery<T>(
@@ -114,6 +118,26 @@ export function useNeighborhoods(code: string): UseQueryResult<NeighborhoodListR
   return useCoreQuery(CORE_KEYS.neighborhoods(code), path, neighborhoodListResponseSchema, {
     staleTime: Infinity,
     enabled: code !== '',
+  });
+}
+
+/** Sugerencias de una lista oficial desde la segunda letra; conserva las anteriores al escribir. */
+export function useReferenceList(
+  list: ReferenceList,
+  text: string,
+): UseQueryResult<ReferenceListResponse> {
+  const api = useApiClient();
+  const q = text.trim().slice(0, 120).trim();
+  return useQuery({
+    queryKey: CORE_KEYS.referenceList(list, q),
+    queryFn: ({ signal }) =>
+      api.get(`/v1/reference-lists/${list}?${new URLSearchParams({ q }).toString()}`, {
+        schema: referenceListResponseSchema,
+        signal,
+      }),
+    enabled: q.length >= 2,
+    staleTime: Infinity,
+    placeholderData: keepPreviousData,
   });
 }
 

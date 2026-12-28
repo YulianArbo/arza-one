@@ -89,6 +89,8 @@ function personalFields(data: Personal['data']): readonly HrField[] {
     {
       key: 'id_issued_at',
       label: 'Lugar de expedición del documento',
+      suggest: 'municipalities',
+      hint: 'Elija el municipio; queda con su departamento. Si es otro país, escriba la ciudad y el país.',
       value: data.id_issued_at ?? '',
     },
     { key: 'birth_date', label: 'Fecha de nacimiento', type: 'date', value: data.birth_date ?? '' },
