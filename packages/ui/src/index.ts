@@ -39,7 +39,15 @@ export {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from './components/breadcrumb.js';
-export { Button, buttonVariants, type ButtonProps } from './components/button.js';
+export { Button, type ButtonProps } from './components/button.js';
+export { buttonVariants } from './components/button-variants.js';
+export {
+  ModuleScope,
+  useModuleScope,
+  type ActionLook,
+  type ActionMotion,
+  type ActionTone,
+} from './lib/module-scope.js';
 export { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/card.js';
 export {
   Dialog,

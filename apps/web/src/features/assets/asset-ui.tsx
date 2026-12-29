@@ -58,6 +58,9 @@ export function AssetButton(props: {
         size="sm"
         variant="outline"
         aria-label={props.ariaLabel}
+        action={props.label}
+        pending={action.pending}
+        failed={action.error !== null}
         disabled={action.pending}
         onClick={() => {
           action.execute(undefined);
@@ -141,6 +144,7 @@ export function ShortForm<T>(props: ShortFormProps<T>): JSX.Element {
         label={props.submitLabel}
         pendingLabel={props.pendingLabel}
         pending={action.pending}
+        failed={action.error !== null}
       />
       {action.dialog}
     </form>

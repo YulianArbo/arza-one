@@ -1,0 +1,114 @@
+/*
+ * Color por módulo (estilo «Franja», aprobado por el propietario el 28/12/2026; excepción a B22A).
+ * El contenedor de la página lleva data-module y de ahí salen --module y --module-foreground.
+ * Ninguna pantalla escribe un color a mano. En un mismo grupo del menú no se repite color.
+ * El contraste de cada par lo revisa styles/contrast.test.ts.
+ */
+:root {
+  --night: #0b2545;
+  --approve: #0b7a43;
+  --reject: #c81e2c;
+  --on-color: #ffffff;
+
+  --module-blue: #134074;
+  --module-orange: #ff7a1a;
+  --module-aqua: #1cc8b0;
+  --module-magenta: #cf1470;
+  --module-sky: #38b6ff;
+  --module-teal: #006f79;
+  --module-yellow: #ffc21a;
+  --module-lime: #a5d01f;
+  --module-brick: #b5451b;
+
+  --radius-button: 0.625rem;
+  --ease-sweep: cubic-bezier(0.77, 0, 0.18, 1);
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-touch: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* Sin módulo propio (avisos, sistema de diseño, toda la plataforma): los colores de Inicio. */
+[data-module] {
+  --module: var(--module-blue);
+  --module-foreground: var(--on-color);
+  /* Franja del botón principal: la del módulo, salvo donde el módulo ya es azul. */
+  --module-stripe: var(--module);
+  --module-stripe-foreground: var(--module-foreground);
+  --module-stripe-progress: var(--module-progress);
+  /* La capa de avance va en el tono contrario al texto, para que se siga leyendo. */
+  --module-progress: var(--night);
+}
+
+[data-module='mis-tareas'],
+[data-module='comercial'],
+[data-module='talento-y-sst'],
+[data-module='direccion'] {
+  --module: var(--module-orange);
+}
+
+[data-module='mi-espacio'],
+[data-module='calidad'],
+[data-module='perfil'] {
+  --module: var(--module-aqua);
+}
+
+[data-module='terceros'],
+[data-module='documentos'],
+[data-module='sitio-web'] {
+  --module: var(--module-sky);
+}
+
+[data-module='proyectos'],
+[data-module='innovacion'] {
+  --module: var(--module-yellow);
+}
+
+[data-module='compras'],
+[data-module='estado-del-sistema'],
+[data-module='acceso'] {
+  --module: var(--module-lime);
+}
+
+/* Colores claros: el texto encima va en azul noche. */
+[data-module='mis-tareas'],
+[data-module='comercial'],
+[data-module='talento-y-sst'],
+[data-module='direccion'],
+[data-module='mi-espacio'],
+[data-module='calidad'],
+[data-module='perfil'],
+[data-module='terceros'],
+[data-module='documentos'],
+[data-module='sitio-web'],
+[data-module='proyectos'],
+[data-module='innovacion'],
+[data-module='compras'],
+[data-module='estado-del-sistema'],
+[data-module='acceso'] {
+  --module-foreground: var(--night);
+  --module-progress: var(--on-color);
+}
+
+[data-module='asistente'],
+[data-module='servicio'],
+[data-module='archivos'],
+[data-module='administracion'] {
+  --module: var(--module-magenta);
+}
+
+[data-module='contratos'],
+[data-module='finanzas'],
+[data-module='privacidad'] {
+  --module: var(--module-teal);
+}
+
+[data-module='auditoria'] {
+  --module: var(--module-brick);
+}
+
+/* El portal y los enlaces para clientes no estrenan color. */
+[data-module='portal'],
+[data-module='enlaces'] {
+  --module: var(--brand-primary);
+  --module-stripe: var(--brand-navy);
+  --module-stripe-progress: var(--brand-primary);
+}

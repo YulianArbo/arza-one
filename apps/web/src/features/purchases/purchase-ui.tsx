@@ -64,6 +64,9 @@ export function PurchaseButton(props: {
         size="sm"
         variant="outline"
         aria-label={props.ariaLabel}
+        action={props.label}
+        pending={action.pending}
+        failed={action.error !== null}
         disabled={action.pending}
         onClick={() => {
           action.execute(undefined);
@@ -115,7 +118,12 @@ export function RejectForm(props: {
         error={problem}
       />
       {action.error === null ? null : <FormError error={action.error} />}
-      <SubmitButton label={props.submitLabel} pendingLabel="Rechazando…" pending={action.pending} />
+      <SubmitButton
+        label={props.submitLabel}
+        pendingLabel="Rechazando…"
+        pending={action.pending}
+        failed={action.error !== null}
+      />
       {action.dialog}
     </form>
   );

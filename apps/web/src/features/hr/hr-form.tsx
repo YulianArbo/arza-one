@@ -225,7 +225,12 @@ export function HrForm<T>(props: HrFormProps<T>): JSX.Element {
       {pickers}
       {props.children}
       {action.error === null ? null : <FormError error={action.error} />}
-      <SubmitButton pending={action.pending} pendingLabel="Guardando…" label={props.label} />
+      <SubmitButton
+        pending={action.pending}
+        failed={action.error !== null}
+        pendingLabel="Guardando…"
+        label={props.label}
+      />
       {action.dialog}
     </form>
   );

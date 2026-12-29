@@ -119,6 +119,11 @@ de la API no se corrieron aquí: B22B no cambió la API y la CI las pasó.
 
 ## Lineamientos visuales para los bloques siguientes
 
+> **Excepción aprobada el 28/12/2026 (botones «Franja»).** Cambian el color por módulo, el barrido y el
+> ícono en movimiento, `hover-invert`, las esquinas de los botones y la sombra del botón principal. Se
+> aplica por etapas y no toca la vitrina. Manda
+> [mantenimiento-2026-12-29-botones-franja.md](mantenimiento-2026-12-29-botones-franja.md).
+
 Complementan los de `B22A-cierre.md` (que siguen vigentes). Antes de construir una pantalla nueva:
 
 - **Encabezado de página:** `PageHeader` de `@arza/ui` con título, descripción y, si hay, una sola
