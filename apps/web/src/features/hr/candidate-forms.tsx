@@ -25,6 +25,7 @@ import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
 import { ConsentFields } from '../privacy/consent-fields';
 import { consentBody, EMPTY_CONSENT } from '../privacy/consent-values';
+import { RowActions } from './hr-block';
 import { orNull } from './hr-dialog';
 import { HrForm, type HrField } from './hr-form';
 import { ExtendRetention, TalentBankField } from './candidate-retention';
@@ -84,6 +85,7 @@ export function NewCandidate(): JSX.Element {
   return (
     <NewRecord
       allowed
+      variant="outline"
       label="Registrar candidatura"
       title="Registrar candidatura"
       description="Registre los datos y la autorización de selección."
@@ -201,6 +203,7 @@ function EvaluateRecord({ candidate }: { readonly candidate: Candidate }): JSX.E
   return (
     <NewRecord
       allowed={candidate.stage === 'evaluating'}
+      variant="outline"
       label="Evaluar"
       title="Registrar evaluación"
       description={candidate.name}
@@ -216,6 +219,7 @@ function DiscardRecord({ candidate }: { readonly candidate: Candidate }): JSX.El
   return (
     <NewRecord
       allowed={OPEN_CANDIDATE_STAGES.includes(candidate.stage) && candidate.employee_id === null}
+      variant="outline"
       label="Descartar"
       title="Descartar candidatura"
       description={candidate.name}
@@ -241,7 +245,7 @@ function DiscardRecord({ candidate }: { readonly candidate: Candidate }): JSX.El
 
 export function CandidateActions({ candidate }: { readonly candidate: Candidate }): JSX.Element {
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {candidate.resume_file_id === null ? null : (
         <SupportButton
           path={`/v1/hr/candidates/${candidate.id}/resume`}
@@ -254,7 +258,7 @@ export function CandidateActions({ candidate }: { readonly candidate: Candidate 
       <EvaluateRecord candidate={candidate} />
       <DiscardRecord candidate={candidate} />
       <ExtendRetention candidate={candidate} />
-    </div>
+    </RowActions>
   );
 }
 

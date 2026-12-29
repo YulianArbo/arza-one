@@ -14,19 +14,19 @@ import {
   type SocialSecurityKind,
   type SocialSecurityRecord,
 } from '@arza/contracts';
+import { Badge, ChangeMark, cn, FactList, type Fact } from '@arza/ui';
 import type { JSX } from 'react';
 import type { z } from 'zod';
 
 import { formatDate } from '../../lib/format/date-time';
 import { NewRecord } from '../finance/ledger-ui';
 import { useCatalog } from '../organization/queries';
-import { HrSection } from './hr-dialog';
+import { HrBlock, RowActions } from './hr-block';
 import { HrForm } from './hr-form';
 import { useAffiliationFields } from './record-social-fields';
 import { VoluntaryPlan } from './record-voluntary-plan';
 import {
   emptyToNull,
-  Facts,
   keepSupport,
   OpenRecordSupport,
   RecordTab,
@@ -147,6 +147,7 @@ interface AffiliationProps {
   readonly context: SectionContext;
   readonly kind: SocialSecurityKind;
   readonly record: Social;
+  readonly hireDate: string;
 }
 
 function AffiliationFacts(props: {
@@ -157,19 +158,58 @@ function AffiliationFacts(props: {
   const { kind, data, item } = props;
   const { status, affiliated_on: date, coverage_starts_on: coverage, justification } = data[kind];
   const { risk_class: riskClass } = data.risk;
+  const dates: readonly Fact[] = [
+    {
+      label: kind === 'severance' ? 'Elegido el' : 'Afiliado el',
+      value: date && formatDate(date),
+    },
+    { label: 'Cobertura desde', value: coverage && formatDate(coverage) },
+  ];
   return (
-    <Facts
-      rows={[
-        ['Estado', AFFILIATION_STATUS[status]],
-        ['Entidad', entityName(kind, data, item)],
-        [kind === 'severance' ? 'Elegido el' : 'Afiliado el', date && formatDate(date)],
-        ['Cobertura desde', coverage && formatDate(coverage)],
+    <FactList
+      marks
+      facts={[
+        { label: 'Entidad', value: entityName(kind, data, item) },
+        // En riesgos laborales las fechas van en sus tres pasos.
         ...(kind === 'risk'
-          ? [['Clase de riesgo', riskClass && RISK_CLASSES[riskClass]] as const]
-          : []),
-        ...(status === 'not_applicable' ? [['Justificación', justification] as const] : []),
+          ? [{ label: 'Clase de riesgo', value: riskClass && RISK_CLASSES[riskClass] }]
+          : dates),
+        ...(status === 'not_applicable' ? [{ label: 'Justificación', value: justification }] : []),
       ]}
     />
+  );
+}
+
+/** Afiliación, cobertura y primer día de trabajo: la ARL debe cubrir antes de empezar. */
+function RiskSteps(props: {
+  readonly risk: SocialSecurityRecord['risk'];
+  readonly hireDate: string;
+}): JSX.Element {
+  const steps = [
+    ['Afiliación', props.risk.affiliated_on],
+    ['Empieza la cobertura', props.risk.coverage_starts_on],
+    ['Primer día de trabajo', props.hireDate],
+  ] as const;
+  return (
+    <ol className="grid gap-4 sm:grid-cols-3">
+      {steps.map(([name, date], index) => (
+        <li key={name} className="flex flex-col gap-1">
+          <span
+            aria-hidden="true"
+            className={cn(
+              'mx-1 mb-1 h-2 -skew-x-13 rounded-[3px]',
+              date === null ? 'border bg-muted' : 'bg-(--module)',
+            )}
+          />
+          <span className="text-[0.8125rem] text-muted-foreground">
+            {index + 1}. {name}
+          </span>
+          <ChangeMark value={date} className="self-start font-semibold">
+            {date === null ? <span className="text-warning">Sin registrar</span> : formatDate(date)}
+          </ChangeMark>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -178,10 +218,11 @@ function AffiliationActions({ context, kind, record }: AffiliationProps): JSX.El
   const { label } = SOCIAL_SECURITY[kind];
   const support = record.data?.[kind].support_file_id ?? null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       <NewRecord
         allowed={editable}
-        variant="outline"
+        // La ARL que impide vincular es lo que sigue; los demás subsistemas pueden esperar.
+        variant={kind === 'risk' && record.risk_problem !== null ? 'primary' : 'outline'}
         label="Editar"
         ariaLabel={`Editar ${label}`}
         title={label}
@@ -192,9 +233,15 @@ function AffiliationActions({ context, kind, record }: AffiliationProps): JSX.El
       {support === null ? null : (
         <OpenRecordSupport {...{ employeeId }} section="social_security" item={kind} name={label} />
       )}
-    </div>
+    </RowActions>
   );
 }
+
+const STATUS_TONE = {
+  affiliated: 'success',
+  pending: 'warning',
+  not_applicable: 'neutral',
+} as const;
 
 function Affiliation(props: AffiliationProps): JSX.Element {
   const { kind, record } = props;
@@ -202,26 +249,43 @@ function Affiliation(props: AffiliationProps): JSX.Element {
   const { label, catalog } = SOCIAL_SECURITY[kind];
   const item = useCatalog(catalog).data?.items.find(({ code }) => code === data[kind].entity);
   return (
-    <HrSection id={`afiliacion-${kind}`} title={label}>
+    <HrBlock
+      card
+      id={`afiliacion-${kind}`}
+      title={label}
+      status={
+        <Badge tone={STATUS_TONE[data[kind].status]}>{AFFILIATION_STATUS[data[kind].status]}</Badge>
+      }
+    >
       <AffiliationFacts {...{ kind, data, item }} />
+      {kind === 'risk' ? <RiskSteps risk={data.risk} hireDate={props.hireDate} /> : null}
       <EntityNotice kind={kind} item={item} />
       {kind === 'risk' && record.risk_problem !== null ? (
-        <p role="alert" className="font-medium text-destructive">
+        <p
+          role="alert"
+          className="rounded-lg border border-destructive bg-destructive/8 p-3 font-medium text-destructive"
+        >
           {record.risk_problem}
         </p>
       ) : null}
       <AffiliationActions {...props} />
-    </HrSection>
+    </HrBlock>
   );
 }
 
-export function SocialSecurityTab(context: SectionContext): JSX.Element {
+export function SocialSecurityTab(props: {
+  readonly employeeId: string;
+  readonly editable: boolean;
+  /** Primer día de trabajo; viene de la ficha, que ya está en pantalla. */
+  readonly hireDate: string;
+}): JSX.Element {
+  const { hireDate, ...context } = props;
   return (
     <RecordTab employeeId={context.employeeId} section="social_security">
       {(record) => (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5">
           {SOCIAL_SECURITY_KINDS.map((kind) => (
-            <Affiliation key={kind} context={context} kind={kind} record={record} />
+            <Affiliation key={kind} {...{ context, kind, record, hireDate }} />
           ))}
           <VoluntaryPlan context={context} version={record.version} data={record.data ?? EMPTY} />
         </div>

@@ -10,9 +10,10 @@ import {
   recordAttendanceSchema,
   saveTrainingSchema,
   trainingListResponseSchema,
+  type PerformanceReview,
   type Training,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -21,7 +22,8 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
 import { NewReview, ScoreReview } from './review-forms';
@@ -76,6 +78,7 @@ function NewTraining(): JSX.Element {
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Programar formación"
       title="Programar una formación o actividad de bienestar"
       description="Convoque a una persona o a todos los colaboradores activos."
@@ -134,7 +137,7 @@ function TrainingActions({ training }: { readonly training: Training }): JSX.Ele
   const post = (action: string, body: object, csrfToken: string) =>
     api.post(`${path}/${action}`, { body, csrfToken, version: training.version });
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <HrDialogForm
         allowed={training.scheduled_on <= bogotaToday()}
         label="Registrar asistencia"
@@ -152,6 +155,7 @@ function TrainingActions({ training }: { readonly training: Training }): JSX.Ele
       />
       <HrDialogForm
         allowed
+        variant="outline"
         label="Cancelar"
         title={`Cancelar ${training.title}`}
         description="Indique el motivo."
@@ -160,73 +164,89 @@ function TrainingActions({ training }: { readonly training: Training }): JSX.Ele
         run={(body, csrfToken) => post('cancel', body, csrfToken)}
         submitLabel="Cancelar formación"
       />
-    </div>
+    </>
   );
+}
+
+const TRAINING_TONE = { scheduled: 'info', held: 'success', cancelled: 'neutral' } as const;
+
+function trainingRow(training: Training): HrRow {
+  const plain = training.evidence_file_id === null && training.status !== 'scheduled';
+  return {
+    code: training.code,
+    title: training.title,
+    detail: `${TRAINING_KINDS[training.kind]} · ${formatDate(training.scheduled_on)} · ${String(training.attendees.length)} convocados`,
+    status: <Badge tone={TRAINING_TONE[training.status]}>{TRAINING_STATUS[training.status]}</Badge>,
+    mark: training.status,
+    content: plain ? null : (
+      <RowActions>
+        {training.evidence_file_id === null ? null : (
+          <SupportButton
+            path={`/v1/hr/trainings/${training.id}/evidence`}
+            label="Abrir evidencia"
+            context={training.title}
+          />
+        )}
+        <TrainingActions training={training} />
+      </RowActions>
+    ),
+  };
 }
 
 function Trainings(): JSX.Element {
   const query = useHrQuery('/v1/hr/trainings', trainingListResponseSchema);
   return (
-    <HrSection id="formacion" title="Formación y bienestar">
-      <NewTraining />
+    <HrBlock id="formacion" title="Formación y bienestar" action={<NewTraining />}>
       <QueryState query={query} loadingLabel="Cargando formación">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Formación y bienestar"
             items={data}
             empty="No hay formaciones programadas."
             keyOf={(training) => training.id}
-            render={(training) => (
-              <>
-                <span>
-                  <strong>{training.title}</strong> · {training.code} ·{' '}
-                  {TRAINING_KINDS[training.kind]}
-                </span>
-                <span>
-                  {formatDate(training.scheduled_on)} · {TRAINING_STATUS[training.status]} ·{' '}
-                  {String(training.attendees.length)} convocados
-                </span>
-                {training.evidence_file_id === null ? null : (
-                  <SupportButton
-                    path={`/v1/hr/trainings/${training.id}/evidence`}
-                    label="Abrir evidencia"
-                    context={training.title}
-                  />
-                )}
-                <TrainingActions training={training} />
-              </>
-            )}
+            rowOf={trainingRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
+}
+
+const REVIEW_TONE = { draft: 'info', scored: 'warning', agreed: 'success' } as const;
+
+function reviewRow(review: PerformanceReview): HrRow {
+  const score = review.score === null ? '' : ` · ${review.score.replace('.', ',')} de 5`;
+  return {
+    title: review.employee.name,
+    detail: `Periodo ${review.period}${score}`,
+    status: (
+      <Badge tone={REVIEW_TONE[review.status]}>{PERFORMANCE_REVIEW_STATUS[review.status]}</Badge>
+    ),
+    mark: review.status,
+    content: review.can_score ? (
+      <RowActions>
+        <ScoreReview review={review} />
+      </RowActions>
+    ) : null,
+  };
 }
 
 function Reviews(): JSX.Element {
   const query = useHrQuery('/v1/hr/performance-reviews', performanceReviewListResponseSchema);
   return (
-    <HrSection id="desempeno" title="Evaluaciones de desempeño">
-      <NewReview />
+    <HrBlock id="desempeno" title="Evaluaciones de desempeño" action={<NewReview />}>
       <QueryState query={query} loadingLabel="Cargando evaluaciones">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Evaluaciones de desempeño"
             items={data}
             empty="No hay evaluaciones registradas."
             keyOf={(review) => review.id}
-            render={(review) => (
-              <>
-                <span>
-                  <strong>{review.employee.name}</strong> · periodo {review.period} ·{' '}
-                  {PERFORMANCE_REVIEW_STATUS[review.status]}
-                  {review.score === null ? null : ` · ${review.score.replace('.', ',')} de 5`}
-                </span>
-                <ScoreReview review={review} />
-              </>
-            )}
+            rowOf={reviewRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

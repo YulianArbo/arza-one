@@ -11,7 +11,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { CANDIDATE, CANDIDATE_ID, EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -77,6 +77,7 @@ it('lleva a la ficha laboral de la candidatura que ya tiene colaborador', async 
     'GET /v1/hr/employees': () => json({ data: [] }),
   });
   home();
+  await openRow('Ana Prueba');
   expect(await screen.findByRole('link', { name: 'Abrir ficha laboral' })).toHaveAttribute(
     'href',
     `/app/talento-y-sst/colaboradores/${EMPLOYEE_ID}`,
@@ -92,6 +93,7 @@ it('registra una evaluación con su puntaje y sin observación', async () => {
       json({ id: '01999a00-0000-7000-8000-0000000fd501' }, 201),
   });
   home();
+  await openRow('En evaluación');
   await userEvent.click(await screen.findByRole('button', { name: 'Evaluar' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(within(dialog).getByLabelText('Tipo'), 'interview');

@@ -1,12 +1,13 @@
 # Estado del proyecto ARZA ONE
 
-**Botones «Franja», etapa 2 de 8, 29/12/2026 (Claude Code).**
+**Botones «Franja», etapa 3 de 8, 29/12/2026 (Claude Code).**
 
 - **Hecho en la etapa 1:** colores por módulo, botón nuevo con sus estados, íconos y movimiento según el verbo.
-- **Hecho en la etapa 2:** el color del módulo en toda la plataforma: menú, barra superior, encabezado, ventanas, tablas y pestañas. Piezas nuevas para las fichas, por ahora solo en Sistema de diseño.
+- **Hecho en la etapa 2:** el color del módulo en toda la plataforma: menú, barra superior, encabezado, ventanas, tablas y pestañas. Piezas nuevas para las fichas.
+- **Hecho en la etapa 3:** ficha del colaborador (encabezado, expediente, nueve pestañas, filas que se abren) y todas las listas de Talento y SST. «Quitar» pide confirmación.
 - **Alcance:** `packages/ui`, `apps/web` y documentación. Sin cambios en API, contratos, permisos, migraciones ni dependencias. La vitrina y el portal no cambian.
-- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186) y `feat/botones-franja-e2`, que sale de la anterior; las dos en borrador, sin fusionar. Producción no se tocó.
-- **Siguiente:** etapa 3, cuando el propietario apruebe la 2.
+- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187) y `-e3`, cada una sale de la anterior; las tres en borrador, sin fusionar. Producción no se tocó.
+- **Siguiente:** etapa 4, cuando el propietario apruebe la 3.
 
 Detalle, plan y pruebas en `docs/bloques/mantenimiento-2026-12-29-botones-franja.md`.
 

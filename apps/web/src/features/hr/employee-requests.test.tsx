@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, renderWithApi, SESSION } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { EmployeeCertificates } from './employee-certificates';
 
@@ -93,6 +94,7 @@ it('distingue estado y entrega el PDF al colaborador desde su perfil', async () 
   expect(await screen.findByText(/Error al generar el PDF/u)).toBeVisible();
   expect(screen.getByText(/Generando PDF/u)).toBeVisible();
   expect(screen.getByText(/Rechazado/u)).toBeVisible();
+  await openRow('CER-2026-0001');
   await user.click(
     screen.getByRole('button', { name: 'Descargar certificado laboral CER-2026-0001 en PDF' }),
   );
@@ -116,6 +118,7 @@ it('ofrece rechazar pero restringe el certificado con salario si falta el permis
       <EmployeeCertificates employeeId={EMPLOYEE} />
     </RequireSession>,
   );
+  await openRow('Radicado');
   await user.click(await screen.findByRole('button', { name: 'Revisar certificado' }));
   expect(screen.queryByRole('option', { name: 'Expedir certificado' })).toBeNull();
   await user.selectOptions(screen.getByLabelText('Decisión'), 'reject');
@@ -176,8 +179,11 @@ it('oculta descarga y expedición con salario si falta el permiso', async () => 
   const download = (code: string) => ({
     name: 'Descargar certificado laboral ' + code + ' en PDF',
   });
+  await openRow(permitted.code);
   expect(await screen.findByRole('button', download(permitted.code))).toBeVisible();
-  expect(screen.queryByRole('button', download(restricted.code))).toBeNull();
+  // Sin el permiso de salarios, la fila del certificado con salario no tiene nada que abrir.
+  expect(screen.getByText(restricted.code)).toBeVisible();
+  expect(screen.queryByRole('button', { name: new RegExp(restricted.code, 'u') })).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Expedir certificado' }));
   expect(screen.queryByRole('option', { name: 'Con salario' })).toBeNull();
   expect(screen.getByRole('option', { name: 'Sin salario' })).toBeVisible();
@@ -228,6 +234,7 @@ it.each([
       ['GET ' + STAFF_CERTIFICATES]: () => json({ data: [item] }),
     });
     renderStaffCertificates(true);
+    await openRow('CER-2026-0001');
     expect(await screen.findByText(text)).toBeVisible();
     expect(screen.getByText(/Texto en pasado/u)).toBeVisible();
     expect(screen.getByText(/Retiro.*Dirigido a Entidad de prueba/u)).toBeVisible();

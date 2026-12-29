@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ANA, EXAM, EXAM_SUMMARY, POSITION, PPE, SST_ID, STANDARD } from './sst-fixtures';
 import { SstHealth } from './sst-health';
 import { SstStandards } from './sst-standards';
@@ -95,9 +96,8 @@ it('lee las restricciones con registro', async () => {
   serveSst(HEALTH, SST);
   show(<SstHealth />);
   expect(await screen.findByText('Vence pronto')).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Ver las restricciones de Ana Prueba' }),
-  );
+  await openRow('Vence pronto');
+  await userEvent.click(screen.getByRole('button', { name: 'Ver restricciones de Ana Prueba' }));
   expect(await screen.findByText(/Restricciones: Evitar levantar/u)).toBeInTheDocument();
 });
 
@@ -165,10 +165,10 @@ it('la autoevaluación muestra el puntaje y evalúa un estándar sin versión pr
   show(<SstStandards />);
   expect(await screen.findByText('85,50 de 100')).toBeInTheDocument();
   expect(screen.getByText('Aceptable')).toBeInTheDocument();
-  expect(screen.getByText(/mejora: Asignar/u)).toBeInTheDocument();
-  const [first] = await screen.findAllByRole('button', { name: 'Evaluar' });
-  if (first === undefined) throw new Error('Falta el botón Evaluar');
-  await userEvent.click(first);
+  await openRow('1.1.2');
+  expect(screen.getByText(/Mejora: Asignar/u)).toBeInTheDocument();
+  await openRow('1.1.1');
+  await userEvent.click(screen.getByRole('button', { name: 'Evaluar' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(within(dialog).getByLabelText('Resultado'), 'meets');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
@@ -183,6 +183,7 @@ it('define el EPP de un cargo y muestra lo que le toca renovar a un colaborador'
   const sent = serveSst(HEALTH, SST);
   show(<SstHealth />);
   expect(await screen.findByText(/Reposapiés × 1 · cada 12 meses/u)).toBeInTheDocument();
+  await openRow('cada 12 meses');
   expect(
     screen.getByRole('button', { name: 'Cambiar Reposapiés del cargo Analista de pruebas' }),
   ).toBeInTheDocument();
@@ -213,6 +214,7 @@ it('define el EPP de un cargo y muestra lo que le toca renovar a un colaborador'
 it('actualiza la cantidad y permite quitar el plazo de renovación del EPP', async () => {
   const sent = serveSst(HEALTH, SST);
   show(<SstHealth />);
+  await openRow('cada 12 meses');
   const dialog = await openDialog('Cambiar Reposapiés del cargo Analista de pruebas');
   const quantity = within(dialog).getByLabelText('Cantidad');
   const renewal = within(dialog).getByLabelText('Renovar cada (meses, opcional)');

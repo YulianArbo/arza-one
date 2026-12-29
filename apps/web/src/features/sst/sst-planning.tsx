@@ -11,13 +11,14 @@ import {
   sstCreatedResponseSchema,
   type Hazard,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { usePositions, useProcesses, useSites } from './sst-options';
 import { useSstQuery } from './sst-queries';
@@ -141,28 +142,30 @@ function namesOf(refs: readonly { readonly name: string }[]): string {
   return refs.map(({ name }) => name).join(', ');
 }
 
-function HazardRow({ item }: { readonly item: Hazard }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{item.activity}</strong> · {item.process.name} ·{' '}
-          {HAZARD_CLASSES[item.hazard_class]}
-        </span>
-        <span className="text-muted-foreground">
-          {item.hazard} · efectos: {item.effects}
-        </span>
-        <span>
-          Cargos: {item.positions.length === 0 ? 'sin indicar' : namesOf(item.positions)} · Sedes:{' '}
-          {item.sites.length === 0 ? 'todas' : namesOf(item.sites)}
-        </span>
-        <span>Revisión: {formatDate(item.review_on)}</span>
-      </span>
+function hazardRow(item: Hazard): HrRow {
+  return {
+    title: item.activity,
+    detail: `${item.process.name} · ${HAZARD_CLASSES[item.hazard_class]}`,
+    status: (
       <Badge tone={LEVEL_TONE[item.risk_level]}>
         Nivel {item.risk_level} ({String(item.risk)}) · {HAZARD_RISK_ACCEPTABILITY[item.risk_level]}
       </Badge>
-    </>
-  );
+    ),
+    content: (
+      <FactList
+        facts={[
+          { label: 'Peligro', value: item.hazard },
+          { label: 'Efectos', value: item.effects },
+          {
+            label: 'Cargos',
+            value: item.positions.length === 0 ? 'Sin indicar' : namesOf(item.positions),
+          },
+          { label: 'Sedes', value: item.sites.length === 0 ? 'Todas' : namesOf(item.sites) },
+          { label: 'Revisión', value: formatDate(item.review_on) },
+        ]}
+      />
+    ),
+  };
 }
 
 export function SstHazards(): JSX.Element {
@@ -173,19 +176,19 @@ export function SstHazards(): JSX.Element {
         title="Matriz de peligros"
         description="Metodología GTC 45: del riesgo más alto al más bajo. Valores por validar con el responsable del SG-SST."
       />
-      <HrSection id="peligros" title="Peligros identificados">
-        <NewHazard />
+      <HrBlock id="peligros" title="Peligros identificados" action={<NewHazard />}>
         <QueryState query={query} loadingLabel="Cargando la matriz">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Peligros identificados"
               items={data}
               empty="La matriz aún no tiene peligros."
               keyOf={(item) => item.id}
-              render={(item) => <HazardRow item={item} />}
+              rowOf={hazardRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

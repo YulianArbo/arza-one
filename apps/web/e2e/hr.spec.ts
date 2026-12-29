@@ -130,6 +130,22 @@ async function mockEmployeeFile(page: Page, state: SupportState): Promise<void> 
   });
 }
 
+/** Abre la fila del contrato y luego la de la hoja de vida: la segunda cierra la primera. */
+async function openRowsInTurn(page: Page): Promise<void> {
+  await page
+    .getByRole('button', { name: new RegExp(FILE_ITEMS.signed_contract.slice(0, 20), 'u') })
+    .click();
+  await expect(
+    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
+  ).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  // Al abrir otra fila se cierra la anterior.
+  await page.getByRole('button', { name: new RegExp(FILE_ITEMS.resume, 'u') }).click();
+  await expect(
+    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
+  ).toBeHidden();
+}
+
 test('abre la ficha laboral y registra el estado de un soporte', async ({
   page,
   consoleErrors,
@@ -154,10 +170,7 @@ test('abre la ficha laboral y registra el estado de un soporte', async ({
   await expect(page.getByRole('button', { name: 'Ver resumen de SST', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Documentos' }).click();
   await expect(page.getByRole('heading', { name: 'Historia laboral (RE-GTH-002)' })).toBeVisible();
-  await expect(
-    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
-  ).toBeVisible();
-  expect(await accessibilityViolations(page)).toEqual([]);
+  await openRowsInTurn(page);
   await page.getByRole('button', { name: `Marcar estado de ${FILE_ITEMS.resume}` }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();

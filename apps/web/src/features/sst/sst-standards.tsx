@@ -9,13 +9,14 @@ import {
   type StandardItem,
   type StandardsScore,
 } from '@arza/contracts';
-import { Badge, PageHeader, StatCard } from '@arza/ui';
+import { Badge, ExpandableGroup, PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { SupportButton } from '../files/support-button';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { currentYear } from './sst-options';
 import { useSstQuery } from './sst-queries';
@@ -88,35 +89,56 @@ function AssessDialog(props: { readonly item: StandardItem; readonly year: numbe
   );
 }
 
-function StandardRow(props: {
-  readonly item: StandardItem;
-  readonly year: number;
-  readonly manages: boolean;
-}): JSX.Element {
+const RESULT_TONE = {
+  meets: 'success',
+  not_met: 'destructive',
+  not_applicable: 'neutral',
+} as const;
+
+function StandardContent(props: StandardProps): JSX.Element {
   const { item } = props;
   return (
     <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{item.code}</strong> · {item.label}
-        </span>
-        <span className="text-muted-foreground">
-          Peso {points(item.weight)} ·{' '}
-          {item.result === null ? 'Sin evaluar' : STANDARD_RESULTS[item.result]}
-          {item.justification === null ? '' : ` · ${item.justification}`}
-          {item.improvement === null ? '' : ` · mejora: ${item.improvement}`}
-        </span>
-      </span>
-      {item.evidence_file_id === null ? null : (
-        <SupportButton
-          path={`/v1/sst/standards-assessments/${String(props.year)}/standards/${item.code}/evidence`}
-          label="Abrir evidencia"
-          context={`Estándar ${item.code}`}
-        />
-      )}
-      {props.manages ? <AssessDialog item={item} year={props.year} /> : null}
+      {item.justification === null ? null : <p>Justificación: {item.justification}</p>}
+      {item.improvement === null ? null : <p>Mejora: {item.improvement}</p>}
+      <RowActions>
+        {item.evidence_file_id === null ? null : (
+          <SupportButton
+            path={`/v1/sst/standards-assessments/${String(props.year)}/standards/${item.code}/evidence`}
+            label="Abrir evidencia"
+            context={`Estándar ${item.code}`}
+          />
+        )}
+        {props.manages ? <AssessDialog item={item} year={props.year} /> : null}
+      </RowActions>
     </>
   );
+}
+
+interface StandardProps {
+  readonly item: StandardItem;
+  readonly year: number;
+  readonly manages: boolean;
+}
+
+function standardRow(props: StandardProps): HrRow {
+  const { item, manages } = props;
+  const plain =
+    !manages &&
+    [item.justification, item.improvement, item.evidence_file_id].every((v) => v === null);
+  return {
+    code: item.code,
+    title: item.label,
+    detail: `Peso ${points(item.weight)}`,
+    status:
+      item.result === null ? (
+        <Badge tone="warning">Sin evaluar</Badge>
+      ) : (
+        <Badge tone={RESULT_TONE[item.result]}>{STANDARD_RESULTS[item.result]}</Badge>
+      ),
+    mark: String(item.version),
+    content: plain ? null : <StandardContent {...props} />,
+  };
 }
 
 function Score({ score }: { readonly score: StandardsScore }): JSX.Element {
@@ -151,16 +173,19 @@ export function SstStandards(): JSX.Element {
         {({ score, data }) => (
           <>
             <Score score={score} />
-            {cycles.map((cycle) => (
-              <HrSection key={cycle} id={`ciclo-${cycle}`} title={STANDARD_CYCLES[cycle]}>
-                <HrList
-                  items={data.filter((item) => item.cycle === cycle)}
-                  empty="Sin estándares."
-                  keyOf={(item) => item.code}
-                  render={(item) => <StandardRow item={item} year={year} manages={manages} />}
-                />
-              </HrSection>
-            ))}
+            <ExpandableGroup>
+              {cycles.map((cycle) => (
+                <HrBlock key={cycle} id={`ciclo-${cycle}`} title={STANDARD_CYCLES[cycle]}>
+                  <HrRows
+                    label={STANDARD_CYCLES[cycle]}
+                    items={data.filter((item) => item.cycle === cycle)}
+                    empty="Sin estándares."
+                    keyOf={(item) => item.code}
+                    rowOf={(item) => standardRow({ item, year, manages })}
+                  />
+                </HrBlock>
+              ))}
+            </ExpandableGroup>
           </>
         )}
       </QueryState>

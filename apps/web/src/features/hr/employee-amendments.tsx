@@ -12,7 +12,7 @@ import {
   type ContractAmendmentTerms,
   type EmployeeDetail,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
+import { Badge, Button } from '@arza/ui';
 import { Fragment, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -25,6 +25,7 @@ import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { PrepareAmendment } from './amendment-forms';
 import { DOCUMENT_TEXT, RefreshButton, SendReviewed } from './contract-preparation';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
 import { HrForm } from './hr-form';
 import { useHrAction, useHrQuery } from './hr-queries';
 
@@ -51,32 +52,22 @@ function termsText(kind: ContractAmendmentKind, terms: ContractAmendmentTerms): 
   return `${terms.position?.name ?? 'Cargo'} · banda ${terms.salary_band_label ?? '—'}${salary}`;
 }
 
-function AmendmentSummary({ row }: { readonly row: ContractAmendment }): JSX.Element {
+function AmendmentNotes({ row }: { readonly row: ContractAmendment }): JSX.Element {
   return (
     <>
-      <p>
-        <strong>{row.code}</strong> · {CONTRACT_AMENDMENT_KINDS[row.kind]} ·{' '}
-        {CONTRACT_AMENDMENT_STATUS[row.status]}
-      </p>
-      <p className="text-sm">
-        {termsText(row.kind, row.new_terms)}
-        {row.effective_on === null ? null : ` · rige desde el ${formatDate(row.effective_on)}`}
-      </p>
-      {row.previous_terms === null ? null : (
-        <p className="text-sm">Antes: {termsText(row.kind, row.previous_terms)}</p>
-      )}
+      {row.previous_terms === null ? null : <p>Antes: {termsText(row.kind, row.previous_terms)}</p>}
       {row.status === 'in_signature' ? (
-        <p className="text-sm">
+        <p>
           Firma antes del {formatDate(row.sign_by)}:{' '}
           {row.signers.map(({ name, status }) => `${name} (${signerLabel(status)})`).join(', ')}
         </p>
       ) : null}
       {row.preparation === null ? null : (
-        <p className="text-sm">
+        <p>
           Formato oficial {row.preparation.format_code}. {DOCUMENT_TEXT[row.preparation.document]}
         </p>
       )}
-      {row.closed_reason === null ? null : <p className="text-sm">{row.closed_reason}</p>}
+      {row.closed_reason === null ? null : <p>{row.closed_reason}</p>}
     </>
   );
 }
@@ -122,8 +113,11 @@ function ActionButton(props: {
   return (
     <Button
       type="button"
+      size="sm"
       variant={props.variant}
       aria-label={props.ariaLabel}
+      pending={props.action.pending}
+      failed={props.action.error !== null}
       disabled={props.action.pending}
       onClick={() => {
         props.action.execute(undefined);
@@ -194,7 +188,7 @@ function RowButtons(props: {
       {row.my_turn ? (
         <ActionButton
           label="Confirmar y firmar por la empresa"
-          ariaLabel={`Confirmar y firmar ${row.code} por la empresa`}
+          ariaLabel={`Confirmar y firmar por la empresa: ${row.code}`}
           action={actions.sign}
         />
       ) : null}
@@ -233,31 +227,58 @@ function PreparingButtons(props: {
         path={props.path}
         version={version}
         title={`Enviar ${code} a firma`}
-        ariaLabel={`Revisar y enviar ${code} a firma`}
+        ariaLabel={`Revisar y enviar a firma: ${code}`}
         allowed={preparation?.document === 'ready'}
       />
     </>
   );
 }
 
-function AmendmentRow(props: {
+interface AmendmentProps {
   readonly employeeId: string;
   readonly row: ContractAmendment;
   readonly manages: boolean;
-}): JSX.Element {
+}
+
+function AmendmentContent(props: AmendmentProps): JSX.Element {
   const path = `${pathOf(props.employeeId)}/${props.row.id}`;
   const actions = useRowActions(path);
   return (
-    <li className="space-y-2 p-3">
-      <AmendmentSummary row={props.row} />
-      <div className="flex flex-wrap gap-3">
+    <>
+      <AmendmentNotes row={props.row} />
+      <RowActions>
         <RowButtons row={props.row} actions={actions} />
         {props.manages ? <PreparingButtons path={path} row={props.row} /> : null}
         <CancelAmendment path={path} row={props.row} allowed={props.manages} />
-      </div>
+      </RowActions>
       <RowFeedback actions={actions} />
-    </li>
+    </>
   );
+}
+
+const STATUS_TONE: Readonly<
+  Record<ContractAmendment['status'], 'info' | 'success' | 'destructive' | 'neutral'>
+> = {
+  preparing: 'info',
+  in_signature: 'info',
+  signed: 'success',
+  applied: 'success',
+  rejected: 'destructive',
+  expired: 'destructive',
+  cancelled: 'neutral',
+};
+
+function amendmentRow(props: AmendmentProps): HrRow {
+  const { row } = props;
+  const from = row.effective_on === null ? '' : ` · rige desde el ${formatDate(row.effective_on)}`;
+  return {
+    code: row.code,
+    title: CONTRACT_AMENDMENT_KINDS[row.kind],
+    detail: `${termsText(row.kind, row.new_terms)}${from}`,
+    status: <Badge tone={STATUS_TONE[row.status]}>{CONTRACT_AMENDMENT_STATUS[row.status]}</Badge>,
+    mark: `${row.status}:${String(row.version)}`,
+    content: <AmendmentContent {...props} />,
+  };
 }
 
 /** Tipos que Talento Humano puede preparar ahora: ninguno si ya hay una modificación abierta. */
@@ -275,28 +296,25 @@ export function EmployeeAmendments({ record }: { readonly record: EmployeeDetail
   const query = useHrQuery(pathOf(employeeId), contractAmendmentListResponseSchema);
   const manages = usePermissions().can('hr.employee.manage');
   return (
-    <section aria-labelledby="amendments-title" className="space-y-3">
-      <h2 id="amendments-title" className="text-lg font-semibold">
-        Prórrogas y otrosíes
-      </h2>
+    <HrBlock id="amendments" title="Prórrogas y otrosíes">
       <QueryState query={query} loadingLabel="Cargando prórrogas y otrosíes">
         {({ data }) => (
           <>
             {manages ? (
               <PrepareAmendment record={record} kinds={preparableKinds(record, data)} />
             ) : null}
-            {data.length === 0 ? (
-              <p className="text-sm">No hay prórrogas ni otrosíes del contrato.</p>
-            ) : (
-              <ul className="divide-y rounded-md border">
-                {data.map((row) => (
-                  <AmendmentRow key={row.id} employeeId={employeeId} row={row} manages={manages} />
-                ))}
-              </ul>
-            )}
+            <HrRows
+              label="Prórrogas y otrosíes"
+              items={data}
+              // Si le toca firmar, su fila llega abierta: el botón no queda escondido.
+              initialOpen={data.find((row) => row.my_turn)?.id}
+              empty="No hay prórrogas ni otrosíes del contrato."
+              keyOf={(row) => row.id}
+              rowOf={(row) => amendmentRow({ employeeId, row, manages })}
+            />
           </>
         )}
       </QueryState>
-    </section>
+    </HrBlock>
   );
 }

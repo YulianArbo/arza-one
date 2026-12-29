@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -105,6 +105,7 @@ it('Talento Humano completa la inducción de SST con el soporte revisado', async
   );
   await openRecordTab('Documentos');
   expect(await screen.findByText(/Se completa con soporte/)).toBeInTheDocument();
+  await openRow('Inducción en seguridad y salud en el trabajo');
   await userEvent.click(
     await screen.findByRole('button', {
       name: 'Completar Inducción en seguridad y salud en el trabajo',
@@ -133,6 +134,7 @@ it('abre el soporte de una inducción ya hecha', async () => {
     </Screen>,
   );
   await openRecordTab('Documentos');
+  await openRow('Inducción en seguridad y salud en el trabajo');
   await userEvent.click(
     await screen.findByRole('button', {
       name: 'Abrir soporte de Inducción en seguridad y salud en el trabajo',

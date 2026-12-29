@@ -7,7 +7,17 @@ import { json } from './fake-api';
 // en un formulario.
 
 export async function openRecordTab(name: string): Promise<void> {
-  await userEvent.click(await screen.findByRole('tab', { name }));
+  // El nombre puede seguir con lo que falta: «Documentos (faltan 3)».
+  await userEvent.click(await screen.findByRole('tab', { name: (tab) => tab.startsWith(name) }));
+}
+
+/** Abre la fila cerrada que contiene ese texto: ahí están sus datos y sus acciones. */
+export async function openRow(text: string): Promise<void> {
+  const row = await screen.findByRole('button', {
+    expanded: false,
+    name: (name) => name.includes(text),
+  });
+  await userEvent.click(row);
 }
 
 export function searchRoute(id: string, name = 'Ana Prueba'): Record<string, () => Response> {

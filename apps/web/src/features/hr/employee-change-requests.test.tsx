@@ -3,6 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, renderWithApi, SESSION } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { EmployeeChanges } from './employee-changes';
 
@@ -138,6 +139,7 @@ it('pide el cambio de cuenta con el valor nuevo y la certificación en PDF', asy
     ['POST ' + MINE]: () => json({ id: EMPLOYEE }, 201),
   });
   render();
+  await openRow('Resuelta');
   expect(await screen.findByText(/Cargo confirmado/u)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Cambiar mi cuenta de nómina' }));
   await fillBankChange(user);
@@ -169,6 +171,7 @@ it('muestra a Talento Humano los cuatro últimos, abre el soporte y advierte ant
       json({ url, expires_at: '2026-12-09T16:00:00.000Z' }),
   });
   render(EMPLOYEE);
+  await openRow('Cuenta bancaria');
   expect(await screen.findByText(/Banco Ficticio · Ahorros •••• 4321/u)).toBeVisible();
   await user.click(
     screen.getByRole('button', { name: 'Abrir soporte del cambio de cuenta bancaria' }),

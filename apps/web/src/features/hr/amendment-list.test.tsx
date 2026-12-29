@@ -13,6 +13,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { EmployeeAmendments } from './employee-amendments';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
 
@@ -91,6 +92,7 @@ it('dice quién ha firmado y cuánto ganará; mientras siga abierto no se prepar
   }));
   show([{ ...ROW, signers }]);
   expect(await screen.findByText(/Coordinadora · banda Banda 3 · \$/u)).toBeVisible();
+  await openRow('OTR-2026-0009');
   expect(screen.getByText(/Firma antes del 31\/12\/2026/u)).toHaveTextContent(
     'Persona 0 (en espera), Persona 1 (pendiente), Persona 2 (firmó), Persona 3 (rechazó)',
   );
@@ -101,6 +103,7 @@ it('sin el permiso de salarios no muestra un valor inventado', async () => {
   const cancelled = { status: 'cancelled' as const, closed_reason: 'Error en el cargo' };
   show([{ ...ROW, ...cancelled, new_terms: TERMS, effective_on: null, document_available: false }]);
   expect(await screen.findByText('Cargo · banda —')).toBeVisible();
+  await openRow('OTR-2026-0009');
   expect(screen.getByText('Error en el cargo')).toBeVisible();
   expect(screen.queryByRole('button', { name: /^Anular/u })).toBeNull();
   expect(screen.getByRole('button', { name: /^Preparar otrosí de modalidad/u })).toBeVisible();
@@ -128,6 +131,7 @@ it.each([
 it('mientras se arma el PDF se puede actualizar, pero no enviar a firma', async () => {
   const preparation = { format_code: 'AN-GTH-002', document: 'pending' as const };
   show([{ ...ROW, status: 'preparing', preparation, document_available: false }]);
+  await openRow('OTR-2026-0009');
   expect(await screen.findByText(/Formato oficial AN-GTH-002/u)).toBeVisible();
   expect(screen.getByRole('button', { name: 'Ver si ya está listo' })).toBeVisible();
   expect(screen.queryByRole('button', { name: /Revisar y enviar/u })).toBeNull();
@@ -136,6 +140,7 @@ it('mientras se arma el PDF se puede actualizar, pero no enviar a firma', async 
 it('anular pide el motivo y envía la versión que se vio', async () => {
   const path = `${LIST}/${ID}/actions/cancel`;
   const sent = show([ROW], undefined, { [`POST ${path}`]: () => noContent() });
+  await openRow('OTR-2026-0009');
   await userEvent.click(await screen.findByRole('button', { name: 'Anular OTR-2026-0009' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Motivo'), 'Se escribió mal el cargo');
@@ -149,6 +154,7 @@ it('anular pide el motivo y envía la versión que se vio', async () => {
 
 it('si el documento no se puede abrir, lo explica', async () => {
   show([ROW], undefined, { [`POST ${LIST}/${ID}/download-link`]: () => json({}, 500) });
+  await openRow('OTR-2026-0009');
   const button = { name: 'Abrir documento OTR-2026-0009' };
   await userEvent.click(await screen.findByRole('button', button));
   expect(await screen.findByRole('alert')).toBeVisible();

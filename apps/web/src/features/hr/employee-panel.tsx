@@ -1,21 +1,16 @@
 'use client';
 
 import {
-  CONTRACT_TYPES,
   employeeDetailResponseSchema,
-  EMPLOYEE_STATUS,
-  fileExpiry,
   RECORD_SECTIONS,
   type EmployeeDetail,
   type EmployeeStatus,
+  type RecordSection,
 } from '@arza/contracts';
 import { ForbiddenState, SectionTabs, type SectionTab } from '@arza/ui';
-import type { JSX } from 'react';
+import { useState, type JSX } from 'react';
 
-import { PageHeader } from '../../components/app-shell/page-header';
-import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { bogotaToday } from '../crm/labels';
 import { usePermissions, type PermissionView } from '../session/permissions';
 import { EmployeeSstSummary } from '../sst/employee-sst-summary';
 import { EmployeeAmendments } from './employee-amendments';
@@ -24,19 +19,19 @@ import { EmployeeChanges } from './employee-changes';
 import { OnboardingSection } from './employee-checklists';
 import { EmployeeContract } from './employee-contract';
 import { EmployeeFileSection } from './employee-file';
-import { EmployeePhoto } from './employee-photo';
+import { EmployeeHeader } from './employee-header';
 import { EmployeePositions } from './employee-positions';
-import { EmployeeSite } from './employee-site';
 import { useHrQuery } from './hr-queries';
 import { AccessLogTab } from './record-access-log';
 import { PersonalTab } from './record-personal';
 import { ReferencesTab } from './record-references';
-import { Facts } from './record-section';
 import { SocialSecurityTab } from './record-social';
 import { ExperienceTab, StudiesTab } from './record-studies';
 
 // Ficha del colaborador (B52): encabezado y pestañas. Cada pestaña pide sus datos al abrirse, así
 // la API revisa el permiso y deja la consulta registrada.
+
+const DOCUMENTS_TAB = 'documentos';
 
 /** Fichas que reciben certificado laboral: las activas y, en pasado, las retiradas (B51, E5.1). */
 const CERTIFIED: ReadonlySet<EmployeeStatus> = new Set(['active', 'terminated']);
@@ -50,57 +45,14 @@ export function EmployeePanel({ id }: { readonly id: string }): JSX.Element {
   );
 }
 
-/** «12 recibidos de 19 · 7 por completar · 1 por vencer». */
-function fileText({ file, file_result: result }: EmployeeDetail): string | null {
-  if (file === null || result === null) return null;
-  const today = bogotaToday();
-  const count = (state: 'soon' | 'expired') =>
-    file.filter((entry) => fileExpiry(entry.expires_on, today) === state).length;
-  const alerts = [
-    result.missing === 0 ? null : `${String(result.missing)} por completar`,
-    count('soon') === 0 ? null : `${String(count('soon'))} por vencer`,
-    count('expired') === 0 ? null : `${String(count('expired'))} vencidos`,
-  ].filter((part) => part !== null);
-  return [`${String(result.received)} recibidos de ${String(result.total)}`, ...alerts].join(' · ');
-}
-
 function Pending({ record }: { readonly record: EmployeeDetail }): JSX.Element | null {
   if (record.pending_sections.length === 0) return null;
   return (
-    <p role="status" className="rounded-md border p-3">
+    <p role="status" className="rounded-xl border bg-card p-4 text-[0.8125rem]">
       Falta diligenciar:{' '}
       {record.pending_sections.map((section) => RECORD_SECTIONS[section]).join(', ')}. Puede guardar
       cada pestaña y continuar después.
     </p>
-  );
-}
-
-function RecordHeader(props: {
-  readonly record: EmployeeDetail;
-  readonly canManage: boolean;
-}): JSX.Element {
-  const { record, canManage } = props;
-  const { employee } = record;
-  const file = fileText(record);
-  return (
-    <>
-      <PageHeader
-        title={employee.name}
-        description={`${employee.position.name} · ${EMPLOYEE_STATUS[employee.status]}`}
-      />
-      <EmployeePhoto employee={employee} editable={canManage} />
-      <Facts
-        rows={[
-          ['Documento', record.document],
-          ['Área', record.area],
-          ['Fecha de ingreso', formatDate(employee.hire_date)],
-          ['Tipo de contrato', CONTRACT_TYPES[employee.contract_type]],
-          ...(record.email === null ? [] : [['Correo de trabajo', record.email] as const]),
-          ...(file === null ? [] : [['Historia laboral (RE-GTH-002)', file] as const]),
-        ]}
-      />
-      <EmployeeSite employee={employee} editable={canManage && employee.status !== 'terminated'} />
-    </>
   );
 }
 
@@ -130,7 +82,7 @@ function ContractContent({ record, access, canManage }: TabContext): JSX.Element
   return (
     <div className="flex flex-col gap-8">
       {contract === null ? (
-        <p>No hay un contrato registrado.</p>
+        <p className="text-muted-foreground">No hay un contrato registrado.</p>
       ) : (
         <EmployeeContract record={record} contract={contract} />
       )}
@@ -155,7 +107,9 @@ function DocumentsContent({ record, access, canManage }: TabContext): JSX.Elemen
           rights={{ manage: canManage, withdraw: access.canAll('hr.file.withdraw') }}
         />
       ) : (
-        <p role="note">La historia laboral solo la ve quien tiene ese permiso.</p>
+        <p role="note" className={NOTICE}>
+          La historia laboral solo la ve quien tiene ese permiso.
+        </p>
       )}
       <OnboardingSection record={record} allowed={canManage} />
     </div>
@@ -174,17 +128,19 @@ function PersonalContent({ record, access, canManage }: TabContext): JSX.Element
   );
 }
 
+const NOTICE = 'rounded-xl border bg-card p-4';
+
 function HealthContent({ record, access }: TabContext): JSX.Element {
   const { id, status } = record.employee;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       {access.canAll('sst.medical.read') ? (
-        <p>
+        <p className={NOTICE}>
           Solo el concepto de aptitud. Nunca pida ni suba la historia clínica (Resolución 1843 de
           2025, artículo 30).
         </p>
       ) : (
-        <p role="note">
+        <p role="note" className={NOTICE}>
           <strong>Información restringida.</strong> El concepto médico es un dato sensible (Ley 1581
           de 2012, artículo 5): solo lo ve el responsable de Seguridad y Salud en el Trabajo.
         </p>
@@ -192,7 +148,9 @@ function HealthContent({ record, access }: TabContext): JSX.Element {
       {status === 'active' ? (
         <EmployeeSstSummary employeeId={id} />
       ) : (
-        <p>El resumen de salud está disponible cuando la persona queda vinculada.</p>
+        <p className="text-muted-foreground">
+          El resumen de salud está disponible cuando la persona queda vinculada.
+        </p>
       )}
     </div>
   );
@@ -204,24 +162,41 @@ function restricted(access: PermissionView, content: () => JSX.Element) {
 }
 
 function sectionTabs(context: TabContext): readonly SectionTab[] {
-  const section = { employeeId: context.record.employee.id, editable: context.canManage };
+  const { record, canManage } = context;
+  const section = { employeeId: record.employee.id, editable: canManage };
+  // Lo que falta sale de la ficha, ya recibida: contar no pide ninguna otra sección.
+  const pending = (key: RecordSection) =>
+    canManage && record.pending_sections.includes(key) ? 1 : 0;
   return [
     {
       id: 'personales',
       label: 'Datos personales',
+      pending: pending('personal'),
       content: () => <PersonalContent {...context} />,
     },
-    { id: 'estudios', label: 'Estudios y cursos', content: () => <StudiesTab {...section} /> },
-    { id: 'experiencia', label: 'Experiencia', content: () => <ExperienceTab {...section} /> },
+    {
+      id: 'estudios',
+      label: 'Estudios y cursos',
+      pending: pending('studies'),
+      content: () => <StudiesTab {...section} />,
+    },
+    {
+      id: 'experiencia',
+      label: 'Experiencia',
+      pending: pending('experience'),
+      content: () => <ExperienceTab {...section} />,
+    },
     {
       id: 'referencias',
       label: 'Referencias',
+      pending: pending('references'),
       content: restricted(context.access, () => <ReferencesTab {...section} />),
     },
     {
       id: 'seguridad-social',
       label: 'Seguridad social',
-      content: () => <SocialSecurityTab {...section} />,
+      pending: pending('social_security'),
+      content: () => <SocialSecurityTab {...section} hireDate={record.employee.hire_date} />,
     },
   ];
 }
@@ -237,7 +212,12 @@ function tabsOf(context: TabContext): readonly SectionTab[] {
     ...sectionTabs(context),
     { id: 'contrato', label: 'Contrato y otrosíes', content: detail('contract', ContractContent) },
     { id: 'salud', label: 'Salud', content: () => <HealthContent {...context} /> },
-    { id: 'documentos', label: 'Documentos', content: detail('documents', DocumentsContent) },
+    {
+      id: DOCUMENTS_TAB,
+      label: 'Documentos',
+      pending: context.record.file_result?.missing,
+      content: detail('documents', DocumentsContent),
+    },
     {
       id: 'consultas',
       label: 'Registro de consultas',
@@ -252,9 +232,16 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
   const context = { record, access, canManage };
   // Cada persona ve su propio contrato; sus demás datos los consulta en Mi perfil.
   const own = !access.canAll('hr.employee.read');
+  const [tab, setTab] = useState('personales');
+  const openFile = (): void => {
+    setTab(DOCUMENTS_TAB);
+    // El foco pasa a la pestaña: se ve qué se abrió y el teclado sigue desde ahí.
+    document.getElementById(`pestana-${DOCUMENTS_TAB}`)?.focus();
+  };
   return (
-    <div className="flex flex-col gap-8">
-      <RecordHeader record={record} canManage={canManage} />
+    // El plano azul noche se retira una vez, al abrir la ficha; al actualizar los datos no se repite.
+    <div data-entering="module" className="flex flex-col gap-5">
+      <EmployeeHeader record={record} canManage={canManage} onOpenFile={own ? null : openFile} />
       {canManage ? <Pending record={record} /> : null}
       {own ? (
         <>
@@ -262,7 +249,12 @@ function Record({ record }: { readonly record: EmployeeDetail }): JSX.Element {
           <OnboardingSection record={record} allowed={false} />
         </>
       ) : (
-        <SectionTabs label="Secciones de la ficha" tabs={tabsOf(context)} />
+        <SectionTabs
+          label="Secciones de la ficha"
+          tabs={tabsOf(context)}
+          selected={tab}
+          onSelect={setTab}
+        />
       )}
     </div>
   );

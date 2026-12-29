@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { CANDIDATE, CANDIDATE_ID, EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -118,6 +118,7 @@ it('prepara el contrato con la banda de la lista y abre la ficha nueva', async (
       <HrHome />
     </Screen>,
   );
+  await openRow('Ana Prueba');
   await userEvent.click(await screen.findByRole('button', { name: 'Preparar contrato' }));
   const dialog = await screen.findByRole('dialog');
   const band = await within(dialog).findByLabelText('Banda salarial');
@@ -215,10 +216,12 @@ it('marca un ítem como no aplica con su justificación y la versión que vio', 
   );
   await openRecordTab('Documentos');
   expect(await screen.findByText(/No conforme: faltan 18 de 19/)).toBeInTheDocument();
-  const mark = await screen.findByRole('button', { name: `Marcar estado de ${RUT}` });
+  await openRow(CONTRACT_ITEM);
   expect(
     screen.queryByRole('button', { name: `Marcar estado de ${CONTRACT_ITEM}` }),
   ).not.toBeInTheDocument();
+  await openRow(RUT);
+  const mark = await screen.findByRole('button', { name: `Marcar estado de ${RUT}` });
   await userEvent.click(mark);
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'not_applicable');
@@ -247,6 +250,7 @@ it('rechaza el soporte que subió el colaborador con el motivo', async () => {
     </Screen>,
   );
   await openRecordTab('Documentos');
+  await openRow(RESUME);
   const review = await screen.findByRole('button', { name: `Revisar el soporte de ${RESUME}` });
   expect(screen.getByRole('button', { name: `Abrir soporte de ${RESUME}` })).toBeInTheDocument();
   expect(
@@ -277,6 +281,7 @@ it('completa una tarea de inducción con su fecha y observación', async () => {
     </Screen>,
   );
   await openRecordTab('Documentos');
+  await openRow('Inducción institucional');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Completar Inducción institucional' }),
   );

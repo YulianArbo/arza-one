@@ -133,7 +133,7 @@ it('en Mi espacio confirma elementos, ve sus conceptos y presenta una queja', as
   show(<MySst />);
   expect(await screen.findByText(/RPT-2026-0001/u)).toBeInTheDocument();
   expect(screen.getByText(/Integra: Comité de Convivencia Laboral/u)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Confirmar que recibió Reposapiés' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Confirmar recibo de Reposapiés' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/acknowledge')?.headers['If-Match']).toBe('"1"');
   });

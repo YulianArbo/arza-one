@@ -13,6 +13,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { FaultCatalog } from './discipline-faults';
 import { B36_ID, FAULT, disciplinaryCaseOf } from './hr-b36-fixtures';
 import { MyCitations } from './my-discipline';
@@ -66,6 +67,7 @@ function showCatalog(): SentRequest[] {
 
 it('registra una falta del reglamento con sus sanciones', async () => {
   const sent = showCatalog();
+  await openRow(FAULT.article);
   expect(await screen.findByText('Sanciones: Llamado de atención, Suspensión')).toBeVisible();
   const dialog = await openDialog('Registrar falta');
   const field = (label: string) => within(dialog).getByLabelText(label);
@@ -92,6 +94,7 @@ it('registra una falta del reglamento con sus sanciones', async () => {
 
 it('edita una falta y la deja inactiva', async () => {
   const sent = showCatalog();
+  await openRow(FAULT.article);
   const dialog = await openDialog('Editar');
   await userEvent.click(within(dialog).getByLabelText('Llamado de atención'));
   await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'false');

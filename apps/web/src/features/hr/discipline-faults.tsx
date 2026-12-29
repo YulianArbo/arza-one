@@ -10,12 +10,14 @@ import {
   type DisciplinaryFault,
 } from '@arza/contracts';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrDialogForm, optionsOf } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
 
@@ -63,6 +65,7 @@ function NewFault(): JSX.Element {
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Registrar falta"
       title="Registrar una falta del reglamento"
       description="Copie el artículo y el texto tal como están en el Reglamento Interno de Trabajo vigente."
@@ -82,6 +85,7 @@ function EditFault({ fault }: { readonly fault: DisciplinaryFault }): JSX.Elemen
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Editar"
       title={`Editar · ${fault.article}`}
       description="Marque de nuevo las sanciones. Una falta inactiva ya no se puede imputar."
@@ -111,33 +115,45 @@ function EditFault({ fault }: { readonly fault: DisciplinaryFault }): JSX.Elemen
   );
 }
 
+const SEVERITY_TONE = { minor: 'info', serious: 'warning', very_serious: 'destructive' } as const;
+
+function faultRow(fault: DisciplinaryFault): HrRow {
+  return {
+    title: fault.article,
+    detail: fault.description,
+    status: (
+      <span className="flex flex-wrap gap-2">
+        <Badge tone={SEVERITY_TONE[fault.severity]}>{FAULT_SEVERITIES[fault.severity]}</Badge>
+        {fault.active ? null : <Badge>Inactiva</Badge>}
+      </span>
+    ),
+    mark: String(fault.version),
+    content: (
+      <>
+        <p>Sanciones: {fault.sanctions.map((item) => FAULT_SANCTIONS[item]).join(', ')}</p>
+        <RowActions>
+          <EditFault fault={fault} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 export function FaultCatalog(): JSX.Element {
   const query = useFaults();
   return (
-    <HrSection id="faltas" title="Faltas del reglamento interno">
-      <NewFault />
+    <HrBlock id="faltas" title="Faltas del reglamento interno" action={<NewFault />}>
       <QueryState query={query} loadingLabel="Cargando faltas">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Faltas del reglamento interno"
             items={data}
             empty="Aún no hay faltas registradas: regístrelas antes de citar a descargos."
             keyOf={(fault) => fault.id}
-            render={(fault) => (
-              <>
-                <span>
-                  <strong>{fault.article}</strong> · {FAULT_SEVERITIES[fault.severity]}
-                  {fault.active ? null : ' · Inactiva'}
-                </span>
-                <span>{fault.description}</span>
-                <span>
-                  Sanciones: {fault.sanctions.map((item) => FAULT_SANCTIONS[item]).join(', ')}
-                </span>
-                <EditFault fault={fault} />
-              </>
-            )}
+            rowOf={faultRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }

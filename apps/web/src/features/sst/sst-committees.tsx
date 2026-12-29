@@ -19,20 +19,14 @@ import {
   type CommitteeMinute,
   type Complaint,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import {
-  HrActionButton,
-  HrDialogForm,
-  HrList,
-  HrSection,
-  optionsOf,
-  orNull,
-} from '../hr/hr-dialog';
+import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSstPeople } from './sst-options';
 import { useSstQuery } from './sst-queries';
@@ -68,36 +62,43 @@ function AddMember({ allowed }: { readonly allowed: boolean }): JSX.Element | nu
   );
 }
 
-function MemberRow(props: { readonly item: CommitteeMember; readonly manages: boolean }) {
+function EndPeriod({ item }: { readonly item: CommitteeMember }): JSX.Element {
   const api = useApiClient();
-  const { item } = props;
   return (
-    <>
-      <span>
-        <strong>{item.person.name}</strong> · {COMMITTEES[item.committee]} ·{' '}
-        {COMMITTEE_ROLES[item.role]} · {REPRESENTS[item.represents]} · desde{' '}
-        {formatDate(item.from_on)}
-        {item.until_on === null ? '' : ` hasta ${formatDate(item.until_on)}`}
-        {item.active ? '' : ' · fuera del periodo'}
-      </span>
-      <HrDialogForm
-        allowed={props.manages && item.until_on === null}
-        label="Terminar periodo"
-        title={`Terminar el periodo de ${item.person.name}`}
-        description="Desde el día siguiente deja de ver lo del comité."
-        fields={[{ key: 'until_on', label: 'Último día', type: 'date' }]}
-        schema={endCommitteeMemberSchema}
-        run={(body, csrfToken) =>
-          api.post(`/v1/sst/committee-members/${item.id}/actions/end`, {
-            body,
-            csrfToken,
-            version: item.version,
-          })
-        }
-        submitLabel="Terminar"
-      />
-    </>
+    <HrDialogForm
+      allowed
+      variant="outline"
+      label="Terminar periodo"
+      title={`Terminar el periodo de ${item.person.name}`}
+      description="Desde el día siguiente deja de ver lo del comité."
+      fields={[{ key: 'until_on', label: 'Último día', type: 'date' }]}
+      schema={endCommitteeMemberSchema}
+      run={(body, csrfToken) =>
+        api.post(`/v1/sst/committee-members/${item.id}/actions/end`, {
+          body,
+          csrfToken,
+          version: item.version,
+        })
+      }
+      submitLabel="Terminar"
+    />
   );
+}
+
+function memberRow(item: CommitteeMember, manages: boolean): HrRow {
+  const until = item.until_on === null ? '' : ` hasta ${formatDate(item.until_on)}`;
+  return {
+    title: item.person.name,
+    detail: `${COMMITTEES[item.committee]} · ${COMMITTEE_ROLES[item.role]} · ${REPRESENTS[item.represents]} · desde ${formatDate(item.from_on)}${until}`,
+    status: item.active ? null : <Badge>Fuera del periodo</Badge>,
+    mark: String(item.version),
+    content:
+      manages && item.until_on === null ? (
+        <RowActions>
+          <EndPeriod item={item} />
+        </RowActions>
+      ) : null,
+  };
 }
 
 function Members(): JSX.Element | null {
@@ -107,19 +108,19 @@ function Members(): JSX.Element | null {
   const query = useSstQuery('/v1/sst/committee-members', committeeMemberListResponseSchema, reads);
   if (!reads) return null;
   return (
-    <HrSection id="integrantes" title="Integrantes">
-      <AddMember allowed={manages} />
+    <HrBlock id="integrantes" title="Integrantes" action={<AddMember allowed={manages} />}>
       <QueryState query={query} loadingLabel="Cargando integrantes">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Integrantes"
             items={data}
             empty="Los comités aún no tienen integrantes."
             keyOf={(item) => item.id}
-            render={(item) => <MemberRow item={item} manages={manages} />}
+            rowOf={(item) => memberRow(item, manages)}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
@@ -128,6 +129,7 @@ function RecordMinute({ committee }: { readonly committee: Committee }): JSX.Ele
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Registrar acta"
       title={`Registrar un acta · ${COMMITTEES[committee]}`}
       description="Resuma los temas tratados y los compromisos."
@@ -149,13 +151,13 @@ function Minutes({ committee }: { readonly committee: Committee }): JSX.Element 
   const api = useApiClient();
   const [minutes, setMinutes] = useState<CommitteeMinute[] | null>(null);
   return (
-    <HrSection id={`actas-${committee}`} title={`Actas · ${COMMITTEES[committee]}`}>
+    <HrBlock id={`actas-${committee}`} title={`Actas · ${COMMITTEES[committee]}`}>
       <div className="flex flex-wrap gap-2">
         <RecordMinute committee={committee} />
         <HrActionButton
           label="Ver actas"
           pendingLabel="Abriendo…"
-          ariaLabel={`Ver las actas de ${COMMITTEES[committee]}`}
+          ariaLabel={`Ver actas de ${COMMITTEES[committee]}`}
           run={async (csrfToken) => {
             const body = { committee };
             const schema = committeeMinuteListResponseSchema;
@@ -166,74 +168,84 @@ function Minutes({ committee }: { readonly committee: Committee }): JSX.Element 
         />
       </div>
       {minutes === null ? null : (
-        <HrList
+        <HrRows
+          label={`Actas · ${COMMITTEES[committee]}`}
           items={minutes}
           empty="No hay actas registradas."
           keyOf={(item) => item.id}
-          render={(item) => (
-            <span>
-              <strong>{formatDate(item.meeting_on)}</strong> · {item.summary} ·{' '}
-              {item.recorded_by.name}
-            </span>
-          )}
+          rowOf={(item) => ({
+            title: formatDate(item.meeting_on),
+            detail: `${item.summary} · ${item.recorded_by.name}`,
+          })}
         />
       )}
-    </HrSection>
+    </HrBlock>
   );
 }
 
-function ComplaintRow({ complaint }: { readonly complaint: Complaint }): JSX.Element {
+function HandleComplaint({ complaint }: { readonly complaint: Complaint }): JSX.Element {
   const api = useApiClient();
   return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{complaint.code}</strong> · {formatDateTime(complaint.received_at)} ·{' '}
-          {COMPLAINT_STATUS[complaint.status]} · {complaint.complainant.name}
-        </span>
-        <span>{complaint.facts}</span>
-        {complaint.outcome === null ? null : <span>Gestión: {complaint.outcome}</span>}
-      </span>
-      <HrDialogForm
-        allowed={complaint.status !== 'closed'}
-        label="Tramitar"
-        title={`Tramitar ${complaint.code}`}
-        description="Para cerrar, registre la gestión del comité."
-        fields={[
-          {
-            key: 'status',
-            label: 'Estado',
-            options: optionsOf({ in_review: 'En trámite', closed: 'Cerrada' }),
-          },
-          { key: 'outcome', label: 'Gestión del comité', required: false },
-        ]}
-        schema={handleComplaintSchema}
-        prepare={(values) => ({ ...values, outcome: orNull(values['outcome']) })}
-        run={(body, csrfToken) =>
-          api.post(`/v1/sst/complaints/${complaint.id}/actions/handle`, {
-            body,
-            csrfToken,
-            version: complaint.version,
-          })
-        }
-        submitLabel="Guardar"
-      />
-    </>
+    <HrDialogForm
+      allowed={complaint.status !== 'closed'}
+      label="Tramitar"
+      title={`Tramitar ${complaint.code}`}
+      description="Para cerrar, registre la gestión del comité."
+      fields={[
+        {
+          key: 'status',
+          label: 'Estado',
+          options: optionsOf({ in_review: 'En trámite', closed: 'Cerrada' }),
+        },
+        { key: 'outcome', label: 'Gestión del comité', required: false },
+      ]}
+      schema={handleComplaintSchema}
+      prepare={(values) => ({ ...values, outcome: orNull(values['outcome']) })}
+      run={(body, csrfToken) =>
+        api.post(`/v1/sst/complaints/${complaint.id}/actions/handle`, {
+          body,
+          csrfToken,
+          version: complaint.version,
+        })
+      }
+      submitLabel="Guardar"
+    />
   );
+}
+
+const COMPLAINT_TONE = { received: 'warning', in_review: 'info', closed: 'success' } as const;
+
+function complaintRow(complaint: Complaint): HrRow {
+  return {
+    code: complaint.code,
+    title: complaint.complainant.name,
+    detail: formatDateTime(complaint.received_at),
+    status: (
+      <Badge tone={COMPLAINT_TONE[complaint.status]}>{COMPLAINT_STATUS[complaint.status]}</Badge>
+    ),
+    mark: String(complaint.version),
+    content: (
+      <>
+        <p>{complaint.facts}</p>
+        {complaint.outcome === null ? null : <p>Gestión: {complaint.outcome}</p>}
+        <RowActions>
+          <HandleComplaint complaint={complaint} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Complaints(): JSX.Element {
   const api = useApiClient();
   const [complaints, setComplaints] = useState<Complaint[] | null>(null);
   return (
-    <HrSection id="quejas" title="Quejas de convivencia">
-      <p className="text-muted-foreground">
-        Información confidencial: cada consulta queda registrada.
-      </p>
+    <HrBlock id="quejas" title="Quejas de convivencia">
+      <HrNote>Información confidencial: cada consulta queda registrada.</HrNote>
       <HrActionButton
         label="Ver quejas"
         pendingLabel="Abriendo…"
-        ariaLabel="Ver las quejas de convivencia"
+        ariaLabel="Ver quejas de convivencia"
         run={async (csrfToken) => {
           const schema = complaintListResponseSchema;
           setComplaints(
@@ -242,14 +254,15 @@ function Complaints(): JSX.Element {
         }}
       />
       {complaints === null ? null : (
-        <HrList
+        <HrRows
+          label="Quejas de convivencia"
           items={complaints}
           empty="No hay quejas."
           keyOf={(item) => item.id}
-          render={(item) => <ComplaintRow complaint={item} />}
+          rowOf={complaintRow}
         />
       )}
-    </HrSection>
+    </HrBlock>
   );
 }
 

@@ -18,6 +18,8 @@ export interface PageHeaderProps {
   readonly status?: ReactNode;
   /** Foto o iniciales: solo en la ficha del colaborador y en la de usuarios. */
   readonly media?: ReactNode;
+  /** Botones propios de la foto, dentro del encabezado: «Elegir foto» y «Quitar». */
+  readonly mediaActions?: ReactNode;
 }
 
 /** Primera frase y el resto. Exige una palabra antes del punto: «S.A.S.» no termina la frase. */
@@ -30,7 +32,7 @@ function splitSentence(text: string): readonly [string, string] {
 
 /** Dentro de un módulo: el color lleva solo nombre, descripción y estado; lo demás va debajo. */
 function BandHeader(props: PageHeaderProps): JSX.Element {
-  const { title, action, eyebrow, children, status, media } = props;
+  const { title, action, eyebrow, children, status, media, mediaActions } = props;
   const [brief, rest] = splitSentence(props.description ?? '');
   const hasNotes = Boolean(eyebrow) || rest !== '' || Boolean(children);
   return (
@@ -43,6 +45,7 @@ function BandHeader(props: PageHeaderProps): JSX.Element {
           </h1>
           {brief === '' ? null : <p className="max-w-[72ch] font-medium">{brief}</p>}
           {status}
+          {mediaActions}
         </div>
       </div>
       {hasNotes || action ? (
@@ -71,7 +74,7 @@ function BandHeader(props: PageHeaderProps): JSX.Element {
 export function PageHeader(props: PageHeaderProps): JSX.Element {
   const inModule = useModuleScope() !== null;
   if (inModule) return <BandHeader {...props} />;
-  const { title, description, action, eyebrow, children, status, media } = props;
+  const { title, description, action, eyebrow, children, status, media, mediaActions } = props;
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
       {media}
@@ -80,6 +83,7 @@ export function PageHeader(props: PageHeaderProps): JSX.Element {
         <h1 className="font-heading text-title font-semibold text-balance">{title}</h1>
         {description ? <p className="text-muted-foreground">{description}</p> : null}
         {status}
+        {mediaActions}
         {children}
       </div>
       {action}

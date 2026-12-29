@@ -11,14 +11,15 @@ import {
   type DisciplinaryCase,
   type DisciplinarySummary,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { CaseView } from './hr-admin-discipline';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
 
@@ -81,35 +82,49 @@ function Resolve(props: {
   );
 }
 
-function AppealRow({ summary }: { readonly summary: DisciplinarySummary }): JSX.Element {
+function AppealContent({ summary }: { readonly summary: DisciplinarySummary }): JSX.Element {
   const api = useApiClient();
   const [detail, setDetail] = useState<DisciplinaryCase | null>(null);
   return (
     <>
-      <span>
-        <strong>{summary.code}</strong> · {summary.employee.name} ·{' '}
-        {summary.decision === null ? null : DISCIPLINARY_DECISIONS[summary.decision]}
-        {summary.decided_on === null ? null : ` del ${formatDate(summary.decided_on)}`} ·{' '}
-        {APPEAL_STATUS[summary.appeal_status]}
-      </span>
-      <HrActionButton
-        label="Ver el caso"
-        pendingLabel="Abriendo…"
-        ariaLabel={`Ver el caso ${summary.code}`}
-        run={async (csrfToken) => {
-          setDetail(
-            await api.post(`${APPEALS}/${summary.id}/read`, {
-              body: {},
-              csrfToken,
-              schema: disciplinaryCaseSchema,
-            }),
-          );
-        }}
-      />
-      <Resolve summary={summary} detail={detail} />
+      <RowActions>
+        <HrActionButton
+          label="Ver el caso"
+          pendingLabel="Abriendo…"
+          variant={detail === null ? 'primary' : 'outline'}
+          ariaLabel={`Ver el caso ${summary.code}`}
+          run={async (csrfToken) => {
+            setDetail(
+              await api.post(`${APPEALS}/${summary.id}/read`, {
+                body: {},
+                csrfToken,
+                schema: disciplinaryCaseSchema,
+              }),
+            );
+          }}
+        />
+        <Resolve summary={summary} detail={detail} />
+      </RowActions>
       {detail === null ? null : <CaseView detail={detail} root={APPEALS} />}
     </>
   );
+}
+
+function appealRow(summary: DisciplinarySummary): HrRow {
+  const decision = summary.decision === null ? '' : DISCIPLINARY_DECISIONS[summary.decision];
+  const decidedOn = summary.decided_on === null ? '' : ` del ${formatDate(summary.decided_on)}`;
+  return {
+    code: summary.code,
+    title: summary.employee.name,
+    detail: `${decision}${decidedOn}`,
+    status: (
+      <Badge tone={summary.appeal_status === 'pending' ? 'warning' : 'success'}>
+        {APPEAL_STATUS[summary.appeal_status]}
+      </Badge>
+    ),
+    mark: String(summary.version),
+    content: <AppealContent key={summary.version} summary={summary} />,
+  };
 }
 
 export function AppealsAdmin(): JSX.Element {
@@ -120,18 +135,19 @@ export function AppealsAdmin(): JSX.Element {
         title="Impugnaciones disciplinarias"
         description="Información restringida: cada consulta del caso queda registrada. Usted no puede resolver la impugnación de una decisión que tomó."
       />
-      <HrSection id="impugnaciones" title="Decisiones impugnadas">
+      <HrBlock id="impugnaciones" title="Decisiones impugnadas">
         <QueryState query={query} loadingLabel="Cargando impugnaciones">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Decisiones impugnadas"
               items={data}
               empty="No hay decisiones impugnadas."
-              keyOf={(summary) => `${summary.id}:${String(summary.version)}`}
-              render={(summary) => <AppealRow summary={summary} />}
+              keyOf={(summary) => summary.id}
+              rowOf={appealRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

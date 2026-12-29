@@ -13,6 +13,7 @@ import {
   type HrRef,
   type RecordSectionResponse,
 } from '@arza/contracts';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
@@ -60,23 +61,15 @@ const REFERENCES: RowsDefinition<EmployeeReference> = {
   id: 'referencias',
   title: 'Referencias',
   noun: 'referencia',
+  article: 'la',
   empty: 'No hay referencias registradas.',
   schema: referenceSchema,
   nameOf: (row) => row.name,
   fields: referenceFields,
   prepare: (values) => emptyToNull(values, ['checked_on', 'result', 'note']),
   withSupport: false,
-  describe: (row) => (
-    <>
-      <p>
-        <strong>{row.name}</strong> · {REFERENCE_TYPES[row.type]} · {row.relationship}
-      </p>
-      <p className="text-sm">
-        {row.phone} · {row.result === null ? 'Sin verificar' : REFERENCE_RESULTS[row.result]}
-      </p>
-      {row.note === null ? null : <p className="text-sm">{row.note}</p>}
-    </>
-  ),
+  detail: (row) => `${REFERENCE_TYPES[row.type]} · ${row.relationship} · ${row.phone}`,
+  noteOf: (row) => row.note,
 };
 
 function backgroundFields(row: BackgroundCheck | null): readonly HrField[] {
@@ -112,6 +105,7 @@ const BACKGROUND: RowsDefinition<BackgroundCheck> = {
   id: 'antecedentes',
   title: 'Consulta de antecedentes',
   noun: 'consulta',
+  article: 'la',
   empty: 'No hay consultas registradas.',
   note: 'Consulte en la página oficial de cada entidad y registre solo el resultado. No le pida el certificado a la persona (Decreto 019 de 2012, artículos 93 y 94).',
   schema: backgroundCheckSchema,
@@ -119,14 +113,9 @@ const BACKGROUND: RowsDefinition<BackgroundCheck> = {
   fields: backgroundFields,
   prepare: (values) => emptyToNull(values, ['note']),
   withSupport: false,
-  describe: (row) => (
-    <>
-      <p>
-        <strong>{BACKGROUND_SOURCES[row.source]}</strong> · {BACKGROUND_RESULTS[row.result]}
-      </p>
-      {row.note === null ? null : <p className="text-sm">{row.note}</p>}
-    </>
-  ),
+  titleOf: (row) => BACKGROUND_SOURCES[row.source],
+  detail: (row) => `Consulta del ${formatDate(row.checked_on)}`,
+  noteOf: (row) => row.note,
 };
 
 interface Checked {
@@ -139,10 +128,29 @@ function CheckLine({ row }: { readonly row: Checked | undefined }): JSX.Element 
   if (row === undefined || row.checked_on === null) return null;
   const by = row.checked_by === null ? '' : ` por ${row.checked_by.name}`;
   return (
-    <p className="text-sm">
+    <p>
       Verificado el {formatDate(row.checked_on)}
       {by}
     </p>
+  );
+}
+
+const REFERENCE_TONE = {
+  confirmed: 'success',
+  no_answer: 'warning',
+  negative: 'destructive',
+} as const;
+
+function ReferenceBadge({ row }: { readonly row: EmployeeReference }): JSX.Element {
+  if (row.result === null) return <Badge tone="warning">Sin verificar</Badge>;
+  return <Badge tone={REFERENCE_TONE[row.result]}>{REFERENCE_RESULTS[row.result]}</Badge>;
+}
+
+function BackgroundBadge({ row }: { readonly row: BackgroundCheck }): JSX.Element {
+  return (
+    <Badge tone={row.result === 'clear' ? 'success' : 'warning'}>
+      {BACKGROUND_RESULTS[row.result]}
+    </Badge>
   );
 }
 
@@ -166,14 +174,19 @@ function ReferenceSections(props: {
         editable={context.editable}
         rows={stored.references}
         store={(rows, csrfToken) => store({ references: rows }, csrfToken)}
-        status={({ id }) => <CheckLine row={references.find((row) => row.id === id)} />}
+        lead
+        markOf={(row) => JSON.stringify(row)}
+        status={(row) => <ReferenceBadge row={row} />}
+        line={({ id }) => <CheckLine row={references.find((row) => row.id === id)} />}
       />
       <RecordRows
         {...BACKGROUND}
         editable={context.editable}
         rows={stored.background}
         store={(rows, csrfToken) => store({ background: rows }, csrfToken)}
-        status={({ id }) => <CheckLine row={background.find((row) => row.id === id)} />}
+        markOf={(row) => JSON.stringify(row)}
+        status={(row) => <BackgroundBadge row={row} />}
+        line={({ id }) => <CheckLine row={background.find((row) => row.id === id)} />}
       />
     </div>
   );

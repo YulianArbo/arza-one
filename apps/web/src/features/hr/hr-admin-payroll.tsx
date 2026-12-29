@@ -13,7 +13,7 @@ import {
   type PayrollNovelty,
   type PayrollPeriod,
 } from '@arza/contracts';
-import { Button, PageHeader } from '@arza/ui';
+import { Badge, Button, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -22,7 +22,8 @@ import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
 
@@ -103,10 +104,11 @@ function PeriodActions({ summary }: { readonly summary: PayrollPeriod }): JSX.El
     );
   }
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {can('hr.payroll_novelty.manage') ? <RegisterNovelty period={summary.period} /> : null}
       <HrDialogForm
         allowed
+        variant="outline"
         label="Cerrar el mes"
         title={`Cerrar el mes ${summary.period}`}
         description="Después de cerrarlo ninguna novedad cambia; lo que llegue tarde irá al mes siguiente."
@@ -118,37 +120,42 @@ function PeriodActions({ summary }: { readonly summary: PayrollPeriod }): JSX.El
         }
         submitLabel="Cerrar definitivamente"
       />
-    </div>
+    </RowActions>
   );
 }
 
-function NoveltyRow(props: { readonly item: PayrollNovelty; readonly open: boolean }): JSX.Element {
+function WithdrawNovelty({ item }: { readonly item: PayrollNovelty }): JSX.Element {
   const api = useApiClient();
-  const { item } = props;
   return (
-    <>
-      <span>
-        <strong>{item.employee.name}</strong> · {item.concept_label} ·{' '}
-        {item.quantity.replace('.', ',')} {NOVELTY_UNITS[item.unit].toLowerCase()}
-        {item.amount === null ? null : ` · ${formatPesos(item.amount)}`}
-      </span>
-      <span>{NOVELTY_SOURCES[item.source]}</span>
-      {item.source === 'manual' && props.open ? (
-        <HrActionButton
-          label="Retirar"
-          pendingLabel="Retirando…"
-          ariaLabel={`Retirar ${item.concept_label} de ${item.employee.name}`}
-          run={(csrfToken) =>
-            api.post(`/v1/hr/payroll-novelties/${item.id}/actions/withdraw`, {
-              body: {},
-              csrfToken,
-              version: item.version,
-            })
-          }
-        />
-      ) : null}
-    </>
+    <HrActionButton
+      label="Retirar"
+      pendingLabel="Retirando…"
+      ariaLabel={`Retirar ${item.concept_label} de ${item.employee.name}`}
+      run={(csrfToken) =>
+        api.post(`/v1/hr/payroll-novelties/${item.id}/actions/withdraw`, {
+          body: {},
+          csrfToken,
+          version: item.version,
+        })
+      }
+    />
   );
+}
+
+/** Solo una novedad manual de un mes abierto tiene algo que hacer. */
+function noveltyRow(item: PayrollNovelty, open: boolean): HrRow {
+  const amount = item.amount === null ? '' : ` · ${formatPesos(item.amount)}`;
+  return {
+    title: item.employee.name,
+    detail: `${item.concept_label} · ${item.quantity.replace('.', ',')} ${NOVELTY_UNITS[item.unit].toLowerCase()}${amount}`,
+    status: <Badge>{NOVELTY_SOURCES[item.source]}</Badge>,
+    content:
+      item.source === 'manual' && open ? (
+        <RowActions>
+          <WithdrawNovelty item={item} />
+        </RowActions>
+      ) : null,
+  };
 }
 
 function PeriodDetail({ period }: { readonly period: string }): JSX.Element {
@@ -159,17 +166,18 @@ function PeriodDetail({ period }: { readonly period: string }): JSX.Element {
   return (
     <QueryState query={query} loadingLabel="Cargando novedades">
       {({ period: summary, data }) => (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-4">
           <p>
             Mes {summary.period} · {PAYROLL_PERIOD_STATUS[summary.status]}
             {summary.closed_on === null ? null : ` el ${formatDate(summary.closed_on)}`}
           </p>
           <PeriodActions summary={summary} />
-          <HrList
+          <HrRows
+            label={`Novedades de ${summary.period}`}
             items={data}
             empty="Este mes no tiene novedades."
             keyOf={(item) => item.id}
-            render={(item) => <NoveltyRow item={item} open={summary.status === 'open'} />}
+            rowOf={(item) => noveltyRow(item, summary.status === 'open')}
           />
         </div>
       )}
@@ -186,7 +194,7 @@ export function PayrollAdmin(): JSX.Element {
         title="Novedades de nómina"
         description="La liquidación se hace en el software de nómina."
       />
-      <HrSection id="meses" title="Meses">
+      <HrBlock id="meses" title="Meses">
         <QueryState query={query} loadingLabel="Cargando meses">
           {({ data }) => (
             <div className="flex flex-wrap gap-2">
@@ -206,7 +214,7 @@ export function PayrollAdmin(): JSX.Element {
             </div>
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
       {(selected ?? query.data?.data[0]?.period) === undefined ? null : (
         <PeriodDetail period={selected ?? query.data?.data[0]?.period ?? ''} />
       )}

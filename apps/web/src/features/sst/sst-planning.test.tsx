@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { CHECKLIST, HAZARD, HOME, LUIS, PLAN_ITEM, POSITION, SITE, SST_ID } from './sst-fixtures';
 import { SstInspections } from './sst-inspections';
 import { SstPlan } from './sst-plan';
@@ -45,7 +46,9 @@ it('la matriz muestra el nivel de riesgo', async () => {
   serveSst({ 'GET /v1/sst/hazards': () => json({ data: [HAZARD] }) }, ['sst.read']);
   show(<SstHazards />);
   expect(await screen.findByText(/Nivel I \(600\) · No aceptable/u)).toBeInTheDocument();
-  expect(screen.getByText(/Cargos: Analista de pruebas · Sedes: todas/u)).toBeInTheDocument();
+  await openRow(HAZARD.activity);
+  expect(screen.getByText('Cargos').nextSibling).toHaveTextContent('Analista de pruebas');
+  expect(screen.getByText('Sedes').nextSibling).toHaveTextContent('Todas');
   expect(screen.queryByRole('button', { name: 'Agregar peligro' })).not.toBeInTheDocument();
 });
 
@@ -110,6 +113,7 @@ it('el plan muestra su cumplimiento y no da por hecha una actividad sin evidenci
   expect(await screen.findByText('50 %')).toBeInTheDocument();
   expect(screen.getByText('Vencida')).toBeInTheDocument();
   expect(screen.getByText(/Hecha el 01\/09\/2026 con evidencia/u)).toBeInTheDocument();
+  await openRow('Vencida');
   const dialog = await openDialog('Dar por hecha');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Dar por hecha' }));
   expect(await within(dialog).findByRole('alert')).toHaveTextContent('adjunte la evidencia');
@@ -141,6 +145,7 @@ it('revisa una autoinspección con lo que no cumple a la vista', async () => {
   const sent = serveSst(INSPECTIONS, SST);
   show(<SstInspections />);
   expect(await screen.findByText(/1 puntos sin cumplir/u)).toBeInTheDocument();
+  await openRow('1 puntos sin cumplir');
   const dialog = await openDialog('Revisar');
   expect(within(dialog).getByText('Silla ajustable')).toBeInTheDocument();
   const findings = within(dialog).getByLabelText('Hallazgos y recomendaciones');

@@ -7,13 +7,15 @@ import {
   type CatalogItem,
   type SocialSecurityRecord,
 } from '@arza/contracts';
+import { FactList } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { NewRecord } from '../finance/ledger-ui';
 import { sourceHint, useCatalog } from '../organization/queries';
-import { HrActionButton, HrSection, optionsOf } from './hr-dialog';
+import { HrBlock, HrNote, RowActions } from './hr-block';
+import { HrActionButton, optionsOf } from './hr-dialog';
 import { HrForm, type HrField } from './hr-form';
-import { emptyToNull, Facts, useSaveSection, type SectionContext } from './record-section';
+import { emptyToNull, useSaveSection, type SectionContext } from './record-section';
 
 // Medicina prepagada, plan complementario o póliza de salud (B52): la persona decide si lo informa.
 
@@ -77,11 +79,12 @@ function PlanFacts(props: {
   if (plan === null) return <p>No informado.</p>;
   const entity = items.find(({ code }) => code === plan.entity)?.label ?? plan.entity;
   return (
-    <Facts
-      rows={[
-        ['Tipo', VOLUNTARY_PLAN_TYPES[plan.type]],
-        ['Entidad', entity ?? plan.other_entity],
-        ['Contrato o póliza', plan.number],
+    <FactList
+      marks
+      facts={[
+        { label: 'Tipo', value: VOLUNTARY_PLAN_TYPES[plan.type] },
+        { label: 'Entidad', value: entity ?? plan.other_entity },
+        { label: 'Contrato o póliza', value: plan.number },
       ]}
     />
   );
@@ -136,19 +139,25 @@ export function VoluntaryPlan(props: {
     return save({ section: 'social_security', data: next }, version, csrfToken);
   };
   return (
-    <HrSection id="plan-voluntario" title="Plan voluntario de salud (voluntario)">
-      <p>La persona decide si lo informa. No reemplaza la afiliación a la EPS.</p>
+    <HrBlock card id="plan-voluntario" title="Plan voluntario de salud (voluntario)">
+      <HrNote>La persona decide si lo informa. No reemplaza la afiliación a la EPS.</HrNote>
       <PlanFacts plan={plan} items={items} />
-      <div className="flex flex-wrap gap-2">
+      <RowActions>
         <EditPlan editable={context.editable} plan={plan} fields={fields} store={store} />
         {context.editable && plan !== null ? (
           <HrActionButton
             label="Quitar plan"
             pendingLabel="Quitando…"
+            confirm={{
+              title: `Quitar el plan voluntario de salud: ${VOLUNTARY_PLAN_TYPES[plan.type]}`,
+              description:
+                'La ficha queda sin plan voluntario. No cambia la afiliación a la EPS ni el contrato de la persona con la entidad.',
+              confirmLabel: 'Sí, quitar',
+            }}
             run={(csrfToken) => store(null, csrfToken)}
           />
         ) : null}
-      </div>
-    </HrSection>
+      </RowActions>
+    </HrBlock>
   );
 }

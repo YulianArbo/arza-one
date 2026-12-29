@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -69,7 +69,7 @@ it('con el contrato firmado, Talento humano vincula con la versión que vio', as
     [`POST ${PATH}/actions/activate`]: () => noContent(),
   });
   await show();
-  expect(await screen.findByText(/Banda salarial Banda 2/)).toHaveTextContent('3.500.000');
+  expect(await screen.findByText(/3\.500\.000/)).toBeInTheDocument();
   await userEvent.click(await screen.findByRole('button', { name: 'Vincular colaborador' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/activate')?.headers['If-Match']).toBe('"4"');
@@ -80,7 +80,8 @@ it('sin permiso de salarios no muestra el valor exacto ni las acciones', async (
   const record = employeeDetail({ contract: { salary: null, document_available: false } });
   serve(record, ['hr.employee.read']);
   await show();
-  expect(await screen.findByText('Banda salarial Banda 2')).toBeInTheDocument();
+  expect((await screen.findByText('Banda salarial')).nextSibling).toHaveTextContent('Banda 2');
+  expect(screen.queryByText('Salario')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Vincular colaborador' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Abrir contrato' })).not.toBeInTheDocument();
 });
@@ -135,7 +136,8 @@ it('muestra cada tarea de inducción con su responsable', async () => {
   };
   serve(record, HR);
   await show('Documentos');
-  expect(await screen.findByText(/Responsable: Líder SST/)).toHaveTextContent('01/12/2026');
+  expect(await screen.findByText(/Responsable: Líder SST/)).toBeInTheDocument();
+  expect(screen.getByText('Pendiente · vence 01/12/2026')).toBeInTheDocument();
 });
 
 it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene archivo', async () => {
@@ -163,11 +165,13 @@ it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene arc
       json({ url: 'http://api.test/enlace', expires_at: '2026-12-04T20:00:00.000Z' }),
   });
   await show('Documentos');
+  await openRow('Hoja de vida');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Abrir soporte de Hoja de vida' }),
   );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/enlace', '_self');
   });
+  await openRow('Documento');
   expect(screen.queryByRole('button', { name: 'Abrir soporte de Documento' })).toBeNull();
 });

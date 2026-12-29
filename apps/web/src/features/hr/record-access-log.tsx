@@ -8,7 +8,7 @@ import type { JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrList, HrSection } from './hr-dialog';
+import { HrBlock, HrNote, HrRows } from './hr-block';
 import { HR_QUERY_ROOT } from './hr-queries';
 
 function useAccessLog(employeeId: string) {
@@ -28,18 +28,16 @@ function useAccessLog(employeeId: string) {
 
 function Entries({ entries }: { readonly entries: EmployeeAccessLog['data'] }): JSX.Element {
   return (
-    <HrList
+    <HrRows
+      label="Registro de consultas"
       items={entries}
       empty="Nadie ha consultado esta ficha."
       keyOf={(entry) => entry.id}
-      render={(entry) => (
-        <>
-          <span>
-            <strong>{entry.person}</strong> · {entry.section}
-          </span>
-          <span>{formatDateTime(entry.occurred_at)}</span>
-        </>
-      )}
+      rowOf={(entry) => ({
+        title: entry.person,
+        detail: entry.section,
+        status: <span className="tabular-nums">{formatDateTime(entry.occurred_at)}</span>,
+      })}
     />
   );
 }
@@ -48,10 +46,10 @@ function Entries({ entries }: { readonly entries: EmployeeAccessLog['data'] }): 
 export function AccessLogTab({ employeeId }: { readonly employeeId: string }): JSX.Element {
   const query = useAccessLog(employeeId);
   return (
-    <HrSection id="consultas" title="Registro de consultas">
-      <p>
+    <HrBlock id="consultas" title="Registro de consultas">
+      <HrNote>
         Cada apertura de esta ficha o de una de sus pestañas queda aquí. Nadie la puede cambiar.
-      </p>
+      </HrNote>
       <QueryState query={query} loadingLabel="Cargando las consultas">
         {({ pages }) => <Entries entries={pages.flatMap(({ data }) => data)} />}
       </QueryState>
@@ -59,12 +57,14 @@ export function AccessLogTab({ employeeId }: { readonly employeeId: string }): J
         <Button
           type="button"
           variant="outline"
+          className="self-start"
+          pending={query.isFetchingNextPage}
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
           {query.isFetchingNextPage ? 'Cargando…' : 'Ver consultas anteriores'}
         </Button>
       ) : null}
-    </HrSection>
+    </HrBlock>
   );
 }

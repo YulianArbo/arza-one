@@ -12,7 +12,8 @@ import type { JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
 import { useCatalog } from '../organization/queries';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf } from './hr-dialog';
+import { HrBlock, HrNote, HrRows } from './hr-block';
+import { HrActionButton, HrDialogForm, optionsOf } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useSaveSection, type SectionContext } from './record-section';
 
@@ -52,10 +53,14 @@ function Notices(props: BeneficiariesProps & { readonly complete: boolean }): JS
   return (
     <>
       {props.record.minors_hidden ? (
-        <p>Hay beneficiarios menores de edad que solo ve quien consulta la historia laboral.</p>
+        <HrNote>
+          Hay beneficiarios menores de edad que solo ve quien consulta la historia laboral.
+        </HrNote>
       ) : null}
       {props.context.editable && !props.complete ? (
-        <p>Complete primero los datos personales obligatorios para agregar beneficiarios.</p>
+        <HrNote>
+          Complete primero los datos personales obligatorios para agregar beneficiarios.
+        </HrNote>
       ) : null}
     </>
   );
@@ -71,6 +76,7 @@ function AddBeneficiary(props: {
   return (
     <HrDialogForm
       allowed={props.allowed}
+      variant="outline"
       label="Agregar beneficiario"
       title="Agregar beneficiario"
       description="Los datos de los hijos menores de edad son de protección especial: registre solo los que se afilian."
@@ -82,12 +88,30 @@ function AddBeneficiary(props: {
   );
 }
 
-function PersonLine({ person }: { readonly person: Beneficiary }): JSX.Element {
+function RemovePerson(props: {
+  readonly person: Beneficiary;
+  readonly people: readonly Beneficiary[];
+  readonly store: Store;
+}): JSX.Element {
+  const { person, people, store } = props;
   return (
-    <span>
-      <strong>{person.name}</strong> · {BENEFICIARY_RELATIONSHIPS[person.relationship]} ·{' '}
-      {person.id_type} {person.id_number} · {formatDate(person.birth_date)}
-    </span>
+    <HrActionButton
+      label="Quitar"
+      pendingLabel="Quitando…"
+      ariaLabel={`Quitar a ${person.name}`}
+      confirm={{
+        title: `Quitar a ${person.name}`,
+        description:
+          'Deja de aparecer como beneficiario en la ficha. No cambia su afiliación en la EPS ni en la caja.',
+        confirmLabel: 'Sí, quitar',
+      }}
+      run={(csrfToken) =>
+        store(
+          people.filter((item) => item !== person),
+          csrfToken,
+        )
+      }
+    />
   );
 }
 
@@ -102,32 +126,23 @@ export function Beneficiaries({ context, record }: BeneficiariesProps): JSX.Elem
     return save({ section: 'personal', data }, record.version, csrfToken);
   };
   return (
-    <HrSection id="beneficiarios" title="Beneficiarios de EPS y caja de compensación">
+    <HrBlock
+      id="beneficiarios"
+      title="Beneficiarios de EPS y caja de compensación"
+      action={<AddBeneficiary allowed={editable} people={people} store={store} />}
+    >
       <Notices context={context} record={record} complete={complete !== null} />
-      <AddBeneficiary allowed={editable} people={people} store={store} />
-      <HrList
+      <HrRows
+        label="Beneficiarios de EPS y caja de compensación"
         items={people}
         empty="No hay beneficiarios registrados."
         keyOf={(person) => `${person.id_type}-${person.id_number}`}
-        render={(person) => (
-          <>
-            <PersonLine person={person} />
-            {editable ? (
-              <HrActionButton
-                label="Quitar"
-                pendingLabel="Quitando…"
-                ariaLabel={`Quitar a ${person.name}`}
-                run={(csrfToken) =>
-                  store(
-                    people.filter((item) => item !== person),
-                    csrfToken,
-                  )
-                }
-              />
-            ) : null}
-          </>
-        )}
+        rowOf={(person) => ({
+          title: person.name,
+          detail: `${BENEFICIARY_RELATIONSHIPS[person.relationship]} · ${person.id_type} ${person.id_number} · ${formatDate(person.birth_date)}`,
+          content: editable ? <RemovePerson {...{ person, people, store }} /> : null,
+        })}
       />
-    </HrSection>
+    </HrBlock>
   );
 }

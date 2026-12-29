@@ -9,6 +9,7 @@ import {
   type Beneficiary,
   type RecordSectionResponse,
 } from '@arza/contracts';
+import { FactGroups, type Fact } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
@@ -18,12 +19,12 @@ import {
   LocationFields,
   type LocationValues,
 } from '../organization/location-fields';
+import { HrBlock } from './hr-block';
 import { optionsOf } from './hr-dialog';
 import { HrForm, type HrField } from './hr-form';
 import { Beneficiaries } from './record-beneficiaries';
 import {
   emptyToNull,
-  Facts,
   RecordTab,
   useSaveSection,
   VOLUNTARY_HELP,
@@ -46,33 +47,58 @@ function day(value: string | undefined): string | null {
   return value === undefined ? null : formatDate(value);
 }
 
-function PersonalFacts({ record }: { readonly record: Personal }): JSX.Element {
-  const { data, identity, place } = record;
+type FactRow = readonly [label: string, value: string | null | undefined];
+
+function facts(rows: readonly FactRow[]): readonly Fact[] {
+  return rows.map(([name, value]) => ({ label: name, value }));
+}
+
+function contactFacts({ data, place }: Personal): readonly Fact[] {
+  return facts([
+    ['Dirección', data.address],
+    ['Municipio de residencia', place],
+    ['Localidad o comuna', data.zone],
+    [data.rural_area ? 'Vereda' : 'Barrio', data.rural_area ?? data.neighborhood],
+    ['Celular o teléfono personal', data.personal_phone],
+  ]);
+}
+
+/** Lo que se recomienda tener y lo que la persona decide si responde. */
+function optionalFacts(data: Personal['data']): readonly Fact[] {
   const emergency = data.emergency_contact;
+  return facts([
+    ['Correo personal', data.personal_email],
+    ['Contacto de emergencia', emergency ? `${emergency.name} · ${emergency.phone}` : null],
+    ['Nivel educativo', label(EDUCATION_LEVELS, data.education_level)],
+    ['Estado civil (voluntario)', label(MARITAL_STATUS, data.marital_status)],
+    ['Situación militar (voluntario)', label(MILITARY_STATUS, data.military_status)],
+  ]);
+}
+
+function PersonalFacts({ record }: { readonly record: Personal }): JSX.Element {
+  const { data, identity } = record;
   const document = [identity.id_type_label, identity.id_number].filter((part) => part !== null);
   return (
-    <Facts
-      rows={[
-        ['Nombres', identity.first_name],
-        ['Apellidos', identity.last_name],
-        ['Documento', document.length === 0 ? null : document.join(' ')],
-        [
-          'Expedición',
-          data.id_issued_on && `${formatDate(data.id_issued_on)}, ${data.id_issued_at ?? ''}`,
-        ],
-        ['Nacimiento', day(data.birth_date)],
-        ['Sexo según el documento', label(DOCUMENT_SEX, data.sex)],
-        ['Nacionalidad', data.nationality],
-        ['Dirección', data.address],
-        ['Municipio de residencia', place],
-        ['Localidad o comuna', data.zone],
-        [data.rural_area ? 'Vereda' : 'Barrio', data.rural_area ?? data.neighborhood],
-        ['Celular o teléfono personal', data.personal_phone],
-        ['Correo personal', data.personal_email],
-        ['Contacto de emergencia', emergency ? `${emergency.name} · ${emergency.phone}` : null],
-        ['Nivel educativo', label(EDUCATION_LEVELS, data.education_level)],
-        ['Estado civil (voluntario)', label(MARITAL_STATUS, data.marital_status)],
-        ['Situación militar (voluntario)', label(MILITARY_STATUS, data.military_status)],
+    <FactGroups
+      marks
+      groups={[
+        {
+          title: 'Identidad',
+          facts: facts([
+            ['Nombres', identity.first_name],
+            ['Apellidos', identity.last_name],
+            ['Documento', document.length === 0 ? null : document.join(' ')],
+            [
+              'Expedición',
+              data.id_issued_on && `${formatDate(data.id_issued_on)}, ${data.id_issued_at ?? ''}`,
+            ],
+            ['Nacimiento', day(data.birth_date)],
+            ['Sexo según el documento', label(DOCUMENT_SEX, data.sex)],
+            ['Nacionalidad', data.nationality],
+          ]),
+        },
+        { title: 'Contacto y residencia', facts: contactFacts(record) },
+        { title: 'Recomendables y voluntarios', facts: optionalFacts(data) },
       ]}
     />
   );
@@ -219,22 +245,36 @@ function PersonalForm(props: {
   );
 }
 
+function EditPersonal(props: {
+  readonly context: SectionContext;
+  readonly record: Personal;
+}): JSX.Element {
+  const { context, record } = props;
+  return (
+    <NewRecord
+      allowed={context.editable}
+      label="Editar datos personales"
+      title="Datos personales"
+      description="El asterisco marca lo obligatorio. El nombre, el documento y la cuenta de nómina se cambian con una solicitud y su soporte."
+    >
+      {(close) => <PersonalForm record={record} employeeId={context.employeeId} onDone={close} />}
+    </NewRecord>
+  );
+}
+
 export function PersonalTab(context: SectionContext): JSX.Element {
   return (
     <RecordTab employeeId={context.employeeId} section="personal">
       {(record) => (
-        <div className="flex flex-col gap-6">
-          <NewRecord
-            allowed={context.editable}
-            label="Editar datos personales"
+        <div className="flex flex-col gap-8">
+          <HrBlock
+            card
+            id="datos-personales"
             title="Datos personales"
-            description="El asterisco marca lo obligatorio. El nombre, el documento y la cuenta de nómina se cambian con una solicitud y su soporte."
+            action={<EditPersonal context={context} record={record} />}
           >
-            {(close) => (
-              <PersonalForm record={record} employeeId={context.employeeId} onDone={close} />
-            )}
-          </NewRecord>
-          <PersonalFacts record={record} />
+            <PersonalFacts record={record} />
+          </HrBlock>
           <Beneficiaries context={context} record={record} />
         </div>
       )}

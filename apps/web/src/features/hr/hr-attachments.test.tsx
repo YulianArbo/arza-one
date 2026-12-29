@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
+import { pickEmployee, searchRoute, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { AbsencesAdmin } from './hr-admin-absences';
 import { DevelopmentAdmin } from './hr-admin-development';
@@ -135,6 +135,7 @@ it('guarda la asistencia con la lista firmada adjunta', async () => {
       <DevelopmentAdmin />
     </Screen>,
   );
+  await openRow(TRAINING.title);
   const dialog = await openDialog('Registrar asistencia');
   await userEvent.selectOptions(within(dialog).getByLabelText('Ana Prueba: ¿asistió?'), 'no');
   await userEvent.upload(

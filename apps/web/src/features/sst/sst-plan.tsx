@@ -18,7 +18,8 @@ import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
-import { HrDialogForm, HrList, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { FormProblem } from './form-problem';
 import { EvidencePicker, type EvidenceState } from './evidence-picker';
@@ -87,34 +88,34 @@ function ItemState({ item }: { readonly item: WorkPlanItem }): JSX.Element {
   return item.overdue ? <Badge tone="destructive">Vencida</Badge> : <Badge>Pendiente</Badge>;
 }
 
-function PlanRow({ item, manages }: { readonly item: WorkPlanItem; readonly manages: boolean }) {
-  return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{item.activity}</strong> · {item.responsible.name} · vence{' '}
-          {formatDate(item.due_on)}
-        </span>
-        <ItemState item={item} />
-      </span>
-      {item.evidence_file_id === null ? null : (
-        <SupportButton
-          path={`/v1/sst/work-plan/${item.id}/evidence`}
-          label="Abrir evidencia"
-          context={item.activity}
-        />
-      )}
-      <NewRecord
-        allowed={manages && item.done_on === null}
-        variant="outline"
-        label="Dar por hecha"
-        title={`Dar por hecha · ${item.activity}`}
-        description="La actividad solo se da por hecha con su evidencia."
-      >
-        {(close) => <CompleteForm item={item} onDone={close} />}
-      </NewRecord>
-    </>
-  );
+function planRow(item: WorkPlanItem, manages: boolean): HrRow {
+  const completes = manages && item.done_on === null;
+  return {
+    title: item.activity,
+    detail: `${item.responsible.name} · vence ${formatDate(item.due_on)}`,
+    status: <ItemState item={item} />,
+    mark: String(item.version),
+    content:
+      completes || item.evidence_file_id !== null ? (
+        <RowActions>
+          {item.evidence_file_id === null ? null : (
+            <SupportButton
+              path={`/v1/sst/work-plan/${item.id}/evidence`}
+              label="Abrir evidencia"
+              context={item.activity}
+            />
+          )}
+          <NewRecord
+            allowed={completes}
+            label="Dar por hecha"
+            title={`Dar por hecha · ${item.activity}`}
+            description="La actividad solo se da por hecha con su evidencia."
+          >
+            {(close) => <CompleteForm item={item} onDone={close} />}
+          </NewRecord>
+        </RowActions>
+      ) : null,
+  };
 }
 
 function NewItem({ year, allowed }: { readonly year: number; readonly allowed: boolean }) {
@@ -173,15 +174,19 @@ export function SstPlan(): JSX.Element {
         {({ compliance, data }) => (
           <>
             <Compliance compliance={compliance} />
-            <HrSection id="plan" title="Actividades">
-              <NewItem year={year} allowed={manages} />
-              <HrList
+            <HrBlock
+              id="plan"
+              title="Actividades"
+              action={<NewItem year={year} allowed={manages} />}
+            >
+              <HrRows
+                label="Actividades"
                 items={data}
                 empty="El plan aún no tiene actividades."
                 keyOf={(item) => item.id}
-                render={(item) => <PlanRow item={item} manages={manages} />}
+                rowOf={(item) => planRow(item, manages)}
               />
-            </HrSection>
+            </HrBlock>
           </>
         )}
       </QueryState>

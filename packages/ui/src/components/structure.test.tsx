@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { ArrowRight } from 'lucide-react';
+import type { JSX } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { ModuleScope, type ActionLook } from '../lib/module-scope.js';
 import { ChangeMark } from './change-mark.js';
 import { Dialog, DialogContent, DialogTitle } from './dialog.js';
-import { ExpandableList, ExpandableRow } from './expandable-list.js';
+import { ExpandableGroup, ExpandableList, ExpandableRow } from './expandable-list.js';
 import { FactGroups } from './fact-groups.js';
 import { PageHeader } from './page-header.js';
 import { ProgressPath, ProgressStrips } from './progress-strips.js';
@@ -27,6 +28,16 @@ describe('encabezado del módulo', () => {
     expect(band).toHaveTextContent(/^ComprasCompras de ARZA TECH S\.A\.S\. Colombia\.$/u);
     expect(screen.getByText('Lo demás va debajo.')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Nueva' })).toBeVisible();
+  });
+
+  it('los botones de la imagen van dentro del color, junto al nombre', () => {
+    const { container } = render(
+      <ModuleScope module="talento-y-sst" lookFor={lookFor}>
+        <PageHeader title="Ana Prueba" mediaActions={<button type="button">Elegir foto</button>} />
+      </ModuleScope>,
+    );
+    const band = within(container.querySelector<HTMLElement>('.arza-band') ?? container);
+    expect(band.getByRole('button', { name: 'Elegir foto' })).toBeVisible();
   });
 
   it('fuera de un módulo no usa la franja', () => {
@@ -97,6 +108,44 @@ describe('filas que se abren', () => {
     );
     fireEvent.click(second);
     expect(screen.queryByText('Detalle dos')).toBeNull();
+  });
+});
+
+describe('filas de varias listas', () => {
+  it('en un grupo solo queda abierta una, y la que no tiene más no se abre', () => {
+    render(
+      <ExpandableGroup>
+        <ExpandableList label="Identificación">
+          <ExpandableRow id="a" title="Cédula">
+            Detalle a
+          </ExpandableRow>
+        </ExpandableList>
+        <ExpandableList label="Selección">
+          <ExpandableRow id="b" title="Informe">
+            Detalle b
+          </ExpandableRow>
+          <ExpandableRow id="c" title="Solo informa" />
+        </ExpandableList>
+      </ExpandableGroup>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Cédula' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Informe' }));
+    expect(screen.queryByText('Detalle a')).toBeNull();
+    expect(screen.getByText('Detalle b')).toBeVisible();
+    expect(screen.getByText('Solo informa')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Solo informa' })).toBeNull();
+  });
+
+  it('la franja pasa por la fila cuando cambia lo que se vigila', () => {
+    const list = (mark: string): JSX.Element => (
+      <ExpandableList label="Soportes">
+        <ExpandableRow id="a" title="RUT" mark={mark} />
+      </ExpandableList>
+    );
+    const { container, rerender } = render(list('pending'));
+    expect(container.querySelector('.arza-change-mark')).toBeNull();
+    rerender(list('received'));
+    expect(container.querySelector('.arza-change-mark')).not.toBeNull();
   });
 });
 

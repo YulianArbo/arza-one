@@ -14,7 +14,7 @@ import {
   type DisciplinaryDocument,
   type DisciplinarySummary,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -24,7 +24,8 @@ import { SupportButton } from '../files/support-button';
 import { AppealView } from './discipline-appeal-view';
 import { FaultCatalog } from './discipline-faults';
 import { Steps } from './discipline-steps';
-import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
+import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm } from './hr-dialog';
 import { MemoAdmin } from './hr-admin-memos';
 import { useHrQuery } from './hr-queries';
 
@@ -126,7 +127,7 @@ export function CaseView(props: {
   const { detail } = props;
   const mode = detail.hearing_mode === null ? null : HEARING_MODES[detail.hearing_mode];
   return (
-    <div className="flex w-full flex-col gap-1 rounded-md bg-muted p-3">
+    <div className="flex w-full flex-col gap-1 rounded-lg bg-muted p-4">
       <span>Hechos: {detail.facts}</span>
       {detail.faults.map((fault) => (
         <span key={fault.id}>
@@ -148,41 +149,57 @@ export function CaseView(props: {
   );
 }
 
-function CaseRow({ summary }: { readonly summary: DisciplinarySummary }): JSX.Element {
+/** Con cada paso cambia la versión y se vuelve a montar: el caso abierto no queda con datos viejos. */
+function CaseContent({ summary }: { readonly summary: DisciplinarySummary }): JSX.Element {
   const api = useApiClient();
   const [detail, setDetail] = useState<DisciplinaryCase | null>(null);
+  const readFirst = summary.status === 'heard' && detail === null;
   return (
     <>
-      <span>
-        <strong>{summary.code}</strong> · {summary.employee.name} ·{' '}
-        {DISCIPLINARY_STATUS[summary.status]}
-        {summary.hearing_on === null ? null : ` · descargos ${formatDate(summary.hearing_on)}`}
-        {summary.decision === null ? null : ` · ${DISCIPLINARY_DECISIONS[summary.decision]}`}
-        {summary.appeal_status === 'none' ? null : ` · ${APPEAL_STATUS[summary.appeal_status]}`}
-      </span>
-      <HrActionButton
-        label="Ver el caso"
-        pendingLabel="Abriendo…"
-        ariaLabel={`Ver el caso ${summary.code}`}
-        run={async (csrfToken) => {
-          setDetail(
-            await api.post(`/v1/hr/disciplinary-cases/${summary.id}/read`, {
-              body: {},
-              csrfToken,
-              schema: disciplinaryCaseSchema,
-            }),
-          );
-        }}
-      />
-      <Steps summary={summary} detail={detail} />
-      {summary.status === 'heard' && detail === null ? (
-        <span className="text-sm text-muted-foreground">
-          Abra el caso para valorar las pruebas y decidir.
-        </span>
-      ) : null}
+      <RowActions>
+        <HrActionButton
+          label="Ver el caso"
+          pendingLabel="Abriendo…"
+          variant={readFirst ? 'primary' : 'outline'}
+          ariaLabel={`Ver el caso ${summary.code}`}
+          run={async (csrfToken) => {
+            setDetail(
+              await api.post(`/v1/hr/disciplinary-cases/${summary.id}/read`, {
+                body: {},
+                csrfToken,
+                schema: disciplinaryCaseSchema,
+              }),
+            );
+          }}
+        />
+        <Steps summary={summary} detail={detail} />
+      </RowActions>
+      {readFirst ? <HrNote>Abra el caso para valorar las pruebas y decidir.</HrNote> : null}
       {detail === null ? null : <CaseView detail={detail} />}
     </>
   );
+}
+
+const STATUS_TONE = {
+  opened: 'warning',
+  cited: 'info',
+  heard: 'warning',
+  decided: 'success',
+} as const;
+
+function caseRow(summary: DisciplinarySummary): HrRow {
+  return {
+    code: summary.code,
+    title: summary.employee.name,
+    detail: [
+      ...(summary.hearing_on === null ? [] : [`Descargos ${formatDate(summary.hearing_on)}`]),
+      ...(summary.decision === null ? [] : [DISCIPLINARY_DECISIONS[summary.decision]]),
+      ...(summary.appeal_status === 'none' ? [] : [APPEAL_STATUS[summary.appeal_status]]),
+    ].join(' · '),
+    status: <Badge tone={STATUS_TONE[summary.status]}>{DISCIPLINARY_STATUS[summary.status]}</Badge>,
+    mark: String(summary.version),
+    content: <CaseContent key={summary.version} summary={summary} />,
+  };
 }
 
 export function DisciplineAdmin(): JSX.Element {
@@ -193,21 +210,19 @@ export function DisciplineAdmin(): JSX.Element {
         title="Procesos disciplinarios"
         description="Información restringida: cada consulta del caso queda registrada."
       />
-      <HrSection id="procesos" title="Procesos">
-        <OpenCase />
+      <HrBlock id="procesos" title="Procesos" action={<OpenCase />}>
         <QueryState query={query} loadingLabel="Cargando procesos">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Procesos"
               items={data}
               empty="No hay procesos disciplinarios."
-              // Con cada paso cambia la versión: la fila se vuelve a montar y el caso abierto
-              // no queda con datos viejos.
-              keyOf={(summary) => `${summary.id}:${String(summary.version)}`}
-              render={(summary) => <CaseRow summary={summary} />}
+              keyOf={(summary) => summary.id}
+              rowOf={caseRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
       <MemoAdmin />
       <FaultCatalog />
     </div>
