@@ -16,7 +16,10 @@ export function Table({ className, scrollLabel, ...props }: TableProps): JSX.Ele
     scrollLabel === undefined ? {} : { role: 'region', 'aria-label': scrollLabel, tabIndex: 0 };
   return (
     <div className="relative w-full overflow-x-auto" {...region}>
-      <table className={cn('w-full caption-bottom text-sm tabular-nums', className)} {...props} />
+      <table
+        className={cn('arza-table w-full caption-bottom text-sm tabular-nums', className)}
+        {...props}
+      />
     </div>
   );
 }

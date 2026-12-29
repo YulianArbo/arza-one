@@ -6,7 +6,6 @@ import {
   type PartySummary,
 } from '@arza/contracts';
 import {
-  Button,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -200,11 +199,15 @@ function Results(props: { readonly q: string; readonly onPick: () => void }): JS
 function SearchTrigger(): JSX.Element {
   return (
     <DialogTrigger asChild>
-      <Button variant="outline" className="justify-start text-muted-foreground xl:w-44 2xl:w-64">
+      <button
+        type="button"
+        data-motion="look"
+        className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md border border-input bg-card px-2.5 text-muted-foreground transition-colors duration-200 hover:text-foreground xl:w-44 xl:justify-start 2xl:w-64 pointer-coarse:h-11 pointer-coarse:min-w-11 [&>svg]:size-4.5 [&>svg]:shrink-0"
+      >
         <Search aria-hidden="true" />
         <span className="sr-only xl:not-sr-only">Buscar en todo…</span>
         <kbd className="ml-auto hidden rounded-sm border px-1.5 text-xs 2xl:inline">Ctrl K</kbd>
-      </Button>
+      </button>
     </DialogTrigger>
   );
 }

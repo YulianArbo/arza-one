@@ -67,11 +67,12 @@ function CompactToggle({ compact, controls, onToggle }: CompactToggleProps): JSX
     <div className="hidden shrink-0 border-t p-2 lg:block">
       <button
         type="button"
+        data-motion="draw"
         aria-controls={controls}
         aria-expanded={!compact}
         title={label}
         onClick={onToggle}
-        className="flex w-full items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-nav font-medium text-muted-foreground hover-invert menu-wide:justify-start"
+        className="flex w-full items-center justify-center gap-2.5 rounded-lg px-3 py-2 text-nav font-medium text-muted-foreground transition-colors duration-200 hover:bg-muted hover:text-foreground menu-wide:justify-start"
       >
         <Icon aria-hidden="true" className="size-[18px] shrink-0" />
         <span className="sr-only menu-wide:not-sr-only">{label}</span>

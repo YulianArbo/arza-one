@@ -93,18 +93,19 @@ function SubmoduleLink({
   const link = (
     <Link
       href={entry.href}
+      data-motion="draw"
       aria-current={active ? 'page' : undefined}
       {...(onNavigate ? { onClick: onNavigate } : {})}
       className={cn(
-        'flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-nav text-foreground hover-invert',
-        active && 'bg-primary/10 font-medium text-primary',
+        'flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-nav text-foreground pointer-coarse:min-h-11',
+        active ? 'arza-submodule bg-muted font-semibold' : 'arza-sweep',
         collapsible && 'justify-center menu-wide:justify-start',
         entry.within !== undefined && (collapsible ? 'menu-wide:ml-3' : 'ml-3'),
       )}
     >
       <Icon
         aria-hidden="true"
-        className={cn('size-4 shrink-0', active ? 'text-primary' : 'text-muted-foreground')}
+        className={cn('size-4 shrink-0', active ? 'text-foreground' : 'text-muted-foreground')}
       />
       <span className={cn(collapsible && 'sr-only menu-wide:not-sr-only')}>{entry.label}</span>
     </Link>

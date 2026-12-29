@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapa 1 construida; las etapas 2 a 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 y 2 construidas; las etapas 3 a 8 esperan el visto bueno de la anterior.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -210,3 +210,52 @@ El diagnóstico y el plan describen el código antes de la etapa 1. Lo construid
 - El tamaño exacto en Cloudflare no se midió: su copia está en otra rama. El último dato es del 11/12/2026: 2.908,6 de 3.072 KiB.
 - Probar el toque en un celular real.
 - El propietario revisa la página y aprueba la etapa 1 para seguir con la 2.
+
+## Etapa 2: qué se hizo
+
+- **Color por ruta:** toda la plataforma toma el color del módulo según la dirección (`module-look.ts`). Avisos usa el azul de Inicio y Mi perfil, el suyo.
+- **Menú lateral:** cada módulo se llena con su color al señalarlo y queda lleno cuando está abierto. El submódulo actual lleva fondo suave y una franja. Mismos grupos, orden y permisos; sin contadores.
+- **Barra superior:** «Volver a» sale también en celular, en una segunda fila, y en Avisos y las páginas de Mi perfil.
+- **Encabezado:** franja de color con el nombre y la primera frase. El resto del texto, el saludo y la acción principal van debajo; no se quitó nada.
+- **Ventanas:** el título va en un encabezado de color que queda fijo al desplazar. El asistente, los menús y la ayuda también toman el color.
+- **Piezas comunes:** pestañas de 44 px que pueden decir cuánto falta, tablas, tarjetas, etapas y pendientes con el estilo nuevo.
+- **Piezas nuevas:** filas que se abren, franjas de avance, camino de estados, grupos de datos y marca de cambio. Por ahora solo están en Sistema de diseño; las pantallas las usan desde la etapa 3.
+- **Movimiento:** el plano azul noche corre al entrar a un módulo, no entre sus pantallas ni al actualizar datos.
+- **Campos:** 16 px en celular, para que el iPhone no acerque la pantalla.
+
+Ningún formulario cambió de campos, obligatorios, validaciones ni envío. Los números de las pestañas y las listas de cada módulo llegan en su etapa.
+
+**Diferencias con el plan:** los estilos están juntos en `styles/surfaces.css`. La entrada se resolvió con estilos, sin `entrance.tsx`, y `expandable-row.tsx` quedó como `expandable-list.tsx`. `hover-invert` sigue en el código porque el portal lo usa hasta la etapa 8; dentro de la plataforma ya toma el color del módulo. Se tocó `report-history.tsx` porque su tabla no se podía recorrer con teclado en celular.
+
+### Cómo probarla
+
+1. Entre a la plataforma y pase el cursor por el menú: cada módulo muestra su color.
+2. Abra Compras y luego Solicitudes: el color se mantiene y aparece «Volver a Compras».
+3. En el celular, abra Mi perfil y Sesiones activas: «Volver a Mi perfil» queda debajo del logo.
+4. Abra una ventana larga, por ejemplo Sitio web, Noticias, «Nueva noticia», y desplácela: el título no se mueve. Ciérrela sin guardar.
+5. En Sistema de diseño, busque «Piezas de la estructura»: abra una fila, cambie de pestaña y pulse «Avanzar el ejemplo». Son datos de muestra.
+6. Repita en claro y oscuro. Abra la vitrina y el portal: deben verse igual que antes.
+
+### Verificación
+
+| Qué                                            | Resultado                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitrina y acceso                               | Sin diferencias en 319 enlaces y botones de siete páginas, en claro y oscuro, a 390 y 1440 px, frente a la versión anterior a la etapa 1                                                                                                                                                                         |
+| Portal                                         | No toma el estilo; sus pruebas de navegador pasaron. No se comparó imagen por imagen                                                                                                                                                                                                                             |
+| Accesibilidad (axe)                            | Sin violaciones en claro y oscuro, también con filas abiertas y tarjetas señaladas                                                                                                                                                                                                                               |
+| «Volver a»                                     | Una prueba revisa todas las pantallas internas; en el navegador se comprobaron tres, a 390 y 1440 px                                                                                                                                                                                                             |
+| Capturas                                       | Inicio, Compras, Sesiones, Avisos, Sistema de diseño, menú y ventana; 390 y 1440 px, claro y oscuro, en Chromium y WebKit; sin desborde                                                                                                                                                                          |
+| Pruebas en navegador                           | Corrida completa: 496 de 498. Las 2 fallas eran la tabla del historial de descargas en celular; se corrigió y se repitieron 49 pruebas relacionadas. Después solo cambió el texto que lee el lector de pantalla en las pestañas, y sus pruebas pasaron. La suite completa sobre la versión final la corre GitHub |
+| WebKit                                         | Pruebas de estructura, ventanas y botones en verde                                                                                                                                                                                                                                                               |
+| Pruebas de `packages/ui`                       | 88 en verde, con la cobertura exigida                                                                                                                                                                                                                                                                            |
+| Pruebas de la web                              | 1.359 en verde, con la cobertura exigida                                                                                                                                                                                                                                                                         |
+| Tipos, límites entre módulos, formato y ESLint | En verde; ESLint solo sobre los archivos cambiados. `knip` solo señala archivos locales del propietario, que no entran en la solicitud                                                                                                                                                                           |
+| Tamaño comprimido de la web                    | Navegador: de 1.918 a 1.979 KiB (+61). Servidor: de 3.253 a 3.269 KiB (+16)                                                                                                                                                                                                                                      |
+
+**No se corrió en este equipo:** `pnpm check` de una sola vez ni las pruebas de integración de la API, que no cambió. Los hace GitHub en la solicitud.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare sigue sin medirse. El último dato es del 11/12/2026: 2.908,6 de 3.072 KiB, y las dos etapas han sumado al servidor. Conviene medirlo antes de fusionar.
+- Probar el toque en un celular real.
+- El propietario revisa y aprueba la etapa 2 para seguir con la 3.

@@ -30,7 +30,11 @@ function HistoryTables({ history }: { readonly history: ReportDownloadsResponse 
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm">Se ha descargado {times(history.total)}.</p>
-      <SimpleTable headers={['Persona', 'Veces', 'Última descarga']} caption="Por persona">
+      <SimpleTable
+        headers={['Persona', 'Veces', 'Última descarga']}
+        caption="Por persona"
+        scrollLabel="Descargas por persona"
+      >
         {history.by_person.map((entry) => (
           <TableRow key={`${entry.person}-${entry.last_at}`}>
             <TableCell>{entry.person}</TableCell>
@@ -40,6 +44,7 @@ function HistoryTables({ history }: { readonly history: ReportDownloadsResponse 
         ))}
       </SimpleTable>
       <SimpleTable
+        scrollLabel="Cada descarga"
         headers={['Fecha', 'Persona', 'Archivo', 'Filtros', 'Filas']}
         caption="Descargas más recientes"
       >

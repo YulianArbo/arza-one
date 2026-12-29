@@ -11,6 +11,7 @@
 @import './modules.css';
 @import './button.css';
 @import './icon-motion.css';
+@import './surfaces.css';
 
 :root {
   color-scheme: light dark;

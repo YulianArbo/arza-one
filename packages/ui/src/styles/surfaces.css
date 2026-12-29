@@ -1,0 +1,534 @@
+/*
+ * Superficies del estilo «Franja»: menú, encabezado, pestañas, filas, tablas, tarjetas y ventanas.
+ * Igual que el botón, solo existen dentro de [data-module]; la vitrina y el portal no cambian.
+ */
+
+/* Barrido común: el color del módulo entra inclinado y el texto pasa al color de contraste. */
+[data-module] .arza-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.25s 0.06s;
+
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -2px -30px;
+    background-color: var(--module);
+    transform: translateX(-115%) skewX(-13deg);
+    transition: transform 0.42s var(--ease-sweep);
+  }
+
+  &:is(
+    [aria-current],
+    [aria-selected='true'],
+    [aria-expanded='true'],
+    [data-highlighted],
+    [data-run]
+  ) {
+    background-color: transparent;
+    color: var(--module-foreground);
+
+    &::after {
+      transform: translateX(0) skewX(-13deg);
+    }
+
+    & :not(.arza-badge, .arza-badge *) {
+      color: inherit;
+    }
+
+    &:focus-visible {
+      outline-color: currentcolor;
+      outline-offset: -4px;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-module] .arza-sweep:hover:not(:disabled, [data-disabled]) {
+    background-color: transparent;
+    color: var(--module-foreground);
+
+    &::after {
+      transform: translateX(0) skewX(-13deg);
+    }
+
+    & :not(.arza-badge, .arza-badge *) {
+      color: inherit;
+    }
+
+    &:focus-visible {
+      outline-color: currentcolor;
+      outline-offset: -4px;
+    }
+  }
+
+  /* Las tarjetas de cifras se llenan con el color del módulo en vez de invertirse. */
+  [data-module] .hover-invert:hover {
+    border-color: var(--module);
+    background-color: var(--module);
+    color: var(--module-foreground);
+
+    & :not(.arza-badge, .arza-badge *) {
+      color: inherit;
+    }
+
+    & svg path[stroke] {
+      stroke: currentcolor;
+    }
+
+    & svg path[opacity] {
+      fill: currentcolor;
+    }
+  }
+}
+
+/* La etiqueta de estado conserva su color y su contraste sobre cualquier relleno. */
+[data-module] :is(.arza-sweep, .hover-invert, tbody tr) .arza-badge {
+  background-color: color-mix(in srgb, currentcolor 12%, var(--card));
+}
+
+/* Submódulo actual: el módulo abierto ya va relleno; este lleva fondo suave y su franja. */
+[data-module] .arza-submodule {
+  position: relative;
+  overflow: hidden;
+
+  &[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 6px auto 6px 3px;
+    width: 3px;
+    background-color: var(--module);
+    transform: skewX(-13deg);
+  }
+}
+
+/* Página: márgenes de 16, 24 y 40 px; el encabezado de color llega hasta los bordes. */
+.arza-main {
+  --page-x: 1rem;
+  --page-top: 1rem;
+
+  @media (min-width: 40rem) {
+    --page-x: 1.5rem;
+    --page-top: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    --page-x: 2.5rem;
+  }
+}
+
+[data-module] .arza-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: 1rem 1.25rem;
+  align-items: center;
+  border-radius: var(--radius-xl);
+  background-color: var(--module);
+  color: var(--module-foreground);
+  padding: clamp(1.25rem, 2.6vw, 2rem) 1.5rem;
+
+  &.arza-band-media {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* La inclinación del logo, en el tono del texto. */
+  &::before {
+    z-index: -1;
+    inset: -2px 6% -2px auto;
+    width: clamp(5rem, 15vw, 11.875rem);
+    background-color: currentcolor;
+    opacity: 0.12;
+    transform: skewX(-20deg);
+  }
+
+  /* Plano azul noche que se retira al entrar a un módulo. */
+  &::after {
+    z-index: 3;
+    inset: -2px -8rem;
+    background-color: var(--night);
+    transform: translateX(-112%) skewX(-13deg);
+    visibility: hidden;
+  }
+
+  & .arza-badge {
+    background-color: var(--night);
+    color: var(--on-color);
+  }
+
+  & :focus-visible {
+    outline-color: currentcolor;
+  }
+}
+
+/* A todo el ancho cuando es lo primero de la página; el sobrante de una pantalla muy ancha se
+   cubre con la sombra, recortada por arriba y por abajo. */
+.arza-main > .arza-page-header:first-child > .arza-band,
+.arza-main > :first-child > .arza-page-header:first-child > .arza-band {
+  overflow: visible;
+  margin: calc(-1 * var(--page-top)) calc(-1 * var(--page-x)) 0;
+  padding-inline: var(--page-x);
+  border-radius: 0;
+  box-shadow: 0 0 0 100vmax var(--module);
+  clip-path: inset(0 -100vmax);
+}
+
+/* Pestañas de 44 px. */
+[data-module] .arza-tabs {
+  gap: 0.375rem;
+  padding-block: 0.25rem 0.625rem;
+  scrollbar-width: none;
+
+  & .arza-tab {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    margin: 0;
+    padding: 0 1rem;
+    border: 0;
+    border-radius: var(--radius-button);
+    font-weight: 600;
+
+    &:focus-visible {
+      outline-offset: -4px;
+    }
+  }
+}
+
+/* Tablas: encabezado de fondo suave y la fila señalada se llena. */
+[data-module] .arza-table {
+  & thead th {
+    background-color: var(--muted);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  & tbody tr {
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    & tbody tr:hover {
+      background-color: var(--module);
+      color: var(--module-foreground);
+
+      /* Botones, campos y etiquetas conservan su propio fondo, y por eso su color. */
+      &
+        :is(td, th, a, span, p, strong, code, time, small, svg, ul, li, div):not(
+          .arza-button,
+          .arza-button *,
+          .arza-badge,
+          .arza-badge *,
+          [role='dialog'] *
+        ) {
+        color: inherit;
+      }
+
+      & :focus-visible:not(.arza-button, input, select, textarea) {
+        outline-color: currentcolor;
+      }
+    }
+  }
+}
+
+/* Tarjetas: 24 px de relleno, 16 px en celular. */
+[data-module] {
+  & .arza-card-header {
+    padding: 1rem 1rem 0.5rem;
+  }
+
+  & .arza-card-content {
+    padding: 0.5rem 1rem 1rem;
+
+    &:first-child {
+      padding-top: 1rem;
+    }
+  }
+
+  & .arza-highlight {
+    padding: 1rem;
+  }
+
+  @media (min-width: 40rem) {
+    & .arza-card-header {
+      padding: 1.5rem 1.5rem 0.5rem;
+    }
+
+    & .arza-card-content {
+      padding: 0.5rem 1.5rem 1.5rem;
+
+      &:first-child {
+        padding-top: 1.5rem;
+      }
+    }
+
+    & .arza-highlight {
+      padding: 1.5rem;
+    }
+  }
+}
+
+/* Ventanas: el título va en un encabezado del color del módulo que queda fijo al desplazar. */
+[data-module].arza-dialog {
+  --dialog-pad: 1.25rem;
+
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  animation: arza-dialog 0.36s var(--ease-settle);
+
+  &.arza-dialog-scroll,
+  & .arza-dialog-body {
+    padding: var(--dialog-pad);
+    scroll-padding-top: 5rem;
+
+    /* El encabezado trae su propio relleno; sin este, al desplazar queda contra el borde. */
+    &:has(.arza-dialog-title:not(.sr-only)) {
+      padding-top: 0;
+    }
+  }
+
+  &.arza-dialog-scroll {
+    overflow-y: auto;
+  }
+
+  /* En una cuadrícula el título no podría quedarse fijo: su celda lo detiene. */
+  &.arza-dialog-scroll,
+  & .arza-dialog-body.grid {
+    display: flex;
+    flex-direction: column;
+
+    & > * {
+      flex-shrink: 0;
+    }
+  }
+
+  & .arza-dialog-header {
+    display: contents;
+  }
+
+  & .arza-dialog-title:not(.sr-only) {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    isolation: isolate;
+    overflow: hidden;
+    /* Primero aunque la ventana traiga antes otra cosa, como la barra para mover el chat. */
+    order: -1;
+    flex-shrink: 0;
+    margin-inline: calc(-1 * var(--dialog-pad));
+    padding: 1.125rem 3.75rem 1.125rem var(--dialog-pad);
+    background-color: var(--module);
+    color: var(--module-foreground);
+    line-height: 1.25;
+
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -2px 14% -2px auto;
+      width: 4.375rem;
+      background-color: currentcolor;
+      opacity: 0.12;
+      transform: skewX(-20deg);
+    }
+  }
+
+  & > .arza-dialog-close {
+    z-index: 3;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-button);
+    background-color: transparent;
+    color: var(--module-foreground);
+
+    &:focus-visible {
+      outline-color: currentcolor;
+      outline-offset: -4px;
+    }
+  }
+}
+
+@media (min-width: 40rem) {
+  [data-module].arza-dialog {
+    --dialog-pad: 1.5rem;
+  }
+}
+
+/* Franjas de avance. */
+.arza-strips {
+  display: grid;
+  gap: 0.25rem;
+  margin-inline: 0.25rem;
+
+  & > span {
+    position: relative;
+    overflow: hidden;
+    height: 1.5rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background-color: var(--muted);
+    transform: skewX(-13deg);
+  }
+
+  & > span:not([data-strip='empty'])::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background-color: var(--module);
+    transform-origin: left;
+    animation: arza-strip 0.45s calc(0.15s + var(--strip) * 45ms) var(--ease-sweep) backwards;
+  }
+
+  & > span[data-strip='review']::after {
+    background-color: var(--action);
+  }
+
+  & > span[data-strip='skipped']::after {
+    background-color: var(--muted-foreground);
+    opacity: 0.45;
+  }
+}
+
+/* Contenido que se descubre, entrada de derecha a izquierda y marca de lo que cambió. */
+.arza-reveal {
+  animation: arza-reveal 0.42s var(--ease-sweep);
+}
+
+.arza-change-mark {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -2px -20px;
+    background-color: var(--module);
+    animation: arza-mark 0.8s var(--ease-sweep) both;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-entering='module'] .arza-band {
+    &::after {
+      visibility: visible;
+      animation: arza-cover 0.95s var(--ease-sweep) both;
+    }
+
+    &::before {
+      animation: arza-band-stripe 1s 0.35s var(--ease-sweep) backwards;
+    }
+  }
+
+  .arza-main > :not(.arza-page-header, :has(> .arza-page-header)),
+  .arza-main > :has(> .arza-page-header) > :not(.arza-page-header),
+  [data-module] .arza-slides > * {
+    animation: arza-slide 0.55s var(--ease-settle) backwards;
+
+    &:nth-child(3) {
+      animation-delay: 55ms;
+    }
+    &:nth-child(4) {
+      animation-delay: 110ms;
+    }
+    &:nth-child(5) {
+      animation-delay: 165ms;
+    }
+    &:nth-child(n + 6) {
+      animation-delay: 220ms;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arza-change-mark {
+    display: none;
+  }
+
+  .arza-strips > span::after {
+    animation-delay: 0s !important;
+  }
+}
+
+/* En celular los campos van a 16 px para que el iPhone no acerque la pantalla. */
+@media (max-width: 47.99rem) {
+  [data-module] :is(input:not([type='checkbox'], [type='radio'], [type='file']), select, textarea) {
+    font-size: 1rem;
+  }
+
+  /* La barra superior tiene una fila más cuando muestra «Volver a». */
+  html:has(.arza-back) {
+    scroll-padding-top: 8rem;
+  }
+}
+
+@keyframes arza-cover {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-112%) skewX(-13deg);
+  }
+}
+@keyframes arza-band-stripe {
+  from {
+    transform: translateX(320px) skewX(-20deg);
+  }
+}
+@keyframes arza-slide {
+  from {
+    transform: translateX(36px);
+    opacity: 0.3;
+  }
+}
+@keyframes arza-dialog {
+  from {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+@keyframes arza-strip {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes arza-reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes arza-mark {
+  from {
+    transform: translateX(-112%) skewX(-13deg);
+  }
+  45%,
+  55% {
+    transform: translateX(0) skewX(-13deg);
+  }
+  to {
+    transform: translateX(112%) skewX(-13deg);
+  }
+}

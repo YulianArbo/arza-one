@@ -277,13 +277,21 @@ export function isActive(item: NavigationItem, pathname: string): boolean {
   return pathname === href || (item.slug !== '' && pathname.startsWith(`${href}/`));
 }
 
-/** Módulo de una página interna, para el enlace «Volver a [módulo]». En el módulo, ninguno. */
-export function parentModuleFor(pathname: string): NavigationItem | undefined {
+/** Mi perfil se abre desde el menú del usuario, no desde el lateral. */
+const PROFILE: Crumb = { href: `${APP_HOME}/perfil`, label: 'Mi perfil' };
+
+/**
+ * Pantalla principal a la que lleva «Volver a». En la principal de un módulo, ninguna; lo que no
+ * está en el menú, como los avisos, vuelve a Inicio.
+ */
+export function parentModuleFor(pathname: string): Crumb | undefined {
   const [, , slug, ...rest] = pathname.split('/');
-  if (!slug || rest.filter(Boolean).length === 0) {
-    return undefined;
-  }
-  return findNavigationItem(slug);
+  if (!slug) return undefined;
+  const inner = rest.some(Boolean);
+  const item = findNavigationItem(slug);
+  const main = slug === 'perfil' ? PROFILE : item && crumbOf(item);
+  if (main === undefined) return { href: APP_HOME, label: 'Inicio' };
+  return inner ? main : undefined;
 }
 
 /** Un paso de la ruta de navegación. */

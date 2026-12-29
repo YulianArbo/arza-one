@@ -5,13 +5,14 @@ import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 import type { ComponentProps, JSX } from 'react';
 
 import { cn } from '../lib/cn.js';
+import { useModuleScope } from '../lib/module-scope.js';
 
 export const DropdownMenu = DropdownMenuPrimitive.Root;
 export const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 export const DropdownMenuRadioGroup = DropdownMenuPrimitive.RadioGroup;
 
 const ITEM_CLASSES =
-  'relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-60 [&_svg]:size-4';
+  'arza-sweep relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none focus:bg-accent focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-60 [&_svg]:size-4';
 
 /**
  * Menú desplegable accesible: se abre con Enter o flechas y se recorre con el teclado. Si no cabe
@@ -23,9 +24,11 @@ export function DropdownMenuContent({
   collisionPadding = 8,
   ...props
 }: ComponentProps<typeof DropdownMenuPrimitive.Content>): JSX.Element {
+  const scope = useModuleScope();
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.Content
+        data-module={scope?.module}
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(

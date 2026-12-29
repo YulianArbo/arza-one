@@ -1,13 +1,16 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapa 1, 29/12/2026 (Claude Code).** Rama `feat/botones-franja-e1`, solicitud en borrador. Para quien continúe:
+**Botones «Franja», etapas 1 y 2, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1` y `feat/botones-franja-e2` (sale de la anterior), solicitudes en borrador. Para quien continúe:
 
-1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). La vitrina no lo usa: no la envuelva.
+1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina y el portal no lo usan: no los envuelva.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
 3. Use `pending`, `done` y `failed`, no solo `disabled`: así se distingue «trabajando» de «deshabilitado».
-4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hace `AlertDialog`; en la etapa 2 faltan `Dialog`, `Sheet`, los menús y la ayuda.
+4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hacen todas las piezas de `@arza/ui` que se abren encima.
 5. Los colores van en `packages/ui/src/styles/modules.css`; `contrast.test.ts` revisa los pares de cada módulo.
 6. Mida la web en cada etapa: queda poco margen en la copia de Cloudflare.
+7. Las superficies están en `packages/ui/src/styles/surfaces.css`. `arza-sweep` es el barrido común; un botón dentro del marco pierde `absolute` porque su estilo manda sobre las utilidades.
+8. Piezas para las fichas: `ExpandableList`, `ProgressStrips`, `ProgressPath`, `FactGroups`, `ChangeMark` y `pending` en `SectionTabs`. Hay ejemplos en Sistema de diseño.
+9. Una tabla ancha necesita `scrollLabel`: sin él no se recorre con teclado y axe falla a 390 px.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 

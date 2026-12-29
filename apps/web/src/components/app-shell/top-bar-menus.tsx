@@ -56,10 +56,13 @@ function UserButton({
   const me = useMe().data;
   const photo = useImageUrl(me?.has_photo === true ? MY_PHOTO_PATH : null);
   return (
-    <Button
+    <button
+      type="button"
       {...trigger}
-      variant="ghost"
-      className={cn('h-10 gap-2 rounded-full border px-1', compact ? null : 'xl:pr-3')}
+      className={cn(
+        'inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full border px-1 text-sm font-medium whitespace-nowrap text-foreground transition-colors duration-200 hover:bg-accent',
+        compact ? null : 'xl:pr-3',
+      )}
     >
       {/* El nombre accesible incluye el texto visible (WCAG 2.5.3, etiqueta en el nombre). */}
       <span className="sr-only">Menú del usuario</span>
@@ -75,7 +78,7 @@ function UserButton({
         <span className="truncate text-[13px] font-medium">{name}</span>
         <span className="truncate text-[11px] font-normal text-muted-foreground">{email}</span>
       </span>
-    </Button>
+    </button>
   );
 }
 

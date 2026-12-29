@@ -5,6 +5,7 @@ import { Dialog as SheetPrimitive } from 'radix-ui';
 import type { ComponentProps, JSX } from 'react';
 
 import { cn } from '../lib/cn.js';
+import { useModuleScope } from '../lib/module-scope.js';
 import { DialogOverlay } from './dialog.js';
 
 export const Sheet = SheetPrimitive.Root;
@@ -18,10 +19,12 @@ export function SheetContent({
   children,
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content>): JSX.Element {
+  const scope = useModuleScope();
   return (
     <SheetPrimitive.Portal>
       <DialogOverlay />
       <SheetPrimitive.Content
+        data-module={scope?.module}
         className={cn(
           'fixed inset-y-0 left-0 z-50 flex h-full w-72 max-w-[85vw] flex-col shadow-md',
           className,
