@@ -1,5 +1,5 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Documentos de B18: el explorador de expedientes y la ficha del documento sin violaciones de
 // accesibilidad WCAG 2.2 AA en modo claro y oscuro, y quien no tiene permiso.
@@ -99,8 +99,10 @@ for (const theme of ['light', 'dark'] as const) {
       await useTheme(page, theme);
       await mockApi(page, DOCUMENTS_API);
       await page.goto('/app/documentos');
-      await expect(page.getByRole('link', { name: 'PR-SGC-001' })).toBeVisible();
+      await page.getByRole('button', { name: /PR-SGC-001/u }).click();
+      await expect(page.getByRole('link', { name: 'Abrir el documento' })).toBeVisible();
       expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
 
@@ -110,6 +112,9 @@ for (const theme of ['light', 'dark'] as const) {
       await page.goto(`/app/documentos/${DOCUMENT}`);
       await expect(page.getByText('Convirtiendo a PDF…')).toBeVisible();
       expect(await accessibilityViolations(page)).toEqual([]);
+      await page.getByRole('tab', { name: 'Versiones' }).click();
+      expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
   });

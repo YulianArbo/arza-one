@@ -10,7 +10,7 @@ import {
   RETURNED_ASSIGNMENT,
 } from '../src/features/assets/asset-fixtures';
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Activos (B34): inventario, mantenimientos y sus formularios, sin violaciones de accesibilidad
 // WCAG 2.2 AA en modo claro y oscuro. Datos ficticios.
@@ -53,6 +53,9 @@ for (const theme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: screen.dialog, exact: true }).click();
         await expect(page.getByRole('dialog')).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await page.keyboard.press('Escape');
+        await expect(page.getByRole('dialog')).toBeHidden();
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

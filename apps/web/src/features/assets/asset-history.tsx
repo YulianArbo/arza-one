@@ -7,9 +7,9 @@ import {
   type AssetAssignment,
   type AssetMaintenance,
 } from '@arza/contracts';
-import { SimpleTable } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { RecordTable, plainRow } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
@@ -22,7 +22,7 @@ export function AssetHistory({ assetId }: { readonly assetId: string }): JSX.Ele
   return (
     <QueryState query={detail} loadingLabel="Cargando historial">
       {(result) => (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <AssignmentHistory rows={result.assignments} />
           <MaintenanceHistory rows={result.maintenance} />
         </div>
@@ -39,21 +39,40 @@ function assignmentNote(row: AssetAssignment): string {
   return row.record_code ?? '';
 }
 
+const ASSIGNMENT_HEADERS = ['Responsable', 'Entrega', 'Estado', 'Detalle'];
+const MAINTENANCE_HEADERS = ['Tipo', 'Programado', 'Hecho', 'Costo'];
+
+function assignmentCells(row: AssetAssignment): readonly string[] {
+  return [
+    row.holder.name,
+    formatDate(row.assigned_on),
+    ASSIGNMENT_STATUS[row.status],
+    assignmentNote(row),
+  ];
+}
+
+function maintenanceCells(row: AssetMaintenance): readonly string[] {
+  return [
+    MAINTENANCE_KINDS[row.kind],
+    formatDate(row.scheduled_on),
+    row.done_on === null ? 'Pendiente' : formatDate(row.done_on),
+    row.cost === null ? '—' : formatPesos(row.cost),
+  ];
+}
+
 function AssignmentHistory({ rows }: { readonly rows: readonly AssetAssignment[] }): JSX.Element {
   if (rows.length === 0) {
     return <p className="text-sm text-muted-foreground">Sin asignaciones registradas.</p>;
   }
   return (
-    <SimpleTable headers={['Responsable', 'Entrega', 'Estado', 'Detalle']} caption="Asignaciones">
-      {rows.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2">{row.holder.name}</td>
-          <td className="p-2">{formatDate(row.assigned_on)}</td>
-          <td className="p-2">{ASSIGNMENT_STATUS[row.status]}</td>
-          <td className="p-2">{assignmentNote(row)}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Asignaciones"
+      headers={ASSIGNMENT_HEADERS}
+      items={rows}
+      keyOf={(row) => row.id}
+      cellsOf={assignmentCells}
+      rowOf={(row) => plainRow(ASSIGNMENT_HEADERS, assignmentCells(row))}
+    />
   );
 }
 
@@ -62,15 +81,13 @@ function MaintenanceHistory({ rows }: { readonly rows: readonly AssetMaintenance
     return <p className="text-sm text-muted-foreground">Sin mantenimientos registrados.</p>;
   }
   return (
-    <SimpleTable headers={['Tipo', 'Programado', 'Hecho', 'Costo']} caption="Mantenimientos">
-      {rows.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2">{MAINTENANCE_KINDS[row.kind]}</td>
-          <td className="p-2">{formatDate(row.scheduled_on)}</td>
-          <td className="p-2">{row.done_on === null ? 'Pendiente' : formatDate(row.done_on)}</td>
-          <td className="p-2">{row.cost === null ? '—' : formatPesos(row.cost)}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Mantenimientos"
+      headers={MAINTENANCE_HEADERS}
+      items={rows}
+      keyOf={(row) => row.id}
+      cellsOf={maintenanceCells}
+      rowOf={(row) => plainRow(MAINTENANCE_HEADERS, maintenanceCells(row))}
+    />
   );
 }

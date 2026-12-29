@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GlobalSearch } from '../../components/app-shell/global-search';
 import { DOCUMENT_ID, READER, documentOf, serveDocuments } from '../../test-support/doc-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import {
   ITEM_ID,
@@ -55,7 +56,9 @@ function showProposal(permissions: object, proposal: object, extra = {}) {
 describe('ficha de la propuesta: revisión de Calidad', () => {
   it('conserva un documento con su motivo, que es obligatorio', async () => {
     const sent = showProposal(RETENTION_QUALITY, proposalOf());
+    await openRow('PR-SGC-002');
     expect(await screen.findByText('Valor histórico', { exact: false })).toBeVisible();
+    await openRow('DOC-2015-0001');
     await userEvent.click(screen.getByRole('button', { name: 'Conservar DOC-2015-0001' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Conservar' }));
@@ -82,9 +85,12 @@ describe('ficha de la propuesta: revisión de Calidad', () => {
       expect(sent.some((r) => r.path.endsWith('/actions/send'))).toBe(true);
     });
   });
+});
 
+describe('ficha de la propuesta: cambiar la decisión', () => {
   it('vuelve a eliminar un documento que se iba a conservar', async () => {
     const sent = showProposal(RETENTION_QUALITY, proposalOf());
+    await openRow('PR-SGC-002');
     await userEvent.click(await screen.findByRole('button', { name: 'Volver a eliminar' }));
     await vi.waitFor(() => {
       expect(sent.find((r) => r.method === 'PUT')?.body).toEqual({

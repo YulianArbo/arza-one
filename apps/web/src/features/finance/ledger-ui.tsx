@@ -126,8 +126,12 @@ export function LedgerChoice(props: {
 /** Botón de una acción sobre un registro (aprobar, cerrar), con su error. */
 export function ActionButton(props: {
   readonly label: string;
+  /** Verbo del ícono, cuando el texto solo no lo dice («Cerrar» un registro, no una ventana). */
+  readonly iconFor?: string;
   readonly pendingLabel: string;
   readonly ariaLabel: string;
+  /** «primary» para la acción que sigue; las demás quedan secundarias. */
+  readonly variant?: 'primary' | 'outline';
   readonly run: (csrfToken: string) => Promise<unknown>;
 }): JSX.Element {
   const [done, setDone] = useState(false);
@@ -138,13 +142,13 @@ export function ActionButton(props: {
     },
   );
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1 sm:items-start">
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant={props.variant ?? 'outline'}
         aria-label={props.ariaLabel}
-        action={props.label}
+        action={props.iconFor ?? props.label}
         pending={action.pending}
         done={done}
         failed={action.error !== null}
@@ -153,7 +157,7 @@ export function ActionButton(props: {
           action.execute(undefined);
         }}
       >
-        {action.pending ? null : <ActionIcon label={props.label} />}
+        {action.pending ? null : <ActionIcon label={props.iconFor ?? props.label} />}
         {action.pending ? props.pendingLabel : props.label}
       </Button>
       {action.error === null ? null : <FormError error={action.error} />}

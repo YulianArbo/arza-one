@@ -1,19 +1,21 @@
 'use client';
 
 import { travelRequestListResponseSchema, type TravelRequest } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Plane } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
-import { TRAVEL_STATUS_LABELS } from './labels';
+import { TRAVEL_STATUS_LABELS, TRAVEL_TONES } from './labels';
 import { PurchaseButton, RejectForm, usePurchaseQuery } from './purchase-ui';
 import { TravelForm } from './travel-form';
 import { ExpenseTable, TravelLegalization, balanceText } from './travel-legalization';
@@ -32,7 +34,7 @@ export function TravelPanel(): JSX.Element {
   const path = all ? '/v1/travel-requests' : '/v1/travel-requests/mine';
   const travels = usePurchaseQuery(path, travelRequestListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Viajes y legalizaciones"
         description={all ? DESCRIPTIONS.all : DESCRIPTIONS.mine}
@@ -62,47 +64,77 @@ export function TravelPanel(): JSX.Element {
   );
 }
 
-function TravelTable({ travels }: { readonly travels: readonly TravelRequest[] }): JSX.Element {
-  return (
-    <SimpleTable
-      headers={['Código', 'Viajero', 'Destino', 'Fechas', 'Anticipo', 'Estado', '']}
-      caption="Viajes"
-    >
-      {travels.map((travel) => (
-        <tr key={travel.id}>
-          <td className="p-2 font-medium">{travel.code}</td>
-          <td className="p-2">{travel.traveler.name}</td>
-          <td className="p-2">
-            {travel.destination}
-            <span className="block text-xs text-muted-foreground">{travel.purpose}</span>
-          </td>
-          <td className="p-2">
-            {formatDate(travel.starts_on)} a {formatDate(travel.ends_on)}
-          </td>
-          <td className="p-2">{formatPesos(travel.advance_amount)}</td>
-          <td className="p-2">
-            <TravelState travel={travel} />
-          </td>
-          <td className="p-2">
-            <TravelActions travel={travel} />
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
-  );
+function TravelStatusBadge({ travel }: { readonly travel: TravelRequest }): JSX.Element {
+  return <Badge tone={TRAVEL_TONES[travel.status]}>{TRAVEL_STATUS_LABELS[travel.status]}</Badge>;
 }
 
-function TravelState({ travel }: { readonly travel: TravelRequest }): JSX.Element {
-  return (
-    <>
-      <Badge>{TRAVEL_STATUS_LABELS[travel.status]}</Badge>
+function travelDates(travel: TravelRequest): string {
+  return `${formatDate(travel.starts_on)} a ${formatDate(travel.ends_on)}`;
+}
+
+function travelCells(travel: TravelRequest): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="font-medium">
+      {travel.code}
+    </span>,
+    travel.traveler.name,
+    <div key="destino">
+      {travel.destination}
+      <span className="block text-xs text-muted-foreground">{travel.purpose}</span>
+    </div>,
+    travelDates(travel),
+    formatPesos(travel.advance_amount),
+    <div key="estado">
+      <TravelStatusBadge travel={travel} />
       {travel.decision_note === null ? null : (
         <span className="block text-xs text-muted-foreground">{travel.decision_note}</span>
       )}
       {travel.status === 'legalized' ? (
         <span className="block text-xs text-muted-foreground">{balanceText(travel.balance)}</span>
       ) : null}
-    </>
+    </div>,
+    <TravelActions key="acciones" travel={travel} />,
+  ];
+}
+
+function travelRow(travel: TravelRequest): HrRow {
+  const note = travel.decision_note;
+  return {
+    code: travel.code,
+    title: travel.destination,
+    detail: `${travel.traveler.name} · ${travelDates(travel)}`,
+    status: <TravelStatusBadge travel={travel} />,
+    mark: travel.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Motivo', value: travel.purpose },
+            { label: 'Anticipo', value: formatPesos(travel.advance_amount) },
+            ...(note === null ? [] : [{ label: 'Nota de la decisión', value: note }]),
+            ...(travel.status === 'legalized'
+              ? [{ label: 'Saldo', value: balanceText(travel.balance) }]
+              : []),
+          ]}
+        />
+        <RowActions>
+          <TravelActions travel={travel} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
+function TravelTable({ travels }: { readonly travels: readonly TravelRequest[] }): JSX.Element {
+  return (
+    <RecordTable
+      label="Viajes"
+      headers={['Código', 'Viajero', 'Destino', 'Fechas', 'Anticipo', 'Estado', '']}
+      items={travels}
+      keyOf={(travel) => travel.id}
+      cellsOf={travelCells}
+      rowOf={travelRow}
+    />
   );
 }
 
@@ -113,6 +145,7 @@ function TravelActions({ travel }: { readonly travel: TravelRequest }): JSX.Elem
     return (
       <PurchaseButton
         label="Enviar a aprobación"
+        variant="primary"
         pendingLabel="Enviando…"
         ariaLabel={`Enviar a aprobación el viaje ${travel.code}`}
         run={(csrfToken) =>
@@ -140,7 +173,7 @@ function LegalizeDialog({ travel }: { readonly travel: TravelRequest }): JSX.Ele
       triggerAriaLabel={`Legalizar viaje ${travel.code}`}
       title={`Legalizar el viaje ${travel.code}`}
       description="Registre cada gasto con su soporte. Se legaliza desde el día de salida."
-      variant="outline"
+      size="sm"
     >
       {(close) => <TravelLegalization travel={travel} onDone={close} />}
     </RecordDialog>
@@ -171,6 +204,7 @@ function TravelDecision({ travel }: { readonly travel: TravelRequest }): JSX.Ele
     <div className="flex flex-wrap gap-2">
       <PurchaseButton
         label="Aprobar"
+        variant="primary"
         pendingLabel="Aprobando…"
         ariaLabel={`Aprobar el viaje ${travel.code}`}
         run={(csrfToken) =>

@@ -100,7 +100,7 @@ function Problems({ problems }: { readonly problems: readonly string[] }): JSX.E
   return (
     <ul
       role="alert"
-      className="list-disc rounded-md border border-destructive p-3 pl-8 text-sm text-destructive"
+      className="list-disc rounded-xl border border-destructive p-3 pl-8 text-sm text-destructive"
     >
       {problems.map((problem) => (
         <li key={problem}>{problem}</li>

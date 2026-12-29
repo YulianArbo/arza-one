@@ -9,7 +9,7 @@ import {
 } from '../src/features/purchases/purchase-fixtures';
 import { apiError, fulfillJson, mockApi, mockSession, type ApiRoutes } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Compras, proveedores y viajes (B33): cada pantalla y su formulario principal, sin violaciones de
 // accesibilidad WCAG 2.2 AA en modo claro y oscuro. Datos ficticios.
@@ -56,7 +56,10 @@ for (const theme of ['light', 'dark'] as const) {
           await page.getByRole('button', { name: screen.dialog, exact: true }).click();
           await expect(page.getByRole('dialog')).toBeVisible();
           expect(await accessibilityViolations(page)).toEqual([]);
+          await page.keyboard.press('Escape');
+          await expect(page.getByRole('dialog')).toBeHidden();
         }
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }
@@ -70,15 +73,19 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await accessibilityViolations(page)).toEqual([]);
       expect(consoleErrors).toEqual([]);
     });
+  });
+}
 
-    test('el menú lleva a Compras', async ({ page }) => {
-      await useTheme(page, theme);
-      await mockApi(page, API);
-      await page.goto('/app');
-      await page.getByRole('link', { name: 'Compras', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Compras', level: 1 })).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Activos', exact: true })).toBeVisible();
-    });
+for (const theme of ['light', 'dark'] as const) {
+  test(`el menú lleva a Compras en modo ${theme === 'light' ? 'claro' : 'oscuro'}`, async ({
+    page,
+  }) => {
+    await useTheme(page, theme);
+    await mockApi(page, API);
+    await page.goto('/app');
+    await page.getByRole('link', { name: 'Compras', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Compras', level: 1 })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Activos', exact: true })).toBeVisible();
   });
 }
 

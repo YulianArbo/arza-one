@@ -1,13 +1,15 @@
 'use client';
 
 import { purchaseOrderListResponseSchema, type PurchaseOrder } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { ClipboardCheck } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import type { HrRow } from '../hr/hr-block';
 import { usePurchaseQuery } from './purchase-ui';
 
 // Recepciones y novedades (B33, RE-ADM-002): cada recepción registrada, conforme o no, con quién
@@ -42,7 +44,7 @@ function receiptRows(orders: readonly PurchaseOrder[]): ReceiptRow[] {
 export function ReceiptsPanel(): JSX.Element {
   const orders = usePurchaseQuery('/v1/purchase-orders', purchaseOrderListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Recepciones"
         description="Recepciones y novedades de las órdenes de compra. Se registran desde Órdenes de compra."
@@ -65,24 +67,53 @@ export function ReceiptsPanel(): JSX.Element {
   );
 }
 
+function ReceiptResult({ row }: { readonly row: ReceiptRow }): JSX.Element {
+  return (
+    <Badge tone={row.conforming ? 'success' : 'warning'}>
+      {row.conforming ? 'Conforme' : 'No conforme'}
+    </Badge>
+  );
+}
+
+function receiptCells(row: ReceiptRow): readonly ReactNode[] {
+  return [
+    <span key="orden" className="font-medium">
+      {row.order}
+    </span>,
+    row.supplier,
+    formatDate(row.receivedOn),
+    row.receivedBy,
+    <ReceiptResult key="resultado" row={row} />,
+    row.note ?? '—',
+  ];
+}
+
+function receiptRow(row: ReceiptRow): HrRow {
+  return {
+    code: row.order,
+    title: row.supplier,
+    detail: formatDate(row.receivedOn),
+    status: <ReceiptResult row={row} />,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Recibió', value: row.receivedBy },
+          { label: 'Novedad', value: row.note ?? '—' },
+        ]}
+      />
+    ),
+  };
+}
+
 function ReceiptTable({ rows }: { readonly rows: readonly ReceiptRow[] }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Recepciones"
       headers={['Orden', 'Proveedor', 'Fecha', 'Recibió', 'Resultado', 'Novedad']}
-      caption="Recepciones"
-    >
-      {rows.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2 font-medium">{row.order}</td>
-          <td className="p-2">{row.supplier}</td>
-          <td className="p-2">{formatDate(row.receivedOn)}</td>
-          <td className="p-2">{row.receivedBy}</td>
-          <td className="p-2">
-            <Badge>{row.conforming ? 'Conforme' : 'No conforme'}</Badge>
-          </td>
-          <td className="p-2">{row.note ?? '—'}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={rows}
+      keyOf={(row) => row.id}
+      cellsOf={receiptCells}
+      rowOf={receiptRow}
+    />
   );
 }

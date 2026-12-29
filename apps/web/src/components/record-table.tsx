@@ -1,6 +1,6 @@
 'use client';
 
-import { SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { FactList, SimpleTable, TableCell, TableRow } from '@arza/ui';
 import { useSyncExternalStore, type JSX, type ReactNode } from 'react';
 
 import { HrRows, type HrRow } from '../features/hr/hr-block';
@@ -22,6 +22,12 @@ function subscribe(onChange: () => void): () => void {
 
 function isNarrow(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia(NARROW).matches;
+}
+
+/** Fila de una tabla corta sin acciones: la primera celda la titula y las demás son sus datos. */
+export function plainRow(headers: readonly string[], cells: readonly ReactNode[]): HrRow {
+  const facts = headers.slice(1).map((label, index) => ({ label, value: cells[index + 1] }));
+  return { title: cells[0], content: <FactList facts={facts} /> };
 }
 
 interface RecordTableProps<T> {

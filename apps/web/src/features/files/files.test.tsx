@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import {
   SESSION,
@@ -95,8 +96,9 @@ describe('lista de archivos', () => {
     expect(screen.getByText('Rechazado')).toBeVisible();
     expect(screen.getByText('El antivirus encontró un virus')).toBeVisible();
     expect(screen.getByText('En análisis')).toBeVisible();
-    expect(screen.getAllByText(SHA)).toHaveLength(2);
     expect(screen.getAllByText('PDF · 2,5 MB · 15/10/2026, 10:00 a. m.')).toHaveLength(2);
+    await openRow('Acta de visita.pdf');
+    expect(screen.getByText(SHA)).toBeVisible();
   });
 
   it('sin permiso de crear no ofrece la carga; sin archivos lo dice', async () => {
@@ -120,6 +122,7 @@ describe('descarga y vista previa', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const sent = serveFiles(READER);
     renderList();
+    await openRow('Acta de visita.pdf');
     await userEvent.click(await screen.findByRole('button', { name: 'Descargar' }));
     await vi.waitFor(() => {
       expect(open).toHaveBeenCalledWith(LINK, '_self');
@@ -135,6 +138,7 @@ describe('descarga y vista previa', () => {
         apiError(404, 'FILE_NOT_FOUND', 'El archivo no existe.'),
     });
     renderList();
+    await openRow('Acta de visita.pdf');
     await userEvent.click(await screen.findByRole('button', { name: 'Descargar' }));
     expect(await screen.findByText('El archivo no existe.')).toBeVisible();
   });
@@ -151,6 +155,7 @@ describe('vista previa', () => {
     );
     serveFiles(READER, { 'GET /v1/files/downloads/llave': () => new Response('%PDF-1.7') });
     renderList();
+    await openRow('Acta de visita.pdf');
     await userEvent.click(await screen.findByRole('button', { name: 'Vista previa' }));
     const dialog = await screen.findByRole('dialog');
     const frame = await within(dialog).findByTitle('Vista previa de Acta de visita.pdf');
@@ -163,6 +168,7 @@ describe('vista previa', () => {
         apiError(404, 'FILE_LINK_INVALID', 'El enlace no es válido, ya se usó o venció.'),
     });
     renderList();
+    await openRow('Acta de visita.pdf');
     await userEvent.click(await screen.findByRole('button', { name: 'Vista previa' }));
     expect(await screen.findByText(/ya se usó o venció/)).toBeVisible();
   });

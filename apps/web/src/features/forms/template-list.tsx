@@ -1,13 +1,16 @@
 'use client';
 
 import { FORM_FLOWS, FORM_TEMPLATE_STATUSES, type FormTemplateSummary } from '@arza/contracts';
-import { Badge, buttonVariants, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, buttonVariants, EmptyState, FactList } from '@arza/ui';
 import { FileSpreadsheet } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { OpenRecord } from '../../components/record-parts';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { CheckboxField } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import {
@@ -31,45 +34,37 @@ function canFill(template: FormTemplateSummary): boolean {
   );
 }
 
-function TemplateRow(props: {
-  readonly template: FormTemplateSummary;
-  readonly fills: boolean;
-}): JSX.Element {
-  const { template } = props;
-  return (
-    <TableRow>
-      <TableCell className="font-medium">
-        <Link href={formPath(template.id)} className="text-primary hover:underline">
-          {template.code}
-        </Link>
-      </TableCell>
-      <TableCell>
-        <p>{template.name}</p>
-        <p className="text-xs text-muted-foreground">
-          Versión {template.form_version} · {template.field_count} campos
-        </p>
-      </TableCell>
-      <TableCell>
-        <Badge tone={TEMPLATE_STATUS_TONES[template.status]}>
-          {FORM_TEMPLATE_STATUSES[template.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {template.fill_mode === 'system'
-          ? 'Lo llena la plataforma'
-          : template.workflow_key === null
-            ? 'Sin aprobación'
-            : FORM_FLOWS[template.workflow_key]}
-      </TableCell>
-      <TableCell>
-        {props.fills && canFill(template) ? (
-          <Link href={fillPath(template.id)} className={buttonVariants({ size: 'sm' })}>
-            Diligenciar
-          </Link>
-        ) : null}
-      </TableCell>
-    </TableRow>
-  );
+function approvalText(template: FormTemplateSummary): string {
+  if (template.fill_mode === 'system') return 'Lo llena la plataforma';
+  return template.workflow_key === null ? 'Sin aprobación' : FORM_FLOWS[template.workflow_key];
+}
+
+function templateRow(template: FormTemplateSummary, fills: boolean): HrRow {
+  const fillable = fills && canFill(template);
+  return {
+    code: template.code,
+    title: template.name,
+    detail: `Versión ${String(template.form_version)} · ${String(template.field_count)} campos`,
+    status: (
+      <Badge tone={TEMPLATE_STATUS_TONES[template.status]}>
+        {FORM_TEMPLATE_STATUSES[template.status]}
+      </Badge>
+    ),
+    mark: template.status,
+    content: (
+      <>
+        <FactList facts={[{ label: 'Aprobación', value: approvalText(template) }]} />
+        <RowActions>
+          {fillable ? <OpenRecord href={fillPath(template.id)} label="Diligenciar" /> : null}
+          <OpenRecord
+            href={formPath(template.id)}
+            label="Abrir el formato"
+            variant={fillable ? 'outline' : 'primary'}
+          />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Templates(props: {
@@ -88,32 +83,37 @@ function Templates(props: {
     );
   }
   return (
-    <SimpleTable headers={['Código', 'Formato', 'Estado', 'Aprobación', 'Acciones']}>
-      {shown.map((template) => (
-        <TemplateRow key={template.id} template={template} fills={fills} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Formatos digitales"
+      items={shown}
+      empty=""
+      keyOf={(template) => template.id}
+      rowOf={(template) => templateRow(template, fills)}
+    />
   );
 }
 
-function HeaderLinks(): JSX.Element {
+function ListLinks(): JSX.Element {
   const manages = usePermissions().can('doc.form_template.manage');
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
+      {manages ? (
+        <Link href={NEW_FORM_PATH} className={buttonVariants()}>
+          <ActionIcon label="Nuevo formato" />
+          Nuevo formato
+        </Link>
+      ) : null}
       <Link href={RECORDS_PATH} className={buttonVariants({ variant: 'outline' })}>
+        <ActionIcon label="Registros diligenciados" />
         Registros diligenciados
       </Link>
       {manages ? (
-        <>
-          <Link href={OUTPUT_TEMPLATES_PATH} className={buttonVariants({ variant: 'outline' })}>
-            Plantillas de salida
-          </Link>
-          <Link href={NEW_FORM_PATH} className={buttonVariants()}>
-            Nuevo formato
-          </Link>
-        </>
+        <Link href={OUTPUT_TEMPLATES_PATH} className={buttonVariants({ variant: 'outline' })}>
+          <ActionIcon label="Plantillas de salida" />
+          Plantillas de salida
+        </Link>
       ) : null}
-    </div>
+    </RowActions>
   );
 }
 
@@ -121,12 +121,12 @@ export function TemplateList(): JSX.Element {
   const [showRetired, setShowRetired] = useState(false);
   const templates = useFormTemplates();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Formatos digitales"
         description="Los formatos del SGC para diligenciar en pantalla, con su aprobación y su PDF con el encabezado institucional."
-        action={<HeaderLinks />}
       />
+      <ListLinks />
       <CheckboxField
         id="formatos-retirados"
         label="Ver también las versiones retiradas"

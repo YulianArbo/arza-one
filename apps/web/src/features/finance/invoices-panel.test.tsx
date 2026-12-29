@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import {
   SESSION,
@@ -164,7 +165,7 @@ async function requestFromMilestone(sent: SentRequest[]): Promise<void> {
 }
 
 async function approveAndVoid(sent: SentRequest[]): Promise<void> {
-  expect(await screen.findByText(/FAC-2026-0001/u)).toBeVisible();
+  await openRow('FAC-2026-0001');
   await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }));
   await vi.waitFor(() => {
     expect(sent.some((request) => request.path.endsWith(`/${INVOICE_ID}/approval`))).toBe(true);
@@ -189,6 +190,7 @@ async function approveAndVoid(sent: SentRequest[]): Promise<void> {
 }
 
 async function registerFiscal(sent: SentRequest[]): Promise<void> {
+  await openRow('FAC-2026-0002');
   await userEvent.click(await screen.findByRole('button', { name: 'Registrar factura fiscal' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar documento fiscal' }));
@@ -221,6 +223,7 @@ async function fillFiscal(dialog: HTMLElement): Promise<void> {
 }
 
 async function pay(sent: SentRequest[]): Promise<void> {
+  await openRow('FAC-2026-0002');
   await userEvent.click(await screen.findByRole('button', { name: 'Registrar recaudo' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar recaudo' }));

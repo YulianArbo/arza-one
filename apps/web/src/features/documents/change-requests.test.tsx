@@ -13,6 +13,7 @@ import {
 } from '../../test-support/doc-fixtures';
 import { json, noContent } from '../../test-support/fake-api';
 import { renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { ChangeRequestDetail } from './change-request-detail';
 import { ChangeRequestForm } from './change-request-form';
@@ -46,8 +47,9 @@ describe('lista de solicitudes', () => {
         <ChangeRequestList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'SAD-2026-0001' })).toBeVisible();
-    expect(screen.getByText('Creación')).toBeVisible();
+    await openRow('SAD-2026-0001');
+    expect(screen.getByRole('link', { name: 'Abrir la solicitud' })).toBeVisible();
+    expect(screen.getByText(/Creación/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nueva solicitud' })).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'approved');
     await vi.waitFor(() => {

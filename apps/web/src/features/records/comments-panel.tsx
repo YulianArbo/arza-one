@@ -29,7 +29,7 @@ function CommentItem(props: {
 }): JSX.Element {
   const { comment } = props;
   return (
-    <li className="flex flex-col gap-1 rounded-lg border p-3">
+    <li className="flex flex-col gap-1 rounded-xl border bg-card p-4">
       <p className="text-sm font-medium">
         {personName(comment.author)}{' '}
         <span className="font-normal text-muted-foreground">
@@ -44,7 +44,7 @@ function CommentItem(props: {
       )}
       {comment.can_delete ? (
         <Button
-          variant="ghost"
+          variant="outline"
           size="sm"
           className="self-start"
           disabled={props.pending}
@@ -91,7 +91,7 @@ function CommentForm({ record }: { readonly record: RecordRef }): JSX.Element {
         label="Comentar"
         pendingLabel="Enviando…"
         pending={add.pending}
-        done={body.trim() === ''}
+        disabled={body.trim() === ''}
         className="self-start"
       />
       {add.dialog}
@@ -108,7 +108,7 @@ export function CommentsPanel(props: {
   const remove = useRemoveComment(props.record);
   return (
     <section aria-labelledby="comentarios-titulo" className="flex flex-col gap-3">
-      <h2 id="comentarios-titulo" className="text-lg font-semibold">
+      <h2 id="comentarios-titulo" className="font-heading text-card-title font-semibold">
         Comentarios
       </h2>
       <QueryState query={comments} loadingLabel="Cargando los comentarios">

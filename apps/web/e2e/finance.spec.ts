@@ -1,5 +1,7 @@
+import type { Page } from '@playwright/test';
+
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Facturas y recaudos (B31): la lista con sus estados, el estado vacío y los formularios de
 // solicitud, recaudo y nota crédito, sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y
@@ -73,11 +75,17 @@ function api(invoices: readonly object[]): ApiRoutes {
 }
 
 const DIALOGS = [
-  { trigger: 'Solicitar factura', title: 'Solicitar factura desde un hito' },
-  { trigger: 'Registrar recaudo', title: 'Recaudo de FAC-2026-0002' },
-  { trigger: 'Nota crédito', title: 'Nota crédito de FAC-2026-0002' },
-  { trigger: 'Anular', title: 'Anular FAC-2026-0001' },
+  { row: null, trigger: 'Solicitar factura', title: 'Solicitar factura desde un hito' },
+  { row: 'FAC-2026-0002', trigger: 'Registrar recaudo', title: 'Recaudo de FAC-2026-0002' },
+  { row: 'FAC-2026-0002', trigger: 'Nota crédito', title: 'Nota crédito de FAC-2026-0002' },
+  { row: 'FAC-2026-0001', trigger: 'Anular', title: 'Anular FAC-2026-0001' },
 ] as const;
+
+/** Abre la fila de la factura; «Solicitar factura» no está en una fila. */
+async function openInvoice(page: Page, code: string | null): Promise<void> {
+  if (code === null) return;
+  await page.getByRole('button', { expanded: false, name: new RegExp(code, 'u') }).click();
+}
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`Facturas en modo ${theme === 'light' ? 'claro' : 'oscuro'}`, () => {
@@ -94,9 +102,12 @@ for (const theme of ['light', 'dark'] as const) {
       const list = page.getByRole('list', { name: 'Facturas y solicitudes' });
       await expect(list.getByText('Solicitada', { exact: true })).toBeVisible();
       await expect(list.getByText('Emitida', { exact: true })).toBeVisible();
-      await expect(list.getByText('Número: FE-001')).toBeVisible();
+      await openInvoice(page, 'FAC-2026-0002');
+      await expect(list.getByText('FE-001')).toBeVisible();
+      await openInvoice(page, 'FAC-2026-0001');
       await expect(list.getByRole('button', { name: 'Aprobar' })).toBeVisible();
       expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
 
@@ -108,6 +119,10 @@ for (const theme of ['light', 'dark'] as const) {
       expect(await accessibilityViolations(page)).toEqual([]);
       expect(consoleErrors).toEqual([]);
     });
+  });
+
+  test.describe(`Formularios de facturas en modo ${theme === 'light' ? 'claro' : 'oscuro'}`, () => {
+    test.slow();
 
     for (const dialog of DIALOGS) {
       test(`el formulario «${dialog.trigger}» no tiene violaciones de accesibilidad`, async ({
@@ -117,6 +132,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(page, theme);
         await mockApi(page, api([REQUESTED, ISSUED]));
         await page.goto(PATH);
+        await openInvoice(page, dialog.row);
         await page.getByRole('button', { name: dialog.trigger, exact: true }).click();
         await expect(page.getByRole('dialog', { name: dialog.title })).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);

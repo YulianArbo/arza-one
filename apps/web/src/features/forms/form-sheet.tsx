@@ -10,7 +10,9 @@ import {
 import type { JSX } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { RecordTable, plainRow } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
+import { HrBlock } from '../hr/hr-block';
 import { checklistOf, FieldInput, tableOf } from './form-inputs';
 
 // El formato completo, sección por sección (B20): para diligenciarlo o, ya enviado, para leerlo.
@@ -87,6 +89,8 @@ function plain(field: FormField, value: unknown): string {
   return typeof value === 'string' ? value : '—';
 }
 
+const CHECK_HEADERS = ['Punto', 'Resultado', 'Observación'];
+
 function ChecklistView({
   field,
   value,
@@ -94,32 +98,20 @@ function ChecklistView({
   readonly field: FormField;
   readonly value: unknown;
 }): JSX.Element {
-  const answers = checklistOf(field, value);
+  const rows = checklistOf(field, value).map((answer, index) => [
+    field.items[index] ?? '',
+    answer.result === null ? '—' : CHECK_RESULTS[answer.result],
+    answer.note === '' ? '—' : answer.note,
+  ]);
   return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">{field.label}</caption>
-      <thead>
-        <tr className="text-left text-muted-foreground">
-          <th className="py-1">Punto</th>
-          <th className="py-1">Resultado</th>
-          <th className="py-1">Observación</th>
-        </tr>
-      </thead>
-      <tbody>
-        {field.items.map((item, index) => {
-          const result = answers[index]?.result;
-          return (
-            <tr key={item} className="border-t border-border">
-              <td className="py-1 pr-2">{item}</td>
-              <td className="py-1 pr-2">
-                {result === null || result === undefined ? '—' : CHECK_RESULTS[result]}
-              </td>
-              <td className="py-1">{answers[index]?.note === '' ? '—' : answers[index]?.note}</td>
-            </tr>
-          );
-        })}
-      </tbody>
-    </table>
+    <RecordTable
+      label={field.label}
+      headers={CHECK_HEADERS}
+      items={rows}
+      keyOf={([item]) => item ?? ''}
+      cellsOf={(row) => row}
+      rowOf={(row) => ({ ...plainRow(CHECK_HEADERS, row), detail: row[1] })}
+    />
   );
 }
 
@@ -132,32 +124,21 @@ function TableView({
 }): JSX.Element {
   const rows = tableOf(value);
   if (rows.length === 0) return <p className="text-sm text-muted-foreground">Sin filas.</p>;
+  const headers = field.columns.map((column) => column.label);
+  const cells = (row: (typeof rows)[number]): readonly string[] =>
+    field.columns.map(({ key, type }) => {
+      const text = row[key] ?? '';
+      return (type === 'date' && text !== '' ? formatDate(text) : text) || '—';
+    });
   return (
-    <table className="w-full text-sm">
-      <caption className="sr-only">{field.label}</caption>
-      <thead>
-        <tr className="text-left text-muted-foreground">
-          {field.columns.map((column) => (
-            <th key={column.key} className="py-1 pr-2">
-              {column.label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row, index) => (
-          <tr key={`${field.key}-${String(index)}`} className="border-t border-border">
-            {field.columns.map((column) => (
-              <td key={column.key} className="py-1 pr-2">
-                {column.type === 'date' && row[column.key]
-                  ? formatDate(row[column.key] ?? '')
-                  : (row[column.key] ?? '') || '—'}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <RecordTable
+      label={field.label}
+      headers={headers}
+      items={rows}
+      keyOf={(row) => `${field.key}-${String(rows.indexOf(row))}`}
+      cellsOf={cells}
+      rowOf={(row) => plainRow(headers, cells(row))}
+    />
   );
 }
 
@@ -170,11 +151,10 @@ export function FormReadout({
   readonly values: FormValues;
 }): JSX.Element {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {definition.sections.map((section) => (
-        <section key={section.key} className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold">{section.title}</h2>
-          <dl className="flex flex-col gap-3">
+        <HrBlock key={section.key} id={`seccion-${section.key}`} title={section.title} card>
+          <dl className="flex flex-col gap-4">
             {section.fields.map((field) => (
               <div key={field.key} className="flex flex-col gap-1">
                 <dt className="text-sm text-muted-foreground">{field.label}</dt>
@@ -190,7 +170,7 @@ export function FormReadout({
               </div>
             ))}
           </dl>
-        </section>
+        </HrBlock>
       ))}
     </div>
   );

@@ -5,6 +5,7 @@ import { buttonVariants } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { fillPath, recordPath } from './labels';
 import { useFormRecords, useFormTemplates } from './queries';
 
@@ -43,6 +44,7 @@ export function VersionChecklist({
       href={fillPath(template.id, { type: 'doc_version', id: versionId })}
       className={buttonVariants({ variant: 'outline', size: 'sm' })}
     >
+      <ActionIcon label="Diligenciar" />
       Diligenciar la Lista de Verificación (FT-SGC-002)
     </Link>
   );

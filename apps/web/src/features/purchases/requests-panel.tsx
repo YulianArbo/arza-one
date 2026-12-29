@@ -1,19 +1,21 @@
 'use client';
 
 import { purchaseRequestListResponseSchema, type PurchaseRequest } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { ShoppingCart } from 'lucide-react';
-import Link from 'next/link';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
-import { REQUEST_STATUS, TIER_LABELS, quotesText } from './labels';
+import { REQUEST_STATUS, REQUEST_TONES, TIER_LABELS, quotesText } from './labels';
 import { PurchaseButton, RejectForm, usePurchaseQuery } from './purchase-ui';
 import { RequestForm } from './request-form';
 
@@ -32,7 +34,7 @@ export function RequestsPanel({ startNew = false }: { readonly startNew?: boolea
   const path = all ? '/v1/purchase-requests' : '/v1/purchase-requests/mine';
   const requests = usePurchaseQuery(path, purchaseRequestListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Solicitudes de compra"
         description={all ? DESCRIPTIONS.all : DESCRIPTIONS.mine}
@@ -63,42 +65,72 @@ export function RequestsPanel({ startNew = false }: { readonly startNew?: boolea
   );
 }
 
+function RequestStatus({ request }: { readonly request: PurchaseRequest }): JSX.Element {
+  return <Badge tone={REQUEST_TONES[request.status]}>{REQUEST_STATUS[request.status]}</Badge>;
+}
+
+function requestCells(request: PurchaseRequest): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="font-medium">
+      {request.code}
+    </span>,
+    <div key="descripcion">
+      {request.description}
+      <span className="block text-xs text-muted-foreground">Pide: {request.requester.name}</span>
+    </div>,
+    request.cost_center.code,
+    formatPesos(request.approval_amount),
+    <Requirement key="exige" request={request} />,
+    <div key="estado">
+      <RequestStatus request={request} />
+      {request.decision_note === null ? null : (
+        <span className="block text-xs text-muted-foreground">{request.decision_note}</span>
+      )}
+    </div>,
+    <RequestActions key="acciones" request={request} />,
+  ];
+}
+
+function requestRow(request: PurchaseRequest): HrRow {
+  const note = request.decision_note;
+  return {
+    code: request.code,
+    title: request.description,
+    detail: `Pide: ${request.requester.name}`,
+    status: <RequestStatus request={request} />,
+    mark: request.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Centro de costo', value: request.cost_center.code },
+            { label: 'Valor', value: formatPesos(request.approval_amount) },
+            { label: 'Exige', value: <Requirement request={request} /> },
+            ...(note === null ? [] : [{ label: 'Nota de la decisión', value: note }]),
+          ]}
+        />
+        <RowActions>
+          <RequestActions request={request} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function RequestTable({
   requests,
 }: {
   readonly requests: readonly PurchaseRequest[];
 }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Solicitudes de compra"
       headers={['Código', 'Descripción', 'Centro de costo', 'Valor', 'Exige', 'Estado', '']}
-      caption="Solicitudes de compra"
-    >
-      {requests.map((request) => (
-        <tr key={request.id}>
-          <td className="p-2 font-medium">{request.code}</td>
-          <td className="p-2">
-            {request.description}
-            <span className="block text-xs text-muted-foreground">
-              Pide: {request.requester.name}
-            </span>
-          </td>
-          <td className="p-2">{request.cost_center.code}</td>
-          <td className="p-2">{formatPesos(request.approval_amount)}</td>
-          <td className="p-2">
-            <Requirement request={request} />
-          </td>
-          <td className="p-2">
-            <Badge>{REQUEST_STATUS[request.status]}</Badge>
-            {request.decision_note === null ? null : (
-              <span className="block text-xs text-muted-foreground">{request.decision_note}</span>
-            )}
-          </td>
-          <td className="p-2">
-            <RequestActions request={request} />
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={requests}
+      keyOf={(request) => request.id}
+      cellsOf={requestCells}
+      rowOf={requestRow}
+    />
   );
 }
 
@@ -121,6 +153,7 @@ function RequestActions({ request }: { readonly request: PurchaseRequest }): JSX
     return (
       <PurchaseButton
         label="Enviar a aprobación"
+        variant="primary"
         pendingLabel="Enviando…"
         ariaLabel={`Enviar a aprobación la solicitud ${request.code}`}
         run={(csrfToken) =>
@@ -138,11 +171,7 @@ function RequestActions({ request }: { readonly request: PurchaseRequest }): JSX
   }
   const quoting = request.status === 'approved' || request.status === 'quoted';
   if (quoting && can('purchase.order.issue')) {
-    return (
-      <Link className="text-sm underline" href="/app/compras/cuadro-comparativo">
-        Ir al cuadro comparativo
-      </Link>
-    );
+    return <OpenRecord href="/app/compras/cuadro-comparativo" label="Ir al cuadro comparativo" />;
   }
   return null;
 }
@@ -161,6 +190,7 @@ function RequestDecision({ request }: { readonly request: PurchaseRequest }): JS
     <div className="flex flex-wrap gap-2">
       <PurchaseButton
         label="Aprobar"
+        variant="primary"
         pendingLabel="Aprobando…"
         ariaLabel={`Aprobar la solicitud ${request.code}`}
         run={(csrfToken) =>

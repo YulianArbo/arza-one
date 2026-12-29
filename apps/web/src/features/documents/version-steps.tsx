@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
@@ -126,6 +127,7 @@ function ConfirmStep(props: StepsProps & { readonly step: 'submit' | 'approve' }
         title={`${texts.title}: ${props.document.code} versión ${props.version.label}`}
         description={texts.description}
         confirmLabel={`Sí, ${ACTION_LABELS[props.step].toLowerCase()}`}
+        variant="primary"
         disabled={action.pending}
         onConfirm={() => {
           action.execute({
@@ -152,6 +154,7 @@ export function VersionSteps(props: StepsProps): JSX.Element | null {
           href={versionFormPath(props.document.id)}
           className={buttonVariants({ variant: 'outline', size: 'md' })}
         >
+          <ActionIcon label="Editar borrador" />
           Editar borrador
         </Link>
       ) : null}
@@ -169,7 +172,7 @@ export function VersionSteps(props: StepsProps): JSX.Element | null {
           <RecordDialog
             key={step}
             triggerLabel={ACTION_LABELS[step]}
-            variant="outline"
+            variant={step === 'publish' ? 'primary' : 'outline'}
             size="md"
             title={`${ACTION_LABELS[step]}: ${props.document.code} versión ${props.version.label}`}
             description={DIALOG_TEXTS[step]}

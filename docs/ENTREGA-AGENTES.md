@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapas 1 a 5, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4` y `-e5` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
+**Botones «Franja», etapas 1 a 6, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5` y `-e6` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
 
 1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina y el portal no lo usan: no los envuelva.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
@@ -19,8 +19,11 @@
 15. `e2e/daily-modules.spec.ts` revisa los módulos de la etapa 4. Sus datos simulados están en `e2e/support/workflow-api.ts` y `profile-api.ts`.
 16. Piezas de listas y fichas en `components/record-parts.tsx`: `ListToolbar`, `OpenRecord`, `BackToList`, `RecordState` y `RecordPath`. `BackToList` va en `eyebrow` de `PageHeader`: si queda antes, el encabezado deja de ocupar todo el ancho.
 17. Un botón con un ícono al final necesita también uno al comienzo (`ActionIcon`); si no, la franja tapa el texto.
-18. `checkOnPhone` (`e2e/support/fixtures.ts`) repite cualquier pantalla a 390 px con una fila abierta. Úselo en las etapas 6 y 7.
+18. `checkOnPhone` (`e2e/support/fixtures.ts`) repite cualquier pantalla a 390 px con una fila abierta. Úselo en la etapa 7.
 19. `record-table-screens.test.tsx` fija los datos y botones de cada tabla en el celular; `crm/record-requests.test.tsx`, las consultas de las fichas de Comercial.
+20. `plainRow` (`components/record-table.tsx`) convierte en fila una tabla sin acciones. Las tablas de la etapa 6 en celular las fija `record-table-ledger.test.tsx`.
+21. En `SubmitButton`, `done` es «ya se envió» y muestra el chulo; si solo falta un dato, use `disabled`.
+22. Un enlace con forma de botón no toma ícono solo: póngale `<ActionIcon label="…" />`. Si el texto no dice la acción, `ActionButton` y `PurchaseButton` reciben `iconFor`.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 

@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Control documental del SGC (B19): Listado Maestro, solicitudes de acción documental y su ficha,
 // sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y oscuro.
@@ -108,6 +108,7 @@ for (const theme of ['light', 'dark'] as const) {
         await browser.goto(page.path);
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
+        await checkOnPhone(browser);
         expect(consoleErrors).toEqual([]);
       });
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import type { Attachment, RecordRef } from '@arza/contracts';
-import { Button, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Button, EmptyState, SelectField } from '@arza/ui';
 import { Paperclip } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
@@ -13,6 +13,7 @@ import { QueryState } from '../administration/query-state';
 import { DownloadButton } from '../files/file-list';
 import { formatSize } from '../files/labels';
 import { useFiles } from '../files/queries';
+import { HrRows, RowActions } from '../hr/hr-block';
 import { TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { personName } from '../workflows/labels';
@@ -25,7 +26,7 @@ import {
 
 const FILES_PATH = '/app/archivos';
 
-function AttachmentRow(props: {
+function AttachmentContent(props: {
   readonly attachment: Attachment;
   readonly onRemove: (id: string) => void;
   readonly pending: boolean;
@@ -33,34 +34,52 @@ function AttachmentRow(props: {
   const { attachment } = props;
   const requestLink = useAttachmentLink();
   return (
-    <TableRow>
-      <TableCell>
-        <span className="font-medium">{attachment.label}</span>
-        <p className="text-xs text-muted-foreground">
-          {attachment.file.file_name} · {formatSize(attachment.file.size_bytes)}
-        </p>
-      </TableCell>
-      <TableCell>
-        {personName(attachment.created_by)} · {formatDateTime(attachment.created_at)}
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-wrap gap-2">
-          <DownloadButton requestLink={async () => requestLink(attachment.id)} />
-          {attachment.can_delete ? (
-            <Button
-              variant="ghost"
-              size="sm"
-              disabled={props.pending}
-              onClick={() => {
-                props.onRemove(attachment.id);
-              }}
-            >
-              Retirar
-            </Button>
-          ) : null}
-        </div>
-      </TableCell>
-    </TableRow>
+    <>
+      <p>
+        Adjuntado por: {personName(attachment.created_by)} · {formatDateTime(attachment.created_at)}
+      </p>
+      <RowActions>
+        <DownloadButton requestLink={async () => requestLink(attachment.id)} />
+        {attachment.can_delete ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={props.pending}
+            onClick={() => {
+              props.onRemove(attachment.id);
+            }}
+          >
+            Retirar
+          </Button>
+        ) : null}
+      </RowActions>
+    </>
+  );
+}
+
+function AttachmentRows(props: {
+  readonly attachments: readonly Attachment[];
+  readonly onRemove: (id: string) => void;
+  readonly pending: boolean;
+}): JSX.Element {
+  return (
+    <HrRows
+      label="Adjuntos"
+      items={props.attachments}
+      empty=""
+      keyOf={(attachment) => attachment.id}
+      rowOf={(attachment) => ({
+        title: attachment.label,
+        detail: `${attachment.file.file_name} · ${formatSize(attachment.file.size_bytes)}`,
+        content: (
+          <AttachmentContent
+            attachment={attachment}
+            onRemove={props.onRemove}
+            pending={props.pending}
+          />
+        ),
+      })}
+    />
   );
 }
 
@@ -138,7 +157,7 @@ function AttachForm({ record }: { readonly record: RecordRef }): JSX.Element {
         label="Adjuntar"
         pendingLabel="Adjuntando…"
         pending={add.pending}
-        done={fileId === '' || label.trim() === ''}
+        disabled={fileId === '' || label.trim() === ''}
         className="self-start"
       />
       {add.dialog}
@@ -156,7 +175,7 @@ export function AttachmentsPanel(props: {
   const usesFiles = usePermissions().can('doc.document.read');
   return (
     <section aria-labelledby="adjuntos-titulo" className="flex flex-col gap-3">
-      <h2 id="adjuntos-titulo" className="text-lg font-semibold">
+      <h2 id="adjuntos-titulo" className="font-heading text-card-title font-semibold">
         Adjuntos
       </h2>
       <QueryState query={attachments} loadingLabel="Cargando los adjuntos">
@@ -168,16 +187,11 @@ export function AttachmentsPanel(props: {
               description="Este registro todavía no tiene archivos adjuntos."
             />
           ) : (
-            <SimpleTable headers={['Adjunto', 'Adjuntado por', '']}>
-              {data.items.map((attachment) => (
-                <AttachmentRow
-                  key={attachment.id}
-                  attachment={attachment}
-                  onRemove={remove.execute}
-                  pending={remove.pending}
-                />
-              ))}
-            </SimpleTable>
+            <AttachmentRows
+              attachments={data.items}
+              onRemove={remove.execute}
+              pending={remove.pending}
+            />
           )
         }
       </QueryState>

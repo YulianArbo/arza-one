@@ -31,7 +31,7 @@ function PdfFrame({ version }: { readonly version: Version }): JSX.Element {
     <iframe
       src={url}
       title={`Versión ${version.label}: ${version.title}`}
-      className="h-[75vh] w-full rounded border"
+      className="h-[75vh] w-full rounded-xl border"
     />
   );
 }
@@ -43,7 +43,7 @@ export function VersionViewer({ version }: { readonly version: Version }): JSX.E
     return <p className="text-sm text-muted-foreground">{RENDER_LABELS[version.render_status]}</p>;
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap gap-2">
         <DownloadButton
           label="Descargar PDF"
@@ -52,6 +52,7 @@ export function VersionViewer({ version }: { readonly version: Version }): JSX.E
         {version.source_file === null ? null : (
           <DownloadButton
             label="Descargar archivo fuente"
+            variant="outline"
             requestLink={async () => requestLink(version.id, 'source')}
           />
         )}

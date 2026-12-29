@@ -13,9 +13,13 @@ import type { JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { FactsCard } from '../crm/crm-facts';
+import { HrBlock, RowActions } from '../hr/hr-block';
 import {
   FORMS_PATH,
   TEMPLATE_STATUS_TONES,
@@ -56,25 +60,15 @@ function Facts({ template }: { readonly template: FormTemplate }): JSX.Element {
         : `${formatDateTime(template.published_at)}${template.published_by === null ? '' : ` por ${template.published_by.name}`}`,
     ],
   ];
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactsCard title="Datos del formato" facts={facts} />;
 }
 
 function Fields({ template }: { readonly template: FormTemplate }): JSX.Element {
   return (
-    <div className="flex flex-col gap-4">
+    <>
       {template.definition.sections.map((section) => (
-        <section key={section.key}>
-          <h2 className="text-base font-semibold">{section.title}</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-sm">
+        <HrBlock key={section.key} id={`seccion-${section.key}`} title={section.title} card>
+          <ul className="flex flex-col gap-2 text-sm">
             {section.fields.map((field) => (
               <li key={field.key}>
                 {field.label} ·{' '}
@@ -85,9 +79,9 @@ function Fields({ template }: { readonly template: FormTemplate }): JSX.Element 
               </li>
             ))}
           </ul>
-        </section>
+        </HrBlock>
       ))}
-    </div>
+    </>
   );
 }
 
@@ -109,6 +103,7 @@ function ConfirmAction(props: {
             : 'Deja de diligenciarse. Los registros que ya existen se conservan con su versión.'
         }
         confirmLabel={`Sí, ${label.toLowerCase()}`}
+        variant={publishes ? 'primary' : 'outline'}
         disabled={action.pending}
         onConfirm={() => {
           action.execute({ id: props.template.id, version: props.template.version });
@@ -123,7 +118,7 @@ function ConfirmAction(props: {
 function Actions({ template }: { readonly template: FormTemplate }): JSX.Element {
   const has = (action: FormTemplate['actions'][number]) => template.actions.includes(action);
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <RowActions>
       <PreviewButton
         kind="form-templates"
         id={template.id}
@@ -131,11 +126,13 @@ function Actions({ template }: { readonly template: FormTemplate }): JSX.Element
       />
       {has('fill') && template.entity_type !== 'doc_version' ? (
         <Link href={fillPath(template.id)} className={buttonVariants()}>
+          <ActionIcon label="Diligenciar" />
           Diligenciar
         </Link>
       ) : null}
       {has('edit') ? (
         <Link href={editFormPath(template.id)} className={buttonVariants({ variant: 'outline' })}>
+          <ActionIcon label="Editar el borrador" />
           Editar el borrador
         </Link>
       ) : null}
@@ -145,35 +142,41 @@ function Actions({ template }: { readonly template: FormTemplate }): JSX.Element
           href={newFormVersionPath(template.id)}
           className={buttonVariants({ variant: 'outline' })}
         >
+          <ActionIcon label="Nueva versión" />
           Nueva versión
         </Link>
       ) : null}
       {has('retire') ? <ConfirmAction template={template} action="retire" /> : null}
-    </div>
+    </RowActions>
   );
 }
 
 function TemplateView({ template }: { readonly template: FormTemplate }): JSX.Element {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
+        eyebrow={<BackToList href={FORMS_PATH} label="Volver a los formatos" />}
         title={`${template.code} · ${template.name}`}
         description={
           template.document === null
             ? 'Formato digital del SGC.'
             : `Documento del Listado Maestro: ${template.document.code} · ${template.document.name}`
         }
+        status={
+          <Badge tone={TEMPLATE_STATUS_TONES[template.status]}>
+            {FORM_TEMPLATE_STATUSES[template.status]}
+          </Badge>
+        }
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={TEMPLATE_STATUS_TONES[template.status]}>
-          {FORM_TEMPLATE_STATUSES[template.status]}
-        </Badge>
-        <Link href={FORMS_PATH} className="text-sm text-primary hover:underline">
-          Volver a los formatos
-        </Link>
-      </div>
+      <RecordState>
+        <RecordPath
+          path={['draft', 'published']}
+          labels={FORM_TEMPLATE_STATUSES}
+          status={template.status}
+        />
+        <Actions template={template} />
+      </RecordState>
       <Facts template={template} />
-      <Actions template={template} />
       <Fields template={template} />
     </div>
   );

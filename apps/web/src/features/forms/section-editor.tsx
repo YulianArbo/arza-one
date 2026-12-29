@@ -60,7 +60,7 @@ function Fields(props: SectionEditorProps): JSX.Element {
 export function SectionEditor(props: SectionEditorProps): JSX.Element {
   const { sections, section, position, onSave } = props;
   return (
-    <fieldset className="flex flex-col gap-3 rounded-lg border border-border p-4">
+    <fieldset className="flex flex-col gap-3 rounded-xl border bg-card p-4">
       <legend className="px-1 text-sm font-semibold">Sección {position}</legend>
       <TextInput
         id={`seccion-${section.uid}`}

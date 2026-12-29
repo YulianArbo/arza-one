@@ -109,6 +109,7 @@ it('abre factura, nota crédito y solo los recaudos que tienen soporte', async (
     [`POST ${path}/credit-notes/${OTHER_ID}/download-link`]: link('nota-credito'),
     [`POST ${path}/payments/${ID}/download-link`]: link('recaudo'),
   });
+  await openRow('FAC-2026-0001');
   await click('Ver soportes de FAC-2026-0001');
   await click('Abrir soporte: Factura FE-001');
   await expectOpened('factura');
@@ -140,11 +141,12 @@ it('oculta el acceso sin adjunto y usa el código cuando no hay número fiscal',
       }),
     [`POST ${path}/fiscal-document/download-link`]: link('por-codigo'),
   });
+  await openRow('FAC-2026-0001');
   await click('Ver soportes de FAC-2026-0001');
   await click('Abrir soporte: Factura FAC-2026-0001');
   await expectOpened('por-codigo');
   await userEvent.keyboard('{Escape}');
-  expect(screen.getByText(/FAC-2026-0002/u)).toBeInTheDocument();
+  await openRow('FAC-2026-0002');
   expect(screen.queryByRole('button', { name: 'Ver soportes de FAC-2026-0002' })).toBeNull();
 });
 

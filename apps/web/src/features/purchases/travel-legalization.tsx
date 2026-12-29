@@ -6,9 +6,9 @@ import {
   type AddTravelExpense,
   type TravelRequest,
 } from '@arza/contracts';
-import { SimpleTable } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
@@ -16,6 +16,7 @@ import { formatPesos } from '../crm/labels';
 import { SourceUpload } from '../documents/source-upload';
 import { SupportButton } from '../files/support-button';
 import { LedgerField, problemsOf, useValues } from '../finance/ledger-ui';
+import { RowActions } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { PurchaseButton, usePurchaseAction } from './purchase-ui';
 
@@ -37,12 +38,13 @@ export function TravelLegalization(props: {
   const api = useApiClient();
   const { travel } = props;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <ExpenseTable travel={travel} editable />
       <ExpenseForm travel={travel} />
       {travel.expenses.length === 0 ? null : (
         <PurchaseButton
           label="Legalizar viaje"
+          variant="primary"
           pendingLabel="Legalizando…"
           ariaLabel={`Legalizar viaje ${travel.code}`}
           run={async (csrfToken) => {
@@ -72,38 +74,53 @@ function ExpenseSupport(props: {
   );
 }
 
+function ExpenseActions(props: {
+  readonly expense: TravelRequest['expenses'][number];
+  readonly editable: boolean;
+}): JSX.Element {
+  const api = useApiClient();
+  const { expense } = props;
+  return (
+    <RowActions>
+      <ExpenseSupport expense={expense} />
+      {props.editable ? (
+        <PurchaseButton
+          label="Quitar"
+          pendingLabel="Quitando…"
+          ariaLabel={`Quitar el gasto ${expense.concept}`}
+          run={(csrfToken) => api.delete(`/v1/travel-expenses/${expense.id}`, { csrfToken })}
+        />
+      ) : null}
+    </RowActions>
+  );
+}
+
 export function ExpenseTable(props: {
   readonly travel: TravelRequest;
   readonly editable?: boolean;
 }): JSX.Element {
-  const api = useApiClient();
-  const { travel } = props;
+  const { travel, editable = false } = props;
   if (travel.expenses.length === 0) {
     return <p className="text-sm text-muted-foreground">Aún no hay gastos registrados.</p>;
   }
   return (
-    <div className="flex flex-col gap-2">
-      <SimpleTable headers={['Concepto', 'Valor', '']} caption={`Gastos del viaje ${travel.code}`}>
-        {travel.expenses.map((expense) => (
-          <tr key={expense.id}>
-            <td className="p-2">{expense.concept}</td>
-            <td className="p-2">{formatPesos(expense.amount)}</td>
-            <td className="p-2">
-              <ExpenseSupport expense={expense} />
-              {props.editable === true ? (
-                <PurchaseButton
-                  label="Quitar"
-                  pendingLabel="Quitando…"
-                  ariaLabel={`Quitar el gasto ${expense.concept}`}
-                  run={(csrfToken) =>
-                    api.delete(`/v1/travel-expenses/${expense.id}`, { csrfToken })
-                  }
-                />
-              ) : null}
-            </td>
-          </tr>
-        ))}
-      </SimpleTable>
+    <div className="flex flex-col gap-3">
+      <RecordTable
+        label={`Gastos del viaje ${travel.code}`}
+        headers={['Concepto', 'Valor', '']}
+        items={travel.expenses}
+        keyOf={(expense) => expense.id}
+        cellsOf={(expense) => [
+          expense.concept,
+          formatPesos(expense.amount),
+          <ExpenseActions key="acciones" expense={expense} editable={editable} />,
+        ]}
+        rowOf={(expense) => ({
+          title: expense.concept,
+          detail: formatPesos(expense.amount),
+          content: <ExpenseActions expense={expense} editable={editable} />,
+        })}
+      />
       <p className="text-sm" role="status">
         Gastos: {formatPesos(travel.expenses_total)} · Anticipo:{' '}
         {formatPesos(travel.advance_amount)}. {balanceText(travel.balance)}

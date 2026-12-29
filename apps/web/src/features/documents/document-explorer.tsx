@@ -1,21 +1,15 @@
 'use client';
 
 import type { Document, Folder } from '@arza/contracts';
-import {
-  Badge,
-  buttonVariants,
-  EmptyState,
-  HighlightCard,
-  Pager,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, buttonVariants, EmptyState, FactList, HighlightCard, Pager } from '@arza/ui';
 import { FileText } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { NewCaseFileForm, NewFolderForm } from './folder-forms';
@@ -31,29 +25,29 @@ import { useDocuments, useFolders } from './queries';
 // Explorador de expedientes (B18, numeral 16.7): el árbol de carpetas a la izquierda y los
 // documentos de la carpeta elegida a la derecha, con búsqueda por código y título.
 
-function DocumentRow({ document }: { readonly document: Document }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link href={documentPath(document.id)} className="font-medium text-primary hover:underline">
-          {document.code}
-        </Link>
-      </TableCell>
-      <TableCell>
-        <p>{document.title}</p>
-        <p className="text-xs text-muted-foreground">
-          {document.doc_type_label}
-          {document.process === null ? '' : ` · ${document.process.name}`}
-        </p>
-      </TableCell>
-      <TableCell>{document.current_version?.label ?? '—'}</TableCell>
-      <TableCell>
-        <Badge tone={DOCUMENT_STATUS_TONES[document.status]}>
-          {DOCUMENT_STATUS_LABELS[document.status]}
-        </Badge>
-      </TableCell>
-    </TableRow>
-  );
+function documentRow(document: Document): HrRow {
+  const process = document.process === null ? '' : ` · ${document.process.name}`;
+  return {
+    code: document.code,
+    title: document.title,
+    detail: `${document.doc_type_label}${process}`,
+    status: (
+      <Badge tone={DOCUMENT_STATUS_TONES[document.status]}>
+        {DOCUMENT_STATUS_LABELS[document.status]}
+      </Badge>
+    ),
+    mark: document.status,
+    content: (
+      <>
+        <FactList
+          facts={[{ label: 'Versión vigente', value: document.current_version?.label ?? '—' }]}
+        />
+        <RowActions>
+          <OpenRecord href={documentPath(document.id)} label="Abrir el documento" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function DocumentTable(props: {
@@ -70,6 +64,7 @@ function DocumentTable(props: {
         action={
           props.canCreate ? (
             <Link href={newDocumentPath(props.folderId)} className={buttonVariants()}>
+              <ActionIcon label="Crear el primer documento" />
               Crear el primer documento
             </Link>
           ) : undefined
@@ -78,11 +73,13 @@ function DocumentTable(props: {
     );
   }
   return (
-    <SimpleTable headers={['Código', 'Documento', 'Versión vigente', 'Estado']}>
-      {props.documents.map((document) => (
-        <DocumentRow key={document.id} document={document} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Documentos"
+      items={props.documents}
+      empty=""
+      keyOf={(document) => document.id}
+      rowOf={documentRow}
+    />
   );
 }
 
@@ -93,7 +90,7 @@ function DocumentPanel({ folderId }: { readonly folderId: string | null }): JSX.
   const documents = useDocuments(folderId, search.trim(), cursor);
   const canCreate = usePermissions().can('doc.document.create');
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <TextInput
         id="documentos-buscar"
         label="Buscar por código o título"
@@ -167,6 +164,7 @@ function ExplorerActions(props: CreateProps): JSX.Element | null {
   return (
     <div className="flex flex-wrap gap-2">
       <Link href={newDocumentPath(props.folder?.id ?? null)} className={buttonVariants()}>
+        <ActionIcon label="Nuevo documento" />
         Nuevo documento
       </Link>
       <CreateFolderDialog {...props} caseFile={false} />
@@ -184,7 +182,7 @@ export function DocumentExplorer(): JSX.Element {
       {(data) => {
         const folder = data.data.find((item) => item.id === selected) ?? null;
         return (
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-5">
             <ExplorerActions folder={folder} onCreated={setSelected} />
             <div className="grid grid-cols-1 gap-5 md:grid-cols-[18rem_minmax(0,1fr)]">
               <HighlightCard title="Carpetas">

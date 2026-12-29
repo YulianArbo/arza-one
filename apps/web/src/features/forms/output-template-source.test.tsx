@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DOCUMENT_ID, documentOf } from '../../test-support/doc-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { DESIGNER, OUTPUT_ID, outputOf, serveForms } from '../../test-support/form-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { OutputTemplatesPanel } from './output-templates';
 
@@ -86,6 +87,7 @@ describe('plantilla copiada de un documento', () => {
         json({ url, expires_at: '2026-11-28T15:05:00.000Z' }),
     });
     renderPanel();
+    await openRow('FT-SGC-001');
     expect(await screen.findByText('Copia de FT-GTH-096 versión 00')).toBeVisible();
     await userEvent.click(await screen.findByRole('button', { name: 'Descargar Word' }));
     await vi.waitFor(() => {

@@ -9,19 +9,27 @@ import {
   type CreateSupplierEvaluation,
   type SupplierEvaluation,
 } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Star } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { LedgerChoice, LedgerField, NewRecord, problemsOf, useValues } from '../finance/ledger-ui';
+import type { HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
-import { CRITERIA_LABELS, EVALUATION_KINDS, EVALUATION_RESULTS, scoreText } from './labels';
+import {
+  CRITERIA_LABELS,
+  EVALUATION_KINDS,
+  EVALUATION_RESULTS,
+  EVALUATION_TONES,
+  scoreText,
+} from './labels';
 import { usePurchaseAction, usePurchaseOptions, usePurchaseQuery } from './purchase-ui';
 
 // Selección, evaluación y reevaluación de proveedores (B33, RE-ADM-001): cuatro criterios de 1 a 5
@@ -55,7 +63,7 @@ export function EvaluationsPanel(): JSX.Element {
     supplierEvaluationListResponseSchema,
   );
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Evaluación de proveedores"
         description="Selección y reevaluación de proveedores por periodo, con su puntaje y resultado."
@@ -85,34 +93,65 @@ export function EvaluationsPanel(): JSX.Element {
   );
 }
 
+function EvaluationResult({ row }: { readonly row: SupplierEvaluation }): JSX.Element {
+  return <Badge tone={EVALUATION_TONES[row.result]}>{EVALUATION_RESULTS[row.result]}</Badge>;
+}
+
+function criteriaText(row: SupplierEvaluation): string {
+  return SUPPLIER_CRITERIA.map(
+    (key) => `${CRITERIA_LABELS[key]} ${String(row.criteria[key])}`,
+  ).join(' · ');
+}
+
+function evaluationCells(row: SupplierEvaluation): readonly ReactNode[] {
+  return [
+    <span key="proveedor" className="font-medium">
+      {row.supplier.name}
+    </span>,
+    EVALUATION_KINDS[row.kind],
+    row.period,
+    <span key="calificaciones" className="text-xs">
+      {criteriaText(row)}
+    </span>,
+    scoreText(row.score),
+    <div key="resultado">
+      <EvaluationResult row={row} />
+      {row.note === null ? null : (
+        <span className="block text-xs text-muted-foreground">{row.note}</span>
+      )}
+    </div>,
+  ];
+}
+
+function evaluationRow(row: SupplierEvaluation): HrRow {
+  return {
+    title: row.supplier.name,
+    detail: `${EVALUATION_KINDS[row.kind]} · ${row.period}`,
+    status: <EvaluationResult row={row} />,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Calificaciones', value: criteriaText(row) },
+          { label: 'Puntaje', value: scoreText(row.score) },
+          ...(row.note === null ? [] : [{ label: 'Observación', value: row.note }]),
+        ]}
+      />
+    ),
+  };
+}
+
 function EvaluationTable(props: {
   readonly evaluations: readonly SupplierEvaluation[];
 }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Evaluaciones de proveedores"
       headers={['Proveedor', 'Tipo', 'Periodo', 'Calificaciones', 'Puntaje', 'Resultado']}
-      caption="Evaluaciones de proveedores"
-    >
-      {props.evaluations.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2 font-medium">{row.supplier.name}</td>
-          <td className="p-2">{EVALUATION_KINDS[row.kind]}</td>
-          <td className="p-2">{row.period}</td>
-          <td className="p-2 text-xs">
-            {SUPPLIER_CRITERIA.map(
-              (key) => `${CRITERIA_LABELS[key]} ${String(row.criteria[key])}`,
-            ).join(' · ')}
-          </td>
-          <td className="p-2">{scoreText(row.score)}</td>
-          <td className="p-2">
-            <Badge>{EVALUATION_RESULTS[row.result]}</Badge>
-            {row.note === null ? null : (
-              <span className="block text-xs text-muted-foreground">{row.note}</span>
-            )}
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={props.evaluations}
+      keyOf={(row) => row.id}
+      cellsOf={evaluationCells}
+      rowOf={evaluationRow}
+    />
   );
 }
 

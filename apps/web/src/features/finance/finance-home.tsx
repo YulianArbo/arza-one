@@ -25,7 +25,7 @@ export function FinanceHome(): JSX.Element {
         'finance.expense.manage',
       ]}
     >
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <PageHeader title="Finanzas" description="Ejecución del presupuesto aprobado del año." />
         {can('finance.budget.read') ? <BudgetExecutionCard /> : null}
         <EmptyState

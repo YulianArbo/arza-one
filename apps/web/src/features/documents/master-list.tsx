@@ -6,14 +6,17 @@ import {
   type MasterListEntry,
   type MasterListQuery,
 } from '@arza/contracts';
-import { Badge, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList, SelectField } from '@arza/ui';
 import { ListChecks } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { useCatalog, useOrgUnits } from '../organization/queries';
 import { TextInput } from '../organization/record-dialog';
 import { ReportExport } from '../reports/report-export';
@@ -100,30 +103,53 @@ function FilterFields({ filters, onChange }: FilterProps): JSX.Element {
   );
 }
 
-function EntryRow({ entry }: { readonly entry: MasterListEntry }): JSX.Element {
+function EntryStatus({ entry }: { readonly entry: MasterListEntry }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell className="font-medium">
-        <Link
-          href={documentPath(entry.document_id)}
-          className="whitespace-nowrap text-primary hover:underline"
-        >
-          {entry.code}
-        </Link>
-      </TableCell>
-      <TableCell>{entry.title}</TableCell>
-      <TableCell>{entry.doc_type_label}</TableCell>
-      <TableCell>{entry.process?.code ?? '—'}</TableCell>
-      <TableCell>{entry.version_label ?? '—'}</TableCell>
-      <TableCell>{formatDate(entry.effective_date)}</TableCell>
-      <TableCell>
-        <Badge tone={DOCUMENT_STATUS_TONES[entry.status]}>
-          {DOCUMENT_STATUS_LABELS[entry.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>{entry.owner_position ?? '—'}</TableCell>
-    </TableRow>
+    <Badge tone={DOCUMENT_STATUS_TONES[entry.status]}>{DOCUMENT_STATUS_LABELS[entry.status]}</Badge>
   );
+}
+
+function entryCells(entry: MasterListEntry): readonly ReactNode[] {
+  return [
+    <Link
+      key="codigo"
+      href={documentPath(entry.document_id)}
+      className="font-medium whitespace-nowrap text-primary hover:underline"
+    >
+      {entry.code}
+    </Link>,
+    entry.title,
+    entry.doc_type_label,
+    entry.process?.code ?? '—',
+    entry.version_label ?? '—',
+    formatDate(entry.effective_date),
+    <EntryStatus key="estado" entry={entry} />,
+    entry.owner_position ?? '—',
+  ];
+}
+
+function entryRow(entry: MasterListEntry): HrRow {
+  return {
+    code: entry.code,
+    title: entry.title,
+    detail: entry.doc_type_label,
+    status: <EntryStatus entry={entry} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Proceso', value: entry.process?.code ?? '—' },
+            { label: 'Versión', value: entry.version_label ?? '—' },
+            { label: 'Fecha', value: formatDate(entry.effective_date) },
+            { label: 'Responsable', value: entry.owner_position ?? '—' },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={documentPath(entry.document_id)} label="Abrir el documento" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Entries({ entries }: { readonly entries: readonly MasterListEntry[] }): JSX.Element {
@@ -137,13 +163,14 @@ function Entries({ entries }: { readonly entries: readonly MasterListEntry[] }):
     );
   }
   return (
-    <SimpleTable
+    <RecordTable
+      label="Listado Maestro"
       headers={['Código', 'Nombre', 'Tipo', 'Proceso', 'Versión', 'Fecha', 'Estado', 'Responsable']}
-    >
-      {entries.map((entry) => (
-        <EntryRow key={entry.document_id} entry={entry} />
-      ))}
-    </SimpleTable>
+      items={entries}
+      keyOf={(entry) => entry.document_id}
+      cellsOf={entryCells}
+      rowOf={entryRow}
+    />
   );
 }
 
@@ -151,16 +178,19 @@ export function MasterList(): JSX.Element {
   const [filters, setFilters] = useState<Filters>({ status: 'current' });
   const list = useMasterList({ ...filters, q: (filters.q ?? '').length >= 2 ? filters.q : '' });
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Listado Maestro"
         description="Los documentos del SGC (RE-SGC-001), siempre al día: se arma con los documentos mismos."
-        action={<ReportExport report="master_list" screenFilters={masterListFilters(filters)} />}
       />
-      <FilterFields filters={filters} onChange={setFilters} />
+      <ListToolbar
+        action={<ReportExport report="master_list" screenFilters={masterListFilters(filters)} />}
+      >
+        <FilterFields filters={filters} onChange={setFilters} />
+      </ListToolbar>
       <QueryState query={list} loadingLabel="Cargando el Listado Maestro">
         {(data) => (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-3">
             <p className="text-sm text-muted-foreground">{String(data.total)} documentos.</p>
             <Entries entries={data.data} />
           </div>

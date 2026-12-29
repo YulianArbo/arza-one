@@ -1,22 +1,17 @@
 'use client';
 
 import { FORM_RECORD_STATUSES, type FormRecordSummary } from '@arza/contracts';
-import {
-  Badge,
-  buttonVariants,
-  EmptyState,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, buttonVariants, EmptyState, FactList, SelectField } from '@arza/ui';
 import { ClipboardList } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { FORMS_PATH, RECORD_STATUS_TONES, recordPath } from './labels';
 import { useFormRecords, useFormTemplates } from './queries';
 
@@ -28,30 +23,32 @@ const STATUS_OPTIONS = [
   ...Object.entries(FORM_RECORD_STATUSES).map(([value, label]) => ({ value, label })),
 ];
 
-function RecordRow({ record }: { readonly record: FormRecordSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell className="font-medium">
-        <Link href={recordPath(record.id)} className="text-primary hover:underline">
-          {record.code}
-        </Link>
-      </TableCell>
-      <TableCell>
-        <p>{record.template.name}</p>
-        <p className="text-xs text-muted-foreground">Versión {record.template.form_version}</p>
-      </TableCell>
-      <TableCell>{record.entity?.label ?? '—'}</TableCell>
-      <TableCell>
-        <Badge tone={RECORD_STATUS_TONES[record.status]}>
-          {FORM_RECORD_STATUSES[record.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <p>{record.created_by?.name ?? 'ARZA ONE'}</p>
-        <p className="text-xs text-muted-foreground">{formatDateTime(record.created_at)}</p>
-      </TableCell>
-    </TableRow>
-  );
+function recordRow(record: FormRecordSummary): HrRow {
+  return {
+    code: record.code,
+    title: record.template.name,
+    detail: `Versión ${String(record.template.form_version)}`,
+    status: (
+      <Badge tone={RECORD_STATUS_TONES[record.status]}>{FORM_RECORD_STATUSES[record.status]}</Badge>
+    ),
+    mark: record.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Pertenece a', value: record.entity?.label ?? '—' },
+            {
+              label: 'Diligenció',
+              value: `${record.created_by?.name ?? 'ARZA ONE'} · ${formatDateTime(record.created_at)}`,
+            },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={recordPath(record.id)} label="Abrir el registro" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Records({ records }: { readonly records: readonly FormRecordSummary[] }): JSX.Element {
@@ -65,11 +62,13 @@ function Records({ records }: { readonly records: readonly FormRecordSummary[] }
     );
   }
   return (
-    <SimpleTable headers={['Código', 'Formato', 'Pertenece a', 'Estado', 'Diligenció']}>
-      {records.map((record) => (
-        <RecordRow key={record.id} record={record} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Registros"
+      items={records}
+      empty=""
+      keyOf={(record) => record.id}
+      rowOf={recordRow}
+    />
   );
 }
 
@@ -85,7 +84,7 @@ function Filters(props: {
     ...props.codes.map((c) => ({ value: c, label: c })),
   ];
   return (
-    <div className="grid max-w-xl gap-4 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2">
       <SelectField
         id="registros-formato"
         label="Formato"
@@ -117,17 +116,21 @@ export function RecordList(): JSX.Element {
   const codes = [...new Set(templates.map((t) => t.code))].sort();
   const records = useFormRecords(code === '' ? { status } : { status, templateCode: code });
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Registros diligenciados"
         description="Cada registro conserva la versión del formato con que se creó. Terminado, se descarga su PDF institucional."
+      />
+      <ListToolbar
         action={
           <Link href={FORMS_PATH} className={buttonVariants({ variant: 'outline' })}>
+            <ActionIcon label="Formatos digitales" />
             Formatos digitales
           </Link>
         }
-      />
-      <Filters code={code} status={status} codes={codes} onCode={setCode} onStatus={setStatus} />
+      >
+        <Filters code={code} status={status} codes={codes} onCode={setCode} onStatus={setStatus} />
+      </ListToolbar>
       <QueryState query={records} loadingLabel="Cargando los registros">
         {(data) => <Records records={data.data} />}
       </QueryState>

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { FORM_READER, serveForms } from '../../test-support/form-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { RecordList } from './record-list';
 
@@ -31,7 +32,8 @@ describe('lista de registros', () => {
         <RecordList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'FT-COM-002-2026-0001' })).toBeVisible();
+    await openRow('FT-COM-002-2026-0001');
+    expect(screen.getByRole('link', { name: 'Abrir el registro' })).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'completed');
     await userEvent.selectOptions(await screen.findByLabelText('Formato'), 'FT-COM-002');
     await vi.waitFor(() => {

@@ -1,11 +1,12 @@
 'use client';
 
 import type { InvoiceSummary } from '@arza/contracts';
-import { Badge } from '@arza/ui';
+import { Badge, FactList } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { CodeConfirmation } from '../../components/code-confirmation';
 import { formatPesos } from '../crm/labels';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { ApproveInvoiceButton } from './invoice-request-form';
@@ -23,36 +24,49 @@ const STATUSES = {
   voided: 'Anulada',
 } satisfies Record<InvoiceSummary['status'], string>;
 
-export function InvoiceRow({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Element {
-  return (
-    <li className="flex flex-col gap-3 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <InvoiceInfo invoice={invoice} />
-      <InvoiceActions invoice={invoice} />
-    </li>
-  );
+const TONES = {
+  requested: 'warning',
+  approved: 'info',
+  issued: 'info',
+  partially_paid: 'warning',
+  paid: 'success',
+  voided: 'neutral',
+} as const satisfies Record<InvoiceSummary['status'], string>;
+
+/** Los valores que ya tiene: los fiscales aparecen cuando se registra el documento emitido. */
+function amounts(invoice: InvoiceSummary) {
+  const { total, balance, fiscal_number: number } = invoice;
+  return [
+    { label: 'Solicitado', value: formatPesos(invoice.requested_amount) },
+    ...(total === null ? [] : [{ label: 'Total fiscal', value: formatPesos(total) }]),
+    ...(balance === null ? [] : [{ label: 'Saldo', value: formatPesos(balance) }]),
+    ...(number === null ? [] : [{ label: 'Número', value: number }]),
+  ];
 }
 
-function InvoiceInfo({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Element {
-  return (
-    <div className="flex flex-col gap-1">
-      <span className="font-medium">
-        {invoice.code} · {invoice.party.name}
-      </span>
-      <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Badge>{STATUSES[invoice.status]}</Badge>
-        <span>Solicitado: {formatPesos(invoice.requested_amount)}</span>
-        {invoice.total === null ? null : <span>Total fiscal: {formatPesos(invoice.total)}</span>}
-        {invoice.balance === null ? null : <span>Saldo: {formatPesos(invoice.balance)}</span>}
-        {invoice.fiscal_number === null ? null : <span>Número: {invoice.fiscal_number}</span>}
-      </span>
-    </div>
-  );
+export function invoiceRow(invoice: InvoiceSummary): HrRow {
+  return {
+    code: invoice.code,
+    title: invoice.party.name,
+    detail:
+      invoice.balance === null
+        ? `Solicitado: ${formatPesos(invoice.requested_amount)}`
+        : `Saldo: ${formatPesos(invoice.balance)}`,
+    status: <Badge tone={TONES[invoice.status]}>{STATUSES[invoice.status]}</Badge>,
+    mark: invoice.status,
+    content: (
+      <>
+        <FactList facts={amounts(invoice)} />
+        <InvoiceActions invoice={invoice} />
+      </>
+    ),
+  };
 }
 
 function InvoiceActions({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Element {
   const permissions = usePermissions();
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <RowActions>
       <InvoiceSupports invoice={invoice} />
       {invoice.status === 'requested' ? <ApproveInvoiceButton invoice={invoice} /> : null}
       {invoice.status === 'approved' ? <FiscalAction invoice={invoice} /> : null}
@@ -66,7 +80,7 @@ function InvoiceActions({ invoice }: { readonly invoice: InvoiceSummary }): JSX.
       permissions.can('finance.invoice.void') ? (
         <VoidAction invoice={invoice} />
       ) : null}
-    </div>
+    </RowActions>
   );
 }
 
@@ -93,7 +107,7 @@ function FiscalAction({ invoice }: { readonly invoice: InvoiceSummary }): JSX.El
       triggerLabel="Registrar factura fiscal"
       title={`Registrar ${invoice.code}`}
       description="Registre los datos del documento emitido en el software fiscal."
-      variant="outline"
+      size="sm"
     >
       {(close) => <FiscalInvoiceForm invoice={invoice} onDone={close} />}
     </RecordDialog>
@@ -106,7 +120,7 @@ function PaymentAction({ invoice }: { readonly invoice: InvoiceSummary }): JSX.E
       triggerLabel="Registrar recaudo"
       title={`Recaudo de ${invoice.code}`}
       description="Aplique un pago recibido a esta factura."
-      variant="outline"
+      size="sm"
     >
       {(close) => <PaymentForm invoice={invoice} onDone={close} />}
     </RecordDialog>

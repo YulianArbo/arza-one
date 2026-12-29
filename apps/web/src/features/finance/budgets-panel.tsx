@@ -7,6 +7,7 @@ import {
   createBudgetSchema,
   invoiceCreatedResponseSchema,
   type BudgetDetail,
+  type BudgetExecution,
   type BudgetSummary,
 } from '@arza/contracts';
 import {
@@ -18,17 +19,19 @@ import {
   CardHeader,
   CardTitle,
   EmptyState,
-  SimpleTable,
+  FactList,
 } from '@arza/ui';
 import { PiggyBank } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable, plainRow } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
@@ -50,13 +53,15 @@ export function BudgetsPanel(): JSX.Element {
   const [selected, setSelected] = useState<string | null>(null);
   const { can } = usePermissions();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Presupuesto"
         description="Lo planeado por centro de costo, rubro y mes, y lo ejecutado contra lo planeado."
-        action={<ReportExport report="budget" />}
       />
-      {can('finance.budget.manage') ? <CreateBudgetDialog /> : null}
+      <RowActions>
+        {can('finance.budget.manage') ? <CreateBudgetDialog /> : null}
+        <ReportExport report="budget" />
+      </RowActions>
       <QueryState query={budgets} loadingLabel="Cargando presupuestos">
         {(result) =>
           result.data.length === 0 ? (
@@ -75,50 +80,62 @@ export function BudgetsPanel(): JSX.Element {
   );
 }
 
+type SelectBudget = (id: string) => void;
+
+function budgetRow(budget: BudgetSummary, onSelect: SelectBudget): HrRow {
+  return {
+    title: String(budget.year),
+    detail: `Total planeado: ${formatPesos(budget.planned_total)}`,
+    status: (
+      <Badge tone={budget.status === 'approved' ? 'success' : 'neutral'}>
+        {STATUS[budget.status]}
+      </Badge>
+    ),
+    mark: budget.status,
+    content: (
+      <>
+        <FactList facts={[{ label: 'Líneas', value: budget.line_count }]} />
+        <RowActions>
+          <Button
+            type="button"
+            size="sm"
+            aria-label={`Ver el presupuesto ${String(budget.year)}`}
+            onClick={() => {
+              onSelect(budget.id);
+            }}
+          >
+            Ver
+          </Button>
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function BudgetList(props: {
   readonly budgets: readonly BudgetSummary[];
-  readonly onSelect: (id: string) => void;
+  readonly onSelect: SelectBudget;
 }): JSX.Element {
   return (
-    <SimpleTable headers={['Año', 'Estado', 'Líneas', 'Total planeado', '']} caption="Presupuestos">
-      {props.budgets.map((budget) => (
-        <tr key={budget.id}>
-          <td className="p-2 font-medium">{budget.year}</td>
-          <td className="p-2">
-            <Badge>{STATUS[budget.status]}</Badge>
-          </td>
-          <td className="p-2">{budget.line_count}</td>
-          <td className="p-2">{formatPesos(budget.planned_total)}</td>
-          <td className="p-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              aria-label={`Ver el presupuesto ${String(budget.year)}`}
-              onClick={() => {
-                props.onSelect(budget.id);
-              }}
-            >
-              Ver
-            </Button>
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Presupuestos"
+      items={props.budgets}
+      empty=""
+      keyOf={(budget) => budget.id}
+      rowOf={(budget) => budgetRow(budget, props.onSelect)}
+    />
   );
 }
 
 function CreateBudgetDialog(): JSX.Element {
   return (
-    <div>
-      <RecordDialog
-        triggerLabel="Nuevo presupuesto"
-        title="Nuevo presupuesto"
-        description="Se crea en borrador; luego agregue sus líneas y pida la aprobación."
-      >
-        {(close) => <CreateBudgetForm onDone={close} />}
-      </RecordDialog>
-    </div>
+    <RecordDialog
+      triggerLabel="Nuevo presupuesto"
+      title="Nuevo presupuesto"
+      description="Se crea en borrador; luego agregue sus líneas y pida la aprobación."
+    >
+      {(close) => <CreateBudgetForm onDone={close} />}
+    </RecordDialog>
   );
 }
 
@@ -164,7 +181,7 @@ function BudgetDetailCard({ id }: { readonly id: string }): JSX.Element {
               Total planeado: {formatPesos(result.data.planned_total)}
             </CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col gap-4">
+          <CardContent className="flex flex-col gap-5">
             <BudgetActions budget={result.data} />
             <BudgetLineEditor budget={result.data} />
             <BudgetExecutionTable id={id} />
@@ -189,6 +206,7 @@ function BudgetActions({ budget }: { readonly budget: BudgetDetail }): JSX.Eleme
   return (
     <ActionButton
       label="Aprobar presupuesto"
+      variant="primary"
       pendingLabel="Aprobando…"
       ariaLabel={`Aprobar presupuesto ${String(budget.year)}`}
       run={(csrfToken) =>
@@ -202,6 +220,17 @@ function BudgetActions({ budget }: { readonly budget: BudgetDetail }): JSX.Eleme
   );
 }
 
+const EXECUTION_HEADERS = ['Centro de costo', 'Planeado', 'Ejecutado', 'Ejecución'];
+
+function executionCells(row: BudgetExecution['by_cost_center'][number]): readonly string[] {
+  return [
+    `${row.cost_center.code} · ${row.cost_center.name}`,
+    formatPesos(row.planned),
+    formatPesos(row.executed),
+    percentOf(row.executed, row.planned),
+  ];
+}
+
 function BudgetExecutionTable({ id }: { readonly id: string }): JSX.Element {
   const execution = useLedgerQuery(
     `/v1/finance/budgets/${id}/execution`,
@@ -210,21 +239,17 @@ function BudgetExecutionTable({ id }: { readonly id: string }): JSX.Element {
   return (
     <QueryState query={execution} loadingLabel="Calculando la ejecución">
       {(result) => (
-        <SimpleTable
-          headers={['Centro de costo', 'Planeado', 'Ejecutado', 'Ejecución']}
-          caption="Ejecución contra lo planeado por centro de costo"
-        >
-          {result.data.by_cost_center.map((row) => (
-            <tr key={row.cost_center.id}>
-              <td className="p-2">
-                {row.cost_center.code} · {row.cost_center.name}
-              </td>
-              <td className="p-2">{formatPesos(row.planned)}</td>
-              <td className="p-2">{formatPesos(row.executed)}</td>
-              <td className="p-2">{percentOf(row.executed, row.planned)}</td>
-            </tr>
-          ))}
-        </SimpleTable>
+        <RecordTable
+          label="Ejecución contra lo planeado por centro de costo"
+          headers={EXECUTION_HEADERS}
+          items={result.data.by_cost_center}
+          keyOf={(row) => row.cost_center.id}
+          cellsOf={executionCells}
+          rowOf={(row) => ({
+            ...plainRow(EXECUTION_HEADERS, executionCells(row)),
+            detail: `Ejecución: ${percentOf(row.executed, row.planned)}`,
+          })}
+        />
       )}
     </QueryState>
   );

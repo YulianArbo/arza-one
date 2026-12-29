@@ -6,17 +6,20 @@ import {
   ASSIGNMENT_STATUS,
   assetListResponseSchema,
   type Asset,
+  type AssetStatus,
 } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Laptop } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { CodeConfirmation } from '../../components/code-confirmation';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
@@ -46,7 +49,7 @@ export function AssetsPanel(): JSX.Element {
   const all = canAll('asset.read');
   const assets = useAssetQuery('/v1/assets', assetListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={all ? 'Activos' : 'Mis activos'}
         description={all ? DESCRIPTIONS.all : DESCRIPTIONS.mine}
@@ -81,55 +84,98 @@ export function AssetsPanel(): JSX.Element {
 
 const HEADERS = ['Código', 'Activo', 'Compra', 'Valor en libros', 'Estado', 'Responsable', ''];
 
-function AssetTable({ assets }: { readonly assets: readonly Asset[] }): JSX.Element {
-  return (
-    <SimpleTable headers={HEADERS} caption="Activos">
-      {assets.map((asset) => (
-        <tr key={asset.id}>
-          <td className="p-2 font-medium">{asset.code}</td>
-          <td className="p-2">
-            {asset.name}
-            <span className="block text-xs text-muted-foreground">
-              {asset.other_detail ?? ASSET_CATEGORIES[asset.category]}
-              {asset.serial === null ? '' : ` · Serie ${asset.serial}`}
-            </span>
-          </td>
-          <td className="p-2">
-            {formatDate(asset.purchase_date)}
-            <span className="block text-xs text-muted-foreground">{formatPesos(asset.cost)}</span>
-          </td>
-          <td className="p-2">{formatPesos(asset.book_value)}</td>
-          <td className="p-2">
-            <AssetState asset={asset} />
-          </td>
-          <td className="p-2">{asset.assignment?.holder.name ?? '—'}</td>
-          <td className="p-2">
-            <AssetActions asset={asset} />
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
-  );
+const STATUS_TONES: Record<AssetStatus, 'success' | 'warning' | 'info' | 'neutral'> = {
+  available: 'success',
+  reserved: 'warning',
+  assigned: 'info',
+  retired: 'neutral',
+};
+
+function AssetStatusBadge({ asset }: { readonly asset: Asset }): JSX.Element {
+  return <Badge tone={STATUS_TONES[asset.status]}>{ASSET_STATUS[asset.status]}</Badge>;
 }
 
-function AssetState({ asset }: { readonly asset: Asset }): JSX.Element {
-  const { assignment } = asset;
+function kindText(asset: Asset): string {
+  const serial = asset.serial === null ? '' : ` · Serie ${asset.serial}`;
+  return `${asset.other_detail ?? ASSET_CATEGORIES[asset.category]}${serial}`;
+}
+
+/** Lo que acompaña al estado: el comodato con su firma y la fecha de baja. */
+function stateNotes({ assignment, retired_on }: Asset): readonly string[] {
+  const loan =
+    assignment === null
+      ? []
+      : assignment.status === 'active'
+        ? [`Comodato ${assignment.record_code ?? ''} firmado`]
+        : [
+            `${ASSIGNMENT_STATUS[assignment.status]} · firma hasta el ${formatDate(assignment.sign_by)}`,
+          ];
+  return retired_on === null ? loan : [...loan, `Baja del ${formatDate(retired_on)}`];
+}
+
+function assetCells(asset: Asset): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="font-medium">
+      {asset.code}
+    </span>,
+    <div key="activo">
+      {asset.name}
+      <span className="block text-xs text-muted-foreground">{kindText(asset)}</span>
+    </div>,
+    <div key="compra">
+      {formatDate(asset.purchase_date)}
+      <span className="block text-xs text-muted-foreground">{formatPesos(asset.cost)}</span>
+    </div>,
+    formatPesos(asset.book_value),
+    <div key="estado">
+      <AssetStatusBadge asset={asset} />
+      {stateNotes(asset).map((note) => (
+        <span key={note} className="block text-xs text-muted-foreground">
+          {note}
+        </span>
+      ))}
+    </div>,
+    asset.assignment?.holder.name ?? '—',
+    <AssetActions key="acciones" asset={asset} />,
+  ];
+}
+
+function assetRow(asset: Asset): HrRow {
+  return {
+    code: asset.code,
+    title: asset.name,
+    detail: kindText(asset),
+    status: <AssetStatusBadge asset={asset} />,
+    mark: asset.status,
+    content: (
+      <>
+        {stateNotes(asset).map((note) => (
+          <p key={note}>{note}</p>
+        ))}
+        <FactList
+          facts={[
+            { label: 'Compra', value: formatDate(asset.purchase_date) },
+            { label: 'Costo', value: formatPesos(asset.cost) },
+            { label: 'Valor en libros', value: formatPesos(asset.book_value) },
+            { label: 'Responsable', value: asset.assignment?.holder.name ?? '—' },
+          ]}
+        />
+        <AssetActions asset={asset} />
+      </>
+    ),
+  };
+}
+
+function AssetTable({ assets }: { readonly assets: readonly Asset[] }): JSX.Element {
   return (
-    <>
-      <Badge>{ASSET_STATUS[asset.status]}</Badge>
-      {assignment === null ? null : (
-        <span className="block text-xs text-muted-foreground">
-          {assignment.status === 'active'
-            ? `Comodato ${assignment.record_code ?? ''} firmado`
-            : `${ASSIGNMENT_STATUS[assignment.status]} · firma hasta el ${formatDate(assignment.sign_by)}`}
-        </span>
-      )}
-      {asset.retired_on === null ? null : (
-        <span className="block text-xs text-muted-foreground">
-          Baja del {formatDate(asset.retired_on)}
-        </span>
-      )}
-    </>
+    <RecordTable
+      label="Activos"
+      headers={HEADERS}
+      items={assets}
+      keyOf={(asset) => asset.id}
+      cellsOf={assetCells}
+      rowOf={assetRow}
+    />
   );
 }
 
@@ -141,12 +187,13 @@ function dialogOf(asset: Asset, label: string, title: string, description: strin
     title: `${title} ${asset.code}`,
     description,
     variant: 'outline' as const,
+    size: 'sm' as const,
   };
 }
 
 function AssetActions({ asset }: { readonly asset: Asset }): JSX.Element {
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       <AssignmentActions asset={asset} />
       <ManageActions asset={asset} />
       <RecordDialog
@@ -154,7 +201,7 @@ function AssetActions({ asset }: { readonly asset: Asset }): JSX.Element {
       >
         {() => <AssetHistory assetId={asset.id} />}
       </RecordDialog>
-    </div>
+    </RowActions>
   );
 }
 
@@ -166,7 +213,7 @@ function AssignmentActions({ asset }: { readonly asset: Asset }): JSX.Element | 
   if (asset.status === 'available') {
     const text = 'El comodato sale a firma del colaborador por correo.';
     return (
-      <RecordDialog {...dialogOf(asset, 'Asignar', 'Asignar', text)}>
+      <RecordDialog {...dialogOf(asset, 'Asignar', 'Asignar', text)} variant="primary">
         {(close) => <AssignForm asset={asset} onDone={close} />}
       </RecordDialog>
     );
@@ -181,7 +228,10 @@ function AssignmentActions({ asset }: { readonly asset: Asset }): JSX.Element | 
     );
   }
   return (
-    <RecordDialog {...dialogOf(asset, 'Registrar devolución', 'Devolución de', free)}>
+    <RecordDialog
+      {...dialogOf(asset, 'Registrar devolución', 'Devolución de', free)}
+      variant="primary"
+    >
       {(close) => <ReturnForm assignment={assignment} onDone={close} />}
     </RecordDialog>
   );

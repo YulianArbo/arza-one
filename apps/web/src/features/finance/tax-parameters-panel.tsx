@@ -7,20 +7,14 @@ import {
   type TaxParameterSummary,
   type TaxParameterVersion,
 } from '@arza/contracts';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import { useState, type JSX } from 'react';
+import { Badge, FactList, SelectField } from '@arza/ui';
+import { useState, type JSX, type ReactNode } from 'react';
 
+import { ListToolbar } from '../../components/record-parts';
+import { RecordTable, plainRow } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { formatTaxValue, useTaxHistory, useTaxParameters } from './tax-parameter-data';
@@ -36,40 +30,49 @@ function periodOf(version: TaxParameterVersion): string {
   return version.valid_to === null ? 'Sigue vigente' : formatDate(version.valid_to);
 }
 
+const HISTORY_HEADERS = ['Valor', 'Desde', 'Hasta', 'Estado', 'Fundamento', 'Cargó', 'Decidió'];
+
+function historyCells(
+  tax: TaxParameterSummary,
+  version: TaxParameterVersion,
+): readonly ReactNode[] {
+  return [
+    <span key="valor" className="tabular-nums">
+      {formatTaxValue(tax.unit, version.rate)}
+    </span>,
+    formatDate(version.valid_from),
+    periodOf(version),
+    TAX_PARAMETER_STATUSES[version.status],
+    version.legal_basis,
+    <div key="cargo">
+      {version.created_by?.name ?? 'El sistema'}
+      <span className="block text-xs text-muted-foreground">
+        {formatDateTime(version.created_at)}
+      </span>
+    </div>,
+    <div key="decidio">
+      {version.decided_by?.name ?? '—'}
+      <span className="block text-xs text-muted-foreground">{version.decision_note ?? ''}</span>
+    </div>,
+  ];
+}
+
 function History({ tax }: { readonly tax: TaxParameterSummary }): JSX.Element {
   const history = useTaxHistory(tax.key);
   return (
     <QueryState query={history} loadingLabel="Cargando el historial">
       {(data) => (
-        <SimpleTable
-          caption={`Historial de ${tax.label}`}
-          scrollLabel="Historial; desplácese a los lados para ver todas las columnas"
-          headers={['Valor', 'Desde', 'Hasta', 'Estado', 'Fundamento', 'Cargó', 'Decidió']}
-        >
-          {data.data.map((version) => (
-            <TableRow key={version.id}>
-              <TableCell className="tabular-nums">
-                {formatTaxValue(tax.unit, version.rate)}
-              </TableCell>
-              <TableCell>{formatDate(version.valid_from)}</TableCell>
-              <TableCell>{periodOf(version)}</TableCell>
-              <TableCell>{TAX_PARAMETER_STATUSES[version.status]}</TableCell>
-              <TableCell>{version.legal_basis}</TableCell>
-              <TableCell>
-                {version.created_by?.name ?? 'El sistema'}
-                <span className="block text-xs text-muted-foreground">
-                  {formatDateTime(version.created_at)}
-                </span>
-              </TableCell>
-              <TableCell>
-                {version.decided_by?.name ?? '—'}
-                <span className="block text-xs text-muted-foreground">
-                  {version.decision_note ?? ''}
-                </span>
-              </TableCell>
-            </TableRow>
-          ))}
-        </SimpleTable>
+        <RecordTable
+          label={`Historial de ${tax.label}`}
+          headers={HISTORY_HEADERS}
+          items={data.data}
+          keyOf={(version) => version.id}
+          cellsOf={(version) => historyCells(tax, version)}
+          rowOf={(version) => ({
+            ...plainRow(HISTORY_HEADERS, historyCells(tax, version)),
+            detail: `Desde el ${formatDate(version.valid_from)}`,
+          })}
+        />
       )}
     </QueryState>
   );
@@ -88,7 +91,7 @@ interface ParameterProps {
 function ParameterActions({ tax, taxes }: ParameterProps): JSX.Element {
   const { can } = usePermissions();
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {can('finance.tax_parameter.manage') ? (
         <RecordDialog
           triggerLabel="Cargar valor"
@@ -109,57 +112,77 @@ function ParameterActions({ tax, taxes }: ParameterProps): JSX.Element {
       >
         {() => <History tax={tax} />}
       </RecordDialog>
-    </div>
+    </RowActions>
   );
 }
 
-function Parameter({ tax, taxes }: ParameterProps): JSX.Element {
-  return (
-    <li className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">{tax.label}</h3>
-          <p className="text-sm tabular-nums">{todayText(tax)}</p>
-          {tax.scheduled === null ? null : (
-            <p className="text-sm tabular-nums">
-              {`Cambio programado: ${formatTaxValue(tax.unit, tax.scheduled.rate)} desde el ${formatDate(tax.scheduled.valid_from)}`}
-            </p>
-          )}
-          {tax.current === null ? null : (
-            <p className="text-xs text-muted-foreground">{tax.current.legal_basis}</p>
-          )}
-        </div>
+function parameterRow({ tax, taxes }: ParameterProps): HrRow {
+  const { current, pending, scheduled } = tax;
+  return {
+    title: tax.label,
+    detail: todayText(tax),
+    status:
+      pending.length === 0 ? undefined : (
+        <Badge tone="warning">{`Por autorizar: ${String(pending.length)}`}</Badge>
+      ),
+    mark: `${current?.id ?? ''}-${String(pending.length)}`,
+    content: (
+      <>
+        <FactList
+          facts={[
+            ...(scheduled === null
+              ? []
+              : [
+                  {
+                    label: 'Cambio programado',
+                    value: `${formatTaxValue(tax.unit, scheduled.rate)} desde el ${formatDate(scheduled.valid_from)}`,
+                  },
+                ]),
+            { label: 'Fundamento', value: current?.legal_basis ?? '—' },
+          ]}
+        />
+        {pending.length === 0 ? null : (
+          <ul className="flex flex-col gap-2">
+            {pending.map((value) => (
+              <PendingValue key={value.id} tax={tax} value={value} taxes={taxes} />
+            ))}
+          </ul>
+        )}
         <ParameterActions tax={tax} taxes={taxes} />
-      </div>
-      {tax.pending.length === 0 ? null : (
-        <ul className="flex flex-col gap-2">
-          {tax.pending.map((value) => (
-            <PendingValue key={value.id} tax={tax} value={value} taxes={taxes} />
-          ))}
-        </ul>
-      )}
-    </li>
-  );
+      </>
+    ),
+  };
 }
 
 function Group(props: {
-  readonly title: string;
+  readonly group: TaxGroup;
   readonly own: readonly TaxParameterSummary[];
   readonly taxes: readonly TaxParameterSummary[];
 }): JSX.Element {
+  const title = TAX_GROUPS[props.group];
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{props.title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ul className="divide-y divide-border">
-          {props.own.map((tax) => (
-            <Parameter key={tax.key} tax={tax} taxes={props.taxes} />
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <HrBlock id={`parametros-${props.group}`} title={title}>
+      <HrRows
+        label={title}
+        items={props.own}
+        empty=""
+        keyOf={(tax) => tax.key}
+        rowOf={(tax) => parameterRow({ tax, taxes: props.taxes })}
+      />
+    </HrBlock>
+  );
+}
+
+function NewValue({ taxes }: { readonly taxes: readonly TaxParameterSummary[] }): JSX.Element {
+  return (
+    <RecordDialog
+      triggerLabel="Cargar un valor"
+      size="md"
+      title="Cargar un valor"
+      description="Rige cuando otra persona de Finanzas lo autorice. El anterior queda en el historial."
+    >
+      {(close) => <TaxForm taxes={taxes} onDone={close} />}
+    </RecordDialog>
   );
 }
 
@@ -171,13 +194,16 @@ function shownIn(filter: string, tax: TaxParameterSummary): boolean {
 }
 
 function Groups({ taxes }: { readonly taxes: readonly TaxParameterSummary[] }): JSX.Element {
+  const { can } = usePermissions();
   const [filter, setFilter] = useState('');
   const pending = taxes.reduce((count, tax) => count + tax.pending.length, 0);
   const groups = Object.keys(TAX_GROUPS) as TaxGroup[];
   const shown = taxes.filter((tax) => shownIn(filter, tax));
   return (
     <>
-      <div className="max-w-sm">
+      <ListToolbar
+        action={can('finance.tax_parameter.manage') ? <NewValue taxes={taxes} /> : undefined}
+      >
         <SelectField
           id="parametros-grupo"
           label="Mostrar"
@@ -191,12 +217,12 @@ function Groups({ taxes }: { readonly taxes: readonly TaxParameterSummary[] }): 
             setFilter(event.target.value);
           }}
         />
-      </div>
+      </ListToolbar>
       {shown.length === 0 ? <p className="text-sm">No hay parámetros para mostrar.</p> : null}
       {groups.map((group) => {
         const own = shown.filter((tax) => tax.group === group);
         return own.length === 0 ? null : (
-          <Group key={group} title={TAX_GROUPS[group]} own={own} taxes={taxes} />
+          <Group key={group} group={group} own={own} taxes={taxes} />
         );
       })}
     </>
@@ -205,22 +231,10 @@ function Groups({ taxes }: { readonly taxes: readonly TaxParameterSummary[] }): 
 
 export function TaxParametersPanel(): JSX.Element {
   const taxes = useTaxParameters();
-  const { can } = usePermissions();
   return (
     <QueryState query={taxes} loadingLabel="Cargando los parámetros">
       {({ data }) => (
-        <div className="flex flex-col gap-4">
-          {can('finance.tax_parameter.manage') ? (
-            <div>
-              <RecordDialog
-                triggerLabel="Cargar un valor"
-                title="Cargar un valor"
-                description="Rige cuando otra persona de Finanzas lo autorice. El anterior queda en el historial."
-              >
-                {(close) => <TaxForm taxes={data} onDone={close} />}
-              </RecordDialog>
-            </div>
-          ) : null}
+        <div className="flex flex-col gap-5">
           <Groups taxes={data} />
         </div>
       )}
