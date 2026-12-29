@@ -1,23 +1,23 @@
 'use client';
 
 import {
-  NEWS_CATEGORIES,
   publicEntryListResponseSchema,
   type EntryKind,
   type PublicEntrySummary,
 } from '@arza/contracts';
-import { LoadingState, cn } from '@arza/ui';
+import { LoadingState } from '@arza/ui';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
-import { formatDayOf } from '../../lib/format/date-time';
-import { EntryImage } from './entry-article';
-import { SITE_ENTRY_PATHS, entryImagePath } from './site-content';
+import { EntryCard } from './entry-card';
+import { SITE_ENTRY_PATHS, sectionHref } from './site-content';
+import { GoIcon } from './site-icons';
+import { OldAnchors, SectionHead, SiteAction } from './site-sections';
 
-// Proyectos y noticias publicados (B49, E6): los primeros en la portada y todos en su página.
+// Proyectos y noticias publicados (B49, E6; «Retícula viva», 12/2026): los más recientes en la
+// portada y todos en su página.
 
 const HOME_LIMIT = 3;
 const PAGE_LIMIT = 60;
@@ -46,122 +46,94 @@ function usePublicEntries(
   });
 }
 
-function EntryMeta({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
+/** Aviso con borde de línea punteada: sin publicaciones o si no llegaron. */
+function NoEntries({ failed }: { readonly failed: boolean }): JSX.Element {
   return (
-    <p className="text-sm text-muted-foreground">
-      {entry.category === null ? null : `${NEWS_CATEGORIES[entry.category]} · `}
-      {formatDayOf(entry.published_at)}
-    </p>
-  );
-}
-
-function EntryLink({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
-  return (
-    <Link
-      href={`${SITE_ENTRY_PATHS[entry.kind]}/${entry.slug}`}
-      className="after:absolute after:inset-0"
-    >
-      {entry.title}
-    </Link>
-  );
-}
-
-const CARD =
-  'site-lift site-zoom relative h-full overflow-hidden rounded-2xl border bg-card focus-within:border-primary';
-
-function CardImage(props: {
-  readonly entry: PublicEntrySummary;
-  readonly className?: string;
-}): JSX.Element | null {
-  const { entry, className } = props;
-  if (entry.image_alt === null) return null;
-  return (
-    <div className={cn('aspect-video overflow-hidden', className)}>
-      <EntryImage
-        path={entryImagePath(entry.id)}
-        alt={entry.image_alt}
-        className="aspect-auto h-full rounded-none"
-      />
-    </div>
-  );
-}
-
-function EntryCard({ entry }: { readonly entry: PublicEntrySummary }): JSX.Element {
-  return (
-    <div className={cn(CARD, 'flex flex-col')}>
-      <CardImage entry={entry} />
-      <div className="flex flex-col gap-2 p-6">
-        <EntryMeta entry={entry} />
-        <h3 className="text-lg font-semibold text-balance">
-          <EntryLink entry={entry} />
+    <div role={failed ? 'alert' : undefined} className="site-empty">
+      <div>
+        <h3 className="text-2xl">
+          {failed ? 'No pudimos mostrar las publicaciones.' : 'Todavía no hay publicaciones.'}
         </h3>
-        <p className="text-sm text-muted-foreground">{entry.summary}</p>
+        <p className="mt-2 max-w-[60ch] text-muted-foreground">
+          {failed
+            ? 'Intente de nuevo en unos minutos o escríbanos y le contamos.'
+            : 'Cuando ARZA TECH publique novedades, guías o proyectos entregados, aparecerán aquí.'}
+        </p>
       </div>
+      <SiteAction href={sectionHref('cotizar')} kind="main">
+        Cotizar con ARZA TECH
+      </SiteAction>
     </div>
   );
 }
 
-/** La más reciente, en grande: con otras al lado llena su altura; sola, va foto y texto en paralelo. */
-function LeadCard(props: {
-  readonly entry: PublicEntrySummary;
-  readonly alone: boolean;
-}): JSX.Element {
-  const { entry, alone } = props;
-  const layout =
-    alone && entry.image_alt !== null ? 'grid lg:grid-cols-[1.25fr_1fr]' : 'flex flex-col';
+/** Lo más reciente de noticias y proyectos, en orden de fecha. */
+function LatestEntries(): JSX.Element {
+  const news = usePublicEntries('news', HOME_LIMIT);
+  const projects = usePublicEntries('project', HOME_LIMIT);
+  if (news.isPending || projects.isPending) return <LoadingState label="Cargando" />;
+  const latest = [...(news.data ?? []), ...(projects.data ?? [])]
+    .sort((a, b) => b.published_at.localeCompare(a.published_at))
+    .slice(0, HOME_LIMIT);
+  if (latest.length === 0) return <NoEntries failed={news.isError || projects.isError} />;
   return (
-    <div className={cn(CARD, layout)}>
-      <CardImage
-        entry={entry}
-        className={alone ? 'lg:h-full' : 'lg:aspect-auto lg:min-h-0 lg:grow'}
-      />
-      <div className="flex flex-col justify-center gap-3 p-6 sm:p-8 lg:p-10">
-        <EntryMeta entry={entry} />
-        <h3 className="text-section text-balance">
-          <EntryLink entry={entry} />
-        </h3>
-        <p className="max-w-2xl text-lg text-muted-foreground">{entry.summary}</p>
-      </div>
-    </div>
-  );
-}
-
-/** Portada: la primera en grande y las demás al lado. */
-function EntryFeature(props: {
-  readonly kind: EntryKind;
-  readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
-}): JSX.Element {
-  const [lead, ...rest] = props.query.data ?? [];
-  if (lead === undefined) return <EntryGrid {...props} />;
-  return (
-    <ul className={cn('grid gap-5', rest.length > 0 && 'lg:grid-cols-[1.7fr_1fr]')}>
-      <li className={cn(rest.length > 1 && 'lg:row-span-2')}>
-        <LeadCard entry={lead} alone={rest.length === 0} />
-      </li>
-      {rest.map((entry) => (
-        <li key={entry.id}>
-          <EntryCard entry={entry} />
-        </li>
+    <div data-enter="rows" data-count={latest.length} className="site-posts">
+      {latest.map((entry) => (
+        <EntryCard key={entry.id} entry={entry} />
       ))}
-    </ul>
+    </div>
   );
 }
 
-function EntryGrid(props: {
-  readonly kind: EntryKind;
-  readonly query: UseQueryResult<readonly PublicEntrySummary[]>;
-}): JSX.Element {
-  const { data, isError } = props.query;
+const ALL_LINKS = [
+  { href: SITE_ENTRY_PATHS.news, label: 'Ver todas las noticias' },
+  { href: SITE_ENTRY_PATHS.project, label: 'Ver todos los proyectos' },
+  { href: SITE_ENTRY_PATHS.faq, label: 'Ver preguntas frecuentes' },
+] as const;
+
+export function PublicationsSection(): JSX.Element {
+  return (
+    <section
+      aria-labelledby="publicaciones-titulo"
+      id="publicaciones"
+      className="site-section relative overflow-x-clip border-t"
+    >
+      <OldAnchors ids={['noticias', 'proyectos']} />
+      <div className="site-frame">
+        <SectionHead id="publicaciones-titulo" title="Publicaciones">
+          Novedades de la plataforma, proyectos entregados y guías.
+        </SectionHead>
+        <LatestEntries />
+        <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-1">
+          {ALL_LINKS.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="inline-flex min-h-11 items-center gap-2 font-medium text-primary"
+              >
+                <span className="site-link">{link.label}</span>
+                <GoIcon />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function EntryGrid({ kind }: { readonly kind: EntryKind }): JSX.Element {
+  const { data, isError } = usePublicEntries(kind, PAGE_LIMIT);
   if (data === undefined && !isError) return <LoadingState label="Cargando" />;
   if (data === undefined || data.length === 0) {
     return (
-      <p className="rounded-2xl border bg-card p-6 text-muted-foreground">
-        {isError ? ERROR : EMPTY[props.kind]}
+      <p className="site-empty text-muted-foreground" role={isError ? 'alert' : undefined}>
+        {isError ? ERROR : EMPTY[kind]}
       </p>
     );
   }
   return (
-    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {data.map((entry) => (
         <li key={entry.id}>
           <EntryCard entry={entry} />
@@ -171,51 +143,19 @@ function EntryGrid(props: {
   );
 }
 
-/** Los primeros de cada clase, en la portada del sitio, dentro de «Recursos». */
-export function EntriesSection(props: {
-  readonly kind: EntryKind;
-  readonly id: string;
-  readonly title: string;
-  readonly allLabel: string;
-}): JSX.Element {
-  const query = usePublicEntries(props.kind, HOME_LIMIT);
-  return (
-    <section
-      aria-labelledby={`${props.id}-titulo`}
-      id={props.id}
-      className="flex flex-col gap-6 not-first:border-t not-first:pt-12"
-    >
-      <h2 id={`${props.id}-titulo`} className="text-section">
-        {props.title}
-      </h2>
-      <EntryFeature kind={props.kind} query={query} />
-      {(query.data?.length ?? 0) === 0 ? null : (
-        <Link
-          href={SITE_ENTRY_PATHS[props.kind]}
-          className="site-link inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-medium text-primary"
-        >
-          {props.allLabel}
-          <ArrowRight aria-hidden="true" className="site-arrow size-4" />
-        </Link>
-      )}
-    </section>
-  );
-}
-
 /** Todos los publicados de una clase, en su página. */
 export function EntriesPage(props: {
   readonly kind: EntryKind;
   readonly title: string;
   readonly description: string;
 }): JSX.Element {
-  const query = usePublicEntries(props.kind, PAGE_LIMIT);
   return (
-    <section className="site-frame flex flex-col gap-8 py-16">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{props.title}</h1>
-        <p className="text-muted-foreground">{props.description}</p>
+    <section className="site-frame flex flex-col gap-10 py-16">
+      <header className="flex flex-col gap-4">
+        <h1>{props.title}</h1>
+        <p className="site-lead">{props.description}</p>
       </header>
-      <EntryGrid kind={props.kind} query={query} />
+      <EntryGrid kind={props.kind} />
     </section>
   );
 }

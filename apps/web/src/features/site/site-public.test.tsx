@@ -7,7 +7,8 @@ import { apiError, json, mockApi, renderWithApi } from '../../test-support/fake-
 import { forgetLinkToken } from '../access/link-token';
 import { CookieConsentProvider, CookiePreferencesLink } from './cookie-consent';
 import { LegalTextView } from './public-content';
-import { ContactForm, QuoteForm } from './site-forms';
+import { QuoteSection } from './quote-form';
+import { ContactForm } from './site-forms';
 import { UnsubscribeView } from './unsubscribe-view';
 
 // La dirección puede traer el servicio elegido (/?servicio=saas#cotizar).
@@ -176,37 +177,69 @@ it('la información comercial va en otra casilla, opcional y sin marcar', async 
   });
 });
 
-it('la cotización envía el servicio y el plazo', async () => {
+function next(): Promise<void> {
+  return userEvent.click(screen.getByRole('button', { name: 'Continuar' }));
+}
+
+it('la cotización va por pasos y envía el servicio, el plazo y los datos', async () => {
   const sent = mockApi({
     'GET /v1/public/forms/notice': () => json({ available: true, notice: NOTICE }),
     'POST /v1/public/forms/quote': () =>
       json({ code: 'FRM-2026-0002', received_at: '2026-11-22T15:00:00.000Z' }, 201),
   });
-  renderWithApi(<QuoteForm />);
+  renderWithApi(<QuoteSection />);
+  await userEvent.click(await screen.findByRole('radio', { name: /Infraestructura cloud/u }));
+  await next();
   await fillVisitor();
-  await userEvent.selectOptions(await screen.findByLabelText('Servicio que le interesa'), 'cloud');
+  await next();
   await userEvent.type(
     screen.getByLabelText('Cuéntenos de su proyecto'),
     'Migrar dos servidores a la nube.',
   );
+  expect(screen.getByRole('checkbox')).not.toBeChecked();
   await userEvent.click(screen.getByRole('checkbox'));
-  await userEvent.click(screen.getByRole('button', { name: 'Solicitar cotización' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Enviar solicitud' }));
   expect(await screen.findByText('FRM-2026-0002')).toBeVisible();
+  expect(screen.getByText('Recibimos su solicitud.')).toBeVisible();
   expect(sent.find((request) => request.method === 'POST')?.body).toMatchObject({
     service: 'cloud',
     timeframe: 'quarter',
+    email: 'ana@ejemplo.test',
+    accept_privacy: true,
   });
+});
+
+it('cada paso revisa lo suyo, y al volver conserva lo escrito', async () => {
+  mockApi({ 'GET /v1/public/forms/notice': () => json({ available: true, notice: NOTICE }) });
+  renderWithApi(<QuoteSection />);
+  await screen.findByRole('button', { name: 'Continuar' });
+  await next();
+  expect(screen.getAllByText(/Elija un servicio/u).length).toBeGreaterThan(0);
+  await userEvent.click(screen.getByRole('radio', { name: /Soporte posventa/u }));
+  await next();
+  expect(screen.getByText('Empresa y contacto', { selector: 'li' })).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+  await userEvent.type(screen.getByLabelText('Correo'), 'ana');
+  await next();
+  expect(screen.getAllByText(/por ejemplo nombre@empresa\.co/u).length).toBeGreaterThan(0);
+  await userEvent.click(screen.getByRole('button', { name: 'Atrás' }));
+  expect(screen.getByRole('radio', { name: /Soporte posventa/u })).toBeChecked();
+  await next();
+  expect(screen.getByLabelText('Correo')).toHaveValue('ana');
 });
 
 it('la cotización llega con el servicio que trae la dirección e ignora uno desconocido', async () => {
   mockApi({ 'GET /v1/public/forms/notice': () => json({ available: true, notice: NOTICE }) });
   address.search = new URLSearchParams('servicio=saas');
-  const view = renderWithApi(<QuoteForm />);
-  expect(await screen.findByLabelText('Servicio que le interesa')).toHaveValue('saas');
+  const view = renderWithApi(<QuoteSection />);
+  expect(await screen.findByRole('radio', { name: /Soluciones SaaS/u })).toBeChecked();
   view.unmount();
   address.search = new URLSearchParams('servicio=otro');
-  renderWithApi(<QuoteForm />);
-  expect(await screen.findByLabelText('Servicio que le interesa')).toHaveValue('custom_software');
+  renderWithApi(<QuoteSection />);
+  await screen.findByRole('radio', { name: /Soluciones SaaS/u });
+  expect(screen.queryByRole('radio', { checked: true })).toBeNull();
   address.search = new URLSearchParams();
 });
 

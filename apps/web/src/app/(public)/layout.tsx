@@ -9,6 +9,7 @@ import { SiteMotion } from '../../features/site/site-motion';
 import { siteMetadata } from '../../features/site/site-metadata';
 import { SITE_PATH_HEADER, siteOrigin } from '../../features/site/site-origin';
 import { loadWebEnv } from '../../lib/config/web-env';
+import './site.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const request = await headers();

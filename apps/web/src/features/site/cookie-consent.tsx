@@ -312,11 +312,7 @@ export function CookiePreferencesLink(): JSX.Element | null {
   const state = use(CookieConsentContext);
   if (state === null) return null;
   return (
-    <button
-      type="button"
-      onClick={state.openPreferences}
-      className="py-1 text-left text-muted-foreground hover:text-foreground"
-    >
+    <button type="button" onClick={state.openPreferences} className="cursor-pointer py-1 text-left">
       Preferencias de cookies
     </button>
   );

@@ -17,7 +17,7 @@ const PUBLISHED = {
 
 const IN_REVIEW = {
   ...PUBLISHED,
-  body: 'Texto de la noticia.\n\n## Programa\n\n- Apertura\n- Cierre',
+  body: 'Texto de la noticia.\n\n## Programa\n\n- Apertura\n- Cierre\n\n[video:arza-one]',
   sort_order: 100,
   image_file_id: null,
   client: null,
@@ -30,14 +30,14 @@ const IN_REVIEW = {
   version: 2,
 };
 
-test('la portada muestra lo publicado y los recursos ocupan hasta 1.400 px', async ({ page }) => {
+test('la portada muestra lo publicado y el marco ocupa hasta 1.240 px', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await mockSession(page, 'none');
   await mockApi(page, { '/v1/public/entries': { body: { data: [PUBLISHED] } } });
   await page.goto('/');
-  const link = page.locator('#noticias').getByRole('link', { name: PUBLISHED.title });
+  const link = page.locator('#publicaciones').getByRole('link', { name: PUBLISHED.title }).first();
   await expect(link).toHaveAttribute('href', '/noticias/feria-ficticia');
-  expect((await page.locator('#recursos > div').boundingBox())?.width).toBe(1400 + 2 * 48);
+  expect((await page.locator('#publicaciones > .site-frame').boundingBox())?.width).toBe(1240);
   expect(await accessibilityViolations(page)).toEqual([]);
 });
 
@@ -49,6 +49,10 @@ test('la administración de noticias permite revisar con vista previa', async ({
   await page.getByRole('button', { name: `Vista previa de ${PUBLISHED.title}` }).click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Programa' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
+  // El video no se descarga ni arranca hasta que se pide.
+  await page.getByRole('button', { name: /Vea ARZA ONE con YU/u }).click();
+  await expect(page.locator('video')).toHaveAttribute('controls', '');
+  await expect(page.locator('video track')).toHaveCount(2);
 });
 
 test('el chat público responde en un celular y lleva a la PQRSF', async ({ page }) => {
@@ -60,8 +64,8 @@ test('el chat público responde en un celular y lleva a la PQRSF', async ({ page
     '/v1/public/chat': { body: { text: null, rehearsal: false, results } },
   });
   await page.goto('/');
-  await page.getByRole('button', { name: 'Hablar con YU, el asistente' }).click();
-  const chat = page.getByRole('dialog', { name: 'Soy YU. ¿En qué le ayudo?' });
+  await page.getByRole('button', { name: 'Abrir el chat con YU' }).click();
+  const chat = page.getByRole('dialog', { name: 'YU' });
   await chat.getByLabel('Escriba su pregunta').fill('¿Habrá alguna feria?');
   await chat.getByLabel('Escriba su pregunta').press('Enter');
   await expect(chat.getByRole('link', { name: title })).toBeVisible();

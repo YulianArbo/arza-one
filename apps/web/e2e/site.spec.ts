@@ -35,43 +35,76 @@ for (const theme of ['light', 'dark'] as const) {
     await mockSession(page, 'none');
     await mockApi(page, { '/v1/public/forms/notice': { body: NOTICE } });
     await page.goto('/');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Su empresa, conectada');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ARZA ONE');
     await expect(page.getByRole('region', { name: 'Usamos cookies' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Solicitar cotización' })).toBeVisible();
+    await expect(page.locator('#cotizar').getByRole('button', { name: 'Continuar' })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await page.goto('/contacto');
+    await expect(page.getByRole('button', { name: 'Enviar mensaje' })).toBeVisible();
     expect(await accessibilityViolations(page)).toEqual([]);
   });
 }
 
-test('sin proyectos ni noticias lo dice; cotizar y contactar ya funcionan', async ({ page }) => {
+test('sin publicaciones lo dice; cotizar y contactar funcionan', async ({ page }) => {
   await mockSession(page, 'none');
   await mockApi(page, {
     '/v1/public/forms/notice': { body: NOTICE },
     '/v1/public/entries': { body: { data: [] } },
   });
   await page.goto('/');
-  await expect(page.locator('#proyectos').getByText('Todavía no hay proyectos')).toBeVisible();
-  await expect(page.locator('#noticias').getByText('Todavía no hay noticias')).toBeVisible();
-  await expect(page.locator('#cotizar').getByRole('checkbox')).not.toBeChecked();
   await expect(
-    page.locator('#contacto').getByRole('button', { name: 'Enviar mensaje' }),
+    page.locator('#publicaciones').getByText('Todavía no hay publicaciones.'),
   ).toBeVisible();
-  const verify = page.locator('#verificar').getByRole('link', { name: 'Verificar un documento' });
-  await expect(verify).toHaveAttribute('href', '/verificar');
-  const pqrsf = page.locator('#pqrsf');
-  await expect(pqrsf.getByRole('link', { name: 'Radicar una PQRSF' })).toHaveAttribute(
+  await expect(page.locator('#cotizar').getByRole('radio', { checked: true })).toHaveCount(0);
+  await expect(page.locator('#cotizar').getByRole('button', { name: 'Continuar' })).toBeVisible();
+  const footer = page.getByRole('contentinfo');
+  await expect(footer.getByRole('link', { name: 'Verificar documento' })).toHaveAttribute(
+    'href',
+    '/verificar',
+  );
+  await expect(footer.getByRole('link', { name: 'Radicar una PQRSF' })).toHaveAttribute(
     'href',
     '/pqrsf',
   );
-  await expect(pqrsf.getByRole('link', { name: 'Consultar una PQRSF' })).toHaveAttribute(
+  await expect(footer.getByRole('link', { name: 'Consultar una PQRSF' })).toHaveAttribute(
     'href',
     '/pqrsf/consulta',
   );
+  await footer.getByRole('link', { name: 'Contacto' }).click();
+  await expect(page).toHaveURL(/\/contacto$/);
+  await expect(page.getByRole('button', { name: 'Enviar mensaje' })).toBeVisible();
+  await expect(page.getByRole('checkbox')).not.toBeChecked();
 });
 
-test('el botón «Iniciar sesión» lleva al acceso', async ({ page }) => {
+for (const theme of ['light', 'dark'] as const) {
+  test(`la portada verifica un documento firmado en modo ${theme}`, async ({ page }) => {
+    await useTheme(page, theme);
+    await mockSession(page, 'none');
+    const document = {
+      code: 'CTR-2026-0001',
+      company: 'Empresa ficticia S.A.S.',
+      completed_at: '2026-12-23T19:32:00.000Z',
+      signatures: 2,
+      verification_code: 'ABCD-EFGH-JKLM',
+    };
+    await mockApi(page, { '/v1/public/verifications': { body: { result: 'valid', document } } });
+    await page.goto('/');
+    const verify = page.locator('#verificar');
+    await verify.getByRole('button', { name: 'Verificar' }).click();
+    await expect(verify.getByText(/Escriba el código/u).last()).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await verify.getByLabel('Código de verificación').fill(document.verification_code);
+    await verify.getByRole('button', { name: 'Verificar' }).click();
+    await expect(verify.getByText('2 firmas')).toBeVisible();
+    await expect(verify.getByText(/El archivo no cambió/u)).toHaveCount(0);
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+}
+
+test('el botón «Ingresar a plataforma» lleva al acceso', async ({ page }) => {
   await mockSession(page, 'none');
   await page.goto('/');
-  await page.getByRole('banner').getByRole('link', { name: 'Iniciar sesión' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Ingresar a plataforma' }).click();
   await expect(page).toHaveURL(/\/iniciar-sesion$/);
 });
 

@@ -1,5 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
+**Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Rama `feat/vitrina-reticula-viva`, solicitud en borrador. Para quien continúe:
+
+1. Los estilos de la vitrina están en `apps/web/src/app/(public)/site.css`, ya no en `globals.css`. Las reglas están en `apps/web/DESIGN.md`.
+2. El cálculo de días hábiles está en `packages/contracts/src/core/business-days.ts`; la API lo reexporta. Recompile `packages/contracts` si lo cambia.
+3. Las pruebas de desborde deben correr también con movimiento: con movimiento reducido no se ve un corrimiento de las entradas.
+4. Las ilustraciones 3D de `features/site/media/` se borraron el 29/12/2026 porque nada las usaba. Siguen en el historial de Git.
+5. Las fuentes de las fotos están completas en `docs/vitrina/fotos-fuentes.md`. Si cambia una foto, actualice su fila. La fusión la decide el propietario.
+
 **Administración, 27/12/2026 (Claude Code).** Rama `feat/administracion-etapa-7`, desde `main` con las etapas 1 a 6. Para quien continúe:
 
 1. Una lista guarda NIT, código y régimen si tiene `source`. Si la petición no trae `details`, los datos no cambian.

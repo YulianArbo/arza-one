@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { EntryArticle } from './entry-article';
-import { EntriesPage, EntriesSection } from './entry-list';
+import { EntriesPage, PublicationsSection } from './entry-list';
 import { loadPublishedEntry } from './published-entry';
 import { siteMapEntries } from './site-map';
 
@@ -29,21 +29,29 @@ const NEWS = {
   published_at: '2026-11-22T15:00:00.000Z',
 } as const;
 
-const section = (
-  <EntriesSection
-    kind="news"
-    id="noticias"
-    title="Lo más reciente"
-    allLabel="Ver todas las noticias"
-  />
-);
+const PROJECT = {
+  ...NEWS,
+  id: '01900000-0000-7000-8000-000000000003',
+  kind: 'project',
+  slug: 'proyecto-ficticio',
+  title: 'Proyecto ficticio',
+  category: null,
+  image_alt: null,
+  published_at: '2026-11-25T15:00:00.000Z',
+} as const;
 
-it('la portada muestra las tres primeras y enlaza a todas', async () => {
+/** La API responde según la clase que se pide. */
+function byKind(news: readonly object[], projects: readonly object[]) {
+  return ({ search }: { readonly search: string }) =>
+    json({ data: search.includes('kind=news') ? news : projects });
+}
+
+it('la portada pide lo más reciente y enlaza a todas', async () => {
   const sent = mockApi({
-    'GET /v1/public/entries': () => json({ data: [NEWS] }),
+    'GET /v1/public/entries': byKind([NEWS], []),
     [`GET /v1/public/entries/${NEWS.id}/image`]: () => new Response('imagen'),
   });
-  renderWithApi(section);
+  renderWithApi(<PublicationsSection />);
   const link = await screen.findByRole('link', { name: 'Feria ficticia' });
   expect(link).toHaveAttribute('href', '/noticias/feria-ficticia');
   expect(await screen.findByRole('img', { name: 'Un salón vacío' })).toBeVisible();
@@ -52,34 +60,56 @@ it('la portada muestra las tres primeras y enlaza a todas', async () => {
     'href',
     '/noticias',
   );
-  expect(sent[0]?.search).toBe('?kind=news&limit=3');
+  expect(sent.map((request) => request.search)).toEqual(
+    expect.arrayContaining(['?kind=news&limit=3', '?kind=project&limit=3']),
+  );
 });
 
-it('la más reciente va en grande y las demás al lado', async () => {
-  const more = { ...NEWS, id: NEWS.id.replace(/1$/u, '2'), slug: 'otra', title: 'Otra noticia' };
+it('une noticias y proyectos por fecha, la más reciente primero y tres como máximo', async () => {
+  const more = {
+    ...NEWS,
+    id: NEWS.id.replace(/1$/u, '2'),
+    slug: 'otra',
+    title: 'Otra noticia',
+    published_at: '2026-11-20T15:00:00.000Z',
+  };
+  const old = { ...more, id: NEWS.id.replace(/1$/u, '4'), title: 'La más vieja' };
   mockApi({
-    'GET /v1/public/entries': () =>
-      json({
-        data: [
-          { ...NEWS, image_alt: null },
-          { ...more, image_alt: null },
-        ],
-      }),
+    'GET /v1/public/entries': byKind(
+      [
+        { ...NEWS, image_alt: null },
+        { ...more, image_alt: null },
+      ],
+      [PROJECT, { ...old, kind: 'project', published_at: '2026-01-01T15:00:00.000Z' }],
+    ),
   });
-  renderWithApi(section);
+  renderWithApi(<PublicationsSection />);
   expect(await screen.findByRole('link', { name: 'Otra noticia' })).toBeVisible();
   expect(screen.getAllByRole('heading', { level: 3 }).map((title) => title.textContent)).toEqual([
+    'Proyecto ficticio',
     'Feria ficticia',
     'Otra noticia',
   ]);
+  expect(screen.getByRole('link', { name: 'Proyecto ficticio' })).toHaveAttribute(
+    'href',
+    '/proyectos/proyecto-ficticio',
+  );
 });
 
 it('sin contenido lo dice; si la API falla, también', async () => {
   mockApi({ 'GET /v1/public/entries': () => json({ data: [] }) });
-  const first = renderWithApi(section);
-  expect(await screen.findByText(/Todavía no hay noticias publicadas/u)).toBeVisible();
+  const first = renderWithApi(<PublicationsSection />);
+  expect(await screen.findByText('Todavía no hay publicaciones.')).toBeVisible();
   first.unmount();
+  const page = renderWithApi(
+    <EntriesPage kind="news" title="Noticias" description="De ejemplo." />,
+  );
+  expect(await screen.findByText(/Todavía no hay noticias publicadas/u)).toBeVisible();
+  page.unmount();
   mockApi({ 'GET /v1/public/entries': () => apiError(500, 'INTERNAL_ERROR', 'Error.') });
+  const failed = renderWithApi(<PublicationsSection />);
+  expect(await screen.findByText('No pudimos mostrar las publicaciones.')).toBeVisible();
+  failed.unmount();
   renderWithApi(<EntriesPage kind="project" title="Proyectos" description="De ejemplo." />);
   expect(await screen.findByText(/No pudimos mostrar este contenido/u)).toBeVisible();
 });
@@ -124,5 +154,6 @@ it('el mapa del sitio incluye solo lo publicado', async () => {
   ]);
   expect(urls).toContain('https://sitio.test/legal/privacidad');
   expect(urls).toContain('https://sitio.test/nosotros');
+  expect(urls).toContain('https://sitio.test/contacto');
   expect(urls.at(-1)).toBe('https://sitio.test/noticias/feria-ficticia');
 });

@@ -1,40 +1,39 @@
 'use client';
 
 import { cn } from '@arza/ui';
-import { Play } from 'lucide-react';
 import { useRef, useState, type JSX } from 'react';
 
-import { SiteArt } from './site-art';
+import { SiteIcon } from './site-icons';
+import { SitePhoto } from './site-photo';
 
 // Video de ARZA ONE presentado por YU (12/2026): hablado en español, con subtítulos en español y en
-// inglés. No arranca solo ni se descarga hasta que el visitante lo pide.
+// inglés. No arranca solo ni se descarga hasta que el visitante lo pide. También sale en la vista
+// previa de la plataforma, donde no están los estilos de la vitrina: aquí solo van utilidades.
 
 const FILM_DESCRIPTION =
   'Video hablado de un minuto y once segundos. YU, el avatar de ARZA ONE, explica cómo la plataforma conecta procesos, datos y personas, y presenta los servicios de ARZA TECH. Tiene subtítulos en español y en inglés.';
 
-/** Portada con el botón: una ilustración, para no descargar el video antes de tiempo. */
+/** Portada con el botón: una foto, para no descargar el video antes de tiempo. */
 function FilmCover(props: { readonly onStart: () => void }): JSX.Element {
   return (
     <button
       type="button"
       onClick={props.onStart}
-      className="site-film-start group absolute inset-0 flex items-end text-left text-white"
+      className="absolute inset-0 flex cursor-pointer items-end text-left text-white"
     >
-      <SiteArt
-        name="demo"
-        sizes="(min-width: 87.5rem) 87.5rem, 150vw"
-        className="object-[17%_50%]"
+      <SitePhoto
+        name="equipo"
+        sizes="(min-width: 77.5rem) 77.5rem, 150vw"
+        decorative
+        className="absolute inset-0"
       />
-      <span className="absolute inset-0 bg-linear-to-t from-brand-navy/90 via-brand-navy/30 to-transparent" />
-      <span className="relative flex items-center gap-4 p-5 sm:gap-6 sm:p-10">
-        <span className="site-film-play grid size-14 shrink-0 place-items-center rounded-full bg-action sm:size-20">
-          <Play aria-hidden="true" className="size-6 fill-current sm:size-8" />
+      <span className="relative flex w-full items-center gap-4 bg-brand-navy p-5 sm:gap-6 sm:px-8">
+        <span className="grid size-11 shrink-0 place-items-center rounded-full border border-white/50">
+          <SiteIcon name="play" />
         </span>
         <span className="flex flex-col gap-1">
-          <span className="text-section font-semibold text-balance">Vea ARZA ONE con YU</span>
-          <span className="text-white/85">
-            1 min 11 s · Hablado, con subtítulos en español e inglés
-          </span>
+          <span className="text-lg font-semibold text-balance text-white">Vea ARZA ONE con YU</span>
+          <span className="text-sm">1 min 11 s · Hablado, con subtítulos en español e inglés</span>
         </span>
       </span>
     </button>
@@ -53,7 +52,7 @@ export function SiteFilm(props: { readonly className?: string }): JSX.Element {
   return (
     <div
       className={cn(
-        'relative w-full overflow-hidden rounded-2xl bg-brand-navy sm:aspect-video',
+        'relative w-full overflow-hidden rounded-md bg-brand-navy sm:aspect-video',
         started ? 'aspect-video' : 'aspect-4/5',
         props.className,
       )}

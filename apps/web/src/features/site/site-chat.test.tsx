@@ -29,7 +29,7 @@ function reply(overrides: Partial<SiteAnswer>): Response {
 
 async function askIn(question: string) {
   renderWithApi(<SiteChat />);
-  await userEvent.click(screen.getByRole('button', { name: 'Hablar con YU, el asistente' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir el chat con YU' }));
   const chat = within(screen.getByRole('dialog'));
   await userEvent.type(chat.getByLabelText('Escriba su pregunta'), `${question}{Enter}`);
   return chat;
@@ -78,4 +78,17 @@ it('con un error conserva la pregunta', async () => {
   const chat = await askIn('¿Qué horario tienen?');
   expect(await chat.findByText(/Espere un minuto/u)).toBeVisible();
   expect(chat.getByLabelText('Escriba su pregunta')).toHaveValue('¿Qué horario tienen?');
+});
+
+it('saluda, dice que son respuestas automáticas y pregunta con una sugerencia', async () => {
+  const sent = mockApi({ 'POST /v1/public/chat': () => reply({}) });
+  renderWithApi(<SiteChat />);
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir el chat con YU' }));
+  const chat = within(screen.getByRole('dialog', { name: 'YU' }));
+  expect(chat.getByText(/^Hola, soy YU/u)).toBeVisible();
+  expect(chat.getByText(/Respuestas automáticas/u)).toBeVisible();
+  await userEvent.click(chat.getByRole('button', { name: 'Firma electrónica' }));
+  expect(await chat.findByRole('link', { name: RESULT.title })).toBeVisible();
+  expect(sent[0]?.body).toEqual({ question: 'Firma electrónica' });
+  expect(chat.queryByRole('list', { name: 'Preguntas sugeridas' })).toBeNull();
 });

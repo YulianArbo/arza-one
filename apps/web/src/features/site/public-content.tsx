@@ -50,7 +50,7 @@ function Article(props: {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight">{props.title}</h1>
+        <h1 className="site-title">{props.title}</h1>
         <p className="text-sm text-muted-foreground">{props.meta}</p>
       </header>
       <SiteBlocks body={props.body} />
@@ -139,12 +139,7 @@ export function SitePageLinks(): JSX.Element | null {
   return (
     <>
       {pages.map((page) => (
-        <Link
-          key={page.slug}
-          href={`/${page.slug}`}
-          className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-        >
-          <FileText aria-hidden="true" className="size-4 shrink-0" />
+        <Link key={page.slug} href={`/${page.slug}`} className="py-1">
           {page.title}
         </Link>
       ))}

@@ -1,73 +1,33 @@
 'use client';
 
-import { Badge, Button, cn } from '@arza/ui';
-import { Search } from 'lucide-react';
-import Link from 'next/link';
 import { useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 
-import { AppFrame } from './app-frame';
-import { MORE_MODULES, SHOWCASE_TASKS, type ShowcaseTask } from './showcase-content';
-import { quoteHref } from './site-content';
+import { cssVars } from './css-vars';
+import { SHOWCASE_CHAPTERS, type ShowcaseChapter } from './showcase-content';
+import { SitePhoto, SiteStripe } from './site-photo';
+import { SectionHead } from './site-sections';
 
-// Plataforma ARZA ONE por capítulos (vitrina inmersiva, E2, 12/2026): en escritorio cada tarea es
-// un capítulo que pasa con el desplazamiento mientras la vista de la plataforma queda fija al lado
-// y muestra la tarea que se lee. En pantallas angostas cada capítulo trae su propia vista. Sin
-// JavaScript o mientras carga se ve la primera tarea; nada queda oculto.
+// Plataforma por capítulos (vitrina «Retícula viva», 12/2026): en escritorio el afiche queda fijo y
+// cambia, con el barrido de la portada, según el capítulo que se lee; en pantallas angostas cada
+// capítulo trae el suyo. Sin JavaScript se ve el primero y todos los textos.
 
-const MENU: readonly string[] = SHOWCASE_TASKS.map((task) => task.label);
-
-function TaskScreen(props: { readonly task: ShowcaseTask; readonly index: number }): JSX.Element {
-  const { task } = props;
-  return (
-    <AppFrame
-      label={`${task.label}: ${task.view}, con datos de ejemplo`}
-      screen={task.view}
-      menu={MENU}
-      active={props.index}
-    >
-      <div key={task.key} className="flex flex-col gap-4 p-4 animate-swap sm:p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="font-heading text-lg font-semibold">{task.view}</p>
-          <span className="hidden items-center gap-2 rounded-full border bg-background px-3 py-1.5 text-xs text-muted-foreground min-[30rem]:flex">
-            <Search className="size-3.5" />
-            Buscar
-          </span>
-        </div>
-        <ul className="divide-y rounded-xl border bg-background">
-          {task.rows.map((row) => (
-            <li
-              key={row.label}
-              className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm"
-            >
-              <span className="min-w-0 break-words">{row.label}</span>
-              <Badge tone={row.tone} className="shrink-0">
-                {row.status}
-              </Badge>
-            </li>
-          ))}
-        </ul>
-        <p className="text-xs text-muted-foreground">
-          {task.rows.length} registros · actualizado hoy
-        </p>
-      </div>
-    </AppFrame>
-  );
-}
-
-/** Sigue qué capítulo de la lista está en el centro de la pantalla. */
-function useActiveChapter(): {
-  readonly active: number;
+/** El capítulo que cruza el centro de la pantalla y el que estaba antes. */
+function useChapter(): {
+  readonly now: number;
+  readonly before: number;
   readonly list: RefObject<HTMLOListElement | null>;
 } {
-  const [active, setActive] = useState(0);
+  const [shown, setShown] = useState({ now: 0, before: -1 });
   const list = useRef<HTMLOListElement | null>(null);
   useEffect(() => {
-    const chapters = list.current?.querySelectorAll<HTMLElement>(':scope > li') ?? [];
-    if (typeof IntersectionObserver === 'undefined' || chapters.length === 0) return undefined;
+    const chapters = list.current?.children ?? [];
+    if (typeof IntersectionObserver === 'undefined') return undefined;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number(entry.target.getAttribute('data-index')));
+          if (!entry.isIntersecting) continue;
+          const next = Number(entry.target.getAttribute('data-index'));
+          setShown((last) => (last.now === next ? last : { now: next, before: last.now }));
         }
       },
       { rootMargin: '-45% 0px -45% 0px' },
@@ -77,79 +37,87 @@ function useActiveChapter(): {
       observer.disconnect();
     };
   }, []);
-  return { active, list };
+  return { ...shown, list };
 }
 
-function Intro(): JSX.Element {
+function ChapterPoster(props: {
+  readonly chapter: ShowcaseChapter;
+  readonly state?: 'on' | 'was' | 'off';
+}): JSX.Element {
+  const { chapter, state } = props;
   return (
-    <div className="flex flex-col gap-5 lg:max-w-3xl [--ring:var(--brand-accent)]">
-      <h2 id="plataforma-titulo" className="text-title">
-        Explore ARZA ONE por tarea
-      </h2>
-      <p className="text-lg text-brand-panel-muted">
-        Cada área trabaja en su módulo, con permisos por cargo y trazabilidad completa. Y además:{' '}
-        {MORE_MODULES.join(', ')}.
+    <div
+      aria-hidden={state === undefined || state === 'on' ? undefined : true}
+      data-state={state}
+      className="site-frame-photo"
+      style={cssVars({ '--poster': chapter.color })}
+    >
+      <SiteStripe colors={chapter.stripe} />
+      <p key={state} className={state === 'on' ? 'site-swap' : undefined}>
+        {chapter.phrase}
       </p>
-      <Button
-        asChild
-        variant="outline"
-        className="site-press self-start rounded-full border-brand-panel-muted/50 bg-transparent text-brand-panel-foreground hover:bg-white/10"
-      >
-        <Link href={quoteHref('saas')}>Solicitar una presentación</Link>
-      </Button>
+      <SitePhoto name={chapter.photo} sizes="(min-width: 64rem) 45vw, 88vw" />
     </div>
   );
 }
 
 function Chapter(props: {
-  readonly task: ShowcaseTask;
+  readonly chapter: ShowcaseChapter;
   readonly index: number;
   readonly current: boolean;
 }): JSX.Element {
+  const { chapter } = props;
   return (
     <li
       data-index={props.index}
       aria-current={props.current ? 'step' : undefined}
-      className="flex flex-col gap-6 lg:min-h-[46vh] lg:justify-center"
+      className="site-chapter"
     >
-      <div className="flex flex-col gap-3">
-        <h3
-          className={cn(
-            'text-section transition-colors duration-300',
-            props.current ? 'lg:text-brand-panel-foreground' : 'lg:text-brand-panel-muted',
-          )}
-        >
-          {props.task.title}
-        </h3>
-        <p className="max-w-md text-brand-panel-muted">{props.task.text}</p>
-      </div>
-      <div className="lg:hidden">
-        <TaskScreen task={props.task} index={props.index} />
+      <h3 className="text-2xl leading-tight sm:text-[1.6875rem]">{chapter.title}</h3>
+      <p className="mt-3 max-w-[32em] text-muted-foreground">{chapter.text}</p>
+      <ul className="mt-4">
+        {chapter.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+      <div className="mt-6 overflow-hidden rounded-md lg:hidden">
+        <ChapterPoster chapter={chapter} />
       </div>
     </li>
   );
 }
 
 export function PlatformShowcase(): JSX.Element {
-  const { active, list } = useActiveChapter();
-  const current = SHOWCASE_TASKS[active] ?? SHOWCASE_TASKS[0];
+  const { now, before, list } = useChapter();
   return (
     <section
       aria-labelledby="plataforma-titulo"
       id="plataforma"
-      className="site-band relative overflow-x-clip border-b bg-brand-panel text-brand-panel-foreground"
+      className="site-section bg-(--site-tint)"
     >
-      <div className="site-frame flex flex-col gap-12 py-20 sm:py-28">
-        <Intro />
-        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
-          <ol ref={list} className="flex min-w-0 flex-col gap-14 lg:gap-0">
-            {SHOWCASE_TASKS.map((task, index) => (
-              <Chapter key={task.key} task={task} index={index} current={index === active} />
+      <div className="site-frame">
+        <SectionHead
+          id="plataforma-titulo"
+          title="Una plataforma, cada área de la empresa en su lugar."
+        >
+          Cada módulo comparte los mismos clientes, documentos y permisos. Lo que hace ventas lo ve
+          contratos, y lo que firma el cliente queda en su portal.
+        </SectionHead>
+        <div className="grid gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <ol ref={list}>
+            {SHOWCASE_CHAPTERS.map((chapter, index) => (
+              <Chapter key={chapter.key} chapter={chapter} index={index} current={index === now} />
             ))}
           </ol>
           <div className="hidden lg:block">
-            <div className="site-stage sticky top-[max(calc(var(--site-header-height,4.5rem)+2rem),calc(50vh-13rem))]">
-              {current === undefined ? null : <TaskScreen task={current} index={active} />}
+            <div className="site-stage">
+              {SHOWCASE_CHAPTERS.map((chapter, index) => (
+                <ChapterPoster
+                  key={chapter.key}
+                  chapter={chapter}
+                  state={index === now ? 'on' : index === before ? 'was' : 'off'}
+                />
+              ))}
             </div>
           </div>
         </div>

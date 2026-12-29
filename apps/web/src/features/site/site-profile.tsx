@@ -2,11 +2,11 @@
 
 import { publicSiteProfileSchema, type PublicSiteProfile } from '@arza/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { Mail, MapPin, MessageCircle, Phone, type LucideIcon } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { COMPANY, SOCIAL_NETWORKS } from './site-content';
+import { SiteIcon, SiteStroke, type SiteIconName } from './site-icons';
 
 // Datos de la empresa en la vitrina (vitrina inmersiva, E4, 12/2026): llegan de la plataforma
 // (Sitio web › Datos de la empresa). Lo que está vacío, o mientras llega, no se muestra.
@@ -32,23 +32,6 @@ function telHref(number: string): string {
   return `tel:${number.replace(/[^\d+]/gu, '')}`;
 }
 
-function SocialIcon({ path }: { readonly path: string }): JSX.Element {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-4"
-    >
-      <path d={path} />
-    </svg>
-  );
-}
-
 function socialUrl(profile: PublicSiteProfile, key: (typeof SOCIAL_NETWORKS)[number]['key']) {
   if (key === 'whatsapp') return profile.whatsapp === null ? null : whatsappHref(profile.whatsapp);
   return profile.social[key];
@@ -67,13 +50,8 @@ export function SocialLinks(): JSX.Element | null {
     <ul aria-label="Redes sociales" className="flex flex-wrap gap-2">
       {linked.map((network) => (
         <li key={network.key}>
-          <a
-            href={network.url}
-            rel="noopener noreferrer"
-            target="_blank"
-            className="inline-flex size-11 items-center justify-center rounded-full border text-muted-foreground hover-invert"
-          >
-            <SocialIcon path={network.icon} />
+          <a href={network.url} rel="noopener noreferrer" target="_blank" className="site-social">
+            <SiteStroke path={network.icon} />
             <span className="sr-only">{`${network.name} (se abre en otra pestaña)`}</span>
           </a>
         </li>
@@ -103,28 +81,28 @@ interface ContactItem {
   readonly label: string;
   readonly value: string;
   readonly href: string | null;
-  readonly icon: LucideIcon;
+  readonly icon: SiteIconName;
 }
 
 function contactItems(profile: PublicSiteProfile): ContactItem[] {
   const items: (ContactItem | null)[] = [
     profile.phone === null
       ? null
-      : { label: 'Teléfono', value: profile.phone, href: telHref(profile.phone), icon: Phone },
+      : { label: 'Teléfono', value: profile.phone, href: telHref(profile.phone), icon: 'phone' },
     profile.whatsapp === null
       ? null
       : {
           label: 'WhatsApp',
           value: profile.whatsapp,
           href: whatsappHref(profile.whatsapp),
-          icon: MessageCircle,
+          icon: 'chat',
         },
     profile.email === null
       ? null
-      : { label: 'Correo', value: profile.email, href: `mailto:${profile.email}`, icon: Mail },
+      : { label: 'Correo', value: profile.email, href: `mailto:${profile.email}`, icon: 'mail' },
     profile.address === null
       ? null
-      : { label: 'Oficina', value: profile.address, href: null, icon: MapPin },
+      : { label: 'Oficina', value: profile.address, href: null, icon: 'place' },
   ];
   return items.filter((item): item is ContactItem => item !== null);
 }
@@ -160,7 +138,7 @@ export function ContactDetails(): JSX.Element | null {
         <dl className="flex flex-col divide-y border-y">
           {items.map((item) => (
             <div key={item.label} className="flex items-start gap-4 py-3">
-              <item.icon aria-hidden="true" className="mt-3 size-5 shrink-0 text-primary" />
+              <SiteIcon name={item.icon} className="mt-3 size-5 text-primary" />
               <div className="flex min-w-0 flex-col">
                 <dt className="pt-2 text-sm text-muted-foreground">{item.label}</dt>
                 <ContactValue item={item} />

@@ -3,11 +3,10 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThemeProvider } from '../../lib/theme/theme-provider';
-import { siteNav, type SiteCampaign } from './site-content';
 import { SiteHeaderBar } from './site-nav';
 
-// Encabezado de la vitrina (ajuste de la vitrina, 12/2026): menú compacto, sección actual, línea
-// de avance y apariencia. jsdom no mide ni observa: los observadores se simulan aquí.
+// Encabezado de la vitrina («Retícula viva», 12/2026): menú compacto, sección actual, apariencia y
+// barra de cristal. jsdom no mide ni observa: los observadores se simulan aquí.
 
 const route = vi.hoisted(() => ({ pathname: '/' }));
 vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
@@ -23,24 +22,11 @@ class FakeIntersectionObserver {
   disconnect = vi.fn();
 }
 
-class FakeResizeObserver {
-  observe = vi.fn();
-  disconnect = vi.fn();
-}
-
-const CAMPAIGN: SiteCampaign = {
-  kind: 'Evento',
-  title: 'Demostración en vivo',
-  text: 'Texto de prueba.',
-  href: '/#cotizar',
-  action: 'Inscribirse',
-};
-
 function renderHeader(): void {
   render(
     <ThemeProvider initialTheme="system">
       <header>
-        <SiteHeaderBar items={siteNav([])} logo={<span>Logo</span>} />
+        <SiteHeaderBar logo={<span>Logo</span>} />
       </header>
       <section id="plataforma">Plataforma</section>
       <section id="servicios">Servicios</section>
@@ -52,7 +38,6 @@ beforeEach(() => {
   route.pathname = '/';
   watchers.length = 0;
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
-  vi.stubGlobal('ResizeObserver', FakeResizeObserver);
   vi.stubGlobal('requestAnimationFrame', (paint: () => void) => {
     paint();
     return 1;
@@ -65,17 +50,27 @@ afterEach(() => {
 });
 
 describe('menú principal de la vitrina', () => {
-  it('«Campañas» solo aparece con una campaña aprobada', () => {
-    expect(siteNav([]).map((item) => item.label)).toEqual([
-      'Plataforma',
-      'Servicios',
-      'Nosotros',
-      'Recursos',
-      'Atención',
-    ]);
-    expect(siteNav([CAMPAIGN]).map((item) => item.label)).toContain('Campañas');
+  it('tiene cuatro enlaces y las dos acciones, sin «Verificar documento»', () => {
+    renderHeader();
+    const nav = screen.getByRole('navigation', { name: 'Secciones del sitio' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent),
+    ).toEqual(['Plataforma', 'Servicios', 'Publicaciones', 'Nosotros']);
+    expect(screen.getByRole('link', { name: 'Ingresar a plataforma' })).toHaveAttribute(
+      'href',
+      '/iniciar-sesion',
+    );
+    expect(screen.getByRole('link', { name: 'Solicitar cotización' })).toHaveAttribute(
+      'href',
+      '/#cotizar',
+    );
+    expect(screen.queryByRole('link', { name: /Verificar/u })).toBeNull();
   });
+});
 
+describe('sección actual', () => {
   it('marca la sección que se está leyendo con aria-current', () => {
     renderHeader();
     const target = document.getElementById('servicios');
@@ -94,11 +89,10 @@ describe('menú principal de la vitrina', () => {
     );
   });
 
-  it('fuera de la portada no marca secciones ni dibuja la línea de avance', () => {
+  it('fuera de la portada no marca secciones', () => {
     route.pathname = '/noticias';
     renderHeader();
     expect(watchers).toHaveLength(0);
-    expect(screen.queryByTestId('avance-de-lectura')).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Servicios' })[0]).toHaveAttribute(
       'href',
       '/#servicios',
@@ -114,7 +108,7 @@ describe('menú compacto en celular', () => {
     await userEvent.click(trigger);
     const menu = screen.getByRole('dialog', { name: 'Menú' });
     expect(within(menu).getByRole('group', { name: 'Apariencia' })).toBeVisible();
-    await userEvent.click(within(menu).getByRole('link', { name: 'Recursos' }));
+    await userEvent.click(within(menu).getByRole('link', { name: 'Publicaciones' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
@@ -123,7 +117,7 @@ describe('menú compacto en celular', () => {
   });
 });
 
-describe('apariencia y avance de lectura', () => {
+describe('apariencia', () => {
   it('usa el mismo selector de la plataforma: Claro, Oscuro y Según el sistema', async () => {
     renderHeader();
     const choices = within(screen.getByRole('group', { name: 'Apariencia' }));
@@ -140,26 +134,9 @@ describe('apariencia y avance de lectura', () => {
     expect(root).not.toHaveClass('light');
     expect(root).not.toHaveClass('dark');
   });
-
-  it('la línea avanza con el desplazamiento y se oculta si todo cabe', () => {
-    renderHeader();
-    const line = screen.getByTestId('avance-de-lectura');
-    expect(line).toHaveAttribute('aria-hidden', 'true');
-    expect(line.style.opacity).toBe('0');
-    Object.defineProperty(document.documentElement, 'scrollHeight', {
-      configurable: true,
-      value: window.innerHeight + 1000,
-    });
-    act(() => {
-      window.scrollY = 500;
-      window.dispatchEvent(new Event('scroll'));
-    });
-    expect(line.style.opacity).toBe('1');
-    expect(line.style.transform).toBe('scaleX(0.5)');
-  });
 });
 
-describe('encabezado sobre la foto y en «Nosotros»', () => {
+describe('encabezado al bajar y en «Nosotros»', () => {
   it('en «Nosotros» marca su enlace como la página actual', () => {
     route.pathname = '/nosotros';
     renderHeader();
@@ -169,7 +146,7 @@ describe('encabezado sobre la foto y en «Nosotros»', () => {
     expect(link).toHaveAttribute('aria-current', 'page');
   });
 
-  it('el encabezado sabe si está sobre la foto de la portada', () => {
+  it('el encabezado se marca cuando la página ya bajó', () => {
     vi.stubGlobal('scrollY', 0);
     renderHeader();
     const header = screen.getByRole('banner');

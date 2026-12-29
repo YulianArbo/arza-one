@@ -1,93 +1,110 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SiteMotion } from './site-motion';
+import { WordBand } from './word-band';
 import { Yu } from './yu';
 
-// Movimiento de la vitrina (12/2026): inclinación, clic con cubos y la mirada de YU, y nada de eso
-// cuando la persona pide menos movimiento.
+// Movimiento de la vitrina («Retícula viva», 12/2026): las entradas, la mirada de YU y la banda de
+// palabras, y nada de eso cuando la persona pide menos movimiento.
 
-function allowMotion(matches: boolean): void {
-  vi.stubGlobal('matchMedia', () => ({ matches }));
+type Watch = (entries: readonly object[], observer: { unobserve: () => void }) => void;
+const watchers: Watch[] = [];
+const frames: FrameRequestCallback[] = [];
+
+function start(reduced: boolean): void {
+  watchers.length = 0;
+  frames.length = 0;
+  vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(callback: Watch) {
+        watchers.push(callback);
+      }
+      observe = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
+  vi.stubGlobal('requestAnimationFrame', (paint: FrameRequestCallback) => frames.push(paint));
+  vi.stubGlobal('cancelAnimationFrame', vi.fn());
+  // Todo queda por debajo de la pantalla.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 5000, 200, 100),
+  );
 }
 
-const animation: { onfinish: (() => void) | null } = { onfinish: null };
-
-beforeEach(() => {
-  Element.prototype.animate = vi.fn(() => animation as unknown as Animation);
-  vi.stubGlobal('requestAnimationFrame', (paint: FrameRequestCallback) => {
-    paint(0);
-    return 1;
-  });
-});
-
 afterEach(() => {
-  Reflect.deleteProperty(Element.prototype, 'animate');
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
-function renderScene(): { readonly card: HTMLElement; readonly pieces: () => number } {
-  const { container } = render(
-    <>
-      <div className="site-tilt" data-testid="tarjeta">
-        <button type="button">Cotizar</button>
-      </div>
-      <p>Texto</p>
+function renderScene(): void {
+  render(
+    <div>
+      <p data-enter="text">Texto</p>
+      <Yu size={40} />
       <SiteMotion />
-    </>,
+    </div>,
   );
-  const card = screen.getByTestId('tarjeta');
-  vi.spyOn(card, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 100));
-  return { card, pieces: () => container.querySelectorAll('.site-burst').length };
 }
 
-describe('movimiento de la vitrina', () => {
-  it('la tarjeta se inclina hacia el cursor y vuelve al salir', () => {
-    allowMotion(true);
-    const { card } = renderScene();
-    fireEvent.pointerMove(card, { pointerType: 'mouse', clientX: 200, clientY: 0 });
-    expect(card.style.getPropertyValue('--tilt-y')).toBe('7deg');
-    fireEvent.pointerMove(screen.getByText('Texto'), { pointerType: 'mouse' });
-    expect(card.style.getPropertyValue('--tilt-y')).toBe('');
+describe('entradas al bajar', () => {
+  it('lo que está más abajo espera y entra cuando se acerca', () => {
+    start(false);
+    renderScene();
+    const text = screen.getByText('Texto');
+    expect(text).toHaveAttribute('data-pre');
+    act(() => {
+      for (const watch of watchers)
+        watch([{ isIntersecting: true, target: text }], { unobserve: vi.fn() });
+    });
+    expect(text).not.toHaveAttribute('data-pre');
   });
 
-  it('el clic suelta cubos solo en botones y enlaces, y se limpian al terminar', () => {
-    allowMotion(true);
-    const { pieces } = renderScene();
-    fireEvent.pointerDown(screen.getByText('Texto'), { button: 0 });
-    expect(pieces()).toBe(0);
-    fireEvent.pointerDown(screen.getByRole('button'), { button: 0 });
-    expect(pieces()).toBe(8);
-    animation.onfinish?.();
-    expect(pieces()).toBe(7);
-  });
-
-  it('con movimiento reducido no pasa nada', () => {
-    allowMotion(false);
-    const { card, pieces } = renderScene();
-    fireEvent.pointerMove(card, { pointerType: 'mouse', clientX: 200 });
-    fireEvent.pointerDown(screen.getByRole('button'), { button: 0 });
-    expect(card.style.getPropertyValue('--tilt-y')).toBe('');
-    expect(pieces()).toBe(0);
+  it('con movimiento reducido nada se aparta ni YU sigue el cursor', () => {
+    start(true);
+    renderScene();
+    fireEvent.pointerMove(window, { clientX: 900, clientY: 5050 });
+    expect(screen.getByText('Texto')).not.toHaveAttribute('data-pre');
+    const yu = document.querySelector<SVGElement>('.site-yu');
+    expect(yu?.style.getPropertyValue('--look-x')).toBe('');
   });
 });
 
-describe('YU', () => {
-  it('mira hacia el cursor', () => {
-    allowMotion(true);
-    const { container } = render(<Yu view="face" />);
-    const face = container.querySelector<HTMLElement>('.site-yu');
-    expect(face?.style.backgroundPosition).toBe('50% 50%');
-    fireEvent.pointerMove(window, { clientX: 900, clientY: 900 });
-    expect(face?.style.backgroundPosition).toBe('100% 100%');
+it('YU mira hacia el cursor, máximo 2 px', () => {
+  start(false);
+  renderScene();
+  fireEvent.pointerMove(window, { clientX: 900, clientY: 5050 });
+  const yu = document.querySelector<SVGElement>('.site-yu');
+  expect(yu?.style.getPropertyValue('--look-x')).toBe('2px');
+});
+
+describe('banda de palabras', () => {
+  function rows(): HTMLElement[] {
+    return [...document.querySelectorAll<HTMLElement>('.site-words-row')];
+  }
+
+  it('sus filas corren en sentidos opuestos y se inclinan sin pasar de 6°', () => {
+    start(false);
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+    render(<WordBand />);
+    window.scrollY = 4000;
+    act(() => frames.at(-1)?.(0));
+    const [first, second] = rows().map((row) => row.style.transform);
+    expect(first).toMatch(/^translateX\(-14\.\dpx\) skewX\(-6deg\)$/u);
+    expect(second).toMatch(/^translateX\(-985\.\dpx\)/u);
+    window.scrollY = 0;
   });
 
-  it('con movimiento reducido mira al frente', () => {
-    allowMotion(false);
-    const { container } = render(<Yu view="face" />);
-    fireEvent.pointerMove(window, { clientX: 900, clientY: 900 });
-    expect(container.querySelector<HTMLElement>('.site-yu')?.style.backgroundPosition).toBe(
-      '50% 50%',
-    );
+  it('se detiene con su botón y no corre con movimiento reducido', () => {
+    start(false);
+    render(<WordBand />);
+    fireEvent.click(screen.getByRole('button', { name: 'Detener la banda de palabras' }));
+    expect(cancelAnimationFrame).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Mover la banda de palabras' })).toBeVisible();
+    start(true);
+    render(<WordBand />);
+    expect(frames).toHaveLength(0);
   });
 });

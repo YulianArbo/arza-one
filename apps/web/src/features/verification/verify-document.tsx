@@ -6,7 +6,7 @@ import {
   type VerifyDocumentResponse,
 } from '@arza/contracts';
 import { Alert, AlertDescription, AlertTitle, Button, FormField } from '@arza/ui';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -55,21 +55,41 @@ function Result({ result }: { readonly result: VerifyDocumentResponse }): JSX.El
   );
 }
 
-function useVerifyForm() {
+interface VerifyBody {
+  readonly code?: string;
+  readonly sha256?: string;
+}
+
+export interface VerifyForm {
+  readonly verify: UseMutationResult<VerifyDocumentResponse, Error, VerifyBody>;
+  readonly code: string;
+  readonly setCode: (code: string) => void;
+  readonly setFile: (file: File | null) => void;
+  readonly problem: string | null;
+  /** Huella del archivo que se acaba de verificar; null si solo se escribió el código. */
+  readonly hash: string | null;
+  readonly submit: () => Promise<void>;
+  readonly reset: () => void;
+}
+
+/** El código o el archivo, lo que falta y la respuesta; lo usan esta página y la portada. */
+export function useVerifyForm(): VerifyForm {
   const api = useApiClient();
   const verify = useMutation({
-    mutationFn: (body: { code?: string; sha256?: string }) =>
+    mutationFn: (body: VerifyBody) =>
       api.post('/v1/public/verifications', { body, schema: verifyDocumentResponseSchema }),
   });
   const [code, setCode] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [hash, setHash] = useState<string | null>(null);
   const submit = async (): Promise<void> => {
     const typed = code.trim().toUpperCase();
     const found = verifyProblem(typed, file);
     setProblem(found);
     if (found !== null) return;
     const sha256 = file === null ? undefined : await fileSha256(file);
+    setHash(sha256 ?? null);
     verify.mutate({
       ...(typed === '' ? {} : { code: typed }),
       ...(sha256 === undefined ? {} : { sha256 }),
@@ -80,13 +100,11 @@ function useVerifyForm() {
     setFile(null);
     verify.reset();
   };
-  return { verify, code, setCode, setFile, problem, submit, reset };
+  return { verify, code, setCode, setFile, problem, hash, submit, reset };
 }
 
-type VerifyForm = ReturnType<typeof useVerifyForm>;
-
 /** El código y el archivo: basta uno de los dos. */
-function VerifyFields({ form }: { readonly form: VerifyForm }): JSX.Element {
+export function VerifyFields({ form }: { readonly form: VerifyForm }): JSX.Element {
   return (
     <>
       <FormField

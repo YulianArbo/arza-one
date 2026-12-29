@@ -3,8 +3,7 @@ import type { Page } from '@playwright/test';
 import { mockApi, mockSession } from './support/api-mock';
 import { askCookies, expect, test } from './support/fixtures';
 
-// Ajuste de la vitrina (12/2026): menú compacto, sección actual, línea de avance, anclajes que no
-// quedan tapados, servicio elegido al cotizar y apariencia con las cookies revocadas.
+// Ajuste de la vitrina (12/2026): menú compacto, sección actual, anclajes que no quedan tapados, servicio elegido al cotizar y apariencia con las cookies revocadas.
 
 const CONSENT = {
   '/v1/public/cookie-consent': { status: 201, body: { decided_at: '2026-11-22T15:00:00.000Z' } },
@@ -36,13 +35,12 @@ for (const width of [320, 390] as const) {
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
     await trigger.click();
-    await menu.getByRole('link', { name: 'Atención' }).click();
+    await menu.getByRole('link', { name: 'Publicaciones' }).click();
     await expect(menu).toBeHidden();
-    await expect(page).toHaveURL(/#atencion$/);
-    await expect.poll(() => gapBelowHeader(page, '¿Qué necesita hacer hoy?')).toBeGreaterThan(0);
-    await expect(
-      page.getByRole('banner').getByRole('link', { name: 'Iniciar sesión' }),
-    ).toBeVisible();
+    await expect(page).toHaveURL(/#publicaciones$/);
+    await expect.poll(() => gapBelowHeader(page, 'Publicaciones')).toBeGreaterThan(0);
+    await trigger.click();
+    await expect(menu.getByRole('link', { name: 'Ingresar a plataforma' })).toBeVisible();
   });
 }
 
@@ -52,39 +50,28 @@ test('un enlace directo con ancla y Atrás/Adelante dejan el título a la vista'
   await mockSession(page, 'none');
   await page.goto('/#servicios');
   await expect
-    .poll(() => gapBelowHeader(page, 'Servicios de ARZA TECH para su empresa'))
+    .poll(() => gapBelowHeader(page, 'También desarrollamos a la medida.'))
     .toBeGreaterThan(0);
   await page
     .getByRole('navigation', { name: 'Secciones del sitio' })
-    .getByRole('link', { name: 'Recursos' })
+    .getByRole('link', { name: 'Publicaciones' })
     .click();
-  await expect(page).toHaveURL(/#recursos$/);
+  await expect(page).toHaveURL(/#publicaciones$/);
   await page.goBack();
   await expect(page).toHaveURL(/#servicios$/);
   await expect
-    .poll(() => gapBelowHeader(page, 'Servicios de ARZA TECH para su empresa'))
+    .poll(() => gapBelowHeader(page, 'También desarrollamos a la medida.'))
     .toBeGreaterThan(-1);
   await page.goForward();
-  await expect(page).toHaveURL(/#recursos$/);
+  await expect(page).toHaveURL(/#publicaciones$/);
 });
 
-test('la línea de avance crece al bajar, baja al subir y la sección actual se anuncia', async ({
-  page,
-}) => {
+test('la sección actual se anuncia al bajar', async ({ page }) => {
   await mockSession(page, 'none');
   await page.goto('/');
-  const line = page.getByTestId('avance-de-lectura');
-  const progress = (): Promise<number> =>
-    line.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).a);
-  await expect.poll(progress).toBeLessThan(0.05);
-  await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-  });
-  await expect.poll(progress).toBeGreaterThan(0.95);
   await page.evaluate(() => {
     document.getElementById('servicios')?.scrollIntoView();
   });
-  await expect.poll(progress).toBeLessThan(0.9);
   const nav = page.getByRole('navigation', { name: 'Secciones del sitio' });
   await expect(nav.getByRole('link', { name: 'Servicios' })).toHaveAttribute(
     'aria-current',
@@ -110,10 +97,16 @@ test('«Cotizar» de un servicio abre la cotización con ese servicio elegido', 
     },
   });
   await page.goto('/');
-  await page.getByRole('link', { name: 'Cotizar Infraestructura cloud' }).click();
+  await page.getByRole('link', { name: /Cotizar\s*Infraestructura cloud/u }).click();
   await expect(page).toHaveURL(/\?servicio=cloud#cotizar$/);
-  await expect(page.getByLabel('Servicio que le interesa')).toHaveValue('cloud');
-  await expect(page.locator('#cotizar').getByRole('checkbox')).not.toBeChecked();
+  const quote = page.locator('#cotizar');
+  await expect(quote.getByRole('radio', { name: /Infraestructura cloud/u })).toBeChecked();
+  await quote.getByRole('button', { name: 'Continuar' }).click();
+  await quote.getByLabel('Nombres').fill('Ana');
+  await quote.getByLabel('Apellidos').fill('Ficticia');
+  await quote.getByLabel('Correo').fill('ana@ejemplo.test');
+  await quote.getByRole('button', { name: 'Continuar' }).click();
+  await expect(quote.getByRole('checkbox')).not.toBeChecked();
 });
 
 test('en otra página pública el menú lleva a las secciones del inicio', async ({ page }) => {
@@ -124,10 +117,11 @@ test('en otra página pública el menú lleva a las secciones del inicio', async
     'href',
     '/#plataforma',
   );
-  await expect(page.getByTestId('avance-de-lectura')).toHaveCount(0);
-  await nav.getByRole('link', { name: 'Atención' }).click();
-  await expect(page).toHaveURL(/\/#atencion$/);
-  await expect(page.getByRole('heading', { name: '¿Qué necesita hacer hoy?' })).toBeVisible();
+  await nav.getByRole('link', { name: 'Servicios' }).click();
+  await expect(page).toHaveURL(/\/#servicios$/);
+  await expect(
+    page.getByRole('heading', { name: 'También desarrollamos a la medida.' }),
+  ).toBeVisible();
 });
 
 test('al revocar las preferencias se olvida la apariencia elegida', async ({ page, context }) => {

@@ -1,77 +1,31 @@
-'use client';
+import type { JSX } from 'react';
 
-import { cn } from '@arza/ui';
-import { useEffect, useRef, type JSX, type RefObject } from 'react';
-
-import faceSheet from './media/yu-cara.webp';
-import bodySheet from './media/yu-cuerpo.webp';
-
-// YU, el avatar de ARZA ONE (12/2026). Sigue el cursor con la mirada: cada lámina trae cinco giros
-// a los lados por tres de altura y aquí solo se elige el cuadro. Con movimiento reducido o en
-// pantallas táctiles mira al frente.
-
-const COLUMNS = 5;
-const ROWS = 3;
-const CENTER = { column: 2, row: 1 } as const;
-/** Distancia, en píxeles, a la que YU ya mira del todo hacia un lado. */
-const REACH = 520;
-
-const SHEETS = { face: faceSheet, body: bodySheet } as const;
-
-function frameFor(offset: number, count: number): number {
-  const ratio = Math.max(-1, Math.min(1, offset / REACH));
-  return Math.round(((ratio + 1) / 2) * (count - 1));
-}
-
-function show(element: HTMLElement, column: number, row: number): void {
-  element.style.backgroundPosition = `${String((column / (COLUMNS - 1)) * 100)}% ${String((row / (ROWS - 1)) * 100)}%`;
-}
-
-function useGaze(target: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return undefined;
-    if (!window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
-      return undefined;
-    }
-    let frame = 0;
-    const look = (event: PointerEvent): void => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const element = target.current;
-        if (element === null) return;
-        const box = element.getBoundingClientRect();
-        show(
-          element,
-          frameFor(event.clientX - (box.left + box.width / 2), COLUMNS),
-          frameFor(event.clientY - (box.top + box.height / 3), ROWS),
-        );
-      });
-    };
-    window.addEventListener('pointermove', look, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', look);
-    };
-  }, [target]);
-}
+// YU, el avatar de ARZA ONE, en plano (vitrina «Retícula viva», 12/2026): cuadro azul noche, la
+// franja del logotipo, dos ojos y una sonrisa. Parpadea y mira hacia el cursor (site-motion.tsx).
 
 /** Decorativo: el texto o el botón que lo acompaña dice lo que hace falta. */
-export function Yu(props: {
-  readonly view: keyof typeof SHEETS;
-  readonly className?: string;
-}): JSX.Element {
-  const element = useRef<HTMLSpanElement>(null);
-  useGaze(element);
+export function Yu(props: { readonly size: 34 | 40 }): JSX.Element {
   return (
-    <span
-      ref={element}
+    <svg
+      viewBox="0 0 40 40"
+      width={props.size}
+      height={props.size}
       aria-hidden="true"
-      className={cn('site-yu block bg-no-repeat', props.className)}
-      style={{
-        backgroundImage: `url(${SHEETS[props.view].src})`,
-        backgroundSize: `${String(COLUMNS * 100)}% ${String(ROWS * 100)}%`,
-        backgroundPosition: `${String((CENTER.column / (COLUMNS - 1)) * 100)}% ${String((CENTER.row / (ROWS - 1)) * 100)}%`,
-      }}
-    />
+      className="site-yu"
+    >
+      <rect x="1" y="1" width="38" height="38" rx="10" fill="var(--site-navy)" />
+      <path d="M27 6h6l-9 13h-6z" fill="var(--site-blue)" />
+      <g className="site-yu-eyes" fill="#ffffff">
+        <rect x="11" y="14" width="5" height="10" rx="2.5" />
+        <rect x="24" y="14" width="5" height="10" rx="2.5" />
+      </g>
+      <path
+        d="M14 29.5q6 4 12 0"
+        stroke="#c9d8ec"
+        strokeWidth="2.2"
+        fill="none"
+        strokeLinecap="round"
+      />
+    </svg>
   );
 }

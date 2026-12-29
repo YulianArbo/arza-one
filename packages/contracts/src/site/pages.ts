@@ -27,6 +27,7 @@ export const RESERVED_PAGE_SLUGS: readonly string[] = [
   'api',
   'app',
   'baja',
+  'contacto',
   'cotizacion',
   'encuesta',
   'firmar',

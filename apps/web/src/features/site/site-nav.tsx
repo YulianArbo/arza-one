@@ -1,87 +1,60 @@
 'use client';
 
-import {
-  Button,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-  cn,
-} from '@arza/ui';
-import { LogIn, Menu } from 'lucide-react';
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@arza/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useRef, useState, type JSX, type ReactNode } from 'react';
 
 import { ThemeMenu } from '../../components/theme-menu';
-import { navHref, type SiteNavItem } from './site-content';
-import {
-  useActiveSection,
-  useHeaderHeight,
-  useHeaderOverPhoto,
-  useScrollProgress,
-} from './use-site-scroll';
+import { cssVars } from './css-vars';
+import { LOGIN_PATH } from './poster-content';
+import { SITE_NAV, navHref, sectionHref } from './site-content';
+import { GoIcon, SiteIcon } from './site-icons';
+import { SiteAction } from './site-sections';
+import { useActiveSection, useHeaderAtTop } from './use-site-scroll';
 
-// Barra del encabezado de la vitrina (ajuste de la vitrina, 12/2026): menú principal con la
-// sección que se está leyendo, apariencia, acceso, menú compacto en celular y línea de avance.
+// Barra de cristal del encabezado (vitrina «Retícula viva», 12/2026): menú junto al logotipo con la
+// sección que se está leyendo, apariencia, ingreso y cotización; en celular, menú de hoja completa.
+
+const SECTIONS = SITE_NAV.map((item) => item.section);
 
 interface NavProps {
-  readonly items: readonly SiteNavItem[];
   /** Sección de la portada que se está leyendo; null fuera de la portada o en su comienzo. */
   readonly active: string | null;
+  readonly className: string;
   readonly onSelect?: () => void;
+  readonly icon?: ReactNode;
 }
 
-function NavLinks({
-  items,
-  active,
-  onSelect,
-  vertical = false,
-}: NavProps & { readonly vertical?: boolean }): JSX.Element {
+function NavLinks({ active, className, onSelect, icon }: NavProps): JSX.Element {
   const pathname = usePathname();
   return (
-    <ul className={cn('flex', vertical ? 'flex-col gap-1' : 'items-center xl:gap-1')}>
-      {items.map((item) => {
+    <>
+      {SITE_NAV.map((item, index) => {
         const onPage = item.page === pathname;
-        const current = onPage || item.section === active;
+        const current = onPage ? 'page' : item.section === active ? 'location' : undefined;
         return (
           <li key={item.section}>
             <Link
               href={navHref(item)}
-              aria-current={onPage ? 'page' : current ? 'location' : undefined}
+              aria-current={current}
               onClick={() => {
                 onSelect?.();
               }}
-              className={cn(
-                'flex min-h-11 items-center border-b-2 px-2.5 font-medium lg:max-xl:px-1.5 transition-colors duration-200',
-                vertical ? 'text-base' : 'text-nav',
-                current
-                  ? 'border-primary text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
+              className={className}
+              style={cssVars({ '--i': index })}
             >
               {item.label}
+              {icon}
             </Link>
           </li>
         );
       })}
-    </ul>
+    </>
   );
 }
 
-function LoginButton(): JSX.Element {
-  return (
-    <Button className="site-press" asChild>
-      <Link href="/iniciar-sesion">
-        <LogIn aria-hidden="true" />
-        <span className="max-[379px]:sr-only">Iniciar sesión</span>
-      </Link>
-    </Button>
-  );
-}
-
-function MobileMenu({ items, active }: NavProps): JSX.Element {
+function MobileMenu({ active }: { readonly active: string | null }): JSX.Element {
   const [open, setOpen] = useState(false);
   // Al elegir un enlace el foco sigue al destino; con Escape o «Cerrar» vuelve al botón.
   const viaLink = useRef(false);
@@ -91,78 +64,83 @@ function MobileMenu({ items, active }: NavProps): JSX.Element {
   };
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button variant="outline" className="site-press size-11 px-0 sm:w-auto sm:px-4 lg:hidden">
-          <Menu aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">Menú</span>
-        </Button>
+      <SheetTrigger aria-label="Menú" className="site-square">
+        <SiteIcon name="menu" className="size-5" />
       </SheetTrigger>
       <SheetContent
-        className="gap-6 overflow-y-auto bg-background p-6"
+        className="site-theme site-sheet overflow-y-auto"
         onCloseAutoFocus={(event) => {
           if (viaLink.current) event.preventDefault();
           viaLink.current = false;
         }}
       >
-        <SheetTitle className="text-lg">Menú</SheetTitle>
+        <SheetTitle className="py-2 text-lg">Menú</SheetTitle>
         <SheetDescription className="sr-only">
-          Secciones de la vitrina y apariencia
+          Secciones de la vitrina, ingreso, cotización y apariencia
         </SheetDescription>
         <nav aria-label="Secciones del sitio">
-          <NavLinks items={items} active={active} onSelect={close} vertical />
+          <ul>
+            <NavLinks
+              active={active}
+              className="site-sheet-link"
+              onSelect={close}
+              icon={<SiteIcon name="right" className="size-5" />}
+            />
+          </ul>
         </nav>
-        <div className="flex items-center justify-between gap-4 border-t pt-6">
-          <span aria-hidden="true" className="font-medium">
-            Apariencia
-          </span>
-          <ThemeMenu />
-        </div>
+        <MenuActions onSelect={close} />
       </SheetContent>
     </Sheet>
   );
 }
 
-/** Línea fina que avanza con la lectura de la portada; decorativa para lectores de pantalla. */
-function ProgressLine({ enabled }: { readonly enabled: boolean }): JSX.Element | null {
-  const bar = useRef<HTMLSpanElement>(null);
-  useScrollProgress(bar, enabled);
-  if (!enabled) return null;
+function MenuActions({ onSelect }: { readonly onSelect: () => void }): JSX.Element {
   return (
-    <span
-      ref={bar}
-      aria-hidden="true"
-      data-testid="avance-de-lectura"
-      className="pointer-events-none absolute inset-x-0 -bottom-px h-0.5 origin-left scale-x-0 bg-primary"
-    />
+    <div className="mt-auto flex flex-col gap-2.5 pt-8">
+      <Link href={sectionHref('cotizar')} onClick={onSelect} className="site-btn site-btn-main">
+        Solicitar cotización
+        <GoIcon />
+      </Link>
+      <Link href={LOGIN_PATH} onClick={onSelect} className="site-btn site-btn-soft">
+        Ingresar a plataforma
+      </Link>
+      <div className="mt-3 flex items-center justify-between gap-4 border-t pt-4">
+        <span aria-hidden="true" className="font-medium">
+          Apariencia
+        </span>
+        <ThemeMenu />
+      </div>
+    </div>
   );
 }
 
-export function SiteHeaderBar(props: {
-  readonly items: readonly SiteNavItem[];
-  readonly logo: ReactNode;
-}): JSX.Element {
+export function SiteHeaderBar({ logo }: { readonly logo: ReactNode }): JSX.Element {
   const home = usePathname() === '/';
-  const row = useRef<HTMLDivElement>(null);
-  useHeaderHeight(row);
-  useHeaderOverPhoto(row);
-  const active = useActiveSection(
-    props.items.map((item) => item.section),
-    home,
-  );
+  const bar = useRef<HTMLDivElement>(null);
+  useHeaderAtTop(bar);
+  const active = useActiveSection(SECTIONS, home);
   return (
-    <>
-      <div ref={row} className="site-frame flex min-h-16 items-center gap-3 py-2 lg:gap-4 xl:gap-6">
-        {props.logo}
-        <nav aria-label="Secciones del sitio" className="mx-auto hidden lg:block">
-          <NavLinks items={props.items} active={active} />
-        </nav>
-        <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <ThemeMenu className="hidden sm:inline-flex" />
-          <LoginButton />
-          <MobileMenu items={props.items} active={active} />
+    <div ref={bar} className="site-header-bar">
+      {logo}
+      <nav aria-label="Secciones del sitio" className="hidden lg:block">
+        <ul className="flex gap-0.5">
+          <NavLinks active={active} className="site-nav-link" />
+        </ul>
+      </nav>
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeMenu className="hidden xl:inline-flex" />
+        <div className="hidden gap-2 lg:flex">
+          <SiteAction href={LOGIN_PATH} kind="soft">
+            Ingresar a plataforma
+          </SiteAction>
+          <SiteAction href={sectionHref('cotizar')} kind="main">
+            Solicitar cotización
+          </SiteAction>
+        </div>
+        <div className="lg:hidden">
+          <MobileMenu active={active} />
         </div>
       </div>
-      <ProgressLine enabled={home} />
-    </>
+    </div>
   );
 }

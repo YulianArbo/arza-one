@@ -1,17 +1,19 @@
 import type { Metadata } from 'next';
 import type { JSX } from 'react';
 
-import { CampaignsSection, CareSection, ResourcesSection } from '../../features/site/care-sections';
-import { ColombiaSection } from '../../features/site/colombia-section';
-import { EntriesSection } from '../../features/site/entry-list';
-import { IslandsSection } from '../../features/site/islands-section';
+import { AccessSection } from '../../features/site/access-section';
+import { ClosingSection } from '../../features/site/closing-section';
+import { CountryRulesSection } from '../../features/site/country-rules';
+import { PublicationsSection } from '../../features/site/entry-list';
+import { HeroPosters } from '../../features/site/hero-posters';
+import { MobileBar } from '../../features/site/mobile-bar';
 import { PlatformShowcase } from '../../features/site/platform-showcase';
-import { PromoSection } from '../../features/site/promo-section';
-import { AccessBand, ContactSection, QuoteSection } from '../../features/site/service-sections';
-import { SITE_CAMPAIGNS, SITE_SUMMARY } from '../../features/site/site-content';
+import { QuoteSection } from '../../features/site/quote-form';
 import { ServicesSection } from '../../features/site/services-section';
-import { Hero } from '../../features/site/site-sections';
-import { AboutTeaser, DemoBanner, FilmSection } from '../../features/site/story-sections';
+import { ShortcutBand } from '../../features/site/shortcut-band';
+import { SITE_SUMMARY } from '../../features/site/site-content';
+import { VerifySection } from '../../features/site/verify-section';
+import { WordBand } from '../../features/site/word-band';
 
 export const metadata: Metadata = {
   title: { absolute: SITE_SUMMARY.title },
@@ -19,41 +21,25 @@ export const metadata: Metadata = {
 };
 
 /**
- * Inicio de la vitrina (B22A; ajuste de la vitrina, 12/2026): la promesa y la
- * plataforma primero, luego los servicios, la empresa, las noticias y los trámites públicos. Los ids de las secciones son
- * direcciones públicas (/#plataforma, /#servicios, /#proyectos, /#noticias, /#cotizar, /#contacto).
+ * Inicio de la vitrina «Retícula viva» (12/2026). Los ids de las secciones son direcciones públicas
+ * (/#plataforma, /#servicios, /#cotizar, /#publicaciones, /#verificar…); las anteriores (/#noticias,
+ * /#proyectos, /#contacto, /#acceso) caen en la sección que las reemplaza.
  */
 export default function PublicHomePage(): JSX.Element {
   return (
     <>
-      <Hero />
-      <IslandsSection />
-      <FilmSection />
+      <HeroPosters />
+      <ShortcutBand />
       <PlatformShowcase />
-      <PromoSection />
+      <WordBand />
+      <CountryRulesSection />
       <ServicesSection />
-      <ColombiaSection />
-      <CampaignsSection campaigns={SITE_CAMPAIGNS} />
-      <DemoBanner />
-      <AboutTeaser />
-      <ResourcesSection>
-        <EntriesSection
-          kind="news"
-          id="noticias"
-          title="Noticias y publicaciones"
-          allLabel="Ver todas las noticias"
-        />
-        <EntriesSection
-          kind="project"
-          id="proyectos"
-          title="Proyectos publicados"
-          allLabel="Ver todos los proyectos"
-        />
-      </ResourcesSection>
-      <CareSection />
       <QuoteSection />
-      <ContactSection />
-      <AccessBand />
+      <PublicationsSection />
+      <AccessSection />
+      <VerifySection />
+      <ClosingSection />
+      <MobileBar />
     </>
   );
 }

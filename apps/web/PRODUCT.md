@@ -63,16 +63,14 @@ consultar una solicitud).
   propietario, 11/12/2026). La plataforma interna conserva los lineamientos B22A.
 - YU es el nombre del avatar y del asistente (decisión del propietario, 21/12/2026).
 - La vitrina es solo comercial: no menciona la gestión interna de SST.
-- El pie de página se conserva tal como está.
-- Vitrina: el propietario eligió el estándar de la categoría (página de software clásica) el
-  11/12/2026, ejecutado al nivel de acabado de Linear, Stripe y Vercel, sin perder la cercanía
-  comercial de Siigo y Alegra con la pyme colombiana.
+- Vitrina: el propietario aprobó «Retícula viva» el 28/12/2026, con afiches, fotos en dos azules y pie
+  de cinco grupos. Reemplaza la vitrina inmersiva.
 
 ## Evidence on Hand
 
-- Pantallas reales de la plataforma, que pueden capturarse con datos de ejemplo.
-- No hay testimonios, clientes, cifras ni precios: no se inventan. Las ilustraciones, el
-  avatar YU y el video son propios (`src/features/site/media/LEAME.md`).
+- No hay testimonios, clientes, cifras ni precios: no se inventan.
+- Ocho fotos en `public/vitrina`; su origen está en `docs/vitrina/fotos-fuentes.md`. El avatar YU y el
+  video son propios.
 - Historia, misión, visión y valores: `src/features/site/about-content.ts`, tomados del manual de
   calidad MN-SGC-001 y del manual de marca.
 - Campañas: ninguna aprobada todavía.
@@ -80,7 +78,7 @@ consultar una solicitud).
 
 ## Product Principles
 
-1. Mostrar el producto funcionando antes que describirlo.
+1. Decir qué resuelve el producto antes que mostrar pantallas.
 2. Nunca simular datos reales: lo ilustrativo se marca como ejemplo.
 3. Cada trámite público a dos clics desde la portada.
 4. Hecho para Colombia, dicho con precisión.

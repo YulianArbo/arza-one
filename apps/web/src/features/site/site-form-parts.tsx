@@ -48,7 +48,7 @@ export function visitorProblems(values: VisitorValues): Record<string, string> {
   if (values.first_name.trim().length < 2) found['first_name'] = 'Escriba sus nombres.';
   if (values.last_name.trim().length < 2) found['last_name'] = 'Escriba sus apellidos.';
   if (!EMAIL.test(values.email.trim()))
-    found['email'] = 'Escriba un correo válido: allí le llega la confirmación.';
+    found['email'] = 'Escriba un correo válido, por ejemplo nombre@empresa.co.';
   const phone = values.phone.trim();
   if (phone !== '' && !/^\+?[0-9 ]{7,20}$/u.test(phone))
     found['phone'] = 'Escriba solo números, de 7 a 20, con el indicativo si es del exterior.';
