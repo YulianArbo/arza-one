@@ -17,6 +17,32 @@ export const EMPLOYEE_TONE: Readonly<
   terminated: 'neutral',
 };
 
+/** Tonos de los estados que se ven en Talento, en «Mi espacio» y en «Mi equipo». */
+export const LEAVE_TONE = {
+  requested: 'warning',
+  approved: 'success',
+  rejected: 'destructive',
+  cancelled: 'neutral',
+  taken: 'success',
+} as const;
+
+export const FILE_ITEM_TONE = {
+  received: 'success',
+  in_review: 'info',
+  pending: 'warning',
+  not_applicable: 'neutral',
+} as const;
+
+export const OVERTIME_TONE = {
+  requested: 'warning',
+  authorized: 'info',
+  rejected: 'destructive',
+  reported: 'success',
+  cancelled: 'neutral',
+} as const;
+
+export const REVIEW_TONE = { draft: 'info', scored: 'warning', agreed: 'success' } as const;
+
 /** Sección con título. Con `card`, sus datos van en una tarjeta; una lista ya trae la suya. */
 export function HrBlock(props: {
   readonly id: string;

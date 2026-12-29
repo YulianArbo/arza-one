@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { MyQualityActions } from './my-quality';
@@ -214,7 +215,7 @@ it('en Mi espacio la persona marca ejecutada su acción con la evidencia', async
     ['qms.action.manage'],
   );
   show(<MyQualityActions />);
-  expect(await screen.findByText('Asignar quién revisa el informe.')).toBeInTheDocument();
+  await openRow('Asignar quién revisa el informe.');
   const dialog = await openDialog('Marcar ejecutada');
   const note = within(dialog).getByLabelText('Qué se hizo y dónde está la evidencia');
   await userEvent.type(note, 'Se actualizó el procedimiento PR-SAC-002.');

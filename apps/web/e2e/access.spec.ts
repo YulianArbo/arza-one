@@ -1,10 +1,9 @@
 import type { Page } from '@playwright/test';
 
-import { MY_SPACE } from '../src/features/hr/hr-b36-fixtures';
-
 import { INTERNAL_SESSION, apiError, fulfillJson, mockApi, mockSession } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
 import { accessibilityViolations, expect, test } from './support/fixtures';
+import { LABOR_PROFILE_API, ME, MFA } from './support/profile-api';
 import { WORK_RULES_API } from './support/work-rules-api';
 
 // Pantallas de acceso (B08, numeral 16.7) con la API simulada. El recorrido contra la API real
@@ -12,17 +11,6 @@ import { WORK_RULES_API } from './support/work-rules-api';
 
 const TOKEN = 'a'.repeat(43);
 const PASSWORD = 'mango biche con sal y limon';
-
-/** Estado del segundo factor que muestra Mi perfil desde B09. */
-const MFA = { required: true, enabled: true, confirmed_at: null, recovery_codes_remaining: 10 };
-
-const ME = {
-  ...INTERNAL_SESSION.user,
-  last_login_at: '2026-10-09T20:15:00.000Z',
-  password_changed_at: null,
-  has_photo: false,
-  account_number: 'U-0001',
-};
 
 /** Registra el cuerpo y las cabeceras de cada POST a la ruta dada y responde lo indicado. */
 async function capturePost(page: Page, path: string, status: number, body: unknown = null) {
@@ -140,61 +128,8 @@ test.describe('perfil y salida', () => {
   });
 });
 
-function choiceCatalog(key: string, code: string, label: string) {
-  return {
-    body: {
-      key,
-      name: key,
-      description: null,
-      item_count: 1,
-      items: [{ id: ME.id, code, label, sort_order: 0, is_active: true, version: 1 }],
-    },
-  };
-}
-
-async function mockLaborProfile(page: Page): Promise<void> {
-  await mockApi(page, {
-    '/v1/me': { body: ME },
-    '/v1/me/mfa': { body: MFA },
-    '/v1/hr/me': { body: MY_SPACE },
-    '/v1/hr/me/change-requests': { body: { data: [] } },
-    '/v1/catalogs/identification_types': choiceCatalog('identification_types', 'CC', 'Cédula'),
-    '/v1/catalogs/banks': choiceCatalog('banks', 'BANCOLOMBIA', 'Bancolombia'),
-    '/v1/hr/me/certificates': { body: { data: [] } },
-    '/v1/hr/me/file': {
-      body: {
-        data: [
-          {
-            item: 'resume',
-            number: 3,
-            section: 'identification',
-            label: 'Hoja de vida',
-            status: 'in_review',
-            rejection_reason: null,
-            version: 2,
-            can_submit: true,
-            own_support: true,
-          },
-        ],
-      },
-    },
-    '/v1/hr/me/contact': {
-      body: {
-        version: 1,
-        contact: {
-          personal_email: 'demo@ejemplo.test',
-          personal_phone: null,
-          address: null,
-          emergency_contact: null,
-          relatives: [],
-        },
-      },
-    },
-  });
-}
-
 test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleErrors }) => {
-  await mockLaborProfile(page);
+  await mockApi(page, LABOR_PROFILE_API);
   await mockApi(page, WORK_RULES_API);
   await page.goto('/app/perfil');
   await expect(page.getByRole('main').getByText('ana@demo-uno.test')).toBeVisible();
@@ -209,6 +144,7 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
   ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Preferencias', exact: true })).toBeVisible();
   await expect(page.getByLabel('Correo personal')).toHaveValue('demo@ejemplo.test');
+  await page.getByRole('button', { name: /Hoja de vida/u }).click();
   await expect(page.getByRole('button', { name: 'Cambiar soporte de Hoja de vida' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Confirmo que leí el reglamento RIT-001 versión 00' }),
@@ -230,7 +166,7 @@ test('Mi perfil no tiene violaciones de accesibilidad', async ({ page, consoleEr
 });
 
 test('Mi perfil permite pedir un certificado con salario', async ({ page }) => {
-  await mockLaborProfile(page);
+  await mockApi(page, LABOR_PROFILE_API);
   const filed = await capturePost(page, '/v1/hr/me/certificates', 201);
   await page.goto('/app/perfil');
   await page.getByRole('button', { name: 'Solicitar certificado', exact: true }).click();

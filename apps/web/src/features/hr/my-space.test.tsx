@@ -11,6 +11,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import {
   B36_ID,
@@ -124,6 +125,7 @@ it('solicita vacaciones sin ofrecer la incapacidad y retira una radicada', async
       note: null,
     });
   });
+  await openRow('Vacaciones');
   await userEvent.click(screen.getByRole('button', { name: 'Retirar la solicitud de Vacaciones' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/cancel')?.headers['If-Match']).toBe('"1"');
@@ -133,6 +135,7 @@ it('solicita vacaciones sin ofrecer la incapacidad y retira una radicada', async
 it('reporta horas extras, acepta la evaluación y marca una tarea hecha', async () => {
   const sent = serve();
   show();
+  await openRow('Autorizada');
   await userEvent.click(await screen.findByRole('button', { name: 'Reportar horas' }));
   let dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Horas trabajadas'), '1.5');
@@ -140,12 +143,14 @@ it('reporta horas extras, acepta la evaluación y marca una tarea hecha', async 
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/report')?.body).toEqual({ hours: 1.5 });
   });
+  await openRow('Calificada');
   await userEvent.click(await screen.findByRole('button', { name: 'Aceptar evaluación' }));
   dialog = await screen.findByRole('dialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Aceptar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/agree')?.body).toEqual({ comment: null });
   });
+  await openRow('Entrenamiento en el cargo');
   await userEvent.click(await screen.findByRole('button', { name: 'Marcar hecha' }));
   dialog = await screen.findByRole('dialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
@@ -162,4 +167,25 @@ it('avisa cuando la cuenta no está vinculada como colaborador', async () => {
   expect(
     await screen.findByText(/Su cuenta aún no está vinculada como colaborador/u),
   ).toBeInTheDocument();
+});
+
+it('al abrir pide lo mismo de siempre: cada lectura queda igual en el registro (29/12/2026)', async () => {
+  const sent = serve();
+  show();
+  await screen.findByText(/Entrenamiento en el cargo/u);
+  await vi.waitFor(() => {
+    const opened = sent.map(({ method, path }) => `${method} ${path}`);
+    expect(opened.filter((request) => request.includes('/v1/hr/')).sort()).toEqual([
+      'GET /v1/hr/leave-types',
+      'GET /v1/hr/me',
+      'GET /v1/hr/me/leave-requests',
+      'GET /v1/hr/me/novelties',
+      'GET /v1/hr/me/overtime',
+      'GET /v1/hr/me/performance-reviews',
+      'GET /v1/hr/me/tasks',
+      'GET /v1/hr/me/trainings',
+      'POST /v1/hr/me/disciplinary-cases/read',
+      'POST /v1/hr/me/disciplinary-memos/read',
+    ]);
+  });
 });

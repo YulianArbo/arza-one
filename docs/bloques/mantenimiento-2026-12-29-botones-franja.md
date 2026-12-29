@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 3 construidas; las etapas 4 a 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 4 construidas; las etapas 5 a 8 esperan el visto bueno de la anterior.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -317,3 +317,69 @@ Ningún formulario cambió de campos, obligatorios, ayudas, validaciones ni env�
 - El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
 - Probar el toque en un celular real.
 - El propietario revisa y aprueba la etapa 3 para seguir con la 4.
+
+## Etapa 4: qué se hizo
+
+**Inicio**
+
+- Mismos paneles, en el mismo orden. Cada botón de «Continuar trabajando» lleva el color de su propio módulo. Los avisos recientes son filas.
+
+**Mis tareas y flujos**
+
+- **Bandeja:** filas que se abren con tarea, flujo, vencimiento, estado y prioridad. Al abrir: trámite, por qué la ve y «Abrir la tarea».
+- **Ficha de la tarea:** estado y prioridad en el encabezado, recorrido Pendiente → En curso → Completada, tarjeta con lo que sigue y pestañas Datos, Delegar o reasignar (si puede) e Historial. Vencida y cancelada no llevan recorrido: las dice el estado.
+- **Ficha del trámite:** paso actual en el encabezado, acciones y pestañas Tareas, Historial y Comentarios y adjuntos.
+- **Tablero y tareas de un trámite:** tabla en computador y filas en celular (D3).
+- **Flujos:** filas; el editor conserva su orden. El botón principal es «Publicar» si el borrador está completo y «Guardar» si no.
+
+**Mi espacio y Mi equipo**
+
+- Todas las listas pasan a filas con estado de color: ausencias, horas extras, evaluaciones, formación, novedades, tareas, SST, calidad, citaciones y memorandos. La primera citación y el memorando sin leer salen abiertos.
+
+**Asistente**
+
+- Registro y usos activos: tabla en computador y filas en celular. Las versiones de cada instrucción son filas.
+
+**Mi perfil**
+
+- Mismas secciones y formularios. La historia laboral pasa a filas y el motivo de rechazo queda siempre a la vista. Contraseña, segundo factor y sesiones no cambiaron.
+
+En cada pantalla queda una sola acción principal (D4). Ningún formulario cambió de campos, obligatorios, ayudas, validaciones ni envío.
+
+**No se hizo:** el recorrido de pasos en la ficha del trámite. La API entrega solo el paso actual, no la lista de pasos, y cambiarla está fuera del encargo. Se ve el paso actual y el historial.
+
+### Cómo probarla
+
+1. En Inicio, revise que cada botón de «Continuar trabajando» tenga el color de su módulo.
+2. En Mis tareas, abra una fila, pulse «Abrir la tarea» y recorra sus pestañas. Entre al trámite desde Datos.
+3. En Mi espacio, solicite una ausencia de prueba y retírela desde su fila.
+4. En Mi equipo, abra una solicitud: «Aprobar» es la principal y «Rechazar» pide el motivo.
+5. En Asistente, abra Registro de usos en el computador (tabla) y en el celular (filas).
+6. En Mi perfil, abra una fila de su historia laboral.
+7. Repita en modo oscuro.
+
+### Verificación
+
+| Qué                                            | Resultado                                                                                                                                                                                                           |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Consultas de Mi espacio                        | Una prueba escrita sobre el código anterior sigue pasando sin cambios                                                                                                                                               |
+| Pruebas en navegador (Chromium)                | 564 de 564, en dos corridas: en la completa pasaron 554; de las 10 que fallaron, una era un selector de la prueba de Mi perfil (corregido) y nueve cayeron con el equipo sin recursos. Las 10 pasaron al repetirlas |
+| Accesibilidad (axe) y ancho                    | Sin violaciones ni desborde en 13 pantallas, a 390 y 1440 px, claro y oscuro, con una fila abierta, en Chromium y WebKit                                                                                            |
+| Tabla en computador, filas en celular          | Cuatro pantallas comprobadas en Chromium y WebKit                                                                                                                                                                   |
+| Capturas                                       | 104: las mismas 13 pantallas, con movimiento reducido                                                                                                                                                               |
+| Movimiento normal                              | Las pantallas de la etapa pasan también con las animaciones activas                                                                                                                                                 |
+| Pruebas de la web                              | 1.364 en verde, con la cobertura exigida (ramas 85,75 %; mínimo 85 %)                                                                                                                                               |
+| Tipos, límites entre módulos, formato y ESLint | En verde; ESLint solo sobre los archivos cambiados. `knip` solo señala archivos locales que no entran en la solicitud                                                                                               |
+| Tamaño comprimido de la web                    | Navegador: de 2.000 a 2.022 KiB (+22). Servidor: de 3.264 a 3.282 KiB (+18)                                                                                                                                         |
+
+**Sin revisar en navegador en esta etapa:** Preguntar, Reportar a SST, Sesiones, Avisos y Preferencias no cambiaron de código; los cubre la corrida completa, sin capturas nuevas.
+
+**No se corrió en este equipo:** `pnpm check` de una sola vez ni las pruebas de integración de la API, que no cambió. Los hace GitHub en la solicitud. `packages/ui` no cambió.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
+- Probar el toque en un celular real.
+- En «Usos activos», si gira el celular mientras llena el formulario y cambia de filas a tabla, se pierde lo escrito.
+- En Inicio, la gráfica «Tareas abiertas por flujo» corta los nombres largos. Ya pasaba antes; no se tocó.
+- El propietario revisa y aprueba la etapa 4 para seguir con la 5.

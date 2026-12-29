@@ -80,6 +80,7 @@ it('con la impugnación en curso la suspensión queda en espera; luego ve la res
   show(<MyCitations />);
   expect(await screen.findByText(/pendiente de respuesta/u)).toBeVisible();
   expect(screen.queryByText(/desde el 21\/12\/2026/u)).toBeNull();
+  await openRow('DIS-2026-0002');
   expect(screen.getByText(/Cambia la sanción por una más leve/u)).toBeVisible();
   expect(
     screen.getByRole('button', { name: /Abrir la respuesta a la impugnación/u }),
@@ -193,7 +194,7 @@ it('sin leer, el memorando pide confirmar la lectura antes de responder', async 
   show(<MyMemos />);
   expect(screen.queryByRole('button', { name: 'Responder' })).toBeNull();
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Confirmo que leí el memorando MEM-2026-0001' }),
+    await screen.findByRole('button', { name: 'Confirmo que lo leí: memorando MEM-2026-0001' }),
   );
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/acknowledge')).toBeDefined();

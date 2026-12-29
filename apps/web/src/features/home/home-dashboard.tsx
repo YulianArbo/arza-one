@@ -8,10 +8,10 @@ import type { JSX } from 'react';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { useNotifications } from '../notifications/queries';
+import { HrBlock, HrRows } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CrmOverview } from './crm-overview';
 import { AttentionPanel, ContinuePanel } from './journey-panels';
-import { Panel } from './panel';
 import { TaskOverview } from './task-overview';
 
 // Tablero de Inicio según el rol (16.3, B22A y B22B): cada bloque aparece si la persona puede
@@ -19,7 +19,7 @@ import { TaskOverview } from './task-overview';
 
 function RecentNotices(): JSX.Element {
   return (
-    <Panel title="Avisos recientes">
+    <HrBlock id="avisos-recientes" title="Avisos recientes">
       <QueryState query={useNotifications(false, 5)} loadingLabel="Cargando sus avisos">
         {({ items }) =>
           items.length === 0 ? (
@@ -29,26 +29,27 @@ function RecentNotices(): JSX.Element {
               icon={<Bell />}
             />
           ) : (
-            <ul className="flex flex-col divide-y">
-              {items.map((notice) => (
-                <li key={notice.id} className="flex flex-col py-3 first:pt-0">
-                  {notice.link ? (
-                    <Link className="font-medium text-primary underline" href={notice.link}>
+            <HrRows
+              label="Avisos recientes"
+              items={items}
+              empty=""
+              keyOf={(notice) => notice.id}
+              rowOf={(notice) => ({
+                title:
+                  notice.link === null ? (
+                    notice.title
+                  ) : (
+                    <Link className="underline" href={notice.link}>
                       {notice.title}
                     </Link>
-                  ) : (
-                    <span className="font-medium">{notice.title}</span>
-                  )}
-                  <span className="text-xs text-muted-foreground">
-                    {formatDateTime(notice.delivered_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  ),
+                detail: formatDateTime(notice.delivered_at),
+              })}
+            />
           )
         }
       </QueryState>
-    </Panel>
+    </HrBlock>
   );
 }
 
@@ -58,7 +59,7 @@ export function HomeDashboard(): JSX.Element {
   const tasks = permissions.can('wf.task.work');
   const crm = permissions.can('crm.report.read');
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
         {tasks ? <AttentionPanel /> : null}
         <ContinuePanel />

@@ -1,22 +1,14 @@
 'use client';
 
 import { aiUseCaseListResponseSchema, type AiUseCaseSetting } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  FormField,
-  PageHeader,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { Badge, Button, FactList, FormField, PageHeader } from '@arza/ui';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import type { HrRow } from '../hr/hr-block';
 import { useAssistantAction, useAssistantQuery } from './assistant-queries';
 import { USE_CASE_LABELS } from './labels';
 import { shownDate } from '../direction/direction-queries';
@@ -102,45 +94,66 @@ function EnableForm(props: EnableProps): JSX.Element {
   );
 }
 
-function UseCaseRow(props: {
-  readonly setting: AiUseCaseSetting;
-  readonly onSave: (change: Change) => void;
-}): JSX.Element {
-  const { setting } = props;
-  const turnOff = (): void => {
-    props.onSave({ setting, enabled: false, reference: null, approvedOn: null });
-  };
+type OnSave = (change: Change) => void;
+
+function StatusBadge({ setting }: { readonly setting: AiUseCaseSetting }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>{USE_CASE_LABELS[setting.use_case]}</TableCell>
-      <TableCell>
-        <Badge tone={setting.enabled ? 'success' : 'neutral'}>
-          {setting.enabled ? 'Activo' : 'Apagado'}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {setting.assessment_reference === null
-          ? '—'
-          : `${setting.assessment_reference} (${shownDate(setting.assessment_approved_on)})`}
-      </TableCell>
-      <TableCell>
-        {setting.enabled ? (
-          <Button variant="outline" onClick={turnOff}>
-            Apagar
-          </Button>
-        ) : (
-          <EnableForm setting={setting} onSave={props.onSave} />
-        )}
-      </TableCell>
-    </TableRow>
+    <Badge tone={setting.enabled ? 'success' : 'neutral'}>
+      {setting.enabled ? 'Activo' : 'Apagado'}
+    </Badge>
   );
+}
+
+function assessmentOf(setting: AiUseCaseSetting): string {
+  if (setting.assessment_reference === null) return '—';
+  return `${setting.assessment_reference} (${shownDate(setting.assessment_approved_on)})`;
+}
+
+/** Apagar el uso o, si está apagado, activarlo con su evaluación. */
+function UseCaseAction(props: EnableProps): JSX.Element {
+  const { setting, onSave } = props;
+  if (!setting.enabled) return <EnableForm setting={setting} onSave={onSave} />;
+  return (
+    <Button
+      variant="outline"
+      onClick={() => {
+        onSave({ setting, enabled: false, reference: null, approvedOn: null });
+      }}
+    >
+      Apagar
+    </Button>
+  );
+}
+
+function settingCells(setting: AiUseCaseSetting, onSave: OnSave): readonly ReactNode[] {
+  return [
+    USE_CASE_LABELS[setting.use_case],
+    <StatusBadge key="estado" setting={setting} />,
+    assessmentOf(setting),
+    <UseCaseAction key="accion" setting={setting} onSave={onSave} />,
+  ];
+}
+
+/** El mismo uso en el celular. */
+function settingRow(setting: AiUseCaseSetting, onSave: OnSave): HrRow {
+  return {
+    title: USE_CASE_LABELS[setting.use_case],
+    status: <StatusBadge setting={setting} />,
+    mark: String(setting.version),
+    content: (
+      <>
+        <FactList facts={[{ label: 'Evaluación de impacto', value: assessmentOf(setting) }]} />
+        <UseCaseAction setting={setting} onSave={onSave} />
+      </>
+    ),
+  };
 }
 
 export function UseCasesPage(): JSX.Element {
   const list = useAssistantQuery('/v1/ai/use-cases', aiUseCaseListResponseSchema);
   const save = useSaveUseCase();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Usos activos del asistente"
         description="Active cada uso solo después de aprobar su evaluación de impacto (Circular Externa 002 de 2024 de la SIC)."
@@ -148,15 +161,14 @@ export function UseCasesPage(): JSX.Element {
       {save.error === null ? null : <FormError error={save.error} />}
       <QueryState query={list} loadingLabel="Cargando los usos">
         {(data) => (
-          <Card>
-            <CardContent className="pt-6">
-              <SimpleTable headers={['Uso', 'Estado', 'Evaluación de impacto', '']}>
-                {data.data.map((setting) => (
-                  <UseCaseRow key={setting.use_case} setting={setting} onSave={save.execute} />
-                ))}
-              </SimpleTable>
-            </CardContent>
-          </Card>
+          <RecordTable
+            label="Usos del asistente"
+            headers={['Uso', 'Estado', 'Evaluación de impacto', '']}
+            items={data.data}
+            keyOf={(setting) => setting.use_case}
+            cellsOf={(setting) => settingCells(setting, save.execute)}
+            rowOf={(setting) => settingRow(setting, save.execute)}
+          />
         )}
       </QueryState>
       {save.dialog}

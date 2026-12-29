@@ -59,7 +59,7 @@ export function WorkflowHistory({
 }): JSX.Element {
   return (
     <section aria-labelledby="historial-titulo" className="flex flex-col gap-3">
-      <h2 id="historial-titulo" className="text-lg font-semibold">
+      <h2 id="historial-titulo" className="font-heading text-card-title font-semibold">
         Historial del flujo
       </h2>
       {history.length === 0 ? (

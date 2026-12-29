@@ -6,6 +6,7 @@ import { ClipboardCheck } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
+import { moduleKey } from '../../components/app-shell/module-look';
 import { canSee, hrefFor, visibleNavigation } from '../../components/app-shell/navigation';
 import { useRecentModules } from '../../components/app-shell/recent-modules';
 import { formatDateTime } from '../../lib/format/date-time';
@@ -70,7 +71,7 @@ export function ContinuePanel(): JSX.Element {
         {modules.map((item) => {
           const Icon = item.icon;
           return (
-            <li key={item.slug}>
+            <li key={item.slug} data-module={moduleKey(item.slug)}>
               <Link
                 href={hrefFor(item)}
                 className={buttonVariants({

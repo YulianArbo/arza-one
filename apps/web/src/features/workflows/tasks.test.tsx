@@ -11,6 +11,7 @@ import {
   noContent,
   renderWithApi,
 } from '../../test-support/fake-api';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import {
   INSTANCE_ID,
   TASK_ID,
@@ -61,14 +62,15 @@ describe('bandeja «Mis tareas»', () => {
         <TaskInbox />
       </Screen>,
     );
-    const link = await screen.findByRole('link', { name: 'Borrador: Compra de portátiles' });
+    await openRow('Borrador: Compra de portátiles');
+    const link = screen.getByRole('link', { name: 'Abrir la tarea' });
     expect(link).toHaveAttribute('href', `/app/mis-tareas/${TASK_ID}`);
-    const row = link.closest('tr');
+    const row = link.closest('li');
     if (row === null) throw new Error('sin fila');
     expect(within(row).getByText('Pendiente')).toBeInTheDocument();
     expect(within(row).getByText('Alta')).toBeInTheDocument();
     expect(within(row).getByText('Asignada a usted')).toBeInTheDocument();
-    expect(within(row).getByText('16/10/2026, 4:00 p. m.')).toBeInTheDocument();
+    expect(within(row).getByText(/Vence: 16\/10\/2026, 4:00 p\. m\./u)).toBeInTheDocument();
   });
 });
 
@@ -146,15 +148,16 @@ describe('historial de la tarea', () => {
         <TaskDetail id={TASK_ID} />
       </Screen>,
     );
+    expect(await screen.findByRole('link', { name: 'Compra de portátiles' })).toHaveAttribute(
+      'href',
+      `/app/mis-tareas/tramites/${INSTANCE_ID}`,
+    );
+    await openRecordTab('Historial');
     const history = await screen.findByRole('region', { name: 'Historial del flujo' });
     expect(within(history).getByText('Inició el trámite')).toBeInTheDocument();
     expect(within(history).getByText('luis@demo-uno.test')).toBeInTheDocument();
     expect(within(history).getByText(/a nombre de Ana Pérez/)).toBeInTheDocument();
     expect(within(history).getByText('«Falta la cotización»')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Compra de portátiles' })).toHaveAttribute(
-      'href',
-      `/app/mis-tareas/tramites/${INSTANCE_ID}`,
-    );
   });
 
   it('quien solo la ve no tiene acciones', async () => {
@@ -166,8 +169,9 @@ describe('historial de la tarea', () => {
         <TaskDetail id={TASK_ID} />
       </Screen>,
     );
-    await screen.findByText('Historial del flujo');
+    await openRecordTab('Historial');
+    expect(screen.getByText('Historial del flujo')).toBeInTheDocument();
     expect(screen.queryByText('Qué hacer')).not.toBeInTheDocument();
-    expect(screen.queryByText('Delegar la tarea')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Delegar o reasignar' })).not.toBeInTheDocument();
   });
 });

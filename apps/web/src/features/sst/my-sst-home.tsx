@@ -137,6 +137,7 @@ export function HomeInspectionForm(props: {
       <HomeFields inspection={inspection} problems={problems} />
       {action.error === null ? null : <FormError error={action.error} />}
       <SubmitButton
+        className="self-start"
         label="Enviar autoinspección"
         pendingLabel="Enviando…"
         pending={action.pending}

@@ -9,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
   ErrorState,
+  FactList,
   LoadingState,
 } from '@arza/ui';
 import { useMutation } from '@tanstack/react-query';
@@ -45,22 +46,17 @@ function ProfileData(): JSX.Element {
       />
     );
   }
-  const rows: [string, string][] = [
-    ['Nombre', profile.data.display_name ?? '—'],
-    ['Número de cuenta', profile.data.account_number ?? '—'],
-    ['Correo', profile.data.email],
-    ['Último ingreso', formatDateTime(profile.data.last_login_at)],
-    ['Último cambio de contraseña', formatDateTime(profile.data.password_changed_at)],
-  ];
+  const { data } = profile;
   return (
-    <dl className="grid gap-3 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
-      {rows.map(([term, value]) => (
-        <div key={term} className="contents">
-          <dt className="text-muted-foreground">{term}</dt>
-          <dd className="font-medium break-all">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <FactList
+      facts={[
+        { label: 'Nombre', value: data.display_name ?? '—' },
+        { label: 'Número de cuenta', value: data.account_number ?? '—' },
+        { label: 'Correo', value: data.email },
+        { label: 'Último ingreso', value: formatDateTime(data.last_login_at) },
+        { label: 'Último cambio de contraseña', value: formatDateTime(data.password_changed_at) },
+      ]}
+    />
   );
 }
 
@@ -218,10 +214,10 @@ export function ProfilePanel(): JSX.Element {
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="perfil-cuenta">
-        <h2 id="perfil-cuenta" className="mb-3 text-lg font-semibold">
+        <h2 id="perfil-cuenta" className="mb-4 font-heading text-card-title font-semibold">
           Cuenta y foto
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <AccountCard />
           <PhotoCard />
         </div>
@@ -229,10 +225,10 @@ export function ProfilePanel(): JSX.Element {
       <ProfileEmployment />
       <ProfileWorkRules />
       <section aria-labelledby="perfil-seguridad">
-        <h2 id="perfil-seguridad" className="mb-3 text-lg font-semibold">
+        <h2 id="perfil-seguridad" className="mb-4 font-heading text-card-title font-semibold">
           Seguridad y accesos
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <PasswordCard />
           <SecondFactorCard />
           <SessionsCard />
@@ -240,10 +236,10 @@ export function ProfilePanel(): JSX.Element {
         </div>
       </section>
       <section aria-labelledby="perfil-preferencias">
-        <h2 id="perfil-preferencias" className="mb-3 text-lg font-semibold">
+        <h2 id="perfil-preferencias" className="mb-4 font-heading text-card-title font-semibold">
           Preferencias
         </h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid gap-5 lg:grid-cols-2">
           <NotificationsCard />
         </div>
       </section>

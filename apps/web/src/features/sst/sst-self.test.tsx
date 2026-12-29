@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { MySst } from './my-sst';
 import { QuickReport } from './quick-report';
 import { EXAM, MY_SST, PPE, SST_ID } from './sst-fixtures';
@@ -133,6 +134,7 @@ it('en Mi espacio confirma elementos, ve sus conceptos y presenta una queja', as
   show(<MySst />);
   expect(await screen.findByText(/RPT-2026-0001/u)).toBeInTheDocument();
   expect(screen.getByText(/Integra: Comité de Convivencia Laboral/u)).toBeInTheDocument();
+  await openRow('Reposapiés');
   await userEvent.click(screen.getByRole('button', { name: 'Confirmar recibo de Reposapiés' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/acknowledge')?.headers['If-Match']).toBe('"1"');
@@ -168,6 +170,7 @@ it('en Mi espacio responde la autoinspección con cada punto', async () => {
 it('en Mi espacio marca hecha su acción de una investigación', async () => {
   const sent = serveSst(SPACE, OWN);
   show(<MySst />);
+  await openRow('SST-2026-0003');
   await userEvent.click(await screen.findByRole('button', { name: 'Marcar hecha' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Fecha en que se hizo'), '2026-11-20');

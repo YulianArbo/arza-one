@@ -49,7 +49,7 @@ function ConditionEditor({ transition, index, onChange }: Omit<RowProps, 'states
     set({ [key]: event.target.value });
   };
   return (
-    <fieldset className="grid gap-3 rounded-md border p-3 md:grid-cols-3">
+    <fieldset className="grid gap-3 rounded-lg border p-3 md:grid-cols-3">
       <legend className="px-1 text-sm font-medium">Condición (opcional)</legend>
       <FormField
         id={`${id}-dato`}
@@ -184,7 +184,7 @@ function TransitionRow(props: RowProps & { readonly onRemove: () => void }): JSX
 function TransitionsIntro(): JSX.Element {
   return (
     <>
-      <h2 id="transiciones-titulo" className="text-lg font-semibold">
+      <h2 id="transiciones-titulo" className="font-heading text-card-title font-semibold">
         Transiciones
       </h2>
       <p className="text-sm text-muted-foreground">

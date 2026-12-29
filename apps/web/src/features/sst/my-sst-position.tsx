@@ -12,8 +12,7 @@ import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
-import { HrRows } from '../hr/hr-block';
-import { HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows } from '../hr/hr-block';
 
 // Lo que le corresponde a la persona por sus cargos (B51, E7, decisión 60): los elementos de
 // protección con su estado y los peligros de sus cargos en su sede, con su nivel de riesgo. Las
@@ -75,20 +74,20 @@ export function RiskList(props: {
 export function PositionPpe({ data }: { readonly data: MySstData }): JSX.Element | null {
   if (!data.is_employee) return null;
   return (
-    <HrSection id="mi-epp-cargo" title="Elementos de protección de mi cargo">
+    <HrBlock id="mi-epp-cargo" title="Elementos de protección de mi cargo">
       <PpeStatusList
         items={data.position_ppe}
         empty="Su cargo no tiene elementos de protección definidos."
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 
 export function MyRisks({ data }: { readonly data: MySstData }): JSX.Element | null {
   if (!data.is_employee) return null;
   return (
-    <HrSection id="mis-peligros" title="Peligros de mi cargo">
+    <HrBlock id="mis-peligros" title="Peligros de mi cargo">
       <RiskList items={data.risks} empty="No hay peligros registrados para su cargo y sede." />
-    </HrSection>
+    </HrBlock>
   );
 }

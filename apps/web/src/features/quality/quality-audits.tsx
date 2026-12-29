@@ -141,7 +141,7 @@ function PublishProgram({ program }: { readonly program: AuditProgram }): JSX.El
   );
 }
 
-export function AuditRow({ audit }: { readonly audit: AuditSummary }): JSX.Element {
+function AuditRow({ audit }: { readonly audit: AuditSummary }): JSX.Element {
   return (
     <>
       <span className="flex flex-col gap-1">

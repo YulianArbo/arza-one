@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapas 1 a 3, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2` y `-e3` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
+**Botones «Franja», etapas 1 a 4, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3` y `-e4` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
 
 1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina y el portal no lo usan: no los envuelva.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
@@ -15,6 +15,8 @@
 11. El contenido de una fila se monta al abrirla. En las pruebas, ábrala primero con `openRow` (`test-support/hr-fixtures.ts`). Una fila sin contenido no es botón.
 12. `employee-record-requests.test.tsx` fija qué pide cada pestaña y con qué permiso: no debe cambiar. `e2e/hr-lists.spec.ts` y `e2e/employee-record.spec.ts` revisan contraste y ancho.
 13. El nombre accesible debe contener el texto visible del botón; axe lo revisa.
+14. Una tabla que se queda como tabla (D3) usa `RecordTable` (`components/record-table.tsx`): tabla desde 768 px y filas en celular.
+15. `e2e/daily-modules.spec.ts` revisa los módulos de la etapa 4. Sus datos simulados están en `e2e/support/workflow-api.ts` y `profile-api.ts`.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 

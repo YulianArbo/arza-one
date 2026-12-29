@@ -20,7 +20,7 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
-import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrBlock, HrRows, LEAVE_TONE, OVERTIME_TONE, RowActions, type HrRow } from './hr-block';
 import { HrDialogForm, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
@@ -63,14 +63,6 @@ function RegisterLeave(): JSX.Element {
     />
   );
 }
-
-const LEAVE_TONE = {
-  requested: 'warning',
-  approved: 'success',
-  rejected: 'destructive',
-  cancelled: 'neutral',
-  taken: 'success',
-} as const;
 
 function leaveRow(leave: LeaveRequest): HrRow {
   return {
@@ -118,14 +110,6 @@ function Leaves(): JSX.Element {
     </HrBlock>
   );
 }
-
-const OVERTIME_TONE = {
-  requested: 'warning',
-  authorized: 'info',
-  rejected: 'destructive',
-  reported: 'success',
-  cancelled: 'neutral',
-} as const;
 
 function OvertimeAll(): JSX.Element {
   const query = useHrQuery('/v1/hr/overtime', overtimeListResponseSchema);

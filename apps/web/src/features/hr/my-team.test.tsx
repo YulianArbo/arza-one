@@ -11,6 +11,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { B36_ID, LEAVE, OVERTIME, REVIEW } from './hr-b36-fixtures';
 import { MyTeam } from './my-team';
@@ -83,11 +84,13 @@ it('aprueba la ausencia y no autoriza las horas extras con su motivo', async () 
   const sent = serve();
   show();
   expect(await screen.findByText(/13,04 días de vacaciones disponibles/u)).toBeInTheDocument();
+  await openRow('Vacaciones');
   let dialog = await openDialog('Aprobar');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Aprobar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/approve')?.body).toEqual({ note: null });
   });
+  await openRow('Por autorizar');
   const rejects = await screen.findAllByRole('button', { name: 'Rechazar' });
   await userEvent.click(only(rejects.at(-1)));
   dialog = await screen.findByRole('dialog');
@@ -103,6 +106,7 @@ it('aprueba la ausencia y no autoriza las horas extras con su motivo', async () 
 it('califica cada objetivo y fija los de una evaluación nueva', async () => {
   const sent = serve();
   show();
+  await openRow('Objetivos fijados');
   let dialog = await openDialog('Calificar');
   await userEvent.type(within(dialog).getByLabelText('Entregar a tiempo (60 %)'), '5');
   await userEvent.type(within(dialog).getByLabelText('Documentar (40 %)'), '3');

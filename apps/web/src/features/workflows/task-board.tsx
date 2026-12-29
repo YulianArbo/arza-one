@@ -3,22 +3,23 @@
 import type { TaskSummary } from '@arza/contracts';
 import {
   Badge,
+  Button,
   Checkbox,
   EmptyState,
+  FactList,
   Label,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   useCursorTrail,
 } from '@arza/ui';
 import { LayoutList } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { TASK_STATUS_LABELS, TASK_STATUS_TONES, WF_PATHS, personName } from './labels';
 import { useTaskBoard, type BoardFilters } from './queries';
 import { responsibleOf } from './task-detail';
@@ -31,25 +32,52 @@ const STATUS_OPTIONS = [
   ...Object.entries(TASK_STATUS_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
-function BoardRow({ task }: { readonly task: TaskSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          className="font-medium text-primary underline"
-          href={WF_PATHS.instance(task.instance.id)}
-        >
-          {task.title}
-        </Link>
-      </TableCell>
-      <TableCell>{responsibleOf(task)}</TableCell>
-      <TableCell>
-        <Badge tone={TASK_STATUS_TONES[task.status]}>{TASK_STATUS_LABELS[task.status]}</Badge>
-      </TableCell>
-      <TableCell>{formatDateTime(task.due_at)}</TableCell>
-      <TableCell>{task.escalated_at === null ? '—' : personName(task.escalated_to)}</TableCell>
-    </TableRow>
-  );
+function StatusBadge({ task }: { readonly task: TaskSummary }): JSX.Element {
+  return <Badge tone={TASK_STATUS_TONES[task.status]}>{TASK_STATUS_LABELS[task.status]}</Badge>;
+}
+
+function escalatedTo(task: TaskSummary): string {
+  return task.escalated_at === null ? '—' : personName(task.escalated_to);
+}
+
+function boardCells(task: TaskSummary): readonly ReactNode[] {
+  return [
+    <Link
+      key="tarea"
+      className="font-medium text-primary underline"
+      href={WF_PATHS.instance(task.instance.id)}
+    >
+      {task.title}
+    </Link>,
+    responsibleOf(task),
+    <StatusBadge key="estado" task={task} />,
+    formatDateTime(task.due_at),
+    escalatedTo(task),
+  ];
+}
+
+/** La misma tarea en el celular. */
+function boardRow(task: TaskSummary): HrRow {
+  return {
+    title: task.title,
+    detail: responsibleOf(task),
+    status: <StatusBadge task={task} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Vence', value: formatDateTime(task.due_at) },
+            { label: 'Escalada a', value: escalatedTo(task) },
+          ]}
+        />
+        <RowActions>
+          <Button asChild size="sm">
+            <Link href={WF_PATHS.instance(task.instance.id)}>Abrir el trámite</Link>
+          </Button>
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Filters(props: {
@@ -108,11 +136,14 @@ export function TaskBoard(): JSX.Element {
             />
           ) : (
             <div className="flex flex-col gap-3">
-              <SimpleTable headers={['Tarea', 'Responsable', 'Estado', 'Vence', 'Escalada a']}>
-                {data.data.map((task) => (
-                  <BoardRow key={task.id} task={task} />
-                ))}
-              </SimpleTable>
+              <RecordTable
+                label="Tablero de tareas"
+                headers={['Tarea', 'Responsable', 'Estado', 'Vence', 'Escalada a']}
+                items={data.data}
+                keyOf={(task) => task.id}
+                cellsOf={boardCells}
+                rowOf={boardRow}
+              />
               <Pager page={data} {...trail.pager} />
             </div>
           )

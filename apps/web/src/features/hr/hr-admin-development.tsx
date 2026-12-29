@@ -22,7 +22,7 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
-import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrBlock, HrRows, RowActions, type HrRow, REVIEW_TONE } from './hr-block';
 import { HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import type { HrField } from './hr-form';
 import { useHrQuery } from './hr-queries';
@@ -211,8 +211,6 @@ function Trainings(): JSX.Element {
     </HrBlock>
   );
 }
-
-const REVIEW_TONE = { draft: 'info', scored: 'warning', agreed: 'success' } as const;
 
 function reviewRow(review: PerformanceReview): HrRow {
   const score = review.score === null ? '' : ` · ${review.score.replace('.', ',')} de 5`;

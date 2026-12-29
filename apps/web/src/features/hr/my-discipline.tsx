@@ -19,7 +19,8 @@ import { formatDate } from '../../lib/format/date-time';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { useSession } from '../session/session-provider';
-import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm } from './hr-dialog';
 
 // Las citaciones del colaborador en «Mi espacio» (B51, E6.1, decisiones 47 a 49): ve los hechos,
 // las faltas, las pruebas y la citación en PDF; confirma que la recibió, y desde ahí corre su
@@ -39,7 +40,7 @@ function Files({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element {
   const base = `${OWN_PATH}/${item.id}`;
   const documents = item.documents.filter((doc) => doc in OWN_DOCUMENTS);
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {documents.map((doc) => (
         <SupportButton
           key={doc}
@@ -56,7 +57,7 @@ function Files({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element {
           context={item.code}
         />
       ))}
-    </div>
+    </RowActions>
   );
 }
 
@@ -67,6 +68,7 @@ function Acknowledge({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Elem
   if (!ready) return <span>La citación se está preparando; vuelva en unos minutos.</span>;
   return (
     <HrActionButton
+      variant="primary"
       label="Confirmo que recibí la citación"
       pendingLabel="Confirmando…"
       ariaLabel={`Confirmo que recibí la citación ${item.code}`}
@@ -164,13 +166,7 @@ function Appeal({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element |
 function Citation({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element {
   const sanctions = new Set(item.faults.flatMap((fault) => fault.sanctions));
   return (
-    <div className="flex flex-col gap-1">
-      <strong>
-        {item.code}
-        {item.hearing_on === null
-          ? null
-          : ` · Diligencia el ${formatDate(item.hearing_on)} a las ${item.hearing_time ?? ''} en ${item.hearing_place ?? ''}`}
-      </strong>
+    <>
       <span>Hechos: {item.facts}</span>
       {item.faults.map((fault) => (
         <span key={fault.id}>
@@ -193,8 +189,22 @@ function Citation({ item }: { readonly item: OwnDisciplinaryCase }): JSX.Element
       <Defense item={item} />
       <Outcome item={item} />
       <Appeal item={item} />
-    </div>
+    </>
   );
+}
+
+function citationRow(item: OwnDisciplinaryCase): HrRow {
+  const hearing =
+    item.hearing_on === null
+      ? null
+      : `Diligencia el ${formatDate(item.hearing_on)} a las ${item.hearing_time ?? ''} en ${item.hearing_place ?? ''}`;
+  return {
+    code: hearing === null ? null : item.code,
+    title: hearing ?? item.code,
+    detail: item.decision === null ? null : `Decisión: ${DISCIPLINARY_DECISIONS[item.decision]}`,
+    mark: `${item.status}:${item.appeal_status}:${item.notified_on ?? ''}`,
+    content: <Citation item={item} />,
+  };
 }
 
 export function MyCitations(): JSX.Element | null {
@@ -212,13 +222,15 @@ export function MyCitations(): JSX.Element | null {
   const cases = query.data?.data ?? [];
   if (cases.length === 0) return null;
   return (
-    <HrSection id="mis-citaciones" title="Citaciones de Talento humano">
-      <HrList
+    <HrBlock id="mis-citaciones" title="Citaciones de Talento humano">
+      <HrRows
+        label="Citaciones de Talento humano"
         items={cases}
         empty=""
+        initialOpen={cases[0]?.id}
         keyOf={(item) => item.id}
-        render={(item) => <Citation item={item} />}
+        rowOf={citationRow}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
