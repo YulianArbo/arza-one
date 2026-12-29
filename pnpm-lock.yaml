@@ -268,7 +268,7 @@ importers:
         version: 4.1.0
       '@signpdf/signer-p12':
         specifier: ~4.1.0
-        version: 4.1.0(node-forge@1.4.5)
+        version: 4.1.0(node-forge@1.5.0)
       '@signpdf/signpdf':
         specifier: ~4.1.0
         version: 4.1.0
@@ -294,8 +294,8 @@ importers:
         specifier: ^5.5.0
         version: 5.6.0(@nestjs/common@11.2.15(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/swagger@11.4.8(@nestjs/common@11.2.15(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@11.2.15)(reflect-metadata@0.2.2))(rxjs@7.8.2)(zod@4.6.7)
       node-forge:
-        specifier: ~1.4.4
-        version: 1.4.5
+        specifier: ~1.5.0
+        version: 1.5.0
       otpauth:
         specifier: ~9.6.0
         version: 9.6.0
@@ -4959,8 +4959,8 @@ packages:
     resolution: {integrity: sha512-AGK2yQKIjRuqnc6VkX2Xj5d+QW8xZ87pa1UK6yA6ouUyuxfHuMP6umE5QK7UmTeOAymo+Zx1Fxiuw9rVx8taHQ==}
     deprecated: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
 
-  node-forge@1.4.5:
-    resolution: {integrity: sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==}
+  node-forge@1.5.0:
+    resolution: {integrity: sha512-tgu4P1sZf7VLoFb6MYApMTG1R2wEItBN7GFtY180fgwO7ePGH7yIzRK97YsRiRJJZZTwEFOHnz+naCvz8DJgMQ==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp-build-optional-packages@5.2.2:
@@ -8136,10 +8136,10 @@ snapshots:
     transitivePeerDependencies:
       - pdfkit
 
-  '@signpdf/signer-p12@4.1.0(node-forge@1.4.5)':
+  '@signpdf/signer-p12@4.1.0(node-forge@1.5.0)':
     dependencies:
       '@signpdf/utils': 4.1.0
-      node-forge: 1.4.5
+      node-forge: 1.5.0
 
   '@signpdf/signpdf@4.1.0':
     dependencies:
@@ -10288,7 +10288,7 @@ snapshots:
 
   node-abort-controller@3.1.1: {}
 
-  node-forge@1.4.5: {}
+  node-forge@1.5.0: {}
 
   node-gyp-build-optional-packages@5.2.2:
     dependencies:

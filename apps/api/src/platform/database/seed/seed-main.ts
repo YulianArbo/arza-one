@@ -11,9 +11,9 @@ import { seedLegalDemo } from '../../../modules/qms/index.js';
 import { seedWorkflowDemo } from '../../../modules/wf/index.js';
 import { systemClock } from '../../clock/clock.js';
 import { DatabaseService } from '../database.service.js';
-import { DEMO_TENANTS, PLATFORM_TENANT } from './seed-data.js';
+import { DEMO_TENANTS } from './seed-data.js';
 import { seedDemo, seedPlatform } from './seed.js';
-import { seedTenantBasics } from './tenant-seed.js';
+import { seedTenantBasics, tenantsToSeed } from './tenant-seed.js';
 
 // Punto de entrada de `pnpm db:seed` y `pnpm db:seed:demo`. Solo necesita DATABASE_URL.
 const seedEnvSchema = z.object({
@@ -34,6 +34,21 @@ async function seedDemoData(database: DatabaseService): Promise<void> {
   await seedLegalDemo(database, demoIds, systemClock);
 }
 
+/** Cuántas empresas se cargan a la vez, sin ocupar todas las conexiones. */
+const AT_ONCE = 3;
+
+/** La operadora va sola y primero: deja al día el catálogo común. Devuelve cuántas cargó. */
+async function seedEveryTenant(database: DatabaseService): Promise<number> {
+  const tenantIds = await tenantsToSeed(database);
+  await seedTenantBasics(database, tenantIds.slice(0, 1), systemClock);
+  const others = tenantIds.slice(1);
+  for (let start = 0; start < others.length; start += AT_ONCE) {
+    const group = others.slice(start, start + AT_ONCE);
+    await Promise.all(group.map((id) => seedTenantBasics(database, [id], systemClock)));
+  }
+  return tenantIds.length;
+}
+
 async function main(): Promise<void> {
   const env = seedEnvSchema.parse(process.env);
   const withDemo = process.argv.includes('--demo');
@@ -46,11 +61,10 @@ async function main(): Promise<void> {
     if (withDemo) {
       await seedDemo(database);
     }
-    const tenants = withDemo ? [PLATFORM_TENANT, ...DEMO_TENANTS] : [PLATFORM_TENANT];
-    const tenantIds = tenants.map((tenant) => tenant.id);
-    await seedTenantBasics(database, tenantIds, systemClock);
+    const seeded = await seedEveryTenant(database);
     if (withDemo) await seedDemoData(database);
-    process.stdout.write(withDemo ? 'Semilla y datos ficticios listos.\n' : 'Semilla lista.\n');
+    const done = withDemo ? 'Semilla y datos ficticios listos' : 'Semilla lista';
+    process.stdout.write(`${done}. Empresas: ${String(seeded)}.\n`);
   } finally {
     await database.onModuleDestroy();
   }

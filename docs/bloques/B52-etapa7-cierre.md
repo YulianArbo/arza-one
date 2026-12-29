@@ -33,7 +33,7 @@ No hay migraciones, permisos ni dependencias nuevas.
 
 1. El vínculo entre un documento y un cargo se crea en Documentos, no en Procesos y cargos.
 2. Los departamentos, municipios y barrios no se editan aquí: vienen de la lista oficial cargada en la plataforma.
-3. `pnpm db:seed` solo lleva las listas y permisos nuevos a ARZA TECH. Las demás empresas de la plataforma no los reciben al desplegar; falta decidir si la carga debe llegar a todas.
+3. **Resuelto el 28/12/2026, por decisión del propietario.** `pnpm db:seed`, que corre en cada despliegue, lleva las listas y los permisos nuevos a todas las empresas, también a las suspendidas; no a las cerradas. No toca lo que cada empresa haya cambiado. Los roles de fábrica no se editan por empresa: siempre quedan como dice la matriz. Se atienden tres empresas a la vez; en el equipo local, 168 empresas de prueba tomaron menos de dos minutos.
 4. La fuente oficial de los bancos no trae NIT ni régimen: se escriben a mano.
 5. Las listas de estudio y cargos tienen fecha de corte: colegios 2025, universidades 2022, programas 2021, institutos para el trabajo 2020 y ocupaciones 2026. Son las publicadas en datos.gov.co y por el DANE; conviene actualizarlas cada año. Unos 200 nombres llegaron con letras dañadas y se omitieron.
 6. Los datos del Ministerio de Educación tienen licencia CC BY-SA 4.0. Permite usarlos citando la fuente, que va en cada archivo (`apps/api/src/modules/core/infrastructure/reference-lists/`); si se publica una versión modificada, lleva la misma licencia.
