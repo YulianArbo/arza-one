@@ -31,6 +31,9 @@ compose_current() {
 
 clean_up() {
   local status=$?
+  if [[ $status -ne 0 ]]; then
+    bash "$REPO_ROOT/infra/scripts/ci/port-holders.sh" 'después de la falla'
+  fi
   if [[ $status -ne 0 && -L "$BASE_DIR/current" ]]; then
     step "Registros de los servicios (para encontrar la falla)"
     compose_current ps --all || true
@@ -82,6 +85,7 @@ sed -i 's/^CADDY_EXTRA_GLOBAL=$/CADDY_EXTRA_GLOBAL=local_certs/; s/^COMPOSE_PROF
 grep -q "$DOMAIN" /etc/hosts || echo "127.0.0.1 $DOMAIN correo.$DOMAIN" | sudo tee -a /etc/hosts >/dev/null
 
 step "3. Despliegue de la versión buena"
+bash "$REPO_ROOT/infra/scripts/ci/port-holders.sh" 'antes de desplegar'
 deploy "$GOOD" || fail "la versión buena no quedó publicada."
 
 step "4. Puertos abiertos en el «servidor»"

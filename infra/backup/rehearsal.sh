@@ -62,6 +62,9 @@ garage_marker() {
 
 clean_up() {
   local status=$?
+  if [[ $status -ne 0 ]]; then
+    bash "$REPO_ROOT/infra/scripts/ci/port-holders.sh" 'después de la falla'
+  fi
   if [[ $status -ne 0 && -L "$BASE_DIR/current" ]]; then
     step "Registros de los servicios (para encontrar la falla)"
     compose ps --all || true
@@ -110,6 +113,7 @@ hosts="$DOMAIN www.$DOMAIN app.$DOMAIN clientes.$DOMAIN api.$DOMAIN"
 grep -q "api.$DOMAIN" /etc/hosts || echo "127.0.0.1 $hosts" | sudo tee -a /etc/hosts >/dev/null
 
 step "3. Despliegue de $VERSION en «producción»"
+bash "$REPO_ROOT/infra/scripts/ci/port-holders.sh" 'antes de desplegar'
 echo '[]' >"$BASE_DIR/festivos.json"
 APP_VERSION="$VERSION" PRODUCTION_TARGET=local PRODUCTION_TRUST_LOCAL_CA=1 \
   PRODUCTION_BASE_DIR="$BASE_DIR" PRODUCTION_DOMAIN="$DOMAIN" IMAGE_REGISTRY="$REGISTRY" \

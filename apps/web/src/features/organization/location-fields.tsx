@@ -86,7 +86,8 @@ function ListedPlace(props: Props & { readonly list: Neighborhoods }): JSX.Eleme
 
 function Place(props: Props): JSX.Element | null {
   const { idPrefix, values, onChange } = props;
-  const list = useNeighborhoods(values.municipalityCode).data?.data ?? null;
+  const neighborhoods = useNeighborhoods(values.municipalityCode);
+  const list = neighborhoods.data?.data ?? null;
   if (values.municipalityCode === '') return null;
   return (
     <>
@@ -96,6 +97,8 @@ function Place(props: Props): JSX.Element | null {
           label="Barrio"
           required={false}
           maxLength={120}
+          // Mientras no se sepa si el municipio tiene lista: escribir antes perdería el cursor.
+          disabled={neighborhoods.isPending}
           value={values.neighborhood}
           onChange={(event) => {
             onChange({ ...values, neighborhood: event.target.value, ruralArea: '' });

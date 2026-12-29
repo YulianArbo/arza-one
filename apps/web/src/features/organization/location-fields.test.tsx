@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState, type JSX } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -10,18 +10,20 @@ import { EMPTY_LOCATION, LocationFields } from './location-fields';
 
 // Banco de ubicaciones: departamento, municipio, localidad, barrio y vereda.
 
+const NEIGHBORHOODS = '/v1/locations/municipalities/08001/neighborhoods';
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function show(initial = EMPTY_LOCATION): () => typeof EMPTY_LOCATION {
+function show(initial = EMPTY_LOCATION, routes = {}): () => typeof EMPTY_LOCATION {
   let current = initial;
   function Host(): JSX.Element {
     const [values, setValues] = useState(initial);
     current = values;
     return <LocationFields idPrefix="lugar" values={values} onChange={setValues} />;
   }
-  serveParties(SALES);
+  serveParties(SALES, routes);
   renderWithApi(<Host />);
   return () => current;
 }
@@ -43,10 +45,33 @@ it('en un municipio sin lista se escribe el barrio, o la vereda en su lugar', as
   const current = show();
   await chooseOption(document.body, 'Departamento', 'Antioquia');
   await chooseOption(document.body, 'Municipio', 'Abejorral');
-  await userEvent.type(await screen.findByLabelText('Barrio'), 'Centro');
+  await waitFor(() => {
+    expect(screen.getByLabelText('Barrio')).toBeEnabled();
+  });
+  await userEvent.type(screen.getByLabelText('Barrio'), 'Centro');
   expect(current().neighborhood).toBe('Centro');
   await userEvent.type(screen.getByLabelText('Vereda'), 'El Guaico');
   expect(current()).toMatchObject({ ruralArea: 'El Guaico', neighborhood: '' });
+});
+
+it('mientras cargan los barrios no se puede escribir, y luego aparece la lista', async () => {
+  let arrive = (): void => undefined;
+  const body = new ReadableStream({
+    start(stream) {
+      arrive = () => {
+        const list = { source: 'Alcaldía', source_date: '2021-12-30', division: 'Localidad' };
+        const zones = [{ name: 'Riomar', neighborhoods: ['Villa Santos'] }];
+        stream.enqueue(new TextEncoder().encode(JSON.stringify({ data: { ...list, zones } })));
+        stream.close();
+      };
+    },
+  });
+  show(EMPTY_LOCATION, { [`GET ${NEIGHBORHOODS}`]: () => new Response(body) });
+  await chooseOption(document.body, 'Departamento', 'Atlántico');
+  await chooseOption(document.body, 'Municipio', 'Barranquilla');
+  expect(await screen.findByLabelText('Barrio')).toBeDisabled();
+  arrive();
+  expect(await screen.findByRole('combobox', { name: 'Barrio' })).toBeEnabled();
 });
 
 it('conserva la ciudad escrita antes y permite una dirección fuera de Colombia', async () => {
