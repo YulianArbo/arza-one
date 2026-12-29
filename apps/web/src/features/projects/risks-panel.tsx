@@ -6,12 +6,14 @@ import {
   type ProjectDetail,
   type ProjectRisk,
 } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { ShieldAlert } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   ChoiceFields,
@@ -153,33 +155,67 @@ function RiskForm(props: Props & { readonly risk?: ProjectRisk; readonly onDone:
   );
 }
 
-function RiskRow(props: Props & { readonly risk: ProjectRisk; readonly editable: boolean }) {
-  const { risk } = props;
+interface RowProps extends Props {
+  readonly risk: ProjectRisk;
+  readonly editable: boolean;
+}
+
+function LevelBadge({ risk }: { readonly risk: ProjectRisk }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>{risk.description}</TableCell>
-      <TableCell>
-        <Badge tone={RISK_LEVEL_TONES[risk.level]}>
-          {PROJECT_RISK_LEVELS[risk.level]} ({String(risk.probability * risk.impact)})
-        </Badge>
-      </TableCell>
-      <TableCell>{risk.owner?.name ?? '—'}</TableCell>
-      <TableCell>{risk.response ?? '—'}</TableCell>
-      <TableCell>{RISK_STATUSES[risk.status]}</TableCell>
-      <TableCell>
-        {props.editable ? (
-          <RecordDialog
-            triggerLabel="Actualizar"
-            variant="outline"
-            title="Actualizar el riesgo"
-            description="Cambie su valoración, su respuesta o ciérrelo."
-          >
-            {(close) => <RiskForm project={props.project} risk={risk} onDone={close} />}
-          </RecordDialog>
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <Badge tone={RISK_LEVEL_TONES[risk.level]}>
+      {PROJECT_RISK_LEVELS[risk.level]} ({String(risk.probability * risk.impact)})
+    </Badge>
   );
+}
+
+function UpdateRisk({ project, risk, editable }: RowProps): JSX.Element | null {
+  if (!editable) return null;
+  return (
+    <RecordDialog
+      triggerLabel="Actualizar"
+      variant="outline"
+      title="Actualizar el riesgo"
+      description="Cambie su valoración, su respuesta o ciérrelo."
+    >
+      {(close) => <RiskForm project={project} risk={risk} onDone={close} />}
+    </RecordDialog>
+  );
+}
+
+function riskCells(props: RowProps): readonly ReactNode[] {
+  const { risk } = props;
+  return [
+    risk.description,
+    <LevelBadge key="nivel" risk={risk} />,
+    risk.owner?.name ?? '—',
+    risk.response ?? '—',
+    RISK_STATUSES[risk.status],
+    <UpdateRisk key="accion" {...props} />,
+  ];
+}
+
+/** El mismo riesgo en el celular. */
+function riskRow(props: RowProps): HrRow {
+  const { risk } = props;
+  return {
+    title: risk.description,
+    detail: RISK_STATUSES[risk.status],
+    status: <LevelBadge risk={risk} />,
+    mark: risk.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Responsable', value: risk.owner?.name ?? '—' },
+            { label: 'Respuesta', value: risk.response ?? '—' },
+          ]}
+        />
+        <RowActions>
+          <UpdateRisk {...props} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function RisksTable(props: Props & { readonly risks: readonly ProjectRisk[] }): JSX.Element {
@@ -194,15 +230,14 @@ function RisksTable(props: Props & { readonly risks: readonly ProjectRisk[] }): 
   }
   const editable = props.project.can.update && props.project.status !== 'closed';
   return (
-    <SimpleTable
-      caption="Riesgos del proyecto"
-      scrollLabel="Riesgos; desplácese a los lados para ver todas las columnas"
+    <RecordTable
+      label="Riesgos del proyecto"
       headers={['Riesgo', 'Nivel', 'Responsable', 'Respuesta', 'Estado', 'Acción']}
-    >
-      {props.risks.map((risk) => (
-        <RiskRow key={risk.id} project={props.project} risk={risk} editable={editable} />
-      ))}
-    </SimpleTable>
+      items={props.risks}
+      keyOf={(risk) => risk.id}
+      cellsOf={(risk) => riskCells({ project: props.project, risk, editable })}
+      rowOf={(risk) => riskRow({ project: props.project, risk, editable })}
+    />
   );
 }
 

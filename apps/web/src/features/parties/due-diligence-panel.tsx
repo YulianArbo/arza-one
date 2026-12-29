@@ -7,16 +7,7 @@ import {
   type PartyDetail,
   type RiskLevel,
 } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  DialogFooter,
-  EmptyState,
-  Label,
-  SelectField,
-  Textarea,
-} from '@arza/ui';
+import { Badge, DialogFooter, EmptyState, Label, SelectField, Textarea } from '@arza/ui';
 import { ClipboardCheck } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -26,10 +17,11 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSession } from '../session/session-provider';
-import { REVIEW_STATUS_LABELS, RISK_LABELS, RISK_TONES, optionsFrom } from './labels';
+import { optionsFrom, REVIEW_STATUS_LABELS, RISK_LABELS, RISK_TONES } from './labels';
 import { PARTY_KEYS, useDueDiligence } from './queries';
 import { ReviewButtons } from './review-buttons';
 
@@ -120,40 +112,44 @@ function reviewTrail(review: DueDiligence): string {
   return `${requested} · Revisó ${reviewer}, ${formatDateTime(review.reviewed_at)}`;
 }
 
-function ReviewCard(props: { readonly partyId: string; readonly review: DueDiligence }) {
+function ReviewDecision(props: { readonly partyId: string; readonly review: DueDiligence }) {
   const { review } = props;
   const { session } = useSession();
   const canApprove = usePermissions().can('party.due_diligence.approve');
+  if (review.status !== 'pending' || !canApprove) return null;
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-2 pt-4 text-sm">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={RISK_TONES[review.risk_level]}>
-            Riesgo {RISK_LABELS[review.risk_level].toLowerCase()}
-          </Badge>
-          <Badge tone={STATUS_TONES[review.status]}>{REVIEW_STATUS_LABELS[review.status]}</Badge>
-          {review.next_review_on === null ? null : (
-            <span>Próxima revisión: {formatDate(review.next_review_on)}</span>
-          )}
-        </div>
-        <p className="whitespace-pre-line">{review.summary}</p>
-        <p className="text-xs text-muted-foreground">{reviewTrail(review)}</p>
-        {review.review_note === null ? null : (
-          <p className="text-xs">Motivo: {review.review_note}</p>
-        )}
-        {review.status === 'pending' && canApprove ? (
-          <div className="flex flex-wrap gap-2">
-            <ReviewButtons
-              path={`/v1/parties/${props.partyId}/due-diligence/${review.id}/actions`}
-              what="el conocimiento del tercero"
-              ownRequest={review.requested_by?.id === session.user.id}
-              reason={REASON}
-            />
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+    <RowActions>
+      <ReviewButtons
+        path={`/v1/parties/${props.partyId}/due-diligence/${review.id}/actions`}
+        what="el conocimiento del tercero"
+        ownRequest={review.requested_by?.id === session.user.id}
+        reason={REASON}
+      />
+    </RowActions>
   );
+}
+
+function reviewRow(partyId: string, review: DueDiligence): HrRow {
+  return {
+    title: (
+      <Badge tone={RISK_TONES[review.risk_level]}>
+        Riesgo {RISK_LABELS[review.risk_level].toLowerCase()}
+      </Badge>
+    ),
+    detail: reviewTrail(review),
+    status: <Badge tone={STATUS_TONES[review.status]}>{REVIEW_STATUS_LABELS[review.status]}</Badge>,
+    mark: review.status,
+    content: (
+      <>
+        {review.next_review_on === null ? null : (
+          <p>Próxima revisión: {formatDate(review.next_review_on)}</p>
+        )}
+        <p className="whitespace-pre-line">{review.summary}</p>
+        {review.review_note === null ? null : <p>Motivo: {review.review_note}</p>}
+        <ReviewDecision partyId={partyId} review={review} />
+      </>
+    ),
+  };
 }
 
 function ReviewList(props: {
@@ -170,11 +166,14 @@ function ReviewList(props: {
     );
   }
   return (
-    <div className="flex flex-col gap-3">
-      {props.reviews.map((review) => (
-        <ReviewCard key={review.id} partyId={props.partyId} review={review} />
-      ))}
-    </div>
+    <HrRows
+      label="Conocimiento del tercero"
+      items={props.reviews}
+      empty=""
+      initialOpen={props.reviews[0]?.id}
+      keyOf={(review) => review.id}
+      rowOf={(review) => reviewRow(props.partyId, review)}
+    />
   );
 }
 

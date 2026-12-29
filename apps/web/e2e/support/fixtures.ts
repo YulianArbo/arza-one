@@ -192,6 +192,22 @@ export async function accessibilityViolations(page: Page): Promise<string[]> {
   );
 }
 
+/**
+ * La misma pantalla en un celular de 390 px: abre la primera fila cerrada, si la hay, y comprueba
+ * que nada se desborde ni pierda contraste o nombre (29/12/2026).
+ */
+export async function checkOnPhone(page: Page): Promise<void> {
+  await page.setViewportSize({ width: 390, height: 900 });
+  // «Mover a» abre un menú, no una fila.
+  const closed = page.locator('main li button[aria-expanded=false]:not([aria-haspopup])');
+  if ((await closed.count()) > 0) await closed.first().click();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
 /** Fija el modo claro u oscuro con la misma cookie que usa la aplicación. */
 export async function useTheme(page: Page, theme: 'light' | 'dark'): Promise<void> {
   await page.context().addCookies([{ name: 'arza_theme', value: theme, url: E2E_WEB_URL }]);

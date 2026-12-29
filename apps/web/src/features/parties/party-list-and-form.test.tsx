@@ -12,6 +12,7 @@ import {
   permissionsOf,
   serveParties,
 } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { PartyForm } from './party-form';
 import { PartyList } from './party-list';
 
@@ -39,10 +40,12 @@ describe('listado de terceros', () => {
         <PartyList />
       </Screen>,
     );
-    expect(
-      await screen.findByRole('link', { name: 'Comercializadora Andina S.A.S.' }),
-    ).toBeVisible();
-    expect(screen.getByText('NIT 800197268-4')).toBeVisible();
+    expect(await screen.findByText(/NIT 800197268-4/)).toBeVisible();
+    await openRow('Comercializadora Andina S.A.S.');
+    expect(screen.getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
+      'href',
+      `/app/terceros/${ORG_ID}`,
+    );
     expect(screen.getByRole('link', { name: 'Registrar un tercero' })).toBeVisible();
     await userEvent.type(screen.getByLabelText('Buscar por nombre, documento o correo'), 'andina');
     await userEvent.selectOptions(screen.getByLabelText('Papel'), 'supplier');

@@ -5,14 +5,14 @@ import { Alert, AlertDescription, Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { CONTRACT_PATHS } from '../contracts/labels';
-import { FactsCard, factLink, type Fact } from '../crm/crm-facts';
+import { factLink, FactsCard, type Fact } from '../crm/crm-facts';
 import { formatPesos } from '../crm/labels';
 import { partyPath } from '../parties/labels';
 import { SectionTabs, type SectionTab } from '../parties/section-tabs';
-import { PortalSharePanel } from './portal-share-panel';
 import { BacklogPanel } from './backlog';
 import { BoardPanel } from './board';
 import { DeliverablesPanel } from './deliverables-panel';
@@ -21,12 +21,13 @@ import { IndicatorsPanel } from './indicators-panel';
 import {
   AUTHORIZATION_STATUSES,
   PROJECT_METHODOLOGIES,
-  PROJECT_STATUSES,
   PROJECT_STATUS_TONES,
+  PROJECT_STATUSES,
   PROJECT_TYPES,
 } from './labels';
 import { LinksPanel } from './links-panel';
 import { MilestonesPanel } from './milestones-panel';
+import { PortalSharePanel } from './portal-share-panel';
 import { ProjectActions } from './project-actions';
 import { useProject } from './queries';
 import { ReleasesPanel } from './releases-panel';
@@ -138,28 +139,46 @@ function tabsOf(project: ProjectDetail): SectionTab[] {
   ];
 }
 
-function Detail({ project }: Props): JSX.Element {
+/** Lo que recorre un proyecto; pausado se sale del camino. */
+const PROJECT_PATH = ['planning', 'in_progress', 'closing', 'closed'] as const;
+
+function ProjectState({ project }: Props): JSX.Element {
+  const { status } = project;
   const message = statusMessage(project);
   return (
-    <>
-      <PageHeader title={project.code} description={`${project.name} · ${project.party.name}`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={PROJECT_STATUS_TONES[project.status]}>
-            {PROJECT_STATUSES[project.status]}
-          </Badge>
-          <span className="text-sm text-muted-foreground">
-            Avance {String(project.progress.percent)} %
-          </span>
-        </div>
-      </PageHeader>
+    <RecordState>
+      <RecordPath
+        path={PROJECT_PATH}
+        labels={PROJECT_STATUSES}
+        status={status}
+        countsAs={{ at_risk: 'in_progress' }}
+      />
       {message === null ? null : (
-        <Alert
-          tone={['planning', 'closing', 'closed'].includes(project.status) ? 'info' : 'warning'}
-        >
+        <Alert tone={['planning', 'closing', 'closed'].includes(status) ? 'info' : 'warning'}>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
       )}
       <ProjectActions project={project} />
+    </RecordState>
+  );
+}
+
+function Detail({ project }: Props): JSX.Element {
+  return (
+    <>
+      <PageHeader
+        title={project.code}
+        description={`${project.name} · ${project.party.name}`}
+        status={
+          <span className="flex flex-wrap gap-2">
+            <Badge tone={PROJECT_STATUS_TONES[project.status]}>
+              {PROJECT_STATUSES[project.status]}
+            </Badge>
+            <Badge tone="neutral">{`Avance ${String(project.progress.percent)} %`}</Badge>
+          </span>
+        }
+      />
+      <ProjectState project={project} />
       <SectionTabs label="Secciones del proyecto" tabs={tabsOf(project)} />
     </>
   );
@@ -168,7 +187,7 @@ function Detail({ project }: Props): JSX.Element {
 export function ProjectDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const project = useProject(id);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {/* «Volver a Proyectos» está en la barra superior (B22B). */}
       <QueryState query={project} loadingLabel="Cargando el proyecto">
         {(data) => <Detail project={data} />}

@@ -1,7 +1,7 @@
 'use client';
 
 import type { ProjectDetail, ProjectMilestone } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState } from '@arza/ui';
 import { Flag } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
@@ -9,8 +9,9 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { formatPercent } from '../crm/labels';
+import { HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { DialogForm, Fields, decimal, summaryOf, type FieldSpec } from './form-bits';
+import { decimal, DialogForm, Fields, summaryOf, type FieldSpec } from './form-bits';
 import { MILESTONE_STATUSES } from './labels';
 import { useProjectAction } from './queries';
 
@@ -122,25 +123,24 @@ function CompleteButton(props: Props & { readonly milestone: ProjectMilestone })
   );
 }
 
-function MilestoneRow(props: Props & { readonly milestone: ProjectMilestone }): JSX.Element {
-  const { milestone, project } = props;
-  return (
-    <TableRow>
-      <TableCell>{milestone.name}</TableCell>
-      <TableCell>{formatDate(milestone.due_on)}</TableCell>
-      <TableCell className="tabular-nums">{formatPercent(milestone.billing_pct)}</TableCell>
-      <TableCell>
-        <Badge tone={milestone.status === 'done' ? 'success' : 'info'}>
-          {MILESTONE_STATUSES[milestone.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {project.can.update && milestone.status === 'pending' ? (
+function milestoneRow(project: ProjectDetail, milestone: ProjectMilestone): HrRow {
+  const pending = milestone.status === 'pending';
+  return {
+    title: milestone.name,
+    detail: `${formatDate(milestone.due_on)} · se factura ${formatPercent(milestone.billing_pct)}`,
+    status: (
+      <Badge tone={milestone.status === 'done' ? 'success' : 'info'}>
+        {MILESTONE_STATUSES[milestone.status]}
+      </Badge>
+    ),
+    mark: milestone.status,
+    content:
+      project.can.update && pending ? (
+        <RowActions>
           <CompleteButton project={project} milestone={milestone} />
-        ) : null}
-      </TableCell>
-    </TableRow>
-  );
+        </RowActions>
+      ) : null,
+  };
 }
 
 function MilestonesTable({ project }: Props): JSX.Element {
@@ -154,15 +154,16 @@ function MilestonesTable({ project }: Props): JSX.Element {
     );
   }
   return (
-    <SimpleTable
-      caption={`Hitos del proyecto: ${formatPercent(billed(project))} del valor asignado`}
-      scrollLabel="Hitos; desplácese a los lados para ver todas las columnas"
-      headers={['Hito', 'Fecha', 'Se factura', 'Estado', 'Acción']}
-    >
-      {project.milestones.map((milestone) => (
-        <MilestoneRow key={milestone.id} project={project} milestone={milestone} />
-      ))}
-    </SimpleTable>
+    <div className="flex flex-col gap-3">
+      <HrNote>{`Hitos del proyecto: ${formatPercent(billed(project))} del valor asignado`}</HrNote>
+      <HrRows
+        label="Hitos"
+        items={project.milestones}
+        empty=""
+        keyOf={(milestone) => milestone.id}
+        rowOf={(milestone) => milestoneRow(project, milestone)}
+      />
+    </div>
   );
 }
 

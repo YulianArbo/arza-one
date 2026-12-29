@@ -16,8 +16,9 @@ import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { startDrag } from '../../components/drop-zone';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { formatDate } from '../../lib/format/date-time';
-import { CRM_PATHS, OPPORTUNITY_STAGES, formatPesos } from './labels';
+import { CRM_PATHS, formatPesos, OPPORTUNITY_STAGES } from './labels';
 
 // Tarjeta de una oportunidad en el tablero del embudo (B22). Se arrastra a otra columna con el
 // ratón o se mueve con «Mover a…», que también funciona con el teclado (numeral 16.6).
@@ -36,7 +37,8 @@ function MoveMenu(props: OpportunityCardProps): JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Mover a otra etapa: ${opportunity.code}`}>
+        <Button variant="outline" size="sm" aria-label={`Mover a otra etapa: ${opportunity.code}`}>
+          <ActionIcon label="Mover a" />
           Mover a
           <ChevronDown aria-hidden="true" />
         </Button>

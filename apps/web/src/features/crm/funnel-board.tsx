@@ -1,28 +1,22 @@
 'use client';
 
 import { OPEN_STAGES, type OpenStage, type OpportunitySummary } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  buttonVariants,
-  EmptyState,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, Button, EmptyState, FactList, SelectField } from '@arza/ui';
 import { BriefcaseBusiness } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { useDropZone } from '../../components/drop-zone';
+import { OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { useCrmAction } from './crm-action';
-import { CRM_PATHS, OPPORTUNITY_STAGES, STAGE_TONES, bogotaToday, formatPesos } from './labels';
+import { bogotaToday, CRM_PATHS, formatPesos, OPPORTUNITY_STAGES, STAGE_TONES } from './labels';
 import { OPPORTUNITY_DRAG, OpportunityCard } from './opportunity-card';
 import { useOpportunities } from './queries';
 
@@ -139,28 +133,57 @@ function Board({ opportunities }: { readonly opportunities: readonly Opportunity
   );
 }
 
-function OpportunityRow({ row }: { readonly row: OpportunitySummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={CRM_PATHS.opportunity(row.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {row.title}
-        </Link>
-        <p className="text-xs text-muted-foreground">{row.code}</p>
-      </TableCell>
-      <TableCell>{row.party.name}</TableCell>
-      <TableCell>
-        <Badge tone={STAGE_TONES[row.stage]}>{OPPORTUNITY_STAGES[row.stage]}</Badge>
-      </TableCell>
-      <TableCell className="tabular-nums">{formatPesos(row.estimated_value)}</TableCell>
-      <TableCell className="tabular-nums">{String(row.probability)} %</TableCell>
-      <TableCell>{formatDate(row.expected_close)}</TableCell>
-      <TableCell>{row.owner?.name ?? '—'}</TableCell>
-    </TableRow>
-  );
+function StageBadge({ stage }: { readonly stage: OpportunitySummary['stage'] }): JSX.Element {
+  return <Badge tone={STAGE_TONES[stage]}>{OPPORTUNITY_STAGES[stage]}</Badge>;
+}
+
+function opportunityCells(row: OpportunitySummary): readonly ReactNode[] {
+  return [
+    <div key="oportunidad">
+      <Link
+        href={CRM_PATHS.opportunity(row.id)}
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {row.title}
+      </Link>
+      <p className="text-xs text-muted-foreground">{row.code}</p>
+    </div>,
+    row.party.name,
+    <StageBadge key="etapa" stage={row.stage} />,
+    <span key="valor" className="tabular-nums">
+      {formatPesos(row.estimated_value)}
+    </span>,
+    <span key="probabilidad" className="tabular-nums">
+      {String(row.probability)} %
+    </span>,
+    formatDate(row.expected_close),
+    row.owner?.name ?? '—',
+  ];
+}
+
+/** La misma oportunidad en el celular. */
+function opportunityRow(row: OpportunitySummary): HrRow {
+  return {
+    code: row.code,
+    title: row.title,
+    detail: row.party.name,
+    status: <StageBadge stage={row.stage} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Valor', value: formatPesos(row.estimated_value) },
+            { label: 'Probabilidad', value: `${String(row.probability)} %` },
+            { label: 'Cierre', value: formatDate(row.expected_close) },
+            { label: 'Responsable', value: row.owner?.name ?? '—' },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={CRM_PATHS.opportunity(row.id)} label="Abrir la oportunidad" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 const TABLE_HEADERS = [
@@ -175,11 +198,14 @@ const TABLE_HEADERS = [
 
 function Table({ opportunities }: { readonly opportunities: readonly OpportunitySummary[] }) {
   return (
-    <SimpleTable headers={TABLE_HEADERS} scrollLabel="Oportunidades">
-      {opportunities.map((row) => (
-        <OpportunityRow key={row.id} row={row} />
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Oportunidades"
+      headers={TABLE_HEADERS}
+      items={opportunities}
+      keyOf={(row) => row.id}
+      cellsOf={opportunityCells}
+      rowOf={opportunityRow}
+    />
   );
 }
 
@@ -197,9 +223,9 @@ function Empty({ canCreate }: { readonly canCreate: boolean }): JSX.Element {
       description="Convierta un prospecto calificado o registre una oportunidad para un cliente."
       action={
         canCreate ? (
-          <Link href={CRM_PATHS.newOpportunity} className={buttonVariants()}>
-            Registrar oportunidad
-          </Link>
+          <Button asChild variant="outline">
+            <Link href={CRM_PATHS.newOpportunity}>Registrar oportunidad</Link>
+          </Button>
         ) : undefined
       }
     />
@@ -250,9 +276,9 @@ export function FunnelBoard(): JSX.Element {
           />
         ) : null}
         {canCreate ? (
-          <Link href={CRM_PATHS.newOpportunity} className={buttonVariants()}>
-            Registrar oportunidad
-          </Link>
+          <Button asChild>
+            <Link href={CRM_PATHS.newOpportunity}>Registrar oportunidad</Link>
+          </Button>
         ) : null}
       </div>
       <QueryState query={query} loadingLabel="Cargando el embudo">

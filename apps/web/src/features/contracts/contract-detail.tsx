@@ -5,24 +5,25 @@ import { Alert, AlertDescription, Badge, Card, CardContent } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { FactsCard, factLink, type Fact } from '../crm/crm-facts';
+import { factLink, FactsCard, type Fact } from '../crm/crm-facts';
 import { CRM_PATHS, formatPesos } from '../crm/labels';
 import { partyPath } from '../parties/labels';
 import { SectionTabs, type SectionTab } from '../parties/section-tabs';
 import { RecordActivity } from '../records/record-activity';
+import { SignaturesPanel } from '../signatures/signatures-panel';
 import { AmendmentsPanel } from './amendments-panel';
 import { ContractActions } from './contract-actions';
 import {
-  CLAUSE_ORIGINS,
   CLAUSE_ORIGIN_TONES,
+  CLAUSE_ORIGINS,
   CONTRACT_KINDS,
   CONTRACT_RENEWALS,
-  CONTRACT_STATUSES,
   CONTRACT_STATUS_TONES,
+  CONTRACT_STATUSES,
 } from './labels';
-import { SignaturesPanel } from '../signatures/signatures-panel';
 import { ObligationsPanel } from './obligations-panel';
 import { useContract } from './queries';
 
@@ -155,7 +156,7 @@ function filesFacts(contract: ContractDetail): Fact[] {
 
 function CaseFilePanel({ contract }: Props): JSX.Element {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <FactsCard title="Documentos del contrato" facts={filesFacts(contract)} />
       <RecordActivity
         record={{ entity_type: 'ctr_contract', entity_id: contract.id }}
@@ -195,30 +196,48 @@ function tabsOf(contract: ContractDetail): SectionTab[] {
   ];
 }
 
-function Detail({ contract }: Props): JSX.Element {
+/** Lo que recorre un contrato; terminado se sale del camino. */
+const CONTRACT_PATH = ['draft', 'in_review', 'approved', 'in_signature', 'active'] as const;
+
+function ContractState({ contract }: Props): JSX.Element {
+  const { status } = contract;
   const message = statusMessage(contract);
   return (
-    <>
-      <PageHeader title={contract.code} description={`${contract.title} · ${contract.party.name}`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={CONTRACT_STATUS_TONES[contract.status]}>
-            {CONTRACT_STATUSES[contract.status]}
-          </Badge>
-          {contract.has_modified_clauses ? (
-            <Badge tone="warning">Cláusulas modificadas</Badge>
-          ) : null}
-        </div>
-      </PageHeader>
+    <RecordState>
+      <RecordPath
+        path={CONTRACT_PATH}
+        labels={CONTRACT_STATUSES}
+        status={status}
+        countsAs={{ expiring: 'active' }}
+      />
       {message === null ? null : (
-        <Alert
-          tone={
-            contract.status === 'in_review' || contract.status === 'expiring' ? 'warning' : 'info'
-          }
-        >
+        <Alert tone={status === 'in_review' || status === 'expiring' ? 'warning' : 'info'}>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
       )}
       <ContractActions contract={contract} />
+    </RecordState>
+  );
+}
+
+function Detail({ contract }: Props): JSX.Element {
+  return (
+    <>
+      <PageHeader
+        title={contract.code}
+        description={`${contract.title} · ${contract.party.name}`}
+        status={
+          <span className="flex flex-wrap gap-2">
+            <Badge tone={CONTRACT_STATUS_TONES[contract.status]}>
+              {CONTRACT_STATUSES[contract.status]}
+            </Badge>
+            {contract.has_modified_clauses ? (
+              <Badge tone="warning">Cláusulas modificadas</Badge>
+            ) : null}
+          </span>
+        }
+      />
+      <ContractState contract={contract} />
       <SectionTabs label="Secciones del contrato" tabs={tabsOf(contract)} />
     </>
   );
@@ -227,7 +246,7 @@ function Detail({ contract }: Props): JSX.Element {
 export function ContractDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const contract = useContract(id);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {/* «Volver a Contratos» está en la barra superior (B22B). */}
       <QueryState query={contract} loadingLabel="Cargando el contrato">
         {(data) => <Detail contract={data} />}

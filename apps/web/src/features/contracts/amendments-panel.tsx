@@ -1,21 +1,22 @@
 'use client';
 
 import {
-  IN_FORCE_STATUSES,
   downloadLinkResponseSchema,
+  IN_FORCE_STATUSES,
   type Amendment,
   type ContractDetail,
 } from '@arza/contracts';
-import { Badge, Button, Card, CardContent, EmptyState } from '@arza/ui';
+import { Badge, Button, EmptyState } from '@arza/ui';
 import { FilePlus2 } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
-import { save } from '../reports/save-file';
 import { formatPesos } from '../crm/labels';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
+import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { SignaturesPanel } from '../signatures/signatures-panel';
 import { ProposeForm } from './amendment-form';
@@ -122,7 +123,7 @@ function AmendmentActions(props: AmendmentProps): JSX.Element {
   const reviewing = amendment.status === 'in_review' && can('contract.approve');
   const signing = amendment.status === 'approved' && amendment.pdf_ready && can('contract.update');
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-start gap-2 empty:hidden">
       {reviewing ? <ApproveAmendment {...props} /> : null}
       {reviewing ? (
         <RecordDialog
@@ -137,7 +138,7 @@ function AmendmentActions(props: AmendmentProps): JSX.Element {
       {signing ? (
         <RecordDialog
           triggerLabel="Registrar la firma"
-          variant="outline"
+          variant="primary"
           title={`Firma de ${amendment.code}`}
           description="Con la copia firmada, el otrosí rige y cambia el contrato."
         >
@@ -172,38 +173,43 @@ function AmendmentSignatures(props: AmendmentProps): JSX.Element | null {
   );
 }
 
-function AmendmentCard(props: AmendmentProps): JSX.Element {
-  const { amendment } = props;
+function changesOf(amendment: Amendment): string {
   const changes = [
+    `Rige desde ${formatDate(amendment.effective_on)}`,
     amendment.new_ends_on === null
       ? null
       : `Nueva fecha de fin: ${formatDate(amendment.new_ends_on)}`,
     amendment.new_value === null ? null : `Nuevo valor: ${formatPesos(amendment.new_value)}`,
-  ].filter((line): line is string => line !== null);
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-2 pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{amendment.code}</span>
-          <Badge tone="neutral">{AMENDMENT_KINDS[amendment.kind]}</Badge>
-          <Badge tone={AMENDMENT_TONES[amendment.status]}>
-            {AMENDMENT_STATUSES[amendment.status]}
-          </Badge>
-        </div>
-        <p className="font-medium">{amendment.summary}</p>
-        <p className="whitespace-pre-line text-sm">{amendment.body}</p>
-        <p className="text-sm text-muted-foreground">
-          Rige desde {formatDate(amendment.effective_on)}
-          {changes.length === 0 ? '' : ` · ${changes.join(' · ')}`}
-        </p>
+  ];
+  return changes.filter((line) => line !== null).join(' · ');
+}
+
+function amendmentRow(props: AmendmentProps): HrRow {
+  const { amendment } = props;
+  return {
+    code: amendment.code,
+    title: amendment.summary,
+    detail: changesOf(amendment),
+    status: (
+      <span className="flex flex-wrap gap-1.5">
+        <Badge tone="neutral">{AMENDMENT_KINDS[amendment.kind]}</Badge>
+        <Badge tone={AMENDMENT_TONES[amendment.status]}>
+          {AMENDMENT_STATUSES[amendment.status]}
+        </Badge>
+      </span>
+    ),
+    mark: amendment.status,
+    content: (
+      <>
+        <p className="whitespace-pre-line">{amendment.body}</p>
         {amendment.decision_note === null ? null : (
-          <p className="text-sm">Nota de la Dirección: «{amendment.decision_note}»</p>
+          <p>Nota de la Dirección: «{amendment.decision_note}»</p>
         )}
         <AmendmentActions {...props} />
         <AmendmentSignatures {...props} />
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }
 
 export function AmendmentsPanel({ contract }: Props): JSX.Element {
@@ -230,9 +236,14 @@ export function AmendmentsPanel({ contract }: Props): JSX.Element {
           description="Los cambios a un contrato vigente se hacen con un otrosí o una prórroga."
         />
       ) : (
-        contract.amendments.map((amendment) => (
-          <AmendmentCard key={amendment.id} contract={contract} amendment={amendment} />
-        ))
+        <HrRows
+          label="Otrosíes y prórrogas"
+          items={contract.amendments}
+          empty=""
+          initialOpen={contract.amendments[0]?.id}
+          keyOf={(amendment) => amendment.id}
+          rowOf={(amendment) => amendmentRow({ contract, amendment })}
+        />
       )}
     </div>
   );

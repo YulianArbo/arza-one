@@ -15,25 +15,23 @@ import {
   Badge,
   Button,
   EmptyState,
+  FactList,
   FormField,
-  HighlightCard,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   useCursorTrail,
 } from '@arza/ui';
 import { useQuery } from '@tanstack/react-query';
 import { FileSignature } from 'lucide-react';
-import Link from 'next/link';
 import { useState, type ChangeEvent, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { optionsOf } from '../crm/labels';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { queryString } from '../parties/queries';
 import { ReportExport } from '../reports/report-export';
 
@@ -126,38 +124,43 @@ function Amendments({ rows }: { readonly rows: LaborContract['amendments'] }): J
   );
 }
 
-function ContractRow({ contract }: { readonly contract: LaborContract }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={`/app/talento-y-sst/colaboradores/${contract.employee.id}`}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {contract.employee.name}
-        </Link>
-        <p className="text-xs text-muted-foreground">{contract.position}</p>
-      </TableCell>
-      <TableCell>
-        {CONTRACT_TYPES[contract.type]}
-        {contract.record_code === null ? null : (
-          <p className="text-xs text-muted-foreground">{contract.record_code}</p>
-        )}
-      </TableCell>
-      <TableCell>
-        {formatDate(contract.starts_on)}
-        {contract.ends_on === null
-          ? ' · sin fecha de terminación'
-          : ` – ${formatDate(contract.ends_on)}`}
-      </TableCell>
-      <TableCell>
-        <Amendments rows={contract.amendments} />
-      </TableCell>
-      <TableCell>
-        <Badge tone={TONES[contract.status]}>{EMPLOYMENT_CONTRACT_STATUS[contract.status]}</Badge>
-      </TableCell>
-    </TableRow>
-  );
+function validityOf({ starts_on, ends_on }: LaborContract): string {
+  const end = ends_on === null ? ' · sin fecha de terminación' : ` – ${formatDate(ends_on)}`;
+  return `${formatDate(starts_on)}${end}`;
+}
+
+function contractRow(contract: LaborContract): HrRow {
+  return {
+    title: contract.employee.name,
+    detail: contract.position,
+    status: (
+      <Badge tone={TONES[contract.status]}>{EMPLOYMENT_CONTRACT_STATUS[contract.status]}</Badge>
+    ),
+    mark: contract.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Contrato', value: CONTRACT_TYPES[contract.type] },
+            ...(contract.record_code === null
+              ? []
+              : [{ label: 'Código', value: contract.record_code }]),
+            { label: 'Vigencia', value: validityOf(contract) },
+            {
+              label: 'Prórrogas y otrosíes',
+              value: <Amendments rows={contract.amendments} />,
+            },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord
+            href={`/app/talento-y-sst/colaboradores/${contract.employee.id}`}
+            label="Abrir la ficha"
+          />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Results({ filters }: { readonly filters: Filters }): JSX.Element {
@@ -180,15 +183,13 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
           />
         ) : (
           <>
-            <SimpleTable
-              caption="Contratos laborales"
-              scrollLabel="Contratos laborales; desplácese a los lados para ver todas las columnas"
-              headers={['Colaborador', 'Contrato', 'Vigencia', 'Prórrogas y otrosíes', 'Estado']}
-            >
-              {data.data.map((contract) => (
-                <ContractRow key={contract.id} contract={contract} />
-              ))}
-            </SimpleTable>
+            <HrRows
+              label="Contratos laborales"
+              items={data.data}
+              empty=""
+              keyOf={(contract) => contract.id}
+              rowOf={contractRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )
@@ -200,16 +201,17 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
 export function LaborContractList(): JSX.Element {
   const [filters, setFilters] = useState(NO_FILTERS);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Contratos laborales"
         description="Contratos de los colaboradores con sus prórrogas y otrosíes. Se preparan y se firman en la ficha de cada persona."
-        action={<ReportExport report="labor_contracts" />}
       />
-      <HighlightCard title="Todos los contratos laborales">
-        <SearchForm onApply={setFilters} />
+      <HrBlock id="contratos-laborales" title="Todos los contratos laborales">
+        <ListToolbar action={<ReportExport report="labor_contracts" />}>
+          <SearchForm onApply={setFilters} />
+        </ListToolbar>
         <Results key={Object.values(filters).join('|')} filters={filters} />
-      </HighlightCard>
+      </HrBlock>
     </div>
   );
 }

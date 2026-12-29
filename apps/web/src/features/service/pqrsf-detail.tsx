@@ -1,35 +1,26 @@
 'use client';
 
 import type { PqrsfDetail } from '@arza/contracts';
-import {
-  Alert,
-  AlertDescription,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@arza/ui';
-import Link from 'next/link';
+import { Alert, AlertDescription, Badge, Button, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { AssistantPanel } from '../assistant/assistant-panel';
 import { FactsCard, type Fact } from '../crm/crm-facts';
 import { RecordDialog } from '../organization/record-dialog';
 import { registeredNoticeLabel } from '../privacy/request-notice';
-import { AssistantPanel } from '../assistant/assistant-panel';
 import { usePqrsf } from './care-queries';
 import {
   PQRSF_APPROVALS,
   PQRSF_CHANNELS,
   PQRSF_DUE_STATES,
   PQRSF_DUE_TONES,
-  PQRSF_STATUSES,
   PQRSF_STATUS_TONES,
+  PQRSF_STATUSES,
   PQRSF_TYPES,
   PRIVACY_KINDS,
   SERVICE_PATHS,
@@ -114,38 +105,32 @@ function ResponseCard({ pqrsf }: Props): JSX.Element {
   const sent = pqrsf.response !== null;
   const text = sent ? pqrsf.response : pqrsf.response_draft;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {sent ? 'Respuesta enviada' : 'Borrador de respuesta'}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-2 text-sm">
-        <p className="whitespace-pre-line">{text ?? 'Todavía no hay respuesta.'}</p>
-        {pqrsf.drafted_by === null ? null : (
-          <p className="text-muted-foreground">Redactó: {pqrsf.drafted_by.name}</p>
-        )}
-        {pqrsf.approved_by === null ? null : (
-          <p className="text-muted-foreground">
-            Aprobó: {pqrsf.approved_by.name} el {formatDateTime(pqrsf.responded_at)}
-            {pqrsf.response_sent_at === null
-              ? ''
-              : ` · enviada por correo el ${formatDateTime(pqrsf.response_sent_at)}`}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+    <HighlightCard title={sent ? 'Respuesta enviada' : 'Borrador de respuesta'}>
+      <p className="whitespace-pre-line">{text ?? 'Todavía no hay respuesta.'}</p>
+      {pqrsf.drafted_by === null ? null : (
+        <p className="text-muted-foreground">Redactó: {pqrsf.drafted_by.name}</p>
+      )}
+      {pqrsf.approved_by === null ? null : (
+        <p className="text-muted-foreground">
+          Aprobó: {pqrsf.approved_by.name} el {formatDateTime(pqrsf.responded_at)}
+          {pqrsf.response_sent_at === null
+            ? ''
+            : ` · enviada por correo el ${formatDateTime(pqrsf.response_sent_at)}`}
+        </p>
+      )}
+    </HighlightCard>
   );
 }
 
-function OneClick(props: Props & { readonly action: string; readonly label: string }): JSX.Element {
+function OneClick(
+  props: Props & { readonly action: string; readonly label: string; readonly next: boolean },
+): JSX.Element {
   const step = usePqrsfStep(props.pqrsf, props.action);
   return (
     <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant={props.next ? 'primary' : 'outline'}
         disabled={step.pending}
         onClick={() => {
           step.execute({});
@@ -214,10 +199,21 @@ function clicksOf(pqrsf: PqrsfDetail): { action: string; label: string }[] {
   ];
 }
 
+/** La primera que se pueda hacer es la que sigue: va como botón principal. */
+const NEXT_STEPS = [
+  'Clasificar',
+  'Aprobar y enviar',
+  'Enviar a aprobación',
+  'Redactar la respuesta',
+  'Cerrar',
+];
+
 function PqrsfActions({ pqrsf }: Props): JSX.Element | null {
   const dialogs = dialogsOf(pqrsf);
   const clicks = clicksOf(pqrsf);
   if (dialogs.length === 0 && clicks.length === 0) return null;
+  const labels = [...dialogs, ...clicks].map(({ label }) => label);
+  const next = NEXT_STEPS.find((label) => labels.includes(label));
   return (
     <div
       className="flex flex-wrap items-start gap-2"
@@ -228,7 +224,8 @@ function PqrsfActions({ pqrsf }: Props): JSX.Element | null {
         <RecordDialog
           key={spec.label}
           triggerLabel={spec.label}
-          variant="outline"
+          variant={spec.label === next ? 'primary' : 'outline'}
+          size="md"
           title={spec.title}
           description={spec.description}
         >
@@ -236,30 +233,51 @@ function PqrsfActions({ pqrsf }: Props): JSX.Element | null {
         </RecordDialog>
       ))}
       {clicks.map((click) => (
-        <OneClick key={click.action} pqrsf={pqrsf} action={click.action} label={click.label} />
+        <OneClick
+          key={click.action}
+          pqrsf={pqrsf}
+          action={click.action}
+          label={click.label}
+          next={click.label === next}
+        />
       ))}
     </div>
+  );
+}
+
+const PQRSF_PATH = ['filed', 'classified', 'in_progress', 'responded', 'closed'] as const;
+
+function PqrsfBadges({ pqrsf }: Props): JSX.Element {
+  return (
+    <span className="flex flex-wrap gap-2">
+      <Badge tone={PQRSF_STATUS_TONES[pqrsf.status]}>{PQRSF_STATUSES[pqrsf.status]}</Badge>
+      <Badge tone="neutral">{PQRSF_TYPES[pqrsf.type]}</Badge>
+      <Badge tone={PQRSF_DUE_TONES[pqrsf.due_state]}>{PQRSF_DUE_STATES[pqrsf.due_state]}</Badge>
+      {pqrsf.approval === 'none' ? null : (
+        <Badge tone="warning">{PQRSF_APPROVALS[pqrsf.approval]}</Badge>
+      )}
+    </span>
   );
 }
 
 function Detail({ pqrsf }: Props): JSX.Element {
   return (
     <>
-      <PageHeader title={pqrsf.code} description={pqrsf.subject} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={PQRSF_STATUS_TONES[pqrsf.status]}>{PQRSF_STATUSES[pqrsf.status]}</Badge>
-        <Badge tone="neutral">{PQRSF_TYPES[pqrsf.type]}</Badge>
-        <Badge tone={PQRSF_DUE_TONES[pqrsf.due_state]}>{PQRSF_DUE_STATES[pqrsf.due_state]}</Badge>
-        {pqrsf.approval === 'none' ? null : (
-          <Badge tone="warning">{PQRSF_APPROVALS[pqrsf.approval]}</Badge>
-        )}
-      </div>
-      {messages(pqrsf).map((message) => (
-        <Alert key={message.text} tone={message.tone}>
-          <AlertDescription>{message.text}</AlertDescription>
-        </Alert>
-      ))}
-      <PqrsfActions pqrsf={pqrsf} />
+      <PageHeader
+        eyebrow={<BackToList href={SERVICE_PATHS.pqrsfInbox} label="Volver a las PQRSF" />}
+        title={pqrsf.code}
+        description={pqrsf.subject}
+        status={<PqrsfBadges pqrsf={pqrsf} />}
+      />
+      <RecordState>
+        <RecordPath path={PQRSF_PATH} labels={PQRSF_STATUSES} status={pqrsf.status} />
+        {messages(pqrsf).map((message) => (
+          <Alert key={message.text} tone={message.tone}>
+            <AlertDescription>{message.text}</AlertDescription>
+          </Alert>
+        ))}
+        <PqrsfActions pqrsf={pqrsf} />
+      </RecordState>
       {pqrsf.privacy_kind === null ? (
         <AssistantPanel targetId={pqrsf.id} useCases={['pqrsf_classify', 'pqrsf_reply']} />
       ) : null}
@@ -272,13 +290,7 @@ function Detail({ pqrsf }: Props): JSX.Element {
 export function PqrsfDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const pqrsf = usePqrsf(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={SERVICE_PATHS.pqrsfInbox}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a las PQRSF
-      </Link>
+    <div className="flex flex-col gap-5">
       <QueryState query={pqrsf} loadingLabel="Cargando la PQRSF">
         {(data) => <Detail pqrsf={data} />}
       </QueryState>

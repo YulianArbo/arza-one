@@ -4,31 +4,30 @@ import { partyRoleSchema, partyStatusSchema, type PartySummary } from '@arza/con
 import {
   Badge,
   Button,
-  buttonVariants,
   EmptyState,
+  FactList,
   FormField,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   useCursorTrail,
 } from '@arza/ui';
 import { BookUser } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import {
+  identification,
   KIND_LABELS,
   NEW_PARTY_PATH,
+  optionsFrom,
+  partyPath,
   ROLE_LABELS,
   STATUS_LABELS,
   STATUS_TONES,
-  identification,
-  optionsFrom,
-  partyPath,
 } from './labels';
 import { useParties, type PartyFilters } from './queries';
 
@@ -42,28 +41,29 @@ const STATUS_OPTIONS = [
   ...optionsFrom(partyStatusSchema.options, STATUS_LABELS),
 ];
 
-function PartyRow({ party }: { readonly party: PartySummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={partyPath(party.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {party.name}
-        </Link>
-        <p className="text-xs text-muted-foreground">{KIND_LABELS[party.kind]}</p>
-      </TableCell>
-      <TableCell>{identification(party)}</TableCell>
-      <TableCell>
-        {party.roles.map((role) => ROLE_LABELS[role]).join(', ') || 'Sin papel'}
-      </TableCell>
-      <TableCell>{party.city ?? '—'}</TableCell>
-      <TableCell>
-        <Badge tone={STATUS_TONES[party.status]}>{STATUS_LABELS[party.status]}</Badge>
-      </TableCell>
-    </TableRow>
-  );
+function partyRow(party: PartySummary): HrRow {
+  const roles = party.roles.map((role) => ROLE_LABELS[role]).join(', ') || 'Sin papel';
+  return {
+    title: party.name,
+    detail: `${identification(party)} · ${roles}`,
+    status: <Badge tone={STATUS_TONES[party.status]}>{STATUS_LABELS[party.status]}</Badge>,
+    mark: party.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tipo', value: KIND_LABELS[party.kind] },
+            { label: 'Documento', value: identification(party) },
+            { label: 'Papeles', value: roles },
+            { label: 'Ciudad', value: party.city ?? '—' },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={partyPath(party.id)} label="Abrir la ficha" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function PartyTable(props: {
@@ -83,20 +83,22 @@ function PartyTable(props: {
         }
         action={
           props.canCreate && !props.filtered ? (
-            <Link href={NEW_PARTY_PATH} className={buttonVariants()}>
-              Registrar un tercero
-            </Link>
+            <Button asChild variant="outline">
+              <Link href={NEW_PARTY_PATH}>Registrar un tercero</Link>
+            </Button>
           ) : undefined
         }
       />
     );
   }
   return (
-    <SimpleTable headers={['Tercero', 'Documento', 'Papeles', 'Ciudad', 'Estado']}>
-      {props.parties.map((party) => (
-        <PartyRow key={party.id} party={party} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Terceros"
+      items={props.parties}
+      empty=""
+      keyOf={(party) => party.id}
+      rowOf={partyRow}
+    />
   );
 }
 
@@ -155,19 +157,22 @@ export function PartyList(): JSX.Element {
   const filtered = filters.q !== '' || filters.role !== '' || filters.status !== '';
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <ListToolbar
+        action={
+          canCreate ? (
+            <Button asChild>
+              <Link href={NEW_PARTY_PATH}>Registrar un tercero</Link>
+            </Button>
+          ) : null
+        }
+      >
         <Filters
           onApply={(next) => {
             setFilters(next);
             trail.reset();
           }}
         />
-        {canCreate ? (
-          <Link href={NEW_PARTY_PATH} className={buttonVariants()}>
-            Registrar un tercero
-          </Link>
-        ) : null}
-      </div>
+      </ListToolbar>
       <QueryState query={page} loadingLabel="Cargando los terceros">
         {(data) => (
           <>

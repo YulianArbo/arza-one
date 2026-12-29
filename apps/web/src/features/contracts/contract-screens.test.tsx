@@ -15,6 +15,7 @@ import {
 } from '../../test-support/contract-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ContractDetailPanel } from './contract-detail';
 import { ContractList } from './contract-list';
 
@@ -49,7 +50,8 @@ describe('lista de contratos', () => {
         <ContractList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'CTR-2026-0001' })).toBeVisible();
+    await openRow('CTR-2026-0001');
+    expect(screen.getByRole('link', { name: 'Abrir el contrato' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nuevo contrato' })).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'active');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));

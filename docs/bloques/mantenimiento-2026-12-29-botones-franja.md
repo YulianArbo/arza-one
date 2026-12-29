@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 4 construidas; las etapas 5 a 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 5 construidas; las etapas 6 a 8 esperan el visto bueno de la anterior.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -383,3 +383,78 @@ En cada pantalla queda una sola acción principal (D4). Ningún formulario cambi
 - En «Usos activos», si gira el celular mientras llena el formulario y cambia de filas a tabla, se pierde lo escrito.
 - En Inicio, la gráfica «Tareas abiertas por flujo» corta los nombres largos. Ya pasaba antes; no se tocó.
 - El propietario revisa y aprueba la etapa 4 para seguir con la 5.
+
+## Etapa 5: qué se hizo
+
+**Terceros**
+
+- **Directorio:** filas que se abren con documento, papeles y estado. «Registrar un tercero» queda junto a la búsqueda.
+- **Ficha:** estado en el encabezado, una tarjeta con las acciones y las mismas seis pestañas. Contactos, cuentas y conocimiento son filas; el número de cuenta sigue oculto hasta pedirlo.
+
+**Comercial**
+
+- **Embudo:** mismas columnas y mismas formas de mover. Cambian la tarjeta y sus botones.
+- **Fichas de prospecto, oportunidad y cotización:** recorrido en franjas, acciones y pestañas.
+- **Actividades y cotizaciones:** filas. **Prospectos, campañas, portafolio e informe:** tabla en computador y filas en celular.
+
+**Contratos y firma electrónica**
+
+- **Listas:** contratos, contratos laborales, obligaciones, otrosíes y cláusulas son filas. Los firmantes son tabla en computador y filas en celular.
+- **Ficha:** recorrido Borrador → En revisión → Aprobado → En firma → Vigente. «Por vencer» cuenta como vigente. Los textos legales no cambiaron.
+
+**Proyectos**
+
+- **Ficha:** estado y avance en el encabezado, recorrido En planeación → En ejecución → En cierre → Cerrado y las mismas 14 pestañas. «En riesgo» cuenta como ejecución.
+- **Iteraciones, hitos, equipo y entregables:** filas. **Proyectos, pendientes, horas, riesgos, liberaciones e incidentes:** tabla en computador y filas en celular. El tablero conserva sus columnas.
+
+**Servicio**
+
+- **Fichas de tiquete, PQRSF y artículo:** estado en el encabezado, recorrido y acciones. «En espera del cliente» cuenta como tiquete en curso.
+- **Acuerdos, garantías y artículos:** filas. **Tiquetes, PQRSF, compensaciones y respuestas de encuestas:** tabla en computador y filas en celular.
+
+Rechazada, vencida, reemplazada, perdida, descartado, pausado, terminado y anulado no llenan franjas: los dicen el texto y el color.
+
+En cada pantalla o fila queda una acción principal, la que sigue según el estado (D4). Ningún formulario cambió de campos, obligatorios, ayudas, validaciones ni envío.
+
+**Dos cambios de comportamiento que conviene conocer**
+
+- En las fichas de prospecto y oportunidad, las actividades y las cotizaciones se consultan al abrir su pestaña, no al entrar a la ficha. Son las mismas consultas.
+- Se quitó el enlace «← Volver a…» de la página donde repetía el botón «Volver a…» de la barra superior. Sigue en Prospectos, Cotizaciones, PQRSF y Conocimiento, porque lleva a otra lista.
+
+### Cómo probarla
+
+1. En Terceros, abra una fila y entre a su ficha. En Cuentas bancarias, abra una cuenta y pulse «Ver número completo».
+2. En Comercial, mueva una oportunidad con «Mover a». Entre a su ficha: la franja debe avanzar.
+3. Abra una cotización en borrador, recorra sus pestañas y pulse «Pedir el envío».
+4. En Contratos, abra uno en revisión: «Aprobar» es la principal.
+5. En Proyectos, recorra las pestañas de uno. Pendientes y Horas son tabla en computador y filas en celular.
+6. En Servicio, abra un tiquete y una PQRSF y revise que la acción principal sea la que sigue.
+7. Repita en el celular y en modo oscuro.
+
+### Verificación
+
+| Qué                                                        | Resultado                                                                                                                                    |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas en navegador (Chromium)                            | 564 casos: 562 pasaron en la corrida completa. Las 2 restantes, de la portada pública, se vencieron por tiempo y pasaron al repetirlas solas |
+| WebKit (el motor de Safari), los seis módulos              | 111 de 114. Los 3 que fallan se explican abajo; no vienen de esta etapa                                                                      |
+| Movimiento normal                                          | 114 de 114 en Chromium con las animaciones activas                                                                                           |
+| Accesibilidad (axe) y ancho                                | Sin violaciones a 1440 y a 390 px, claro y oscuro, con una fila abierta. Sin desborde a 390 px                                               |
+| Tablas en celular                                          | Prueba nueva: 15 tablas conservan sus datos y sus botones como filas                                                                         |
+| Consultas de Comercial                                     | Prueba nueva, escrita antes sobre el código anterior: las fichas piden lo mismo. Se ajustó para abrir cada pestaña                           |
+| Pruebas de la web                                          | 1.382 en verde; ramas 85,67 % (mínimo 85 %)                                                                                                  |
+| Tipos, ESLint de los archivos cambiados, límites y formato | En verde                                                                                                                                     |
+| Tamaño comprimido de la web                                | Navegador: de 2.022 a 2.089 KiB (+67). Servidor: de 3.282 a 3.295 KiB (+13)                                                                  |
+
+Después de la corrida completa hubo dos ajustes: el ancho de una etiqueta en Entregables y el color del nivel de riesgo en Terceros. Con el primero se repitieron los seis módulos en Chromium; con el segundo, Terceros en ambos navegadores (36 de 36).
+
+**Los 3 casos de WebKit**
+
+- **Arrastrar una tarjeta del tablero:** el WebKit de pruebas en Windows no entrega el evento de soltar ni en una página vacía. «Mover a» sí pasa. Falta probar el arrastre en un Safari real.
+- **Radicar una PQRSF en el sitio y verificar un documento por código:** si se escribe antes de que la página termine de cargar, el formulario no registra el texto y pide el campo. En la verificación se comprobó: esperando la carga, pasa. En la PQRSF el síntoma es igual. Son páginas públicas que esta etapa no tocó.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
+- Probar el toque en un celular real y el arrastre del tablero en Safari.
+- Decidir si se corrige, en una tarea aparte, que los formularios públicos pierdan lo escrito antes de terminar la carga.
+- El propietario revisa y aprueba la etapa 5 para seguir con la 6.

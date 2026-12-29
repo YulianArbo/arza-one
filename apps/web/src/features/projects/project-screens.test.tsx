@@ -54,7 +54,7 @@ describe('lista de proyectos', () => {
     );
     expect(await screen.findByRole('link', { name: 'PRY-2026-0001' })).toBeVisible();
     expect(
-      within(screen.getByRole('table', { name: 'Proyectos' })).getByText('50 %'),
+      within(screen.getByRole('region', { name: 'Proyectos' })).getByText('50 %'),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nuevo proyecto' })).toBeVisible();
     const create = await screen.findByRole('link', {
@@ -160,7 +160,9 @@ describe('ficha del proyecto', () => {
     serveProjects(PROJECT_LEADER);
     renderDetail();
     expect(await screen.findByRole('heading', { name: 'PRY-2026-0001' })).toBeVisible();
-    expect(screen.getByText('En ejecución')).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'Estado y acciones' })).getByText('En ejecución'),
+    ).toBeVisible();
     expect(screen.getByRole('link', { name: 'CTR-2026-0001' })).toBeVisible();
     await userEvent.click(screen.getByRole('tab', { name: 'Horas' }));
     expect(await screen.findByText('Horas registradas: 5,5 h')).toBeInTheDocument();

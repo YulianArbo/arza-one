@@ -20,6 +20,7 @@ import {
   serveService,
   ticketRoute,
 } from '../../test-support/service-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { KnowledgeArticle, blocksOf } from './knowledge-article';
 import { KnowledgeCreate, KnowledgeEdit } from './knowledge-form';
 import { KnowledgeList } from './knowledge-list';
@@ -106,9 +107,11 @@ describe('base de conocimiento: lista', () => {
   it('busca y deja escribir a quien administra', async () => {
     const sent = serveCare(CARE_AGENT);
     show(<KnowledgeList />);
-    expect(
-      await screen.findByRole('link', { name: 'Cómo restablecer su contraseña' }),
-    ).toBeVisible();
+    await openRow('Cómo restablecer su contraseña');
+    expect(screen.getByRole('link', { name: 'Leer el artículo' })).toHaveAttribute(
+      'href',
+      `/app/servicio/conocimiento/${ARTICLE_ID}`,
+    );
     expect(
       within(screen.getByRole('list', { name: 'Artículos' })).getByText('Borrador'),
     ).toBeVisible();
@@ -170,7 +173,8 @@ describe('artículo publicado, solo lectura', () => {
         ),
     });
     show(<KnowledgeArticle id={ARTICLE_ID} />);
-    expect(await screen.findByText('Publicado')).toBeVisible();
+    const state = await screen.findByRole('region', { name: 'Estado y acciones' });
+    expect(within(state).getByText('Publicado')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Acciones del artículo' })).toBeNull();
   });
 });

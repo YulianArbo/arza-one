@@ -4,24 +4,24 @@ import { leadStatusSchema, type LeadSummary } from '@arza/contracts';
 import {
   Badge,
   Button,
-  buttonVariants,
   EmptyState,
+  FactList,
   FormField,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   useCursorTrail,
 } from '@arza/ui';
 import { UserPlus } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
-import { CRM_PATHS, LEAD_STATUSES, LEAD_STATUS_TONES, bogotaToday, optionsOf } from './labels';
+import { bogotaToday, CRM_PATHS, LEAD_STATUS_TONES, LEAD_STATUSES, optionsOf } from './labels';
 import { useLeads } from './queries';
 
 // Prospectos (B22, ficha 17.6; numeral 16.4, patrón de listado): los más recientes primero, con
@@ -36,30 +36,66 @@ interface LeadFilters {
 
 const NO_FILTERS: LeadFilters = { q: '', status: '' };
 
-function LeadRow({ lead }: { readonly lead: LeadSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={CRM_PATHS.lead(lead.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {lead.person.name}
-        </Link>
-        <p className="text-xs text-muted-foreground">
-          {lead.code}
-          {lead.company_name === null ? '' : ` · ${lead.company_name}`}
-        </p>
-      </TableCell>
-      <TableCell>{lead.email ?? lead.phone ?? '—'}</TableCell>
-      <TableCell>{lead.other_detail ?? lead.source.label}</TableCell>
-      <TableCell>{lead.owner?.name ?? '—'}</TableCell>
-      <TableCell>{formatDate(bogotaToday(new Date(lead.created_at)))}</TableCell>
-      <TableCell>
-        <Badge tone={LEAD_STATUS_TONES[lead.status]}>{LEAD_STATUSES[lead.status]}</Badge>
-      </TableCell>
-    </TableRow>
-  );
+function LeadBadge({ lead }: { readonly lead: LeadSummary }): JSX.Element {
+  return <Badge tone={LEAD_STATUS_TONES[lead.status]}>{LEAD_STATUSES[lead.status]}</Badge>;
+}
+
+function leadFacts(lead: LeadSummary) {
+  return {
+    contact: lead.email ?? lead.phone ?? '—',
+    source: lead.other_detail ?? lead.source.label,
+    owner: lead.owner?.name ?? '—',
+    date: formatDate(bogotaToday(new Date(lead.created_at))),
+  };
+}
+
+function leadCells(lead: LeadSummary): readonly ReactNode[] {
+  const { contact, source, owner, date } = leadFacts(lead);
+  return [
+    <div key="prospecto">
+      <Link
+        href={CRM_PATHS.lead(lead.id)}
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {lead.person.name}
+      </Link>
+      <p className="text-xs text-muted-foreground">
+        {lead.code}
+        {lead.company_name === null ? '' : ` · ${lead.company_name}`}
+      </p>
+    </div>,
+    contact,
+    source,
+    owner,
+    date,
+    <LeadBadge key="estado" lead={lead} />,
+  ];
+}
+
+/** El mismo prospecto en el celular. */
+function leadRow(lead: LeadSummary): HrRow {
+  const { contact, source, owner, date } = leadFacts(lead);
+  return {
+    code: lead.code,
+    title: lead.person.name,
+    detail: lead.company_name,
+    status: <LeadBadge lead={lead} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Contacto', value: contact },
+            { label: 'Origen', value: source },
+            { label: 'Responsable', value: owner },
+            { label: 'Fecha', value: date },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={CRM_PATHS.lead(lead.id)} label="Abrir la ficha" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Filters({ onApply }: { readonly onApply: (filters: LeadFilters) => void }): JSX.Element {
@@ -117,20 +153,23 @@ function LeadTable(props: {
         }
         action={
           props.canCreate && !props.filtered ? (
-            <Link href={CRM_PATHS.newLead} className={buttonVariants()}>
-              Registrar prospecto
-            </Link>
+            <Button asChild variant="outline">
+              <Link href={CRM_PATHS.newLead}>Registrar prospecto</Link>
+            </Button>
           ) : undefined
         }
       />
     );
   }
   return (
-    <SimpleTable headers={['Prospecto', 'Contacto', 'Origen', 'Responsable', 'Fecha', 'Estado']}>
-      {props.leads.map((lead) => (
-        <LeadRow key={lead.id} lead={lead} />
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Prospectos"
+      headers={['Prospecto', 'Contacto', 'Origen', 'Responsable', 'Fecha', 'Estado']}
+      items={props.leads}
+      keyOf={(lead) => lead.id}
+      cellsOf={leadCells}
+      rowOf={leadRow}
+    />
   );
 }
 
@@ -142,19 +181,22 @@ export function LeadList(): JSX.Element {
   const filtered = filters.q !== '' || filters.status !== '';
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <ListToolbar
+        action={
+          canCreate ? (
+            <Button asChild>
+              <Link href={CRM_PATHS.newLead}>Registrar prospecto</Link>
+            </Button>
+          ) : null
+        }
+      >
         <Filters
           onApply={(next) => {
             setFilters(next);
             trail.reset();
           }}
         />
-        {canCreate ? (
-          <Link href={CRM_PATHS.newLead} className={buttonVariants()}>
-            Registrar prospecto
-          </Link>
-        ) : null}
-      </div>
+      </ListToolbar>
       <QueryState query={page} loadingLabel="Cargando los prospectos">
         {(data) => (
           <>

@@ -13,6 +13,7 @@ import {
 } from '../../test-support/crm-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { downloadReport } from '../../test-support/report-export';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ActivityAgenda } from './activity-agenda';
 import { FunnelReportPanel } from './funnel-report';
 import { OpportunityDetailPanel } from './opportunity-detail';
@@ -74,7 +75,9 @@ describe('agenda: variantes', () => {
     expect(await screen.findByText('Hecha')).toBeVisible();
     expect(screen.getByText('Atrasada')).toBeVisible();
     expect(screen.getByText('Pendiente')).toBeVisible();
+    await openRow('Reunión de cierre');
     expect(screen.getByRole('link', { name: 'OPO-2026-0001 · Portal' })).toBeVisible();
+    await openRow('Llamada atrasada');
     expect(screen.queryByRole('button', { name: /Marcar hecha/u })).toBeNull();
   });
 });

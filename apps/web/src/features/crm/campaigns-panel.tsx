@@ -6,16 +6,18 @@ import {
   createdResponseSchema,
   type Campaign,
 } from '@arza/contracts';
-import { DialogFooter, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { DialogFooter, EmptyState, FactList, SelectField } from '@arza/ui';
 import { Megaphone } from 'lucide-react';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
+import { FormSummary } from '../../components/form-summary';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { useCrmAction } from './crm-action';
@@ -168,33 +170,63 @@ function CampaignForm(props: {
   );
 }
 
-function CampaignRow(props: { readonly campaign: Campaign; readonly canManage: boolean }) {
-  const { campaign } = props;
+function campaignDates(campaign: Campaign): string {
+  const end = campaign.ends_on === null ? ' · sigue' : ` a ${formatDate(campaign.ends_on)}`;
+  return `${formatDate(campaign.starts_on)}${end}`;
+}
+
+function channelOf(campaign: Campaign): string {
+  return campaign.other_detail ?? CAMPAIGN_CHANNELS[campaign.channel];
+}
+
+function EditCampaign({ campaign }: { readonly campaign: Campaign }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell className="font-medium">{campaign.name}</TableCell>
-      <TableCell>{campaign.other_detail ?? CAMPAIGN_CHANNELS[campaign.channel]}</TableCell>
-      <TableCell>
-        {formatDate(campaign.starts_on)}
-        {campaign.ends_on === null ? ' · sigue' : ` a ${formatDate(campaign.ends_on)}`}
-      </TableCell>
-      <TableCell className="tabular-nums">{formatPesos(campaign.budget)}</TableCell>
-      <TableCell className="tabular-nums">{campaign.leads_count}</TableCell>
-      <TableCell>
-        {props.canManage ? (
-          <RecordDialog
-            triggerLabel="Editar"
-            triggerAriaLabel={`Editar ${campaign.name}`}
-            variant="outline"
-            title={`Editar ${campaign.name}`}
-            description="Los cambios quedan en la auditoría."
-          >
-            {(close) => <CampaignForm campaign={campaign} onDone={close} />}
-          </RecordDialog>
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <RecordDialog
+      triggerLabel="Editar"
+      triggerAriaLabel={`Editar ${campaign.name}`}
+      variant="outline"
+      title={`Editar ${campaign.name}`}
+      description="Los cambios quedan en la auditoría."
+    >
+      {(close) => <CampaignForm campaign={campaign} onDone={close} />}
+    </RecordDialog>
   );
+}
+
+function campaignCells(campaign: Campaign, canManage: boolean): readonly ReactNode[] {
+  return [
+    <span key="campana" className="font-medium">
+      {campaign.name}
+    </span>,
+    channelOf(campaign),
+    campaignDates(campaign),
+    <span key="presupuesto" className="tabular-nums">
+      {formatPesos(campaign.budget)}
+    </span>,
+    <span key="prospectos" className="tabular-nums">
+      {campaign.leads_count}
+    </span>,
+    canManage ? <EditCampaign key="editar" campaign={campaign} /> : null,
+  ];
+}
+
+/** La misma campaña en el celular. */
+function campaignRow(campaign: Campaign, canManage: boolean): HrRow {
+  return {
+    title: campaign.name,
+    detail: `${channelOf(campaign)} · ${campaignDates(campaign)}`,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Presupuesto', value: formatPesos(campaign.budget) },
+            { label: 'Prospectos', value: String(campaign.leads_count) },
+          ]}
+        />
+        <RowActions>{canManage ? <EditCampaign campaign={campaign} /> : null}</RowActions>
+      </>
+    ),
+  };
 }
 
 export function CampaignsPanel(): JSX.Element {
@@ -222,11 +254,14 @@ export function CampaignsPanel(): JSX.Element {
               description="Cree una campaña para medir cuántos prospectos trae cada canal."
             />
           ) : (
-            <SimpleTable headers={['Campaña', 'Canal', 'Fechas', 'Presupuesto', 'Prospectos', '']}>
-              {data.data.map((campaign) => (
-                <CampaignRow key={campaign.id} campaign={campaign} canManage={canManage} />
-              ))}
-            </SimpleTable>
+            <RecordTable
+              label="Campañas"
+              headers={['Campaña', 'Canal', 'Fechas', 'Presupuesto', 'Prospectos', '']}
+              items={data.data}
+              keyOf={(campaign) => campaign.id}
+              cellsOf={(campaign) => campaignCells(campaign, canManage)}
+              rowOf={(campaign) => campaignRow(campaign, canManage)}
+            />
           )
         }
       </QueryState>

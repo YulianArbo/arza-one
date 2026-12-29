@@ -6,15 +6,17 @@ import {
   type CompensationType,
   type TicketDetail,
 } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState } from '@arza/ui';
 import { HandCoins } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday, formatPesos } from '../crm/labels';
+import type { HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   ChoiceFields,
@@ -173,13 +175,13 @@ function DecideButtons(props: Props & { readonly item: Compensation }): JSX.Elem
     await api.post(`${base}/${decision.path}`, options);
   });
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-start gap-2">
       {decisionsOf(props.item).map((decision) => (
         <Button
           key={decision.label}
           type="button"
           size="sm"
-          variant="outline"
+          variant={decision.label === 'Aprobar' ? 'primary' : 'outline'}
           disabled={act.pending}
           onClick={() => {
             act.execute(decision);
@@ -194,29 +196,51 @@ function DecideButtons(props: Props & { readonly item: Compensation }): JSX.Elem
   );
 }
 
-function Row(props: Props & { readonly item: Compensation }): JSX.Element {
-  const { item, ticket } = props;
-  return (
-    <TableRow>
-      <TableCell>{COMPENSATION_TYPES[item.type]}</TableCell>
-      <TableCell className="tabular-nums">{valueOf(item)}</TableCell>
-      <TableCell>
-        {item.reason}
-        <p className="text-xs text-muted-foreground">
-          Propuso {item.proposed_by?.name ?? '—'} · {formatDateTime(item.created_at)}
-        </p>
-      </TableCell>
-      <TableCell>
-        <Badge tone={COMPENSATION_TONES[item.status]}>{COMPENSATION_STATUSES[item.status]}</Badge>
-        {item.applied_on === null ? null : (
-          <p className="text-xs">Aplicada el {formatDate(item.applied_on)}</p>
-        )}
-      </TableCell>
-      <TableCell>
+function CompensationBadge({ item }: { readonly item: Compensation }): JSX.Element {
+  return <Badge tone={COMPENSATION_TONES[item.status]}>{COMPENSATION_STATUSES[item.status]}</Badge>;
+}
+
+function proposalOf(item: Compensation): string {
+  return `Propuso ${item.proposed_by?.name ?? '—'} · ${formatDateTime(item.created_at)}`;
+}
+
+function compensationCells(ticket: TicketDetail, item: Compensation): readonly ReactNode[] {
+  return [
+    COMPENSATION_TYPES[item.type],
+    <span key="valor" className="tabular-nums">
+      {valueOf(item)}
+    </span>,
+    <div key="motivo">
+      {item.reason}
+      <p className="text-xs text-muted-foreground">{proposalOf(item)}</p>
+    </div>,
+    <div key="estado">
+      <CompensationBadge item={item} />
+      {item.applied_on === null ? null : (
+        <p className="text-xs">Aplicada el {formatDate(item.applied_on)}</p>
+      )}
+    </div>,
+    ticket.can.decide_compensation ? (
+      <DecideButtons key="accion" ticket={ticket} item={item} />
+    ) : null,
+  ];
+}
+
+/** La misma compensación en el celular. */
+function compensationRow(ticket: TicketDetail, item: Compensation): HrRow {
+  return {
+    title: `${COMPENSATION_TYPES[item.type]} · ${valueOf(item)}`,
+    detail: proposalOf(item),
+    status: <CompensationBadge item={item} />,
+    mark: item.status,
+    content: (
+      <>
+        <p>{item.reason}</p>
+        {item.applied_on === null ? null : <p>Aplicada el {formatDate(item.applied_on)}</p>}
         {ticket.can.decide_compensation ? <DecideButtons ticket={ticket} item={item} /> : null}
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 export function TicketCompensations({ ticket }: Props): JSX.Element {
@@ -243,15 +267,14 @@ export function TicketCompensations({ ticket }: Props): JSX.Element {
               description="Si se incumplió el acuerdo, proponga aquí cómo se compensa al cliente."
             />
           ) : (
-            <SimpleTable
-              caption="Compensaciones del tiquete (RE-SAC-001)"
-              scrollLabel="Compensaciones; desplácese a los lados para ver todas las columnas"
+            <RecordTable
+              label="Compensaciones del tiquete (RE-SAC-001)"
               headers={['Tipo', 'Valor', 'Motivo', 'Estado', 'Acción']}
-            >
-              {data.data.map((item) => (
-                <Row key={item.id} ticket={ticket} item={item} />
-              ))}
-            </SimpleTable>
+              items={data.data}
+              keyOf={(item) => item.id}
+              cellsOf={(item) => compensationCells(ticket, item)}
+              rowOf={(item) => compensationRow(ticket, item)}
+            />
           )
         }
       </QueryState>

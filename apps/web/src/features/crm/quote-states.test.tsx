@@ -12,6 +12,7 @@ import {
   quoteDetail,
   serveQuotes,
 } from '../../test-support/quote-fixtures';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import { stateMessage } from '../client-quote/client-quote-parts';
 import { QuoteDetailPanel } from './quote-detail';
 import { emptyItem, initialValues, itemFromService, problemsOf } from './quote-form-values';
@@ -72,9 +73,10 @@ describe('ficha según el estado', () => {
       },
     });
     expect(await screen.findByText(/fue reemplazada por una más reciente/u)).toBeVisible();
+    await openRecordTab('Condiciones');
+    expect(screen.getByText(/Diego Director/u)).toBeVisible();
     expect(screen.getByText('Seis meses')).toBeVisible();
     expect(screen.getByText('Incluye capacitación.')).toBeVisible();
-    expect(screen.getByText(/Diego Director/u)).toBeVisible();
   });
 });
 
@@ -99,8 +101,10 @@ describe('ficha según el estado (2)', () => {
         pdf_sha256: null,
       },
     });
+    await openRecordTab('Respuesta del cliente');
     expect(await screen.findByText('Rechazada', { selector: 'dd' })).toBeVisible();
     expect(screen.getByText('Muy costosa')).toBeVisible();
+    await openRecordTab('Ítems');
     expect(screen.getByText('Ítem libre')).toBeVisible();
   });
 });

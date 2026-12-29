@@ -5,21 +5,20 @@ import {
   Badge,
   Button,
   EmptyState,
+  FactList,
   FormField,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   useCursorTrail,
 } from '@arza/ui';
 import { FileText } from 'lucide-react';
-import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { CRM_PATHS, QUOTE_STATUSES, QUOTE_STATUS_TONES, formatPesos, optionsOf } from './labels';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { CRM_PATHS, formatPesos, optionsOf, QUOTE_STATUS_TONES, QUOTE_STATUSES } from './labels';
 import { useQuotes } from './queries';
 
 // Cotizaciones (B23, numeral 16.4, patrón de listado): las más recientes primero, una fila por
@@ -34,49 +33,43 @@ interface QuoteFilters {
 
 const NO_FILTERS: QuoteFilters = { q: '', status: '' };
 
-function QuoteRow(props: {
-  readonly quote: QuoteSummary;
-  readonly showOpportunity: boolean;
-}): JSX.Element {
-  const { quote } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={CRM_PATHS.quote(quote.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {quote.code} · v{quote.version_number}
-        </Link>
-        {props.showOpportunity ? (
-          <p className="text-xs text-muted-foreground">{quote.opportunity.title}</p>
-        ) : null}
-      </TableCell>
-      <TableCell>{quote.party.name}</TableCell>
-      <TableCell className="tabular-nums">{formatPesos(quote.total)}</TableCell>
-      <TableCell>{formatDate(quote.valid_until)}</TableCell>
-      <TableCell>
-        <Badge tone={QUOTE_STATUS_TONES[quote.status]}>{QUOTE_STATUSES[quote.status]}</Badge>
-      </TableCell>
-    </TableRow>
-  );
+function quoteRow(quote: QuoteSummary, showOpportunity: boolean): HrRow {
+  return {
+    title: `${quote.code} · v${String(quote.version_number)}`,
+    detail: showOpportunity ? `${quote.party.name} · ${quote.opportunity.title}` : quote.party.name,
+    status: <Badge tone={QUOTE_STATUS_TONES[quote.status]}>{QUOTE_STATUSES[quote.status]}</Badge>,
+    mark: quote.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Cliente', value: quote.party.name },
+            { label: 'Total', value: formatPesos(quote.total) },
+            { label: 'Válida hasta', value: formatDate(quote.valid_until) },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={CRM_PATHS.quote(quote.id)} label="Abrir la cotización" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
-/** Tabla de cotizaciones, también para la ficha de la oportunidad. */
+/** Lista de cotizaciones, también para la ficha de la oportunidad. */
 export function QuoteTable(props: {
   readonly quotes: readonly QuoteSummary[];
   readonly showOpportunity: boolean;
+  readonly empty: string;
 }): JSX.Element {
   return (
-    <SimpleTable
-      caption="Cotizaciones"
-      scrollLabel="Cotizaciones; desplácese a los lados para ver todas las columnas"
-      headers={['Cotización', 'Cliente', 'Total', 'Válida hasta', 'Estado']}
-    >
-      {props.quotes.map((quote) => (
-        <QuoteRow key={quote.id} quote={quote} showOpportunity={props.showOpportunity} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Cotizaciones"
+      items={props.quotes}
+      empty={props.empty}
+      keyOf={(quote) => quote.id}
+      rowOf={(quote) => quoteRow(quote, props.showOpportunity)}
+    />
   );
 }
 
@@ -147,7 +140,7 @@ export function QuoteList(): JSX.Element {
             />
           ) : (
             <>
-              <QuoteTable quotes={data.data} showOpportunity />
+              <QuoteTable quotes={data.data} showOpportunity empty="" />
               <Pager page={data} {...trail.pager} />
             </>
           )

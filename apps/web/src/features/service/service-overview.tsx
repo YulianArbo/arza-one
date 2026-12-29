@@ -1,6 +1,6 @@
 'use client';
 
-import { AttentionList, buttonVariants, HighlightCard } from '@arza/ui';
+import { AttentionList, Button, HighlightCard } from '@arza/ui';
 import { Handshake, Ticket } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
@@ -50,13 +50,12 @@ function FirstResponse(): JSX.Element {
       title="Primera respuesta"
       description="Revise los acuerdos de servicio y atienda primero los casos próximos a vencer."
     >
-      <Link
-        href={SERVICE_PATHS.policies}
-        className={buttonVariants({ variant: 'outline', className: 'self-start' })}
-      >
-        <Handshake aria-hidden="true" />
-        Ver acuerdos de tiempo
-      </Link>
+      <Button asChild variant="outline" className="self-start">
+        <Link href={SERVICE_PATHS.policies}>
+          <Handshake aria-hidden="true" />
+          Ver acuerdos de tiempo
+        </Link>
+      </Button>
     </HighlightCard>
   );
 }

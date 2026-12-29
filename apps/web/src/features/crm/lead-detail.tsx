@@ -1,17 +1,17 @@
 'use client';
 
 import type { LeadDetail } from '@arza/contracts';
-import { Badge } from '@arza/ui';
-import Link from 'next/link';
+import { Badge, HighlightCard, SectionTabs, type SectionTab } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { partyPath } from '../parties/labels';
 import { ActivitiesPanel } from './activities-panel';
-import { FactsCard, factLink, type Fact } from './crm-facts';
-import { CRM_PATHS, LEAD_STATUSES, LEAD_STATUS_TONES } from './labels';
+import { factLink, FactsCard, type Fact } from './crm-facts';
+import { CRM_PATHS, LEAD_STATUS_TONES, LEAD_STATUSES } from './labels';
 import { LeadActions } from './lead-actions';
 import { useLead } from './queries';
 
@@ -48,23 +48,48 @@ function factsOf(lead: LeadDetail): Fact[] {
   return facts;
 }
 
-function Detail({ lead }: { readonly lead: LeadDetail }): JSX.Element {
+/** Lo que recorre un prospecto; descartado se sale del camino. */
+const LEAD_PATH = ['new', 'qualified', 'converted'] as const;
+
+function tabsOf(lead: LeadDetail): readonly SectionTab[] {
   const open = lead.status === 'new' || lead.status === 'qualified';
+  return [
+    {
+      id: 'datos',
+      label: 'Datos',
+      content: () => (
+        <div className="flex flex-col gap-5">
+          <HighlightCard title="Qué necesita">
+            <p className="whitespace-pre-line">{lead.need}</p>
+          </HighlightCard>
+          <FactsCard title="Datos del prospecto" facts={factsOf(lead)} />
+        </div>
+      ),
+    },
+    {
+      id: 'actividades',
+      label: 'Actividades',
+      content: () => (
+        <ActivitiesPanel target={{ leadId: lead.id, opportunityId: null }} open={open} />
+      ),
+    },
+  ];
+}
+
+function Detail({ lead }: { readonly lead: LeadDetail }): JSX.Element {
   return (
     <>
-      <PageHeader title={lead.person.name} description={`Prospecto ${lead.code}`} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={LEAD_STATUS_TONES[lead.status]}>{LEAD_STATUSES[lead.status]}</Badge>
-      </div>
-      <LeadActions lead={lead} />
-      <section aria-labelledby="necesidad" className="rounded-md border p-4">
-        <h2 id="necesidad" className="mb-1 text-sm font-semibold">
-          Qué necesita
-        </h2>
-        <p className="whitespace-pre-line text-sm">{lead.need}</p>
-      </section>
-      <FactsCard title="Datos del prospecto" facts={factsOf(lead)} />
-      <ActivitiesPanel target={{ leadId: lead.id, opportunityId: null }} open={open} />
+      <PageHeader
+        eyebrow={<BackToList href={CRM_PATHS.leads} label="Volver a Prospectos" />}
+        title={lead.person.name}
+        description={`Prospecto ${lead.code}`}
+        status={<Badge tone={LEAD_STATUS_TONES[lead.status]}>{LEAD_STATUSES[lead.status]}</Badge>}
+      />
+      <RecordState>
+        <RecordPath path={LEAD_PATH} labels={LEAD_STATUSES} status={lead.status} />
+        <LeadActions lead={lead} />
+      </RecordState>
+      <SectionTabs label={`Ficha de ${lead.person.name}`} tabs={tabsOf(lead)} />
     </>
   );
 }
@@ -72,13 +97,7 @@ function Detail({ lead }: { readonly lead: LeadDetail }): JSX.Element {
 export function LeadDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const lead = useLead(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={CRM_PATHS.leads}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a Prospectos
-      </Link>
+    <div className="flex flex-col gap-5">
       <QueryState query={lead} loadingLabel="Cargando la ficha del prospecto">
         {(data) => <Detail lead={data} />}
       </QueryState>

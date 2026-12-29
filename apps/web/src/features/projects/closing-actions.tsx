@@ -138,6 +138,7 @@ export function SettingsDialog({ project }: Props): JSX.Element {
     <RecordDialog
       triggerLabel="Configurar el control"
       variant="outline"
+      size="md"
       title="Control del proyecto"
       description="Costo de la hora, plazo del cliente para las actas y aceptación tácita."
     >

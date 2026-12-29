@@ -1,16 +1,19 @@
 'use client';
 
 import type { TimeEntry, TimeOptions } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Timer } from 'lucide-react';
 import Link from 'next/link';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrNote, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { PROJECT_PATHS, TIME_ENTRY_STATUSES, TIME_TONES, itemLabel } from './labels';
+import { itemLabel, PROJECT_PATHS, TIME_ENTRY_STATUSES, TIME_TONES } from './labels';
 import { useMyTime, useTimeOptions } from './queries';
 import { TimeForm } from './time-form';
 import { hoursText } from './time-panel';
@@ -48,6 +51,59 @@ function LogTime({ options }: { readonly options: TimeOptions }): JSX.Element {
   );
 }
 
+function EntryStatus({ entry }: { readonly entry: TimeEntry }): JSX.Element {
+  return <Badge tone={TIME_TONES[entry.status]}>{TIME_ENTRY_STATUSES[entry.status]}</Badge>;
+}
+
+function entryCells(entry: TimeEntry): readonly ReactNode[] {
+  return [
+    formatDate(entry.work_date),
+    <Link
+      key="proyecto"
+      className="text-primary underline"
+      href={PROJECT_PATHS.project(entry.project.id)}
+    >
+      {entry.project.code}
+    </Link>,
+    entry.item === null ? 'General' : itemLabel(entry.item),
+    <span key="horas" className="tabular-nums">
+      {hoursText(entry.hours)}
+    </span>,
+    entry.billable ? 'Sí' : 'No',
+    <div key="estado">
+      <EntryStatus entry={entry} />
+      {entry.decision_note === null ? null : (
+        <p className="text-xs text-muted-foreground">{entry.decision_note}</p>
+      )}
+    </div>,
+  ];
+}
+
+/** Las mismas horas en el celular. */
+function entryRow(entry: TimeEntry): HrRow {
+  return {
+    title: `${formatDate(entry.work_date)} · ${hoursText(entry.hours)}`,
+    detail: entry.project.code,
+    status: <EntryStatus entry={entry} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Ítem', value: entry.item === null ? 'General' : itemLabel(entry.item) },
+            { label: 'Se cobra', value: entry.billable ? 'Sí' : 'No' },
+            ...(entry.decision_note === null
+              ? []
+              : [{ label: 'Nota', value: entry.decision_note }]),
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={PROJECT_PATHS.project(entry.project.id)} label="Abrir el proyecto" />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function Entries(props: { readonly entries: readonly TimeEntry[]; readonly total: number }) {
   if (props.entries.length === 0) {
     return (
@@ -59,31 +115,17 @@ function Entries(props: { readonly entries: readonly TimeEntry[]; readonly total
     );
   }
   return (
-    <SimpleTable
-      caption={`Sus horas: ${hoursText(props.total)}`}
-      scrollLabel="Sus horas; desplácese a los lados para ver todas las columnas"
-      headers={['Día', 'Proyecto', 'Ítem', 'Horas', 'Se cobra', 'Estado']}
-    >
-      {props.entries.map((entry) => (
-        <TableRow key={entry.id}>
-          <TableCell>{formatDate(entry.work_date)}</TableCell>
-          <TableCell>
-            <Link className="text-primary underline" href={PROJECT_PATHS.project(entry.project.id)}>
-              {entry.project.code}
-            </Link>
-          </TableCell>
-          <TableCell>{entry.item === null ? 'General' : itemLabel(entry.item)}</TableCell>
-          <TableCell className="tabular-nums">{hoursText(entry.hours)}</TableCell>
-          <TableCell>{entry.billable ? 'Sí' : 'No'}</TableCell>
-          <TableCell>
-            <Badge tone={TIME_TONES[entry.status]}>{TIME_ENTRY_STATUSES[entry.status]}</Badge>
-            {entry.decision_note === null ? null : (
-              <p className="text-xs text-muted-foreground">{entry.decision_note}</p>
-            )}
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <div className="flex flex-col gap-3">
+      <HrNote>{`Sus horas: ${hoursText(props.total)}`}</HrNote>
+      <RecordTable
+        label="Sus horas"
+        headers={['Día', 'Proyecto', 'Ítem', 'Horas', 'Se cobra', 'Estado']}
+        items={props.entries}
+        keyOf={(entry) => entry.id}
+        cellsOf={entryCells}
+        rowOf={entryRow}
+      />
+    </div>
   );
 }
 
@@ -91,13 +133,8 @@ export function MyHours(): JSX.Element {
   const options = useTimeOptions();
   const entries = useMyTime({});
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={PROJECT_PATHS.list}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a los proyectos
-      </Link>
+    <div className="flex flex-col gap-5">
+      {/* «Volver a Proyectos» está en la barra superior (B22B). */}
       <PageHeader
         title="Mis horas"
         description="Sus horas en todos sus proyectos. Se registran máximo con siete días de atraso."

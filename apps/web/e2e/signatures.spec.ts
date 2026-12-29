@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 import { mockApi, type ApiRoutes } from './support/api-mock';
 import { E2E_API_URL, E2E_WEB_URL } from './support/environment';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Firma electrónica (B25): el recorrido de quien firma por el cliente en la página de firma, la
 // verificación pública y la pestaña Firmas de la ficha, sin violaciones de accesibilidad WCAG 2.2 AA
@@ -283,6 +283,7 @@ for (const theme of ['light', 'dark'] as const) {
           ).toBeVisible();
         }
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

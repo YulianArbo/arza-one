@@ -23,9 +23,9 @@ export function PartyLogo({ party }: { readonly party: PartyDetail }): JSX.Eleme
   return (
     <section
       aria-labelledby="logo-titulo"
-      className="flex flex-col gap-2 rounded-xl border bg-card p-4"
+      className="arza-highlight flex flex-col gap-3 rounded-xl border bg-card p-6"
     >
-      <h2 id="logo-titulo" className="text-sm font-medium">
+      <h2 id="logo-titulo" className="font-heading text-card-title font-semibold">
         Logo
       </h2>
       <ImageField

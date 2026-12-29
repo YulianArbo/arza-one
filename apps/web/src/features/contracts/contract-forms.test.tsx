@@ -16,6 +16,7 @@ import {
 } from '../../test-support/contract-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import { json, noContent, renderWithApi, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ClauseLibrary } from './clause-library';
 import { EditContract } from './contract-edit';
 import { NewContract } from './contract-wizard';
@@ -180,6 +181,7 @@ describe('biblioteca de cláusulas', () => {
         <ClauseLibrary />
       </Screen>,
     );
+    await openRow(CLAUSE.title);
     await userEvent.click(await screen.findByRole('button', { name: 'Crear versión nueva' }));
     let dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByLabelText('El asesor jurídico ya validó este texto'));

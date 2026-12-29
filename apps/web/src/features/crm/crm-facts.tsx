@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@arza/ui';
+import { FactList, HighlightCard } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
@@ -11,29 +11,9 @@ export function FactsCard(props: {
   readonly facts: readonly Fact[];
 }): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{props.title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {props.facts.map(([term, value]) => (
-            <FactItem key={term} term={term}>
-              {value}
-            </FactItem>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
-  );
-}
-
-function FactItem(props: { readonly term: string; readonly children: ReactNode }): JSX.Element {
-  return (
-    <div className="flex flex-col gap-0.5">
-      <dt className="text-xs text-muted-foreground">{props.term}</dt>
-      <dd className="text-sm">{props.children}</dd>
-    </div>
+    <HighlightCard title={props.title}>
+      <FactList facts={props.facts.map(([label, value]) => ({ label, value }))} />
+    </HighlightCard>
   );
 }
 

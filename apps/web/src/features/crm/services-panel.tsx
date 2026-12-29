@@ -11,24 +11,24 @@ import {
   Checkbox,
   DialogFooter,
   EmptyState,
+  FactList,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
   TextareaField,
 } from '@arza/ui';
 import { Package } from 'lucide-react';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { useCrmAction } from './crm-action';
-import { SERVICE_UNITS, formatPesos, formatRate, optionsOf } from './labels';
+import { formatPesos, formatRate, optionsOf, SERVICE_UNITS } from './labels';
 import { useQuoteOptions, useServices } from './queries';
 import { TextFields, type TextFieldSpec } from './text-fields';
 
@@ -207,40 +207,64 @@ function ServiceForm(props: {
   );
 }
 
-function ServiceRow(props: { readonly service: Service; readonly canManage: boolean }) {
-  const { service } = props;
+function ServiceBadge({ service }: { readonly service: Service }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell className="tabular-nums">{service.code}</TableCell>
-      <TableCell>
-        <span className="font-medium">{service.name}</span>
-        {service.description === null ? null : (
-          <span className="block text-xs text-muted-foreground">{service.description}</span>
-        )}
-      </TableCell>
-      <TableCell>{SERVICE_UNITS[service.unit]}</TableCell>
-      <TableCell className="tabular-nums">{formatPesos(service.base_price)}</TableCell>
-      <TableCell>{service.tax_label}</TableCell>
-      <TableCell>
-        <Badge tone={service.is_active ? 'success' : 'neutral'}>
-          {service.is_active ? 'Activo' : 'Inactivo'}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {props.canManage ? (
-          <RecordDialog
-            triggerLabel="Editar"
-            triggerAriaLabel={`Editar ${service.name}`}
-            variant="outline"
-            title={`Editar ${service.name}`}
-            description="Las cotizaciones que ya lo usan conservan sus valores."
-          >
-            {(close) => <ServiceForm service={service} onDone={close} />}
-          </RecordDialog>
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <Badge tone={service.is_active ? 'success' : 'neutral'}>
+      {service.is_active ? 'Activo' : 'Inactivo'}
+    </Badge>
   );
+}
+
+function EditService({ service }: { readonly service: Service }): JSX.Element {
+  return (
+    <RecordDialog
+      triggerLabel="Editar"
+      triggerAriaLabel={`Editar ${service.name}`}
+      variant="outline"
+      title={`Editar ${service.name}`}
+      description="Las cotizaciones que ya lo usan conservan sus valores."
+    >
+      {(close) => <ServiceForm service={service} onDone={close} />}
+    </RecordDialog>
+  );
+}
+
+function serviceCells(service: Service, canManage: boolean): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="tabular-nums">
+      {service.code}
+    </span>,
+    <div key="servicio">
+      <span className="font-medium">{service.name}</span>
+      {service.description === null ? null : (
+        <span className="block text-xs text-muted-foreground">{service.description}</span>
+      )}
+    </div>,
+    SERVICE_UNITS[service.unit],
+    <span key="tarifa" className="tabular-nums">
+      {formatPesos(service.base_price)}
+    </span>,
+    service.tax_label,
+    <ServiceBadge key="estado" service={service} />,
+    canManage ? <EditService key="editar" service={service} /> : null,
+  ];
+}
+
+/** El mismo servicio en el celular. */
+function serviceRow(service: Service, canManage: boolean): HrRow {
+  return {
+    code: service.code,
+    title: service.name,
+    detail: `${formatPesos(service.base_price)} · ${SERVICE_UNITS[service.unit]}`,
+    status: <ServiceBadge service={service} />,
+    content: (
+      <>
+        {service.description === null ? null : <p>{service.description}</p>}
+        <FactList facts={[{ label: 'Impuesto', value: service.tax_label }]} />
+        <RowActions>{canManage ? <EditService service={service} /> : null}</RowActions>
+      </>
+    ),
+  };
 }
 
 export function ServicesPanel(): JSX.Element {
@@ -268,15 +292,14 @@ export function ServicesPanel(): JSX.Element {
               description="Agregue los servicios que ofrece la empresa con su tarifa vigente."
             />
           ) : (
-            <SimpleTable
-              caption="Servicios del portafolio"
-              scrollLabel="Servicios del portafolio; desplácese a los lados para ver todas las columnas"
+            <RecordTable
+              label="Servicios del portafolio"
               headers={['Código', 'Servicio', 'Unidad', 'Tarifa', 'Impuesto', 'Estado', '']}
-            >
-              {data.data.map((service) => (
-                <ServiceRow key={service.id} service={service} canManage={canManage} />
-              ))}
-            </SimpleTable>
+              items={data.data}
+              keyOf={(service) => service.id}
+              cellsOf={(service) => serviceCells(service, canManage)}
+              rowOf={(service) => serviceRow(service, canManage)}
+            />
           )
         }
       </QueryState>

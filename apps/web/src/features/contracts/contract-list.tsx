@@ -5,14 +5,10 @@ import {
   Badge,
   Button,
   EmptyState,
+  FactList,
   FormField,
-  HighlightCard,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  buttonVariants,
   useCursorTrail,
 } from '@arza/ui';
 import { FileSignature } from 'lucide-react';
@@ -20,12 +16,14 @@ import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos, optionsOf } from '../crm/labels';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
-import { CONTRACT_KINDS, CONTRACT_PATHS, CONTRACT_STATUSES, CONTRACT_STATUS_TONES } from './labels';
+import { CONTRACT_KINDS, CONTRACT_PATHS, CONTRACT_STATUS_TONES, CONTRACT_STATUSES } from './labels';
 import { useContracts } from './queries';
 
 // Contratos (B24, numeral 16.4, patrón de listado): los más recientes primero, con su estado, su
@@ -40,37 +38,39 @@ interface Filters {
 
 const NO_FILTERS: Filters = { q: '', status: '' };
 
-function ContractRow({ contract }: { readonly contract: ContractSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={CONTRACT_PATHS.contract(contract.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {contract.code}
-        </Link>
-        <p className="text-xs text-muted-foreground">
-          {CONTRACT_KINDS[contract.kind]} · {contract.title}
-        </p>
-      </TableCell>
-      <TableCell>{contract.party.name}</TableCell>
-      <TableCell className="tabular-nums">{formatPesos(contract.value)}</TableCell>
-      <TableCell>
-        {formatDate(contract.starts_on)} – {formatDate(contract.ends_on)}
-      </TableCell>
-      <TableCell>
-        <div className="flex flex-wrap gap-1">
-          <Badge tone={CONTRACT_STATUS_TONES[contract.status]}>
-            {CONTRACT_STATUSES[contract.status]}
-          </Badge>
-          {contract.has_modified_clauses ? (
-            <Badge tone="warning">Cláusulas modificadas</Badge>
-          ) : null}
-        </div>
-      </TableCell>
-    </TableRow>
-  );
+function contractRow(contract: ContractSummary): HrRow {
+  return {
+    code: contract.code,
+    title: contract.title,
+    detail: contract.party.name,
+    status: (
+      <span className="flex flex-wrap gap-1.5">
+        <Badge tone={CONTRACT_STATUS_TONES[contract.status]}>
+          {CONTRACT_STATUSES[contract.status]}
+        </Badge>
+        {contract.has_modified_clauses ? <Badge tone="warning">Cláusulas modificadas</Badge> : null}
+      </span>
+    ),
+    mark: contract.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tipo', value: CONTRACT_KINDS[contract.kind] },
+            { label: 'Cliente', value: contract.party.name },
+            { label: 'Valor', value: formatPesos(contract.value) },
+            {
+              label: 'Vigencia',
+              value: `${formatDate(contract.starts_on)} – ${formatDate(contract.ends_on)}`,
+            },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={CONTRACT_PATHS.contract(contract.id)} label="Abrir el contrato" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void }): JSX.Element {
@@ -130,15 +130,13 @@ function Results(props: { readonly filters: Filters }): JSX.Element {
           />
         ) : (
           <>
-            <SimpleTable
-              caption="Contratos"
-              scrollLabel="Contratos; desplácese a los lados para ver todas las columnas"
-              headers={['Contrato', 'Cliente', 'Valor', 'Vigencia', 'Estado']}
-            >
-              {data.data.map((contract) => (
-                <ContractRow key={contract.id} contract={contract} />
-              ))}
-            </SimpleTable>
+            <HrRows
+              label="Contratos"
+              items={data.data}
+              empty=""
+              keyOf={(contract) => contract.id}
+              rowOf={contractRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )
@@ -150,27 +148,29 @@ function Results(props: { readonly filters: Filters }): JSX.Element {
 export function ContractList(): JSX.Element {
   const { can } = usePermissions();
   const [filters, setFilters] = useState(NO_FILTERS);
+  const actions = (
+    <div className="flex flex-wrap gap-2">
+      <ReportExport report="contracts" />
+      {can('contract.create') ? (
+        <Button asChild>
+          <Link href={CONTRACT_PATHS.create}>Nuevo contrato</Link>
+        </Button>
+      ) : null}
+    </div>
+  );
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Contratos"
         description="Contratos, acuerdos de confidencialidad y órdenes de servicio."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <ReportExport report="contracts" />
-            {can('contract.create') ? (
-              <Link href={CONTRACT_PATHS.create} className={buttonVariants()}>
-                Nuevo contrato
-              </Link>
-            ) : null}
-          </div>
-        }
       />
-      <HighlightCard title="Todos los contratos">
-        <SearchForm onApply={setFilters} />
+      <HrBlock id="contratos" title="Todos los contratos">
+        <ListToolbar action={actions}>
+          <SearchForm onApply={setFilters} />
+        </ListToolbar>
         {/* Con otros filtros, la lista vuelve a la primera página. */}
         <Results key={`${filters.q}|${filters.status}`} filters={filters} />
-      </HighlightCard>
+      </HrBlock>
     </div>
   );
 }

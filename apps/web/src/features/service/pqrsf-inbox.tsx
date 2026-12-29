@@ -10,31 +10,31 @@ import {
   Badge,
   Button,
   EmptyState,
+  FactList,
   FormField,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  buttonVariants,
   useCursorTrail,
 } from '@arza/ui';
 import { MessagesSquare } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { optionsOf } from '../crm/labels';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { usePqrsfList } from './care-queries';
 import {
   PQRSF_APPROVALS,
   PQRSF_DUE_STATES,
   PQRSF_DUE_TONES,
-  PQRSF_STATUSES,
   PQRSF_STATUS_TONES,
+  PQRSF_STATUSES,
   PQRSF_TYPES,
   PQRSF_VIEWS,
   SERVICE_PATHS,
@@ -57,42 +57,69 @@ interface Filters {
 
 const START: Filters = { view: 'open', q: '', type: '' };
 
-function StatusCell({ pqrsf }: { readonly pqrsf: PqrsfSummary }): JSX.Element {
-  return (
-    <TableCell>
-      <Badge tone={PQRSF_STATUS_TONES[pqrsf.status]}>{PQRSF_STATUSES[pqrsf.status]}</Badge>
+function StatusBadge({ pqrsf }: { readonly pqrsf: PqrsfSummary }): JSX.Element {
+  return <Badge tone={PQRSF_STATUS_TONES[pqrsf.status]}>{PQRSF_STATUSES[pqrsf.status]}</Badge>;
+}
+
+function DueBadge({ pqrsf }: { readonly pqrsf: PqrsfSummary }): JSX.Element {
+  return <Badge tone={PQRSF_DUE_TONES[pqrsf.due_state]}>{PQRSF_DUE_STATES[pqrsf.due_state]}</Badge>;
+}
+
+function pqrsfCells(pqrsf: PqrsfSummary): readonly ReactNode[] {
+  return [
+    <div key="radicado">
+      <Link
+        href={SERVICE_PATHS.pqrsf(pqrsf.id)}
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {pqrsf.code}
+      </Link>
+      <p className="text-xs text-muted-foreground">{pqrsf.subject}</p>
+    </div>,
+    <div key="tipo">
+      {PQRSF_TYPES[pqrsf.type]}
+      {pqrsf.privacy_kind === null ? null : <p className="text-xs">Datos personales</p>}
+    </div>,
+    pqrsf.requester_name,
+    pqrsf.assignee?.name ?? 'Sin asignar',
+    formatDate(pqrsf.due_on),
+    <DueBadge key="plazo" pqrsf={pqrsf} />,
+    <div key="estado">
+      <StatusBadge pqrsf={pqrsf} />
       {pqrsf.approval === 'none' ? null : (
         <p className="text-xs">{PQRSF_APPROVALS[pqrsf.approval]}</p>
       )}
-    </TableCell>
-  );
+    </div>,
+  ];
 }
 
-function PqrsfRow({ pqrsf }: { readonly pqrsf: PqrsfSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={SERVICE_PATHS.pqrsf(pqrsf.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {pqrsf.code}
-        </Link>
-        <p className="text-xs text-muted-foreground">{pqrsf.subject}</p>
-      </TableCell>
-      <TableCell>
-        {PQRSF_TYPES[pqrsf.type]}
-        {pqrsf.privacy_kind === null ? null : <p className="text-xs">Datos personales</p>}
-      </TableCell>
-      <TableCell>{pqrsf.requester_name}</TableCell>
-      <TableCell>{pqrsf.assignee?.name ?? 'Sin asignar'}</TableCell>
-      <TableCell>{formatDate(pqrsf.due_on)}</TableCell>
-      <TableCell>
-        <Badge tone={PQRSF_DUE_TONES[pqrsf.due_state]}>{PQRSF_DUE_STATES[pqrsf.due_state]}</Badge>
-      </TableCell>
-      <StatusCell pqrsf={pqrsf} />
-    </TableRow>
-  );
+/** La misma PQRSF en el celular. */
+function pqrsfRow(pqrsf: PqrsfSummary): HrRow {
+  const privacy = pqrsf.privacy_kind === null ? '' : ' · Datos personales';
+  return {
+    code: pqrsf.code,
+    title: pqrsf.subject,
+    detail: `${PQRSF_TYPES[pqrsf.type]}${privacy}`,
+    status: <StatusBadge pqrsf={pqrsf} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Presentada por', value: pqrsf.requester_name },
+            { label: 'Responsable', value: pqrsf.assignee?.name ?? 'Sin asignar' },
+            { label: 'Vence', value: formatDate(pqrsf.due_on) },
+            { label: 'Plazo', value: <DueBadge pqrsf={pqrsf} /> },
+            ...(pqrsf.approval === 'none'
+              ? []
+              : [{ label: 'Respuesta', value: PQRSF_APPROVALS[pqrsf.approval] }]),
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={SERVICE_PATHS.pqrsf(pqrsf.id)} label="Abrir la PQRSF" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function FilterFields(props: {
@@ -171,15 +198,14 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
           />
         ) : (
           <>
-            <SimpleTable
-              caption={`PQRSF: ${PQRSF_VIEWS[filters.view]}`}
-              scrollLabel="PQRSF; desplácese a los lados para ver todas las columnas"
+            <RecordTable
+              label={`PQRSF: ${PQRSF_VIEWS[filters.view]}`}
               headers={HEADERS}
-            >
-              {data.data.map((pqrsf) => (
-                <PqrsfRow key={pqrsf.id} pqrsf={pqrsf} />
-              ))}
-            </SimpleTable>
+              items={data.data}
+              keyOf={(pqrsf) => pqrsf.id}
+              cellsOf={pqrsfCells}
+              rowOf={pqrsfRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )
@@ -191,20 +217,20 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
 export function PqrsfInbox(): JSX.Element {
   const { can } = usePermissions();
   const [filters, setFilters] = useState(START);
+  const create = can('service.pqrsf.classify') ? (
+    <Button asChild>
+      <Link href={SERVICE_PATHS.pqrsfCreate}>Registrar una PQRSF</Link>
+    </Button>
+  ) : null;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="PQRSF"
         description="Peticiones, quejas, reclamos, sugerencias y felicitaciones, con su plazo de respuesta en días hábiles."
-        action={
-          can('service.pqrsf.classify') ? (
-            <Link href={SERVICE_PATHS.pqrsfCreate} className={buttonVariants()}>
-              Registrar una PQRSF
-            </Link>
-          ) : undefined
-        }
       />
-      <SearchForm onApply={setFilters} />
+      <ListToolbar action={create}>
+        <SearchForm onApply={setFilters} />
+      </ListToolbar>
       <Results key={`${filters.view}|${filters.q}|${filters.type}`} filters={filters} />
     </div>
   );

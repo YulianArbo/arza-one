@@ -5,28 +5,29 @@ import { Alert, AlertDescription, Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
-import { AssistantPanel } from '../assistant/assistant-panel';
+import { RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { FactsCard, factLink, type Fact } from '../crm/crm-facts';
+import { AssistantPanel } from '../assistant/assistant-panel';
+import { factLink, FactsCard, type Fact } from '../crm/crm-facts';
 import { partyPath } from '../parties/labels';
 import { SectionTabs, type SectionTab } from '../parties/section-tabs';
 import { PROJECT_PATHS } from '../projects/labels';
 import {
   CLOCK_STATES,
   CLOCK_TONES,
+  levelLabel,
   PRIORITY_TONES,
   SLA_CALENDARS,
   TICKET_CATEGORIES,
   TICKET_CHANNELS,
-  levelLabel,
   TICKET_PRIORITIES,
-  TICKET_STATUSES,
   TICKET_STATUS_TONES,
+  TICKET_STATUSES,
   TICKET_SURVEY_STATES,
 } from './labels';
 import { useTicket } from './queries';
-import { BackLink, hoursText } from './service-bits';
+import { hoursText } from './service-bits';
 import { TicketActions } from './ticket-actions';
 import { TicketCompensations } from './ticket-compensations';
 import { TicketConversation } from './ticket-conversation';
@@ -149,27 +150,52 @@ function tabsOf(ticket: TicketDetail): SectionTab[] {
   return tabs;
 }
 
-function Detail({ ticket }: Props): JSX.Element {
+/** Lo que recorre un tiquete, con su plazo a la vista en el encabezado. */
+const TICKET_PATH = ['new', 'assigned', 'in_progress', 'resolved', 'closed'] as const;
+
+function TicketState({ ticket }: Props): JSX.Element {
   const message = clockMessage(ticket);
   return (
-    <>
-      <PageHeader title={ticket.code} description={ticket.subject}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={TICKET_STATUS_TONES[ticket.status]}>{TICKET_STATUSES[ticket.status]}</Badge>
-          <Badge tone={PRIORITY_TONES[ticket.priority]}>
-            Prioridad {TICKET_PRIORITIES[ticket.priority].toLowerCase()}
-          </Badge>
-          <Badge tone={CLOCK_TONES[ticket.clock]}>{CLOCK_STATES[ticket.clock]}</Badge>
-          <span className="text-sm text-muted-foreground">Nivel {String(ticket.level)}</span>
-          {ticket.in_warranty ? <Badge tone="success">En garantía</Badge> : null}
-        </div>
-      </PageHeader>
+    <RecordState>
+      <RecordPath
+        path={TICKET_PATH}
+        labels={TICKET_STATUSES}
+        status={ticket.status}
+        countsAs={{ waiting_customer: 'in_progress' }}
+      />
       {message === null ? null : (
         <Alert tone={message.tone}>
           <AlertDescription>{message.text}</AlertDescription>
         </Alert>
       )}
       <TicketActions ticket={ticket} />
+    </RecordState>
+  );
+}
+
+function TicketBadges({ ticket }: Props): JSX.Element {
+  return (
+    <span className="flex flex-wrap gap-2">
+      <Badge tone={TICKET_STATUS_TONES[ticket.status]}>{TICKET_STATUSES[ticket.status]}</Badge>
+      <Badge tone={PRIORITY_TONES[ticket.priority]}>
+        Prioridad {TICKET_PRIORITIES[ticket.priority].toLowerCase()}
+      </Badge>
+      <Badge tone={CLOCK_TONES[ticket.clock]}>{CLOCK_STATES[ticket.clock]}</Badge>
+      <Badge tone="neutral">{`Nivel ${String(ticket.level)}`}</Badge>
+      {ticket.in_warranty ? <Badge tone="success">En garantía</Badge> : null}
+    </span>
+  );
+}
+
+function Detail({ ticket }: Props): JSX.Element {
+  return (
+    <>
+      <PageHeader
+        title={ticket.code}
+        description={ticket.subject}
+        status={<TicketBadges ticket={ticket} />}
+      />
+      <TicketState ticket={ticket} />
       <AssistantPanel
         targetId={ticket.id}
         useCases={['ticket_summary', 'ticket_reply', 'ticket_classify']}
@@ -182,8 +208,8 @@ function Detail({ ticket }: Props): JSX.Element {
 export function TicketDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const ticket = useTicket(id);
   return (
-    <div className="flex flex-col gap-4">
-      <BackLink />
+    <div className="flex flex-col gap-5">
+      {/* «Volver a Servicio» está en la barra superior (B22B). */}
       <QueryState query={ticket} loadingLabel="Cargando el tiquete">
         {(data) => <Detail ticket={data} />}
       </QueryState>

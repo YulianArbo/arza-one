@@ -14,6 +14,7 @@ import {
   serveProjects,
   CAN_NOTHING,
 } from '../../test-support/project-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ProjectDetailPanel } from './project-detail';
 import { ProjectList } from './project-list';
 import { NewProject } from './project-wizard';
@@ -69,6 +70,7 @@ describe('iteraciones', () => {
       [`POST ${BASE}/sprints/${planned}/actions/start`]: () => noContent(),
     });
     await openTab('Iteraciones');
+    await openRow('Iteración 2');
     await userEvent.click(screen.getByRole('button', { name: 'Iniciar Iteración 2' }));
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/actions/start'))).toBe(true);
@@ -122,6 +124,7 @@ describe('hitos', () => {
         noContent(),
     });
     await openTab('Hitos');
+    await openRow('Anticipo');
     await userEvent.click(screen.getByRole('button', { name: 'Marcar cumplido Anticipo' }));
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/actions/complete'))).toBe(true);

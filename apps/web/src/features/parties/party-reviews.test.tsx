@@ -15,6 +15,7 @@ import {
   SALES,
   serveParties,
 } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { BankAccountsPanel } from './bank-accounts-panel';
 import { DueDiligencePanel } from './due-diligence-panel';
 import { PartyDetailPanel } from './party-detail';
@@ -76,6 +77,7 @@ describe('revisiones cerradas (2)', () => {
       </Screen>,
     );
     expect(await screen.findByText('Reemplazada')).toBeVisible();
+    await openRow('Reemplazada');
     expect(screen.getByText('Motivo: Cambio de banco')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Registrar una cuenta' }));
     const dialog = await screen.findByRole('dialog');
@@ -109,9 +111,8 @@ describe('errores de las acciones', () => {
         <BankAccountsPanel party={party} />
       </Screen>,
     );
-    const [reveal] = await screen.findAllByRole('button', { name: 'Ver número completo' });
-    if (reveal === undefined) throw new Error('Falta el botón');
-    await userEvent.click(reveal);
+    await openRow('Ahorros •••• 6789');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver número completo' }));
     expect(await screen.findByText('No tiene permiso.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, aprobar' }));

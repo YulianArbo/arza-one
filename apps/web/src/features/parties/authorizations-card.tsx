@@ -1,22 +1,23 @@
 'use client';
 
 import { createdResponseSchema, type PartyConsent, type PartyDetail } from '@arza/contracts';
-import { Badge, Card, CardContent, CardHeader, CardTitle } from '@arza/ui';
+import { Badge } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { FormSummary } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
+import { HrBlock } from '../hr/hr-block';
 import { useCatalog } from '../organization/queries';
 import { RecordDialog } from '../organization/record-dialog';
 import { ConsentFields, consentSummaryFields } from '../privacy/consent-fields';
 import {
-  EMPTY_CONSENT,
   consentBody,
   consentErrors,
+  EMPTY_CONSENT,
   type ConsentErrors,
   type ConsentValues,
 } from '../privacy/consent-values';
@@ -100,10 +101,12 @@ function GrantForm(props: { readonly partyId: string; readonly onDone: () => voi
 export function AuthorizationsCard({ party }: { readonly party: PartyDetail }): JSX.Element {
   const canUpdate = usePermissions().can('party.update');
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle className="text-base">Autorizaciones de tratamiento</CardTitle>
-        {canUpdate ? (
+    <HrBlock
+      id="autorizaciones"
+      title="Autorizaciones de tratamiento"
+      card
+      action={
+        canUpdate ? (
           <RecordDialog
             triggerLabel="Registrar autorización"
             variant="outline"
@@ -112,21 +115,20 @@ export function AuthorizationsCard({ party }: { readonly party: PartyDetail }): 
           >
             {(close) => <GrantForm partyId={party.id} onDone={close} />}
           </RecordDialog>
-        ) : null}
-      </CardHeader>
-      <CardContent>
-        {party.authorizations.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Esta persona todavía no tiene autorizaciones registradas.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-2 text-sm">
-            {party.authorizations.map((consent) => (
-              <ConsentItem key={consent.id} consent={consent} />
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+        ) : null
+      }
+    >
+      {party.authorizations.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          Esta persona todavía no tiene autorizaciones registradas.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-2 text-sm">
+          {party.authorizations.map((consent) => (
+            <ConsentItem key={consent.id} consent={consent} />
+          ))}
+        </ul>
+      )}
+    </HrBlock>
   );
 }

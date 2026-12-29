@@ -1,25 +1,18 @@
 'use client';
 
 import { createdResponseSchema, type Contact, type PartyDetail } from '@arza/contracts';
-import {
-  Badge,
-  DialogFooter,
-  EmptyState,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, DialogFooter, EmptyState, SelectField } from '@arza/ui';
 import { Contact as ContactIcon } from 'lucide-react';
-import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { OpenRecord } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { CheckboxField, RecordDialog, TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { identification, partyPath } from './labels';
@@ -217,31 +210,31 @@ function ContactActions(props: {
   );
 }
 
-function ContactRow({ contact, party, onRemove }: RowProps): JSX.Element {
-  const other = party.kind === 'organization' ? contact.person : contact.organization;
+function contactRow({ contact, party, onRemove }: RowProps): HrRow {
+  const organization = party.kind === 'organization';
+  const other = organization ? contact.person : contact.organization;
   const reach = [contact.person.email, contact.person.phone].filter(Boolean).join(' · ');
-  return (
-    <TableRow>
-      <TableCell>
-        <Link href={partyPath(other.id)} className="font-medium text-primary hover:underline">
-          {other.name}
-        </Link>
-        {party.kind === 'organization' ? (
-          <p className="text-xs text-muted-foreground">{reach || 'Sin correo ni teléfono'}</p>
-        ) : null}
-      </TableCell>
-      <TableCell>{contact.job_title ?? '—'}</TableCell>
-      <TableCell className="flex flex-wrap gap-1">
+  return {
+    title: other.name,
+    detail: contact.job_title ?? '—',
+    status: (
+      <span className="flex flex-wrap gap-1.5">
         {contact.is_primary ? <Badge tone="info">Principal</Badge> : null}
         {contact.can_sign ? <Badge tone="success">Firma</Badge> : null}
-      </TableCell>
-      <TableCell className="flex gap-2">
-        {onRemove === null ? null : (
-          <ContactActions contact={contact} organizationId={party.id} onRemove={onRemove} />
-        )}
-      </TableCell>
-    </TableRow>
-  );
+      </span>
+    ),
+    content: (
+      <>
+        {organization ? <p>{reach || 'Sin correo ni teléfono'}</p> : null}
+        <RowActions>
+          <OpenRecord href={partyPath(other.id)} label="Abrir la ficha" />
+          {onRemove === null ? null : (
+            <ContactActions contact={contact} organizationId={party.id} onRemove={onRemove} />
+          )}
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function ContactTable(
@@ -262,11 +255,13 @@ function ContactTable(
     );
   }
   return (
-    <SimpleTable headers={[organization ? 'Persona' : 'Organización', 'Cargo', 'Marcas', '']}>
-      {props.contacts.map((contact) => (
-        <ContactRow key={contact.id} {...props} contact={contact} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label={organization ? 'Contactos' : 'Organizaciones'}
+      items={props.contacts}
+      empty=""
+      keyOf={(contact) => contact.id}
+      rowOf={(contact) => contactRow({ ...props, contact })}
+    />
   );
 }
 
