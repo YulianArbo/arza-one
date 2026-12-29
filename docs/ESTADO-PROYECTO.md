@@ -5,7 +5,7 @@
 - **Hecho:** rediseño completo del sitio público: afiches, cinta de anuncios, reglas de cada país, cotización en tres pasos, verificación en la portada, página de contacto y chat de YU.
 - **Alcance:** web y contratos. La API solo cambia de dónde toma el cálculo de días hábiles. Sin migraciones, permisos ni dependencias nuevas.
 - **Fotos:** autor, página y licencia de las ocho, comprobados el 29/12/2026 en `docs/vitrina/fotos-fuentes.md`.
-- **Estado:** solicitud en borrador, rama `feat/vitrina-reticula-viva`. Producción no se tocó.
+- **Estado:** fusionada en `main` el 29/12/2026 (solicitud 184), con las verificaciones de la solicitud en verde. Producción no se tocó.
 
 Detalle, pruebas y pendientes en `docs/bloques/mantenimiento-2026-12-28-vitrina-reticula-viva.md`.
 
