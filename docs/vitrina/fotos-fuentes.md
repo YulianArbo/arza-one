@@ -22,3 +22,10 @@ Unsplash, no Unsplash+.
 - Se difuminaron las marcas y los nombres que se alcanzaban a leer.
 - En algunas se reconocen personas. El propietario aceptó usarlas; la página de la licencia no menciona
   el permiso de quienes aparecen.
+
+## Video
+
+El video (`apps/web/public/site/arza-one.*`) es propio de ARZA TECH: sale de escenas 3D modeladas para
+ARZA ONE el 21/12/2026 con Three.js (licencia MIT), que no es dependencia de la web. La música se generó
+para el video y la voz es la voz en español de Windows. Las fuentes están en el equipo del propietario,
+en `C:\Users\yeaze\arza-one-piezas-fuente`, fuera del repositorio.

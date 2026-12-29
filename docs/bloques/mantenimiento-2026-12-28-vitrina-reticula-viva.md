@@ -61,4 +61,4 @@ ilustrativa y no promete un QR.
   fotos.
 - Las fotos muestran personas reconocibles. El propietario aceptó usarlas; la licencia de Unsplash no
   incluye el permiso de quienes aparecen.
-- Las ilustraciones 3D siguen en `features/site/media/`, sin uso. Decidir si se borran.
+- Resuelto el 29/12/2026: se borraron las ilustraciones 3D sin uso de `features/site/media/`.
