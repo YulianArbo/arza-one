@@ -57,8 +57,8 @@ ilustrativa y no promete un QR.
 
 ## Pendientes
 
-- **Antes de fusionar:** completar `docs/vitrina/fotos-fuentes.md` con autor, página y licencia de cada
-  foto. Solo se conoce el autor de una.
+- Resuelto el 29/12/2026: `docs/vitrina/fotos-fuentes.md` ya tiene autor, página y licencia de las ocho
+  fotos.
 - Las fotos muestran personas reconocibles. El propietario aceptó usarlas; la licencia de Unsplash no
   incluye el permiso de quienes aparecen.
 - Las ilustraciones 3D siguen en `features/site/media/`, sin uso. Decidir si se borran.

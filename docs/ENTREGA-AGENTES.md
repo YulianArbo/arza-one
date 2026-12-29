@@ -6,7 +6,7 @@
 2. El cálculo de días hábiles está en `packages/contracts/src/core/business-days.ts`; la API lo reexporta. Recompile `packages/contracts` si lo cambia.
 3. Las pruebas de desborde deben correr también con movimiento: con movimiento reducido no se ve un corrimiento de las entradas.
 4. `features/site/media/` conserva las ilustraciones 3D, pero ya no se usan.
-5. No la fusione sin completar `docs/vitrina/fotos-fuentes.md`.
+5. Las fuentes de las fotos están completas en `docs/vitrina/fotos-fuentes.md`. Si cambia una foto, actualice su fila. La fusión la decide el propietario.
 
 **Administración, 27/12/2026 (Claude Code).** Rama `feat/administracion-etapa-7`, desde `main` con las etapas 1 a 6. Para quien continúe:
 
