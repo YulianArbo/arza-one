@@ -1,25 +1,9 @@
 'use client';
 
-import {
-  QUOTE_TIMEFRAMES,
-  SITE_SERVICES,
-  formReceiptSchema,
-  type FormNotice,
-  type FormReceipt,
-  type SiteService,
-} from '@arza/contracts';
-import { Alert, AlertDescription, LoadingState, SelectField, TextareaField } from '@arza/ui';
-import { useMutation } from '@tanstack/react-query';
-import { useSearchParams } from 'next/navigation';
-import {
-  Suspense,
-  useEffect,
-  useEffectEvent,
-  useState,
-  type JSX,
-  type ReactNode,
-  type SubmitEvent,
-} from 'react';
+import { formReceiptSchema, type FormNotice, type FormReceipt } from '@arza/contracts';
+import { Alert, AlertDescription, LoadingState, TextareaField } from '@arza/ui';
+import { useMutation, type UseMutationResult } from '@tanstack/react-query';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
@@ -38,35 +22,30 @@ import {
   visitorSummary,
   type VisitorValues,
 } from './site-form-parts';
-import { QUOTE_SERVICE_PARAM } from './site-content';
 
-// Formularios de contacto y cotización del sitio (B41, ficha 17.18; decisión 7). Al enviarlos, la
+// Formularios de contacto y cotización del sitio (B41, ficha 17.18; decisión 7): lo común y el de
+// contacto; el de cotización, por pasos, está en quote-form.tsx. Al enviarlos, la
 // referencia aparece en pantalla y la confirmación llega al correo; un consultor de Comercial
 // recibe la tarea de contactar a la persona.
 
 type Kind = 'contact' | 'quote';
 
-interface Values extends VisitorValues {
+export interface FormValues extends VisitorValues {
   readonly detail: string;
   readonly service: string;
   readonly timeframe: string;
 }
 
-const SERVICE_OPTIONS = Object.entries(SITE_SERVICES).map(([value, label]) => ({ value, label }));
-const TIMEFRAME_OPTIONS = Object.entries(QUOTE_TIMEFRAMES).map(([value, label]) => ({
-  value,
-  label,
-}));
-
-function problemsOf(kind: Kind, values: Values): Record<string, string> {
+function problemsOf(kind: Kind, values: FormValues): Record<string, string> {
   const found = visitorProblems(values);
   const min = kind === 'contact' ? 10 : 20;
   if (values.detail.trim().length < min)
     found['detail'] = `Cuéntenos un poco más (al menos ${String(min)} letras).`;
+  if (kind === 'quote' && values.service === '') found['service'] = 'Elija un servicio.';
   return found;
 }
 
-function bodyOf(kind: Kind, values: Values, notice: FormNotice): object {
+function bodyOf(kind: Kind, values: FormValues, notice: FormNotice): object {
   const base = visitorBody(values, notice);
   if (kind === 'contact') return { ...base, message: values.detail.trim() };
   return {
@@ -93,12 +72,22 @@ function Received({ receipt }: { readonly receipt: FormReceipt }): JSX.Element {
   );
 }
 
-function useSiteForm(kind: Kind) {
+export interface SiteForm {
+  readonly values: FormValues;
+  readonly problems: Record<string, string>;
+  readonly set: (patch: Partial<FormValues>) => void;
+  /** Revisa todo o solo los campos de un paso; true si no falta nada. */
+  readonly check: (fields?: readonly string[]) => boolean;
+  readonly submit: (notice: FormNotice) => void;
+  readonly send: UseMutationResult<FormReceipt, Error, object>;
+}
+
+export function useSiteForm(kind: Kind): SiteForm {
   const api = useApiClient();
-  const [values, setValues] = useState<Values>({
+  const [values, setValues] = useState<FormValues>({
     ...EMPTY_VISITOR,
     detail: '',
-    service: 'custom_software',
+    service: '',
     timeframe: 'quarter',
   });
   const [problems, setProblems] = useState<Record<string, string>>({});
@@ -106,88 +95,34 @@ function useSiteForm(kind: Kind) {
     mutationFn: (body: object) =>
       api.post(`/v1/public/forms/${kind}`, { body, schema: formReceiptSchema }),
   });
-  const set = (patch: Partial<Values>): void => {
+  const set = (patch: Partial<FormValues>): void => {
     setValues({ ...values, ...patch });
   };
-  const submit = (notice: FormNotice) => (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const found = problemsOf(kind, values);
+  const check = (fields?: readonly string[]): boolean => {
+    const found = Object.fromEntries(
+      Object.entries(problemsOf(kind, values)).filter(([field]) => fields?.includes(field) ?? true),
+    );
     setProblems(found);
-    if (Object.keys(found).length === 0) send.mutate(bodyOf(kind, values, notice));
+    return Object.keys(found).length === 0;
   };
-  return { values, problems, set, submit, send };
+  const submit = (notice: FormNotice): void => {
+    if (check()) send.mutate(bodyOf(kind, values, notice));
+  };
+  return { values, problems, set, check, submit, send };
 }
 
-function isSiteService(value: string | null): value is SiteService {
-  return value !== null && Object.hasOwn(SITE_SERVICES, value);
-}
-
-/**
- * Deja elegido el servicio que trae la dirección (/?servicio=saas#cotizar), desde las tarjetas de
- * servicios o «Solicitar una presentación». Un valor desconocido se ignora; la persona puede
- * cambiarlo y el envío no cambia.
- */
-function ServiceFromAddress(props: { readonly onService: (service: SiteService) => void }): null {
-  const wanted = useSearchParams().get(QUOTE_SERVICE_PARAM);
-  const choose = useEffectEvent((service: SiteService) => {
-    props.onService(service);
-  });
-  useEffect(() => {
-    if (isSiteService(wanted)) choose(wanted);
-  }, [wanted]);
-  return null;
-}
-
-function QuoteChoices(props: {
-  readonly values: Values;
-  readonly set: (patch: Partial<Values>) => void;
-}): JSX.Element {
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Suspense fallback={null}>
-        <ServiceFromAddress
-          onService={(service) => {
-            props.set({ service });
-          }}
-        />
-      </Suspense>
-      <SelectField
-        id="cotizar-servicio"
-        label="Servicio que le interesa"
-        options={SERVICE_OPTIONS}
-        value={props.values.service}
-        onChange={(event) => {
-          props.set({ service: event.target.value });
-        }}
-      />
-      <SelectField
-        id="cotizar-plazo"
-        label="¿Cuándo lo necesita?"
-        options={TIMEFRAME_OPTIONS}
-        value={props.values.timeframe}
-        onChange={(event) => {
-          props.set({ timeframe: event.target.value });
-        }}
-      />
-    </div>
-  );
-}
-
-interface SiteFormProps {
-  readonly kind: Kind;
+export interface DetailProps {
   readonly notice: FormNotice;
   readonly prefix: string;
   readonly detailLabel: string;
-  readonly submitLabel: string;
-  readonly extra?: (values: Values, set: (patch: Partial<Values>) => void) => ReactNode;
 }
 
 /** La autorización obligatoria y, si el aviso la ofrece, la casilla comercial opcional. */
 function Consents(props: {
-  readonly form: SiteFormProps;
-  readonly values: Values;
+  readonly form: DetailProps;
+  readonly values: FormValues;
   readonly problems: Record<string, string>;
-  readonly set: (patch: Partial<Values>) => void;
+  readonly set: (patch: Partial<FormValues>) => void;
 }): JSX.Element {
   const { form, values, problems, set } = props;
   return (
@@ -215,11 +150,11 @@ function Consents(props: {
 }
 
 /** Detalle, autorización y campo trampa: lo que sigue a los datos de la persona. */
-function DetailAndConsent(props: {
-  readonly form: SiteFormProps;
-  readonly values: Values;
+export function DetailAndConsent(props: {
+  readonly form: DetailProps;
+  readonly values: FormValues;
   readonly problems: Record<string, string>;
-  readonly set: (patch: Partial<Values>) => void;
+  readonly set: (patch: Partial<FormValues>) => void;
 }): JSX.Element {
   const { form, values, problems, set } = props;
   return (
@@ -245,28 +180,46 @@ function DetailAndConsent(props: {
   );
 }
 
-function SiteForm(props: SiteFormProps): JSX.Element {
-  const { values, problems, set, submit, send } = useSiteForm(props.kind);
+const CONTACT = { prefix: 'contacto', detailLabel: 'Su mensaje' } as const;
+
+const CONTACT_FIELDS = [
+  ...visitorSummary(CONTACT.prefix),
+  { field: 'detail', id: 'contacto-detalle', label: CONTACT.detailLabel },
+  { field: 'accept_privacy', id: 'contacto-acepta', label: 'Autorización' },
+];
+
+function ContactFields({ notice }: { readonly notice: FormNotice }): JSX.Element {
+  const { values, problems, set, submit, send } = useSiteForm('contact');
   if (send.data !== undefined) return <Received receipt={send.data} />;
-  const summary = [
-    ...visitorSummary(props.prefix),
-    { field: 'detail', id: `${props.prefix}-detalle`, label: props.detailLabel },
-    { field: 'accept_privacy', id: `${props.prefix}-acepta`, label: 'Autorización' },
-  ];
+  const onSubmit = (event: SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    submit(notice);
+  };
   return (
-    <form noValidate onSubmit={submit(props.notice)} className="relative flex flex-col gap-4">
-      <FormSummary problems={problems} fields={summary} />
+    <form noValidate onSubmit={onSubmit} className="relative flex flex-col gap-4">
+      <FormSummary problems={problems} fields={CONTACT_FIELDS} />
       {send.isError ? <FormError error={send.error} /> : null}
-      <VisitorFields prefix={props.prefix} values={values} problems={problems} set={set} />
-      {props.extra?.(values, set)}
-      <DetailAndConsent form={props} values={values} problems={problems} set={set} />
-      <SubmitButton label={props.submitLabel} pendingLabel="Enviando…" pending={send.isPending} />
+      <VisitorFields prefix={CONTACT.prefix} values={values} problems={problems} set={set} />
+      <DetailAndConsent
+        form={{ ...CONTACT, notice }}
+        values={values}
+        problems={problems}
+        set={set}
+      />
+      <SubmitButton
+        label="Enviar mensaje"
+        pendingLabel="Enviando…"
+        pending={send.isPending}
+        className="site-btn site-btn-main"
+      />
     </form>
   );
 }
 
 /** El formulario, cuando el sitio tiene su aviso de autorización publicado. */
-function WithNotice(props: { readonly children: (notice: FormNotice) => ReactNode }) {
+export function WithNotice(props: {
+  readonly children: (notice: FormNotice) => ReactNode;
+}): JSX.Element {
   const query = useFormNotice();
   if (query.data === undefined && !query.isError) return <LoadingState label="Cargando" />;
   const notice = query.data?.notice ?? null;
@@ -283,34 +236,5 @@ function WithNotice(props: { readonly children: (notice: FormNotice) => ReactNod
 }
 
 export function ContactForm(): JSX.Element {
-  return (
-    <WithNotice>
-      {(notice) => (
-        <SiteForm
-          kind="contact"
-          notice={notice}
-          prefix="contacto"
-          detailLabel="Su mensaje"
-          submitLabel="Enviar mensaje"
-        />
-      )}
-    </WithNotice>
-  );
-}
-
-export function QuoteForm(): JSX.Element {
-  return (
-    <WithNotice>
-      {(notice) => (
-        <SiteForm
-          kind="quote"
-          notice={notice}
-          prefix="cotizar"
-          detailLabel="Cuéntenos de su proyecto"
-          submitLabel="Solicitar cotización"
-          extra={(values, set) => <QuoteChoices values={values} set={set} />}
-        />
-      )}
-    </WithNotice>
-  );
+  return <WithNotice>{(notice) => <ContactFields notice={notice} />}</WithNotice>;
 }

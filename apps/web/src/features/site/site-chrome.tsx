@@ -1,55 +1,35 @@
-import { ArrowUp } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { BrandLogo } from '../../components/brand-logo';
+import { ThemeMenu } from '../../components/theme-menu';
 import { ABOUT_PATH } from './about-content';
+import { BogotaClock } from './bogota-clock';
 import { CookiePreferencesLink } from './cookie-consent';
+import { LOGIN_PATH } from './poster-content';
 import { SitePageLinks } from './public-content';
 import {
   COMPANY,
+  CONTACT_PATH,
   LEGAL_TEXTS,
-  SITE_CAMPAIGNS,
   SITE_ENTRY_PATHS,
   legalPath,
   sectionHref,
-  siteNav,
-  type SiteCampaign,
 } from './site-content';
+import { SiteIcon } from './site-icons';
 import { SiteHeaderBar } from './site-nav';
 import { CompanyLine, SocialLinks } from './site-profile';
 
-// Encabezado y pie de la vitrina (B22A; B22B; ajuste de la vitrina, 12/2026): barra de campaña
-// solo con una campaña aprobada, menú principal y pie de cinco grupos que identifica a la empresa
-// (17.18).
-
-function CampaignBar({ campaign }: { readonly campaign: SiteCampaign }): JSX.Element {
-  return (
-    <div className="bg-brand-panel text-brand-panel-foreground">
-      <p className="site-frame py-1.5 text-center text-xs">
-        Campañas de ARZA TECH ·{' '}
-        <Link href={campaign.href} className="font-medium underline underline-offset-4">
-          {campaign.title}
-        </Link>
-      </p>
-    </div>
-  );
-}
+// Encabezado y pie de la vitrina (B22A; «Retícula viva», 12/2026): barra de cristal y pie de cinco
+// grupos que identifica a la empresa (17.18).
 
 export function SiteHeader(): JSX.Element {
-  const campaign = SITE_CAMPAIGNS[0];
   return (
-    <header
-      data-top="true"
-      className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur transition-colors duration-200"
-    >
-      {campaign === undefined ? null : <CampaignBar campaign={campaign} />}
+    <header data-top="true" className="site-header">
       <SiteHeaderBar
-        items={siteNav(SITE_CAMPAIGNS)}
         logo={
           <Link href="/" aria-label="ARZA ONE, inicio" className="shrink-0 text-foreground">
-            {/* En escritorio, la altura deja el «1» en 6 píxeles justos: se ve nítido al 100 %. */}
-            <BrandLogo className="h-6 w-auto lg:h-[2.0231rem]" />
+            <BrandLogo className="h-6 w-auto" />
           </Link>
         }
       />
@@ -62,26 +42,24 @@ interface FooterLink {
   readonly label: string;
 }
 
-const COMPANY_LINKS: readonly FooterLink[] = [
-  { href: ABOUT_PATH, label: 'Nosotros' },
-  { href: sectionHref('servicios'), label: 'Servicios' },
-  ...(SITE_CAMPAIGNS.length > 0
-    ? [{ href: sectionHref('campanas'), label: 'Campañas y ofertas' }]
-    : []),
-  { href: SITE_ENTRY_PATHS.project, label: 'Proyectos' },
-  { href: SITE_ENTRY_PATHS.news, label: 'Noticias' },
-  { href: sectionHref('contacto'), label: 'Contacto' },
-];
-
 const FOOTER_COLUMNS: readonly { readonly title: string; readonly links: readonly FooterLink[] }[] =
   [
-    { title: 'Empresa', links: COMPANY_LINKS },
+    {
+      title: 'Empresa',
+      links: [
+        { href: ABOUT_PATH, label: 'Nosotros' },
+        { href: sectionHref('servicios'), label: 'Servicios' },
+        { href: SITE_ENTRY_PATHS.project, label: 'Proyectos' },
+        { href: SITE_ENTRY_PATHS.news, label: 'Noticias' },
+        { href: CONTACT_PATH, label: 'Contacto' },
+      ],
+    },
     {
       title: 'Producto',
       links: [
         { href: sectionHref('plataforma'), label: 'Explorar ARZA ONE' },
-        { href: '/iniciar-sesion', label: 'Iniciar sesión' },
-        { href: '/iniciar-sesion', label: 'Portal de clientes' },
+        { href: LOGIN_PATH, label: 'Iniciar sesión' },
+        { href: LOGIN_PATH, label: 'Portal de clientes' },
         { href: '/verificar', label: 'Verificar documento' },
       ],
     },
@@ -101,16 +79,14 @@ const FOOTER_COLUMNS: readonly { readonly title: string; readonly links: readonl
     },
   ];
 
-const FOOTER_LINK = 'py-1 text-muted-foreground hover:text-foreground';
-
 function FooterColumns(): JSX.Element {
   return (
     <>
       {FOOTER_COLUMNS.map((column) => (
         <nav key={column.title} aria-label={column.title} className="flex flex-col gap-1 text-sm">
-          <span className="mb-1 font-medium">{column.title}</span>
+          <span className="mb-1 font-semibold text-white">{column.title}</span>
           {column.links.map((link) => (
-            <Link key={link.label} href={link.href} className={FOOTER_LINK}>
+            <Link key={link.label} href={link.href} className="py-1">
               {link.label}
             </Link>
           ))}
@@ -124,26 +100,34 @@ function FooterColumns(): JSX.Element {
 
 function FooterIdentity(): JSX.Element {
   return (
-    <div className="site-frame flex flex-col gap-3 pt-5 pb-28 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-      <CompanyLine />
-      <a
-        href="#inicio"
-        className="inline-flex min-h-11 shrink-0 items-center gap-1.5 font-medium text-foreground hover:text-primary"
-      >
-        Volver arriba
-        <ArrowUp aria-hidden="true" className="size-4" />
-      </a>
+    <div className="site-frame flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-5 pb-28 text-[0.8125rem]">
+      <div className="flex max-w-2xl flex-col gap-1">
+        <CompanyLine />
+        <p>
+          <BogotaClock /> · Fotos de Unsplash, licencia libre
+        </p>
+      </div>
+      <div className="flex items-center gap-4">
+        <ThemeMenu />
+        <a
+          href="#inicio"
+          className="site-foot-link inline-flex min-h-11 items-center gap-2 font-medium"
+        >
+          Volver arriba
+          <SiteIcon name="up" />
+        </a>
+      </div>
     </div>
   );
 }
 
 export function SiteFooter(): JSX.Element {
   return (
-    <footer className="border-t bg-card">
-      <div className="site-frame grid gap-8 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div className="flex flex-col gap-4">
-          <BrandLogo className="h-6 w-auto self-start text-foreground" />
-          <p className="text-sm text-muted-foreground">
+    <footer className="site-footer">
+      <div className="site-frame grid gap-8 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
+        <div className="flex flex-col gap-4 sm:max-lg:col-span-2">
+          <BrandLogo onDark className="h-6 w-auto self-start text-white" />
+          <p className="max-w-[20em] text-sm">
             {COMPANY.legalName} · Innovando el presente, construyendo el futuro.
           </p>
           <SocialLinks />

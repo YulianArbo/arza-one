@@ -8,17 +8,17 @@ import { BRAND_LOGO_PATHS } from '../../components/brand-logo';
 import { COMPANY } from '../../features/site/site-content';
 
 // Tarjeta al compartir un enlace de la vitrina (Open Graph, 12/2026): 1200 × 630, fondo azul noche
-// de la marca, el logotipo oficial y el lema de la portada en Montserrat. Se genera al compilar.
+// con la franja de la marca, el logotipo oficial y el lema de la portada en Montserrat. Se genera al compilar.
 
-export const alt = 'ARZA ONE: su empresa, conectada de la A a la Z';
+export const alt = 'ARZA ONE: cotice, contrate y firme sin imprimir una hoja';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-// Colores de los tokens de @arza/ui (--brand-navy, --brand-primary, --brand-accent, --brand-panel-muted).
-const NAVY = '#0d1b2a';
+// Colores del tema de la vitrina (site.css) y del logotipo.
+const NAVY = '#0B2545';
 const PRIMARY = '#005afe';
 const ACCENT = '#7fb2ff';
-const MUTED = '#a9b8cc';
+const MUTED = '#AFC3DE';
 
 function montserrat(weight: 600 | 700): Promise<Buffer> {
   const file = `montserrat-latin-${String(weight)}-normal.woff`;
@@ -41,6 +41,20 @@ function Logo(): JSX.Element {
   );
 }
 
+function Stripe(): JSX.Element {
+  return (
+    <svg
+      viewBox="0 0 800 900"
+      width={560}
+      height={630}
+      style={{ position: 'absolute', top: 0, right: 0 }}
+    >
+      <path d="M430 -40h190L250 940H60z" fill="#134074" />
+      <path d="M640 -40h110L380 940H270z" fill={PRIMARY} />
+    </svg>
+  );
+}
+
 export default async function OpenGraphImage(): Promise<ImageResponse> {
   const [semibold, bold] = await Promise.all([montserrat(600), montserrat(700)]);
   return new ImageResponse(
@@ -57,10 +71,11 @@ export default async function OpenGraphImage(): Promise<ImageResponse> {
         fontFamily: 'Montserrat',
       }}
     >
+      <Stripe />
       <Logo />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, maxWidth: 900 }}>
-          Su empresa, conectada de la A a la Z.
+        <div style={{ fontSize: 68, fontWeight: 700, lineHeight: 1.1, maxWidth: 820 }}>
+          Cotice, contrate y firme sin imprimir una hoja.
         </div>
         <div style={{ fontSize: 30, fontWeight: 600, color: MUTED }}>
           {`Plataforma empresarial de ${COMPANY.legalName} · Colombia`}

@@ -1,106 +1,73 @@
-// Explorador de ARZA ONE en la vitrina (ajuste de la vitrina, 12/2026): una tarea por pestaña, con
-// una vista dibujada con datos de ejemplo. No trae datos de empresas, clientes ni sesiones.
+import type { SitePhotoName } from './site-photo';
 
-type SampleTone = 'neutral' | 'success' | 'warning' | 'info';
+// Capítulos de la plataforma en la vitrina («Retícula viva», 12/2026): textos aprobados por el
+// propietario, sin datos ni códigos de documentos.
 
-interface SampleRow {
-  readonly label: string;
-  readonly status: string;
-  readonly tone: SampleTone;
-}
-
-export interface ShowcaseTask {
+export interface ShowcaseChapter {
   readonly key: string;
-  readonly label: string;
   readonly title: string;
   readonly text: string;
-  /** Título de la vista de ejemplo. */
-  readonly view: string;
-  readonly rows: readonly SampleRow[];
+  readonly points: readonly [string, string];
+  /** La frase grande del afiche. */
+  readonly phrase: string;
+  readonly photo: SitePhotoName;
+  readonly color: string;
+  readonly stripe: readonly [string, string];
 }
 
-export const SHOWCASE_TASKS: readonly ShowcaseTask[] = [
-  {
-    key: 'documentos',
-    label: 'Documentos',
-    title: 'La versión vigente, siempre a mano',
-    text: 'Del borrador a la versión vigente, con revisión, aprobación, firma electrónica y constancia de lectura por cargo.',
-    view: 'Listado maestro',
-    rows: [
-      { label: 'Procedimiento de compras', status: 'Vigente', tone: 'success' },
-      { label: 'Manual de calidad', status: 'En revisión', tone: 'warning' },
-      { label: 'Política de seguridad', status: 'Por firmar', tone: 'info' },
-    ],
-  },
-  {
-    key: 'proyectos',
-    label: 'Proyectos',
-    title: 'Cada proyecto con su avance a la vista',
-    text: 'Tablero de tareas, horas, entregables y actas, con el cliente al tanto desde su portal.',
-    view: 'Tablero del proyecto',
-    rows: [
-      { label: 'Levantamiento de requisitos', status: 'Terminada', tone: 'success' },
-      { label: 'Diseño de pantallas', status: 'En curso', tone: 'info' },
-      { label: 'Acta de entrega', status: 'Pendiente', tone: 'neutral' },
-    ],
-  },
+const NAVY = 'var(--site-navy)';
+const SUPPORT = 'var(--site-support)';
+const BLUE = 'var(--site-blue)';
+
+export const SHOWCASE_CHAPTERS: readonly ShowcaseChapter[] = [
   {
     key: 'comercial',
-    label: 'Comercial y terceros',
-    title: 'Clientes y oportunidades en una sola ficha',
-    text: 'Prospectos, oportunidades por etapa, cotizaciones y contratos, con el conocimiento del tercero y sus autorizaciones.',
-    view: 'Embudo de oportunidades',
-    rows: [
-      { label: 'Empresa de ejemplo S.A.S.', status: 'Propuesta', tone: 'info' },
-      { label: 'Comercializadora demostración', status: 'Negociación', tone: 'warning' },
-      { label: 'Servicios ficticios Ltda.', status: 'Ganada', tone: 'success' },
-    ],
+    title: 'Cotice y haga seguimiento a cada oportunidad.',
+    text: 'De prospecto a negocio ganado en un tablero. Cada cotización guarda versiones, vigencia y quién la aprobó.',
+    points: ['Cotizaciones con numeración y vigencia', 'Terceros y contactos en un solo registro'],
+    phrase: 'Cotice y gane.',
+    photo: 'socios',
+    color: NAVY,
+    stripe: [SUPPORT, BLUE],
   },
   {
-    key: 'aprobaciones',
-    label: 'Aprobaciones y tareas',
-    title: 'Nada se queda sin responder',
-    text: 'Cada solicitud sigue su flujo, con tareas y plazos en días hábiles de Colombia.',
-    view: 'Mis tareas',
-    rows: [
-      { label: 'Aprobar orden de compra', status: 'Vence hoy', tone: 'warning' },
-      { label: 'Revisar contrato', status: 'En 2 días', tone: 'neutral' },
-      { label: 'Firmar acta', status: 'Hecha', tone: 'success' },
-    ],
+    key: 'contratos',
+    title: 'Firme contratos sin imprimir ni escanear.',
+    text: 'El contrato sale de la cotización aprobada. Las partes firman en línea y el documento queda sellado con fecha y hora.',
+    points: ['Orden de firmantes y recordatorios', 'Verificación pública con código'],
+    phrase: 'Firme sin papel.',
+    photo: 'firma',
+    color: BLUE,
+    stripe: ['#2e77ff', NAVY],
   },
   {
-    key: 'privacidad',
-    label: 'Privacidad',
-    title: 'Ley 1581 al día',
-    text: 'Actividades de tratamiento, avisos con versión, autorizaciones, encargados y solicitudes de los titulares.',
-    view: 'Solicitudes de titulares',
-    rows: [
-      { label: 'Consulta de datos', status: 'Respondida', tone: 'success' },
-      { label: 'Actualización de datos', status: 'En trámite', tone: 'info' },
-      { label: 'Supresión de datos', status: 'Por vencer', tone: 'warning' },
-    ],
+    key: 'talento',
+    title: 'La ficha de cada colaborador, al día.',
+    text: 'Contrato, cargo, novedades y vacaciones en días hábiles. Se consulta por cédula o nombre, con permisos por cargo.',
+    points: ['Vacaciones contadas en días hábiles', 'Historial de cambios de cada ficha'],
+    phrase: 'Su equipo, al día.',
+    photo: 'talento',
+    color: SUPPORT,
+    stripe: [NAVY, BLUE],
   },
   {
-    key: 'auditoria',
-    label: 'Auditoría',
-    title: 'Trazabilidad verificable',
-    text: 'Quién hizo qué, cuándo y desde dónde, en una cadena que no se puede alterar.',
-    view: 'Registro de auditoría',
-    rows: [
-      { label: 'Aprobación de documento', status: 'Registrada', tone: 'success' },
-      { label: 'Cambio de permisos', status: 'Registrada', tone: 'success' },
-      { label: 'Cadena de integridad', status: 'Verificada', tone: 'info' },
-    ],
+    key: 'portal',
+    title: 'Su cliente ve el avance sin pedirlo por correo.',
+    text: 'Documentos compartidos, estado del proyecto y solicitudes, con su propio usuario.',
+    points: ['Documentos y entregables compartidos', 'Avance por fases'],
+    phrase: 'Su cliente, enterado.',
+    photo: 'programando',
+    color: NAVY,
+    stripe: [BLUE, SUPPORT],
   },
-];
-
-/** Otros módulos de ARZA ONE, nombrados bajo el explorador. */
-export const MORE_MODULES: readonly string[] = [
-  'Finanzas',
-  'Compras y activos',
-  'Talento humano',
-  'Calidad',
-  'Mesa de ayuda y PQRSF',
-  'Portal de clientes',
-  'Indicadores',
+  {
+    key: 'atencion',
+    title: 'Cada solicitud con su plazo legal a la vista.',
+    text: 'Las peticiones, quejas y reclamos se radican en el sitio y el plazo se cuenta solo, descontando festivos.',
+    points: ['Radicado y consulta pública', 'Alertas antes del vencimiento'],
+    phrase: 'Responda a tiempo.',
+    photo: 'agenda',
+    color: BLUE,
+    stripe: ['#2e77ff', NAVY],
+  },
 ];

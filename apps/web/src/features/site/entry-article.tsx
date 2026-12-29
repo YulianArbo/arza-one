@@ -44,16 +44,14 @@ export function EntryArticle(props: {
   return (
     <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-3">
-        {entry.category === null ? null : (
-          <Badge tone="info" className="w-fit">
-            {NEWS_CATEGORIES[entry.category]}
-          </Badge>
-        )}
         <h1 className="text-title text-balance">{entry.title}</h1>
+        <p className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          {entry.category === null ? null : (
+            <Badge tone="info">{NEWS_CATEGORIES[entry.category]}</Badge>
+          )}
+          {entry.published_at === null ? null : formatDayOf(entry.published_at)}
+        </p>
         <p className="text-xl text-muted-foreground">{entry.summary}</p>
-        {entry.published_at === null ? null : (
-          <p className="text-sm text-muted-foreground">{formatDayOf(entry.published_at)}</p>
-        )}
       </header>
       {imagePath === null ? null : (
         <EntryImage path={imagePath} alt={entry.image_alt ?? ''} className="rounded-2xl" />

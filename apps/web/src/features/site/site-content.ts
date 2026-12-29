@@ -2,7 +2,7 @@ import type { EntryKind, SiteContentKind, SiteService, SiteSocialNetwork } from 
 
 import { ABOUT_PATH } from './about-content';
 
-// Contenido de la vitrina (B22A, boceto final aprobado; ajuste de la vitrina, 12/2026). Los datos
+// Contenido de la vitrina (B22A; «Retícula viva», 12/2026). Los datos
 // de la empresa los edita el dueño del producto en la plataforma; no se inventan.
 
 /**
@@ -14,9 +14,9 @@ export const COMPANY = { legalName: 'ARZA TECH S.A.S.' } as const;
 
 /** Título y resumen de la portada para buscadores y para la tarjeta al compartir el enlace. */
 export const SITE_SUMMARY = {
-  title: 'ARZA ONE · Su empresa, conectada de la A a la Z',
+  title: 'ARZA ONE · Cotice, contrate y firme sin imprimir una hoja',
   description:
-    'Documentos, proyectos, clientes, contratos y talento humano en una plataforma hecha para Colombia, de ARZA TECH S.A.S.',
+    'Cotizaciones, contratos con firma electrónica, talento humano, portal de clientes y PQRSF en una plataforma de ARZA TECH S.A.S., con las reglas de Colombia.',
 } as const;
 
 export interface SocialNetwork {
@@ -61,46 +61,21 @@ export const SOCIAL_NETWORKS: readonly SocialNetwork[] = [
   },
 ];
 
-/**
- * Campaña de la vitrina: oferta, invitación a una demostración, evento o novedad. Solo se publica
- * con contenido aprobado por Comercial (título, propósito, destino y, si aplica, vigencia).
- */
-export interface SiteCampaign {
-  /** Clase visible: «Oferta», «Evento», «Novedad». */
-  readonly kind: string;
-  readonly title: string;
-  readonly text: string;
-  readonly href: string;
-  readonly action: string;
-}
-
-/**
- * Campañas aprobadas. Vacía: no se muestran la barra superior, la sección ni su enlace del menú.
- * Los ejemplos del boceto son ilustrativos y no se publican.
- */
-export const SITE_CAMPAIGNS: readonly SiteCampaign[] = [];
-
 export interface SiteNavItem {
-  /** Id de la sección de la portada; la línea de avance marca la que se está leyendo. */
+  /** Id de la sección de la portada; el menú marca la que se está leyendo. */
   readonly section: string;
   readonly label: string;
   /** Página propia, si la tiene; sin ella el enlace baja hasta la sección. */
   readonly page?: string;
 }
 
-const NAV_ITEMS: readonly SiteNavItem[] = [
+/** Menú principal de la vitrina. */
+export const SITE_NAV: readonly SiteNavItem[] = [
   { section: 'plataforma', label: 'Plataforma' },
   { section: 'servicios', label: 'Servicios' },
+  { section: 'publicaciones', label: 'Publicaciones' },
   { section: 'nosotros', label: 'Nosotros', page: ABOUT_PATH },
-  { section: 'campanas', label: 'Campañas' },
-  { section: 'recursos', label: 'Recursos' },
-  { section: 'atencion', label: 'Atención' },
 ];
-
-/** Menú principal; «Campañas» solo aparece si hay alguna aprobada. */
-export function siteNav(campaigns: readonly SiteCampaign[]): readonly SiteNavItem[] {
-  return NAV_ITEMS.filter((item) => item.section !== 'campanas' || campaigns.length > 0);
-}
 
 export function navHref(item: SiteNavItem): string {
   return item.page ?? sectionHref(item.section);
@@ -118,6 +93,9 @@ export const SERVICES: readonly { readonly key: SiteService; readonly text: stri
   { key: 'saas', text: 'Productos propios por suscripción, como ARZA ONE.' },
   { key: 'support', text: 'Mesa de ayuda y mantenimiento evolutivo.' },
 ];
+
+/** Página con el formulario y los medios de contacto. */
+export const CONTACT_PATH = '/contacto';
 
 /** Parámetro de la dirección que deja elegido el servicio en el formulario de cotización. */
 export const QUOTE_SERVICE_PARAM = 'servicio';

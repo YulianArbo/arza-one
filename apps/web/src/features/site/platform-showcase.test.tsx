@@ -1,41 +1,51 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PlatformShowcase } from './platform-showcase';
-import { SHOWCASE_TASKS } from './showcase-content';
+import { SHOWCASE_CHAPTERS } from './showcase-content';
+
+type Watch = (entries: readonly { isIntersecting: boolean; target: Element }[]) => void;
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('plataforma ARZA ONE por capítulos en la vitrina', () => {
-  it('cuenta cada tarea como un capítulo con su título y su texto', () => {
-    render(<PlatformShowcase />);
-    const chapters = within(screen.getByRole('list')).getAllByRole('listitem');
-    expect(chapters).toHaveLength(SHOWCASE_TASKS.length);
-    for (const task of SHOWCASE_TASKS) {
-      expect(screen.getByRole('heading', { level: 3, name: task.title })).toBeInTheDocument();
+  it('cuenta cada área como un capítulo, con su título, su frase y su foto', () => {
+    const { container } = render(<PlatformShowcase />);
+    expect(container.querySelectorAll('ol > li')).toHaveLength(SHOWCASE_CHAPTERS.length);
+    for (const chapter of SHOWCASE_CHAPTERS) {
+      expect(screen.getByRole('heading', { level: 3, name: chapter.title })).toBeInTheDocument();
+      expect(screen.getAllByText(chapter.phrase).length).toBeGreaterThan(0);
     }
   });
 
-  it('arranca en Documentos, marcado como el capítulo actual', () => {
-    render(<PlatformShowcase />);
-    const current = screen.getByRole('heading', {
-      level: 3,
-      name: 'La versión vigente, siempre a mano',
-    });
-    expect(current.closest('li')).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('cada vista se presenta como datos de ejemplo', () => {
-    render(<PlatformShowcase />);
-    expect(
-      screen.getAllByRole('figure', { name: 'Documentos: Listado maestro, con datos de ejemplo' })
-        .length,
-    ).toBeGreaterThanOrEqual(1);
-  });
-
-  it('ofrece una presentación con el servicio SaaS ya elegido', () => {
-    render(<PlatformShowcase />);
-    expect(screen.getByRole('link', { name: 'Solicitar una presentación' })).toHaveAttribute(
-      'href',
-      '/?servicio=saas#cotizar',
+  it('arranca en el primero y al leer otro cambia el capítulo y el afiche', () => {
+    let watch: Watch = () => undefined;
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(callback: Watch) {
+          watch = callback;
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
     );
+    const { container } = render(<PlatformShowcase />);
+    const chapters = [...container.querySelectorAll('ol > li')];
+    const posters = [...container.querySelectorAll('.site-stage > div')];
+    expect(chapters[0]).toHaveAttribute('aria-current', 'step');
+    act(() => {
+      watch(chapters.slice(2, 3).map((target) => ({ isIntersecting: true, target })));
+    });
+    expect(chapters[2]).toHaveAttribute('aria-current', 'step');
+    expect(chapters[0]).not.toHaveAttribute('aria-current');
+    // El anterior queda debajo hasta que el nuevo lo cubre.
+    expect(posters.map((poster) => poster.getAttribute('data-state'))).toEqual([
+      'was',
+      'off',
+      'on',
+      'off',
+      'off',
+    ]);
   });
 });

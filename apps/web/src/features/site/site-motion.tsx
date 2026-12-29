@@ -1,91 +1,153 @@
 'use client';
 
-import { useEffect, useRef, type JSX } from 'react';
+import { useEffect, useRef, useState, type JSX, type RefObject } from 'react';
 
-// Respuesta en 3D de la vitrina (12/2026): las tarjetas .site-tilt se inclinan hacia el cursor y
-// cada clic en un botón o enlace suelta unos cubos pequeños. Es adorno: no cambia ninguna acción,
-// no se anuncia y no corre si la persona pidió menos movimiento.
+// Todo el movimiento de la vitrina (12/2026) en un solo archivo. Es adorno: el contenido se pinta
+// completo y solo este guion, si corre y la persona no pidió menos movimiento, aparta lo que está
+// por debajo de la pantalla para que entre con el barrido de la portada (site.css, data-pre).
 
-/** Inclinación máxima, en grados. */
-const MAX_TILT = 7;
-const BURST_COLORS = ['#005afe', '#7fb2ff', '#ffffff', '#ffb347'] as const;
-const BURST_PIECES = 8;
-const BURST_MS = 620;
-
-function tilt(card: HTMLElement, event: PointerEvent): void {
-  const box = card.getBoundingClientRect();
-  const x = (event.clientX - box.left) / box.width - 0.5;
-  const y = (event.clientY - box.top) / box.height - 0.5;
-  // En las piezas muy anchas el mismo giro se nota más: se suaviza.
-  const strength = MAX_TILT * Math.min(1, 420 / box.width);
-  card.style.setProperty('--tilt-x', `${String(-y * 2 * strength)}deg`);
-  card.style.setProperty('--tilt-y', `${String(x * 2 * strength)}deg`);
+export function reducedMotion(): boolean {
+  if (typeof window.matchMedia !== 'function') return true;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function release(card: HTMLElement | null): void {
-  card?.style.removeProperty('--tilt-x');
-  card?.style.removeProperty('--tilt-y');
-}
+/** Cuándo entra cada clase: el texto antes de llegar; la foto y el cambio de plano, ya adentro. */
+const ENTRANCES: Readonly<Record<string, IntersectionObserverInit>> = {
+  title: { rootMargin: '0px 0px 18% 0px' },
+  text: { rootMargin: '0px 0px 18% 0px' },
+  rows: { rootMargin: '0px 0px 18% 0px' },
+  photo: { threshold: 0.12 },
+  plane: { rootMargin: '0px 0px -45% 0px' },
+};
 
-function burst(layer: HTMLElement, x: number, y: number): void {
-  for (let index = 0; index < BURST_PIECES; index += 1) {
-    const piece = document.createElement('span');
-    piece.className = 'site-burst';
-    piece.style.left = `${String(x)}px`;
-    piece.style.top = `${String(y)}px`;
-    piece.style.backgroundColor = BURST_COLORS[index % BURST_COLORS.length] ?? BURST_COLORS[0];
-    layer.append(piece);
-    const angle = (index / BURST_PIECES) * Math.PI * 2;
-    const reach = 26 + (index % 3) * 10;
-    const end = `translate3d(${String(Math.cos(angle) * reach)}px, ${String(Math.sin(angle) * reach)}px, 0)`;
-    const animation = piece.animate(
-      [
-        { transform: 'translate3d(0, 0, 0) rotate3d(1, 1, 0, 0deg) scale(1)', opacity: 1 },
-        { transform: `${end} rotate3d(1, 1, 0, 300deg) scale(0.2)`, opacity: 0 },
-      ],
-      { duration: BURST_MS, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' },
-    );
-    animation.onfinish = () => {
-      piece.remove();
-    };
-  }
-}
-
-function listen(layer: HTMLElement): () => void {
-  let current: HTMLElement | null = null;
-  const move = (event: PointerEvent): void => {
-    if (event.pointerType !== 'mouse' || !(event.target instanceof Element)) return;
-    const card = event.target.closest<HTMLElement>('.site-tilt');
-    if (card !== current) release(current);
-    current = card;
-    if (card !== null) tilt(card, event);
-  };
-  const press = (event: PointerEvent): void => {
-    if (!(event.target instanceof Element) || event.button !== 0) return;
-    if (event.target.closest('a, button, summary') === null) return;
-    burst(layer, event.clientX, event.clientY);
-  };
-  document.addEventListener('pointermove', move, { passive: true });
-  document.addEventListener('pointerdown', press, { passive: true });
-  return () => {
-    release(current);
-    document.removeEventListener('pointermove', move);
-    document.removeEventListener('pointerdown', press);
-  };
-}
-
-export function SiteMotion(): JSX.Element {
-  const layer = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (layer.current === null || typeof window.matchMedia !== 'function') return undefined;
-    if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return undefined;
-    return listen(layer.current);
-  }, []);
-  return (
-    <div
-      ref={layer}
-      aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
-    />
+function watchEntrances(root: HTMLElement): () => void {
+  const seen = new WeakSet<Element>();
+  const observers = new Map(
+    Object.entries(ENTRANCES).map(([kind, options]) => [
+      kind,
+      new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.removeAttribute('data-pre');
+          observer.unobserve(entry.target);
+        }
+      }, options),
+    ]),
   );
+  const scan = (): void => {
+    for (const element of root.querySelectorAll<HTMLElement>('[data-enter]')) {
+      if (seen.has(element)) continue;
+      seen.add(element);
+      if (element.getBoundingClientRect().top < window.innerHeight) continue;
+      element.setAttribute('data-pre', '');
+      observers.get(element.dataset['enter'] ?? '')?.observe(element);
+    }
+  };
+  scan();
+  // Lo que llega después (publicaciones, otra página del sitio) también entra con el barrido.
+  const added = new MutationObserver(scan);
+  added.observe(root, { childList: true, subtree: true });
+  return () => {
+    added.disconnect();
+    for (const observer of observers.values()) observer.disconnect();
+    for (const element of root.querySelectorAll('[data-pre]')) element.removeAttribute('data-pre');
+  };
+}
+
+const LOOK_REACH = 2;
+
+/** YU mira hacia el cursor: hasta 2 px. */
+function watchLook(root: HTMLElement): () => void {
+  const look = (event: PointerEvent): void => {
+    for (const yu of root.querySelectorAll<SVGElement>('.site-yu')) {
+      const box = yu.getBoundingClientRect();
+      const x = event.clientX - (box.left + box.width / 2);
+      const y = event.clientY - (box.top + box.height / 2);
+      const distance = Math.hypot(x, y) || 1;
+      yu.style.setProperty('--look-x', `${String((x / distance) * LOOK_REACH)}px`);
+      yu.style.setProperty('--look-y', `${String((y / distance) * LOOK_REACH)}px`);
+    }
+  };
+  window.addEventListener('pointermove', look, { passive: true });
+  return () => {
+    window.removeEventListener('pointermove', look);
+  };
+}
+
+/** Se pone una vez, al final de la vitrina. */
+export function SiteMotion(): JSX.Element {
+  const mark = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const root = mark.current?.parentElement;
+    if (root === null || root === undefined || reducedMotion()) return undefined;
+    const stops = [watchEntrances(root), watchLook(root)];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, []);
+  return <span ref={mark} hidden />;
+}
+
+/** Si el elemento está en la pantalla: lo que corre solo se detiene fuera de ella. */
+export function useOnScreen(target: RefObject<Element | null>): boolean {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    const element = target.current;
+    if (element === null || typeof IntersectionObserver === 'undefined') return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      setVisible(entries.at(-1)?.isIntersecting ?? true);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, [target]);
+  return visible;
+}
+
+interface RunningRow {
+  readonly element: HTMLElement;
+  readonly direction: 1 | -1;
+  x: number;
+}
+
+const MAX_SKEW = 6;
+
+/** Un cuadro de la banda: avanza, acelera con el desplazamiento y se inclina hasta 6°. */
+function paintRow(row: RunningRow, speed: number, heading: number): void {
+  const width = row.element.firstElementChild?.clientWidth ?? 0;
+  if (width === 0) return;
+  row.x += row.direction * heading * (0.45 + Math.min(speed, 14));
+  if (row.x <= -width) row.x += width;
+  if (row.x > 0) row.x -= width;
+  const skew = Math.max(-MAX_SKEW, Math.min(MAX_SKEW, speed * heading * -0.5));
+  row.element.style.transform = `translateX(${row.x.toFixed(1)}px) skewX(${skew.toFixed(2)}deg)`;
+}
+
+/** Banda de palabras: sus filas corren en sentidos opuestos mientras `running`. */
+export function useWordBand(band: RefObject<HTMLElement | null>, running: boolean): void {
+  useEffect(() => {
+    if (!running || band.current === null || reducedMotion()) return undefined;
+    const rows = [...band.current.children].map((element, index): RunningRow => ({
+      element: element as HTMLElement,
+      direction: index % 2 === 0 ? -1 : 1,
+      x: 0,
+    }));
+    let frame = 0;
+    let last = window.scrollY;
+    let speed = 0;
+    let heading = 1;
+    const tick = (): void => {
+      const moved = window.scrollY - last;
+      last = window.scrollY;
+      if (moved !== 0) heading = moved < 0 ? -1 : 1;
+      speed = speed * 0.9 + Math.abs(moved) * 0.12;
+      for (const row of rows) paintRow(row, speed, heading);
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [band, running]);
 }

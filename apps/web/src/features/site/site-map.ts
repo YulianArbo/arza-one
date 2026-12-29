@@ -4,7 +4,7 @@ import { PRIVATE_PAGES } from '../../lib/security/security-headers';
 import { ABOUT_PATH } from './about-content';
 import { loadPublishedEntries } from './published-entry';
 import { loadPublishedPageSlugs } from './published-page';
-import { LEGAL_TEXTS, SITE_ENTRY_PATHS, legalPath } from './site-content';
+import { CONTACT_PATH, LEGAL_TEXTS, SITE_ENTRY_PATHS, legalPath } from './site-content';
 
 // Direcciones del mapa del sitio (B49, E6; ampliado 12/2026 con los trámites, los textos legales y
 // las páginas institucionales). Lo programado, lo retirado y los borradores no aparecen: la API solo
@@ -17,6 +17,7 @@ const FIXED_PATHS: readonly string[] = [
   '/pqrsf',
   '/derechos-del-titular',
   ABOUT_PATH,
+  CONTACT_PATH,
   ...LEGAL_TEXTS.map(legalPath),
 ];
 

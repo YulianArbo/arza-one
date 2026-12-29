@@ -1,84 +1,75 @@
-import { Button } from '@arza/ui';
-import { ArrowRight } from 'lucide-react';
+import { cn } from '@arza/ui';
 import Link from 'next/link';
-import type { JSX, ReactNode } from 'react';
+import { Fragment, type JSX, type ReactNode } from 'react';
 
-import { HeroPreview } from './hero-preview';
-import { ShortcutBand } from './shortcut-band';
-import { quoteHref, sectionHref } from './site-content';
-import { SiteArt } from './site-art';
-import { Yu } from './yu';
+import { cssVars } from './css-vars';
+import { GoIcon } from './site-icons';
 
-// Portada de la vitrina (B22A; vitrina con material real, 12/2026): qué es ARZA ONE y
-// atajos a los trámites públicos desde la primera pantalla.
+// Piezas comunes de la vitrina «Retícula viva» (12/2026): títulos, cabeceras, botones y anclas.
 
-export function SectionHeading(props: {
-  readonly id: string;
-  readonly title: string;
-  readonly children?: ReactNode;
+/** Título de sección: sus palabras llegan una por una, sin cambiar lo que leen los lectores. */
+export function SiteTitle(props: {
+  readonly id?: string;
+  readonly children: string;
+  readonly className?: string;
 }): JSX.Element {
   return (
-    <div className="site-reveal flex flex-col gap-4">
-      <h2 id={props.id} className="text-title text-balance">
-        {props.title}
-      </h2>
+    <h2 id={props.id} data-enter="title" className={cn('site-title', props.className)}>
+      {props.children.split(' ').map((word, index) => (
+        <Fragment key={`${word}-${String(index)}`}>
+          {index === 0 ? null : ' '}
+          <span className="site-word" style={cssVars({ '--k': index })}>
+            {word}
+          </span>
+        </Fragment>
+      ))}
+    </h2>
+  );
+}
+
+export function SectionHead(props: {
+  readonly id: string;
+  readonly title: string;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <div className="site-head">
+      <SiteTitle id={props.id}>{props.title}</SiteTitle>
+      <p data-enter="text" className="site-lead">
+        {props.children}
+      </p>
+    </div>
+  );
+}
+
+export type SiteButtonKind = 'main' | 'white' | 'soft' | 'line';
+
+export function siteButton(kind: SiteButtonKind): string {
+  return `site-btn site-btn-${kind}`;
+}
+
+/** Acción que lleva a otra parte; el botón principal y el blanco traen la flecha. */
+export function SiteAction(props: {
+  readonly href: string;
+  readonly kind: SiteButtonKind;
+  readonly children: string;
+  readonly className?: string;
+}): JSX.Element {
+  return (
+    <Link href={props.href} className={cn(siteButton(props.kind), props.className)}>
       {props.children}
-    </div>
+      {props.kind === 'main' || props.kind === 'white' ? <GoIcon /> : null}
+    </Link>
   );
 }
 
-function HeroActions(): JSX.Element {
+/** Direcciones públicas anteriores (por ejemplo /#noticias) que ahora caen en esta sección. */
+export function OldAnchors(props: { readonly ids: readonly string[] }): JSX.Element {
   return (
-    <div className="site-enter mt-9 flex flex-col gap-3 [--enter-delay:170ms] min-[30rem]:flex-row">
-      <Button className="site-press rounded-full px-7" asChild size="lg">
-        <Link href={quoteHref('saas')}>
-          Solicitar demostración
-          <ArrowRight aria-hidden="true" />
-        </Link>
-      </Button>
-      <Button
-        className="site-press rounded-full border-white/40 bg-transparent px-7 text-white hover:bg-white/10"
-        asChild
-        size="lg"
-        variant="outline"
-      >
-        <Link href={sectionHref('cotizar')}>Cotizar un proyecto</Link>
-      </Button>
-    </div>
-  );
-}
-
-/** Portada: la ciudad de noche a pantalla completa, la promesa, la plataforma y YU delante. */
-export function Hero(): JSX.Element {
-  return (
-    <section
-      aria-labelledby="portada"
-      data-site-hero=""
-      className="relative isolate flex min-h-svh flex-col overflow-hidden bg-brand-navy text-white [--ring:var(--brand-accent)]"
-    >
-      <div className="site-hero-photo absolute inset-0 -z-10">
-        <SiteArt name="ciudadNoche" sizes="100vw" first />
-      </div>
-      <div className="site-hero-shade absolute inset-0 -z-10" />
-      <div className="site-frame grid flex-1 items-center gap-12 pt-32 pb-14 lg:grid-cols-[1fr_1.16fr] lg:gap-12 lg:pt-28">
-        <div className="min-w-0">
-          <h1 id="portada" className="site-enter site-display">
-            Su empresa, conectada de la A a la Z.
-          </h1>
-          <p className="site-enter mt-6 max-w-xl text-lg text-pretty text-white/85 [--enter-delay:90ms] sm:text-xl">
-            Documentos, proyectos, clientes, contratos y talento humano en ARZA ONE, la plataforma
-            hecha para la empresa colombiana.
-          </p>
-          <HeroActions />
-        </div>
-        <div className="site-hero-product site-enter relative min-w-0 [--enter-delay:260ms]">
-          <div className="site-tilt">
-            <HeroPreview />
-          </div>
-          <Yu view="body" className="site-hero-yu" />
-        </div>
-      </div>
-      <ShortcutBand />
-    </section>
+    <>
+      {props.ids.map((id) => (
+        <span key={id} id={id} className="site-anchor" />
+      ))}
+    </>
   );
 }
