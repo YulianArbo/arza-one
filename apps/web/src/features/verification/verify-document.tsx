@@ -9,6 +9,7 @@ import { Alert, AlertDescription, AlertTitle, Button, FormField } from '@arza/ui
 import { useMutation, type UseMutationResult } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { ReadyFields } from '../../components/ready-fields';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -106,7 +107,7 @@ export function useVerifyForm(): VerifyForm {
 /** El código y el archivo: basta uno de los dos. */
 export function VerifyFields({ form }: { readonly form: VerifyForm }): JSX.Element {
   return (
-    <>
+    <ReadyFields>
       <FormField
         id="verificar-codigo"
         label="Código de verificación"
@@ -128,7 +129,7 @@ export function VerifyFields({ form }: { readonly form: VerifyForm }): JSX.Eleme
           form.setFile(event.target.files?.[0] ?? null);
         }}
       />
-    </>
+    </ReadyFields>
   );
 }
 

@@ -24,6 +24,7 @@ import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { ReadyFields } from '../../components/ready-fields';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -239,7 +240,8 @@ function Consent({ values, problems, set }: PartProps): JSX.Element {
   );
 }
 
-export function PublicPrivacyRequestForm(): JSX.Element {
+/** El formulario: valores, problemas y el envío al sitio público. */
+function usePublicRequest() {
   const api = useApiClient();
   const shown = useRequestNotice('site');
   const [values, setValues] = useState(EMPTY);
@@ -266,15 +268,22 @@ export function PublicPrivacyRequestForm(): JSX.Element {
     setProblems(found);
     if (Object.keys(found).length === 0) file.mutate(bodyOf(values));
   };
+  return { values, problems, set, submit, file, notice: shown.notice };
+}
+
+export function PublicPrivacyRequestForm(): JSX.Element {
+  const { values, problems, set, submit, file, notice } = usePublicRequest();
   if (file.data !== undefined) return <Received receipt={file.data} />;
   return (
     <form noValidate onSubmit={submit} className="relative flex flex-col gap-4">
       <FormSummary problems={problems} fields={FIELDS} />
       {file.isError ? <FormError error={file.error} /> : null}
-      <Request values={values} problems={problems} set={set} />
-      <Contact values={values} problems={problems} set={set} />
-      <RequestNoticeText notice={shown.notice} />
-      <Consent values={values} problems={problems} set={set} />
+      <ReadyFields>
+        <Request values={values} problems={problems} set={set} />
+        <Contact values={values} problems={problems} set={set} />
+        <RequestNoticeText notice={notice} />
+        <Consent values={values} problems={problems} set={set} />
+      </ReadyFields>
       <SubmitButton label="Enviar la solicitud" pendingLabel="Enviando…" pending={file.isPending} />
     </form>
   );

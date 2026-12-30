@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { ReadyFields } from '../../components/ready-fields';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -161,7 +162,7 @@ function ConsentBox(props: {
 
 function Honeypot(props: {
   readonly value: string;
-  readonly onChange: (value: string) => void;
+  readonly set: (patch: Partial<Values>) => void;
 }): JSX.Element {
   return (
     <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -172,7 +173,7 @@ function Honeypot(props: {
         autoComplete="off"
         value={props.value}
         onChange={(event) => {
-          props.onChange(event.target.value);
+          props.set({ website: event.target.value });
         }}
       />
     </div>
@@ -303,21 +304,18 @@ export function PublicPqrsfForm(): JSX.Element {
           Ley 1581 de 2012.
         </AlertDescription>
       </Alert>
-      <TextFields values={values} problems={problems} set={set} />
-      <RequestNoticeText notice={notice} />
-      <ConsentBox
-        checked={values.accepts}
-        problem={problems['accepts_privacy']}
-        onChange={(accepts) => {
-          set({ accepts });
-        }}
-      />
-      <Honeypot
-        value={values.website}
-        onChange={(website) => {
-          set({ website });
-        }}
-      />
+      <ReadyFields>
+        <TextFields values={values} problems={problems} set={set} />
+        <RequestNoticeText notice={notice} />
+        <ConsentBox
+          checked={values.accepts}
+          problem={problems['accepts_privacy']}
+          onChange={(accepts) => {
+            set({ accepts });
+          }}
+        />
+        <Honeypot value={values.website} set={set} />
+      </ReadyFields>
       <SubmitButton label="Radicar" pendingLabel="Enviando…" pending={file.isPending} />
     </form>
   );
