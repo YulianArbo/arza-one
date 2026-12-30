@@ -82,6 +82,9 @@ password="$(sed -n 's/^  Contraseña: //p' <<<"$credentials")"
 # Sin dominio público: Caddy usa su autoridad local en lugar de Let's Encrypt. Sin antivirus.
 sed -i 's/^CADDY_EXTRA_GLOBAL=$/CADDY_EXTRA_GLOBAL=local_certs/; s/^COMPOSE_PROFILES=.*$/COMPOSE_PROFILES=/' \
   "$BASE_DIR/.env"
+# Los equipos de GitHub traen un programa propio en 127.0.0.2:443: Caddy no puede abrir el puerto en
+# todas las direcciones y el ensayo usa solo 127.0.0.1.
+echo 'CADDY_BIND=127.0.0.1:' >>"$BASE_DIR/.env"
 grep -q "$DOMAIN" /etc/hosts || echo "127.0.0.1 $DOMAIN correo.$DOMAIN" | sudo tee -a /etc/hosts >/dev/null
 
 step "3. Despliegue de la versión buena"

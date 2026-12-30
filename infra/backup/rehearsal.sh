@@ -99,6 +99,9 @@ openssl pkcs12 -export -inkey "$seal_dir/key.pem" -in "$seal_dir/cert.pem" \
   -passout "pass:$seal_pass" -out "$seal_dir/sello.p12"
 {
   echo 'CADDY_EXTRA_GLOBAL=local_certs'
+  # Los equipos de GitHub traen un programa propio en 127.0.0.2:443: Caddy no puede abrir el puerto
+  # en todas las direcciones y el ensayo usa solo 127.0.0.1.
+  echo 'CADDY_BIND=127.0.0.1:'
   echo 'COMPOSE_PROFILES='
   echo 'SMTP_HOST=127.0.0.1'
   echo "MAIL_FROM=ARZA ONE <no-responder@$DOMAIN>"

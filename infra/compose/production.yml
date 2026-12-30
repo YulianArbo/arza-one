@@ -45,9 +45,10 @@ services:
       - ../caddy/Caddyfile.production:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    # CADDY_BIND solo lo usan los ensayos («127.0.0.1:»); en un servidor real no se define.
     ports:
-      - '80:80'
-      - '443:443'
+      - '${CADDY_BIND:-}80:80'
+      - '${CADDY_BIND:-}443:443'
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
     networks: [backend, edge]

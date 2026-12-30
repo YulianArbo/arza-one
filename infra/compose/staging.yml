@@ -39,9 +39,10 @@ services:
       - caddy-data:/data
       - caddy-config:/config
     # Los únicos puertos publicados del servidor. Solo TCP: el cortafuegos no abre UDP.
+    # CADDY_BIND solo lo usan los ensayos («127.0.0.1:»); en un servidor real no se define.
     ports:
-      - '80:80'
-      - '443:443'
+      - '${CADDY_BIND:-}80:80'
+      - '${CADDY_BIND:-}443:443'
     # Docker permite a un usuario sin privilegios abrir los puertos 80 y 443 dentro del contenedor.
     sysctls:
       net.ipv4.ip_unprivileged_port_start: 0
