@@ -91,7 +91,7 @@ function Ppe({ data }: { readonly data: MySstData }): JSX.Element {
               <HrActionButton
                 label="Confirmar recibo"
                 pendingLabel="Confirmando…"
-                ariaLabel={`Confirmar que recibió ${item.item_label}`}
+                ariaLabel={`Confirmar recibo de ${item.item_label}`}
                 run={(csrfToken) =>
                   api.post(`/v1/sst/me/ppe-deliveries/${item.id}/actions/acknowledge`, {
                     body: {},

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { chooseOption } from '../../test-support/choose-option';
 import { json, noContent, type SentRequest } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { LOCATION_ROUTES } from '../../test-support/party-fixtures';
 import { EMPLOYEE_ID } from './hr-fixtures';
 import { FILE, HR, ID, PATH, PERSONAL, saved, serve, STUDY, VERIFIER } from './record-fixtures';
@@ -153,7 +153,9 @@ it('agrega una referencia sin verificar y conserva las consultas', async () => {
   const sent = serve(HR, { references: { section: 'references', version: 1, data } });
   await openRecordTab('Referencias');
   expect(await screen.findByText(/Sin verificar/u)).toBeInTheDocument();
+  await openRow('Luz Ficticia');
   expect(screen.getByText('Llamar en la tarde')).toBeInTheDocument();
+  await openRow('Policía Nacional');
   expect(screen.getByText('Verificado el 01/12/2026')).toBeInTheDocument();
   const form = await openForm('Agregar referencia');
   await userEvent.type(form.field('Nombre de la persona'), 'Otra Ficticia');
@@ -176,6 +178,7 @@ it('registra el resultado de una referencia que ya estaba', async () => {
   const sent = serve(HR, { references: { section: 'references', version: 1, data } });
   await openRecordTab('Referencias');
   expect(await screen.findByText(/No contestó/u)).toBeInTheDocument();
+  await openRow('Luz Ficticia');
   const form = await openForm('Editar Luz Ficticia');
   await userEvent.selectOptions(form.field('Resultado'), 'confirmed');
   await form.save('referencia');
@@ -189,6 +192,7 @@ it('una consulta con anotaciones exige describirlas', async () => {
   const data = { references: [], background: [check] };
   const sent = serve(HR, { references: { section: 'references', version: 1, data } });
   await openRecordTab('Referencias');
+  await openRow('Policía Nacional');
   expect(await screen.findByText('Anotación ficticia')).toBeInTheDocument();
   const form = await openForm('Editar Policía Nacional del 01/12/2026');
   const note = form.field('Observación (obligatoria si hay anotaciones)');
@@ -239,6 +243,7 @@ it('devuelve a revisión un curso verificado y muestra sus horas', async () => {
   );
   await openRecordTab('Estudios y cursos');
   expect(await screen.findByText(/40 horas/u)).toBeInTheDocument();
+  await openRow('Técnico ficticio');
   const button = { name: 'Devolver a revisión: Técnico ficticio' };
   await userEvent.click(screen.getByRole('button', button));
   await vi.waitFor(() => {
@@ -250,13 +255,22 @@ it('edita una experiencia terminada sin soporte y la quita', async () => {
   const record = { section: 'experience', version: 1, data: [JOB], total_months: 24 };
   const sent = serve(HR, { experience: record });
   await openRecordTab('Experiencia');
-  expect(await screen.findByText('01/01/2018 a 01/01/2020')).toBeInTheDocument();
+  expect(await screen.findByText(/01\/01\/2018 a 01\/01\/2020/u)).toBeInTheDocument();
+  await openRow('Empresa ficticia');
   expect(screen.queryByRole('button', { name: /Abrir el soporte/u })).toBeNull();
   const form = await openForm('Editar Empresa ficticia');
   await userEvent.clear(form.field('Hasta (vacío si es el trabajo actual)'));
   await form.save('experiencia');
   await expectSaved(sent, { data: [{ id: ID, ends_on: null, support_file_id: null }] });
   await userEvent.click(await screen.findByRole('button', { name: 'Quitar Empresa ficticia' }));
+  // Quitar pregunta primero y nombra lo que sale; al cancelar no se guarda nada.
+  const puts = () => sent.filter(({ method }) => method === 'PUT').length;
+  const before = puts();
+  const question = await screen.findByRole('alertdialog', { name: 'Quitar Empresa ficticia' });
+  await userEvent.click(within(question).getByRole('button', { name: 'Cancelar' }));
+  expect(puts()).toBe(before);
+  await userEvent.click(screen.getByRole('button', { name: 'Quitar Empresa ficticia' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Sí, quitar' }));
   await vi.waitFor(() => {
     const last = sent.filter(({ method }) => method === 'PUT').at(-1);
     expect(last?.body).toEqual({ change: { section: 'experience', data: [] } });

@@ -21,6 +21,7 @@ export { Avatar, type AvatarProps } from './components/avatar.js';
 export { HighlightCard, type HighlightCardProps } from './components/highlight-card.js';
 export { ChangeMark, type ChangeMarkProps } from './components/change-mark.js';
 export {
+  ExpandableGroup,
   ExpandableList,
   ExpandableRow,
   type ExpandableListProps,

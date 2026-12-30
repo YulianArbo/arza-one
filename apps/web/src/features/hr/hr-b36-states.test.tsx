@@ -15,6 +15,7 @@ import {
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { downloadReport } from '../../test-support/report-export';
+import { openRow } from '../../test-support/hr-fixtures';
 import { DisciplineAdmin } from './hr-admin-discipline';
 import { OffboardingAdmin } from './hr-admin-offboarding';
 import { PayrollAdmin } from './hr-admin-payroll';
@@ -220,11 +221,12 @@ it('el retiro con activos pendientes no ofrece paz y salvo y se puede anular', a
     [`POST /v1/hr/offboardings/${OFFBOARDING.id}/actions/cancel`]: () => noContent(),
   });
   show(<OffboardingAdmin />);
+  await openRow('En curso');
   expect(await screen.findByText(/ACT-2026-0001 Portátil/u)).toBeInTheDocument();
   expect(screen.getByText(/Sin responsable · Pendiente/u)).toBeInTheDocument();
   expect(screen.getByText(/La cuenta se desactivará al terminar/u)).toBeInTheDocument();
   expect(screen.getByText(/Paz y salvo emitido el/u)).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /Emitir el paz y salvo/u })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Emitir paz y salvo/u })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Anular retiro' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.type(within(dialog).getByLabelText('Motivo'), 'Se queda');
@@ -243,6 +245,7 @@ it('decide con las faltas probadas y la suspensión', async () => {
     [`POST /v1/hr/disciplinary-cases/${heard.id}/actions/decide`]: () => noContent(),
   });
   show(<DisciplineAdmin />);
+  await openRow('DIS-2026-0002');
   expect(await screen.findByText('Abra el caso para valorar las pruebas y decidir.')).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Ver el caso DIS-2026-0002' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Decidir' }));
@@ -275,6 +278,7 @@ it('registra la diligencia con descargos escritos', async () => {
     [`POST /v1/hr/disciplinary-cases/${cited.id}/actions/hearing`]: () => noContent(),
   });
   show(<DisciplineAdmin />);
+  await openRow('DIS-2026-0002');
   await userEvent.click(await screen.findByRole('button', { name: 'Registrar diligencia' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(within(dialog).getByLabelText('Cómo se defendió'), 'written');

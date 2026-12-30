@@ -9,14 +9,15 @@ import {
   startOffboardingSchema,
   type Offboarding,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
 // Retiro y paz y salvo (B36, decisiones 9 y 10). La cuenta se desactiva sola al terminar el último
@@ -86,12 +87,13 @@ function OffboardingActions({ item }: { readonly item: Offboarding }): JSX.Eleme
   if (item.status !== 'in_progress') return null;
   const path = `/v1/hr/offboardings/${item.id}/actions`;
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {item.can_clear ? (
         <HrActionButton
           label="Emitir paz y salvo"
           pendingLabel="Emitiendo…"
-          ariaLabel={`Emitir el paz y salvo de ${item.employee.name}`}
+          variant="primary"
+          ariaLabel={`Emitir paz y salvo de ${item.employee.name}`}
           run={(csrfToken) =>
             api.post(`${path}/clear`, { body: {}, csrfToken, version: item.version })
           }
@@ -99,6 +101,7 @@ function OffboardingActions({ item }: { readonly item: Offboarding }): JSX.Eleme
       ) : null}
       <HrDialogForm
         allowed={item.account_deactivated_at === null}
+        variant="outline"
         label="Anular retiro"
         title={`Anular el retiro de ${item.employee.name}`}
         description="Solo mientras la cuenta sigue activa."
@@ -109,8 +112,30 @@ function OffboardingActions({ item }: { readonly item: Offboarding }): JSX.Eleme
         }
         submitLabel="Anular"
       />
-    </div>
+    </RowActions>
   );
+}
+
+const STATUS_TONE = { in_progress: 'warning', cleared: 'success', cancelled: 'neutral' } as const;
+
+function offboardingRow(item: Offboarding): HrRow {
+  return {
+    title: item.employee.name,
+    detail: `${OFFBOARDING_REASONS[item.reason]} · último día ${formatDate(item.last_day)}`,
+    status: (
+      <Badge tone={STATUS_TONE[item.status]}>
+        {OFFBOARDING_STATUS[item.status]}
+        {item.cleared_on === null ? null : ` el ${formatDate(item.cleared_on)}`}
+      </Badge>
+    ),
+    mark: String(item.version),
+    content: (
+      <>
+        <Checklist item={item} />
+        <OffboardingActions item={item} />
+      </>
+    ),
+  };
 }
 
 export function OffboardingAdmin(): JSX.Element {
@@ -118,32 +143,19 @@ export function OffboardingAdmin(): JSX.Element {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader title="Retiros y paz y salvo" />
-      <HrSection id="retiros" title="Retiros">
-        <StartOffboarding />
+      <HrBlock id="retiros" title="Retiros" action={<StartOffboarding />}>
         <QueryState query={query} loadingLabel="Cargando retiros">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Retiros"
               items={data}
               empty="No hay retiros registrados."
               keyOf={(item) => item.id}
-              render={(item) => (
-                <>
-                  <span>
-                    <strong>{item.employee.name}</strong> · {OFFBOARDING_REASONS[item.reason]} ·
-                    último día {formatDate(item.last_day)}
-                  </span>
-                  <span>
-                    {OFFBOARDING_STATUS[item.status]}
-                    {item.cleared_on === null ? null : ` el ${formatDate(item.cleared_on)}`}
-                  </span>
-                  <Checklist item={item} />
-                  <OffboardingActions item={item} />
-                </>
-              )}
+              rowOf={offboardingRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

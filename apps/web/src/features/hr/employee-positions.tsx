@@ -10,7 +10,7 @@ import {
   type PositionAssignment,
   type PositionReview,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
+import { Badge, Button } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -20,6 +20,7 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
+import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from './hr-block';
 import { HrForm } from './hr-form';
 import { useHrAction, useHrQuery } from './hr-queries';
 import { PositionFileRequirementsDialog } from './position-file-requirements';
@@ -36,28 +37,21 @@ function periodOf(row: PositionAssignment): string {
   return row.ends_on === null ? from : `${from} hasta el ${formatDate(row.ends_on)}`;
 }
 
-function PositionsHeading(): JSX.Element {
-  return (
-    <>
-      <h2 id="positions-title" className="text-lg font-semibold">
-        Cargos
-      </h2>
-      <p className="text-sm">
-        Del cargo principal sale el jefe inmediato que aprueba las solicitudes. Los cargos
-        adicionales no cambian quién aprueba.
-      </p>
-    </>
-  );
-}
-
 export function EmployeePositions({ record }: { readonly record: EmployeeDetail }): JSX.Element {
   const employeeId = record.employee.id;
   const query = useHrQuery(historyPath(employeeId), positionHistoryResponseSchema);
   const { can } = usePermissions();
   const manage = can('hr.employee.manage') && record.employee.status === 'active';
   return (
-    <section aria-labelledby="positions-title" className="space-y-3">
-      <PositionsHeading />
+    <HrBlock
+      id="positions"
+      title="Cargos"
+      action={<AssignPosition record={record} allowed={manage} />}
+    >
+      <HrNote>
+        Del cargo principal sale el jefe inmediato que aprueba las solicitudes. Los cargos
+        adicionales no cambian quién aprueba.
+      </HrNote>
       <QueryState query={query} loadingLabel="Cargando cargos">
         {(history) => (
           <>
@@ -69,54 +63,50 @@ export function EmployeePositions({ record }: { readonly record: EmployeeDetail 
                 allowed={manage}
               />
             )}
-            <AssignPosition record={record} allowed={manage} />
-            {history.data.length === 0 ? (
-              <p>No hay cargos registrados en el historial.</p>
-            ) : (
-              <ul className="divide-y rounded-md border">
-                {history.data.map((row) => (
-                  <PositionRow key={row.id} employeeId={employeeId} row={row} manage={manage} />
-                ))}
-              </ul>
-            )}
+            <HrRows
+              label="Cargos"
+              items={history.data}
+              empty="No hay cargos registrados en el historial."
+              keyOf={(row) => row.id}
+              rowOf={(row) => positionRow({ employeeId, row, manage })}
+            />
           </>
         )}
       </QueryState>
-    </section>
+    </HrBlock>
   );
 }
 
-function PositionRow(props: {
+function positionRow(props: {
   readonly employeeId: string;
   readonly row: PositionAssignment;
   readonly manage: boolean;
-}): JSX.Element {
-  const { row } = props;
-  return (
-    <li className="space-y-1 p-3">
-      <p>
-        <strong>{row.position.name}</strong> · {POSITION_ASSIGNMENT_KIND[row.kind]}
-        {row.current ? ' · Vigente' : null}
-      </p>
-      <p className="text-sm">{periodOf(row)}</p>
-      <p className="text-sm">Motivo: {row.reason}</p>
-      {row.end_reason === null ? null : (
-        <p className="text-sm">Motivo de terminación: {row.end_reason}</p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <EndPosition
-          employeeId={props.employeeId}
-          row={row}
-          allowed={props.manage && row.kind === 'additional' && row.ends_on === null}
-        />
-        <PositionFileRequirementsDialog
-          positionId={row.position.id}
-          positionName={row.position.name}
-          allowed={props.manage && row.current}
-        />
-      </div>
-    </li>
-  );
+}): HrRow {
+  const { row, manage } = props;
+  return {
+    title: row.position.name,
+    detail: `${POSITION_ASSIGNMENT_KIND[row.kind]} · ${periodOf(row)}`,
+    status: row.current ? <Badge tone="success">Vigente</Badge> : null,
+    mark: String(row.version),
+    content: (
+      <>
+        <p>Motivo: {row.reason}</p>
+        {row.end_reason === null ? null : <p>Motivo de terminación: {row.end_reason}</p>}
+        <RowActions>
+          <EndPosition
+            employeeId={props.employeeId}
+            row={row}
+            allowed={manage && row.kind === 'additional' && row.ends_on === null}
+          />
+          <PositionFileRequirementsDialog
+            positionId={row.position.id}
+            positionName={row.position.name}
+            allowed={manage && row.current}
+          />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function PositionReviewNotice(props: {
@@ -135,7 +125,7 @@ function PositionReviewNotice(props: {
   );
   const accountPosition = props.review.account_position?.name ?? 'sin cargo';
   return (
-    <div role="status" className="space-y-2 rounded-md border p-3">
+    <div role="status" className="flex flex-col items-start gap-3 rounded-xl border bg-card p-4">
       <p>
         Cargo por confirmar: la cuenta tenía «{accountPosition}» y la ficha «{props.current}». Rige
         el de la ficha. Confírmelo o asigne otro cargo principal.
@@ -144,6 +134,8 @@ function PositionReviewNotice(props: {
         <Button
           type="button"
           variant="outline"
+          pending={confirm.pending}
+          failed={confirm.error !== null}
           disabled={confirm.pending}
           onClick={() => {
             confirm.execute(undefined);

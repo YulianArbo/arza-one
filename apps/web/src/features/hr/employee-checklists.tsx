@@ -6,7 +6,7 @@ import {
   type EmployeeDetail,
   type OnboardingTask,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
+import { Badge, Button } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -15,6 +15,7 @@ import { FormError } from '../access/form-alert';
 import { bogotaToday } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import type { HrAttachment } from './hr-attachment';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
 import { HrForm } from './hr-form';
 import { useHrAction } from './hr-queries';
 
@@ -95,6 +96,8 @@ function OpenTaskSupport({ task }: { readonly task: OnboardingTask }): JSX.Eleme
         size="sm"
         variant="outline"
         aria-label={`Abrir soporte de ${task.title}`}
+        pending={open.pending}
+        failed={open.error !== null}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
@@ -108,25 +111,30 @@ function OpenTaskSupport({ task }: { readonly task: OnboardingTask }): JSX.Eleme
   );
 }
 
-function TaskItem(props: {
-  readonly task: OnboardingTask;
-  readonly allowed: boolean;
-}): JSX.Element {
-  const { task } = props;
-  return (
-    <li className="flex flex-col items-start gap-2 p-3">
-      <strong>{task.title}</strong>
-      <p className="text-sm">
+function taskRow(task: OnboardingTask, allowed: boolean): HrRow {
+  const pending = task.done_on === null;
+  const acts = allowed && (pending || task.has_support);
+  return {
+    title: task.title,
+    detail: [
+      ...(task.responsible === null ? [] : [`Responsable: ${task.responsible.name}`]),
+      ...(pending && task.support_required ? ['Se completa con soporte'] : []),
+    ].join(' · '),
+    status: (
+      <Badge tone={pending ? 'warning' : 'success'}>
         {task.done_on === null
           ? `Pendiente · vence ${formatDate(task.due_on)}`
           : `Realizada el ${formatDate(task.done_on)}`}
-        {task.responsible === null ? null : ` · Responsable: ${task.responsible.name}`}
-        {task.done_on === null && task.support_required ? ' · Se completa con soporte' : null}
-      </p>
-      {task.has_support && props.allowed ? <OpenTaskSupport task={task} /> : null}
-      <CompleteTask task={task} allowed={props.allowed} />
-    </li>
-  );
+      </Badge>
+    ),
+    mark: String(task.version),
+    content: acts ? (
+      <RowActions>
+        {task.has_support ? <OpenTaskSupport task={task} /> : null}
+        <CompleteTask task={task} allowed={allowed} />
+      </RowActions>
+    ) : null,
+  };
 }
 
 export function OnboardingSection(props: {
@@ -135,15 +143,14 @@ export function OnboardingSection(props: {
 }): JSX.Element | null {
   if (props.record.onboarding.length === 0) return null;
   return (
-    <section aria-labelledby="onboarding-title" className="space-y-3">
-      <h2 id="onboarding-title" className="text-lg font-semibold">
-        Inducción
-      </h2>
-      <ul className="divide-y rounded-md border">
-        {props.record.onboarding.map((task) => (
-          <TaskItem key={task.id} task={task} allowed={props.allowed} />
-        ))}
-      </ul>
-    </section>
+    <HrBlock id="onboarding" title="Inducción">
+      <HrRows
+        label="Inducción"
+        items={props.record.onboarding}
+        empty="No hay tareas de inducción."
+        keyOf={(task) => task.id}
+        rowOf={(task) => taskRow(task, props.allowed)}
+      />
+    </HrBlock>
   );
 }

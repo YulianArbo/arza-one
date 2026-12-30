@@ -8,7 +8,7 @@ import {
   type EmployeeChangeList,
   type RequestedValue,
 } from '@arza/contracts';
-import { Button, HighlightCard } from '@arza/ui';
+import { Badge, Button, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -17,7 +17,8 @@ import { QueryState } from '../administration/query-state';
 import { useCatalog } from '../organization/queries';
 import { ACCOUNT_TYPE_LABELS } from '../parties/labels';
 import { RequestChanges } from './employee-change-requests';
-import { HrDialogForm, HrList } from './hr-dialog';
+import { HrRows, RowActions, type HrRow } from './hr-block';
+import { HrDialogForm } from './hr-dialog';
 import { useHrAction, useHrQuery } from './hr-queries';
 
 const STATUS = { requested: 'Radicada', resolved: 'Resuelta', rejected: 'Rechazada' } as const;
@@ -111,6 +112,8 @@ function OpenSupport(props: { readonly path: string; readonly change: Change }):
         size="sm"
         variant="outline"
         aria-label={`Abrir soporte del cambio de ${label.toLowerCase()}`}
+        pending={open.pending}
+        failed={open.error !== null}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
@@ -124,30 +127,39 @@ function OpenSupport(props: { readonly path: string; readonly change: Change }):
   );
 }
 
-function ChangeItem(props: {
+interface ChangeProps {
   readonly path: string;
   readonly change: Change;
   readonly own: boolean;
-}): JSX.Element {
-  const { change, own } = props;
-  const open = change.status === 'requested';
+}
+
+function ChangeContent({ path, change, own }: ChangeProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-2">
-      <p className="font-medium">
-        {EMPLOYEE_CHANGE_FIELDS[change.field]} · {STATUS[change.status]}
-      </p>
+    <>
       {change.requested_value === null ? null : <RequestedLine value={change.requested_value} />}
       <p>{change.reason}</p>
       {change.applied_at === null ? null : <p>{appliedNote(change)}</p>}
       {change.response === null ? null : <p>Respuesta de Talento Humano: {change.response}</p>}
-      {own || !open ? null : (
-        <div className="flex flex-wrap gap-2">
-          {change.has_support ? <OpenSupport path={props.path} change={change} /> : null}
-          <DecideChange path={props.path} change={change} />
-        </div>
+      {own || change.status !== 'requested' ? null : (
+        <RowActions>
+          {change.has_support ? <OpenSupport path={path} change={change} /> : null}
+          <DecideChange path={path} change={change} />
+        </RowActions>
       )}
-    </div>
+    </>
   );
+}
+
+const STATUS_TONE = { requested: 'warning', resolved: 'success', rejected: 'destructive' } as const;
+
+function changeRow(props: ChangeProps): HrRow {
+  const { change } = props;
+  return {
+    title: EMPLOYEE_CHANGE_FIELDS[change.field],
+    status: <Badge tone={STATUS_TONE[change.status]}>{STATUS[change.status]}</Badge>,
+    mark: change.status,
+    content: <ChangeContent {...props} />,
+  };
 }
 
 export function EmployeeChanges({ employeeId }: { readonly employeeId?: string }): JSX.Element {
@@ -159,11 +171,12 @@ export function EmployeeChanges({ employeeId }: { readonly employeeId?: string }
       {own ? <RequestChanges path={path} /> : null}
       <QueryState query={query} loadingLabel="Cargando las solicitudes de cambio">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Solicitudes de cambios protegidos"
             items={data}
             empty="Todavía no hay solicitudes de cambio."
             keyOf={(change) => change.id}
-            render={(change) => <ChangeItem path={path} change={change} own={own} />}
+            rowOf={(change) => changeRow({ path, change, own })}
           />
         )}
       </QueryState>

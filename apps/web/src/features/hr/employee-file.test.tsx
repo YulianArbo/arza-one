@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -170,9 +170,14 @@ it('muestra quién verificó el expediente y conserva las versiones retiradas', 
   await show();
 
   expect(await screen.findByText(/Última verificación: Líder de Talento/)).toBeInTheDocument();
+  await openRow(RUT);
   expect(screen.getByText('Definido en el cargo: No factura')).toBeInTheDocument();
-  expect(screen.getByText('Observación: Documento validado')).toBeInTheDocument();
+  await openRow('Matrícula profesional');
   expect(screen.getByText('Rechazado: Soporte ilegible')).toBeInTheDocument();
+  // Una sola fila abierta a la vez en toda la historia laboral, aunque sean varias listas.
+  expect(screen.queryByText('Definido en el cargo: No factura')).toBeNull();
+  await openRow(RESUME);
+  expect(screen.getByText('Observación: Documento validado')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: `Retirar el soporte de ${RESUME}` })).toBeNull();
   await userEvent.click(
     screen.getByRole('button', { name: `Historial de versiones de ${RESUME}` }),
@@ -186,6 +191,7 @@ it('muestra quién verificó el expediente y conserva las versiones retiradas', 
     expect(open).toHaveBeenCalledWith('http://api.test/historico', '_self');
   });
   await userEvent.keyboard('{Escape}');
+  await openRow(RUT);
   await userEvent.click(screen.getByRole('button', { name: `Historial de versiones de ${RUT}` }));
   expect(await screen.findByText('Este ítem todavía no tiene soportes.')).toBeInTheDocument();
 });
@@ -200,6 +206,7 @@ it('exige un archivo disponible y adjunta el soporte con su observación', async
     [`POST ${PATH}/file/rut/supports`]: () => noContent(),
   });
   await show();
+  await openRow(RUT);
   await userEvent.click(
     await screen.findByRole('button', { name: `Adjuntar el soporte de ${RUT}` }),
   );
@@ -237,6 +244,7 @@ it('permite retirar un soporte vigente solo mediante su acción versionada', asy
     [`POST ${PATH}/file/resume/actions/withdraw`]: () => noContent(),
   });
   await show();
+  await openRow(RESUME);
   expect(
     await screen.findByRole('button', { name: `Reemplazar el soporte de ${RESUME}` }),
   ).toBeInTheDocument();

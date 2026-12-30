@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -111,6 +111,7 @@ it('muestra el historial y asigna un cargo con la versión de la ficha', async (
   });
   await show();
   expect(await screen.findByText('Brigadista')).toBeInTheDocument();
+  await openRow('Brigadista');
   expect(screen.getByText(/Motivo: Brigada de emergencias/)).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Asignar cargo' }));
   await userEvent.selectOptions(await screen.findByLabelText('Cargo'), OTHER_POSITION);
@@ -136,6 +137,7 @@ it('termina un cargo adicional y confirma el cargo que dejó la migración', asy
   await vi.waitFor(() => {
     expect(sentTo(sent, '/position-review/actions/confirm')?.headers['If-Match']).toBe('"1"');
   });
+  await openRow('Brigadista');
   await userEvent.click(screen.getByRole('button', { name: 'Terminar cargo' }));
   await userEvent.type(await screen.findByLabelText('Motivo'), 'Fin de la brigada');
   await userEvent.click(screen.getByRole('button', { name: 'Terminar cargo' }));
@@ -149,6 +151,7 @@ it('quien solo consulta ve los cargos sin acciones', async () => {
   await show();
   expect(await screen.findByText('Brigadista')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Asignar cargo' })).toBeNull();
+  await openRow('Brigadista');
   expect(screen.queryByRole('button', { name: 'Terminar cargo' })).toBeNull();
 });
 
@@ -186,6 +189,7 @@ it('define los soportes del cargo y exige justificar lo que no aplica', async ()
     'GET /v1/catalogs/hr_file_extra_items': () => json(EXTRAS),
   });
   await show();
+  await openRow('Brigadista');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Soportes del expediente del cargo Brigadista' }),
   );
@@ -212,7 +216,7 @@ it('indica la sede de trabajo con la versión de la ficha', async () => {
     [`PUT ${PATH}/site`]: () => noContent(),
   });
   await show();
-  expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
+  expect(await screen.findByText('Sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
   await userEvent.click(await screen.findByRole('button', { name: 'Cambiar sede' }));
   await userEvent.selectOptions(await screen.findByLabelText('Sede'), siteId);
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
@@ -226,7 +230,7 @@ it('indica la sede de trabajo con la versión de la ficha', async () => {
 it('quien solo consulta ve la sede pero no la cambia', async () => {
   serve(['hr.employee.read'], history());
   await show();
-  expect(await screen.findByText('sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
+  expect(await screen.findByText('Sin indicar (le aplican todas las sedes)')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Cambiar sede' })).not.toBeInTheDocument();
 });
 

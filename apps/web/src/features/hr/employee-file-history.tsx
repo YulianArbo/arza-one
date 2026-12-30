@@ -43,6 +43,8 @@ function OpenVersion(props: {
         size="sm"
         variant="outline"
         aria-label={`Abrir ${props.support.file_name}`}
+        pending={open.pending}
+        failed={open.error !== null}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
@@ -95,7 +97,7 @@ function VersionList(props: {
         data.length === 0 ? (
           <p>Este ítem todavía no tiene soportes.</p>
         ) : (
-          <ul className="divide-y rounded-md border">
+          <ul className="divide-y rounded-xl border">
             {data.map((support) => (
               <VersionRow key={support.id} employeeId={props.employeeId} support={support} />
             ))}

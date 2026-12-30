@@ -21,14 +21,8 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import {
-  HrActionButton,
-  HrDialogForm,
-  HrList,
-  HrSection,
-  optionsOf,
-  orNull,
-} from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { useSstEmployees } from './sst-options';
 import { PositionPpeSection } from './sst-position-ppe';
@@ -47,7 +41,7 @@ function RestrictionsButton(props: {
     <HrActionButton
       label="Ver restricciones"
       pendingLabel="Abriendo…"
-      ariaLabel={`Ver las restricciones de ${props.exam.employee.name}`}
+      ariaLabel={`Ver restricciones de ${props.exam.employee.name}`}
       run={async (csrfToken) => {
         const path = `/v1/sst/medical-exams/${props.exam.id}/read`;
         props.onRead(await api.post(path, { body: {}, csrfToken, schema: medicalExamSchema }));
@@ -56,25 +50,38 @@ function RestrictionsButton(props: {
   );
 }
 
-function ExamRow({ exam }: { readonly exam: MedicalExamSummary }): JSX.Element {
+function ExamRestrictions({ exam }: { readonly exam: MedicalExamSummary }): JSX.Element {
   const [detail, setDetail] = useState<MedicalExam | null>(null);
   return (
     <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{exam.employee.name}</strong> · {EXAM_KINDS[exam.kind]} del{' '}
-          {formatDate(exam.exam_date)} · {APTITUDE_CONCEPTS[exam.concept]}
-        </span>
-        <span>
-          {exam.provider}
-          {exam.next_due_on === null ? null : ` · próxima ${formatDate(exam.next_due_on)}`}{' '}
-          {exam.due_soon ? <Badge tone="warning">Vence pronto</Badge> : null}
-        </span>
-        {detail === null ? null : <span>Restricciones: {detail.restrictions ?? 'Ninguna'}</span>}
-      </span>
-      {exam.has_restrictions ? <RestrictionsButton exam={exam} onRead={setDetail} /> : null}
+      {detail === null ? null : <p>Restricciones: {detail.restrictions ?? 'Ninguna'}</p>}
+      <RowActions>
+        <RestrictionsButton exam={exam} onRead={setDetail} />
+      </RowActions>
     </>
   );
+}
+
+const CONCEPT_TONE = {
+  fit: 'success',
+  fit_with_restrictions: 'warning',
+  deferred: 'info',
+  unfit: 'destructive',
+} as const;
+
+function examRow(exam: MedicalExamSummary): HrRow {
+  const next = exam.next_due_on === null ? '' : ` · próxima ${formatDate(exam.next_due_on)}`;
+  return {
+    title: exam.employee.name,
+    detail: `${EXAM_KINDS[exam.kind]} del ${formatDate(exam.exam_date)} · ${exam.provider}${next}`,
+    status: (
+      <span className="flex flex-wrap gap-2">
+        {exam.due_soon ? <Badge tone="warning">Vence pronto</Badge> : null}
+        <Badge tone={CONCEPT_TONE[exam.concept]}>{APTITUDE_CONCEPTS[exam.concept]}</Badge>
+      </span>
+    ),
+    content: exam.has_restrictions ? <ExamRestrictions exam={exam} /> : null,
+  };
 }
 
 const EXAM_FIELDS = [
@@ -122,19 +129,19 @@ function Exams(): JSX.Element {
   const query = useSstQuery('/v1/sst/medical-exams', medicalExamListResponseSchema, reads);
   if (!reads) return <p>Los conceptos de aptitud solo los ve SST.</p>;
   return (
-    <HrSection id="examenes" title="Evaluaciones médicas ocupacionales">
-      <NewExam />
+    <HrBlock id="examenes" title="Evaluaciones médicas ocupacionales" action={<NewExam />}>
       <QueryState query={query} loadingLabel="Cargando evaluaciones">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Evaluaciones médicas ocupacionales"
             items={data}
             empty="No hay evaluaciones registradas."
             keyOf={(item) => item.id}
-            render={(item) => <ExamRow exam={item} />}
+            rowOf={examRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
@@ -152,6 +159,7 @@ function NewDelivery({ allowed }: { readonly allowed: boolean }): JSX.Element | 
   return (
     <HrDialogForm
       allowed={allowed}
+      variant="outline"
       label="Registrar entrega"
       title="Registrar la entrega de un elemento"
       description="El colaborador confirmará el recibo desde Mi espacio."
@@ -181,39 +189,40 @@ function NewDelivery({ allowed }: { readonly allowed: boolean }): JSX.Element | 
   );
 }
 
-function DeliveryRow({ item }: { readonly item: PpeDelivery }): JSX.Element {
-  return (
-    <>
-      <span>
-        <strong>{item.employee.name}</strong> · {item.item_label} × {String(item.quantity)} ·{' '}
-        {formatDate(item.delivered_on)}
-      </span>
-      {item.acknowledged_at === null ? (
+function deliveryRow(item: PpeDelivery): HrRow {
+  return {
+    title: item.employee.name,
+    detail: `${item.item_label} × ${String(item.quantity)} · ${formatDate(item.delivered_on)}`,
+    status:
+      item.acknowledged_at === null ? (
         <Badge tone="warning">Sin confirmar</Badge>
       ) : (
         <Badge tone="success">Recibido</Badge>
-      )}
-    </>
-  );
+      ),
+  };
 }
 
 function Ppe(): JSX.Element {
   const { canAll } = usePermissions();
   const query = useSstQuery('/v1/sst/ppe-deliveries', ppeDeliveryListResponseSchema);
   return (
-    <HrSection id="epp" title="Entrega de elementos de protección">
-      <NewDelivery allowed={canAll('sst.ppe.manage')} />
+    <HrBlock
+      id="epp"
+      title="Entrega de elementos de protección"
+      action={<NewDelivery allowed={canAll('sst.ppe.manage')} />}
+    >
       <QueryState query={query} loadingLabel="Cargando entregas">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Entrega de elementos de protección"
             items={data}
             empty="No hay entregas registradas."
             keyOf={(item) => item.id}
-            render={(item) => <DeliveryRow item={item} />}
+            rowOf={deliveryRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

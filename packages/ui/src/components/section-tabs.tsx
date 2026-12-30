@@ -49,7 +49,7 @@ function PendingCount({ count }: { readonly count: number }): JSX.Element | null
   if (count <= 0) return null;
   return (
     <span className="arza-badge ml-2 inline-flex min-w-5 justify-center rounded-full bg-warning/12 px-1.5 text-xs leading-5 text-warning">
-      <span className="sr-only">{` (faltan ${String(count)})`}</span>
+      <span className="sr-only">{` (${count === 1 ? 'falta' : 'faltan'} ${String(count)})`}</span>
       <span aria-hidden="true">{count}</span>
     </span>
   );

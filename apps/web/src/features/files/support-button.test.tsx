@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Screen } from '../../test-support/core-fixtures';
 import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { FinanceInvoicesPanel } from '../finance/invoices-panel';
 import { DisciplineAdmin } from '../hr/hr-admin-discipline';
 import { PLANNED, UNSAFE } from '../sst/sst-fixtures';
@@ -212,6 +213,7 @@ it('abre la citación y las pruebas de un proceso disciplinario', async () => {
     'documents/citation': link('citacion'),
     [`evidence/${OTHER_ID}`]: link('prueba'),
   });
+  await openRow('DIS-2026-0001');
   await click('Ver el caso DIS-2026-0001');
   await click('Abrir citación: DIS-2026-0001');
   await expectOpened('citacion');
@@ -235,6 +237,7 @@ it('abre el acta y la decisión de un proceso cerrado', async () => {
     'documents/hearing_record': link('acta'),
     'documents/decision': link('decision'),
   });
+  await openRow('DIS-2026-0002');
   await click('Ver el caso DIS-2026-0002');
   await click('Abrir acta de la diligencia: DIS-2026-0002');
   await expectOpened('acta');
@@ -257,16 +260,19 @@ const SST_ROUTES = {
 
 it('la foto de un incidente la abre quien investiga', async () => {
   show(<SstIncidents />, ['sst.read', 'sst.incident.investigate'], SST_ROUTES);
-  await click(`Ver el detalle de ${PLANNED.code}`);
+  await openRow(PLANNED.code);
+  await click(`Ver detalle de ${PLANNED.code}`);
   await click(`Abrir foto: ${PLANNED.code}`);
   await expectOpened('accidente');
 });
 
 it('quien solo lee SST abre la foto del reporte, pero no la del incidente', async () => {
   show(<SstIncidents />, ['sst.read'], SST_ROUTES);
-  await click(`Ver el detalle de ${PLANNED.code}`);
+  await openRow(PLANNED.code);
+  await click(`Ver detalle de ${PLANNED.code}`);
   expect(await screen.findByText(/Qué pasó/u)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: `Abrir foto: ${PLANNED.code}` })).toBeNull();
+  await openRow(UNSAFE.code);
   await click(`Abrir foto: ${UNSAFE.code}`);
   await expectOpened('reporte');
 });

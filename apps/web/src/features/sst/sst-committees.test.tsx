@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ANA, COMPLAINT, LUIS, MY_SST, SST_ID } from './sst-fixtures';
 import { SstCommittees } from './sst-committees';
 import { SstHome } from './sst-home';
@@ -71,10 +72,11 @@ const OUTSIDER = { ...ROUTES, 'GET /v1/sst/me': () => json({ ...MY_SST, committe
 it('el integrante de Convivencia ve las actas y tramita las quejas', async () => {
   const sent = serveSst(ROUTES, SST);
   show(<SstCommittees />);
-  const minutes = 'Ver las actas de Comité de Convivencia Laboral';
+  const minutes = 'Ver actas de Comité de Convivencia Laboral';
   await userEvent.click(await screen.findByRole('button', { name: minutes }));
   expect(await screen.findByText(/Se revisó un caso/u)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Ver las quejas de convivencia' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Ver quejas de convivencia' }));
+  await openRow('CCL-2026-0001');
   expect(await screen.findByText('Me gritan en las reuniones.')).toBeInTheDocument();
   const dialog = await openDialog('Tramitar');
   await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'in_review');
@@ -90,6 +92,7 @@ it('SST no ve lo de Convivencia si no lo integra y termina un periodo', async ()
   expect(await screen.findByText(/solo las ven los integrantes vigentes/u)).toBeInTheDocument();
   expect(screen.queryByText('Quejas de convivencia')).not.toBeInTheDocument();
   expect(await screen.findByText('Ana Prueba')).toBeInTheDocument();
+  await openRow('Ana Prueba');
   const dialog = await openDialog('Terminar periodo');
   await userEvent.type(within(dialog).getByLabelText('Último día'), '2026-12-31');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Terminar' }));

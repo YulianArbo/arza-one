@@ -10,7 +10,7 @@ import {
   show,
 } from '../../test-support/discipline-followup-fixtures';
 import { SESSION, json, noContent } from '../../test-support/fake-api';
-import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
+import { pickEmployee, searchRoute, openRow } from '../../test-support/hr-fixtures';
 import { AppealsAdmin } from './discipline-appeals';
 import { MemoAdmin } from './hr-admin-memos';
 import { B36_ID, disciplinaryCaseOf } from './hr-b36-fixtures';
@@ -87,15 +87,16 @@ it('con la impugnación en curso la suspensión queda en espera; luego ve la res
   expect(screen.queryByRole('button', { name: 'Impugnar la decisión' })).toBeNull();
 });
 
+const appealed = {
+  ...DECIDED,
+  appeal_status: 'pending' as const,
+  appeal: 'No se valoró.',
+  appealed_on: '2026-12-11',
+  appealed_decision: 'suspension' as const,
+  appealed_suspension_days: 3,
+};
+
 it('la Dirección abre el caso impugnado y lo resuelve con una sanción más leve', async () => {
-  const appealed = {
-    ...DECIDED,
-    appeal_status: 'pending' as const,
-    appeal: 'No se valoró.',
-    appealed_on: '2026-12-11',
-    appealed_decision: 'suspension' as const,
-    appealed_suspension_days: 3,
-  };
   const path = `/v1/hr/disciplinary-appeals/${DECIDED.id}`;
   const sent = serve(['hr.disciplinary.review'], {
     'GET /v1/hr/disciplinary-appeals': () => json({ data: [appealed] }),
@@ -104,6 +105,7 @@ it('la Dirección abre el caso impugnado y lo resuelve con una sanción más lev
   });
   show(<AppealsAdmin />);
   expect(await screen.findByText(/Impugnada: pendiente de respuesta/u)).toBeVisible();
+  await openRow('DIS-2026-0001');
   await userEvent.click(screen.getByRole('button', { name: 'Ver el caso DIS-2026-0001' }));
   expect(await screen.findByText('Argumentos: No se valoró.')).toBeVisible();
   expect(screen.getByText(/impugnada el 11\/12\/2026: Suspensión \(3 días\)/u)).toBeVisible();

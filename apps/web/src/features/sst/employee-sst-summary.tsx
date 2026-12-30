@@ -12,7 +12,8 @@ import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { HrActionButton, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrNote } from '../hr/hr-block';
+import { HrActionButton } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { PpeStatusList, RiskList } from './my-sst-position';
 
@@ -38,7 +39,7 @@ function MedicalStatus({ medical }: { readonly medical: SstMedicalStatus | null 
   if (medical === null) return <p>Aún no hay evaluaciones médicas registradas.</p>;
   return (
     <div className="flex flex-col gap-1">
-      <p>
+      <p className="font-semibold">
         {EXAM_KINDS[medical.kind]} · {medical.provider}
       </p>
       <p>{nextExamText(medical)}</p>
@@ -54,21 +55,27 @@ function MedicalStatus({ medical }: { readonly medical: SstMedicalStatus | null 
 
 function SummaryView({ summary }: { readonly summary: SstEmployeeSummary }): JSX.Element {
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="font-semibold">Peligros de los cargos de la persona</h3>
+    <div className="arza-reveal flex flex-col gap-4">
+      <h3 className="text-base font-semibold">Peligros de los cargos de la persona</h3>
       <RiskList
         items={summary.risks}
         empty="No hay peligros registrados para los cargos y la sede de la persona."
       />
-      <h3 className="font-semibold">Elementos de protección</h3>
+      <h3 className="text-base font-semibold">Elementos de protección</h3>
       <PpeStatusList
         items={summary.ppe}
         empty="Los cargos de la persona no tienen elementos de protección definidos."
       />
-      <h3 className="font-semibold">Inducción en SST</h3>
-      <p>{inductionText(summary.induction)}</p>
-      <h3 className="font-semibold">Evaluación médica</h3>
-      <MedicalStatus medical={summary.medical} />
+      <div className="grid gap-4 md:grid-cols-2">
+        <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 sm:p-6">
+          <h3 className="text-base font-semibold">Inducción en SST</h3>
+          <p>{inductionText(summary.induction)}</p>
+        </div>
+        <div className="flex flex-col gap-2 rounded-xl border bg-card p-4 sm:p-6">
+          <h3 className="text-base font-semibold">Evaluación médica</h3>
+          <MedicalStatus medical={summary.medical} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -84,15 +91,16 @@ export function EmployeeSstSummary({
   if (!can('sst.read')) return null;
   const medical = can('sst.medical.read');
   return (
-    <HrSection id="resumen-sst" title="Seguridad y salud en el trabajo">
-      <p className="text-muted-foreground">
+    <HrBlock id="resumen-sst" title="Seguridad y salud en el trabajo">
+      <HrNote>
         {medical
           ? 'Incluye el concepto de aptitud: la consulta queda registrada.'
           : 'Sin el concepto de aptitud ni las restricciones.'}
-      </p>
+      </HrNote>
       <HrActionButton
         label="Ver resumen de SST"
         pendingLabel="Abriendo…"
+        variant="primary"
         run={async (csrfToken) => {
           const result = await api.post(`/v1/sst/employees/${employeeId}/summary`, {
             body: {},
@@ -103,6 +111,6 @@ export function EmployeeSstSummary({
         }}
       />
       {summary === null ? null : <SummaryView summary={summary} />}
-    </HrSection>
+    </HrBlock>
   );
 }

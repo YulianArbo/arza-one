@@ -12,7 +12,8 @@ import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
-import { HrList, HrSection } from '../hr/hr-dialog';
+import { HrRows } from '../hr/hr-block';
+import { HrSection } from '../hr/hr-dialog';
 
 // Lo que le corresponde a la persona por sus cargos (B51, E7, decisión 60): los elementos de
 // protección con su estado y los peligros de sus cargos en su sede, con su nivel de riesgo. Las
@@ -32,21 +33,16 @@ export function PpeStatusList(props: {
   readonly empty: string;
 }): JSX.Element {
   return (
-    <HrList
+    <HrRows
+      label="Elementos de protección"
       items={props.items}
       empty={props.empty}
       keyOf={(item) => item.item}
-      render={(item) => (
-        <>
-          <span className="flex flex-col">
-            <strong>
-              {item.item_label} × {String(item.quantity)}
-            </strong>
-            <span className="text-muted-foreground">{ppeDetail(item)}</span>
-          </span>
-          <Badge tone={STATE_TONE[item.state]}>{PPE_STATES[item.state]}</Badge>
-        </>
-      )}
+      rowOf={(item) => ({
+        title: `${item.item_label} × ${String(item.quantity)}`,
+        detail: ppeDetail(item),
+        status: <Badge tone={STATE_TONE[item.state]}>{PPE_STATES[item.state]}</Badge>,
+      })}
     />
   );
 }
@@ -56,28 +52,22 @@ export function RiskList(props: {
   readonly empty: string;
 }): JSX.Element {
   return (
-    <HrList
+    <HrRows
+      label="Peligros"
       items={props.items}
       empty={props.empty}
       keyOf={(item) => item.id}
-      render={(item) => (
-        <>
-          <span className="flex flex-col">
-            <strong>
-              {item.activity} · {HAZARD_CLASSES[item.hazard_class]}
-            </strong>
-            <span className="text-muted-foreground">
-              {item.hazard} · efectos: {item.effects}
-            </span>
-            {item.existing_controls === null ? null : (
-              <span>Controles: {item.existing_controls}</span>
-            )}
-          </span>
+      rowOf={(item) => ({
+        title: `${item.activity} · ${HAZARD_CLASSES[item.hazard_class]}`,
+        detail: `${item.hazard} · efectos: ${item.effects}`,
+        status: (
           <Badge tone={LEVEL_TONE[item.risk_level]}>
             Nivel {item.risk_level} · {HAZARD_RISK_ACCEPTABILITY[item.risk_level]}
           </Badge>
-        </>
-      )}
+        ),
+        content:
+          item.existing_controls === null ? null : <p>Controles: {item.existing_controls}</p>,
+      })}
     />
   );
 }

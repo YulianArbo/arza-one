@@ -16,7 +16,8 @@ import { useState, type JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrActionButton, HrDialogForm, HrList, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { usePositions, useSstEmployees } from './sst-options';
 import { SST_KEY, useSstQuery } from './sst-queries';
@@ -40,6 +41,7 @@ function NewNeed(props: { readonly items: readonly { value: string; label: strin
   return (
     <HrDialogForm
       allowed={allowed}
+      variant="outline"
       label="Agregar elemento a un cargo"
       title="Agregar un elemento de protección a un cargo"
       description="Indique cada cuántos meses se renueva; déjelo vacío si no se renueva."
@@ -70,6 +72,7 @@ function EditNeed({ need }: { readonly need: PositionPpe }): JSX.Element | null 
   return (
     <HrDialogForm
       allowed={canAll('sst.ppe.manage')}
+      variant="outline"
       label="Cambiar"
       ariaLabel={`Cambiar ${need.item_label} del cargo ${need.position.name}`}
       title={`${need.item_label} · ${need.position.name}`}
@@ -97,49 +100,46 @@ function EditNeed({ need }: { readonly need: PositionPpe }): JSX.Element | null 
   );
 }
 
-function NeedRow({ need }: { readonly need: PositionPpe }): JSX.Element {
+function RemoveNeed({ need }: { readonly need: PositionPpe }): JSX.Element {
   const api = useApiClient();
-  const { canAll } = usePermissions();
-  const renewal =
-    need.renewal_months === null ? 'no se renueva' : `cada ${String(need.renewal_months)} meses`;
   return (
-    <>
-      <span>
-        <strong>{need.position.name}</strong> · {need.item_label} × {String(need.quantity)} ·{' '}
-        {renewal}
-      </span>
-      <span className="flex gap-2">
-        <EditNeed need={need} />
-        {canAll('sst.ppe.manage') ? (
-          <HrActionButton
-            label="Quitar"
-            pendingLabel="Quitando…"
-            ariaLabel={`Quitar ${need.item_label} del cargo ${need.position.name}`}
-            run={(csrfToken) =>
-              api.delete(`/v1/sst/position-ppe/${need.id}`, { csrfToken, version: need.version })
-            }
-            refresh={REFRESH}
-          />
-        ) : null}
-      </span>
-    </>
+    <HrActionButton
+      label="Quitar"
+      pendingLabel="Quitando…"
+      ariaLabel={`Quitar ${need.item_label} del cargo ${need.position.name}`}
+      run={(csrfToken) =>
+        api.delete(`/v1/sst/position-ppe/${need.id}`, { csrfToken, version: need.version })
+      }
+      refresh={REFRESH}
+    />
   );
 }
 
-function StatusRow({ item }: { readonly item: PpeStatus }): JSX.Element {
-  const last =
-    item.last_delivered_on === null
-      ? ''
-      : ` · última entrega ${formatDate(item.last_delivered_on)}`;
-  return (
-    <>
-      <span>
-        {item.item_label} × {String(item.quantity)}
-        {last}
-      </span>
-      <Badge tone={STATE_TONE[item.state]}>{PPE_STATES[item.state]}</Badge>
-    </>
-  );
+function needRow(need: PositionPpe, manages: boolean): HrRow {
+  const renewal =
+    need.renewal_months === null ? 'no se renueva' : `cada ${String(need.renewal_months)} meses`;
+  return {
+    title: need.position.name,
+    detail: `${need.item_label} × ${String(need.quantity)} · ${renewal}`,
+    mark: String(need.version),
+    content: manages ? (
+      <RowActions>
+        <EditNeed need={need} />
+        <RemoveNeed need={need} />
+      </RowActions>
+    ) : null,
+  };
+}
+
+function statusRow(item: PpeStatus): HrRow {
+  return {
+    title: `${item.item_label} × ${String(item.quantity)}`,
+    detail:
+      item.last_delivered_on === null
+        ? null
+        : `Última entrega ${formatDate(item.last_delivered_on)}`,
+    status: <Badge tone={STATE_TONE[item.state]}>{PPE_STATES[item.state]}</Badge>,
+  };
 }
 
 function EmployeeStatus(): JSX.Element {
@@ -165,11 +165,12 @@ function EmployeeStatus(): JSX.Element {
       {employee === '' ? null : (
         <QueryState query={query} loadingLabel="Consultando el estado">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Elementos del colaborador"
               items={data}
               empty="Sus cargos no tienen elementos de protección definidos."
               keyOf={(item) => item.item}
-              render={(item) => <StatusRow item={item} />}
+              rowOf={statusRow}
             />
           )}
         </QueryState>
@@ -181,21 +182,26 @@ function EmployeeStatus(): JSX.Element {
 export function PositionPpeSection(props: {
   readonly items: readonly { value: string; label: string }[];
 }): JSX.Element {
+  const manages = usePermissions().canAll('sst.ppe.manage');
   const query = useSstQuery('/v1/sst/position-ppe', positionPpeListResponseSchema);
   return (
-    <HrSection id="epp-cargo" title="Elementos de protección por cargo">
-      <NewNeed items={props.items} />
+    <HrBlock
+      id="epp-cargo"
+      title="Elementos de protección por cargo"
+      action={<NewNeed items={props.items} />}
+    >
       <QueryState query={query} loadingLabel="Cargando el EPP por cargo">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Elementos de protección por cargo"
             items={data}
             empty="Aún no hay elementos definidos por cargo."
             keyOf={(need) => need.id}
-            render={(need) => <NeedRow need={need} />}
+            rowOf={(need) => needRow(need, manages)}
           />
         )}
       </QueryState>
       <EmployeeStatus />
-    </HrSection>
+    </HrBlock>
   );
 }

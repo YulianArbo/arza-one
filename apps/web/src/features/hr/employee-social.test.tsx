@@ -102,9 +102,15 @@ it('explica el régimen especial, el pensionado, lo que no aplica y la clase de 
   expect(screen.getByText('Pensionado: no cotiza a pensión')).toBeInTheDocument();
   expect(screen.getByText('Vive en otro país')).toBeInTheDocument();
   expect(screen.getByText('Clase II')).toBeInTheDocument();
-  expect(region('Riesgos laborales (ARL)').getByText('01/12/2026')).toBeInTheDocument();
   // Una entidad que ya no está en la lista se muestra con su código.
   expect(screen.getByText('A9')).toBeInTheDocument();
+  // Afiliación, cobertura y primer día de trabajo, en ese orden y con su fecha.
+  const steps = region('Riesgos laborales (ARL)').getAllByRole('listitem');
+  expect(steps.map((step) => step.textContent)).toEqual([
+    '1. Afiliación30/11/2026',
+    '2. Empieza la cobertura01/12/2026',
+    expect.stringMatching(/^3\. Primer día de trabajo\d{2}\/\d{2}\/\d{4}$/u),
+  ]);
 });
 
 it('avisa la medida de la EPS y conserva una caja que se desactivó después', async () => {
@@ -158,7 +164,7 @@ it('abre el soporte de una afiliación', async () => {
     },
   );
   await openRecordTab('Seguridad social');
-  await userEvent.click(await screen.findByRole('button', { name: 'Abrir el soporte de Pensión' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Abrir soporte de Pensión' }));
   await vi.waitFor(() => {
     expect(openWindow).toHaveBeenCalledWith('http://api.test/soporte', '_self');
   });
@@ -198,5 +204,6 @@ it('muestra el plan de la lista y lo quita sin tocar la EPS', async () => {
   expect(within(dialog).getByLabelText('Entidad')).toHaveValue('V1');
   await userEvent.keyboard('{Escape}');
   await userEvent.click(await screen.findByRole('button', { name: 'Quitar plan' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Sí, quitar' }));
   await expectSaved(sent, { health: { status: 'pending' }, voluntary_plan: null });
 });

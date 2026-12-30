@@ -3,18 +3,14 @@
 import {
   SST_INCIDENT_KINDS,
   SST_INCIDENT_STATUS,
-  UNSAFE_REPORT_STATUS,
-  attendUnsafeReportSchema,
   closeIncidentSchema,
   investigationPlanSchema,
   reportToArlSchema,
   sstIncidentDetailSchema,
   sstIncidentListResponseSchema,
   startInvestigationSchema,
-  unsafeReportListResponseSchema,
   type SstIncidentDetail,
   type SstIncidentSummary,
-  type UnsafeReport,
 } from '@arza/contracts';
 import { Badge, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
@@ -23,11 +19,13 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { SupportButton } from '../files/support-button';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { actionsOf, planFields } from './sst-incident-plan';
 import { useSstPeople } from './sst-options';
 import { useSstQuery } from './sst-queries';
+import { UnsafeReports } from './sst-unsafe-reports';
 
 // Incidentes, accidentes e investigación; actos y condiciones inseguras (B37, decisiones 5 y 6).
 // El accidente muestra su plazo para la ARL y se marca en rojo si ya venció sin reporte.
@@ -42,6 +40,7 @@ function PlanStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={props.summary.status === 'investigating'}
+      variant={owesArl(props.summary) ? 'outline' : 'primary'}
       label="Registrar plan"
       title={`Causas y plan de acción · ${props.summary.code}`}
       description="Registre hasta tres acciones; cada responsable recibirá el aviso."
@@ -58,11 +57,16 @@ function PlanStep(props: StepProps): JSX.Element | null {
   );
 }
 
+/** El reporte a la ARL tiene plazo legal: mientras falte, es la acción que sigue (D4). */
+function owesArl(summary: SstIncidentSummary): boolean {
+  return summary.kind === 'accident' && summary.arl_reported_on === null;
+}
+
 function ArlStep(props: StepProps): JSX.Element | null {
   const { summary } = props;
   return (
     <HrDialogForm
-      allowed={summary.kind === 'accident' && summary.arl_reported_on === null}
+      allowed={owesArl(summary)}
       label="Registrar reporte a la ARL"
       title={`Reporte a la ARL · ${summary.code}`}
       description={`Fecha límite: ${formatDate(summary.arl_due_on)}.`}
@@ -85,6 +89,7 @@ function InvestigateStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={props.summary.status === 'reported'}
+      variant={owesArl(props.summary) ? 'outline' : 'primary'}
       label="Investigar"
       title={`Abrir la investigación · ${props.summary.code}`}
       description="Indique quiénes investigan: jefe inmediato, COPASST y SST."
@@ -101,6 +106,7 @@ function CloseStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={props.summary.status === 'action_plan'}
+      variant={owesArl(props.summary) ? 'outline' : 'primary'}
       label="Cerrar"
       title={`Cerrar el incidente · ${props.summary.code}`}
       description="Se cierra con todas las acciones hechas y, si es accidente, reportado a la ARL."
@@ -123,12 +129,12 @@ function Steps({ summary }: { readonly summary: SstIncidentSummary }): JSX.Eleme
     });
   const investigates = canAll('sst.incident.investigate');
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       {investigates ? <ArlStep summary={summary} post={post} /> : null}
       {investigates ? <InvestigateStep summary={summary} post={post} /> : null}
       {investigates ? <PlanStep summary={summary} post={post} /> : null}
       {canAll('sst.incident.close') ? <CloseStep summary={summary} post={post} /> : null}
-    </div>
+    </>
   );
 }
 
@@ -147,7 +153,7 @@ function IncidentPhoto({ detail }: { readonly detail: SstIncidentDetail }): JSX.
 
 function Detail({ detail }: { readonly detail: SstIncidentDetail }): JSX.Element {
   return (
-    <div className="flex w-full flex-col gap-1 rounded-md bg-muted p-3">
+    <div className="flex w-full flex-col gap-1 rounded-lg bg-muted p-4">
       <span>Qué pasó: {detail.description}</span>
       {detail.arl_filing_number === null ? null : (
         <span>Radicado ARL: {detail.arl_filing_number}</span>
@@ -179,103 +185,49 @@ function ArlBadge({ summary }: { readonly summary: SstIncidentSummary }): JSX.El
   );
 }
 
-function IncidentRow({ summary }: { readonly summary: SstIncidentSummary }): JSX.Element {
+function IncidentContent({ summary }: { readonly summary: SstIncidentSummary }): JSX.Element {
   const api = useApiClient();
   const [detail, setDetail] = useState<SstIncidentDetail | null>(null);
   return (
     <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{summary.code}</strong> · {SST_INCIDENT_KINDS[summary.kind]} ·{' '}
-          {SST_INCIDENT_STATUS[summary.status]} · {formatDateTime(summary.occurred_at)} ·{' '}
-          {summary.location}
-        </span>
-        <ArlBadge summary={summary} />
-      </span>
-      <HrActionButton
-        label="Ver detalle"
-        pendingLabel="Abriendo…"
-        ariaLabel={`Ver el detalle de ${summary.code}`}
-        run={async () => {
-          const path = `/v1/sst/incidents/${summary.id}`;
-          setDetail(await api.get(path, { schema: sstIncidentDetailSchema }));
-        }}
-      />
-      <Steps summary={summary} />
+      <RowActions>
+        <HrActionButton
+          label="Ver detalle"
+          pendingLabel="Abriendo…"
+          ariaLabel={`Ver detalle de ${summary.code}`}
+          run={async () => {
+            const path = `/v1/sst/incidents/${summary.id}`;
+            setDetail(await api.get(path, { schema: sstIncidentDetailSchema }));
+          }}
+        />
+        <Steps summary={summary} />
+      </RowActions>
       {detail === null ? null : <Detail detail={detail} />}
     </>
   );
 }
 
-function AttendDialog({ item }: { readonly item: UnsafeReport }): JSX.Element | null {
-  const api = useApiClient();
-  const { canAll } = usePermissions();
-  return (
-    <HrDialogForm
-      allowed={canAll('sst.incident.investigate') && item.status !== 'closed'}
-      label="Atender"
-      title={`Atender ${item.code}`}
-      description={item.description}
-      fields={[
-        {
-          key: 'status',
-          label: 'Estado',
-          options: optionsOf({ in_progress: 'En atención', closed: 'Atendido' }),
-        },
-        { key: 'response', label: 'Qué se hizo o qué se hará' },
-      ]}
-      schema={attendUnsafeReportSchema}
-      run={(body, csrfToken) =>
-        api.post(`/v1/sst/unsafe-reports/${item.id}/actions/attend`, {
-          body,
-          csrfToken,
-          version: item.version,
-        })
-      }
-      submitLabel="Guardar"
-    />
-  );
-}
+const INCIDENT_TONE = {
+  reported: 'warning',
+  investigating: 'info',
+  action_plan: 'info',
+  closed: 'success',
+} as const;
 
-function UnsafeRow({ item }: { readonly item: UnsafeReport }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{item.code}</strong> · {UNSAFE_REPORT_STATUS[item.status]} · {item.location} ·{' '}
-          {item.reported_by.name}
-        </span>
-        <span className="text-muted-foreground">{item.description}</span>
-        {item.response === null ? null : <span>Respuesta: {item.response}</span>}
+function incidentRow(summary: SstIncidentSummary): HrRow {
+  return {
+    code: summary.code,
+    title: SST_INCIDENT_KINDS[summary.kind],
+    detail: `${formatDateTime(summary.occurred_at)} · ${summary.location}`,
+    status: (
+      <span className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
+        <Badge tone={INCIDENT_TONE[summary.status]}>{SST_INCIDENT_STATUS[summary.status]}</Badge>
+        <ArlBadge summary={summary} />
       </span>
-      {item.photo_file_id === null ? null : (
-        <SupportButton
-          path={`/v1/sst/unsafe-reports/${item.id}/photo`}
-          label="Abrir foto"
-          context={item.code}
-        />
-      )}
-      <AttendDialog item={item} />
-    </>
-  );
-}
-
-function UnsafeReports(): JSX.Element {
-  const query = useSstQuery('/v1/sst/unsafe-reports', unsafeReportListResponseSchema);
-  return (
-    <HrSection id="actos-condiciones" title="Actos y condiciones inseguras">
-      <QueryState query={query} loadingLabel="Cargando reportes">
-        {({ data }) => (
-          <HrList
-            items={data}
-            empty="No hay reportes."
-            keyOf={(item) => item.id}
-            render={(item) => <UnsafeRow item={item} />}
-          />
-        )}
-      </QueryState>
-    </HrSection>
-  );
+    ),
+    mark: String(summary.version),
+    content: <IncidentContent summary={summary} />,
+  };
 }
 
 export function SstIncidents(): JSX.Element {
@@ -286,18 +238,19 @@ export function SstIncidents(): JSX.Element {
         title="Incidentes y reportes"
         description="Los accidentes se reportan a la ARL dentro de los dos días hábiles siguientes."
       />
-      <HrSection id="incidentes" title="Incidentes y accidentes">
+      <HrBlock id="incidentes" title="Incidentes y accidentes">
         <QueryState query={query} loadingLabel="Cargando incidentes">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Incidentes y accidentes"
               items={data}
               empty="No hay incidentes reportados."
               keyOf={(item) => item.id}
-              render={(item) => <IncidentRow summary={item} />}
+              rowOf={incidentRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
       <UnsafeReports />
     </div>
   );

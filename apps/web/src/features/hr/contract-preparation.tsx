@@ -18,6 +18,7 @@ import { FormError } from '../access/form-alert';
 import { NewRecord } from '../finance/ledger-ui';
 import { contractTermsBody, contractTermsFields } from './contract-terms-fields';
 import type { HrAttachment } from './hr-attachment';
+import { RowActions } from './hr-block';
 import { HrForm } from './hr-form';
 import { HR_QUERY_ROOT, useHrAction } from './hr-queries';
 
@@ -104,7 +105,7 @@ function Pending({ preparation }: { readonly preparation: Preparation }): JSX.El
   const { missing, format_ready: ready, format_code: code } = preparation;
   if (missing.length === 0 && ready) return null;
   return (
-    <div role="status" className="space-y-2 rounded-md border p-3">
+    <div role="status" className="space-y-2 rounded-lg border p-3">
       {ready ? null : (
         <p>Calidad debe publicar el formato {code} con su Word oficial antes de generarlo.</p>
       )}
@@ -137,7 +138,10 @@ function GenerateButton(props: PreparationProps): JSX.Element {
     <>
       <Button
         type="button"
-        variant={document === 'ready' ? 'outline' : undefined}
+        // Es la acción que sigue solo cuando ya se puede y todavía no hay PDF.
+        variant={document === 'ready' || blocked ? 'outline' : 'primary'}
+        pending={action.pending}
+        failed={action.error !== null}
         disabled={blocked || action.pending}
         onClick={() => {
           action.execute(undefined);
@@ -218,12 +222,12 @@ export function ContractPreparation(props: PreparationProps): JSX.Element {
   const { preparation, contract, path } = props;
   const written = preparation.terms !== null;
   return (
-    <div className="space-y-3">
+    <div className="flex flex-col gap-4">
       <p>
         Formato oficial {preparation.format_code}. {DOCUMENT_TEXT[preparation.document]}
       </p>
       <Pending preparation={preparation} />
-      <div className="flex flex-wrap gap-3">
+      <RowActions>
         <NewRecord
           allowed
           variant={written ? 'outline' : 'primary'}
@@ -241,7 +245,7 @@ export function ContractPreparation(props: PreparationProps): JSX.Element {
           title="Enviar el contrato a firma"
           allowed={preparation.document === 'ready'}
         />
-      </div>
+      </RowActions>
     </div>
   );
 }

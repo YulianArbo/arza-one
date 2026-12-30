@@ -67,6 +67,8 @@ export function OpenCurrentSupport(props: {
         size="sm"
         variant="outline"
         aria-label={`Abrir soporte de ${props.entry.label}`}
+        pending={open.pending}
+        failed={open.error !== null}
         disabled={open.pending}
         onClick={() => {
           open.execute(undefined);
@@ -90,7 +92,8 @@ export function AttachSupport(props: {
   return (
     <NewRecord
       allowed={props.allowed && entry.status !== 'in_review'}
-      variant="outline"
+      // Con el ítem pendiente, adjuntar es la acción que sigue.
+      variant={entry.status === 'pending' ? 'primary' : 'outline'}
       label={entry.has_support ? 'Reemplazar' : 'Adjuntar'}
       ariaLabel={`${entry.has_support ? 'Reemplazar' : 'Adjuntar'} el soporte de ${entry.label}`}
       title={entry.label}

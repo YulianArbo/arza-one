@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapas 1 y 2, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1` y `feat/botones-franja-e2` (sale de la anterior), solicitudes en borrador. Para quien continúe:
+**Botones «Franja», etapas 1 a 3, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2` y `-e3` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
 
 1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina y el portal no lo usan: no los envuelva.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
@@ -11,6 +11,10 @@
 7. Las superficies están en `packages/ui/src/styles/surfaces.css`. `arza-sweep` es el barrido común; un botón dentro del marco pierde `absolute` porque su estilo manda sobre las utilidades.
 8. Piezas para las fichas: `ExpandableList`, `ProgressStrips`, `ProgressPath`, `FactGroups`, `ChangeMark` y `pending` en `SectionTabs`. Hay ejemplos en Sistema de diseño.
 9. Una tabla ancha necesita `scrollLabel`: sin él no se recorre con teclado y axe falla a 390 px.
+10. Listas de Talento y SST: `HrBlock`, `HrRows` y `RowActions` (`features/hr/hr-block.tsx`). `HrSection` y `HrList` siguen iguales porque los usan otros módulos hasta su etapa.
+11. El contenido de una fila se monta al abrirla. En las pruebas, ábrala primero con `openRow` (`test-support/hr-fixtures.ts`). Una fila sin contenido no es botón.
+12. `employee-record-requests.test.tsx` fija qué pide cada pestaña y con qué permiso: no debe cambiar. `e2e/hr-lists.spec.ts` y `e2e/employee-record.spec.ts` revisan contraste y ancho.
+13. El nombre accesible debe contener el texto visible del botón; axe lo revisa.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 

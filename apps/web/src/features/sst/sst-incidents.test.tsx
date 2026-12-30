@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ACCIDENT, INVESTIGATING, LUIS, PLANNED, UNSAFE } from './sst-fixtures';
 import { SstIncidents } from './sst-incidents';
 import { openDialog, sentTo, serveSst, show } from './sst-test-support';
@@ -63,6 +64,7 @@ it('muestra el plazo vencido de la ARL y registra el radicado', async () => {
   expect(
     await screen.findByText(/ARL: reportar a más tardar el 20\/11\/2026/u),
   ).toBeInTheDocument();
+  await openRow('ARL: reportar');
   const dialog = await openDialog('Registrar reporte a la ARL');
   await userEvent.type(within(dialog).getByLabelText('Fecha del reporte'), '2026-11-19');
   await userEvent.type(within(dialog).getByLabelText('Número de radicado del FURAT'), 'FURAT-77');
@@ -78,6 +80,7 @@ it('muestra el plazo vencido de la ARL y registra el radicado', async () => {
 it('abre la investigación y registra el plan con sus acciones', async () => {
   const sent = serveSst(ROUTES, SST);
   show(<SstIncidents />);
+  await openRow(ACCIDENT.code);
   let dialog = await openDialog('Investigar');
   await userEvent.type(within(dialog).getByLabelText('Equipo investigador'), 'SST y jefe');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Abrir investigación' }));
@@ -87,6 +90,7 @@ it('abre la investigación y registra el plan con sus acciones', async () => {
       affected_employee_id: null,
     });
   });
+  await openRow('En investigación');
   dialog = await openDialog('Registrar plan');
   await userEvent.type(within(dialog).getByLabelText('Causas inmediatas'), 'Soporte suelto.');
   await userEvent.type(within(dialog).getByLabelText('Causas básicas o raíz'), 'Sin revisiones.');
@@ -104,8 +108,9 @@ it('abre la investigación y registra el plan con sus acciones', async () => {
 it('muestra el detalle con las acciones hechas y cierra el incidente', async () => {
   const sent = serveSst(ROUTES, SST);
   show(<SstIncidents />);
+  await openRow(PLANNED.code);
   await userEvent.click(
-    await screen.findByRole('button', { name: `Ver el detalle de ${PLANNED.code}` }),
+    await screen.findByRole('button', { name: `Ver detalle de ${PLANNED.code}` }),
   );
   expect(await screen.findByText(/hecha el 20\/11\/2026/u)).toBeInTheDocument();
   const dialog = await openDialog('Cerrar');
@@ -120,6 +125,7 @@ it('muestra el detalle con las acciones hechas y cierra el incidente', async () 
 it('atiende un reporte de condición insegura', async () => {
   const sent = serveSst(ROUTES, SST);
   show(<SstIncidents />);
+  await openRow('RPT-');
   const dialog = await openDialog('Atender');
   await userEvent.selectOptions(within(dialog).getByLabelText('Estado'), 'closed');
   const response = within(dialog).getByLabelText('Qué se hizo o qué se hará');
@@ -145,5 +151,7 @@ it('quien solo lee no ve los pasos de la investigación', async () => {
   show(<SstIncidents />);
   expect(await screen.findByText(/ARL: reportado el 19\/11\/2026/u)).toBeInTheDocument();
   expect(screen.getByText('No hay reportes.')).toBeInTheDocument();
+  await openRow(ACCIDENT.code);
+  expect(screen.getByRole('button', { name: `Ver detalle de ${ACCIDENT.code}` })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Investigar' })).not.toBeInTheDocument();
 });

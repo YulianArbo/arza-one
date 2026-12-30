@@ -28,9 +28,9 @@ function Notes(): JSX.Element {
   return (
     <ul className="grid gap-4 md:grid-cols-3">
       {NOTES.map(({ title, text }) => (
-        <li key={title} className="rounded-md border p-4">
+        <li key={title} className="flex flex-col gap-1 rounded-xl border bg-card p-4">
           <p className="font-semibold">{title}</p>
-          <p className="text-sm text-muted-foreground">{text}</p>
+          <p className="text-[0.8125rem] text-muted-foreground">{text}</p>
         </li>
       ))}
     </ul>

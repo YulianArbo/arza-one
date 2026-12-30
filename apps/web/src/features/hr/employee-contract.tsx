@@ -7,7 +7,7 @@ import {
   EMPLOYMENT_CONTRACT_STATUS,
   type EmployeeDetail,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
+import { Badge, Button, FactList } from '@arza/ui';
 import { Fragment, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -17,12 +17,21 @@ import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import { usePermissions } from '../session/permissions';
 import { ContractPreparation } from './contract-preparation';
+import { HrBlock, RowActions } from './hr-block';
 import { useHrAction } from './hr-queries';
 import { HrForm } from './hr-form';
 
 // Contrato laboral en la ficha: abrirlo, firmarlo por la empresa, vincular al colaborador y, desde
 // B51 (E4), el certificado de evidencias de la firma, lo que falta en la historia laboral antes de
 // que la Dirección firme y el PDF de un contrato registrado que no lo tenía.
+
+const STATUS_TONE = {
+  preparing: 'info',
+  in_signature: 'info',
+  signed: 'success',
+  cancelled: 'neutral',
+  registered: 'success',
+} as const;
 
 /** Un contrato que se prepara o que está en firma todavía se puede anular. */
 const PENDING: readonly string[] = ['preparing', 'in_signature'];
@@ -40,29 +49,40 @@ export function EmployeeContract(props: {
   readonly record: EmployeeDetail;
   readonly contract: ContractView;
 }): JSX.Element {
+  const { contract } = props;
   return (
-    <section aria-labelledby="contract-title" className="space-y-3">
-      <h2 id="contract-title" className="text-lg font-semibold">
-        Contrato laboral
-      </h2>
-      <p>
-        {EMPLOYMENT_CONTRACT_STATUS[props.contract.status]}
-        {props.contract.envelope_code === null ? null : ` · ${props.contract.envelope_code}`}
-      </p>
-      <p>
-        Banda salarial {props.contract.salary_band_label}
-        {props.contract.salary === null ? null : ` · ${formatPesos(props.contract.salary)}`}
-      </p>
-      <PendingBeforeSigning contract={props.contract} />
-      {props.contract.preparation === null ? null : (
+    <HrBlock
+      card
+      id="contract"
+      title="Contrato laboral"
+      status={
+        <Badge tone={STATUS_TONE[contract.status]}>
+          {EMPLOYMENT_CONTRACT_STATUS[contract.status]}
+        </Badge>
+      }
+    >
+      <FactList
+        marks
+        facts={[
+          ...(contract.envelope_code === null
+            ? []
+            : [{ label: 'Proceso de firma', value: contract.envelope_code }]),
+          { label: 'Banda salarial', value: contract.salary_band_label },
+          ...(contract.salary === null
+            ? []
+            : [{ label: 'Salario', value: formatPesos(contract.salary) }]),
+        ]}
+      />
+      <PendingBeforeSigning contract={contract} />
+      {contract.preparation === null ? null : (
         <ContractPreparation
           path={`/v1/hr/employees/${props.record.employee.id}`}
-          contract={props.contract}
-          preparation={props.contract.preparation}
+          contract={contract}
+          preparation={contract.preparation}
         />
       )}
-      <ContractActions record={props.record} contract={props.contract} />
-    </section>
+      <ContractActions record={props.record} contract={contract} />
+    </HrBlock>
   );
 }
 
@@ -74,7 +94,7 @@ function PendingBeforeSigning({
 }): JSX.Element | null {
   if (contract.pending_before_signing.length === 0) return null;
   return (
-    <div role="status" className="rounded-md border p-3">
+    <div role="status" className="rounded-lg border p-3">
       <p className="font-medium">
         Antes de la firma de la Dirección, Talento Humano debe completar en la historia laboral:
       </p>
@@ -123,7 +143,7 @@ function ContractActions(props: {
   const manages = can('hr.employee.manage');
   return (
     <>
-      <div className="flex flex-wrap gap-3">
+      <RowActions>
         <CancelHiring
           path={path}
           version={version}
@@ -143,7 +163,7 @@ function ContractActions(props: {
           activates={manages && props.record.employee.status === 'pending'}
           actions={actions}
         />
-      </div>
+      </RowActions>
       <ContractFeedback actions={Object.values(actions)} />
     </>
   );
@@ -187,6 +207,8 @@ function ActionButton(props: {
     <Button
       type="button"
       variant={props.variant}
+      pending={props.action.pending}
+      failed={props.action.error !== null}
       disabled={props.action.pending}
       onClick={() => {
         props.action.execute(undefined);
@@ -244,6 +266,7 @@ function CancelHiring(props: {
   return (
     <NewRecord
       allowed={props.allowed}
+      variant="outline"
       label="Anular vinculación"
       title="Anular vinculación"
       description="Puede preparar otro contrato para la misma candidatura."

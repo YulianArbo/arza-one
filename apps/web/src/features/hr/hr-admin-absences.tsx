@@ -9,8 +9,9 @@ import {
   leaveTypeListResponseSchema,
   overtimeListResponseSchema,
   registerLeaveSchema,
+  type LeaveRequest,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -19,7 +20,8 @@ import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { usePermissions } from '../session/permissions';
-import { HrDialogForm, HrList, HrSection, orNull } from './hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { HrDialogForm, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
 // Permisos, vacaciones y horas extras de toda la empresa (B36), para Talento humano y la Dirección.
@@ -62,67 +64,91 @@ function RegisterLeave(): JSX.Element {
   );
 }
 
+const LEAVE_TONE = {
+  requested: 'warning',
+  approved: 'success',
+  rejected: 'destructive',
+  cancelled: 'neutral',
+  taken: 'success',
+} as const;
+
+function leaveRow(leave: LeaveRequest): HrRow {
+  return {
+    title: leave.employee.name,
+    detail: `${leave.type_label} · ${formatDate(leave.starts_on)} a ${formatDate(leave.ends_on)} (${String(leave.days)} días)`,
+    status: <Badge tone={LEAVE_TONE[leave.status]}>{LEAVE_STATUS[leave.status]}</Badge>,
+    mark: leave.status,
+    content:
+      leave.approver === null && leave.support_file_id === null ? null : (
+        <>
+          {leave.approver === null ? null : <p>Decide {leave.approver.name}</p>}
+          <RowActions>
+            {leave.support_file_id === null ? null : (
+              <SupportButton
+                path={`/v1/hr/leave-requests/${leave.id}/support`}
+                context={`Ausencia de ${leave.employee.name}`}
+              />
+            )}
+          </RowActions>
+        </>
+      ),
+  };
+}
+
 function Leaves(): JSX.Element {
   const query = useHrQuery('/v1/hr/leave-requests', leaveRequestListResponseSchema);
   const { can } = usePermissions();
   return (
-    <HrSection id="ausencias" title="Ausencias de la empresa">
-      {can('hr.employee.manage') ? <RegisterLeave /> : null}
+    <HrBlock
+      id="ausencias"
+      title="Ausencias de la empresa"
+      action={can('hr.employee.manage') ? <RegisterLeave /> : null}
+    >
       <QueryState query={query} loadingLabel="Cargando ausencias">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Ausencias de la empresa"
             items={data}
             empty="No hay ausencias registradas."
             keyOf={(leave) => leave.id}
-            render={(leave) => (
-              <>
-                <span>
-                  <strong>{leave.employee.name}</strong> · {leave.type_label} ·{' '}
-                  {formatDate(leave.starts_on)} a {formatDate(leave.ends_on)} ({String(leave.days)}{' '}
-                  días)
-                </span>
-                <span>
-                  {LEAVE_STATUS[leave.status]}
-                  {leave.approver === null ? null : ` · Decide ${leave.approver.name}`}
-                </span>
-                {leave.support_file_id === null ? null : (
-                  <SupportButton
-                    path={`/v1/hr/leave-requests/${leave.id}/support`}
-                    context={`Ausencia de ${leave.employee.name}`}
-                  />
-                )}
-              </>
-            )}
+            rowOf={leaveRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
+
+const OVERTIME_TONE = {
+  requested: 'warning',
+  authorized: 'info',
+  rejected: 'destructive',
+  reported: 'success',
+  cancelled: 'neutral',
+} as const;
 
 function OvertimeAll(): JSX.Element {
   const query = useHrQuery('/v1/hr/overtime', overtimeListResponseSchema);
   return (
-    <HrSection id="horas-extras" title="Horas extras de la empresa">
+    <HrBlock id="horas-extras" title="Horas extras de la empresa">
       <QueryState query={query} loadingLabel="Cargando horas extras">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Horas extras de la empresa"
             items={data}
             empty="No hay horas extras registradas."
             keyOf={(item) => item.id}
-            render={(item) => (
-              <>
-                <span>
-                  <strong>{item.employee.name}</strong> · {formatDate(item.work_date)} ·{' '}
-                  {OVERTIME_KINDS[item.kind]} · {String(item.reported_hours ?? item.hours)} h
-                </span>
-                <span>{OVERTIME_STATUS[item.status]}</span>
-              </>
-            )}
+            rowOf={(item) => ({
+              title: item.employee.name,
+              detail: `${formatDate(item.work_date)} · ${OVERTIME_KINDS[item.kind]} · ${String(item.reported_hours ?? item.hours)} h`,
+              status: (
+                <Badge tone={OVERTIME_TONE[item.status]}>{OVERTIME_STATUS[item.status]}</Badge>
+              ),
+            })}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

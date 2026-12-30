@@ -13,6 +13,7 @@ import {
   type SentRequest,
 } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { BANKED, CANDIDATE, CANDIDATE_ID, VACANCY } from './hr-fixtures';
 import { HrHome } from './hr-home';
 
@@ -76,6 +77,7 @@ it('avanza la candidatura con su versión', async () => {
     [`POST /v1/hr/candidates/${CANDIDATE_ID}/actions/advance`]: () => noContent(),
   });
   show();
+  await openRow('Ana Prueba');
   const dialog = await openDialog('Avanzar');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmar avance' }));
   await vi.waitFor(() => {
@@ -88,6 +90,7 @@ it('exige el motivo para descartar y lo envía con la versión', async () => {
     [`POST /v1/hr/candidates/${CANDIDATE_ID}/actions/discard`]: () => noContent(),
   });
   show();
+  await openRow('Ana Prueba');
   const dialog = await openDialog('Descartar');
   const submit = within(dialog).getByRole('button', { name: 'Descartar candidatura' });
   await userEvent.click(submit);
@@ -106,6 +109,7 @@ it('muestra la fecha de eliminación y aplaza doce meses a quien está en el ban
   });
   show();
   expect(await screen.findByText(/Eliminación prevista 10\/11\/2027/)).toBeInTheDocument();
+  await openRow('Ana Prueba');
   expect(screen.queryByRole('button', { name: 'Descartar' })).not.toBeInTheDocument();
   const dialog = await openDialog('Aplazar eliminación');
   expect(within(dialog).getByText(/se eliminan el 10\/11\/2027/)).toBeInTheDocument();
@@ -118,6 +122,7 @@ it('muestra la fecha de eliminación y aplaza doce meses a quien está en el ban
 it('no ofrece aplazar a quien no autorizó el banco ni a quien ya se eliminó', async () => {
   serve({ ...BANKED, talent_bank: false });
   show();
-  expect(await screen.findByText(/Descartado · Eliminación prevista/)).toBeInTheDocument();
+  expect(await screen.findByText(/Eliminación prevista/)).toBeInTheDocument();
+  expect(screen.getByText('Descartado')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Aplazar eliminación' })).not.toBeInTheDocument();
 });

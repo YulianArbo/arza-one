@@ -71,22 +71,6 @@ export function useSaveSection(employeeId: string): SaveSection {
     api.put(recordPath(employeeId), { body: { change }, csrfToken, version });
 }
 
-/** Pares de dato y valor; uno vacío se muestra como «Sin registrar». */
-export function Facts(props: {
-  readonly rows: readonly (readonly [label: string, value: string | null | undefined])[];
-}): JSX.Element {
-  return (
-    <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-      {props.rows.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-sm text-muted-foreground">{label}</dt>
-          <dd className="break-words">{value ?? 'Sin registrar'}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
 /** Abre el soporte de una fila o de un subsistema. */
 export function OpenRecordSupport(props: {
   readonly employeeId: string;
@@ -100,7 +84,7 @@ export function OpenRecordSupport(props: {
     <HrActionButton
       label="Abrir soporte"
       pendingLabel="Abriendo…"
-      ariaLabel={`Abrir el soporte de ${props.name}`}
+      ariaLabel={`Abrir soporte de ${props.name}`}
       run={async (csrfToken) => {
         const link = await api.post(path, {
           body: {},

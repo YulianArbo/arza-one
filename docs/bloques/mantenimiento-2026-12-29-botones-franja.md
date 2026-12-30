@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 y 2 construidas; las etapas 3 a 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 3 construidas; las etapas 4 a 8 esperan el visto bueno de la anterior.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -259,3 +259,61 @@ Ningún formulario cambió de campos, obligatorios, validaciones ni envío. Los 
 - El tamaño exacto en Cloudflare sigue sin medirse. El último dato es del 11/12/2026: 2.908,6 de 3.072 KiB, y las dos etapas han sumado al servidor. Conviene medirlo antes de fusionar.
 - Probar el toque en un celular real.
 - El propietario revisa y aprueba la etapa 2 para seguir con la 3.
+
+## Etapa 3: qué se hizo
+
+**Ficha del colaborador**
+
+- **Encabezado:** foto o iniciales, nombre, cargo, estado y «Elegir foto» en la franja naranja. Debajo van documento, área, ingreso, tipo de contrato, correo y sede con «Cambiar sede».
+- **Expediente:** 19 franjas con «15 de 19» y el conteo en texto. Al tocarlo abre Documentos. Lo ve solo quien ya veía la historia laboral.
+- **Nueve pestañas:** mismo orden, permisos y consultas. Cada una pide sus datos al abrirse, como antes. El número de lo que falta sale solo si la ficha ya lo traía.
+- **Datos personales:** tres grupos; lo vacío dice «Sin registrar».
+- **Filas:** se ven nombre, detalle y estado; al tocar una se llena de naranja y muestra la nota y las acciones. Solo una abierta a la vez.
+- **«Quitar»** pregunta antes y nombra lo que sale: estudios, experiencia, referencias, antecedentes, beneficiarios, plan voluntario y foto.
+- **Experiencia:** el total en grande y una línea de tiempo. **Riesgos laborales:** afiliación, cobertura y primer día de trabajo, con sus fechas y el aviso rojo en la misma tarjeta.
+
+**Talento y SST**
+
+- Vacantes, candidatos, ausencias, horas extra, nómina, desempeño, formación, disciplinarios, impugnaciones, retiros y todo SST usan las mismas tarjetas y filas.
+- En cada pantalla queda una sola acción principal; las demás son secundarias (D4).
+
+Ningún formulario cambió de campos, obligatorios, ayudas, validaciones ni envío. No se quitó ningún dato ni acción; varios quedaron dentro de la fila que se abre.
+
+**También cambian:** «Mi espacio» y «Mi perfil» comparten con la ficha las listas de certificados, solicitudes de cambio y elementos de protección, así que toman las filas nuevas.
+
+**Correcciones de accesibilidad:** el nombre que lee el lector de pantalla ahora contiene el texto visible en «Abrir soporte», «Emitir paz y salvo», «Revisar y enviar a firma», «Confirmar y firmar por la empresa» y los botones «Ver…» de SST.
+
+### Cómo probarla
+
+1. Entre a Talento y SST, busque un colaborador de prueba y abra su ficha.
+2. Toque el expediente: debe abrir Documentos. Abra una fila y luego otra: la primera se cierra.
+3. En Estudios y cursos, abra una fila, pulse «Quitar» y luego «Cancelar»: no debe borrarse nada.
+4. Recorra las nueve pestañas; revise Seguridad social y Experiencia.
+5. En Talento, abra Ausencias, Disciplinarios y Retiros. En SST, abra Incidentes, Peligros y Estándares.
+6. Repita en el celular y en modo oscuro.
+
+### Verificación
+
+| Qué                                            | Resultado                                                                                                                                |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Consultas y permisos de cada pestaña           | Una prueba escrita sobre el código anterior sigue pasando sin cambios                                                                    |
+| Pruebas en navegador (Chromium)                | 534 en verde, corrida completa                                                                                                           |
+| Accesibilidad (axe)                            | Sin violaciones en las nueve pestañas y 13 pantallas de Talento y SST con una fila abierta: 390 px en un modo y 1440 px en el otro       |
+| WebKit                                         | La ficha completa en verde: nueve pestañas, expediente, teclado y «Quitar»                                                               |
+| Capturas                                       | Nueve pestañas a 390 y 1440 px, claro y oscuro, en Chromium y WebKit; 13 listas en Chromium; todas con movimiento reducido; sin desborde |
+| Movimiento normal                              | Las 9 pruebas de la ficha y la portada pasan también con las animaciones activas; no se guardaron capturas de la animación               |
+| Pruebas de la web                              | 1.361 en verde, con la cobertura exigida (ramas 85,77 %; mínimo 85 %)                                                                    |
+| Pruebas de `packages/ui`                       | 91 en verde, con la cobertura exigida                                                                                                    |
+| Tipos, límites entre módulos, formato y ESLint | En verde; ESLint solo sobre los archivos cambiados. `knip` solo señala archivos locales del propietario, que no entran en la solicitud   |
+| Tamaño comprimido de la web                    | Navegador: de 1.979 a 2.000 KiB (+21). Servidor: de 3.269 a 3.264 KiB (−5)                                                               |
+
+**Sin revisar en navegador con datos:** Comités. Tiene pruebas automáticas.
+
+**No se corrió en este equipo:** `pnpm check` de una sola vez ni las pruebas de integración de la API, que no cambió. Los hace GitHub en la solicitud.
+
+### Pendientes
+
+- Al pulsar «Ver resumen de SST» sale el aviso «Los cambios quedaron guardados», aunque solo se consulta. Ya pasaba antes y también en otros botones «Ver…». No se tocó porque cambia un mensaje, no la apariencia. Decide el propietario.
+- El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
+- Probar el toque en un celular real.
+- El propietario revisa y aprueba la etapa 3 para seguir con la 4.

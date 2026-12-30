@@ -12,7 +12,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { EmployeePanel } from './employee-panel';
 import { EMPLOYEE_ID, employeeDetail } from './hr-fixtures';
@@ -129,6 +129,7 @@ it('muestra el otrosí aplicado con lo que había y solo ofrece los tipos que ca
   serve([amendment()], HR);
   await show();
   expect(await screen.findByText('OTR-2026-0001')).toBeInTheDocument();
+  await openRow('OTR-2026-0001');
   expect(screen.getByText('Antes: Modalidad Presencial')).toBeInTheDocument();
   expect(
     screen.getByRole('button', { name: 'Certificado de evidencias OTR-2026-0001' }),
@@ -206,7 +207,7 @@ it('la Dirección firma el otrosí que le toca y no se prepara otro mientras sig
   });
   await show();
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Confirmar y firmar OTR-2026-0001 por la empresa' }),
+    await screen.findByRole('button', { name: 'Confirmar y firmar por la empresa: OTR-2026-0001' }),
   );
   await vi.waitFor(() => {
     expect(sent.some(({ path }) => path.endsWith('/actions/sign'))).toBe(true);
@@ -269,8 +270,9 @@ it('el otrosí en preparación se revisa y se envía a firma', async () => {
     [`POST ${LIST}/${AMENDMENT_ID}/actions/send`]: () => noContent(),
   });
   await show();
+  await openRow('OTR-2026-0001');
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Revisar y enviar OTR-2026-0001 a firma' }),
+    await screen.findByRole('button', { name: 'Revisar y enviar a firma: OTR-2026-0001' }),
   );
   const dialog = await screen.findByRole('dialog');
   await userEvent.selectOptions(

@@ -11,7 +11,7 @@ import {
   sstCreatedResponseSchema,
   type Inspection,
 } from '@arza/contracts';
-import { FormField, PageHeader, SelectField } from '@arza/ui';
+import { Badge, FormField, PageHeader, SelectField } from '@arza/ui';
 import { useState, type SubmitEvent, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -20,7 +20,8 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { NewRecord } from '../finance/ledger-ui';
-import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { FormProblem } from './form-problem';
 import { ItemChoice, checklistAnswers } from './my-sst-home';
@@ -125,6 +126,7 @@ function HomeRequest({ allowed }: { readonly allowed: boolean }): JSX.Element | 
   return (
     <HrDialogForm
       allowed={allowed}
+      variant="outline"
       label="Pedir autoinspección en casa"
       title="Pedir la autoinspección del puesto en casa"
       description="El colaborador la responde desde Mi espacio."
@@ -168,26 +170,44 @@ function ReviewDialog(props: { readonly item: Inspection; readonly allowed: bool
   );
 }
 
-function InspectionRow(props: { readonly item: Inspection; readonly manages: boolean }) {
-  const { item } = props;
+const STATUS_TONE = { requested: 'info', submitted: 'warning', reviewed: 'success' } as const;
+
+function inspectionRow(item: Inspection, manages: boolean): HrRow {
   const when =
     item.inspected_on === null
       ? `Límite ${formatDate(item.due_on)}`
       : `Hecha ${formatDate(item.inspected_on)}`;
+  const reviews = manages && item.status === 'submitted';
+  return {
+    title: INSPECTION_KINDS[item.kind],
+    detail: `${item.employee?.name ?? item.place ?? ''} · ${when} · ${String(item.failed)} puntos sin cumplir`,
+    status: <Badge tone={STATUS_TONE[item.status]}>{INSPECTION_STATUS[item.status]}</Badge>,
+    mark: String(item.version),
+    content:
+      reviews || item.findings !== null ? (
+        <>
+          {item.findings === null ? null : <p>Hallazgos: {item.findings}</p>}
+          <RowActions>
+            <ReviewDialog item={item} allowed={manages} />
+          </RowActions>
+        </>
+      ) : null,
+  };
+}
+
+function InspectionForms({ allowed }: { readonly allowed: boolean }): JSX.Element {
   return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{INSPECTION_KINDS[item.kind]}</strong> · {INSPECTION_STATUS[item.status]} ·{' '}
-          {item.employee?.name ?? item.place ?? ''}
-        </span>
-        <span>
-          {when} · {String(item.failed)} puntos sin cumplir
-        </span>
-        {item.findings === null ? null : <span>Hallazgos: {item.findings}</span>}
-      </span>
-      <ReviewDialog item={item} allowed={props.manages} />
-    </>
+    <RowActions>
+      <NewRecord
+        allowed={allowed}
+        label="Registrar inspección"
+        title="Registrar una inspección"
+        description="Responda cada punto de la lista de chequeo."
+      >
+        {(close) => <RecordForm onDone={close} />}
+      </NewRecord>
+      <HomeRequest allowed={allowed} />
+    </RowActions>
   );
 }
 
@@ -201,29 +221,23 @@ export function SstInspections(): JSX.Element {
         title="Inspecciones"
         description="Instalaciones, emergencias y puesto de trabajo en casa."
       />
-      <HrSection id="inspecciones" title="Inspecciones">
-        <div className="flex flex-wrap gap-2">
-          <NewRecord
-            allowed={manages}
-            label="Registrar inspección"
-            title="Registrar una inspección"
-            description="Responda cada punto de la lista de chequeo."
-          >
-            {(close) => <RecordForm onDone={close} />}
-          </NewRecord>
-          <HomeRequest allowed={manages} />
-        </div>
+      <HrBlock
+        id="inspecciones"
+        title="Inspecciones"
+        action={<InspectionForms allowed={manages} />}
+      >
         <QueryState query={query} loadingLabel="Cargando inspecciones">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Inspecciones"
               items={data}
               empty="No hay inspecciones registradas."
               keyOf={(item) => item.id}
-              render={(item) => <InspectionRow item={item} manages={manages} />}
+              rowOf={(item) => inspectionRow(item, manages)}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

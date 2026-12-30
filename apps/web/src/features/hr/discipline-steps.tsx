@@ -34,6 +34,7 @@ function CiteStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={status === 'opened' || status === 'cited'}
+      variant={status === 'cited' ? 'outline' : 'primary'}
       label={status === 'cited' ? 'Citar de nuevo' : 'Citar a descargos'}
       title={`Comunicación de apertura y citación · ${props.summary.code}`}
       description="El colaborador tendrá al menos 5 días hábiles completos desde que reciba la citación. Citar de nuevo exige notificar de nuevo."
@@ -61,6 +62,7 @@ function NotifyStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={props.summary.status === 'cited'}
+      variant="outline"
       label="Registrar entrega impresa"
       title={`Notificación impresa · ${props.summary.code}`}
       description="Úselo solo si entregó la citación impresa. Adjunte el recibido firmado por el colaborador."
@@ -161,11 +163,11 @@ export function Steps(props: {
   const post: StepPost = (action, body, csrfToken) =>
     api.post(`${path}/${action}`, { body, csrfToken, version: summary.version });
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <CiteStep summary={summary} post={post} />
       <NotifyStep summary={summary} post={post} />
       <HearingStep summary={summary} post={post} />
       <DecideStep summary={summary} post={post} detail={props.detail} />
-    </div>
+    </>
   );
 }

@@ -10,6 +10,7 @@ import {
   show,
 } from '../../test-support/discipline-followup-fixtures';
 import { SESSION, json } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { AppealsAdmin } from './discipline-appeals';
 import { MemoAdmin } from './hr-admin-memos';
 import { B36_ID, disciplinaryCaseOf } from './hr-b36-fixtures';
@@ -52,12 +53,14 @@ it('muestra el estado de los memorandos y solo abre el contenido al pedir el det
   expect(await screen.findByText(/Generando el PDF/u)).toBeVisible();
   expect(screen.getByText(/Leído el 11\/12\/2026/u)).toBeVisible();
   expect(screen.getByText(/Respondido el 12\/12\/2026/u)).toBeVisible();
+  await openRow('MEM-2026-0001');
   expect(screen.queryByText(MEMO.subject)).toBeNull();
   expect(screen.queryByRole('button', { name: /Abrir el PDF.*MEM-2026-0001/u })).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Ver el memorando MEM-2026-0001' }));
   expect(await screen.findByText(MEMO.body)).toBeVisible();
   expect(screen.queryByText(/^Respuesta:/u)).toBeNull();
   expect(sentTo(sent, `/${pending.id}/read`)?.headers['X-CSRF-Token']).toBe(SESSION.csrf_token);
+  await openRow('MEM-2026-0003');
   await userEvent.click(screen.getByRole('button', { name: 'Ver el memorando MEM-2026-0003' }));
   expect(await screen.findByText('Respuesta: Entendido, ya ajusté el registro.')).toBeVisible();
 });
@@ -109,6 +112,7 @@ it('muestra a Dirección una impugnación resuelta sin permitir resolverla otra 
     [`POST ${path}/${resolved.id}/read`]: () => json(resolved),
   });
   show(<AppealsAdmin />);
+  await openRow('DIS-2026-0001');
   await userEvent.click(await screen.findByRole('button', { name: 'Ver el caso DIS-2026-0001' }));
   expect(
     await screen.findByText(/Respuesta del 12\/12\/2026.*desvirtúa los hechos/u),

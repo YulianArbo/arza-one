@@ -12,7 +12,7 @@ import { useHrQuery } from './hr-queries';
 
 const ANY_SITE = '';
 
-function ChangeSite({ employee }: { readonly employee: Employee }): JSX.Element {
+export function ChangeSite({ employee }: { readonly employee: Employee }): JSX.Element {
   const api = useApiClient();
   const sites = useHrQuery('/v1/sites', siteListResponseSchema);
   const options = [
@@ -24,6 +24,7 @@ function ChangeSite({ employee }: { readonly employee: Employee }): JSX.Element 
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Cambiar sede"
       title="Sede de trabajo"
       description="Define qué peligros de la matriz le aplican según la sede."
@@ -44,18 +45,7 @@ function ChangeSite({ employee }: { readonly employee: Employee }): JSX.Element 
   );
 }
 
-export function EmployeeSite(props: {
-  readonly employee: Employee;
-  readonly editable: boolean;
-}): JSX.Element {
-  const site = props.employee.site;
-  return (
-    <div className="flex flex-wrap items-center gap-3">
-      <p>
-        Sede de trabajo:{' '}
-        <strong>{site === null ? 'sin indicar (le aplican todas las sedes)' : site.name}</strong>
-      </p>
-      {props.editable ? <ChangeSite employee={props.employee} /> : null}
-    </div>
-  );
+/** La sede, o que le aplican todas. */
+export function siteText({ site }: Employee): string {
+  return site === null ? 'Sin indicar (le aplican todas las sedes)' : site.name;
 }

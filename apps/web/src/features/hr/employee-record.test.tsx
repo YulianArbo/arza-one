@@ -3,7 +3,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, noContent, type SentRequest } from '../../test-support/fake-api';
-import { openRecordTab } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { EMPLOYEE_ID } from './hr-fixtures';
 import { catalog, FILE, HR, ID, PATH, saved, serve, STUDY, VERIFIER } from './record-fixtures';
 import { monthsText } from './record-studies';
@@ -84,6 +84,7 @@ it('verifica un estudio y al editarlo conserva su soporte', async () => {
   const studies = { section: 'studies', version: 2, data: [STUDY] };
   const sent = serve(HR, { studies }, { [`POST ${verify}`]: () => noContent() });
   await openRecordTab('Estudios y cursos');
+  await openRow('Técnico ficticio');
   await userEvent.click(
     await screen.findByRole('button', { name: 'Marcar verificado: Técnico ficticio' }),
   );
@@ -131,6 +132,7 @@ it('muestra la experiencia total y quién verificó', async () => {
   serve(HR, { experience: { section: 'experience', version: 1, data: [job], total_months: 27 } });
   await openRecordTab('Experiencia');
   expect(await screen.findByText(/2 años y 3 meses/u)).toBeInTheDocument();
+  await openRow('Empresa ficticia');
   expect(screen.getByText('Verificado por Líder de Talento el 01/12/2026')).toBeInTheDocument();
   expect([0, 1, 12, 25].map(monthsText)).toEqual(['0 meses', '1 mes', '1 año', '2 años y 1 mes']);
 });
@@ -179,6 +181,7 @@ it('registra una consulta de antecedentes con quién la hizo', async () => {
   const data = { references: [], background: [check] };
   serve(HR, { references: { section: 'references', version: 1, data } });
   await openRecordTab('Referencias');
+  await openRow('Policía Nacional');
   expect(await screen.findByText('Verificado el 01/12/2026 por Líder de Talento')).toBeVisible();
   expect(screen.getByText('Policía Nacional')).toBeInTheDocument();
 });
@@ -217,6 +220,6 @@ it('muestra quién consultó la ficha y trae las consultas anteriores', async ()
   await openRecordTab('Registro de consultas');
   expect(await screen.findByText('Líder de Talento')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Ver consultas anteriores' }));
-  expect(await screen.findByText(/· Contrato y otrosíes/u)).toBeInTheDocument();
+  expect(await screen.findByText('Contrato y otrosíes', { selector: 'span' })).toBeInTheDocument();
   expect(sent.some(({ search }) => search === '?cursor=siguiente')).toBe(true);
 });

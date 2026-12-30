@@ -20,13 +20,18 @@ export const EMPLOYEE_PATH = '/app/talento-y-sst/colaboradores';
 function Matches({ results }: { readonly results: readonly FoundEmployee[] }): JSX.Element {
   if (results.length === 0) return <p role="status">{NOT_FOUND}</p>;
   return (
-    <ul className="divide-y rounded-md border" aria-label="Resultados de la búsqueda">
+    <ul
+      className="divide-y overflow-hidden rounded-xl border bg-card"
+      aria-label="Resultados de la búsqueda"
+    >
       {results.map((employee) => (
-        <li key={employee.id} className="flex flex-col gap-1 p-3">
+        <li key={employee.id} className="flex flex-col gap-0.5 px-4 py-3">
           <Link className="font-semibold underline" href={`${EMPLOYEE_PATH}/${employee.id}`}>
             {employee.name}
           </Link>
-          <span className="text-sm text-muted-foreground">{describeEmployee(employee)}</span>
+          <span className="text-[0.8125rem] text-muted-foreground">
+            {describeEmployee(employee)}
+          </span>
         </li>
       ))}
     </ul>

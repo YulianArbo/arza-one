@@ -1,6 +1,10 @@
 'use client';
 
-import { extendCandidateRetentionSchema, type Candidate } from '@arza/contracts';
+import {
+  extendCandidateRetentionSchema,
+  OPEN_CANDIDATE_STAGES,
+  type Candidate,
+} from '@arza/contracts';
 import { Checkbox } from '@arza/ui';
 import type { JSX } from 'react';
 
@@ -19,6 +23,16 @@ function canExtend(candidate: Candidate): boolean {
     candidate.talent_bank &&
     candidate.erased_at === null &&
     candidate.retention_until !== null
+  );
+}
+
+/** Una candidatura terminada y sin hoja de vida no tiene nada que abrir. */
+export function hasCandidateActions(candidate: Candidate): boolean {
+  return (
+    candidate.resume_file_id !== null ||
+    candidate.employee_id !== null ||
+    OPEN_CANDIDATE_STAGES.includes(candidate.stage) ||
+    canExtend(candidate)
   );
 }
 

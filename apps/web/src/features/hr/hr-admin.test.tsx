@@ -13,7 +13,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
-import { pickEmployee, searchRoute } from '../../test-support/hr-fixtures';
+import { pickEmployee, searchRoute, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { AbsencesAdmin } from './hr-admin-absences';
 import { DevelopmentAdmin } from './hr-admin-development';
@@ -115,6 +115,7 @@ it('registra una incapacidad a nombre del colaborador y lista las horas extras',
     'POST /v1/hr/leave-requests': () => json({ id: B36_ID(60) }, 201),
   });
   show(<AbsencesAdmin />);
+  await openRow('Ana Prueba');
   expect(await screen.findByText(/Decide Jefe Prueba/u)).toBeInTheDocument();
   expect(await screen.findByText('Autorizada')).toBeInTheDocument();
   const dialog = await openDialog('Registrar ausencia');
@@ -129,18 +130,17 @@ it('registra una incapacidad a nombre del colaborador y lista las horas extras',
   });
 });
 
+const CONCEPTS = [
+  { code: 'BONIFICACION', label: 'Bonificación', automatic: false },
+  { code: 'VACACIONES', label: 'Vacaciones', automatic: true },
+];
+
 it('registra y retira una novedad y cierra el mes', async () => {
   const sent = serve({
     'GET /v1/hr/payroll-novelties/periods': () => json({ data: [OPEN_PERIOD] }),
     'GET /v1/hr/payroll-novelties/periods/2026-11': () =>
       json({ period: OPEN_PERIOD, data: [NOVELTY] }),
-    'GET /v1/hr/payroll-novelties/concepts': () =>
-      json({
-        data: [
-          { code: 'BONIFICACION', label: 'Bonificación', automatic: false },
-          { code: 'VACACIONES', label: 'Vacaciones', automatic: true },
-        ],
-      }),
+    'GET /v1/hr/payroll-novelties/concepts': () => json({ data: CONCEPTS }),
     'POST /v1/hr/payroll-novelties': () => json({ id: B36_ID(61) }, 201),
     [`POST /v1/hr/payroll-novelties/${NOVELTY.id}/actions/withdraw`]: () => noContent(),
     'POST /v1/hr/payroll-novelties/close-period': () => noContent(),
@@ -161,6 +161,7 @@ it('registra y retira una novedad y cierra el mes', async () => {
       note: null,
     });
   });
+  await openRow('Bonificación');
   await userEvent.click(screen.getByRole('button', { name: 'Retirar Bonificación de Ana Prueba' }));
   dialog = await openDialog('Cerrar el mes');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Cerrar definitivamente' }));
@@ -183,6 +184,7 @@ it('muestra el caso descifrado, cita a descargos y cierra el detalle viejo', asy
     },
   });
   show(<DisciplineAdmin />);
+  await openRow('DIS-2026-0001');
   await userEvent.click(await screen.findByRole('button', { name: 'Ver el caso DIS-2026-0001' }));
   expect(await screen.findByText('Hechos: Llegó tarde cinco veces.')).toBeInTheDocument();
   const dialog = await openDialog('Citar a descargos');
@@ -235,11 +237,10 @@ it('muestra la lista del retiro y emite el paz y salvo', async () => {
     [`POST /v1/hr/offboardings/${OFFBOARDING.id}/actions/clear`]: () => noContent(),
   });
   show(<OffboardingAdmin />);
+  await openRow('Ana Prueba');
   expect(await screen.findByText('No tiene activos por devolver.')).toBeInTheDocument();
   expect(screen.getByText(/Cuenta desactivada el/u)).toBeInTheDocument();
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Emitir el paz y salvo de Ana Prueba' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Emitir paz y salvo de Ana Prueba' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/clear')?.headers['If-Match']).toBe('"3"');
   });
@@ -255,6 +256,7 @@ it('programa formación para todos, registra asistencia y lista evaluaciones', a
   });
   show(<DevelopmentAdmin />);
   expect(await screen.findByText(/4,20 de 5/u)).toBeInTheDocument();
+  await openRow(TRAINING.title);
   let dialog = await openDialog('Registrar asistencia');
   await userEvent.selectOptions(within(dialog).getByLabelText('Ana Prueba: ¿asistió?'), 'si');
   await userEvent.type(within(dialog).getByLabelText(/Ana Prueba: calificación/u), '5');

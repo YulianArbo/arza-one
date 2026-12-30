@@ -5,6 +5,7 @@ import type { QueryKey } from '@tanstack/react-query';
 import { useState, type JSX } from 'react';
 import type { z } from 'zod';
 
+import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { FormError } from '../access/form-alert';
 import { NewRecord } from '../finance/ledger-ui';
 import type { HrAttachment } from './hr-attachment';
@@ -75,14 +76,62 @@ export function HrDialogForm<T>(props: HrDialogFormProps<T>): JSX.Element | null
   );
 }
 
-/** Botón de una acción directa sobre un registro, con su error. */
-export function HrActionButton(props: {
+interface HrActionButtonProps {
   readonly label: string;
   readonly pendingLabel: string;
   readonly ariaLabel?: string;
   readonly run: (csrfToken: string) => Promise<unknown>;
   readonly refresh?: readonly QueryKey[];
-}): JSX.Element {
+  /** «primary» en la acción que sigue dentro de una fila abierta (D4, 29/12/2026). */
+  readonly variant?: 'primary' | 'outline';
+  /** Pide confirmar antes, nombrando lo que se quita (28/12/2026). */
+  readonly confirm?: {
+    readonly title: string;
+    readonly description: string;
+    readonly confirmLabel: string;
+  };
+}
+
+interface RunButtonProps extends Omit<HrActionButtonProps, 'run' | 'refresh'> {
+  readonly done: boolean;
+  readonly pending: boolean;
+  readonly failed: boolean;
+  readonly onRun: () => void;
+}
+
+/** El botón de la acción; con `confirm`, pregunta antes. */
+function RunButton(props: RunButtonProps): JSX.Element {
+  const { label, ariaLabel, pendingLabel, pending, failed, done } = props;
+  const state = { pending, failed, disabled: pending || done };
+  if (props.confirm !== undefined) {
+    return (
+      <ConfirmActionButton
+        {...props.confirm}
+        {...state}
+        {...{ label, ariaLabel, pendingLabel }}
+        size="sm"
+        onConfirm={props.onRun}
+      />
+    );
+  }
+  return (
+    <Button
+      type="button"
+      size="sm"
+      variant={props.variant ?? 'outline'}
+      aria-label={ariaLabel}
+      action={label}
+      done={done}
+      {...state}
+      onClick={props.onRun}
+    >
+      {pending ? pendingLabel : label}
+    </Button>
+  );
+}
+
+/** Botón de una acción directa sobre un registro, con su error. */
+export function HrActionButton(props: HrActionButtonProps): JSX.Element {
   const [done, setDone] = useState(false);
   const action = useHrAction<undefined>(
     (_input, csrfToken) => props.run(csrfToken),
@@ -92,23 +141,16 @@ export function HrActionButton(props: {
     props.refresh,
   );
   return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={props.ariaLabel}
-        action={props.label}
-        pending={action.pending}
+    <div className="flex flex-col items-start gap-1">
+      <RunButton
+        {...props}
         done={done}
+        pending={action.pending}
         failed={action.error !== null}
-        disabled={action.pending || done}
-        onClick={() => {
+        onRun={() => {
           action.execute(undefined);
         }}
-      >
-        {action.pending ? props.pendingLabel : props.label}
-      </Button>
+      />
       {action.error === null ? null : <FormError error={action.error} />}
       {action.dialog}
     </div>
