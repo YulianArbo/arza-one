@@ -3,17 +3,8 @@
 import {
   Alert,
   AlertDescription,
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogTitle,
-  AlertDialogTrigger,
   AlertTitle,
   Badge,
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -26,60 +17,6 @@ import {
 } from '@arza/ui';
 import { CircleCheck, Info, TriangleAlert } from 'lucide-react';
 import type { JSX } from 'react';
-
-import { ActionIcon } from '../../lib/ui/action-icon';
-
-export function ButtonSection(): JSX.Element {
-  return (
-    <Card aria-labelledby="buttons-title">
-      <CardHeader>
-        <CardTitle id="buttons-title">Botones</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-wrap gap-3">
-        <Button>
-          <ActionIcon label="Crear registro" />
-          Crear registro
-        </Button>
-        <Button variant="secondary">
-          <ActionIcon label="Guardar borrador" />
-          Guardar borrador
-        </Button>
-        <Button variant="outline">Cancelar</Button>
-        <Button variant="ghost">Ver más</Button>
-        <Button variant="link">Abrir procedimiento</Button>
-        <Button disabled>
-          <ActionIcon label="Enviar a aprobación" />
-          Enviar a aprobación
-        </Button>
-        <ConfirmationExample />
-      </CardContent>
-    </Card>
-  );
-}
-
-/** Acción irreversible (16.5): el diálogo nombra el registro y la consecuencia. */
-function ConfirmationExample(): JSX.Element {
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant="destructive">
-          <ActionIcon label="Anular registro" />
-          Anular registro
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogTitle>¿Anular el registro EJ-2026-0001?</AlertDialogTitle>
-        <AlertDialogDescription>
-          El registro quedará anulado y no podrá volver a usarse. Esta acción no se puede deshacer.
-        </AlertDialogDescription>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction>Anular registro</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
-}
 
 export function FeedbackSection(): JSX.Element {
   return (

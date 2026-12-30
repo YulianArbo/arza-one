@@ -13,6 +13,8 @@ interface SubmitButtonProps {
   readonly pending: boolean;
   /** Ya terminó bien y la pantalla va a cambiar: no se envía dos veces. */
   readonly done?: boolean;
+  /** El envío falló; el mensaje lo muestra el formulario. */
+  readonly failed?: boolean;
   readonly className?: string;
 }
 
@@ -22,11 +24,21 @@ export function SubmitButton({
   pendingLabel,
   pending,
   done = false,
+  failed = false,
   className,
 }: SubmitButtonProps): JSX.Element {
   const hydrated = useHydrated();
   return (
-    <Button type="submit" className={className} disabled={!hydrated || pending || done}>
+    <Button
+      type="submit"
+      className={className}
+      action={label}
+      pending={pending}
+      done={done}
+      failed={failed}
+      waking={!hydrated}
+      disabled={!hydrated || pending || done}
+    >
       {pending ? null : <ActionIcon label={label} />}
       {pending ? pendingLabel : label}
     </Button>

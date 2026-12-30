@@ -1,0 +1,290 @@
+/*
+ * Botón «Franja». Solo existe dentro de [data-module]: la vitrina pública usa el mismo componente
+ * sin ese contenedor y conserva su apariencia. Va sin capa para ganarles a las utilidades.
+ *
+ * ::before es la franja con el ícono; ::after, el barrido y la capa de avance.
+ */
+[data-module] .arza-button {
+  --button-fill: var(--card);
+  --button-text: var(--foreground);
+  --button-stripe: var(--module);
+  --button-stripe-text: var(--module-foreground);
+  --button-progress: var(--module-progress);
+  --button-lift: -2px;
+  --button-press: 0.97;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex-shrink: 1;
+  justify-content: flex-start;
+  gap: 0;
+  height: auto;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0.4375rem 0.9375rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background-color: var(--button-fill);
+  color: var(--button-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.2s var(--ease-touch),
+    color 0.25s 0.08s,
+    background-color 0.25s,
+    box-shadow 0.2s;
+
+  &.arza-button-lg {
+    min-height: 2.75rem;
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    background-color: var(--button-stripe);
+  }
+
+  &::before {
+    inset: -2px auto -2px -14px;
+    width: 59px;
+    transform: skewX(-13deg);
+    transition: background-color 0.25s;
+  }
+
+  &::after {
+    inset: -2px -30px;
+    transform: translateX(-115%) skewX(-13deg);
+    transition: transform 0.45s var(--ease-sweep);
+  }
+
+  /* El ícono queda centrado en los 45 px de la franja; el texto empieza 11 px después. */
+  &:has(> svg:first-child) {
+    padding-left: 0;
+  }
+
+  & > svg:first-child {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline: 12px 23px;
+    color: var(--button-stripe-text);
+    transition: color 0.25s;
+  }
+
+  /* Sin ícono no hay franja. */
+  &:not(:has(> svg:first-child))::before {
+    display: none;
+  }
+}
+
+/* Color de la franja según lo que hace la acción. */
+[data-module] .arza-tone-approve {
+  --button-stripe: var(--approve);
+  --button-stripe-text: var(--on-color);
+  --button-progress: var(--night);
+}
+
+[data-module] .arza-tone-reject {
+  --button-stripe: var(--reject);
+  --button-stripe-text: var(--on-color);
+  --button-progress: var(--night);
+}
+
+/* Principal: relleno azul y sombra suave. Aprobar y rechazar llenan con su color. */
+[data-module] .arza-button-primary {
+  --button-fill: var(--action);
+  --button-text: var(--on-color);
+  --button-stripe: var(--module-stripe);
+  --button-stripe-text: var(--module-stripe-foreground);
+  --button-progress: var(--module-stripe-progress);
+
+  border-color: transparent;
+  box-shadow: 0 8px 18px -10px var(--button-fill);
+
+  &.arza-tone-approve,
+  &.arza-tone-reject {
+    --button-fill: var(--approve);
+    --button-stripe: var(--night);
+    --button-stripe-text: var(--on-color);
+    --button-progress: var(--approve);
+  }
+
+  &.arza-tone-reject {
+    --button-fill: var(--reject);
+    --button-progress: var(--reject);
+  }
+}
+
+/* Discreto: igual al secundario, sin borde ni fondo. */
+[data-module] .arza-button-ghost {
+  --button-fill: transparent;
+
+  border-color: transparent;
+}
+
+/* Solo ícono: cuadrado y sin franja; el barrido lo llena completo. */
+[data-module] .arza-button-icon {
+  width: 2.5rem;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 0;
+
+  &::before {
+    display: none;
+  }
+
+  & > svg:first-child {
+    margin: 0;
+    color: inherit;
+  }
+}
+
+/* En tablas, más bajo; en pantallas táctiles, 44 px siempre. */
+[data-module] td .arza-button {
+  min-height: 2.25rem;
+
+  &.arza-button-icon {
+    width: 2.25rem;
+  }
+}
+
+@media (pointer: coarse) {
+  [data-module] .arza-button,
+  [data-module] td .arza-button {
+    min-height: 2.75rem;
+
+    &.arza-button-icon {
+      width: 2.75rem;
+    }
+  }
+}
+
+/* Barrido: con el cursor, o al tocar (data-run lo pone ModuleScope durante 620 ms). */
+[data-module] .arza-button[data-run] {
+  color: var(--button-stripe-text);
+  transform: translateY(var(--button-lift));
+
+  &::after {
+    transform: translateX(0) skewX(-13deg);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-module] .arza-button:hover:not(:disabled, [data-status='done'], [data-status='waking']) {
+    color: var(--button-stripe-text);
+    transform: translateY(var(--button-lift));
+    box-shadow: 0 10px 20px -12px var(--button-stripe);
+
+    &::after {
+      transform: translateX(0) skewX(-13deg);
+    }
+  }
+}
+
+[data-module] .arza-button:active:not(:disabled) {
+  transform: scale(var(--button-press));
+}
+
+/* Trabajando: toma el color de la franja y la capa avanza una vez; si tarda, se queda llena. */
+[data-module] .arza-button[data-status='busy'] {
+  background-color: var(--button-stripe);
+  border-color: var(--button-stripe);
+  color: var(--button-stripe-text);
+  opacity: 1;
+  transform: none;
+
+  &::before {
+    display: none;
+  }
+
+  &::after {
+    background-color: var(--button-progress);
+    opacity: 0.3;
+    transform: none;
+    animation: arza-button-progress 1.05s cubic-bezier(0.4, 0.1, 0.3, 1) both;
+  }
+}
+
+/* Terminó bien: verde, con el visto bueno que se dibuja. */
+[data-module] .arza-button[data-status='done'] {
+  --button-stripe-text: var(--on-color);
+
+  background-color: var(--approve);
+  border-color: var(--approve);
+  color: var(--on-color);
+  opacity: 1;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+}
+
+/* Falló: la franja pasa a rojo; el mensaje sigue donde está. */
+[data-module] .arza-button[data-status='failed'] {
+  --button-stripe: var(--reject);
+  --button-stripe-text: var(--on-color);
+
+  border-color: var(--reject);
+  animation: arza-button-failed 0.32s var(--ease-touch);
+
+  &.arza-tone-reject.arza-button-primary {
+    --button-stripe: var(--night);
+  }
+}
+
+/* Mientras la página carga su lógica el botón no responde, pero tampoco se pone gris. */
+[data-module] .arza-button[data-status='waking'] {
+  opacity: 1;
+}
+
+[data-module]
+  .arza-button:disabled:not([data-status='busy'], [data-status='done'], [data-status='waking']) {
+  --button-fill: var(--muted);
+  --button-text: var(--muted-foreground);
+  --button-stripe: var(--border);
+  --button-stripe-text: var(--muted-foreground);
+
+  border-color: var(--border);
+  box-shadow: none;
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes arza-button-progress {
+  from {
+    transform: translateX(-100%) skewX(-13deg);
+  }
+  to {
+    transform: translateX(0) skewX(-13deg);
+  }
+}
+
+@keyframes arza-button-failed {
+  25% {
+    transform: translateX(-5px);
+  }
+  60% {
+    transform: translateX(4px);
+  }
+}
+
+/* Con movimiento reducido el botón cambia de color sin moverse. */
+@media (prefers-reduced-motion: reduce) {
+  [data-module] .arza-button {
+    --button-lift: 0;
+    --button-press: 1;
+
+    transition-delay: 0s;
+  }
+}

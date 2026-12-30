@@ -1,0 +1,143 @@
+/*
+ * Movimiento del ícono según el verbo: una vez al señalar o al tocar (ModuleScope pone data-play).
+ * Solo transform, opacity y stroke-dashoffset. «draw» usa los trazos ya medidos (data-traced).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-module] [data-motion][data-play]:not([data-status]) > svg:first-child {
+    animation: var(--icon-motion, none);
+  }
+
+  [data-module] [data-motion='plus'] {
+    --icon-motion: arza-icon-turn 0.5s var(--ease-sweep);
+  }
+  [data-module] [data-motion='fly'] {
+    --icon-motion: arza-icon-fly 0.75s var(--ease-sweep);
+  }
+  [data-module] [data-motion='down'] {
+    --icon-motion: arza-icon-down 0.6s var(--ease-sweep);
+  }
+  [data-module] [data-motion='up'] {
+    --icon-motion: arza-icon-up 0.6s var(--ease-sweep);
+  }
+  [data-module] [data-motion='go'] {
+    --icon-motion: arza-icon-go 0.6s var(--ease-sweep);
+  }
+  [data-module] [data-motion='back'] {
+    --icon-motion: arza-icon-back 0.55s var(--ease-sweep);
+  }
+  [data-module] [data-motion='spin'] {
+    --icon-motion: arza-icon-spin 0.8s var(--ease-sweep);
+  }
+  [data-module] [data-motion='wag'] {
+    --icon-motion: arza-icon-wag 0.5s var(--ease-touch);
+  }
+  [data-module] [data-motion='blink'] {
+    --icon-motion: arza-icon-blink 0.5s var(--ease-touch);
+  }
+  [data-module] [data-motion='drop'] {
+    --icon-motion: arza-icon-drop 0.45s var(--ease-settle);
+  }
+  [data-module] [data-motion='look'] {
+    --icon-motion: arza-icon-look 0.65s var(--ease-touch);
+  }
+
+  [data-module]
+    [data-motion='draw'][data-play]:not([data-status])
+    > svg[data-traced]:first-child
+    > *,
+  [data-module] [data-status='done'] > svg[data-traced]:first-child > * {
+    stroke-dasharray: 1;
+    animation: arza-icon-draw 0.5s 0.05s var(--ease-settle) backwards;
+
+    &:nth-child(n + 2) {
+      animation-delay: 0.2s;
+    }
+  }
+}
+
+@keyframes arza-icon-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes arza-icon-turn {
+  from {
+    transform: rotate(-180deg);
+  }
+}
+@keyframes arza-icon-fly {
+  45% {
+    transform: translate(26px, -26px);
+  }
+  46% {
+    transform: translate(-26px, 26px);
+  }
+}
+@keyframes arza-icon-down {
+  45% {
+    transform: translateY(30px);
+  }
+  46% {
+    transform: translateY(-30px);
+  }
+}
+@keyframes arza-icon-up {
+  45% {
+    transform: translateY(-30px);
+  }
+  46% {
+    transform: translateY(30px);
+  }
+}
+@keyframes arza-icon-go {
+  45% {
+    transform: translateX(34px);
+  }
+  46% {
+    transform: translateX(-34px);
+  }
+}
+@keyframes arza-icon-back {
+  from {
+    transform: rotate(200deg);
+  }
+}
+@keyframes arza-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes arza-icon-wag {
+  20% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(11deg);
+  }
+  75% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes arza-icon-blink {
+  35% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes arza-icon-drop {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+@keyframes arza-icon-look {
+  30% {
+    transform: translate(4px, -3px);
+  }
+  65% {
+    transform: translate(-3px, 3px);
+  }
+}

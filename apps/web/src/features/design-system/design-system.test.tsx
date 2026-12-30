@@ -2,8 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 
+import { AppModule } from '../../components/app-module';
+import { ButtonSection, ModuleColorSection } from './button-section';
 import { ChartSection } from './chart-sections';
-import { ButtonSection, FeedbackSection, FormSection } from './component-sections';
+import { FeedbackSection, FormSection } from './component-sections';
 import { HierarchySection } from './hierarchy-section';
 import { StateSection } from './state-section';
 import { ColorSection, TypographySection } from './token-sections';
@@ -75,5 +77,21 @@ describe('indicadores y gráficas del muestrario (B22A)', () => {
       screen.getByRole('table', { name: 'Documentos por estado (ejemplo)' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('alert')).not.toHaveFocus();
+  });
+});
+
+describe('botón «Franja» del muestrario (28/12/2026)', () => {
+  it('muestra los colores de los módulos y ningún botón queda sin ícono', () => {
+    render(
+      <AppModule module="sistema-de-diseno">
+        <ButtonSection />
+        <ModuleColorSection />
+      </AppModule>,
+    );
+    expect(screen.getByRole('region', { name: 'Color de cada módulo' })).toBeVisible();
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.length).toBeGreaterThan(80);
+    const bare = buttons.filter((button) => button.querySelector('svg') === null);
+    expect(bare.map((button) => button.textContent)).toEqual(['Abrir procedimiento']);
   });
 });

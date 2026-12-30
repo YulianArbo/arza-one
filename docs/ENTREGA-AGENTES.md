@@ -1,5 +1,14 @@
 # Entrega entre agentes — ARZA ONE
 
+**Botones «Franja», etapa 1, 29/12/2026 (Claude Code).** Rama `feat/botones-franja-e1`, solicitud en borrador. Para quien continúe:
+
+1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). La vitrina no lo usa: no la envuelva.
+2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
+3. Use `pending`, `done` y `failed`, no solo `disabled`: así se distingue «trabajando» de «deshabilitado».
+4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hace `AlertDialog`; en la etapa 2 faltan `Dialog`, `Sheet`, los menús y la ayuda.
+5. Los colores van en `packages/ui/src/styles/modules.css`; `contrast.test.ts` revisa los pares de cada módulo.
+6. Mida la web en cada etapa: queda poco margen en la copia de Cloudflare.
+
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 
 1. Los estilos de la vitrina están en `apps/web/src/app/(public)/site.css`, ya no en `globals.css`. Las reglas están en `apps/web/DESIGN.md`.

@@ -1,3 +1,4 @@
+import { useModuleScope } from '@arza/ui';
 import {
   Ban,
   Check,
@@ -71,9 +72,10 @@ export function iconForAction(label: string): LucideIcon | null {
   return ICONS[verb] ?? null;
 }
 
-/** El ícono de la acción, oculto para el lector de pantalla. */
+/** El ícono de la acción, oculto para el lector de pantalla. En la plataforma siempre hay uno. */
 export function ActionIcon({ label }: { readonly label: string }): JSX.Element | null {
-  const icon = iconForAction(label);
+  const scope = useModuleScope();
+  const icon = scope === null ? iconForAction(label) : scope.lookFor(label).icon;
   // Los íconos son componentes fijos del catálogo: se crean con createElement, sin declarar uno
   // nuevo en cada render.
   return icon ? createElement(icon, { 'aria-hidden': true }) : null;

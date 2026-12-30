@@ -8,6 +8,10 @@
  * Contraste mínimo 4,5:1 en texto y 3:1 en componentes, verificado con axe-core (B04).
  */
 
+@import './modules.css';
+@import './button.css';
+@import './icon-motion.css';
+
 :root {
   color-scheme: light dark;
 

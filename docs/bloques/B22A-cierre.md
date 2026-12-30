@@ -160,6 +160,11 @@ alcanzaba (0,2 GB de 7,3 GB). Pasos y resultados:
 
 ## Lineamientos visuales para los bloques siguientes (B23 en adelante)
 
+> **Excepción aprobada el 28/12/2026 (botones «Franja»).** Cambian el color por módulo, el barrido y el
+> ícono en movimiento, `hover-invert`, las esquinas de los botones y la sombra del botón principal. Se
+> aplica por etapas y no toca la vitrina. Manda
+> [mantenimiento-2026-12-29-botones-franja.md](mantenimiento-2026-12-29-botones-franja.md).
+
 Reemplazan los de B20A. Antes de construir una pantalla nueva:
 
 1. **Componentes**: use los de `@arza/ui` (campos, tablas, estados, gráficas, avatar, indicador,

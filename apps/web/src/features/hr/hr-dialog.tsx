@@ -26,8 +26,7 @@ export function orNull(value: string | undefined): string | null {
   return value === undefined || value.trim() === '' ? null : value;
 }
 
-/** Botón que abre un formulario en un diálogo; no se muestra si no está permitido. */
-export function HrDialogForm<T>(props: {
+interface HrDialogFormProps<T> {
   readonly allowed: boolean;
   readonly label: string;
   readonly title: string;
@@ -44,7 +43,12 @@ export function HrDialogForm<T>(props: {
   readonly refresh?: readonly QueryKey[];
   /** Nombre accesible del botón cuando su texto se repite en una lista. */
   readonly ariaLabel?: string;
-}): JSX.Element | null {
+  /** «outline» cuando la pantalla ya tiene otra acción principal (una sola, B22A). */
+  readonly variant?: 'primary' | 'outline';
+}
+
+/** Botón que abre un formulario en un diálogo; no se muestra si no está permitido. */
+export function HrDialogForm<T>(props: HrDialogFormProps<T>): JSX.Element | null {
   return (
     <NewRecord
       allowed={props.allowed}
@@ -52,6 +56,7 @@ export function HrDialogForm<T>(props: {
       title={props.title}
       description={props.description}
       {...(props.ariaLabel === undefined ? {} : { ariaLabel: props.ariaLabel })}
+      {...(props.variant === undefined ? {} : { variant: props.variant })}
     >
       {(close) => (
         <HrForm
@@ -93,6 +98,10 @@ export function HrActionButton(props: {
         size="sm"
         variant="outline"
         aria-label={props.ariaLabel}
+        action={props.label}
+        pending={action.pending}
+        done={done}
+        failed={action.error !== null}
         disabled={action.pending || done}
         onClick={() => {
           action.execute(undefined);

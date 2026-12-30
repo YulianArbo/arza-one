@@ -90,6 +90,9 @@ function ApproveButton({ value, name }: { value: TaxParameterVersion; name: stri
         type="button"
         size="sm"
         aria-label={`Autorizar ${name}`}
+        action="Autorizar"
+        pending={decision.pending}
+        failed={decision.error !== null}
         disabled={decision.pending}
         onClick={() => {
           decision.execute({ decision: 'approve', note: null });

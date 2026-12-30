@@ -1,0 +1,212 @@
+# Botones «Franja» y estructura de la ficha en todos los módulos
+
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapa 1 construida; las etapas 2 a 8 esperan el visto bueno de la anterior.**
+
+Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
+
+## Diagnóstico
+
+1. Hay 229 botones escritos directamente en las pantallas internas, de acceso y del portal; 183, en 128 archivos, no tienen ícono.
+2. De los comunes, no llevan ícono `HrActionButton` (36 usos), `SmallButton` (9), `AssetButton` (1), los `ActionButton` de contrato laboral, otrosíes y flujos, y el botón que confirma en `ConfirmActionButton`.
+3. `@arza/ui` y `SubmitButton` también los usa la vitrina. Cambiarlos sin separarlos le cambiaría la forma y le agregaría íconos, por ejemplo en «Consultar».
+4. Los diálogos y menús se dibujan fuera del contenedor de la página: `data-module` no les llega solo. Hay que pasarles el módulo.
+5. Los 13 pares de color cumplen AA. El más bajo es blanco sobre #CF1470, con 5,27:1.
+6. El anillo de foco azul no se ve sobre los colores de módulo (en claro, de 1,02:1 a 3,33:1). Ahí tomará el color del texto del módulo.
+7. Todos los verbos de los textos fijos revisados están en la tabla. «cargar», «citar» y «vincular» aparecen dos veces, y «Subir campo» recibiría el ícono de subir archivo.
+8. Las confirmaciones «Sí, …» (15 textos) hoy son siempre rojas, también «Sí, aprobar» y «Sí, publicar».
+9. `HrDialogForm` (98 usos) siempre sale como botón principal: hay pantallas de Talento con varios principales a la vez.
+10. En la ficha, «Quitar» borra con un toque en estudios, experiencia, referencias, beneficiarios, plan voluntario y foto.
+11. El total de `file_result` suma los ítems del cargo y puede pasar de 19. Las franjas se cuentan sobre los ítems numerados de `file`.
+12. «Volver a» no aparece en celular ni en Avisos, Mi perfil › Sesiones y Mi perfil › Avisos.
+13. Los destinos de las tres portadas están todos en el menú, también en celular: Privacidad 7, Sitio web 7 y Administración 16.
+14. De 114 tablas, 58 tienen hasta cinco columnas, 35 tienen seis o más y 21 cambian según el permiso.
+15. La copia de Cloudflare medía 2.908,6 de 3.072 KiB el 11/12/2026. Queda poco margen y la vitrina creció después; no se ha vuelto a medir.
+
+## Decisiones aprobadas
+
+El propietario aprobó las seis recomendaciones el 29/12/2026.
+
+| #   | Tema                                                | Recomendación                                                                                                                                                                                       |
+| --- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | Confirmaciones «Sí, …»                              | Leer el verbo que sigue: «Sí, eliminar» roja con papelera, «Sí, aprobar» verde, «Sí, publicar» azul. Con la tabla tal cual, «Sí, eliminar» llevaría un visto bueno.                                 |
+| D2  | Pantallas de acceso                                 | El encargo les da color (#A5D01F), pero no están en el alcance ni en las etapas. Cambiar solo sus botones, en la etapa 8.                                                                           |
+| D3  | Tablas de hasta cinco columnas que comparan o suman | Dejarlas como tablas en computador y como filas en celular. Son las de la lista «Se quedan como tabla».                                                                                             |
+| D4  | Varios botones principales en una pantalla          | Dejar como principal solo la acción que sigue; los demás «Agregar…» pasan a secundarios. No cambia lo que hacen.                                                                                    |
+| D5  | Portadas sin accesos                                | El encabezado conserva el nombre del módulo y debajo va la primera pantalla permitida, con su título como sección. En esa pantalla, «Volver a Privacidad» lleva a la portada, que muestra lo mismo. |
+| D6  | Prueba en WebKit                                    | Descargar el navegador WebKit de Playwright en este equipo, desde su fuente oficial. Hoy solo está Chromium.                                                                                        |
+
+**Se quedan como tabla (D3):** historial de activos (2), usos del asistente, informe comercial, cuadro de mando (2), importación del normograma, partidas y resúmenes de presupuesto (3), cierre contable, cookies (3), cuadro comparativo, legalización de viajes, fusión de terceros, historial de reportes (2), compensaciones de tiquetes, lecturas de documentos, auditoría de calidad, trámite de un flujo y tablero de tareas.
+
+**Se resuelve así, sin consulta:**
+
+- «cargar» usa subir, «citar» usa agendar y «vincular» usa enlace, como en el boceto. «Agregar» ya cubre el signo más.
+- «Subir campo» y «Bajar campo» usan flecha arriba y flecha abajo, como en el boceto de botones.
+- Inicio no está en la tabla de títulos: conserva «Su jornada» y su descripción. El saludo, el mensaje del día y «Ver mis tareas» bajan al contenido.
+- Dirección conserva sus botones horizontales, decisión del 22/12/2026.
+- En la foto, la confirmación de «Quitar» se agrega solo en la ficha. Mi perfil y los logos siguen igual.
+- Las pantallas internas de un módulo llevan el mismo encabezado de color, con su propio nombre.
+- La indicación «PNG o JPG de hasta 2 MB…» de la foto se conserva, debajo del encabezado.
+
+## Excepción aprobada a B22A
+
+Cambia: un color por módulo además del azul; barrido e ícono en movimiento; módulos y tarjetas que se llenan con su color en lugar de `hover-invert`; esquinas de 10 px en botones; sombra suave en el botón principal.
+
+Se conserva: una sola acción principal por pantalla, Montserrat hasta 600, los textos de los botones, la confirmación de pasos delicados, los estados de carga, vacío y error, y el contraste AA.
+
+Los lineamientos se actualizan en la etapa 1 con una nota en `B22A-cierre.md` y `B22B-cierre.md` que remite a este documento. El manual no se toca; la diferencia con 16.2 queda registrada aquí.
+
+## Cómo se construye
+
+- **Aislar la vitrina.** El estilo nuevo solo existe dentro de un contenedor `data-module`. La vitrina no lo tiene y conserva sus clases y su mapa de íconos.
+- **Un solo proveedor.** `ModuleScope` (en `@arza/ui`) escribe `data-module` y entrega el módulo y el catálogo de íconos. Los diálogos, hojas y menús lo leen y repiten el atributo. La vitrina no carga el catálogo.
+- **Ícono automático.** Un `Button` con solo texto toma su ícono del verbo. Así se cubre la mayoría de los 183 sin editar cada archivo; los demás se corrigen en la etapa de su módulo.
+- **Estados.** `Button` recibe `pending`, `done` y `failed`. `pending` conserva el ícono y se distingue de «deshabilitado», que hoy se ven igual. Mientras la página carga su lógica, el botón no se pone gris.
+- **Trazos.** El movimiento `draw` necesita medir cada trazo como 1; se agrega `pathLength` al dibujar el ícono, sin librerías.
+
+## Quién pinta botones
+
+| Pieza                      | Archivo                                                                              | Usos                          | Ícono hoy                      |
+| -------------------------- | ------------------------------------------------------------------------------------ | ----------------------------- | ------------------------------ |
+| `Button` directo           | varias pantallas                                                                     | 229                           | 46 sí, 183 no                  |
+| `buttonVariants` (enlaces) | 36 archivos                                                                          | 85 menciones                  | según la pantalla              |
+| `SubmitButton`             | `features/access/submit-button.tsx`                                                  | 121 internos                  | sí, salvo al enviar            |
+| `RecordDialog`             | `features/organization/record-dialog.tsx`                                            | 137                           | sí                             |
+| `ConfirmActionButton`      | `components/confirm-action-button.tsx`                                               | 34                            | abre sí, confirma no           |
+| `HrDialogForm`             | `features/hr/hr-dialog.tsx`                                                          | 98                            | sí, por `NewRecord`            |
+| `HrActionButton`           | `features/hr/hr-dialog.tsx`                                                          | 36                            | **no**                         |
+| `NewRecord`                | `features/finance/ledger-ui.tsx`                                                     | 43                            | sí, por `RecordDialog`         |
+| `ActionButton` de Finanzas | `features/finance/ledger-ui.tsx`                                                     | 15 entre los del mismo nombre | sí                             |
+| `ActionButton` propios     | contrato, otrosíes, flujos y códigos de recuperación                                 | incluidos arriba              | códigos: sí; los demás: **no** |
+| `PurchaseButton`           | `features/purchases/purchase-ui.tsx`                                                 | 10                            | sí                             |
+| `AssetButton`              | `features/assets/asset-ui.tsx`                                                       | 1                             | **no**                         |
+| `SmallButton`              | `features/forms/small-button.tsx`                                                    | 9                             | **no**                         |
+| `ShortcutGroups`           | `components/app-shell/shortcut-groups.tsx`                                           | 1                             | sí; se retira con la portada   |
+| Menú lateral y del celular | `navigation-list.tsx`, `submodule-list.tsx`, `mobile-navigation.tsx`                 | —                             | sí                             |
+| Barra superior             | `top-bar-menus.tsx`, `global-search.tsx`, `notifications-menu.tsx`, `theme-menu.tsx` | —                             | sí                             |
+
+## Plan por archivo
+
+Un PR en borrador por etapa, sin fusionar. Cada rama sale de la anterior y espera el visto bueno.
+
+### Etapa 1. Tokens, botón e íconos
+
+| Archivo                                                                                                                                                        | Cambio                                                                                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `packages/ui/src/styles/tokens.css`                                                                                                                            | Colores de módulo con su texto, verde, rojo, azul noche, radio de botón y curvas. `hover-invert` se retira en la etapa 2.    |
+| `packages/ui/src/styles/button.css` (nuevo)                                                                                                                    | Franja, barrido, estados, 11 movimientos, táctil y movimiento reducido.                                                      |
+| `packages/ui/src/components/button.tsx` y `button-variants.ts` (nuevo)                                                                                         | `tone`, `pending`, `done`, `failed` e ícono automático. Las variantes quedan aparte para que sirvan en páginas del servidor. |
+| `packages/ui/src/lib/module-scope.tsx` (nuevo)                                                                                                                 | Proveedor del módulo y del catálogo.                                                                                         |
+| `apps/web/src/lib/ui/action-icon.tsx` y `action-look.ts` (nuevo)                                                                                               | `iconForAction` devuelve ícono, movimiento y tono. El mapa actual queda para la vitrina.                                     |
+| `submit-button.tsx`, `record-dialog.tsx`, `confirm-action-button.tsx`, `hr-dialog.tsx`, `ledger-ui.tsx`, `purchase-ui.tsx`, `asset-ui.tsx`, `small-button.tsx` | Pasan `pending` y tono; `HrDialogForm` acepta `variant` (D4).                                                                |
+| `apps/web/src/features/design-system/*`                                                                                                                        | Botón nuevo en todos sus estados y colores.                                                                                  |
+| Pruebas                                                                                                                                                        | `action-icon.test.tsx`, `components.test.tsx`, contraste de todos los pares y vitrina sin cambios.                           |
+
+### Etapa 2. Marco y piezas comunes
+
+| Archivo                                                                                                                                        | Cambio                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `components/app-shell/app-shell.tsx`, `navigation.ts`                                                                                          | `data-module` según la ruta, incluidos Avisos y Mi perfil.                                    |
+| `navigation-list.tsx`, `submodule-list.tsx`, `sidebar.tsx`, `mobile-navigation.tsx`                                                            | Color propio de cada módulo, barrido y módulo abierto relleno. Mismos grupos, sin contadores. |
+| `top-bar.tsx`, `back-to-module.tsx`, `top-bar-menus.tsx`                                                                                       | «Volver a» también en celular, Avisos y las páginas de Mi perfil.                             |
+| `packages/ui`: `dialog.tsx`, `alert-dialog.tsx`, `sheet.tsx`, `dropdown-menu.tsx`, `tooltip.tsx`                                               | Reciben el módulo y el encabezado nuevo.                                                      |
+| `packages/ui`: `page-header.tsx`, `section-tabs.tsx`, `table.tsx`, `stage-summary.tsx`, `highlight-card.tsx`, `attention-list.tsx`, `card.tsx` | Apariencia nueva. `SectionTabs` admite número y pestaña controlada, con el mismo teclado.     |
+| `packages/ui`: `progress-strips.tsx`, `expandable-row.tsx`, `fact-groups.tsx`, `entrance.tsx` (nuevos)                                         | Franjas de avance, fila que se abre, grupos de datos y entrada.                               |
+| `packages/ui`: campos                                                                                                                          | 16 px en celular, solo dentro de `data-module`.                                               |
+
+### Etapa 3. Ficha del colaborador y Talento y SST
+
+| Archivo                                                                                                                                                                             | Cambio                                                                                                    |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `employee-panel.tsx`, `employee-photo.tsx`, `employee-site.tsx`                                                                                                                     | Encabezado, datos, expediente de 19 franjas y pestañas. Cada pestaña sigue pidiendo sus datos al abrirse. |
+| `record-personal.tsx`, `record-section.tsx`                                                                                                                                         | Tres grupos y «Sin registrar» en tono de aviso.                                                           |
+| `record-rows.tsx`, `record-studies.tsx`, `record-references.tsx`, `record-beneficiaries.tsx`, `record-voluntary-plan.tsx`                                                           | Filas que se abren y «Quitar» con confirmación.                                                           |
+| `record-social.tsx`                                                                                                                                                                 | Tres pasos de la ARL y `risk_problem` en rojo.                                                            |
+| `employee-file*.tsx`, `employee-contract.tsx`, `employee-amendments.tsx`, `employee-positions.tsx`, `employee-certificates.tsx`, `employee-checklists.tsx`, `record-access-log.tsx` | Tarjetas y filas; mismo contenido y reglas.                                                               |
+| `employee-finder.tsx`, `employee-search-box.tsx`, `hr-home.tsx`, `hr-admin-*.tsx`, `features/sst/*`                                                                                 | Encabezado, listas y botones.                                                                             |
+
+El número de las pestañas sale de `pending_sections` y `file`, que ya vienen al abrir la ficha.
+
+### Etapas 4 a 8. Módulos
+
+| Etapa | Carpetas de `apps/web/src/features`                                                                                                                           | Fichas `[id]`                                                                             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 4     | `home`, `workflows`, `hr/my-*`, `assistant`, `profile`, `sessions`, `notifications`                                                                           | Tarea, trámite y flujo                                                                    |
+| 5     | `parties`, `crm`, `contracts`, `signatures`, `projects`, `service`                                                                                            | Tercero, prospecto, oportunidad, cotización, contrato, proyecto, tiquete, PQRSF, artículo |
+| 6     | `purchases`, `assets`, `finance`, `documents`, `forms`, `files`, `records`                                                                                    | Documento, formato, registro, solicitud, disposición                                      |
+| 7     | `direction`, `quality`, `innovation`, `website`, `privacy`, `administration`, `organization`, `tenancy`, `announcements`, `audit`, `system-status`, `reports` | Auditoría, indicador, revisión, propiedad intelectual, incidente, solicitud, usuario, rol |
+| 8     | `portal`, `client-quote`, `client-signature`, `client-certificate`; botones de `access` y `second-factor` (D2)                                                | Las 3 del portal                                                                          |
+
+Son 33 rutas internas con `[id]`: 7 editores y 26 fichas. En cada etapa se aplican encabezado, acción principal junto a la búsqueda, listas, franjas de avance y los botones que falten.
+
+**Franjas de avance.** «Por vencer» cuenta como contrato vigente, «En riesgo» como proyecto en ejecución y «En espera del cliente» como tiquete en curso; los tres lo dicen también con texto. Rechazada, vencida, reemplazada, perdida, pausado y terminado no llenan franja, porque el dato no dice en qué paso iban.
+
+**Portadas (etapa 7).** `privacy-home.tsx`, `website-home.tsx` y `admin-home.tsx` muestran la primera pantalla permitida. En celular, para ir a otra hay que abrir el menú otra vez, porque los submódulos aparecen dentro del módulo abierto.
+
+## Riesgos
+
+| Riesgo                              | Control                                                                             |
+| ----------------------------------- | ----------------------------------------------------------------------------------- |
+| Que cambie la vitrina               | Prueba de clases y capturas antes y después en cada etapa.                          |
+| Pasar el límite de Cloudflare       | Medir antes de la etapa 1 y en cada PR. Si no cabe, me detengo y pregunto.          |
+| Consultas de más en la ficha        | Prueba que compara las peticiones antes y después, pestaña por pestaña.             |
+| Botones más anchos                  | Revisión de desborde a 390 px en todas las pantallas tocadas.                       |
+| Un toque más para abrir un registro | Viene de la fila que se abre. El enlace queda como primera acción.                  |
+| Poca memoria en este equipo         | Pruebas por partes; `pnpm check` completo se confirma en GitHub si aquí no alcanza. |
+
+## Verificación de cada etapa
+
+- `pnpm check`, sin debilitar pruebas. Las pruebas de navegador corren hoy sin movimiento: se agrega un grupo con movimiento.
+- axe en claro y oscuro, y prueba de contraste de 4,5:1.
+- Capturas a 390 y 1440 px, en claro, oscuro y movimiento reducido, comparadas con los bocetos. También en WebKit (D6).
+- En el PR: archivos cambiados, solo de `packages/ui`, `apps/web` y `docs`; lista de columnas, datos, filtros, acciones y permisos antes y después; y comparación de cada formulario tocado.
+- «Volver a» en todas las pantallas internas a 390 y 1440 px.
+
+## Fuentes revisadas
+
+Los tres bocetos (los dos enlaces abren; «Plataforma completa» se leyó del archivo entregado), B22A, B22B, el capítulo 16 y el código. Los conteos salen de una lectura automática del código del 29/12/2026. No se corrieron pruebas ni se compiló.
+
+Los cambios sin guardar que ya estaban en el equipo (`CLAUDE.md`, `.agents/`, `.claude/`, `piezas-para-aprobar/` y otros) no son de este trabajo y no entran en los PR.
+
+El diagnóstico y el plan describen el código antes de la etapa 1. Lo construido está en la sección que sigue.
+
+## Etapa 1: qué se hizo
+
+- **Colores:** los de cada módulo con su texto, el verde, el rojo y el azul noche, en `styles/modules.css`.
+- **Botón:** franja, barrido, estados (trabajando, terminó bien, falló, deshabilitado), alto para táctil y tablas, y movimiento reducido, en `styles/button.css` y `styles/icon-motion.css`.
+- **Íconos:** `lookForAction` (`apps/web/src/lib/ui/action-look.ts`) da ícono, movimiento y color según el texto. `iconForAction` y su prueba siguen iguales, para la vitrina.
+- **Botones comunes:** los de envío, Talento, Finanzas, Compras y Activos avisan cuando trabajan y cuando fallan. `HrDialogForm` acepta `variant` para la decisión D4. Los demás no necesitaron cambios.
+- **Sistema de diseño:** muestra clases, estados, 28 verbos y los 27 colores.
+
+**Dónde se ve:** solo en Sistema de diseño. Las demás pantallas quedan como estaban hasta la etapa 2, que pone el módulo en toda la plataforma. Ningún formulario cambió de campos, obligatorios, validaciones ni envío.
+
+**Diferencia con el plan:** los colores están en `modules.css` y no dentro de `tokens.css`, que lo importa.
+
+### Cómo probarla
+
+1. Entre a la plataforma y abra Sistema de diseño.
+2. Pase el cursor por los botones: el color entra de izquierda a derecha y el ícono se mueve una vez.
+3. Pulse «Anular registro»: la ventana de confirmación usa el mismo estilo. Es un ejemplo y no borra nada.
+4. Cambie entre claro y oscuro, y repita en el celular tocando los botones.
+5. Abra la vitrina: debe verse igual que antes.
+
+### Verificación
+
+| Qué                           | Resultado                                                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Vitrina                       | Sin diferencias en 319 enlaces y botones de siete páginas públicas y de acceso, comparados antes y después en tamaño, color, borde, ícono y movimiento, en claro y oscuro, a 390 y 1440 px |
+| Contraste                     | Todos los pares de todos los módulos cumplen 4,5:1 en claro y oscuro, también mientras el botón trabaja                                                                                    |
+| Accesibilidad (axe)           | Sin violaciones en Sistema de diseño ni en su ventana, en claro y oscuro                                                                                                                   |
+| Capturas de Sistema de diseño | 390 y 1440 px, claro, oscuro y con y sin movimiento, en Chromium y WebKit; sin desborde                                                                                                    |
+| Pruebas de `packages/ui`      | Pasaron, con la cobertura exigida                                                                                                                                                          |
+| Pruebas de la web             | Pasaron, con la cobertura exigida                                                                                                                                                          |
+| Pruebas en navegador          | 498 de 498, con el Chromium 1255 que ya estaba en el equipo; el proyecto pide el 1260, que usa GitHub                                                                                      |
+| Tipos, límites y ESLint       | En verde; ESLint solo sobre los archivos cambiados                                                                                                                                         |
+| Tamaño comprimido de la web   | Navegador: de 1.895 a 1.918 KiB (+23). Servidor: de 3.237 a 3.253 KiB (+16)                                                                                                                |
+
+**No se corrió en este equipo:** `pnpm check` de una sola vez ni las pruebas de integración de la API, que no cambió. Los hace GitHub en la solicitud.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare no se midió: su copia está en otra rama. El último dato es del 11/12/2026: 2.908,6 de 3.072 KiB.
+- Probar el toque en un celular real.
+- El propietario revisa la página y aprueba la etapa 1 para seguir con la 2.

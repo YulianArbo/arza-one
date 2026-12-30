@@ -144,6 +144,10 @@ export function ActionButton(props: {
         size="sm"
         variant="outline"
         aria-label={props.ariaLabel}
+        action={props.label}
+        pending={action.pending}
+        done={done}
+        failed={action.error !== null}
         disabled={action.pending || done}
         onClick={() => {
           action.execute(undefined);
