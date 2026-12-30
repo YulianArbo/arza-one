@@ -2,7 +2,7 @@
 // Compila, arranca el programa y, al guardar un cambio, recompila y lo reinicia solo (B06,
 // pendiente de B02). Usa el compilador de TypeScript y el modo de vigilancia de Node.
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { parseEnv } from 'node:util';
@@ -10,7 +10,17 @@ import { parseEnv } from 'node:util';
 const entry = process.argv[2];
 const appDir = process.cwd();
 const tsc = createRequire(join(appDir, 'package.json')).resolve('typescript/bin/tsc');
-const compile = [tsc, '-p', 'tsconfig.build.json'];
+const buildInfo = join(appDir, 'node_modules/.cache/dev-watch.tsbuildinfo');
+// La API ya no cabe en la memoria que Node da por defecto (~2 GB); mismo límite que su «build».
+const compile = [
+  '--max-old-space-size=6144',
+  tsc,
+  '-p',
+  'tsconfig.build.json',
+  '--incremental',
+  '--tsBuildInfoFile',
+  buildInfo,
+];
 const envFile = join(appDir, '../../.env');
 
 /**
@@ -29,7 +39,10 @@ if (entry === undefined) {
   process.exit(1);
 }
 
-// Primera compilación completa: si falla, se muestran los errores y no se arranca nada.
+// Primera compilación completa: si falla, se muestran los errores y no se arranca nada. Se borra el
+// registro anterior para que siempre escriba todo dist; la vigilancia parte del registro nuevo y así
+// no reescribe cada archivo, que reiniciaba el programa una y otra vez.
+rmSync(buildInfo, { force: true });
 if (spawnSync(process.execPath, compile, { stdio: 'inherit' }).status !== 0) process.exit(1);
 
 const children: ChildProcess[] = [

@@ -32,6 +32,8 @@ overrides:
   '@nestjs/platform-express>multer': 2.5.0
   # GHSA-w3gc-668g-rf8f. Mantener la corrección hasta que los consumidores de 7.x la resuelvan.
   'cross-spawn@7': 7.1.2
+  # GHSA-2xrw-5p2q-h55j, publicado el 30/12/2026. Solo lo usa commitlint (por cosmiconfig).
+  'js-yaml@4': 4.3.3
 # El sello de los PDF firmados (B43) usa @signpdf/placeholder-plain, que copia lo que necesita de
 # pdfkit 0.10 y nunca lo carga. Sin esto pnpm instalaría pdfkit 0.10 y su crypto-js 3 vulnerable.
 packageExtensions:

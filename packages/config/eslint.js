@@ -36,6 +36,8 @@ export default tseslint.config(
       '**/.turbo/**',
       '**/.next/**',
       'docs/**',
+      // Ajustes locales de las herramientas de asistencia (igual que en .prettierignore).
+      '.claude/**',
       // Cliente generado por Prisma (B03): no se edita a mano.
       '**/src/generated/**',
     ],
