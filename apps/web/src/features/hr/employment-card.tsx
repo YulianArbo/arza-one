@@ -6,7 +6,7 @@ import {
   downloadLinkResponseSchema,
   type MyEmployment,
 } from '@arza/contracts';
-import { HighlightCard } from '@arza/ui';
+import { FactList, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -35,20 +35,21 @@ function ContractButton({ employeeId }: { readonly employeeId: string }): JSX.El
 export function EmploymentCard({ employment }: { readonly employment: MyEmployment }): JSX.Element {
   return (
     <HighlightCard title="Mis datos laborales">
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-        <dt>Cargo</dt>
-        <dd>{employment.position.name}</dd>
-        <dt>Ingreso</dt>
-        <dd>{formatDate(employment.hire_date)}</dd>
-        <dt>Contrato</dt>
-        <dd>
-          {CONTRACT_TYPES[employment.contract_type]} · {WORK_MODES[employment.work_mode]}
-        </dd>
-        <dt>Banda salarial</dt>
-        <dd>{employment.salary_band_label ?? 'Sin contrato registrado'}</dd>
-        <dt>Jefe inmediato</dt>
-        <dd>{employment.manager?.name ?? 'Talento humano'}</dd>
-      </dl>
+      <FactList
+        facts={[
+          { label: 'Cargo', value: employment.position.name },
+          { label: 'Ingreso', value: formatDate(employment.hire_date) },
+          {
+            label: 'Contrato',
+            value: `${CONTRACT_TYPES[employment.contract_type]} · ${WORK_MODES[employment.work_mode]}`,
+          },
+          {
+            label: 'Banda salarial',
+            value: employment.salary_band_label ?? 'Sin contrato registrado',
+          },
+          { label: 'Jefe inmediato', value: employment.manager?.name ?? 'Talento humano' },
+        ]}
+      />
       {employment.contract_available ? (
         <ContractButton employeeId={employment.employee_id} />
       ) : null}

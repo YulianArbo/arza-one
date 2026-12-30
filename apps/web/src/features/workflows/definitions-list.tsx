@@ -1,19 +1,7 @@
 'use client';
 
 import { createdResponseSchema, type DefinitionSummary } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  FormField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, Button, EmptyState, FormField, HighlightCard } from '@arza/ui';
 import { Workflow } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -24,6 +12,7 @@ import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { DEFINITION_STATUS_LABELS, DEFINITION_STATUS_TONES, WF_PATHS } from './labels';
 import { useDefinitions, WF_KEYS } from './queries';
 
@@ -93,45 +82,42 @@ function StartTestForm({ definition }: { readonly definition: DefinitionSummary 
     start.execute(values);
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Iniciar un trámite de prueba con «{definition.name}»</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={submit} className="grid items-end gap-3 md:grid-cols-3">
-          <TestFields id={definition.id} values={values} onChange={setValues} />
-          <Button type="submit" disabled={start.pending || values.title.trim().length < 3}>
-            Iniciar el trámite
-          </Button>
-        </form>
-        {start.error === null ? null : <FormError error={start.error} />}
-        {start.dialog}
-      </CardContent>
-    </Card>
+    <HighlightCard title={`Iniciar un trámite de prueba con «${definition.name}»`}>
+      <form onSubmit={submit} className="grid items-end gap-4 md:grid-cols-3">
+        <TestFields id={definition.id} values={values} onChange={setValues} />
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={start.pending || values.title.trim().length < 3}
+        >
+          Iniciar el trámite
+        </Button>
+      </form>
+      {start.error === null ? null : <FormError error={start.error} />}
+      {start.dialog}
+    </HighlightCard>
   );
 }
 
-function DefinitionRow({ definition }: { readonly definition: DefinitionSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          className="font-medium text-primary underline"
-          href={WF_PATHS.definition(definition.id)}
-        >
-          {definition.name}
-        </Link>
-        <p className="text-xs text-muted-foreground">{definition.key}</p>
-      </TableCell>
-      <TableCell>{definition.version}</TableCell>
-      <TableCell>
-        <Badge tone={DEFINITION_STATUS_TONES[definition.status]}>
-          {DEFINITION_STATUS_LABELS[definition.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>{formatDateTime(definition.published_at)}</TableCell>
-    </TableRow>
-  );
+/** Todo queda a la vista; el nombre abre el flujo. */
+function definitionRow(definition: DefinitionSummary): HrRow {
+  const published =
+    definition.published_at === null
+      ? ''
+      : ` · publicada el ${formatDateTime(definition.published_at)}`;
+  return {
+    title: (
+      <Link className="underline" href={WF_PATHS.definition(definition.id)}>
+        {definition.name}
+      </Link>
+    ),
+    detail: `${definition.key} · versión ${String(definition.version)}${published}`,
+    status: (
+      <Badge tone={DEFINITION_STATUS_TONES[definition.status]}>
+        {DEFINITION_STATUS_LABELS[definition.status]}
+      </Badge>
+    ),
+  };
 }
 
 function DefinitionTable({ definitions }: { readonly definitions: readonly DefinitionSummary[] }) {
@@ -147,11 +133,13 @@ function DefinitionTable({ definitions }: { readonly definitions: readonly Defin
   const published = definitions.filter((definition) => definition.status === 'published');
   return (
     <div className="flex flex-col gap-6">
-      <SimpleTable headers={['Flujo', 'Versión', 'Estado', 'Publicada']}>
-        {definitions.map((definition) => (
-          <DefinitionRow key={definition.id} definition={definition} />
-        ))}
-      </SimpleTable>
+      <HrRows
+        label="Flujos"
+        items={definitions}
+        empty=""
+        keyOf={(definition) => definition.id}
+        rowOf={definitionRow}
+      />
       {published.map((definition) => (
         <StartTestForm key={definition.id} definition={definition} />
       ))}

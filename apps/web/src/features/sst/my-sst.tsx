@@ -15,14 +15,15 @@ import {
   type MyInvestigationAction,
   type MySst as MySstData,
 } from '@arza/contracts';
-import { HighlightCard } from '@arza/ui';
+import { Badge, Button, HighlightCard } from '@arza/ui';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrActionButton, HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrNote, HrRows, RowActions } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm, orNull } from '../hr/hr-dialog';
 import { HomeInspectionForm } from './my-sst-home';
 import { MyRisks, PositionPpe } from './my-sst-position';
 import { useSstQuery } from './sst-queries';
@@ -36,9 +37,9 @@ function ReportCard({ committees }: { readonly committees: MySstData['committees
   return (
     <HighlightCard title="Seguridad y salud en el trabajo">
       <p>¿Vio algo inseguro o tuvo un incidente? Repórtelo en menos de un minuto.</p>
-      <Link className="font-semibold underline" href="/app/mi-espacio/reportar">
-        Reportar a SST
-      </Link>
+      <Button asChild variant="outline" className="self-start">
+        <Link href="/app/mi-espacio/reportar">Reportar a SST</Link>
+      </Button>
       {committees.length === 0 ? null : (
         <p>
           Integra: {committees.map((committee) => COMMITTEES[committee]).join(' · ')}.{' '}
@@ -53,108 +54,117 @@ function ReportCard({ committees }: { readonly committees: MySstData['committees
 
 function Reports({ data }: { readonly data: MySstData }): JSX.Element {
   return (
-    <HrSection id="mis-reportes-sst" title="Mis reportes a SST">
-      <HrList
+    <HrBlock id="mis-reportes-sst" title="Mis reportes a SST">
+      <HrRows
+        label="Mis reportes a SST"
         items={data.reports}
         empty="No ha hecho reportes."
         keyOf={(item) => item.id}
-        render={(item) => (
-          <>
-            <span>
-              <strong>{item.code}</strong> · {QUICK_REPORT_KINDS[item.kind]} · {item.location}
-            </span>
-            <span>
-              {formatDateTime(item.reported_at)} · {item.status}
-            </span>
-          </>
-        )}
+        rowOf={(item) => ({
+          code: item.code,
+          title: QUICK_REPORT_KINDS[item.kind],
+          detail: `${item.location} · ${formatDateTime(item.reported_at)}`,
+          status: <Badge tone="neutral">{item.status}</Badge>,
+        })}
       />
-    </HrSection>
+    </HrBlock>
+  );
+}
+
+function AcknowledgePpe({ item }: { readonly item: MySstData['ppe'][number] }): JSX.Element {
+  const api = useApiClient();
+  return (
+    <HrActionButton
+      variant="primary"
+      label="Confirmar recibo"
+      pendingLabel="Confirmando…"
+      ariaLabel={`Confirmar recibo de ${item.item_label}`}
+      run={(csrfToken) =>
+        api.post(`/v1/sst/me/ppe-deliveries/${item.id}/actions/acknowledge`, {
+          body: {},
+          csrfToken,
+          version: item.version,
+        })
+      }
+    />
   );
 }
 
 function Ppe({ data }: { readonly data: MySstData }): JSX.Element {
-  const api = useApiClient();
   return (
-    <HrSection id="mis-epp" title="Mis elementos de protección">
-      <HrList
+    <HrBlock id="mis-epp" title="Mis elementos de protección">
+      <HrRows
+        label="Mis elementos de protección"
         items={data.ppe}
         empty="No tiene entregas registradas."
         keyOf={(item) => item.id}
-        render={(item) => (
-          <>
-            <span>
-              <strong>{item.item_label}</strong> × {String(item.quantity)} · entregado el{' '}
-              {formatDate(item.delivered_on)}
-            </span>
-            {item.acknowledged_at === null ? (
-              <HrActionButton
-                label="Confirmar recibo"
-                pendingLabel="Confirmando…"
-                ariaLabel={`Confirmar recibo de ${item.item_label}`}
-                run={(csrfToken) =>
-                  api.post(`/v1/sst/me/ppe-deliveries/${item.id}/actions/acknowledge`, {
-                    body: {},
-                    csrfToken,
-                    version: item.version,
-                  })
-                }
-              />
-            ) : (
-              <span>Recibido</span>
-            )}
-          </>
-        )}
+        rowOf={(item) => ({
+          title: `${item.item_label} × ${String(item.quantity)}`,
+          detail: `Entregado el ${formatDate(item.delivered_on)}`,
+          status: item.acknowledged_at === null ? null : <Badge tone="success">Recibido</Badge>,
+          mark: item.acknowledged_at ?? '',
+          content:
+            item.acknowledged_at === null ? (
+              <RowActions>
+                <AcknowledgePpe item={item} />
+              </RowActions>
+            ) : null,
+        })}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 
-function ActionRow({ item }: { readonly item: MyInvestigationAction }): JSX.Element {
+function CompleteAction({ item }: { readonly item: MyInvestigationAction }): JSX.Element {
   const api = useApiClient();
   return (
-    <>
-      <span>
-        <strong>{item.incident_code}</strong> · {item.description} · vence {formatDate(item.due_on)}
-      </span>
-      <HrDialogForm
-        allowed
-        label="Marcar hecha"
-        title={`Acción del ${item.incident_code}`}
-        description={item.description}
-        fields={[
-          { key: 'done_on', label: 'Fecha en que se hizo', type: 'date' },
-          { key: 'note', label: 'Nota (opcional)' },
-        ]}
-        schema={completeInvestigationActionSchema}
-        prepare={(values) => ({ ...values, note: orNull(values['note']) })}
-        run={(body, csrfToken) =>
-          api.post(`/v1/sst/investigation-actions/${item.id}/actions/complete`, {
-            body,
-            csrfToken,
-            version: item.version,
-          })
-        }
-        submitLabel="Marcar hecha"
-      />
-    </>
+    <HrDialogForm
+      allowed
+      label="Marcar hecha"
+      title={`Acción del ${item.incident_code}`}
+      description={item.description}
+      fields={[
+        { key: 'done_on', label: 'Fecha en que se hizo', type: 'date' },
+        { key: 'note', label: 'Nota (opcional)' },
+      ]}
+      schema={completeInvestigationActionSchema}
+      prepare={(values) => ({ ...values, note: orNull(values['note']) })}
+      run={(body, csrfToken) =>
+        api.post(`/v1/sst/investigation-actions/${item.id}/actions/complete`, {
+          body,
+          csrfToken,
+          version: item.version,
+        })
+      }
+      submitLabel="Marcar hecha"
+    />
   );
 }
 
 function Actions({ data }: { readonly data: MySstData }): JSX.Element | null {
   if (data.actions.length === 0 && data.home_inspections.length === 0) return null;
   return (
-    <HrSection id="mis-tareas-sst" title="Mis tareas de SST">
+    <HrBlock id="mis-tareas-sst" title="Mis tareas de SST">
       {data.home_inspections.map((inspection) => (
         <HomeInspectionForm key={inspection.id} inspection={inspection} />
       ))}
-      <HrList
+      <HrRows
+        label="Acciones de investigaciones"
         items={data.actions}
         empty="No tiene acciones pendientes de investigaciones."
         keyOf={(item) => item.id}
-        render={(item) => <ActionRow item={item} />}
+        rowOf={(item) => ({
+          code: item.incident_code,
+          title: item.description,
+          detail: `Vence ${formatDate(item.due_on)}`,
+          content: (
+            <RowActions>
+              <CompleteAction item={item} />
+            </RowActions>
+          ),
+        })}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 
@@ -163,7 +173,7 @@ function ExamView({ exams }: { readonly exams: readonly MedicalExam[] }): JSX.El
   return (
     <ul className="flex w-full flex-col gap-2">
       {exams.map((exam) => (
-        <li key={exam.id} className="rounded-md bg-muted p-3">
+        <li key={exam.id} className="rounded-lg bg-muted p-3">
           <strong>{APTITUDE_CONCEPTS[exam.concept]}</strong> · {EXAM_KINDS[exam.kind]} del{' '}
           {formatDate(exam.exam_date)}
           {exam.restrictions === null ? null : <p>Restricciones: {exam.restrictions}</p>}
@@ -178,10 +188,10 @@ function MyExams(): JSX.Element {
   const api = useApiClient();
   const [exams, setExams] = useState<MedicalExam[] | null>(null);
   return (
-    <HrSection id="mis-conceptos" title="Mis conceptos de aptitud">
-      <p className="text-muted-foreground">
+    <HrBlock id="mis-conceptos" title="Mis conceptos de aptitud">
+      <HrNote>
         Solo usted y SST los ven. Nunca se guardan diagnósticos. La consulta queda registrada.
-      </p>
+      </HrNote>
       <HrActionButton
         label="Ver mis conceptos"
         pendingLabel="Abriendo…"
@@ -196,19 +206,20 @@ function MyExams(): JSX.Element {
         }}
       />
       {exams === null ? null : <ExamView exams={exams} />}
-    </HrSection>
+    </HrBlock>
   );
 }
 
 function Complaints({ data }: { readonly data: MySstData }): JSX.Element {
   const api = useApiClient();
   return (
-    <HrSection id="mi-convivencia" title="Comité de Convivencia Laboral">
-      <p className="text-muted-foreground">
+    <HrBlock id="mi-convivencia" title="Comité de Convivencia Laboral">
+      <HrNote>
         Canal confidencial: solo los integrantes del comité leen su queja. Usted verá el estado.
-      </p>
+      </HrNote>
       <HrDialogForm
         allowed
+        variant="outline"
         label="Presentar una queja"
         title="Queja confidencial al Comité de Convivencia"
         description="Cuente qué pasó, cuándo y quiénes estuvieron."
@@ -224,18 +235,18 @@ function Complaints({ data }: { readonly data: MySstData }): JSX.Element {
         }
         submitLabel="Enviar al comité"
       />
-      <HrList
+      <HrRows
+        label="Mis quejas"
         items={data.complaints}
         empty="No ha presentado quejas."
         keyOf={(item) => item.id}
-        render={(item) => (
-          <span>
-            <strong>{item.code}</strong> · {formatDateTime(item.received_at)} ·{' '}
-            {COMPLAINT_STATUS[item.status]}
-          </span>
-        )}
+        rowOf={(item) => ({
+          code: item.code,
+          title: formatDateTime(item.received_at),
+          status: <Badge tone="neutral">{COMPLAINT_STATUS[item.status]}</Badge>,
+        })}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 

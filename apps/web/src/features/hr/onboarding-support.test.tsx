@@ -173,6 +173,7 @@ it('en Mis tareas la inducción de SST se marca hecha con su soporte', async () 
       <MyTasks />
     </Screen>,
   );
+  await openRow('Luis Nuevo');
   await userEvent.click(await screen.findByRole('button', { name: 'Marcar hecha' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.upload(within(dialog).getByLabelText(REQUIRED), PDF);

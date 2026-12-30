@@ -4,6 +4,7 @@ import type { JSX, ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SESSION, json, mockApi, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRecordTab } from '../../test-support/hr-fixtures';
 import {
   INSTANCE_ID,
   LUIS,
@@ -110,6 +111,7 @@ describe('delegar y reasignar', () => {
         <TaskDetail id={TASK_ID} />
       </Screen>,
     );
+    await openRecordTab('Delegar o reasignar');
     await screen.findByText('Delegar la tarea');
     await userEvent.type(screen.getByLabelText('Correo de quien la recibe'), LUIS.email);
     await userEvent.click(screen.getByRole('button', { name: 'Delegar' }));
@@ -131,6 +133,7 @@ describe('delegar y reasignar', () => {
         <TaskDetail id={TASK_ID} />
       </Screen>,
     );
+    await openRecordTab('Delegar o reasignar');
     expect(await screen.findByText('Reasignar la tarea')).toBeInTheDocument();
     expect(screen.queryByText('Delegar la tarea')).not.toBeInTheDocument();
     expect(screen.getByText('Vencida')).toBeInTheDocument();

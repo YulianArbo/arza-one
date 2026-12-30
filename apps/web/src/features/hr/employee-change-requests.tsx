@@ -35,6 +35,7 @@ function RequestDialog(props: { readonly path: string; readonly form: ChangeForm
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label={form.label}
       title={form.label}
       description={form.description}

@@ -14,13 +14,15 @@ import {
   type LeaveRequest,
   type Overtime,
 } from '@arza/contracts';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
-import { HrActionButton, HrDialogForm, HrList, HrSection, optionsOf, orNull } from './hr-dialog';
+import { HrBlock, HrRows, LEAVE_TONE, OVERTIME_TONE, RowActions, type HrRow } from './hr-block';
+import { HrActionButton, HrDialogForm, optionsOf, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 
 // «Mi espacio» (B36): las ausencias y horas extras propias. El colaborador solicita vacaciones o
@@ -60,52 +62,56 @@ function LeaveRequestButton(): JSX.Element {
   );
 }
 
-function LeaveRow({ leave }: { readonly leave: LeaveRequest }): JSX.Element {
+function WithdrawLeave({ leave }: { readonly leave: LeaveRequest }): JSX.Element {
   const api = useApiClient();
   return (
-    <>
-      <span>
-        <strong>{leave.type_label}</strong> · {formatDate(leave.starts_on)} a{' '}
-        {formatDate(leave.ends_on)} · {String(leave.days)} días
-      </span>
-      <span>
-        {LEAVE_STATUS[leave.status]}
-        {leave.decision_note === null ? null : ` · ${leave.decision_note}`}
-      </span>
-      {leave.status === 'requested' ? (
-        <HrActionButton
-          label="Retirar"
-          pendingLabel="Retirando…"
-          ariaLabel={`Retirar la solicitud de ${leave.type_label}`}
-          run={(csrfToken) =>
-            api.post(`/v1/hr/me/leave-requests/${leave.id}/actions/cancel`, {
-              body: {},
-              csrfToken,
-              version: leave.version,
-            })
-          }
-        />
-      ) : null}
-    </>
+    <HrActionButton
+      label="Retirar"
+      pendingLabel="Retirando…"
+      ariaLabel={`Retirar la solicitud de ${leave.type_label}`}
+      run={(csrfToken) =>
+        api.post(`/v1/hr/me/leave-requests/${leave.id}/actions/cancel`, {
+          body: {},
+          csrfToken,
+          version: leave.version,
+        })
+      }
+    />
   );
+}
+
+function leaveRow(leave: LeaveRequest): HrRow {
+  const dates = `${formatDate(leave.starts_on)} a ${formatDate(leave.ends_on)} · ${String(leave.days)} días`;
+  return {
+    title: leave.type_label,
+    detail: leave.decision_note === null ? dates : `${dates} · ${leave.decision_note}`,
+    status: <Badge tone={LEAVE_TONE[leave.status]}>{LEAVE_STATUS[leave.status]}</Badge>,
+    mark: leave.status,
+    content:
+      leave.status === 'requested' ? (
+        <RowActions>
+          <WithdrawLeave leave={leave} />
+        </RowActions>
+      ) : null,
+  };
 }
 
 export function MyLeaves(): JSX.Element {
   const query = useHrQuery('/v1/hr/me/leave-requests', leaveRequestListResponseSchema);
   return (
-    <HrSection id="mis-ausencias" title="Mis vacaciones y permisos">
-      <LeaveRequestButton />
+    <HrBlock id="mis-ausencias" title="Mis vacaciones y permisos" action={<LeaveRequestButton />}>
       <QueryState query={query} loadingLabel="Cargando solicitudes">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Mis vacaciones y permisos"
             items={data}
             empty="Aún no tiene solicitudes."
             keyOf={(leave) => leave.id}
-            render={(leave) => <LeaveRow leave={leave} />}
+            rowOf={leaveRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
@@ -114,6 +120,7 @@ function OvertimeRequestButton(): JSX.Element {
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Pedir horas extras"
       title="Pedir autorización de horas extras"
       description="Se piden antes de trabajarlas. Tope: 2 horas por día y 12 por semana."
@@ -142,7 +149,7 @@ function ReportButton({ item }: { readonly item: Overtime }): JSX.Element | null
   const api = useApiClient();
   return (
     <HrDialogForm
-      allowed={item.status === 'authorized' && item.work_date <= bogotaToday()}
+      allowed
       label="Reportar horas"
       title="Reportar las horas trabajadas"
       description={`Autorizadas: ${String(item.hours)} horas. No puede reportar más.`}
@@ -161,30 +168,36 @@ function ReportButton({ item }: { readonly item: Overtime }): JSX.Element | null
   );
 }
 
+function overtimeRow(item: Overtime): HrRow {
+  const canReport = item.status === 'authorized' && item.work_date <= bogotaToday();
+  return {
+    title: formatDate(item.work_date),
+    detail: `${OVERTIME_KINDS[item.kind]} · ${String(item.reported_hours ?? item.hours)} h`,
+    status: <Badge tone={OVERTIME_TONE[item.status]}>{OVERTIME_STATUS[item.status]}</Badge>,
+    mark: item.status,
+    content: canReport ? (
+      <RowActions>
+        <ReportButton item={item} />
+      </RowActions>
+    ) : null,
+  };
+}
+
 export function MyOvertime(): JSX.Element {
   const query = useHrQuery('/v1/hr/me/overtime', overtimeListResponseSchema);
   return (
-    <HrSection id="mis-horas-extras" title="Mis horas extras">
-      <OvertimeRequestButton />
+    <HrBlock id="mis-horas-extras" title="Mis horas extras" action={<OvertimeRequestButton />}>
       <QueryState query={query} loadingLabel="Cargando horas extras">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Mis horas extras"
             items={data}
             empty="Aún no tiene horas extras."
             keyOf={(item) => item.id}
-            render={(item) => (
-              <>
-                <span>
-                  <strong>{formatDate(item.work_date)}</strong> · {OVERTIME_KINDS[item.kind]} ·{' '}
-                  {String(item.reported_hours ?? item.hours)} h
-                </span>
-                <span>{OVERTIME_STATUS[item.status]}</span>
-                <ReportButton item={item} />
-              </>
-            )}
+            rowOf={overtimeRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }

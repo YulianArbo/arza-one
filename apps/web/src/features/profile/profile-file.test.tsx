@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, renderWithApi, SESSION } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { ProfileFile } from './profile-file';
 
@@ -87,9 +88,10 @@ it('muestra el rechazo y sube el soporte con la versión que vio', async () => {
   });
   show();
   expect(await screen.findByText('Rechazado: El documento está vencido')).toBeInTheDocument();
-  expect(
-    screen.queryByRole('button', { name: 'Subir soporte de Contrato firmado' }),
-  ).not.toBeInTheDocument();
+  // Lo ya recibido solo informa: su fila no se abre.
+  expect(screen.getByText('Contrato firmado')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Contrato firmado/u })).not.toBeInTheDocument();
+  await openRow('RUT');
   await userEvent.click(screen.getByRole('button', { name: 'Subir soporte de RUT' }));
   const dialog = await screen.findByRole('dialog');
   const pdf = new File(['x'], 'rut.pdf', { type: 'application/pdf' });
@@ -115,12 +117,12 @@ it('abre solo el soporte que la persona subió', async () => {
       json({ url: 'http://api.test/enlace', expires_at: '2026-12-05T20:00:00.000Z' }),
   });
   show();
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Abrir mi soporte de Hoja de vida' }),
-  );
+  await openRow('RUT');
+  expect(screen.queryByRole('button', { name: 'Abrir mi soporte de RUT' })).toBeNull();
+  await openRow('Hoja de vida');
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir mi soporte de Hoja de vida' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/enlace', '_self');
   });
-  expect(screen.queryByRole('button', { name: 'Abrir mi soporte de RUT' })).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Abrir mi soporte de Contrato firmado' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Contrato firmado/u })).toBeNull();
 });

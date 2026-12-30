@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { downloadReport } from '../../test-support/report-export';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
@@ -161,6 +162,7 @@ it('Mi espacio dice qué indicador falta por medir', async () => {
     await screen.findByText(/Falta la medición del periodo que empezó el/u),
   ).toBeInTheDocument();
   expect(screen.getByText('Al día')).toBeInTheDocument();
+  await openRow('IND-001');
   expect(screen.getByRole('link', { name: 'Medir IND-001' })).toHaveAttribute(
     'href',
     `/app/calidad/indicadores/${INDICATOR.id}`,

@@ -6,21 +6,13 @@ import {
   aiRequestListResponseSchema,
   type AiRequestRow,
 } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  EmptyState,
-  PageHeader,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import { useState, type JSX } from 'react';
+import { Badge, EmptyState, FactList, PageHeader, SelectField } from '@arza/ui';
+import { useState, type JSX, type ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { QueryState } from '../administration/query-state';
 import { bogotaMoment } from '../direction/direction-queries';
+import type { HrRow } from '../hr/hr-block';
 import { useAssistantQuery } from './assistant-queries';
 import {
   INPUT_CLASS_LABELS,
@@ -42,24 +34,35 @@ function optionsOf(labels: Readonly<Record<string, string>>) {
   ];
 }
 
-function UsageRow({ row }: { readonly row: AiRequestRow }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>{bogotaMoment(row.created_at)}</TableCell>
-      <TableCell>{row.user?.name ?? '—'}</TableCell>
-      <TableCell>{USE_CASE_LABELS[row.use_case]}</TableCell>
-      <TableCell>
-        <Badge tone={OUTCOME_TONES[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>
-      </TableCell>
-      <TableCell>{row.model}</TableCell>
-      <TableCell>
-        {INPUT_CLASS_LABELS[row.input_class]} · {row.input_chars} caracteres · {row.redactions}{' '}
-        datos borrados
-      </TableCell>
-      <TableCell>{row.sources.length}</TableCell>
-      <TableCell>{row.review === null ? 'Sin decidir' : REVIEW_LABELS[row.review]}</TableCell>
-    </TableRow>
-  );
+function ResultBadge({ row }: { readonly row: AiRequestRow }): JSX.Element {
+  return <Badge tone={OUTCOME_TONES[row.outcome]}>{OUTCOME_LABELS[row.outcome]}</Badge>;
+}
+
+/** Una celda por columna, en el orden de HEADERS. */
+function usageCells(row: AiRequestRow): readonly ReactNode[] {
+  return [
+    bogotaMoment(row.created_at),
+    row.user?.name ?? '—',
+    USE_CASE_LABELS[row.use_case],
+    <ResultBadge key="resultado" row={row} />,
+    row.model,
+    `${INPUT_CLASS_LABELS[row.input_class]} · ${String(row.input_chars)} caracteres · ${String(row.redactions)} datos borrados`,
+    row.sources.length,
+    row.review === null ? 'Sin decidir' : REVIEW_LABELS[row.review],
+  ];
+}
+
+/** El mismo uso en el celular: arriba lo que identifica, al abrir lo demás. */
+function usageRow(row: AiRequestRow): HrRow {
+  const cells = usageCells(row);
+  return {
+    title: USE_CASE_LABELS[row.use_case],
+    detail: `${row.user?.name ?? '—'} · ${bogotaMoment(row.created_at)}`,
+    status: <ResultBadge row={row} />,
+    content: (
+      <FactList facts={HEADERS.map((label, index) => ({ label, value: cells[index] })).slice(4)} />
+    ),
+  };
 }
 
 const HEADERS = [
@@ -92,15 +95,14 @@ function UsageList({ path }: { readonly path: string }): JSX.Element {
             description="Aquí aparecerá cada uso del asistente."
           />
         ) : (
-          <Card>
-            <CardContent className="pt-6">
-              <SimpleTable headers={HEADERS} scrollLabel="Registro de usos">
-                {data.data.map((row) => (
-                  <UsageRow key={row.id} row={row} />
-                ))}
-              </SimpleTable>
-            </CardContent>
-          </Card>
+          <RecordTable
+            label="Registro de usos"
+            headers={HEADERS}
+            items={data.data}
+            keyOf={(row) => row.id}
+            cellsOf={usageCells}
+            rowOf={usageRow}
+          />
         )
       }
     </QueryState>
@@ -111,7 +113,7 @@ export function UsagePage(): JSX.Element {
   const [useCase, setUseCase] = useState(ALL);
   const [outcome, setOutcome] = useState(ALL);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Registro de usos del asistente"
         description="Quién usó el asistente, para qué, con qué modelo y qué resultado. No guarda las preguntas ni las respuestas."

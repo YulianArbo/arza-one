@@ -24,7 +24,7 @@ import {
   WithdrawSupport,
 } from './employee-file-actions';
 import { SupportHistory } from './employee-file-history';
-import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
+import { FILE_ITEM_TONE, HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
 
 // Historia laboral de la ficha según el formato RE-GTH-002 (B51, E3): el resultado de la
 // verificación, los ítems por sección y, para Talento Humano, adjuntar, revisar, marcar el estado,
@@ -53,13 +53,6 @@ function ResultSummary({ result }: { readonly result: FileResult }): JSX.Element
     </div>
   );
 }
-
-const STATUS_TONE = {
-  received: 'success',
-  in_review: 'info',
-  pending: 'warning',
-  not_applicable: 'neutral',
-} as const;
 
 function Expiry({ entry }: { readonly entry: FileEntry }): JSX.Element | null {
   if (entry.expires_on === null) return null;
@@ -121,7 +114,7 @@ function entryRow({ employeeId, entry, rights }: EntryProps): HrRow {
     code: entry.number,
     title: entry.label,
     detail: entry.expires_on === null ? null : <Expiry entry={entry} />,
-    status: <Badge tone={STATUS_TONE[entry.status]}>{FILE_ITEM_STATUS[entry.status]}</Badge>,
+    status: <Badge tone={FILE_ITEM_TONE[entry.status]}>{FILE_ITEM_STATUS[entry.status]}</Badge>,
     mark: `${entry.status}:${String(entry.version)}`,
     content: <EntryContent {...{ employeeId, entry, rights }} />,
   };

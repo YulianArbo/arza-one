@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { MyAudits } from './my-quality';
@@ -219,6 +220,7 @@ it('Calidad cancela una auditoría programada con el motivo', async () => {
 it('Mi espacio lista las auditorías asignadas y se oculta sin permiso', async () => {
   serve({ 'GET /v1/qms/my/audits': () => json({ data: [AUDIT] }) }, ['qms.audit.execute']);
   show(<MyAudits />);
+  await openRow('AUD-2026-0001');
   expect(await screen.findByRole('link', { name: 'Abrir AUD-2026-0001' })).toBeInTheDocument();
 });
 

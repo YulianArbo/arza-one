@@ -6,7 +6,7 @@ import {
   workRulesSettingSchema,
   type MyWorkRules,
 } from '@arza/contracts';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@arza/ui';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, FactList } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -34,6 +34,7 @@ function ChooseRules(): JSX.Element | null {
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Escoger el reglamento"
       title="Reglamento interno de trabajo"
       description="Escriba el código del documento en la gestión documental. Todo el personal verá su versión vigente."
@@ -63,6 +64,7 @@ function ReadingActions(props: {
       )}
       {rules.acknowledged_at === null ? (
         <HrActionButton
+          variant="primary"
           label="Leí el reglamento"
           pendingLabel="Confirmando…"
           ariaLabel={`Confirmo que leí el reglamento ${context}`}
@@ -90,16 +92,13 @@ function Reading({ rules }: { readonly rules: MyWorkRules }): JSX.Element {
   const context = `${document.code} versión ${version.label}`;
   return (
     <div className="flex flex-col gap-3">
-      <dl className="grid gap-2 sm:grid-cols-[max-content_1fr] sm:gap-x-6">
-        <dt className="text-muted-foreground">Documento</dt>
-        <dd className="font-medium">
-          {document.code} · {document.title}
-        </dd>
-        <dt className="text-muted-foreground">Versión</dt>
-        <dd className="font-medium">{version.label}</dd>
-        <dt className="text-muted-foreground">Vigente desde</dt>
-        <dd className="font-medium">{formatDayOf(version.published_at)}</dd>
-      </dl>
+      <FactList
+        facts={[
+          { label: 'Documento', value: `${document.code} · ${document.title}` },
+          { label: 'Versión', value: version.label },
+          { label: 'Vigente desde', value: formatDayOf(version.published_at) },
+        ]}
+      />
       <ReadingActions rules={rules} version={version} context={context} />
     </div>
   );
@@ -111,7 +110,7 @@ export function ProfileWorkRules(): JSX.Element | null {
   if (!allowed) return null;
   return (
     <section aria-labelledby="perfil-reglamento">
-      <h2 id="perfil-reglamento" className="mb-3 text-lg font-semibold">
+      <h2 id="perfil-reglamento" className="mb-4 font-heading text-card-title font-semibold">
         Reglamento interno de trabajo
       </h2>
       <Card>

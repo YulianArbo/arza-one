@@ -1,13 +1,14 @@
 'use client';
 
 import type { TaskSummary } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList } from '@arza/ui';
 import { ListTodo } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import {
   PRIORITY_LABELS,
   PRIORITY_TONES,
@@ -33,25 +34,36 @@ const EMPTY: Readonly<Record<InboxView, string>> = {
   closed: 'Todavía no ha cerrado tareas.',
 };
 
-function TaskRow({ task }: { readonly task: TaskSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link className="font-medium text-primary underline" href={WF_PATHS.task(task.id)}>
-          {task.title}
-        </Link>
-        <p className="text-xs text-muted-foreground">{task.instance.workflow_name}</p>
-      </TableCell>
-      <TableCell>
+function taskRow(task: TaskSummary): HrRow {
+  return {
+    title: task.title,
+    detail: `${task.instance.workflow_name} · Vence: ${formatDateTime(task.due_at)}`,
+    status: (
+      <span className="flex flex-wrap gap-1.5">
         <Badge tone={TASK_STATUS_TONES[task.status]}>{TASK_STATUS_LABELS[task.status]}</Badge>
-      </TableCell>
-      <TableCell>
         <Badge tone={PRIORITY_TONES[task.priority]}>{PRIORITY_LABELS[task.priority]}</Badge>
-      </TableCell>
-      <TableCell>{formatDateTime(task.due_at)}</TableCell>
-      <TableCell>{task.reason === null ? '—' : REASON_LABELS[task.reason]}</TableCell>
-    </TableRow>
-  );
+      </span>
+    ),
+    mark: task.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Trámite', value: task.instance.title },
+            {
+              label: 'Por qué la ve',
+              value: task.reason === null ? '—' : REASON_LABELS[task.reason],
+            },
+          ]}
+        />
+        <RowActions>
+          <Button asChild size="sm">
+            <Link href={WF_PATHS.task(task.id)}>Abrir la tarea</Link>
+          </Button>
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function ViewSwitch(props: {
@@ -78,7 +90,7 @@ function ViewSwitch(props: {
   );
 }
 
-function TaskTable(props: {
+function TaskList(props: {
   readonly tasks: readonly TaskSummary[];
   readonly view: InboxView;
 }): JSX.Element {
@@ -86,11 +98,7 @@ function TaskTable(props: {
     return <EmptyState title="Sin tareas" description={EMPTY[props.view]} icon={<ListTodo />} />;
   }
   return (
-    <SimpleTable headers={['Tarea', 'Estado', 'Prioridad', 'Vence', 'Por qué la ve']}>
-      {props.tasks.map((task) => (
-        <TaskRow key={task.id} task={task} />
-      ))}
-    </SimpleTable>
+    <HrRows label="Tareas" items={props.tasks} empty="" keyOf={(task) => task.id} rowOf={taskRow} />
   );
 }
 
@@ -102,7 +110,7 @@ export function TaskInbox(): JSX.Element {
     <div className="flex flex-col gap-4">
       <ViewSwitch view={view} onChange={setView} />
       <QueryState query={tasks} loadingLabel="Cargando sus tareas">
-        {(data) => <TaskTable tasks={data.data} view={view} />}
+        {(data) => <TaskList tasks={data.data} view={view} />}
       </QueryState>
     </div>
   );

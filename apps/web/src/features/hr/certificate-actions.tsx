@@ -32,6 +32,7 @@ export function RequestCertificate({ path }: { readonly path: string }): JSX.Ele
   return (
     <HrDialogForm
       allowed
+      variant="outline"
       label="Solicitar certificado"
       title="Solicitar certificado laboral"
       description="Talento Humano revisará la solicitud. Podrá descargar el PDF desde su perfil cuando esté listo."

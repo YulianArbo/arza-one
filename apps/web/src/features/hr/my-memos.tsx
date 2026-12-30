@@ -12,7 +12,8 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { SupportButton } from '../files/support-button';
 import { useSession } from '../session/session-provider';
-import { HrActionButton, HrDialogForm, HrList, HrSection } from './hr-dialog';
+import { HrBlock, HrNote, HrRows, RowActions } from './hr-block';
+import { HrActionButton, HrDialogForm } from './hr-dialog';
 
 // Los memorandos de instrucción del colaborador en «Mi espacio» (B51, E6.2, decisión 54): una
 // instrucción de Talento humano que no es una sanción. Lo lee, abre el PDF, confirma la lectura y,
@@ -25,9 +26,10 @@ function Acknowledge({ memo }: { readonly memo: DisciplinaryMemo }): JSX.Element
   if (memo.read_on !== null) return <span>Lectura confirmada el {formatDate(memo.read_on)}.</span>;
   return (
     <HrActionButton
+      variant="primary"
       label="Confirmo que lo leí"
       pendingLabel="Confirmando…"
-      ariaLabel={`Confirmo que leí el memorando ${memo.code}`}
+      ariaLabel={`Confirmo que lo leí: memorando ${memo.code}`}
       run={(csrfToken) =>
         api.post(`${OWN_PATH}/${memo.id}/actions/acknowledge`, { body: {}, csrfToken })
       }
@@ -56,24 +58,19 @@ function Reply({ memo }: { readonly memo: DisciplinaryMemo }): JSX.Element | nul
 
 function Memo({ memo }: { readonly memo: DisciplinaryMemo }): JSX.Element {
   return (
-    <div className="flex flex-col gap-1">
-      <strong>
-        {memo.code} · {formatDate(memo.issued_on)} · {memo.subject}
-      </strong>
-      <span>{memo.body}</span>
-      <span className="text-sm text-muted-foreground">
-        No es una sanción: es una instrucción sobre su trabajo.
-      </span>
-      <div className="flex flex-wrap gap-2">
+    <>
+      <p>{memo.body}</p>
+      <HrNote>No es una sanción: es una instrucción sobre su trabajo.</HrNote>
+      <RowActions>
         <SupportButton
           path={`${OWN_PATH}/${memo.id}`}
           label="Abrir el memorando"
           context={memo.code}
         />
-      </div>
+      </RowActions>
       <Acknowledge memo={memo} />
       <Reply memo={memo} />
-    </div>
+    </>
   );
 }
 
@@ -92,13 +89,21 @@ export function MyMemos(): JSX.Element | null {
   const memos = query.data?.data ?? [];
   if (memos.length === 0) return null;
   return (
-    <HrSection id="mis-memorandos" title="Memorandos de Talento humano">
-      <HrList
+    <HrBlock id="mis-memorandos" title="Memorandos de Talento humano">
+      <HrRows
+        label="Memorandos de Talento humano"
         items={memos}
         empty=""
-        keyOf={(memo) => `${memo.id}:${String(memo.version)}`}
-        render={(memo) => <Memo memo={memo} />}
+        initialOpen={(memos.find((memo) => memo.read_on === null) ?? memos[0])?.id}
+        keyOf={(memo) => memo.id}
+        rowOf={(memo) => ({
+          code: memo.code,
+          title: memo.subject,
+          detail: formatDate(memo.issued_on),
+          mark: String(memo.version),
+          content: <Memo key={memo.version} memo={memo} />,
+        })}
       />
-    </HrSection>
+    </HrBlock>
   );
 }

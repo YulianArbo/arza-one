@@ -1,7 +1,8 @@
 'use client';
 
 import { mySpaceResponseSchema, type MyEmployment } from '@arza/contracts';
-import { HighlightCard, PageHeader } from '@arza/ui';
+import { Button, HighlightCard, PageHeader } from '@arza/ui';
+import { Users } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
@@ -28,9 +29,12 @@ function VacationCard({ employment }: { readonly employment: MyEmployment }): JS
         {String(vacation.used)} · {String(vacation.days_per_year)} días hábiles por año.
       </p>
       {employment.has_team ? (
-        <Link className="font-semibold underline" href="/app/mi-espacio/equipo">
-          Ir a Mi equipo
-        </Link>
+        <Button asChild variant="outline" className="mt-auto self-start">
+          <Link href="/app/mi-espacio/equipo">
+            <Users aria-hidden="true" />
+            Ir a Mi equipo
+          </Link>
+        </Button>
       ) : null}
     </HighlightCard>
   );
@@ -38,7 +42,7 @@ function VacationCard({ employment }: { readonly employment: MyEmployment }): JS
 
 function Summary({ employment }: { readonly employment: MyEmployment }): JSX.Element {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       <EmploymentCard employment={employment} />
       <VacationCard employment={employment} />
     </div>

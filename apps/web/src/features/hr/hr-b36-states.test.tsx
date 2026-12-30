@@ -143,11 +143,13 @@ it('Mi espacio sin jefe, sin contrato ni equipo, con casos ya decididos', async 
   expect(await screen.findByText('Sin contrato registrado')).toBeInTheDocument();
   expect(screen.getByText('Talento humano')).toBeInTheDocument();
   expect(screen.queryByRole('link', { name: 'Ir a Mi equipo' })).not.toBeInTheDocument();
-  expect(await screen.findByText(/Rechazada · No hay reemplazo/u)).toBeInTheDocument();
+  expect(await screen.findByText('Rechazada')).toBeInTheDocument();
+  expect(screen.getByText(/· No hay reemplazo/u)).toBeInTheDocument();
   expect(await screen.findByText(/Suspensión \(2 días\)/u)).toBeInTheDocument();
   expect(await screen.findByText(/Asistió/u)).toBeInTheDocument();
   expect(screen.getByText('No tiene novedades registradas.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Aceptar evaluación' })).not.toBeInTheDocument();
+  await openRow('Examen médico ocupacional de egreso');
   await userEvent.click(await screen.findByRole('button', { name: 'Marcar hecha' }));
   const dialog = await screen.findByRole('dialog');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));

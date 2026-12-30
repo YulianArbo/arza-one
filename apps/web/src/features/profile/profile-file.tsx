@@ -6,7 +6,7 @@ import {
   myFileResponseSchema,
   type MyFileEntry,
 } from '@arza/contracts';
-import { Button, HighlightCard } from '@arza/ui';
+import { Badge, Button, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
@@ -14,6 +14,7 @@ import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { NewRecord } from '../finance/ledger-ui';
 import { FileSupportForm } from '../hr/file-support-form';
+import { FILE_ITEM_TONE, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { useHrAction, useHrQuery } from '../hr/hr-queries';
 
 // Mi historia laboral (B51, E3): la persona ve sus ítems de RE-GTH-002 y su estado, el motivo de
@@ -21,7 +22,7 @@ import { useHrAction, useHrQuery } from '../hr/hr-queries';
 
 const PATH = '/v1/hr/me/file';
 
-function OpenOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element | null {
+function OpenOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element {
   const api = useApiClient();
   const open = useHrAction<undefined, { url: string }>(
     (_, csrfToken) =>
@@ -34,7 +35,6 @@ function OpenOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element
       window.open(url, '_self');
     },
   );
-  if (!entry.own_support) return null;
   return (
     <>
       <Button
@@ -88,25 +88,24 @@ function SubmitOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Eleme
   );
 }
 
-function OwnEntry({ entry }: { readonly entry: MyFileEntry }): JSX.Element {
-  return (
-    <li className="space-y-2 p-3">
-      <p>
-        <strong>
-          {entry.number === null ? null : `${String(entry.number)}. `}
-          {entry.label}
-        </strong>{' '}
-        · {FILE_ITEM_STATUS[entry.status]}
-      </p>
-      {entry.rejection_reason === null ? null : (
-        <p className="text-sm text-destructive">Rechazado: {entry.rejection_reason}</p>
-      )}
-      <div className="flex flex-wrap gap-2">
-        <SubmitOwnSupport entry={entry} />
-        <OpenOwnSupport entry={entry} />
-      </div>
-    </li>
-  );
+function entryRow(entry: MyFileEntry): HrRow {
+  return {
+    code: entry.number === null ? null : String(entry.number),
+    title: entry.label,
+    detail:
+      entry.rejection_reason === null ? null : (
+        <span className="text-destructive">Rechazado: {entry.rejection_reason}</span>
+      ),
+    status: <Badge tone={FILE_ITEM_TONE[entry.status]}>{FILE_ITEM_STATUS[entry.status]}</Badge>,
+    mark: `${entry.status}:${String(entry.version)}`,
+    content:
+      entry.can_submit || entry.own_support ? (
+        <RowActions>
+          <SubmitOwnSupport entry={entry} />
+          {entry.own_support ? <OpenOwnSupport entry={entry} /> : null}
+        </RowActions>
+      ) : null,
+  };
 }
 
 export function ProfileFile(): JSX.Element {
@@ -118,11 +117,13 @@ export function ProfileFile(): JSX.Element {
       </p>
       <QueryState query={query} loadingLabel="Cargando su historia laboral">
         {({ data }) => (
-          <ul className="divide-y rounded-md border">
-            {data.map((entry) => (
-              <OwnEntry key={entry.item} entry={entry} />
-            ))}
-          </ul>
+          <HrRows
+            label="Mi historia laboral"
+            items={data}
+            empty=""
+            keyOf={(entry) => entry.item}
+            rowOf={entryRow}
+          />
         )}
       </QueryState>
     </HighlightCard>

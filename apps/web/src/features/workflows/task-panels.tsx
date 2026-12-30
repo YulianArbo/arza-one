@@ -1,8 +1,8 @@
 'use client';
 
 import type { TaskView } from '@arza/contracts';
-import { Button, Card, CardContent, CardHeader, CardTitle, FormField } from '@arza/ui';
-import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
+import { Button, FormField, HighlightCard } from '@arza/ui';
+import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { FormError } from '../access/form-alert';
 import { usePermissions } from '../session/permissions';
@@ -20,6 +20,8 @@ export function StartPanel({ task }: { readonly task: TaskView }): JSX.Element |
       {start.error === null ? null : <FormError error={start.error} />}
       <Button
         type="button"
+        className="self-start"
+        variant={task.kind === 'approval' ? 'outline' : 'primary'}
         disabled={start.pending}
         onClick={() => {
           start.execute({ action: 'start', body: {} });
@@ -40,6 +42,7 @@ export function CompletePanel({ task }: { readonly task: TaskView }): JSX.Elemen
       <WorkflowActions
         idPrefix="tarea"
         actions={task.actions}
+        lead={task.status !== 'pending'}
         pending={complete.pending}
         error={complete.error}
         onAction={(action, comment) => {
@@ -78,7 +81,7 @@ export function DecisionPanel({ task }: { readonly task: TaskView }): JSX.Elemen
         </Button>
         <Button
           type="button"
-          variant="destructive"
+          variant="outline"
           disabled={decide.pending || reason === ''}
           onClick={() => {
             decide.execute({ action: 'reject', body: { comment: reason } });
@@ -89,20 +92,6 @@ export function DecisionPanel({ task }: { readonly task: TaskView }): JSX.Elemen
       </div>
       {decide.dialog}
     </div>
-  );
-}
-
-function HandOverCard(props: {
-  readonly title: string;
-  readonly children: ReactNode;
-}): JSX.Element {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{props.title}</CardTitle>
-      </CardHeader>
-      <CardContent>{props.children}</CardContent>
-    </Card>
   );
 }
 
@@ -120,7 +109,7 @@ function HandOverForm(props: {
     handOver.execute({ action: props.action, body: { to_email: email.trim() } });
   };
   return (
-    <HandOverCard title={props.title}>
+    <HighlightCard title={props.title}>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <FormField
           id={id}
@@ -133,24 +122,40 @@ function HandOverForm(props: {
           }}
         />
         {handOver.error === null ? null : <FormError error={handOver.error} />}
-        <Button type="submit" variant="outline" disabled={handOver.pending || email.trim() === ''}>
+        <Button
+          type="submit"
+          variant="outline"
+          className="self-start"
+          disabled={handOver.pending || email.trim() === ''}
+        >
           {props.action === 'delegate' ? 'Delegar' : 'Reasignar'}
         </Button>
       </form>
       {handOver.dialog}
-    </HandOverCard>
+    </HighlightCard>
   );
 }
 
-/** Delegar (la persona responsable) y reasignar (quien reasigna tareas). */
-export function HandOverPanels({ task }: { readonly task: TaskView }): JSX.Element | null {
+interface HandOver {
+  readonly canDelegate: boolean;
+  readonly canReassign: boolean;
+}
+
+/** Quién puede entregar la tarea: la persona responsable la delega; otros la reasignan. */
+export function useHandOver(task: TaskView): HandOver {
   const permissions = usePermissions();
   const open = task.status !== 'completed' && task.status !== 'cancelled';
-  const canDelegate = open && (task.reason === 'assigned' || task.reason === 'role');
-  const canReassign = open && permissions.canAll('wf.task.reassign');
-  if (!canDelegate && !canReassign) return null;
+  return {
+    canDelegate: open && (task.reason === 'assigned' || task.reason === 'role'),
+    canReassign: open && permissions.canAll('wf.task.reassign'),
+  };
+}
+
+/** Delegar (la persona responsable) y reasignar (quien reasigna tareas). */
+export function HandOverPanels(props: HandOver & { readonly task: TaskView }): JSX.Element {
+  const { task, canDelegate, canReassign } = props;
   return (
-    <div className="grid gap-4 md:grid-cols-2">
+    <div className="grid gap-5 md:grid-cols-2">
       {canDelegate ? (
         <HandOverForm
           task={task}

@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiError, json, noContent } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { sentTo, show } from '../sst/sst-test-support';
 import { AI_ID, serve } from './assistant-fixtures';
 import { PromptsPage } from './assistant-prompts';
@@ -116,6 +117,7 @@ describe('instrucciones', () => {
       use_case: 'doc_search',
       body: 'Responda con viñetas y cite el código.',
     });
+    await openRow('Versión 2');
     await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }));
     expect(await screen.findByText('Una instrucción la aprueba otra persona.')).toBeVisible();
   });

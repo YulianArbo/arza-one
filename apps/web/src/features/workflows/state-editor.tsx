@@ -206,7 +206,7 @@ export function StateEditor(props: {
 }): JSX.Element {
   return (
     <section aria-labelledby="estados-titulo" className="flex flex-col gap-3">
-      <h2 id="estados-titulo" className="text-lg font-semibold">
+      <h2 id="estados-titulo" className="font-heading text-card-title font-semibold">
         Estados
       </h2>
       {props.states.map((state, index) => (

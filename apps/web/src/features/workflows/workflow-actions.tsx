@@ -15,6 +15,8 @@ interface WorkflowActionsProps {
   readonly pending: boolean;
   readonly error: unknown;
   readonly onAction: (action: string, comment: string) => void;
+  /** Destaca la primera acción que ya se puede hacer (D4): la que sigue. */
+  readonly lead?: boolean;
   /** Identificador para los campos, por si hay dos en la misma pantalla. */
   readonly idPrefix?: string;
 }
@@ -54,6 +56,7 @@ function blockedReason(action: AvailableAction, comment: string): string | null 
 
 function ActionButton(props: {
   readonly action: AvailableAction;
+  readonly lead: boolean;
   readonly comment: string;
   readonly pending: boolean;
   readonly onAction: (action: string) => void;
@@ -64,7 +67,7 @@ function ActionButton(props: {
     <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="outline"
+        variant={props.lead ? 'primary' : 'outline'}
         disabled={props.pending || reason !== null}
         aria-describedby={reason === null ? undefined : hintId}
         onClick={() => {
@@ -87,6 +90,7 @@ export function WorkflowActions(props: WorkflowActionsProps): JSX.Element {
   if (props.actions.length === 0) {
     return <p className="text-sm text-muted-foreground">Usted no tiene acciones en este paso.</p>;
   }
+  const next = props.lead === true ? props.actions.find((action) => action.condition_met) : null;
   const needsComment = props.actions.some((action) => action.requires_comment);
   return (
     <div className="flex flex-col gap-3">
@@ -103,6 +107,7 @@ export function WorkflowActions(props: WorkflowActionsProps): JSX.Element {
           <ActionButton
             key={action.action}
             action={action}
+            lead={action === next}
             comment={comment}
             pending={props.pending}
             onAction={(name) => {

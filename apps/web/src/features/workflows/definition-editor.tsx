@@ -165,12 +165,15 @@ function DraftFooter(props: {
   readonly view: DefinitionView | null;
 }): JSX.Element {
   const save = useSaveDefinition(props.view);
+  // Con el borrador completo y guardado, lo que sigue es publicar (D4).
+  const ready = props.view?.problems.length === 0;
   return (
     <>
       <Problems problems={definitionProblems(props.draft)} />
       {save.error === null ? null : <FormError error={save.error} />}
       <Button
         type="button"
+        variant={ready ? 'outline' : 'primary'}
         className="self-start"
         disabled={save.pending}
         onClick={() => {

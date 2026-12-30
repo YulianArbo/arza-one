@@ -13,14 +13,24 @@ import {
   teamResponseSchema,
   type LeaveRequest,
   type Overtime,
+  type PerformanceReview,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { Badge, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, orNull } from './hr-dialog';
+import {
+  HrBlock,
+  HrRows,
+  LEAVE_TONE,
+  OVERTIME_TONE,
+  REVIEW_TONE,
+  RowActions,
+  type HrRow,
+} from './hr-block';
+import { HrDialogForm, orNull } from './hr-dialog';
 import { useHrQuery } from './hr-queries';
 import { NewReview, ScoreReview } from './review-forms';
 
@@ -29,18 +39,16 @@ import { NewReview, ScoreReview } from './review-forms';
 
 /** Aprobar (con nota opcional) o rechazar (con motivo) una solicitud. */
 function Decision(props: {
-  readonly allowed: boolean;
   readonly what: string;
   readonly path: string;
   readonly version: number;
   readonly approveLabel: string;
-}): JSX.Element | null {
+}): JSX.Element {
   const api = useApiClient();
-  if (!props.allowed) return null;
   const post = (action: string, body: object, csrfToken: string) =>
     api.post(`${props.path}/actions/${action}`, { body, csrfToken, version: props.version });
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       <HrDialogForm
         allowed
         label={props.approveLabel}
@@ -56,6 +64,7 @@ function Decision(props: {
       />
       <HrDialogForm
         allowed
+        variant="outline"
         label="Rechazar"
         title={`Rechazar: ${props.what}`}
         description="El colaborador verá el motivo."
@@ -64,141 +73,147 @@ function Decision(props: {
         run={(body, csrfToken) => post('reject', body, csrfToken)}
         submitLabel="Rechazar"
       />
-    </div>
+    </RowActions>
   );
 }
 
-function LeaveRow({ leave }: { readonly leave: LeaveRequest }): JSX.Element {
-  return (
-    <>
-      <span>
-        <strong>{leave.employee.name}</strong> · {leave.type_label} · {formatDate(leave.starts_on)}{' '}
-        a {formatDate(leave.ends_on)} ({String(leave.days)} días)
-      </span>
-      <span>{LEAVE_STATUS[leave.status]}</span>
+function leaveRow(leave: LeaveRequest): HrRow {
+  return {
+    title: leave.employee.name,
+    detail: `${leave.type_label} · ${formatDate(leave.starts_on)} a ${formatDate(leave.ends_on)} (${String(leave.days)} días)`,
+    status: <Badge tone={LEAVE_TONE[leave.status]}>{LEAVE_STATUS[leave.status]}</Badge>,
+    mark: leave.status,
+    content: leave.can_decide ? (
       <Decision
-        allowed={leave.can_decide}
         what={`${leave.type_label} de ${leave.employee.name}`}
         path={`/v1/hr/leave-requests/${leave.id}`}
         version={leave.version}
         approveLabel="Aprobar"
       />
-    </>
-  );
+    ) : null,
+  };
 }
 
-function OvertimeRow({ item }: { readonly item: Overtime }): JSX.Element {
-  return (
-    <>
-      <span>
-        <strong>{item.employee.name}</strong> · {formatDate(item.work_date)} ·{' '}
-        {OVERTIME_KINDS[item.kind]} · {String(item.hours)} h · {item.reason}
-      </span>
-      <span>{OVERTIME_STATUS[item.status]}</span>
+function overtimeRow(item: Overtime): HrRow {
+  return {
+    title: item.employee.name,
+    detail: `${formatDate(item.work_date)} · ${OVERTIME_KINDS[item.kind]} · ${String(item.hours)} h · ${item.reason}`,
+    status: <Badge tone={OVERTIME_TONE[item.status]}>{OVERTIME_STATUS[item.status]}</Badge>,
+    mark: item.status,
+    content: item.can_decide ? (
       <Decision
-        allowed={item.can_decide}
         what={`horas extras de ${item.employee.name}`}
         path={`/v1/hr/overtime/${item.id}`}
         version={item.version}
         approveLabel="Autorizar"
       />
-    </>
-  );
+    ) : null,
+  };
+}
+
+function reviewRow(review: PerformanceReview): HrRow {
+  return {
+    title: review.employee.name,
+    detail: `Periodo ${review.period}`,
+    status: (
+      <Badge tone={REVIEW_TONE[review.status]}>{PERFORMANCE_REVIEW_STATUS[review.status]}</Badge>
+    ),
+    mark: review.status,
+    content: review.can_score ? (
+      <RowActions>
+        <ScoreReview review={review} />
+      </RowActions>
+    ) : null,
+  };
 }
 
 function TeamMembers(): JSX.Element {
   const query = useHrQuery('/v1/hr/me/team', teamResponseSchema);
+  const employees = (query.data?.data ?? []).map(({ employee_id, name }) => ({
+    id: employee_id,
+    name,
+  }));
   return (
-    <HrSection id="equipo" title="Mi equipo directo">
+    <HrBlock
+      id="equipo"
+      title="Mi equipo directo"
+      action={query.data === undefined ? null : <NewReview employees={employees} />}
+    >
       <QueryState query={query} loadingLabel="Cargando su equipo">
         {({ data }) => (
-          <>
-            <NewReview
-              employees={data.map(({ employee_id, name }) => ({ id: employee_id, name }))}
-            />
-            <HrList
-              items={data}
-              empty="No tiene personas a cargo en el organigrama."
-              keyOf={(member) => member.employee_id}
-              render={(member) => (
-                <>
-                  <strong>{member.name}</strong>
-                  <span>
-                    {member.position.name} · {member.vacation_available.replace('.', ',')} días de
-                    vacaciones disponibles
-                  </span>
-                </>
-              )}
-            />
-          </>
+          <HrRows
+            label="Mi equipo directo"
+            items={data}
+            empty="No tiene personas a cargo en el organigrama."
+            keyOf={(member) => member.employee_id}
+            rowOf={(member) => ({
+              title: member.name,
+              detail: `${member.position.name} · ${member.vacation_available.replace('.', ',')} días de vacaciones disponibles`,
+            })}
+          />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
 function TeamLeaves(): JSX.Element {
-  const leaves = useHrQuery('/v1/hr/me/team/leave-requests', leaveRequestListResponseSchema);
+  const query = useHrQuery('/v1/hr/me/team/leave-requests', leaveRequestListResponseSchema);
   return (
-    <HrSection id="ausencias-equipo" title="Ausencias por decidir">
-      <QueryState query={leaves} loadingLabel="Cargando ausencias">
+    <HrBlock id="ausencias-equipo" title="Ausencias por decidir">
+      <QueryState query={query} loadingLabel="Cargando ausencias">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Ausencias por decidir"
             items={data}
             empty="No hay solicitudes de su equipo."
-            keyOf={(leave) => leave.id}
-            render={(leave) => <LeaveRow leave={leave} />}
+            keyOf={(item) => item.id}
+            rowOf={leaveRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
 function TeamOvertime(): JSX.Element {
-  const overtime = useHrQuery('/v1/hr/me/team/overtime', overtimeListResponseSchema);
+  const query = useHrQuery('/v1/hr/me/team/overtime', overtimeListResponseSchema);
   return (
-    <HrSection id="horas-equipo" title="Horas extras por autorizar">
-      <QueryState query={overtime} loadingLabel="Cargando horas extras">
+    <HrBlock id="horas-equipo" title="Horas extras por autorizar">
+      <QueryState query={query} loadingLabel="Cargando horas extras">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Horas extras por autorizar"
             items={data}
             empty="No hay horas extras de su equipo."
             keyOf={(item) => item.id}
-            render={(item) => <OvertimeRow item={item} />}
+            rowOf={overtimeRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
 function TeamReviews(): JSX.Element {
-  const reviews = useHrQuery(
+  const query = useHrQuery(
     '/v1/hr/me/team/performance-reviews',
     performanceReviewListResponseSchema,
   );
   return (
-    <HrSection id="evaluaciones-equipo" title="Evaluaciones de desempeño">
-      <QueryState query={reviews} loadingLabel="Cargando evaluaciones">
+    <HrBlock id="evaluaciones-equipo" title="Evaluaciones de desempeño">
+      <QueryState query={query} loadingLabel="Cargando evaluaciones">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Evaluaciones de desempeño"
             items={data}
             empty="No hay evaluaciones de su equipo."
-            keyOf={(review) => review.id}
-            render={(review) => (
-              <>
-                <span>
-                  <strong>{review.employee.name}</strong> · periodo {review.period} ·{' '}
-                  {PERFORMANCE_REVIEW_STATUS[review.status]}
-                </span>
-                <ScoreReview review={review} />
-              </>
-            )}
+            keyOf={(item) => item.id}
+            rowOf={reviewRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 
