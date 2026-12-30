@@ -1,13 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapas 1 a 7, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6` y `-e7` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
+**Botones «Franja», etapas 1 a 8, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6`, `-e7` y `-e8` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
 
-1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina y el portal no lo usan: no los envuelva.
+1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina no lo usa: no la envuelva. El portal (`portal`), los enlaces para clientes (`enlaces`) y el acceso (`acceso`) sí, desde sus `layout.tsx`.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
 3. Use `pending`, `done` y `failed`, no solo `disabled`: así se distingue «trabajando» de «deshabilitado».
 4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hacen todas las piezas de `@arza/ui` que se abren encima.
 5. Los colores van en `packages/ui/src/styles/modules.css`; `contrast.test.ts` revisa los pares de cada módulo.
-6. Mida la web en cada etapa: queda poco margen en la copia de Cloudflare.
+6. La copia de Cloudflare ya no cabe en el plan gratuito (3.901 de 3.072 KiB el 29/12/2026; `main` sin «Franja», 3.843). No actualice `deploy/cloudflare` sin decisión del propietario.
 7. Las superficies están en `packages/ui/src/styles/surfaces.css`. `arza-sweep` es el barrido común; un botón dentro del marco pierde `absolute` porque su estilo manda sobre las utilidades.
 8. Piezas para las fichas: `ExpandableList`, `ProgressStrips`, `ProgressPath`, `FactGroups`, `ChangeMark` y `pending` en `SectionTabs`. Hay ejemplos en Sistema de diseño.
 9. Una tabla ancha necesita `scrollLabel`: sin él no se recorre con teclado y axe falla a 390 px.
@@ -19,7 +19,7 @@
 15. `e2e/daily-modules.spec.ts` revisa los módulos de la etapa 4. Sus datos simulados están en `e2e/support/workflow-api.ts` y `profile-api.ts`.
 16. Piezas de listas y fichas en `components/record-parts.tsx`: `ListToolbar`, `OpenRecord`, `BackToList`, `RecordState` y `RecordPath`. `BackToList` va en `eyebrow` de `PageHeader`: si queda antes, el encabezado deja de ocupar todo el ancho.
 17. Un botón con un ícono al final necesita también uno al comienzo (`ActionIcon`); si no, la franja tapa el texto.
-18. `checkOnPhone` (`e2e/support/fixtures.ts`) repite cualquier pantalla a 390 px con una fila abierta. Úselo en la etapa 8.
+18. `checkOnPhone` (`e2e/support/fixtures.ts`) repite cualquier pantalla a 390 px con una fila abierta. Úselo en toda pantalla nueva.
 19. `record-table-screens.test.tsx` fija los datos y botones de cada tabla en el celular; `crm/record-requests.test.tsx`, las consultas de las fichas de Comercial.
 20. `plainRow` (`components/record-table.tsx`) convierte en fila una tabla sin acciones. Las tablas de la etapa 6 en celular las fija `record-table-ledger.test.tsx`.
 21. En `SubmitButton`, `done` es «ya se envió» y muestra el chulo; si solo falta un dato, use `disabled`.
@@ -27,6 +27,8 @@
 23. `FirstScreen` (`components/app-shell/first-screen.tsx`) es la portada sin tarjetas: recibe las pantallas en el orden del menú. Impórtelas con `dynamic` para no descargarlas todas.
 24. El nombre accesible de un botón debe contener su texto visible tal cual («Descargar acta (PDF) RD-…»); `e2e/governance.spec.ts` lo revisa en Calidad, Innovación y Sitio web.
 25. Las tablas de la etapa 7 en celular las fija `record-table-governance.test.tsx`. Al imprimir, `RecordTable` siempre es tabla.
+26. `portal`, `enlaces` y `acceso` no llevan encabezado de color: `PLAIN_MODULES` en `page-header.tsx` y la misma excepción para las ventanas en `surfaces.css`.
+27. `accessibilityViolations` también falla si un botón «Franja» sale sin ícono.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:
 

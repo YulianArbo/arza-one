@@ -34,7 +34,15 @@ export function IntroStep({ pending, error, onStart }: IntroStepProps): JSX.Elem
         <li>Agregue su cuenta de ARZA ONE con el código QR que verá a continuación.</li>
         <li>Escriba el código de seis dígitos que le muestra la aplicación.</li>
       </ol>
-      <Button type="button" className="self-start" disabled={pending} onClick={onStart}>
+      <Button
+        type="button"
+        className="self-start"
+        action="Mostrar el código QR"
+        pending={pending}
+        failed={error !== null}
+        disabled={pending}
+        onClick={onStart}
+      >
         {pending ? 'Preparando…' : 'Mostrar el código QR'}
       </Button>
     </div>

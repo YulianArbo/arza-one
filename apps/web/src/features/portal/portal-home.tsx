@@ -1,8 +1,8 @@
 'use client';
 
 import type { PortalHome } from '@arza/contracts';
-import { Card, CardContent, EmptyState, buttonVariants } from '@arza/ui';
-import { CalendarClock, Headset } from 'lucide-react';
+import { Button, Card, CardContent, EmptyState } from '@arza/ui';
+import { CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
@@ -57,13 +57,9 @@ function Milestones({ home }: { readonly home: PortalHome }): JSX.Element {
 function SupportLink(): JSX.Element | null {
   if (!usePermissions().can('portal.ticket.read')) return null;
   return (
-    <Link
-      href={PORTAL_PATHS.support}
-      className={buttonVariants({ variant: 'outline', className: 'self-start' })}
-    >
-      <Headset aria-hidden="true" />
-      Consultar soporte
-    </Link>
+    <Button asChild variant="outline" className="self-start">
+      <Link href={PORTAL_PATHS.support}>Consultar soporte</Link>
+    </Button>
   );
 }
 

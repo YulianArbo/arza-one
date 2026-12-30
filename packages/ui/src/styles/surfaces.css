@@ -1,6 +1,6 @@
 /*
  * Superficies del estilo «Franja»: menú, encabezado, pestañas, filas, tablas, tarjetas y ventanas.
- * Igual que el botón, solo existen dentro de [data-module]; la vitrina y el portal no cambian.
+ * Igual que el botón, solo existen dentro de [data-module]; la vitrina no cambia.
  */
 
 /* Barrido común: el color del módulo entra inclinado y el texto pasa al color de contraste. */
@@ -283,8 +283,13 @@
   }
 }
 
-/* Ventanas: el título va en un encabezado del color del módulo que queda fijo al desplazar. */
-[data-module].arza-dialog {
+/* Ventanas: el título va en un encabezado del color del módulo que queda fijo al desplazar. Las del
+   portal, los enlaces para clientes y el acceso conservan la suya. */
+[data-module]:not(
+    [data-module='portal'],
+    [data-module='enlaces'],
+    [data-module='acceso']
+  ).arza-dialog {
   --dialog-pad: 1.25rem;
 
   overflow: hidden;
@@ -368,7 +373,11 @@
 }
 
 @media (min-width: 40rem) {
-  [data-module].arza-dialog {
+  [data-module]:not(
+      [data-module='portal'],
+      [data-module='enlaces'],
+      [data-module='acceso']
+    ).arza-dialog {
     --dialog-pad: 1.5rem;
   }
 }

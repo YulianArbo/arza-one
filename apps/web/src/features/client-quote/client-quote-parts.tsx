@@ -1,37 +1,61 @@
 'use client';
 
 import type { PublicQuote } from '@arza/contracts';
-import { SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { FactList } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { SERVICE_UNITS, formatPesos, formatRate } from '../crm/labels';
+import type { HrRow } from '../hr/hr-block';
 
 // Partes de la cotización que ve el cliente (B23): ítems, totales y condiciones.
 
+type QuoteItem = PublicQuote['items'][number];
+
+const HEADERS = ['Descripción', 'Cantidad', 'Valor unitario', 'Desc.', 'IVA', 'Total'];
+
+function quantityOf(item: QuoteItem): string {
+  return formatRate(item.quantity).replace(' %', '');
+}
+
+function itemRow(item: QuoteItem): HrRow {
+  return {
+    title: item.description,
+    detail: `${quantityOf(item)} · ${SERVICE_UNITS[item.unit]}`,
+    status: <span className="font-semibold tabular-nums">{formatPesos(item.line_total)}</span>,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Valor unitario', value: formatPesos(item.unit_price) },
+          { label: 'Descuento', value: formatRate(item.discount_percent) },
+          { label: 'IVA', value: formatRate(item.tax_rate) },
+        ]}
+      />
+    ),
+  };
+}
+
 export function ItemsTable({ quote }: { readonly quote: PublicQuote }): JSX.Element {
   return (
-    <SimpleTable
-      caption="Servicios cotizados"
-      scrollLabel="Servicios cotizados; desplácese a los lados para ver todas las columnas"
-      headers={['Descripción', 'Cantidad', 'Valor unitario', 'Desc.', 'IVA', 'Total']}
-    >
-      {quote.items.map((item) => (
-        <TableRow key={item.position}>
-          <TableCell>
-            {item.description}
-            <span className="block text-xs text-muted-foreground">{SERVICE_UNITS[item.unit]}</span>
-          </TableCell>
-          <TableCell className="tabular-nums">
-            {formatRate(item.quantity).replace(' %', '')}
-          </TableCell>
-          <TableCell className="tabular-nums">{formatPesos(item.unit_price)}</TableCell>
-          <TableCell className="tabular-nums">{formatRate(item.discount_percent)}</TableCell>
-          <TableCell className="tabular-nums">{formatRate(item.tax_rate)}</TableCell>
-          <TableCell className="tabular-nums">{formatPesos(item.line_total)}</TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Servicios cotizados"
+      headers={HEADERS}
+      items={quote.items}
+      keyOf={(item) => String(item.position)}
+      cellsOf={(item) => [
+        <span key="description">
+          {item.description}
+          <span className="block text-xs text-muted-foreground">{SERVICE_UNITS[item.unit]}</span>
+        </span>,
+        quantityOf(item),
+        formatPesos(item.unit_price),
+        formatRate(item.discount_percent),
+        formatRate(item.tax_rate),
+        formatPesos(item.line_total),
+      ]}
+      rowOf={itemRow}
+    />
   );
 }
 

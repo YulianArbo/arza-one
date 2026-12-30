@@ -26,6 +26,9 @@ function Download({ token }: { readonly token: string }): JSX.Element {
       <Button
         type="button"
         className="self-start"
+        action="Descargar el certificado"
+        pending={download.isPending}
+        failed={download.isError}
         disabled={download.isPending}
         onClick={() => {
           download.mutate();

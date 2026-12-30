@@ -7,7 +7,7 @@ import {
   type PortalUser,
   type PortalUserList,
 } from '@arza/contracts';
-import { Badge, Button, Card, CardContent, Checkbox } from '@arza/ui';
+import { Badge, Button, Checkbox, FactList } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
@@ -15,6 +15,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   ChoiceFields,
@@ -27,7 +28,6 @@ import {
   type FieldSpec,
 } from '../projects/form-bits';
 import { nameWithNumber } from '../../lib/format/account-number';
-import { Fact } from './portal-bits';
 import { usePortalAction, usePortalUsers } from './portal-queries';
 
 // Usuarios de mi empresa (B30, ficha 17.10): el administrador del cliente invita a las personas de
@@ -172,6 +172,9 @@ function ProjectAccess(props: { readonly user: PortalUser; readonly list: Portal
           type="button"
           variant="outline"
           size="sm"
+          action="Guardar proyectos"
+          pending={change.pending}
+          failed={change.error !== null}
           disabled={change.pending}
           onClick={() => {
             change.execute({
@@ -231,34 +234,34 @@ function UserActions({ user }: { readonly user: PortalUser }): JSX.Element {
   );
 }
 
-function UserCard(props: { readonly user: PortalUser; readonly list: PortalUserList }) {
-  const { user } = props;
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="font-heading font-semibold">
-            {nameWithNumber(user.name, user.account_number)}{' '}
-            {user.is_me ? <span className="text-sm font-normal">(usted)</span> : null}
-            <span className="block text-sm font-normal break-all text-muted-foreground">
-              {user.email}
-            </span>
-          </h3>
-          <Badge tone={user.status === 'active' ? 'success' : 'neutral'}>
-            {PORTAL_USER_STATUSES[user.status]}
-          </Badge>
-        </div>
-        <Fact label="Rol">{PORTAL_ROLE_LABELS[user.role]}</Fact>
-        <Fact label="Último ingreso">
-          {user.last_login_at === null ? 'Nunca' : formatDateTime(user.last_login_at)}
-        </Fact>
+function userRow(user: PortalUser, list: PortalUserList): HrRow {
+  return {
+    title: `${nameWithNumber(user.name, user.account_number)}${user.is_me ? ' (usted)' : ''}`,
+    detail: user.email,
+    status: (
+      <Badge tone={user.status === 'active' ? 'success' : 'neutral'}>
+        {PORTAL_USER_STATUSES[user.status]}
+      </Badge>
+    ),
+    mark: `${user.role}-${user.status}`,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Rol', value: PORTAL_ROLE_LABELS[user.role] },
+            {
+              label: 'Último ingreso',
+              value: user.last_login_at === null ? 'Nunca' : formatDateTime(user.last_login_at),
+            },
+          ]}
+        />
         {user.is_me ? null : <UserActions user={user} />}
         {user.is_me || user.role === 'CLIENTE_ADMIN' ? null : (
-          <ProjectAccess user={user} list={props.list} />
+          <ProjectAccess user={user} list={list} />
         )}
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }
 
 export function PortalUsersPage(): JSX.Element {
@@ -280,13 +283,13 @@ export function PortalUsersPage(): JSX.Element {
       />
       <QueryState query={users} loadingLabel="Cargando los usuarios">
         {(data) => (
-          <ul className="grid gap-3 md:grid-cols-2" aria-label="Usuarios">
-            {data.data.map((user) => (
-              <li key={user.id}>
-                <UserCard user={user} list={data} />
-              </li>
-            ))}
-          </ul>
+          <HrRows
+            label="Usuarios"
+            items={data.data}
+            empty=""
+            keyOf={(user) => user.id}
+            rowOf={(user) => userRow(user, data)}
+          />
         )}
       </QueryState>
     </>

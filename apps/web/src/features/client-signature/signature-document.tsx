@@ -66,6 +66,8 @@ export function DownloadOriginal(props: Ticketed): JSX.Element {
         type="button"
         variant="outline"
         className="self-start"
+        pending={download.isPending}
+        failed={download.isError}
         disabled={download.isPending}
         onClick={() => {
           download.mutate();

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
+import { AppModule } from '../../components/app-module';
 import { BrandLogo } from '../../components/brand-logo';
 import { ThemeMenu } from '../../components/theme-menu';
 import { AccessAnnouncements } from '../../features/access/access-announcements';
@@ -59,7 +60,10 @@ export default function AccessLayout({ children }: { children: ReactNode }): JSX
             id="contenido"
             className="flex flex-1 items-start justify-center px-4 py-8 sm:py-12 lg:items-center"
           >
-            {children}
+            {/* Solo los botones del formulario cambian (D2); lo demás conserva su diseño. */}
+            <AppModule module="acceso" className="contents">
+              {children}
+            </AppModule>
           </main>
           <AccessAnnouncements tone="light" className="px-4 pb-6 lg:hidden" />
           <AccessFooter />

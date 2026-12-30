@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import {
   CLIENT_ADMIN,
   MY_EXPORT,
@@ -69,8 +70,9 @@ describe('usuarios de mi empresa: cambios', () => {
       [`PUT /v1/portal/users/${USER_ID}/projects`]: () => noContent(),
     });
     show(<PortalUsersPage />);
-    expect(await screen.findByText('(usted)')).toBeVisible();
-    expect(screen.getAllByRole('button', { name: 'Desactivar' })).toHaveLength(1);
+    await openRow('(usted)');
+    expect(screen.queryByRole('button', { name: 'Desactivar' })).toBeNull();
+    await openRow('Luis Cliente');
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar a administrador' }));
     await userEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
     await userEvent.click(screen.getByLabelText(/Portal de autogestión/u));

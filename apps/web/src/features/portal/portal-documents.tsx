@@ -1,7 +1,7 @@
 'use client';
 
 import { PORTAL_DOCUMENT_LABELS, type PortalDocument } from '@arza/contracts';
-import { Badge, Button, EmptyState, HighlightCard } from '@arza/ui';
+import { Badge, Button, EmptyState } from '@arza/ui';
 import { FolderOpen } from 'lucide-react';
 import type { JSX } from 'react';
 
@@ -9,6 +9,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
 import { usePortalDocuments, usePortalDownload } from './portal-queries';
 
 // Documentos compartidos (B30, decisión 5): los contratos y actas firmados y los archivos que el
@@ -19,38 +20,41 @@ function fileNameOf(document: PortalDocument): string {
   return `${base.replace(/[^\p{L}\p{N}._-]+/gu, '-')}.pdf`;
 }
 
-function DocumentRow({ document }: { readonly document: PortalDocument }): JSX.Element {
+function DownloadDocument({ document }: { readonly document: PortalDocument }): JSX.Element {
   const download = usePortalDownload();
   return (
-    <li className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <span className="font-medium">{document.title}</span>
-        <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge>{PORTAL_DOCUMENT_LABELS[document.kind]}</Badge>
-          {document.project === null ? null : <span>{document.project}</span>}
-          <span>{formatDateTime(document.dated_at)}</span>
-        </span>
-        {download.error === null ? null : <FormError error={download.error} />}
-      </div>
-      <div>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={download.pending}
-          aria-label={`Descargar ${document.title}`}
-          onClick={() => {
-            download.execute({
-              path: `/v1/portal/documents/${document.kind}/${document.id}/link`,
-              fileName: fileNameOf(document),
-            });
-          }}
-        >
-          {download.pending ? 'Preparando…' : 'Descargar'}
-        </Button>
-      </div>
+    <div className="flex flex-col items-start gap-2">
+      {download.error === null ? null : <FormError error={download.error} />}
+      <Button
+        type="button"
+        action="Descargar"
+        pending={download.pending}
+        failed={download.error !== null}
+        disabled={download.pending}
+        aria-label={`Descargar ${document.title}`}
+        onClick={() => {
+          download.execute({
+            path: `/v1/portal/documents/${document.kind}/${document.id}/link`,
+            fileName: fileNameOf(document),
+          });
+        }}
+      >
+        {download.pending ? 'Preparando…' : 'Descargar'}
+      </Button>
       {download.dialog}
-    </li>
+    </div>
   );
+}
+
+function documentRow(document: PortalDocument): HrRow {
+  return {
+    title: document.title,
+    detail: [document.project, formatDateTime(document.dated_at)]
+      .filter((part) => part !== null)
+      .join(' · '),
+    status: <Badge>{PORTAL_DOCUMENT_LABELS[document.kind]}</Badge>,
+    content: <DownloadDocument document={document} />,
+  };
 }
 
 export function PortalDocumentsPage(): JSX.Element {
@@ -70,13 +74,15 @@ export function PortalDocumentsPage(): JSX.Element {
               description="Aquí aparecerán los documentos firmados y lo que el equipo comparta con usted."
             />
           ) : (
-            <HighlightCard title="Sus documentos">
-              <ul className="flex flex-col divide-y" aria-label="Documentos">
-                {data.data.map((document) => (
-                  <DocumentRow key={`${document.kind}-${document.id}`} document={document} />
-                ))}
-              </ul>
-            </HighlightCard>
+            <HrBlock id="documentos" title="Sus documentos">
+              <HrRows
+                label="Documentos"
+                items={data.data}
+                empty=""
+                keyOf={(document) => `${document.kind}-${document.id}`}
+                rowOf={documentRow}
+              />
+            </HrBlock>
           )
         }
       </QueryState>

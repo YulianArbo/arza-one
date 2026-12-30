@@ -109,6 +109,8 @@ function SignedCopy({ token }: { readonly token: string }): JSX.Element {
       <Button
         type="button"
         className="self-start"
+        pending={download.isPending}
+        failed={download.isError}
         disabled={download.isPending}
         onClick={() => {
           download.mutate();

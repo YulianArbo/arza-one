@@ -6,7 +6,7 @@ import {
   type PortalContract,
   type PortalSignature,
 } from '@arza/contracts';
-import { Button, Card, CardContent, EmptyState, HighlightCard } from '@arza/ui';
+import { Button, Card, CardContent, EmptyState, FactList } from '@arza/ui';
 import { FileSignature, FileText } from 'lucide-react';
 import type { JSX } from 'react';
 
@@ -16,10 +16,10 @@ import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
 import {
   CONTRACT_STATUSES,
   ENVELOPE_STATUSES,
-  Fact,
   PORTAL_SIGNABLE_LABELS,
   StatusBadge,
   signatureLine,
@@ -53,11 +53,14 @@ function SignButton({ signature }: { readonly signature: PortalSignature }): JSX
     },
   );
   return (
-    <div className="flex flex-col gap-2">
+    <div className="mt-auto flex flex-col gap-2">
       {open.error === null ? null : <FormError error={open.error} />}
       <div>
         <Button
           type="button"
+          action="Revisar y firmar"
+          pending={open.pending}
+          failed={open.error !== null}
           disabled={open.pending}
           onClick={() => {
             open.execute(signature.id);
@@ -81,8 +84,8 @@ function waitingText(signature: PortalSignature): string {
 function SignatureCard({ signature }: { readonly signature: PortalSignature }): JSX.Element {
   const waiting = waitingText(signature);
   return (
-    <Card>
-      <CardContent className="flex flex-col gap-2 p-4">
+    <Card className="h-full">
+      <CardContent className="flex h-full flex-col gap-2 p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="font-heading font-semibold">
             {signature.document_title}
@@ -158,7 +161,9 @@ function DownloadSigned({ contract }: { readonly contract: PortalContract }): JS
       <div>
         <Button
           type="button"
-          variant="outline"
+          action="Descargar firmado"
+          pending={download.pending}
+          failed={download.error !== null}
           disabled={download.pending}
           onClick={() => {
             download.execute({
@@ -175,27 +180,29 @@ function DownloadSigned({ contract }: { readonly contract: PortalContract }): JS
   );
 }
 
-function ContractCard({ contract }: { readonly contract: PortalContract }): JSX.Element {
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-2 p-4">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <h3 className="font-heading font-semibold">
-            {contract.title}
-            <span className="block text-sm font-normal text-muted-foreground">
-              {CONTRACT_KINDS[contract.kind]} · {contract.code}
-            </span>
-          </h3>
-          <StatusBadge status={contract.status} labels={CONTRACT_STATUSES} />
-        </div>
-        <Fact label="Vigencia">
-          {formatDate(contract.starts_on)} a {formatDate(contract.ends_on)}
-        </Fact>
-        {contract.value === null ? null : <Fact label="Valor">{formatPesos(contract.value)}</Fact>}
+function contractRow(contract: PortalContract): HrRow {
+  return {
+    code: contract.code,
+    title: contract.title,
+    detail: CONTRACT_KINDS[contract.kind],
+    status: <StatusBadge status={contract.status} labels={CONTRACT_STATUSES} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            {
+              label: 'Vigencia',
+              value: `${formatDate(contract.starts_on)} a ${formatDate(contract.ends_on)}`,
+            },
+            ...(contract.value === null
+              ? []
+              : [{ label: 'Valor', value: formatPesos(contract.value) }]),
+          ]}
+        />
         {contract.has_signed_copy ? <DownloadSigned contract={contract} /> : null}
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }
 
 function Contracts(): JSX.Element {
@@ -210,13 +217,13 @@ function Contracts(): JSX.Element {
             description="Verá sus contratos desde que se envíen a firma."
           />
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2" aria-label="Contratos">
-            {data.data.map((contract) => (
-              <li key={contract.id}>
-                <ContractCard contract={contract} />
-              </li>
-            ))}
-          </ul>
+          <HrRows
+            label="Contratos"
+            items={data.data}
+            empty=""
+            keyOf={(contract) => contract.id}
+            rowOf={contractRow}
+          />
         )
       }
     </QueryState>
@@ -231,7 +238,7 @@ export function PortalSignaturesPage(): JSX.Element {
         title="Contratos y firmas"
         description="Sus contratos y lo que requiere su firma."
       />
-      <HighlightCard title="Por firmar">
+      <HrBlock id="por-firmar" title="Por firmar">
         <QueryState query={signatures} loadingLabel="Cargando lo que requiere su firma">
           {(data) => (
             <SignatureList
@@ -241,10 +248,10 @@ export function PortalSignaturesPage(): JSX.Element {
             />
           )}
         </QueryState>
-      </HighlightCard>
-      <HighlightCard title="Contratos">
+      </HrBlock>
+      <HrBlock id="contratos" title="Contratos">
         <Contracts />
-      </HighlightCard>
+      </HrBlock>
     </>
   );
 }

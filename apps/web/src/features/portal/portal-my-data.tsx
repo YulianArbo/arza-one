@@ -8,6 +8,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { save } from '../reports/save-file';
 import { Fact } from './portal-bits';
@@ -47,11 +48,13 @@ function NameForm({ data }: { readonly data: PortalMyData }): JSX.Element {
         }}
       />
       {rename.error === null ? null : <FormError error={rename.error} />}
-      <div>
-        <Button type="submit" disabled={rename.pending}>
-          {rename.pending ? 'Guardando…' : 'Guardar'}
-        </Button>
-      </div>
+      <SubmitButton
+        label="Guardar"
+        pendingLabel="Guardando…"
+        pending={rename.pending}
+        failed={rename.error !== null}
+        className="self-start"
+      />
       {rename.dialog}
     </form>
   );
@@ -75,6 +78,9 @@ function ExportButton(): JSX.Element {
         <Button
           type="button"
           variant="outline"
+          action="Descargar mis datos"
+          pending={download.pending}
+          failed={download.error !== null}
           disabled={download.pending}
           onClick={() => {
             download.execute(undefined);

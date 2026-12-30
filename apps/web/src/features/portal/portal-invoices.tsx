@@ -1,7 +1,7 @@
 'use client';
 
 import type { PortalInvoice } from '@arza/contracts';
-import { Badge, Button, EmptyState, HighlightCard } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList } from '@arza/ui';
 import { ReceiptText } from 'lucide-react';
 import type { JSX } from 'react';
 
@@ -10,6 +10,7 @@ import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
 import { usePortalDownload, usePortalInvoices } from './portal-queries';
 
 const STATUS_LABELS: Readonly<Record<PortalInvoice['status'], string>> = {
@@ -21,26 +22,25 @@ const STATUS_LABELS: Readonly<Record<PortalInvoice['status'], string>> = {
   voided: 'Anulada',
 };
 
-function InvoiceRow({ invoice }: { readonly invoice: PortalInvoice }): JSX.Element {
+const STATUS_TONES = {
+  requested: 'neutral',
+  approved: 'neutral',
+  issued: 'info',
+  partially_paid: 'warning',
+  paid: 'success',
+  voided: 'destructive',
+} as const;
+
+function InvoiceDownload({ invoice }: { readonly invoice: PortalInvoice }): JSX.Element {
   const download = usePortalDownload();
   return (
-    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-col gap-1">
-        <span className="font-medium">Factura {invoice.fiscal_number}</span>
-        <InvoiceMetadata invoice={invoice} />
-        {invoice.fiscal_uuid === null ? null : (
-          <span className="text-xs text-muted-foreground">
-            Identificador fiscal: {invoice.fiscal_uuid}
-          </span>
-        )}
-        {invoice.credit_notes.map((note) => (
-          <CreditNoteRow key={note.id} invoiceId={invoice.id} note={note} />
-        ))}
-        {download.error === null ? null : <FormError error={download.error} />}
-      </div>
+    <div className="flex flex-col items-start gap-2">
+      {download.error === null ? null : <FormError error={download.error} />}
       <Button
         type="button"
-        variant="outline"
+        action="Descargar factura"
+        pending={download.pending}
+        failed={download.error !== null}
         disabled={download.pending}
         aria-label={`Descargar factura ${invoice.fiscal_number}`}
         onClick={() => {
@@ -53,20 +53,35 @@ function InvoiceRow({ invoice }: { readonly invoice: PortalInvoice }): JSX.Eleme
         {download.pending ? 'Preparando…' : 'Descargar factura'}
       </Button>
       {download.dialog}
-    </li>
+    </div>
   );
 }
 
-function InvoiceMetadata({ invoice }: { readonly invoice: PortalInvoice }): JSX.Element {
-  return (
-    <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <span>{invoice.code}</span>
-      <Badge>{STATUS_LABELS[invoice.status]}</Badge>
-      <span>Emitida: {formatDate(invoice.issue_date)}</span>
-      <span>Vence: {formatDate(invoice.due_date)}</span>
-      <span className="font-medium text-foreground">{formatPesos(invoice.total)}</span>
-    </span>
-  );
+function invoiceRow(invoice: PortalInvoice): HrRow {
+  return {
+    title: `Factura ${invoice.fiscal_number}`,
+    detail: `${formatPesos(invoice.total)} · vence el ${formatDate(invoice.due_date)}`,
+    status: <Badge tone={STATUS_TONES[invoice.status]}>{STATUS_LABELS[invoice.status]}</Badge>,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Código', value: invoice.code },
+            { label: 'Emitida', value: formatDate(invoice.issue_date) },
+            { label: 'Vence', value: formatDate(invoice.due_date) },
+            { label: 'Total', value: formatPesos(invoice.total) },
+            ...(invoice.fiscal_uuid === null
+              ? []
+              : [{ label: 'Identificador fiscal', value: invoice.fiscal_uuid }]),
+          ]}
+        />
+        <InvoiceDownload invoice={invoice} />
+        {invoice.credit_notes.map((note) => (
+          <CreditNoteRow key={note.id} invoiceId={invoice.id} note={note} />
+        ))}
+      </>
+    ),
+  };
 }
 
 function CreditNoteRow({
@@ -87,6 +102,9 @@ function CreditNoteRow({
         type="button"
         variant="outline"
         size="sm"
+        action="Descargar nota crédito"
+        pending={download.pending}
+        failed={download.error !== null}
         disabled={download.pending}
         aria-label={`Descargar nota crédito ${note.fiscal_number}`}
         onClick={() => {
@@ -121,13 +139,15 @@ export function PortalInvoicesPage(): JSX.Element {
               description="Aquí aparecerán sus facturas cuando el equipo registre el documento fiscal."
             />
           ) : (
-            <HighlightCard title="Sus facturas">
-              <ul className="flex flex-col divide-y" aria-label="Facturas">
-                {data.data.map((invoice) => (
-                  <InvoiceRow key={invoice.id} invoice={invoice} />
-                ))}
-              </ul>
-            </HighlightCard>
+            <HrBlock id="facturas" title="Sus facturas">
+              <HrRows
+                label="Facturas"
+                items={data.data}
+                empty=""
+                keyOf={(invoice) => invoice.id}
+                rowOf={invoiceRow}
+              />
+            </HrBlock>
           )
         }
       </QueryState>

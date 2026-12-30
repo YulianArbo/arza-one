@@ -1,7 +1,6 @@
 'use client';
 
-import { buttonVariants } from '@arza/ui';
-import { ArrowLeft } from 'lucide-react';
+import { Button } from '@arza/ui';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { JSX } from 'react';
@@ -19,13 +18,9 @@ export function PortalTrail(): JSX.Element {
   }
   return (
     <div className="flex min-w-0 items-center gap-3">
-      <Link
-        href={PORTAL_PATHS.home}
-        className={buttonVariants({ variant: 'outline', size: 'sm', className: 'shrink-0' })}
-      >
-        <ArrowLeft aria-hidden="true" />
-        Volver al portal
-      </Link>
+      <Button asChild variant="outline" size="sm" className="shrink-0">
+        <Link href={PORTAL_PATHS.home}>Volver al portal</Link>
+      </Button>
       <nav aria-label="Ruta de navegación" className="min-w-0 truncate text-sm">
         Portal de clientes / <span aria-current="page">{section.label}</span>
       </nav>
