@@ -14,12 +14,13 @@ import {
   type ContextKind,
   type Stakeholder,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { currentYear } from '../sst/sst-options';
 import { QMS_REFRESH, useQmsQuery } from './quality-queries';
@@ -69,12 +70,16 @@ function ContextMatrix({ items }: { readonly items: readonly ContextItem[] }): J
       {KINDS.map((kind) => {
         const list = items.filter((item) => item.kind === kind);
         return (
-          <section key={kind} aria-label={CONTEXT_KINDS[kind]} className="rounded-md border p-3">
-            <h3 className="font-semibold">{CONTEXT_KINDS[kind]}</h3>
+          <section
+            key={kind}
+            aria-label={CONTEXT_KINDS[kind]}
+            className="rounded-xl border bg-card p-5"
+          >
+            <h3 className="mb-2 font-semibold">{CONTEXT_KINDS[kind]}</h3>
             {list.length === 0 ? (
               <p className="text-muted-foreground">Sin factores.</p>
             ) : (
-              <ul className="ms-5 list-disc">
+              <ul className="ms-5 list-disc space-y-1">
                 {list.map((item) => (
                   <li key={item.id}>
                     {item.description} · impacto {IMPACT_LEVELS[item.impact].toLowerCase()}
@@ -96,6 +101,7 @@ function NewStakeholder(): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={canAll('qms.process.manage')}
+      variant="outline"
       label="Agregar parte interesada"
       title="Agregar una parte interesada"
       description="Sus necesidades, expectativas y cómo se les hace seguimiento."
@@ -117,19 +123,17 @@ function NewStakeholder(): JSX.Element | null {
   );
 }
 
-function StakeholderRow({ item }: { readonly item: Stakeholder }): JSX.Element {
-  return (
-    <span className="flex flex-col">
-      <span>
-        <strong>{item.name}</strong> · {STAKEHOLDER_TYPES[item.stakeholder_type]}
-      </span>
-      <span>Necesidades: {item.needs}</span>
-      <span>Expectativas: {item.expectations}</span>
-      {item.monitoring === null ? null : (
-        <span className="text-muted-foreground">Seguimiento: {item.monitoring}</span>
-      )}
-    </span>
-  );
+function stakeholderRow(item: Stakeholder): HrRow {
+  const facts = [
+    { label: 'Necesidades', value: item.needs },
+    { label: 'Expectativas', value: item.expectations },
+  ];
+  if (item.monitoring !== null) facts.push({ label: 'Seguimiento', value: item.monitoring });
+  return {
+    title: item.name,
+    detail: STAKEHOLDER_TYPES[item.stakeholder_type],
+    content: <FactList facts={facts} />,
+  };
 }
 
 export function QualityContext(): JSX.Element {
@@ -145,25 +149,28 @@ export function QualityContext(): JSX.Element {
         title="Contexto y partes interesadas"
         description="Matriz DOFA-PESTEL del año y partes interesadas del sistema de gestión."
       />
-      <HrSection id="dofa" title={`Matriz DOFA-PESTEL ${String(year)}`}>
-        <NewContextItem year={year} />
+      <HrBlock
+        id="dofa"
+        title={`Matriz DOFA-PESTEL ${String(year)}`}
+        action={<NewContextItem year={year} />}
+      >
         <QueryState query={context} loadingLabel="Cargando la matriz">
           {({ data }) => <ContextMatrix items={data} />}
         </QueryState>
-      </HrSection>
-      <HrSection id="partes" title="Partes interesadas">
-        <NewStakeholder />
+      </HrBlock>
+      <HrBlock id="partes" title="Partes interesadas" action={<NewStakeholder />}>
         <QueryState query={parties} loadingLabel="Cargando las partes interesadas">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Partes interesadas"
               items={data}
               empty="Aún no hay partes interesadas."
               keyOf={(item) => item.id}
-              render={(item) => <StakeholderRow item={item} />}
+              rowOf={stakeholderRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

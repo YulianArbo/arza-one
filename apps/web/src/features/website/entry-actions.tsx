@@ -5,6 +5,7 @@ import type { Entry, EntryEditorStep, EntryReviewStep, EntryStatus } from '@arza
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { bogotaInstant } from '../crm/activity-forms';
@@ -31,6 +32,8 @@ interface Step {
   readonly question: string;
   readonly description: string;
   readonly move: EntryMove;
+  /** Lo que sigue en su camino; los demás pasos quedan secundarios. */
+  readonly next?: true;
 }
 
 const edit = (step: EntryEditorStep): EntryMove => ({ group: 'edit', body: { step } });
@@ -41,6 +44,7 @@ const SUBMIT: Step = {
   question: '¿Enviar a revisión',
   description: 'Otra persona lo revisará. Mientras tanto no se edita.',
   move: edit('submit'),
+  next: true,
 };
 const REOPEN: Step = {
   label: 'Volver a borrador',
@@ -53,6 +57,7 @@ const APPROVE: Step = {
   question: '¿Aprobar',
   description: 'Quedará listo para publicar. Si es de un cliente, revise antes su autorización.',
   move: review('approve'),
+  next: true,
 };
 const REJECT: Step = {
   label: 'Devolver',
@@ -85,6 +90,7 @@ function StepButton({ entry, step }: Props & { readonly step: Step }): JSX.Eleme
     <>
       <ConfirmActionButton
         size="sm"
+        variant={step.next ? 'primary' : 'outline'}
         label={step.label}
         title={`${step.question} «${entry.title}»?`}
         description={step.description}
@@ -136,11 +142,15 @@ function AuthorizationButton({ entry }: Props): JSX.Element {
         type="button"
         size="sm"
         variant="outline"
+        action="Ver autorización"
+        pending={download.pending}
+        failed={download.error !== null}
         disabled={download.pending}
         onClick={() => {
           download.execute(undefined);
         }}
       >
+        {download.pending ? null : <ActionIcon label="Ver autorización" />}
         Ver autorización
       </Button>
       {download.error === null ? null : <FormError error={download.error} />}
@@ -196,7 +206,7 @@ function ReviewerActions({ entry }: Props): JSX.Element {
         <RecordDialog
           triggerLabel="Publicar"
           triggerAriaLabel={`Publicar ${entry.title}`}
-          variant="outline"
+          size="sm"
           title={`Publicar «${entry.title}»`}
           description="Cualquier visitante del sitio lo podrá ver."
         >
@@ -213,7 +223,7 @@ function ReviewerActions({ entry }: Props): JSX.Element {
 export function EntryActions({ entry }: Props): JSX.Element {
   const permissions = usePermissions();
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap items-start gap-2">
       <Preview entry={entry} />
       {entry.client_authorization_file_id === null ? null : <AuthorizationButton entry={entry} />}
       {permissions.can('web.entry.manage') ? <EditorActions entry={entry} /> : null}

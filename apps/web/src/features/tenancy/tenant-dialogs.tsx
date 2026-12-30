@@ -23,6 +23,7 @@ import { Plus } from 'lucide-react';
 import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
@@ -256,6 +257,7 @@ export function PlanDialog({ tenant }: { readonly tenant: PlatformTenant }): JSX
     <FormDialog
       trigger={
         <Button type="button" variant="outline" size="sm">
+          <ActionIcon label="Cambiar plan" />
           Cambiar plan
         </Button>
       }

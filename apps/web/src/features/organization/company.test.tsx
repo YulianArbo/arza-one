@@ -12,6 +12,7 @@ import {
   serveCore,
 } from '../../test-support/core-fixtures';
 import { apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { SitesPanel } from './sites-panel';
 import { TenantForm } from './tenant-form';
 
@@ -106,6 +107,7 @@ describe('sedes: editar y eliminar', () => {
         <SitesPanel />
       </Screen>,
     );
+    await openRow('Bodega');
     await userEvent.click(await screen.findByRole('button', { name: 'Editar Bodega' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByLabelText('Activa'));
@@ -128,6 +130,7 @@ describe('sedes: editar y eliminar (2)', () => {
         <SitesPanel />
       </Screen>,
     );
+    await openRow('Bodega');
     await userEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, eliminar' }));
     expect(await screen.findByText('Otra persona cambió este registro.')).toBeVisible();

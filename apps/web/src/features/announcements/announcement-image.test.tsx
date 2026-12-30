@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Screen, serveCore } from '../../test-support/core-fixtures';
 import { apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { AnnouncementsPanel } from './announcements-panel';
 
@@ -74,6 +75,7 @@ describe('imagen del comunicado', () => {
         <AnnouncementsPanel />
       </Screen>,
     );
+    await openRow('Nueva sede');
     await userEvent.click(await screen.findByRole('button', { name: 'Editar Nueva sede' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('button', { name: 'Cambiar imagen' })).toBeVisible();

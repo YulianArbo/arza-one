@@ -3,6 +3,7 @@
 import type { JSX } from 'react';
 
 import { QueryState } from '../administration/query-state';
+import { HrBlock } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { OrgChartsSection } from './org-charts-section';
 import { PositionsSection } from './positions-section';
@@ -13,12 +14,9 @@ function StructureView({ lists }: { readonly lists: StructureLists }): JSX.Eleme
   const canManage = usePermissions().can('core.org.manage');
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="organigrama-titulo" className="flex flex-col gap-4">
-        <h2 id="organigrama-titulo" className="text-lg font-semibold">
-          Organigrama
-        </h2>
+      <HrBlock id="organigrama" title="Organigrama">
         <OrgChartsSection positions={lists.positions} units={lists.units} />
-      </section>
+      </HrBlock>
       <UnitsSection lists={lists} canManage={canManage} />
       <PositionsSection lists={lists} canManage={canManage} />
     </div>

@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 6 construidas; las etapas 7 y 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 7 construidas; la etapa 8 espera el visto bueno de la 7.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -525,3 +525,70 @@ Después de la corrida completa solo cambió el apoyo de las pruebas a 390 px: a
 - Probar el toque en un celular real.
 - El editor de plantillas de aviso muestra el mismo chulo verde al entrar. Es de Avisos y se corrige en la etapa 7.
 - El propietario revisa y aprueba la etapa 6 para seguir con la 7.
+
+## Etapa 7: qué se hizo
+
+**Calidad e Innovación**
+
+- **No conformidades, acciones, riesgos, contexto, lecciones y procesos:** filas que se abren. La no conformidad muestra su recorrido; reabierta sale de él y lo dice su estado.
+- **Auditorías y actas de revisión:** ficha con recorrido, una tarjeta de acciones, datos y pestañas (Lista de chequeo, Hallazgos y Conclusiones; Entradas, Conclusiones y Decisiones).
+- **Indicadores:** la matriz y las mediciones son tabla en computador y filas en celular.
+- **Ideas, hoja de ruta, propiedad intelectual y vigilancia:** filas; la ficha del activo separa datos y autores.
+
+**Dirección y reportes**
+
+- Se conservan los botones horizontales. Los registros de cada cifra, el cuadro de mando, el normograma, sus evaluaciones y la importación son tabla en computador y filas en celular.
+
+**Privacidad y Sitio web**
+
+- **Solicitudes de titulares e incidentes:** tabla en computador y filas en celular. Las fichas llevan recorrido, acciones y datos.
+- **Avisos, autorizaciones, actividades, encargados y cookies:** igual. «Sí, suprimir los datos» ahora es rojo.
+- **Páginas, proyectos, noticias, textos legales y formularios:** filas o tarjetas. No cambió ningún texto legal.
+
+**Administración y Auditoría**
+
+- **Usuarios y roles:** filas. La ficha del usuario lleva sus iniciales y su estado en el encabezado.
+- **Delegaciones, revisión de accesos, cargos, procesos, vigencias y eventos de auditoría:** tabla en computador y filas en celular. Al imprimir siempre sale la tabla completa.
+- **Sedes, centros de costo, catálogos, consecutivos, festivos, comunicados y empresas:** filas o tabla según sus columnas.
+
+**Portadas (D5)**
+
+Privacidad, Sitio web y Administración ya no repiten los accesos del menú: muestran la primera pantalla que la persona puede usar. Los permisos y las rutas son los mismos. Las demás pantallas siguen en el menú, también en el celular.
+
+**Cambios que conviene conocer**
+
+- El editor de plantillas de aviso ya no muestra el chulo verde al entrar.
+- Ocho botones con ícono decían al lector de pantalla un nombre distinto del que se lee («Descargar el acta» por «Descargar acta (PDF)»). Ahora coinciden.
+- En el organigrama, «Quitar la caja» y «Quitar la línea» no preguntan: el cambio solo existe en pantalla hasta pulsar «Guardar» y «Cancelar» lo deshace.
+
+### Cómo probarla
+
+1. En Calidad › No conformidades, abra una fila: la acción principal debe ser la que sigue según el estado.
+2. En Calidad › Auditorías, abra una y recorra sus pestañas.
+3. En Calidad › Indicadores, compare la matriz en computador y en celular.
+4. Entre a Privacidad, Sitio web y Administración: deben abrir directamente la primera pantalla, sin tarjetas de accesos.
+5. En Privacidad › Solicitudes, abra una y revise el recorrido y la fecha límite.
+6. En Administración › Usuarios, busque a alguien, abra la fila y luego su ficha.
+7. En Administración › Revisión de accesos, pulse «Imprimir o guardar en PDF»: debe salir la tabla completa.
+8. Repita en el celular y en modo oscuro, y con una persona de permisos limitados.
+
+### Verificación
+
+| Qué                                                  | Resultado                                                                                                                                                                            |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pruebas en navegador (Chromium)                      | 615 de 615                                                                                                                                                                           |
+| WebKit (el motor de Safari), los módulos de la etapa | 159 de 160. La otra es el formulario público «Derechos del titular», sin cambios en esta etapa: lo escrito antes de que cargue la página se borra. Esperando 4 segundos, se conserva |
+| Movimiento normal                                    | 158 de 160 en Chromium. Las otras 2 son de la vitrina: miden el contraste de los títulos mientras sus palabras aparecen. Pasan con movimiento reducido                               |
+| Accesibilidad (axe) y ancho                          | Sin violaciones a 1440 y a 390 px, claro y oscuro, con una fila abierta. Sin desborde a 390 px                                                                                       |
+| Tablas en celular                                    | Prueba nueva: 14 tablas conservan sus datos y sus botones como filas                                                                                                                 |
+| Pruebas de la web                                    | 1.414 en verde; ramas 85,32 % (mínimo 85 %)                                                                                                                                          |
+| Tipos, ESLint de los archivos cambiados y límites    | En verde. Formato y código sin uso solo señalan archivos locales del propietario                                                                                                     |
+| Tamaño comprimido de la web                          | Navegador: de 2.144 a 2.433 KiB (+289), sumando todos los archivos. Servidor: de 3.302 a 3.321 KiB (+19)                                                                             |
+
+El compilador repite las piezas comunes en unos 130 archivos de pantalla; por eso sube la suma. Una persona descarga solo los de la pantalla que abre.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
+- Probar el toque en un celular real.
+- El propietario revisa y aprueba la etapa 7 para seguir con la 8.

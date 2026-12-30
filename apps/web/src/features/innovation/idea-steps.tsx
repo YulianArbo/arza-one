@@ -54,6 +54,7 @@ function ViabilityStep({ idea }: { readonly idea: Idea }): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={idea.stage === 'evaluating'}
+      variant={idea.viability === null ? 'primary' : 'outline'}
       label={idea.viability === null ? 'Evaluar viabilidad' : 'Evaluar de nuevo'}
       title={`Evaluación de viabilidad de ${idea.code} (FT-INN-003)`}
       description="Califique cada criterio de 1 (muy bajo) a 5 (muy alto). En riesgos, 5 significa riesgo bajo."
@@ -69,10 +70,13 @@ function ViabilityStep({ idea }: { readonly idea: Idea }): JSX.Element | null {
 
 function DecisionStep({ idea }: { readonly idea: Idea }): JSX.Element | null {
   const post = usePost(idea);
+  // Con la evaluación hecha, lo que sigue es decidir.
+  const next = idea.stage === 'evaluating' && idea.viability !== null;
   const open = ['registered', 'evaluating', 'approved', 'in_development'].includes(idea.stage);
   return (
     <HrDialogForm
       allowed={open}
+      variant={next ? 'primary' : 'outline'}
       label="Aprobar o archivar"
       title={`Decidir sobre ${idea.code}`}
       description="Para aprobar, la idea debe tener su evaluación de viabilidad con un concepto distinto de «No viable»."
@@ -95,6 +99,7 @@ function ProgressStep({ idea }: { readonly idea: Idea }): JSX.Element | null {
   const label = next === 'in_development' ? 'Pasar a desarrollo' : 'Marcar implementada';
   return (
     <HrActionButton
+      variant="primary"
       label={label}
       pendingLabel="Guardando…"
       ariaLabel={`${label}: ${idea.code}`}
@@ -111,7 +116,7 @@ function ViabilityPdf({ idea }: { readonly idea: Idea }): JSX.Element | null {
     <HrActionButton
       label="Descargar evaluación (PDF)"
       pendingLabel="Preparando…"
-      ariaLabel={`Descargar la evaluación de ${idea.code}`}
+      ariaLabel={`Descargar evaluación (PDF) de ${idea.code}`}
       run={async (csrfToken) => {
         const link = await api.post(`/v1/innovation/ideas/${idea.id}/viability/download-link`, {
           body: {},
@@ -133,12 +138,13 @@ export function IdeaSteps({ idea }: { readonly idea: Idea }): JSX.Element {
   const evaluates = canAll('inn.idea.evaluate') && !own;
   const decides = canAll('inn.idea.approve') && !own;
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       {evaluates && idea.stage === 'registered' ? (
         <HrActionButton
+          variant="primary"
           label="Iniciar evaluación"
           pendingLabel="Guardando…"
-          ariaLabel={`Iniciar la evaluación de ${idea.code}`}
+          ariaLabel={`Iniciar evaluación de ${idea.code}`}
           run={(csrfToken) => post('evaluation', {}, csrfToken)}
           refresh={INN_REFRESH}
         />
@@ -147,6 +153,6 @@ export function IdeaSteps({ idea }: { readonly idea: Idea }): JSX.Element {
       {decides ? <DecisionStep idea={idea} /> : null}
       {canAll('inn.idea.approve') ? <ProgressStep idea={idea} /> : null}
       {canAll('inn.read') ? <ViabilityPdf idea={idea} /> : null}
-    </div>
+    </>
   );
 }

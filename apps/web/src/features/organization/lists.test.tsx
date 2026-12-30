@@ -13,6 +13,7 @@ import {
   serveCore,
 } from '../../test-support/core-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { CatalogsPanel } from './catalogs-panel';
 import { CostCentersPanel } from './cost-centers-panel';
 
@@ -71,6 +72,7 @@ describe('centros de costo (2)', () => {
         <CostCentersPanel />
       </Screen>,
     );
+    await openRow('Operación');
     await userEvent.click(await screen.findByRole('button', { name: 'Editar Operación' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByLabelText('Activo'));
@@ -137,6 +139,7 @@ describe('catálogos (2)', () => {
         <CatalogsPanel />
       </Screen>,
     );
+    await openRow('Cédula de ciudadanía');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Editar Cédula de ciudadanía' }),
     );
@@ -230,6 +233,7 @@ describe('datos de una entidad', () => {
     );
     await userEvent.type(await screen.findByLabelText(/Buscar en la lista/), 'bogota');
     expect(screen.getByRole('status')).toHaveTextContent('1 de 12 opciones');
+    await openRow('Banco de Bogotá');
     await userEvent.click(screen.getByRole('button', { name: 'Editar Banco de Bogotá' }));
     const nit = within(await screen.findByRole('dialog')).getByLabelText(/^NIT/);
     await userEvent.clear(nit);

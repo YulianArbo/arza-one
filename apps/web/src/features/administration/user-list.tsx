@@ -1,22 +1,14 @@
 'use client';
 
 import type { UserSummary } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  FormField,
-  Pager,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, Button, EmptyState, FactList, FormField, Pager, SelectField } from '@arza/ui';
 import { Users } from 'lucide-react';
-import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { InviteUserDialog } from './invite-user-dialog';
 import {
@@ -35,28 +27,30 @@ const STATUS_OPTIONS = [
   ...Object.entries(USER_STATUS_LABELS).map(([value, label]) => ({ value, label })),
 ];
 
-const HEADERS = ['Persona', 'Tipo', 'Estado', 'Roles vigentes', 'Último ingreso'];
-
-function UserRow({ user }: { readonly user: UserSummary }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={userPath(user.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {nameWithNumber(personName(user), user.account_number)}
-        </Link>
-        <p className="text-xs text-muted-foreground">{user.email}</p>
-      </TableCell>
-      <TableCell>{USER_KIND_LABELS[user.kind]}</TableCell>
-      <TableCell>
-        <Badge tone={USER_STATUS_TONES[user.status]}>{USER_STATUS_LABELS[user.status]}</Badge>
-      </TableCell>
-      <TableCell>{user.roles.map((role) => role.name).join(', ') || 'Sin roles'}</TableCell>
-      <TableCell>{formatDateTime(user.last_login_at)}</TableCell>
-    </TableRow>
-  );
+function userRow(user: UserSummary): HrRow {
+  return {
+    title: nameWithNumber(personName(user), user.account_number),
+    detail: user.email,
+    status: <Badge tone={USER_STATUS_TONES[user.status]}>{USER_STATUS_LABELS[user.status]}</Badge>,
+    mark: user.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tipo', value: USER_KIND_LABELS[user.kind] },
+            {
+              label: 'Roles vigentes',
+              value: user.roles.map((role) => role.name).join(', ') || 'Sin roles',
+            },
+            { label: 'Último ingreso', value: formatDateTime(user.last_login_at) },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={userPath(user.id)} label="Abrir la ficha" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function UserTable({ users }: { readonly users: readonly UserSummary[] }): JSX.Element {
@@ -70,11 +64,7 @@ function UserTable({ users }: { readonly users: readonly UserSummary[] }): JSX.E
     );
   }
   return (
-    <SimpleTable headers={HEADERS}>
-      {users.map((user) => (
-        <UserRow key={user.id} user={user} />
-      ))}
-    </SimpleTable>
+    <HrRows label="Usuarios" items={users} empty="" keyOf={(user) => user.id} rowOf={userRow} />
   );
 }
 
@@ -110,7 +100,8 @@ function Filters({ onApply }: { readonly onApply: (filters: UserFilters) => void
           setStatus(event.target.value);
         }}
       />
-      <Button type="submit" variant="outline">
+      <Button type="submit" variant="outline" action="Buscar">
+        <ActionIcon label="Buscar" />
         Buscar
       </Button>
     </form>
@@ -129,10 +120,9 @@ export function UserList(): JSX.Element {
   };
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <ListToolbar action={permissions.can('iam.user.invite') ? <InviteUserDialog /> : null}>
         <Filters onApply={applyFilters} />
-        {permissions.can('iam.user.invite') ? <InviteUserDialog /> : null}
-      </div>
+      </ListToolbar>
       <QueryState query={page} loadingLabel="Cargando usuarios">
         {(data) => (
           <>

@@ -8,14 +8,15 @@ import {
   type IpAssetDetail,
   type IpAuthor,
 } from '@arza/contracts';
-import { FormField, SelectField } from '@arza/ui';
+import { FactList, FormField, SelectField } from '@arza/ui';
 import { useCallback, useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { NewRecord } from '../finance/ledger-ui';
-import { HrActionButton, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, optionsOf, orNull } from '../hr/hr-dialog';
 import { useHrAction } from '../hr/hr-queries';
 import { usePermissions } from '../session/permissions';
 import { EvidencePicker, type EvidenceState } from '../sst/evidence-picker';
@@ -174,7 +175,7 @@ function AuthorActions({ asset }: { readonly asset: IpAssetDetail }): JSX.Elemen
   const { canAll } = usePermissions();
   const manages = canAll('inn.ip.manage');
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap items-start gap-3 empty:hidden">
       <NewRecord
         allowed={manages}
         label="Agregar autor"
@@ -196,46 +197,56 @@ function AuthorActions({ asset }: { readonly asset: IpAssetDetail }): JSX.Elemen
   );
 }
 
-function AuthorRow(props: { readonly assetId: string; readonly author: IpAuthor }) {
+function RemoveAuthor(props: { readonly assetId: string; readonly author: IpAuthor }) {
   const api = useApiClient();
-  const { canAll } = usePermissions();
   const { author } = props;
   return (
-    <>
-      <span className="flex flex-col">
-        <strong>{author.name}</strong>
-        <span className="text-muted-foreground">
-          {AUTHOR_SUPPORTS[author.support_kind]}: {author.support_label}
-          {author.contribution === null ? '' : ` · ${author.contribution}`}
-        </span>
-      </span>
-      {canAll('inn.ip.manage') ? (
-        <HrActionButton
-          label="Quitar"
-          pendingLabel="Quitando…"
-          ariaLabel={`Quitar a ${author.name} de los autores`}
-          run={(csrfToken) =>
-            api.delete(`/v1/innovation/ip-assets/${props.assetId}/authors/${author.id}`, {
-              csrfToken,
-            })
-          }
-          refresh={INN_REFRESH}
-        />
-      ) : null}
-    </>
+    <HrActionButton
+      label="Quitar"
+      pendingLabel="Quitando…"
+      ariaLabel={`Quitar a ${author.name} de los autores`}
+      run={(csrfToken) =>
+        api.delete(`/v1/innovation/ip-assets/${props.assetId}/authors/${author.id}`, {
+          csrfToken,
+        })
+      }
+      refresh={INN_REFRESH}
+    />
   );
 }
 
+function authorRow(assetId: string, author: IpAuthor, manages: boolean): HrRow {
+  const { contribution } = author;
+  return {
+    title: author.name,
+    detail: `${AUTHOR_SUPPORTS[author.support_kind]}: ${author.support_label}`,
+    content:
+      contribution === null && !manages ? null : (
+        <>
+          {contribution === null ? null : (
+            <FactList facts={[{ label: 'Aporte', value: contribution }]} />
+          )}
+          {manages ? (
+            <RowActions>
+              <RemoveAuthor assetId={assetId} author={author} />
+            </RowActions>
+          ) : null}
+        </>
+      ),
+  };
+}
+
 export function AuthorsSection({ asset }: { readonly asset: IpAssetDetail }): JSX.Element {
+  const manages = usePermissions().canAll('inn.ip.manage');
   return (
-    <HrSection id="autores" title="Cadena de titularidad">
-      <AuthorActions asset={asset} />
-      <HrList
+    <HrBlock id="autores" title="Cadena de titularidad" action={<AuthorActions asset={asset} />}>
+      <HrRows
+        label="Autores"
         items={asset.authors}
         empty="Aún no hay autores registrados."
         keyOf={(author) => author.id}
-        render={(author) => <AuthorRow assetId={asset.id} author={author} />}
+        rowOf={(author) => authorRow(asset.id, author, manages)}
       />
-    </HrSection>
+    </HrBlock>
   );
 }

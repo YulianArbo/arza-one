@@ -10,6 +10,7 @@ import {
   qmsCreatedResponseSchema,
   resultNeedsAction,
   saveLegalRequirementSchema,
+  type LegalEvaluation,
   type LegalRequirement,
   type LegalResult,
 } from '@arza/contracts';
@@ -20,12 +21,10 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  SimpleTable,
-  TableCell,
-  TableRow,
 } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
+import { plainRow, RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { HrDialogForm, optionsOf } from '../hr/hr-dialog';
@@ -122,6 +121,7 @@ export function RequirementForm({
   return (
     <HrDialogForm
       allowed={allowed}
+      variant={editing ? 'outline' : 'primary'}
       label={editing ? 'Editar' : 'Registrar requisito'}
       title={editing ? `Editar ${item.code}` : 'Registrar un requisito legal'}
       description="El normograma reúne las normas que la empresa debe cumplir (RE-DG-001)."
@@ -189,6 +189,7 @@ export function EvaluateForm({ item }: { readonly item: LegalRequirement }): JSX
   return (
     <HrDialogForm
       allowed={allowed}
+      variant={item.pending ? 'primary' : 'outline'}
       label="Evaluar"
       title={`Evaluar ${item.code} · ${item.norm}`}
       description="Si el resultado es parcial o no cumple, registre la acción de mejora: se abre en Calidad."
@@ -208,6 +209,19 @@ export function EvaluateForm({ item }: { readonly item: LegalRequirement }): JSX
   );
 }
 
+const HISTORY_HEADERS = ['Fecha', 'Semestre', 'Resultado', 'Evidencia', 'Acción', 'Evaluó'];
+
+function historyCells(row: LegalEvaluation): string[] {
+  return [
+    shownDate(row.evaluated_on),
+    row.period,
+    LEGAL_RESULTS[row.result],
+    row.evidence_note,
+    row.action?.code ?? '—',
+    row.evaluated_by.name,
+  ];
+}
+
 function HistoryTable({ id }: { readonly id: string }): JSX.Element {
   const query = useDirectionQuery(
     `/v1/qms/legal-requirements/${id}/evaluations`,
@@ -219,21 +233,14 @@ function HistoryTable({ id }: { readonly id: string }): JSX.Element {
         data.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aún no tiene evaluaciones.</p>
         ) : (
-          <SimpleTable
-            headers={['Fecha', 'Semestre', 'Resultado', 'Evidencia', 'Acción', 'Evaluó']}
-            scrollLabel="Evaluaciones"
-          >
-            {data.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell>{shownDate(row.evaluated_on)}</TableCell>
-                <TableCell>{row.period}</TableCell>
-                <TableCell>{LEGAL_RESULTS[row.result]}</TableCell>
-                <TableCell>{row.evidence_note}</TableCell>
-                <TableCell>{row.action?.code ?? '—'}</TableCell>
-                <TableCell>{row.evaluated_by.name}</TableCell>
-              </TableRow>
-            ))}
-          </SimpleTable>
+          <RecordTable
+            label="Evaluaciones"
+            headers={HISTORY_HEADERS}
+            items={data}
+            keyOf={(row) => row.id}
+            cellsOf={historyCells}
+            rowOf={(row) => plainRow(HISTORY_HEADERS, historyCells(row))}
+          />
         )
       }
     </QueryState>
@@ -246,7 +253,7 @@ export function EvaluationHistory({ item }: { readonly item: LegalRequirement })
     <Dialog open={open} onOpenChange={setOpen}>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         onClick={() => {
           setOpen(true);

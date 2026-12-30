@@ -17,6 +17,7 @@ import {
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError, FormSuccess } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from './admin-action';
@@ -196,7 +197,10 @@ export function InviteUserDialog(): JSX.Element {
     <div className="flex flex-col items-end gap-2">
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button type="button">Invitar a una persona</Button>
+          <Button type="button">
+            <ActionIcon label="Invitar a una persona" />
+            Invitar a una persona
+          </Button>
         </DialogTrigger>
         <DialogContent>
           <DialogHeader>

@@ -10,13 +10,14 @@ import {
   type Competitor,
   type WatchEntry,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { INN_REFRESH, bogotaToday, useInnQuery } from './innovation-queries';
@@ -95,6 +96,7 @@ function CompetitorForm({ rival }: { readonly rival?: Competitor }): JSX.Element
   return (
     <HrDialogForm
       allowed={canAll('inn.watch.manage')}
+      variant={editing ? 'primary' : 'outline'}
       label={editing ? 'Actualizar' : 'Registrar competidor'}
       title={editing ? `Actualizar ${rival.name}` : 'Registrar un competidor'}
       description="Fortalezas y debilidades frente a la oferta de la empresa."
@@ -120,74 +122,87 @@ function CompetitorForm({ rival }: { readonly rival?: Competitor }): JSX.Element
   );
 }
 
+function watchRow(item: WatchEntry): HrRow {
+  return {
+    title: item.topic,
+    detail: `${item.source} · ${formatDate(item.observed_on)} · ${item.recorded_by.name}`,
+    status: (
+      <Badge tone={RELEVANCE_TONE[item.relevance]}>
+        Relevancia {WATCH_RELEVANCE[item.relevance].toLowerCase()}
+      </Badge>
+    ),
+    mark: String(item.version),
+    content: (
+      <>
+        <FactList facts={[{ label: 'Hallazgo', value: item.finding }]} />
+        <RowActions>
+          <WatchForm entry={item} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function WatchSection(): JSX.Element {
   const query = useInnQuery('/v1/innovation/watch', watchListResponseSchema);
   return (
-    <HrSection id="vigilancia" title="Vigilancia tecnológica (FT-INN-006)">
-      <div>
-        <WatchForm />
-      </div>
+    <HrBlock id="vigilancia" title="Vigilancia tecnológica (FT-INN-006)" action={<WatchForm />}>
       <QueryState query={query} loadingLabel="Cargando la vigilancia">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Vigilancia tecnológica"
             items={data}
             empty="Aún no hay hallazgos registrados."
             keyOf={(item) => item.id}
-            render={(item) => (
-              <>
-                <span className="flex flex-col gap-1">
-                  <strong>{item.topic}</strong>
-                  <span>{item.finding}</span>
-                  <span className="text-muted-foreground">
-                    {item.source} · {formatDate(item.observed_on)} · {item.recorded_by.name}
-                  </span>
-                  <Badge tone={RELEVANCE_TONE[item.relevance]}>
-                    Relevancia {WATCH_RELEVANCE[item.relevance].toLowerCase()}
-                  </Badge>
-                </span>
-                <WatchForm entry={item} />
-              </>
-            )}
+            rowOf={watchRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
+}
+
+function competitorRow(item: Competitor): HrRow {
+  const facts = [
+    { label: 'Fortalezas', value: item.strengths },
+    { label: 'Debilidades', value: item.weaknesses },
+  ];
+  if (item.website !== null) facts.push({ label: 'Sitio web', value: item.website });
+  return {
+    title: item.name,
+    detail: `${item.segment} · análisis del ${formatDate(item.updated_on)}`,
+    mark: String(item.version),
+    content: (
+      <>
+        <FactList facts={facts} />
+        <RowActions>
+          <CompetitorForm rival={item} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function CompetitorSection(): JSX.Element {
   const query = useInnQuery('/v1/innovation/competitors', competitorListResponseSchema);
   return (
-    <HrSection id="competencia" title="Análisis de competencia (RE-INN-002)">
-      <div>
-        <CompetitorForm />
-      </div>
+    <HrBlock
+      id="competencia"
+      title="Análisis de competencia (RE-INN-002)"
+      action={<CompetitorForm />}
+    >
       <QueryState query={query} loadingLabel="Cargando la competencia">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Análisis de competencia"
             items={data}
             empty="Aún no hay competidores registrados."
             keyOf={(item) => item.id}
-            render={(item) => (
-              <>
-                <span className="flex flex-col gap-1">
-                  <strong>
-                    {item.name} · {item.segment}
-                  </strong>
-                  <span>Fortalezas: {item.strengths}</span>
-                  <span>Debilidades: {item.weaknesses}</span>
-                  <span className="text-muted-foreground">
-                    Análisis del {formatDate(item.updated_on)}
-                    {item.website === null ? '' : ` · ${item.website}`}
-                  </span>
-                </span>
-                <CompetitorForm rival={item} />
-              </>
-            )}
+            rowOf={competitorRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

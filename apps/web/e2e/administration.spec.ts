@@ -1,5 +1,5 @@
 import { NO_PERMISSIONS, mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantallas de administración de B10: el menú y las pantallas muestran solo lo permitido, «Sin
 // permiso» al entrar por la dirección, y accesibilidad WCAG 2.2 AA en modo claro y oscuro.
@@ -88,7 +88,7 @@ const ADMIN_API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/administracion', ready: 'Revisión de accesos' },
+  { path: '/app/administracion', ready: 'Luis Gómez' },
   { path: '/app/administracion/usuarios', ready: 'Luis Gómez' },
   { path: `/app/administracion/usuarios/${LUIS}`, ready: 'Guardar el cargo' },
   { path: '/app/administracion/roles', ready: 'Gerente y analistas comerciales.' },
@@ -107,6 +107,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }
@@ -136,7 +137,8 @@ test.describe('la interfaz oculta lo que la persona no puede hacer', () => {
   test('con permisos, la lista lleva a la ficha', async ({ page }) => {
     await mockApi(page, ADMIN_API);
     await page.goto('/app/administracion/usuarios');
-    await page.getByRole('link', { name: 'Luis Gómez' }).click();
+    await page.getByRole('button', { name: /^Luis Gómez/u }).click();
+    await page.getByRole('link', { name: 'Abrir la ficha' }).click();
     await expect(page).toHaveURL(new RegExp(`/app/administracion/usuarios/${LUIS}$`));
     await expect(page.getByRole('heading', { level: 1, name: 'Luis Gómez' })).toBeVisible();
   });

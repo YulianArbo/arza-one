@@ -1,10 +1,12 @@
 'use client';
 
 import type { PlatformTenant } from '@arza/contracts';
-import { Badge, SimpleTable, TableCell, TableRow } from '@arza/ui';
-import type { JSX } from 'react';
+import { Badge, FactList } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { QueryState } from '../administration/query-state';
+import { HrNote, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { formatDate, limitLabel, PLAN_LABELS, STATUS_LABELS, storageLabel } from './labels';
 import { usePlatformTenants } from './queries';
@@ -78,31 +80,44 @@ function Actions({ tenant }: { readonly tenant: PlatformTenant }): JSX.Element |
   );
 }
 
-function TenantRow({ tenant }: { readonly tenant: PlatformTenant }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>
-        <p className="font-medium">{tenant.legal_name}</p>
-        <p className="text-xs text-muted-foreground">
-          NIT {tenant.tax_id}
-          {tenant.is_operator ? ' · Opera la plataforma' : ''}
-        </p>
-      </TableCell>
-      <TableCell>{PLAN_LABELS[tenant.plan]}</TableCell>
-      <TableCell>
-        <UsageCell tenant={tenant} />
-      </TableCell>
-      <TableCell>
-        <StatusCell tenant={tenant} />
-      </TableCell>
-      <TableCell>
-        {tenant.last_export_at === null ? 'Ninguna' : formatDate(tenant.last_export_at)}
-      </TableCell>
-      <TableCell>
+const taxIdOf = (tenant: PlatformTenant): string =>
+  `NIT ${tenant.tax_id}${tenant.is_operator ? ' · Opera la plataforma' : ''}`;
+const lastExportOf = (tenant: PlatformTenant): string =>
+  tenant.last_export_at === null ? 'Ninguna' : formatDate(tenant.last_export_at);
+
+function tenantCells(tenant: PlatformTenant): ReactNode[] {
+  return [
+    <span key="name">
+      <span className="font-medium">{tenant.legal_name}</span>
+      <span className="block text-xs text-muted-foreground">{taxIdOf(tenant)}</span>
+    </span>,
+    PLAN_LABELS[tenant.plan],
+    <UsageCell key="usage" tenant={tenant} />,
+    <StatusCell key="status" tenant={tenant} />,
+    lastExportOf(tenant),
+    <Actions key="actions" tenant={tenant} />,
+  ];
+}
+
+function tenantRow(tenant: PlatformTenant): HrRow {
+  return {
+    title: tenant.legal_name,
+    detail: taxIdOf(tenant),
+    status: <StatusCell tenant={tenant} />,
+    mark: tenant.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Plan', value: PLAN_LABELS[tenant.plan] },
+            { label: 'Uso', value: <UsageCell tenant={tenant} /> },
+            { label: 'Última exportación', value: lastExportOf(tenant) },
+          ]}
+        />
         <Actions tenant={tenant} />
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 const HEADERS = ['Empresa', 'Plan', 'Uso', 'Estado', 'Última exportación', ''];
@@ -118,17 +133,17 @@ export function PlatformTenants(): JSX.Element {
           <NewTenantDialog />
         </div>
       ) : null}
+      <HrNote>Solo se ve la ficha de cada empresa, nunca su contenido.</HrNote>
       <QueryState query={tenants} loadingLabel="Cargando las empresas de la plataforma">
         {({ data }) => (
-          <SimpleTable
+          <RecordTable
+            label="Empresas de la plataforma"
             headers={HEADERS}
-            caption="Empresas de la plataforma. Solo se ve su ficha, nunca su contenido."
-            scrollLabel="Empresas de la plataforma"
-          >
-            {data.map((tenant) => (
-              <TenantRow key={tenant.id} tenant={tenant} />
-            ))}
-          </SimpleTable>
+            items={data}
+            keyOf={(tenant) => tenant.id}
+            cellsOf={tenantCells}
+            rowOf={tenantRow}
+          />
         )}
       </QueryState>
     </div>

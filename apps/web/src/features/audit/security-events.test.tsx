@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ME_ID } from '../../test-support/admin-fixtures';
 import { SESSION, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { SecurityEvents } from './security-events';
 
@@ -61,19 +62,20 @@ describe('eventos de seguridad', () => {
   it('dice qué pasó, a quién y desde dónde; lo desconocido se muestra tal cual', async () => {
     serve([LOCKED, UNKNOWN]);
     renderWithApi(<Screen />);
+    await openRow('Cuenta bloqueada por intentos fallidos');
     const locked = within(
-      (await screen.findByText('Cuenta bloqueada por intentos fallidos')).closest('tr') ??
-        document.body,
+      screen.getByText('Cuenta bloqueada por intentos fallidos').closest('li') ?? document.body,
     );
     expect(locked.getByText('Alta')).toBeInTheDocument();
-    expect(locked.getByText('ana@demo-uno.test')).toBeInTheDocument();
-    expect(locked.getByText('Desde 203.0.113.7')).toBeInTheDocument();
+    expect(locked.getByText(/ · ana@demo-uno\.test$/u)).toBeInTheDocument();
+    expect(locked.getByText('203.0.113.7')).toBeInTheDocument();
+    await openRow('iam.algo.nuevo');
     const unknown = within(
-      screen.getAllByText('iam.algo.nuevo')[0]?.closest('tr') ?? document.body,
+      screen.getAllByText('iam.algo.nuevo')[0]?.closest('li') ?? document.body,
     );
-    // Sin persona y sin detalle: un guion en cada celda.
+    // Sin persona, sin dirección y sin detalle: un guion en cada dato.
+    expect(unknown.getByText(/ · —$/u)).toBeInTheDocument();
     expect(unknown.getAllByText('—')).toHaveLength(2);
-    expect(unknown.queryByText(/^Desde/)).toBeNull();
   });
 
   it('filtra por gravedad y explica cuando no hay eventos', async () => {

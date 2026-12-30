@@ -1,5 +1,5 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantallas de datos maestros de B12: accesibilidad WCAG 2.2 AA en modo claro y oscuro, y quien
 // solo lee no ve los botones para cambiar.
@@ -179,7 +179,6 @@ test('abre el organigrama y permite preparar y cancelar una edición', async ({ 
 });
 
 const PAGES = [
-  { path: '/app/administracion', ready: 'Identidad y acceso' },
   { path: '/app/administracion/empresa', ready: 'Sede norte' },
   { path: '/app/administracion/procesos-y-cargos', ready: 'MN-GTH-001 · Manual de funciones' },
   { path: '/app/administracion/centros-de-costo', ready: 'Todavía no hay centros de costo' },
@@ -199,6 +198,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

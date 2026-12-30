@@ -10,6 +10,7 @@ import {
   summary,
 } from '../../test-support/admin-fixtures';
 import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ORGANIZATION } from '../../test-support/party-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { UserList } from './user-list';
@@ -58,8 +59,9 @@ describe('lista de usuarios', () => {
   it('muestra a cada persona con su estado, roles y último ingreso', async () => {
     serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
-    const link = await screen.findByRole('link', { name: 'Luis Gómez · U-0002' });
-    const row = link.closest('tr');
+    await openRow('Luis Gómez · U-0002');
+    const link = screen.getByRole('link', { name: 'Abrir la ficha' });
+    const row = link.closest('li');
     if (row === null) throw new Error('Falta la fila');
     expect(row).toHaveTextContent('Activo');
     expect(row).toHaveTextContent('Comercial');
@@ -72,11 +74,11 @@ describe('lista de usuarios', () => {
     const sent = serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
     await userEvent.click(await screen.findByRole('button', { name: 'Página siguiente' }));
-    expect(await screen.findByText('otra@demo-uno.test · U-0002', { selector: 'a' })).toBeVisible();
+    expect(await screen.findByText('otra@demo-uno.test · U-0002')).toBeVisible();
     const next = sent.filter((request) => request.path === '/v1/users').at(-1);
     expect(next?.search).toContain(`cursor=${CURSOR}`);
     await userEvent.click(screen.getByRole('button', { name: 'Página anterior' }));
-    expect(await screen.findByRole('link', { name: 'Luis Gómez · U-0002' })).toBeVisible();
+    expect(await screen.findByText('Luis Gómez · U-0002')).toBeVisible();
   });
 });
 
@@ -84,7 +86,7 @@ describe('búsqueda de usuarios', () => {
   it('busca por texto y por estado', async () => {
     const sent = serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
-    await screen.findByRole('link', { name: 'Luis Gómez · U-0002' });
+    await screen.findByText('Luis Gómez · U-0002');
     await userEvent.type(screen.getByLabelText('Buscar por nombre o correo'), 'luis');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'locked');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));

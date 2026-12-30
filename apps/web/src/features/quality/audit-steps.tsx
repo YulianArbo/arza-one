@@ -88,6 +88,7 @@ export function ChecklistItemForm(props: {
   return (
     <HrDialogForm
       allowed={can('qms.audit.execute') && props.audit.status === 'in_progress'}
+      variant="outline"
       label={editing ? `Editar pregunta ${String((props.index ?? 0) + 1)}` : 'Agregar pregunta'}
       title={editing ? 'Editar la pregunta' : 'Agregar una pregunta a la lista de chequeo'}
       description="Requisito, pregunta, resultado y evidencia (RE-SGC-003)."
@@ -119,6 +120,7 @@ export function AddFinding({ audit }: AuditProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={can('qms.audit.execute') && audit.status === 'in_progress'}
+      variant="outline"
       label="Registrar hallazgo"
       title={`Registrar un hallazgo de ${audit.code}`}
       description="Las no conformidades abrirán su no conformidad al emitir el informe."
@@ -183,9 +185,10 @@ export function CloseAudit({ audit }: AuditProps): JSX.Element | null {
   if (!canAll('qms.audit.plan') || audit.status !== 'reported') return null;
   return (
     <HrActionButton
+      variant="primary"
       label="Cerrar auditoría"
       pendingLabel="Cerrando…"
-      ariaLabel={`Cerrar ${audit.code}`}
+      ariaLabel={`Cerrar auditoría ${audit.code}`}
       run={(csrfToken) =>
         api.post(`/v1/qms/audits/${audit.id}/actions/close`, {
           body: {},
@@ -205,6 +208,7 @@ export function CancelAudit({ audit }: AuditProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={canAll('qms.audit.plan') && open}
+      variant="outline"
       label="Cancelar auditoría"
       title={`Cancelar ${audit.code}`}
       description="Indique por qué se cancela."
@@ -274,7 +278,7 @@ export function ReportPdf(props: {
     <HrActionButton
       label="Descargar informe (PDF)"
       pendingLabel="Preparando…"
-      ariaLabel={`Descargar el informe de ${props.audit.code}`}
+      ariaLabel={`Descargar informe (PDF) de ${props.audit.code}`}
       run={async (csrfToken) => {
         const link = await api.post(path, {
           body: {},

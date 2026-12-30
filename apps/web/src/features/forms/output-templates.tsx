@@ -156,13 +156,22 @@ function Templates({
 }
 
 export function OutputTemplatesPanel(): JSX.Element {
-  const templates = useOutputTemplates();
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
         title="Plantillas de salida"
         description="Plantillas HTML o Word para el PDF de los formatos. El encabezado y el pie institucionales se agregan solos a las HTML; las de Word usan los del propio Word."
       />
+      <OutputTemplatesContent />
+    </div>
+  );
+}
+
+/** La lista sin encabezado: también es la portada de quien solo administra plantillas. */
+export function OutputTemplatesContent(): JSX.Element {
+  const templates = useOutputTemplates();
+  return (
+    <div className="flex flex-col gap-5">
       <RowActions>
         <RecordDialog
           triggerLabel="Nueva plantilla"

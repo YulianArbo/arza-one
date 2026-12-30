@@ -1,12 +1,12 @@
 'use client';
 
 import { closedSessionsResponseSchema, type UserDetailResponse } from '@arza/contracts';
-import { Card, CardContent, CardHeader, CardTitle } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError, FormSuccess } from '../access/form-alert';
+import { HrBlock } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { useAdminAction } from './admin-action';
 import { personName } from './labels';
@@ -132,24 +132,19 @@ export function UserActionsCard({
   );
   if (available.length === 0) return null;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Acciones sobre la cuenta</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        {action.error === null ? null : <FormError error={action.error} />}
-        {notice === null || action.error !== null ? null : <FormSuccess message={notice} />}
-        <ActionButtons
-          actions={available}
-          who={personName(user)}
-          busy={action.pending}
-          onRun={(item) => {
-            setNotice(null);
-            action.execute(item);
-          }}
-        />
-        {action.dialog}
-      </CardContent>
-    </Card>
+    <HrBlock id="acciones-cuenta" title="Acciones sobre la cuenta" card>
+      {action.error === null ? null : <FormError error={action.error} />}
+      {notice === null || action.error !== null ? null : <FormSuccess message={notice} />}
+      <ActionButtons
+        actions={available}
+        who={personName(user)}
+        busy={action.pending}
+        onRun={(item) => {
+          setNotice(null);
+          action.execute(item);
+        }}
+      />
+      {action.dialog}
+    </HrBlock>
   );
 }

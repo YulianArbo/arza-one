@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { REVIEW, REVIEW_SUMMARY, SUBMITTED } from './quality-b39-fixtures';
@@ -46,6 +47,7 @@ it('lista las actas y Calidad crea una nueva', async () => {
     QUALITY,
   );
   show(<QualityReviews />);
+  await openRow('RD-2026-0001');
   expect(await screen.findByRole('link', { name: 'Abrir RD-2026-0001' })).toBeInTheDocument();
   const create = await openDialog('Crear acta');
   await userEvent.type(within(create).getByLabelText('Fecha de la reunión'), '2026-12-15');
@@ -100,6 +102,7 @@ it('una decisión nueva se suma a las que ya tiene el acta', async () => {
     QUALITY,
   );
   show(<QualityReviewDetail id={REVIEW.id} />);
+  await openRecordTab('Decisiones');
   const add = await openDialog('Agregar decisión');
   await userEvent.type(within(add).getByLabelText('Decisión'), 'Revisar la política de calidad.');
   await userEvent.selectOptions(within(add).getByLabelText('Responsable'), ANA.id);
@@ -109,6 +112,7 @@ it('una decisión nueva se suma a las que ya tiene el acta', async () => {
     const body = sentTo(sent, BASE)?.body as { decisions: unknown[] };
     expect(body.decisions).toHaveLength(2);
   });
+  await openRecordTab('Conclusiones');
   const conclusions = await openDialog('Asistentes y conclusiones');
   await userEvent.type(
     within(conclusions).getByLabelText(/Conclusiones/u),
@@ -132,6 +136,7 @@ it('la Dirección aprueba o devuelve el acta enviada', async () => {
     DIRECTION,
   );
   show(<QualityReviewDetail id={REVIEW.id} />);
+  await openRecordTab('Conclusiones');
   expect(await screen.findByText('El sistema es eficaz.')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Agregar decisión' })).not.toBeInTheDocument();
   const back = await openDialog('Devolver a Calidad');
@@ -169,9 +174,10 @@ it('el acta aprobada muestra quién la aprobó, la acción de cada decisión y s
     DIRECTION,
   );
   show(<QualityReviewDetail id={REVIEW.id} />);
-  expect(await screen.findByText(/acción AC-2026-0030/u)).toBeInTheDocument();
-  expect(screen.getByText(/Aprobó Ana Prueba/u)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar el acta RD-2026-0001' }));
+  await openRecordTab('Decisiones');
+  expect(await screen.findByText('Acción AC-2026-0030')).toBeInTheDocument();
+  expect(screen.getByText(/^Ana Prueba el 11\/12\/2026/u)).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar acta (PDF) RD-2026-0001' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('https://archivos.test/acta.pdf', '_self');
   });

@@ -6,21 +6,14 @@ import {
   permissionDefinition,
   userListResponseSchema,
 } from '@arza/contracts';
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Checkbox,
-  FormField,
-  SelectField,
-} from '@arza/ui';
+import { Checkbox, FormField, SelectField } from '@arza/ui';
 import { useQuery } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError, FormSuccess } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
+import { HrBlock } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { useAdminAction } from './admin-action';
 import { endOfBogotaDay, personName, startOfBogotaDay } from './labels';
@@ -235,27 +228,25 @@ export function DelegationForm(): JSX.Element {
     create.execute(form.body);
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Delegar aprobaciones</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-          {create.error === null ? null : <FormError error={create.error} />}
-          {done && create.error === null ? (
-            <FormSuccess message="Registramos la delegación." />
-          ) : null}
-          <PeopleFields values={form.values} set={form.set} people={form.people} />
-          <PeriodFields values={form.values} set={form.set} />
-          <ApprovalChoices codes={form.codes} values={form.values} set={form.set} />
-          <div>
-            <Button type="submit" disabled={create.pending || form.values.permissions.length === 0}>
-              {create.pending ? 'Registrando…' : 'Delegar'}
-            </Button>
-          </div>
-          {create.dialog}
-        </form>
-      </CardContent>
-    </Card>
+    <HrBlock id="delegar" title="Delegar aprobaciones" card>
+      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+        {create.error === null ? null : <FormError error={create.error} />}
+        {done && create.error === null ? (
+          <FormSuccess message="Registramos la delegación." />
+        ) : null}
+        <PeopleFields values={form.values} set={form.set} people={form.people} />
+        <PeriodFields values={form.values} set={form.set} />
+        <ApprovalChoices codes={form.codes} values={form.values} set={form.set} />
+        <div>
+          <SubmitButton
+            label="Delegar"
+            pendingLabel="Registrando…"
+            pending={create.pending}
+            disabled={form.values.permissions.length === 0}
+          />
+        </div>
+        {create.dialog}
+      </form>
+    </HrBlock>
   );
 }

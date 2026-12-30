@@ -8,8 +8,8 @@ import { HrRows, type HrRow } from '../features/hr/hr-block';
 // Tablas que comparan (D3, 29/12/2026): en computador siguen siendo tablas; en celular, las mismas
 // filas que se abren del resto de la plataforma. Se pinta una sola de las dos.
 
-/** Mismo ancho en que el menú lateral pasa a un botón. */
-const NARROW = '(max-width: 47.9375rem)';
+/** Mismo ancho en que el menú lateral pasa a un botón. Al imprimir siempre sale la tabla completa. */
+const NARROW = 'screen and (max-width: 47.9375rem)';
 
 function subscribe(onChange: () => void): () => void {
   if (typeof window.matchMedia !== 'function') return () => undefined;

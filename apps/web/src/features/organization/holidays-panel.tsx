@@ -1,15 +1,18 @@
 'use client';
 
 import { businessDaysResponseSchema, createdResponseSchema, type Holiday } from '@arza/contracts';
-import { Button, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Button, SelectField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CORE_KEYS, useHolidays } from './queries';
 import { TextInput } from './record-dialog';
@@ -64,40 +67,33 @@ function AddHolidayForm(props: {
         value={name}
         onValue={setName}
       />
-      <Button type="submit" disabled={props.pending}>
-        {props.pending ? 'Agregando…' : 'Agregar el festivo'}
-      </Button>
+      <SubmitButton label="Agregar el festivo" pendingLabel="Agregando…" pending={props.pending} />
     </form>
   );
 }
 
-function HolidayRow(props: {
-  readonly holiday: Holiday;
-  readonly canManage: boolean;
-  readonly onRemove: (holiday: Holiday) => void;
-}) {
-  const { holiday } = props;
-  return (
-    <TableRow>
-      <TableCell>{formatDate(holiday.date)}</TableCell>
-      <TableCell className="capitalize">{weekday(holiday.date)}</TableCell>
-      <TableCell>{holiday.name}</TableCell>
-      <TableCell>
-        {props.canManage ? (
+function holidayRow(holiday: Holiday, onRemove: ((holiday: Holiday) => void) | null): HrRow {
+  return {
+    code: formatDate(holiday.date),
+    title: holiday.name,
+    detail: <span className="capitalize">{weekday(holiday.date)}</span>,
+    content:
+      onRemove === null ? null : (
+        <RowActions>
           <ConfirmActionButton
+            size="sm"
             label="Quitar"
             title={`¿Quitar el festivo del ${formatDate(holiday.date)}?`}
             description="Ese día volverá a contar como día hábil en los plazos."
             confirmLabel="Sí, quitar"
             disabled={false}
             onConfirm={() => {
-              props.onRemove(holiday);
+              onRemove(holiday);
             }}
           />
-        ) : null}
-      </TableCell>
-    </TableRow>
-  );
+        </RowActions>
+      ),
+  };
 }
 
 function useDeadline() {
@@ -144,7 +140,8 @@ function DeadlineInputs(props: {
         value={props.days}
         onValue={props.onDays}
       />
-      <Button type="submit" variant="outline">
+      <Button type="submit" variant="outline" action="Calcular">
+        <ActionIcon label="Calcular" />
         Calcular
       </Button>
     </div>
@@ -187,19 +184,18 @@ function HolidayList(props: { readonly year: number; readonly canManage: boolean
       {props.canManage ? <AddHolidayForm onAdd={add.execute} pending={add.pending} /> : null}
       <QueryState query={holidays} loadingLabel="Cargando los festivos">
         {(data) => (
-          <SimpleTable
-            caption={`${String(data.data.length)} festivos en ${String(props.year)}`}
-            headers={['Fecha', 'Día', 'Festivo', '']}
-          >
-            {data.data.map((holiday) => (
-              <HolidayRow
-                key={holiday.id}
-                holiday={holiday}
-                canManage={props.canManage}
-                onRemove={remove.execute}
-              />
-            ))}
-          </SimpleTable>
+          <>
+            <HrNote>
+              {data.data.length} festivos en {props.year}
+            </HrNote>
+            <HrRows
+              label={`Festivos de ${String(props.year)}`}
+              items={data.data}
+              empty=""
+              keyOf={(holiday) => holiday.id}
+              rowOf={(holiday) => holidayRow(holiday, props.canManage ? remove.execute : null)}
+            />
+          </>
         )}
       </QueryState>
     </>
@@ -216,10 +212,7 @@ export function HolidaysPanel(): JSX.Element {
   }));
   return (
     <div className="flex flex-col gap-8">
-      <section aria-labelledby="festivos-titulo" className="flex flex-col gap-4">
-        <h2 id="festivos-titulo" className="text-lg font-semibold">
-          Festivos
-        </h2>
+      <HrBlock id="festivos" title="Festivos">
         <div className="max-w-40">
           <SelectField
             id="festivos-ano"
@@ -234,13 +227,10 @@ export function HolidaysPanel(): JSX.Element {
         </div>
         {/* La lista cambia de clave con el año: sus acciones recargan el año que se ve. */}
         <HolidayList key={year} year={year} canManage={canManage} />
-      </section>
-      <section aria-labelledby="plazos-titulo" className="flex flex-col gap-4">
-        <h2 id="plazos-titulo" className="text-lg font-semibold">
-          Calcular un plazo en días hábiles
-        </h2>
+      </HrBlock>
+      <HrBlock id="plazos" title="Calcular un plazo en días hábiles" card>
         <DeadlineCalculator />
-      </section>
+      </HrBlock>
     </div>
   );
 }

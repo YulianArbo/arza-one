@@ -14,12 +14,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  SimpleTable,
-  TableCell,
-  TableRow,
 } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError, FormSuccess } from '../access/form-alert';
 import { useHrAction } from '../hr/hr-queries';
@@ -34,22 +32,34 @@ interface Request {
   readonly apply: boolean;
 }
 
+const HEADERS = ['Fila', 'Norma', 'Artículos', 'Resultado', 'Errores'];
+
+function reportCells(row: LegalImportResponse['rows'][number]): string[] {
+  return [
+    String(row.line),
+    row.norm,
+    row.article ?? '—',
+    LEGAL_IMPORT_OUTCOMES[row.outcome],
+    row.errors.join(' '),
+  ];
+}
+
 function Report({ report }: { readonly report: LegalImportResponse }): JSX.Element {
   return (
-    <SimpleTable
-      headers={['Fila', 'Norma', 'Artículos', 'Resultado', 'Errores']}
-      scrollLabel="Revisión del archivo"
-    >
-      {report.rows.map((row) => (
-        <TableRow key={row.line}>
-          <TableCell>{row.line}</TableCell>
-          <TableCell>{row.norm}</TableCell>
-          <TableCell>{row.article ?? '—'}</TableCell>
-          <TableCell>{LEGAL_IMPORT_OUTCOMES[row.outcome]}</TableCell>
-          <TableCell>{row.errors.join(' ')}</TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Revisión del archivo"
+      headers={HEADERS}
+      items={report.rows}
+      keyOf={(row) => String(row.line)}
+      cellsOf={reportCells}
+      rowOf={(row) => ({
+        code: `Fila ${String(row.line)}`,
+        title: row.norm,
+        detail: row.article,
+        status: LEGAL_IMPORT_OUTCOMES[row.outcome],
+        content: row.errors.length === 0 ? null : row.errors.join(' '),
+      })}
+    />
   );
 }
 

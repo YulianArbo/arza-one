@@ -5,13 +5,15 @@ import {
   type RoleAssignment,
   type UserDetailResponse,
 } from '@arza/contracts';
-import { Button, Card, CardContent, CardHeader, CardTitle, FormField, SelectField } from '@arza/ui';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { FormField, SelectField } from '@arza/ui';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { PERMISSIONS_QUERY_KEY } from '../session/permissions';
 import { useAdminAction } from './admin-action';
 import { endOfBogotaDay, personName } from './labels';
@@ -92,9 +94,12 @@ function AssignForm({ user, onAssign, pending }: AssignFormProps): JSX.Element {
           setUntil(event.target.value);
         }}
       />
-      <Button type="submit" disabled={pending || roleId === ''}>
-        {pending ? 'Asignando…' : 'Asignar'}
-      </Button>
+      <SubmitButton
+        label="Asignar"
+        pendingLabel="Asignando…"
+        pending={pending}
+        disabled={roleId === ''}
+      />
     </form>
   );
 }
@@ -105,33 +110,31 @@ function assignmentDetail(item: RoleAssignment): string {
   return `Desde el ${formatDateTime(item.valid_from)}${until} · asignó ${by}`;
 }
 
-interface AssignmentItemProps {
-  readonly item: RoleAssignment;
-  readonly owner: string;
-  readonly onRevoke: ((id: string) => void) | null;
-  readonly busy: boolean;
+function assignmentRow(item: RoleAssignment, action: ReactNode): HrRow {
+  return { title: item.role.name, detail: assignmentDetail(item), content: action };
 }
 
-function AssignmentItem({ item, owner, onRevoke, busy }: AssignmentItemProps): JSX.Element {
+function RevokeButton(props: {
+  readonly item: RoleAssignment;
+  readonly owner: string;
+  readonly onRevoke: (id: string) => void;
+  readonly busy: boolean;
+}): JSX.Element {
+  const { item, owner } = props;
   return (
-    <li className="flex flex-wrap items-center justify-between gap-2 py-2">
-      <div>
-        <p className="font-medium">{item.role.name}</p>
-        <p className="text-xs text-muted-foreground">{assignmentDetail(item)}</p>
-      </div>
-      {onRevoke === null ? null : (
-        <ConfirmActionButton
-          label="Retirar"
-          title={`¿Retirar el rol ${item.role.name} a ${owner}?`}
-          description="Perderá los permisos de ese rol desde su siguiente acción en ARZA ONE."
-          confirmLabel="Sí, retirar"
-          disabled={busy}
-          onConfirm={() => {
-            onRevoke(item.id);
-          }}
-        />
-      )}
-    </li>
+    <RowActions>
+      <ConfirmActionButton
+        size="sm"
+        label="Retirar"
+        title={`¿Retirar el rol ${item.role.name} a ${owner}?`}
+        description="Perderá los permisos de ese rol desde su siguiente acción en ARZA ONE."
+        confirmLabel="Sí, retirar"
+        disabled={props.busy}
+        onConfirm={() => {
+          props.onRevoke(item.id);
+        }}
+      />
+    </RowActions>
   );
 }
 
@@ -146,30 +149,34 @@ export function UserRolesCard({ user, canAssign }: RolesCardProps): JSX.Element 
   const { assign, revoke } = useRoleActions(user.id);
   const error = assign.error ?? revoke.error;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Roles vigentes</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {error === null ? null : <FormError error={error} />}
-        {user.assignments.length === 0 ? <p className="text-sm">No tiene roles vigentes.</p> : null}
-        <ul className="flex flex-col divide-y" aria-label="Roles vigentes">
-          {user.assignments.map((item) => (
-            <AssignmentItem
-              key={item.id}
-              item={item}
-              owner={personName(user)}
-              onRevoke={canAssign ? revoke.execute : null}
-              busy={revoke.pending}
-            />
-          ))}
-        </ul>
-        {canAssign ? (
+    <HrBlock id="roles-vigentes" title="Roles vigentes">
+      {error === null ? null : <FormError error={error} />}
+      <HrRows
+        label="Roles vigentes"
+        items={user.assignments}
+        empty="No tiene roles vigentes."
+        keyOf={(item) => item.id}
+        rowOf={(item) =>
+          assignmentRow(
+            item,
+            canAssign ? (
+              <RevokeButton
+                item={item}
+                owner={personName(user)}
+                onRevoke={revoke.execute}
+                busy={revoke.pending}
+              />
+            ) : null,
+          )
+        }
+      />
+      {canAssign ? (
+        <div className="rounded-xl border bg-card p-6">
           <AssignForm user={user} onAssign={assign.execute} pending={assign.pending} />
-        ) : null}
-        {assign.dialog}
-        {revoke.dialog}
-      </CardContent>
-    </Card>
+        </div>
+      ) : null}
+      {assign.dialog}
+      {revoke.dialog}
+    </HrBlock>
   );
 }

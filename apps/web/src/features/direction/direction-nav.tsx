@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { JSX } from 'react';
 
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { usePermissions } from '../session/permissions';
 
 // Partes de Dirección (M16, B46). Es el único módulo con sus botones en la misma ventana (decisión
@@ -70,6 +71,7 @@ export function DirectionNav(): JSX.Element | null {
                     : {}),
                 })}
               >
+                <ActionIcon label={section.label} />
                 {section.label}
               </Link>
             </li>

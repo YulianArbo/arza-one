@@ -5,17 +5,19 @@ import {
   PRIVACY_INCIDENT_STATUSES,
   type PrivacyIncident,
 } from '@arza/contracts';
-import { Alert, AlertDescription, Badge, Card, CardContent, CardHeader, CardTitle } from '@arza/ui';
+import { Alert, AlertDescription, Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
 import { FactsCard, type Fact } from '../crm/crm-facts';
+import { HrBlock } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { DialogForm, Fields, useDialogForm, type FieldSpec } from '../projects/form-bits';
-import { DATA_CATEGORY_TEXT, INCIDENT_STATUS_TONES } from './request-labels';
+import { B42_PATHS, DATA_CATEGORY_TEXT, INCIDENT_STATUS_TONES } from './request-labels';
 import { useIncidentStep, usePrivacyIncident } from './request-queries';
 
 // Ficha del incidente con datos personales (B42, decisión 9): su plazo para la SIC, la contención,
@@ -187,64 +189,80 @@ function facts(incident: PrivacyIncident): Fact[] {
 
 function Measures({ incident }: Props): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Bitácora de medidas</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {incident.measures.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Todavía no hay medidas registradas.</p>
-        ) : (
-          <ol className="flex flex-col gap-2 text-sm" aria-label="Medidas tomadas">
-            {incident.measures.map((measure) => (
-              <li key={measure.id} className="border-l-2 pl-3">
-                <p>{measure.description}</p>
-                <p className="text-muted-foreground">
-                  {formatDate(measure.taken_on)} · {measure.recorded_by ?? 'El sistema'}
-                </p>
-              </li>
-            ))}
-          </ol>
-        )}
-      </CardContent>
-    </Card>
+    <HrBlock id="medidas" title="Bitácora de medidas" card>
+      {incident.measures.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Todavía no hay medidas registradas.</p>
+      ) : (
+        <ol className="flex flex-col gap-2 text-sm" aria-label="Medidas tomadas">
+          {incident.measures.map((measure) => (
+            <li key={measure.id} className="border-l-2 pl-3">
+              <p>{measure.description}</p>
+              <p className="text-muted-foreground">
+                {formatDate(measure.taken_on)} · {measure.recorded_by ?? 'El sistema'}
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </HrBlock>
   );
 }
+
+function IncidentActions({ incident }: Props): JSX.Element {
+  const steps = stepsOf(incident);
+  // Agregar una medida se puede en cualquier momento: no es el paso que sigue.
+  const next = steps.find((step) => step.path !== 'measures');
+  return (
+    <div
+      className="flex flex-wrap items-start gap-2 empty:hidden"
+      role="group"
+      aria-label="Acciones del incidente"
+    >
+      {steps.map((spec) => (
+        <RecordDialog
+          key={spec.label}
+          triggerLabel={spec.label}
+          variant={spec === next ? 'primary' : 'outline'}
+          size="sm"
+          title={spec.title}
+          description={`${incident.code} · ${incident.title}`}
+        >
+          {(close) => <StepForm incident={incident} spec={spec} onDone={close} />}
+        </RecordDialog>
+      ))}
+    </div>
+  );
+}
+
+const PATH = ['open', 'contained', 'reported', 'closed'] as const;
 
 function Detail({ incident }: Props): JSX.Element {
   return (
     <>
-      <PageHeader title={incident.code} description={incident.title} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={INCIDENT_STATUS_TONES[incident.status]}>
-          {PRIVACY_INCIDENT_STATUSES[incident.status]}
-        </Badge>
-        {incident.sensitive ? <Badge tone="warning">Datos sensibles</Badge> : null}
-      </div>
-      {incident.overdue ? (
-        <Alert tone="warning">
-          <AlertDescription>
-            Pasó la fecha límite ({formatDate(incident.sic_due_on)}) sin reporte a la SIC.
-          </AlertDescription>
-        </Alert>
-      ) : null}
-      <div
-        className="flex flex-wrap items-start gap-2"
-        role="group"
-        aria-label="Acciones del incidente"
-      >
-        {stepsOf(incident).map((spec) => (
-          <RecordDialog
-            key={spec.label}
-            triggerLabel={spec.label}
-            variant="outline"
-            title={spec.title}
-            description={`${incident.code} · ${incident.title}`}
-          >
-            {(close) => <StepForm incident={incident} spec={spec} onDone={close} />}
-          </RecordDialog>
-        ))}
-      </div>
+      <PageHeader
+        title={incident.code}
+        description={incident.title}
+        status={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge tone={INCIDENT_STATUS_TONES[incident.status]}>
+              {PRIVACY_INCIDENT_STATUSES[incident.status]}
+            </Badge>
+            {incident.sensitive ? <Badge tone="warning">Datos sensibles</Badge> : null}
+          </span>
+        }
+        eyebrow={<BackToList href={B42_PATHS.incidents} label="Volver a los incidentes" />}
+      />
+      <RecordState>
+        <RecordPath path={PATH} labels={PRIVACY_INCIDENT_STATUSES} status={incident.status} />
+        {incident.overdue ? (
+          <Alert tone="warning">
+            <AlertDescription>
+              Pasó la fecha límite ({formatDate(incident.sic_due_on)}) sin reporte a la SIC.
+            </AlertDescription>
+          </Alert>
+        ) : null}
+        <IncidentActions incident={incident} />
+      </RecordState>
       <FactsCard title="El incidente" facts={facts(incident)} />
       <Measures incident={incident} />
     </>
@@ -254,7 +272,7 @@ function Detail({ incident }: Props): JSX.Element {
 export function IncidentDetail({ id }: { readonly id: string }): JSX.Element {
   const incident = usePrivacyIncident(id);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <QueryState query={incident} loadingLabel="Cargando el incidente">
         {(found) => <Detail incident={found} />}
       </QueryState>

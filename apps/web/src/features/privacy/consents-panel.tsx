@@ -6,24 +6,18 @@ import {
   type ConsentListResponse,
   type ConsentStatus,
 } from '@arza/contracts';
-import {
-  Badge,
-  EmptyState,
-  Pager,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  useCursorTrail,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import Link from 'next/link';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { factLink } from '../crm/crm-facts';
 import { SupportButton } from '../files/support-button';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { useCatalog } from '../organization/queries';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
 import { partyPath } from '../parties/labels';
@@ -59,16 +53,7 @@ function Evidence({ consent }: { readonly consent: Consent }): JSX.Element {
     rows.push(['Revocada el', formatDateTime(consent.revoked_at)]);
     rows.push(['Motivo', consent.revocation_reason ?? '—']);
   }
-  return (
-    <dl className="flex flex-col gap-2 text-sm">
-      {rows.map(([label, value]) => (
-        <div key={label} className="grid gap-1 sm:grid-cols-[9rem_1fr]">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="break-words">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactList facts={rows.map(([label, value]) => ({ label, value }))} />;
 }
 
 function RevokeForm(props: { readonly consent: Consent; readonly onDone: () => void }) {
@@ -125,38 +110,63 @@ function EvidenceDialog(props: { readonly consent: Consent; readonly holder: str
   );
 }
 
-function ConsentRow({ consent }: { readonly consent: Consent }): JSX.Element {
+function Purposes({ consent }: { readonly consent: Consent }): JSX.Element {
   const catalog = useCatalog('personal_data_purposes').data?.items ?? [];
-  const holder = consent.party.name ?? 'Titular retirado';
+  return <>{consent.purposes.map((code) => purposeLabel(catalog, code)).join(', ')}</>;
+}
+
+const holderOf = (consent: Consent): string => consent.party.name ?? 'Titular retirado';
+const noticeOf = (consent: Consent): string =>
+  `${consent.notice.label}, v${String(consent.notice.version_number)}`;
+const grantedOn = (consent: Consent): string =>
+  `${CHANNEL_LABELS[consent.channel]}, ${formatDate(consent.granted_on)}`;
+
+function StatusBadge({ consent }: { readonly consent: Consent }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={partyPath(consent.party.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {holder}
-        </Link>
-      </TableCell>
-      <TableCell>
-        {consent.notice.label}, v{consent.notice.version_number}
-      </TableCell>
-      <TableCell>
-        {consent.purposes.map((code) => purposeLabel(catalog, code)).join(', ')}
-      </TableCell>
-      <TableCell>
-        {CHANNEL_LABELS[consent.channel]}, {formatDate(consent.granted_on)}
-      </TableCell>
-      <TableCell>
-        <Badge tone={CONSENT_STATUS_TONES[consent.status]}>
-          {CONSENT_STATUS_LABELS[consent.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <EvidenceDialog consent={consent} holder={holder} />
-      </TableCell>
-    </TableRow>
+    <Badge tone={CONSENT_STATUS_TONES[consent.status]}>
+      {CONSENT_STATUS_LABELS[consent.status]}
+    </Badge>
   );
+}
+
+function consentCells(consent: Consent): ReactNode[] {
+  return [
+    <Link
+      key="holder"
+      href={partyPath(consent.party.id)}
+      className="font-medium text-primary underline-offset-4 hover:underline"
+    >
+      {holderOf(consent)}
+    </Link>,
+    noticeOf(consent),
+    <Purposes key="purposes" consent={consent} />,
+    grantedOn(consent),
+    <StatusBadge key="status" consent={consent} />,
+    <EvidenceDialog key="evidence" consent={consent} holder={holderOf(consent)} />,
+  ];
+}
+
+function consentRow(consent: Consent): HrRow {
+  return {
+    title: holderOf(consent),
+    detail: grantedOn(consent),
+    status: <StatusBadge consent={consent} />,
+    mark: consent.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Titular', value: factLink(partyPath(consent.party.id), holderOf(consent)) },
+            { label: 'Texto aceptado', value: noticeOf(consent) },
+            { label: 'Finalidades', value: <Purposes consent={consent} /> },
+          ]}
+        />
+        <RowActions>
+          <EvidenceDialog consent={consent} holder={holderOf(consent)} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 const HEADERS = ['Titular', 'Texto aceptado', 'Finalidades', 'Cómo y cuándo', 'Estado', ''];
@@ -174,14 +184,14 @@ function ConsentPage(props: { readonly page: ConsentListResponse; readonly pager
   }
   return (
     <>
-      <SimpleTable
-        caption="Autorizaciones de tratamiento, las más recientes primero"
+      <RecordTable
+        label="Autorizaciones de tratamiento, las más recientes primero"
         headers={HEADERS}
-      >
-        {props.page.data.map((consent) => (
-          <ConsentRow key={consent.id} consent={consent} />
-        ))}
-      </SimpleTable>
+        items={props.page.data}
+        keyOf={(consent) => consent.id}
+        cellsOf={consentCells}
+        rowOf={consentRow}
+      />
       <Pager page={props.page} {...props.pager} />
     </>
   );

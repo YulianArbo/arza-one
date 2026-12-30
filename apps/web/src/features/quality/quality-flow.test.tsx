@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { downloadReport } from '../../test-support/report-export';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
@@ -79,6 +80,7 @@ it('la espina de pescado envía solo las categorías con causa y se ve en el det
     [`GET /v1/qms/nonconformities/${ANALYZING.id}`]: () => json(ISHIKAWA_DETAIL),
   });
   show(<QualityNonconformities />);
+  await openRow('NC-2026-0002');
   const dialog = await openDialog('Analizar causa');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.selectOptions(field('Método'), 'ishikawa');
@@ -91,7 +93,7 @@ it('la espina de pescado envía solo las categorías con causa y se ve en el det
       analysis: { method: 'ishikawa', causes: { method: ['Sin procedimiento'], machine: [] } },
     });
   });
-  await userEvent.click(screen.getByRole('button', { name: 'Ver el detalle de NC-2026-0002' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Ver detalle de NC-2026-0002' }));
   expect(await screen.findByText('Mano de obra: Sin capacitación; Rotación')).toBeInTheDocument();
   expect(screen.queryByText(/Máquina:/u)).not.toBeInTheDocument();
 });
@@ -105,10 +107,8 @@ it('agrega una acción correctiva, registra el plan y reabre la verificada', asy
     [step(VERIFIED.id, 'reopen')]: () => noContent(),
   });
   show(<QualityNonconformities />);
-  const [first] = await screen.findAllByRole('button', { name: 'Agregar acción' });
-  if (first === undefined) throw new Error('Falta el botón de agregar acción');
-  await userEvent.click(first);
-  const dialog = await screen.findByRole('dialog');
+  await openRow('NC-2026-0002');
+  const dialog = await openDialog('Agregar acción');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.type(field('Qué se hará'), 'Escribir el procedimiento de revisión');
   await userEvent.selectOptions(field('Responsable'), ANA.id);
@@ -121,10 +121,11 @@ it('agrega una acción correctiva, registra el plan y reabre la verificada', asy
       notes: null,
     });
   });
-  await userEvent.click(screen.getByRole('button', { name: /Registrar el plan/u }));
+  await userEvent.click(screen.getByRole('button', { name: /Registrar plan/u }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/plan')?.headers['If-Match']).toBe('"3"');
   });
+  await openRow('NC-2026-0003');
   const reopen = await openDialog('Reabrir');
   await userEvent.type(within(reopen).getByLabelText('Por qué no fue eficaz'), 'El error volvió.');
   await userEvent.click(within(reopen).getByRole('button', { name: 'Reabrir' }));

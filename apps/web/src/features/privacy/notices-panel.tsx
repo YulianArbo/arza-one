@@ -6,13 +6,14 @@ import {
   type EditableNoticeKey,
   type Notice,
 } from '@arza/contracts';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@arza/ui';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrBlock } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { NOTICE_STATUS_LABELS, NOTICE_STATUS_TONES } from './labels';
 import { NoticeForm } from './notice-form';
@@ -92,6 +93,14 @@ function NewVersion(props: {
   );
 }
 
+function PublishedBadge({ published }: { readonly published: Notice | null }): JSX.Element {
+  return published === null ? (
+    <Badge tone="warning">Sin publicar</Badge>
+  ) : (
+    <Badge tone="success">Versión {published.version_number}</Badge>
+  );
+}
+
 function NoticeCard(props: {
   readonly noticeKey: EditableNoticeKey;
   readonly versions: readonly Notice[];
@@ -101,28 +110,30 @@ function NoticeCard(props: {
   const draft = versions.find((notice) => notice.status === 'draft') ?? null;
   const label = NOTICE_KINDS[noticeKey].label;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{label}</CardTitle>
-        <CardDescription>
-          {published === null
-            ? 'Sin versión publicada: los formularios que lo usan no se pueden enviar.'
-            : `Vigente: versión ${String(published.version_number)}, «${published.title}».`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-sm">
-        <ul className="flex flex-col gap-1" aria-label={`Versiones de ${label}`}>
-          {versions.map((notice) => (
-            <VersionLine key={notice.id} notice={notice} />
-          ))}
-        </ul>
-        {draft === null ? (
+    <HrBlock
+      id={`texto-${noticeKey}`}
+      title={label}
+      card
+      status={<PublishedBadge published={published} />}
+    >
+      <p className="text-sm text-muted-foreground">
+        {published === null
+          ? 'Sin versión publicada: los formularios que lo usan no se pueden enviar.'
+          : `Vigente: versión ${String(published.version_number)}, «${published.title}».`}
+      </p>
+      <ul className="flex flex-col gap-1 text-sm" aria-label={`Versiones de ${label}`}>
+        {versions.map((notice) => (
+          <VersionLine key={notice.id} notice={notice} />
+        ))}
+      </ul>
+      {draft === null ? (
+        <div>
           <NewVersion noticeKey={noticeKey} published={published} />
-        ) : (
-          <DraftActions draft={draft} noticeKey={noticeKey} />
-        )}
-      </CardContent>
-    </Card>
+        </div>
+      ) : (
+        <DraftActions draft={draft} noticeKey={noticeKey} />
+      )}
+    </HrBlock>
   );
 }
 

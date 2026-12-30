@@ -38,7 +38,7 @@ function ChartBranch({ nodes }: { readonly nodes: readonly ChartNode[] }): JSX.E
     <ul className="flex flex-col gap-2 border-l border-border pl-4 first:border-l-0 first:pl-0">
       {nodes.map((node) => (
         <li key={node.position.id} className="flex flex-col gap-2">
-          <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card px-3 py-2">
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card px-4 py-3">
             <span className="font-medium">{node.position.name}</span>
             <span className="text-xs text-muted-foreground">{node.unit}</span>
             {node.position.is_active ? null : <Badge tone="neutral">Inactivo</Badge>}

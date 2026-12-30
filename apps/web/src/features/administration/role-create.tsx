@@ -6,11 +6,12 @@ import {
   type PermissionCatalogResponse,
   type RoleAudience,
 } from '@arza/contracts';
-import { Button, SelectField } from '@arza/ui';
+import { SelectField } from '@arza/ui';
 import { useRouter } from 'next/navigation';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { SubmitButton } from '../access/submit-button';
 import { FormError } from '../access/form-alert';
 import { useAdminAction } from './admin-action';
 import { rolePath } from './labels';
@@ -78,9 +79,7 @@ function problemsOf(text: RoleTextValues, choice: PermissionChoice): Problems {
 function SubmitRow({ pending }: { readonly pending: boolean }): JSX.Element {
   return (
     <div>
-      <Button type="submit" disabled={pending}>
-        {pending ? 'Creando…' : 'Crear el rol'}
-      </Button>
+      <SubmitButton label="Crear el rol" pendingLabel="Creando…" pending={pending} />
     </div>
   );
 }

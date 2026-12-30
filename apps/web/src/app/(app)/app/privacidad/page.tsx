@@ -21,7 +21,7 @@ export default function PrivacyPage(): JSX.Element {
     >
       <PageHeader
         title="Privacidad"
-        description="Protección de datos personales (Ley 1581 de 2012): lo que el Oficial de Protección de Datos administra y la prueba de cada autorización."
+        description="Protección de datos personales y la prueba de cada autorización."
       />
       <PrivacyHome />
     </RequirePermission>

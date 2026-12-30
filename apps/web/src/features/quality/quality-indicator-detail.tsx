@@ -12,13 +12,17 @@ import {
   type Indicator,
   type IndicatorMeasurement,
 } from '@arza/contracts';
-import { Badge, LineChart, PageHeader, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, FactList, LineChart, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { BackToList, RecordState } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrSection, orNull } from '../hr/hr-dialog';
+import { FactsCard, type Fact } from '../crm/crm-facts';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { IndicatorForm, shownValue } from './quality-indicators';
 import { QMS_REFRESH, useQmsQuery } from './quality-queries';
@@ -96,6 +100,7 @@ function Analyze(props: { readonly measurement: IndicatorMeasurement }): JSX.Ele
   return (
     <HrDialogForm
       allowed={can('qms.indicator.measure')}
+      variant="outline"
       label={`Analizar ${measurement.period}`}
       title={`Análisis de ${measurement.period}`}
       description="Explique el resultado y lo que se hará si no cumple."
@@ -143,40 +148,73 @@ function Trend(props: {
   );
 }
 
+function Meets({ measurement }: { readonly measurement: IndicatorMeasurement }): JSX.Element {
+  return (
+    <Badge tone={measurement.meets ? 'success' : 'destructive'}>
+      {measurement.meets ? 'Cumple' : 'No cumple'}
+    </Badge>
+  );
+}
+
+function trendOf(measurement: IndicatorMeasurement): string {
+  return measurement.trend === null ? '—' : INDICATOR_TRENDS[measurement.trend];
+}
+
+function authorOf(measurement: IndicatorMeasurement): string {
+  return measurement.measured_by?.name ?? 'La plataforma';
+}
+
+function measurementRow(measurement: IndicatorMeasurement, value: string): HrRow {
+  return {
+    code: measurement.period,
+    title: value,
+    status: <Meets measurement={measurement} />,
+    mark: String(measurement.version),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tendencia', value: trendOf(measurement) },
+            { label: 'Análisis', value: measurement.analysis ?? 'Sin análisis' },
+            { label: 'Registró', value: authorOf(measurement) },
+          ]}
+        />
+        <RowActions>
+          <Analyze measurement={measurement} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function Measurements(props: {
   readonly item: Indicator;
   readonly data: readonly IndicatorMeasurement[];
 }): JSX.Element {
+  const value = (measurement: IndicatorMeasurement) =>
+    shownValue(measurement.value, props.item.unit);
   return (
-    <SimpleTable
+    <RecordTable
+      label="Mediciones"
       headers={['Periodo', 'Resultado', 'Cumple', 'Tendencia', 'Análisis', 'Registró', '']}
-      scrollLabel="Mediciones"
-    >
-      {[...props.data].reverse().map((measurement) => (
-        <TableRow key={measurement.id}>
-          <TableCell>{measurement.period}</TableCell>
-          <TableCell>{shownValue(measurement.value, props.item.unit)}</TableCell>
-          <TableCell>
-            <Badge tone={measurement.meets ? 'success' : 'destructive'}>
-              {measurement.meets ? 'Cumple' : 'No cumple'}
-            </Badge>
-          </TableCell>
-          <TableCell>
-            {measurement.trend === null ? '—' : INDICATOR_TRENDS[measurement.trend]}
-          </TableCell>
-          <TableCell>{measurement.analysis ?? 'Sin análisis'}</TableCell>
-          <TableCell>{measurement.measured_by?.name ?? 'La plataforma'}</TableCell>
-          <TableCell>
-            <Analyze measurement={measurement} />
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+      items={[...props.data].reverse()}
+      keyOf={(measurement) => measurement.id}
+      cellsOf={(measurement) => [
+        measurement.period,
+        value(measurement),
+        <Meets key="meets" measurement={measurement} />,
+        trendOf(measurement),
+        measurement.analysis ?? 'Sin análisis',
+        authorOf(measurement),
+        <Analyze key="analyze" measurement={measurement} />,
+      ]}
+      rowOf={(measurement) => measurementRow(measurement, value(measurement))}
+    />
   );
 }
 
-function Sheet({ item }: { readonly item: Indicator }): JSX.Element {
-  const rows: readonly (readonly [string, string])[] = [
+function facts(item: Indicator): Fact[] {
+  return [
     ['Proceso', item.process.name],
     ['Objetivo', item.objective],
     ['Fórmula', item.formula],
@@ -185,15 +223,22 @@ function Sheet({ item }: { readonly item: Indicator }): JSX.Element {
     ['Fuente', INDICATOR_SOURCES[item.source]],
     ['Responsable', item.responsible.name],
   ];
+}
+
+function IndicatorState({ indicator }: { readonly indicator: Indicator }): JSX.Element {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      {rows.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd>{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <RecordState>
+      {indicator.pending_period === null ? null : (
+        <p role="status">
+          Falta la medición del periodo que empezó el {formatDate(indicator.pending_period)}.
+        </p>
+      )}
+      <RowActions>
+        <RecordMeasurement item={indicator} />
+        <CalculateNow item={indicator} />
+        <IndicatorForm item={indicator} />
+      </RowActions>
+    </RecordState>
   );
 }
 
@@ -206,28 +251,24 @@ export function QualityIndicatorDetail({ id }: { readonly id: string }): JSX.Ele
   return (
     <QueryState query={query} loadingLabel="Cargando el indicador">
       {({ indicator, data }) => (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-5">
           <PageHeader
             title={`${indicator.code} · ${indicator.name}`}
             description={indicator.objective}
+            eyebrow={
+              canAll('qms.read') ? (
+                <BackToList href="/app/calidad/indicadores" label="Volver a los indicadores" />
+              ) : null
+            }
           />
-          <Sheet item={indicator} />
-          {indicator.pending_period === null ? null : (
-            <p role="status">
-              Falta la medición del periodo que empezó el {formatDate(indicator.pending_period)}.
-            </p>
-          )}
-          <div className="flex flex-wrap gap-3">
-            <RecordMeasurement item={indicator} />
-            <CalculateNow item={indicator} />
-            <IndicatorForm item={indicator} />
-          </div>
-          <HrSection id="tendencia" title="Tendencia">
+          <IndicatorState indicator={indicator} />
+          <FactsCard title="Ficha del indicador" facts={facts(indicator)} />
+          <HrBlock id="tendencia" title="Tendencia" card>
             <Trend item={indicator} data={data} />
-          </HrSection>
-          <HrSection id="mediciones" title="Mediciones">
+          </HrBlock>
+          <HrBlock id="mediciones" title="Mediciones">
             <Measurements item={indicator} data={data} />
-          </HrSection>
+          </HrBlock>
         </div>
       )}
     </QueryState>

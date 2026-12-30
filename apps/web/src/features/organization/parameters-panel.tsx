@@ -6,24 +6,17 @@ import {
   isPurchaseTiers,
   isWorkSchedule,
   weeklyHours,
+  type ParameterHistoryResponse,
   type ParameterSummary,
   type ParameterValue,
   type WorkSchedule,
 } from '@arza/contracts';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { plainRow, RecordTable } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrNote } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { DiscountCapForm } from './discount-cap-form';
 import { describeLaborRules, LaborRulesForm } from './labor-rules-form';
@@ -63,31 +56,35 @@ export function describeValue(value: ParameterValue): string {
   return `Hasta ${value.percent.replace(/\.00$/u, '').replace('.', ',')} % por ítem sin aprobación de la Dirección.`;
 }
 
+const HISTORY_HEADERS = ['Desde', 'Hasta', 'Valor', 'Registró'];
+
+function historyCells(version: ParameterHistoryResponse['data'][number]): ReactNode[] {
+  return [
+    formatDate(version.valid_from),
+    version.valid_to === null ? 'Sigue vigente' : formatDate(version.valid_to),
+    describeValue(version.value),
+    <span key="author">
+      {version.created_by?.name ?? 'El sistema'}
+      <span className="block text-xs text-muted-foreground">
+        {formatDateTime(version.created_at)}
+      </span>
+    </span>,
+  ];
+}
+
 function ParameterHistory({ parameterKey }: { readonly parameterKey: string }): JSX.Element {
   const history = useParameterHistory(parameterKey);
   return (
     <QueryState query={history} loadingLabel="Cargando el historial">
       {(data) => (
-        <SimpleTable
-          caption="Historial de vigencias"
-          headers={['Desde', 'Hasta', 'Valor', 'Registró']}
-        >
-          {data.data.map((version) => (
-            <TableRow key={version.id}>
-              <TableCell>{formatDate(version.valid_from)}</TableCell>
-              <TableCell>
-                {version.valid_to === null ? 'Sigue vigente' : formatDate(version.valid_to)}
-              </TableCell>
-              <TableCell>{describeValue(version.value)}</TableCell>
-              <TableCell>
-                {version.created_by?.name ?? 'El sistema'}
-                <span className="block text-xs text-muted-foreground">
-                  {formatDateTime(version.created_at)}
-                </span>
-              </TableCell>
-            </TableRow>
-          ))}
-        </SimpleTable>
+        <RecordTable
+          label="Historial de vigencias"
+          headers={HISTORY_HEADERS}
+          items={data.data}
+          keyOf={(version) => version.id}
+          cellsOf={historyCells}
+          rowOf={(version) => plainRow(HISTORY_HEADERS, historyCells(version))}
+        />
       )}
     </QueryState>
   );
@@ -143,33 +140,34 @@ function ParameterCard({ parameter }: { readonly parameter: ParameterSummary }):
   const canManage = usePermissions().can('core.parameter.manage');
   const { current, scheduled } = parameter;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{parameter.label}</CardTitle>
-        <CardDescription>{parameter.description}</CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <ParameterValues parameter={parameter} />
-        {canManage ? (
-          <div>
-            <RecordDialog
-              triggerLabel="Programar un cambio"
-              title={`Cambiar el ${parameter.label.toLowerCase()}`}
-              description="El valor actual no se borra: queda en el historial hasta el día anterior al cambio."
-            >
-              {(close) => (
-                <ParameterForm
-                  parameterKey={parameter.key}
-                  initial={(scheduled ?? current)?.value ?? null}
-                  onSaved={close}
-                />
-              )}
-            </RecordDialog>
-          </div>
-        ) : null}
-        <ParameterHistory parameterKey={parameter.key} />
-      </CardContent>
-    </Card>
+    <HrBlock
+      id={`parametro-${parameter.key.replaceAll('.', '-')}`}
+      title={parameter.label}
+      card
+      action={
+        canManage ? (
+          <RecordDialog
+            triggerLabel="Programar un cambio"
+            variant="outline"
+            size="md"
+            title={`Cambiar el ${parameter.label.toLowerCase()}`}
+            description="El valor actual no se borra: queda en el historial hasta el día anterior al cambio."
+          >
+            {(close) => (
+              <ParameterForm
+                parameterKey={parameter.key}
+                initial={(scheduled ?? current)?.value ?? null}
+                onSaved={close}
+              />
+            )}
+          </RecordDialog>
+        ) : null
+      }
+    >
+      <HrNote>{parameter.description}</HrNote>
+      <ParameterValues parameter={parameter} />
+      <ParameterHistory parameterKey={parameter.key} />
+    </HrBlock>
   );
 }
 

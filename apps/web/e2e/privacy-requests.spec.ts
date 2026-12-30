@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantallas de privacidad de B42: accesibilidad WCAG 2.2 AA en modo claro y oscuro de las
 // solicitudes de titulares, los incidentes, las cookies y los derechos del titular en el sitio, y
@@ -117,6 +117,7 @@ const API: ApiRoutes = {
 };
 
 const PAGES = [
+  { path: '/app/privacidad', ready: 'PRV-2026-0001' },
   { path: '/app/privacidad/solicitudes', ready: 'PRV-2026-0001' },
   { path: `/app/privacidad/solicitudes/${REQUEST}`, ready: 'Historia' },
   { path: '/app/privacidad/incidentes', ready: 'IDP-2026-0001' },
@@ -136,6 +137,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByText(ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

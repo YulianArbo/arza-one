@@ -94,7 +94,7 @@ function TemplateForm(props: {
         label="Guardar versión nueva"
         pendingLabel="Guardando…"
         pending={save.pending}
-        done={!changed}
+        disabled={!changed}
         className="self-start"
       />
       {save.dialog}

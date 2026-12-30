@@ -1,14 +1,16 @@
 'use client';
 
 import { createdResponseSchema, positionSchema, type Position } from '@arza/contracts';
-import { DialogFooter, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { DialogFooter, FactList, SelectField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
 import { PositionDocuments } from './position-documents';
 import { CORE_KEYS } from './queries';
 import {
@@ -172,7 +174,7 @@ interface RowProps {
 
 function PositionActions({ position, lists, onDelete }: RowProps): JSX.Element {
   return (
-    <>
+    <RowActions>
       <RecordDialog
         triggerLabel="Editar"
         triggerAriaLabel={`Editar ${position.name}`}
@@ -193,29 +195,72 @@ function PositionActions({ position, lists, onDelete }: RowProps): JSX.Element {
           onDelete(position);
         }}
       />
-    </>
+    </RowActions>
   );
 }
 
-function PositionRow(props: RowProps & { readonly canManage: boolean }): JSX.Element {
-  const { position, lists } = props;
+interface PositionTableProps {
+  readonly lists: StructureLists;
+  readonly canManage: boolean;
+  readonly onDelete: (position: Position) => void;
+}
+
+function unitName(lists: StructureLists, position: Position): string {
   const unit = lists.units.find((u) => u.id === position.org_unit_id);
-  const boss = lists.positions.find((p) => p.id === position.reports_to_id);
+  return unit === undefined ? '—' : `${unit.code} · ${unit.name}`;
+}
+
+function bossName(lists: StructureLists, position: Position): string {
+  return lists.positions.find((p) => p.id === position.reports_to_id)?.name ?? '—';
+}
+
+function positionRow(
+  lists: StructureLists,
+  position: Position,
+  actions: JSX.Element | null,
+): HrRow {
+  return {
+    title: position.name,
+    detail: unitName(lists, position),
+    status: <ActiveBadge active={position.is_active} />,
+    mark: String(position.version),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Reporta a', value: bossName(lists, position) },
+            { label: 'Manual y documentos', value: <PositionDocuments positionId={position.id} /> },
+          ]}
+        />
+        {actions}
+      </>
+    ),
+  };
+}
+
+function PositionTable({ lists, canManage, onDelete }: PositionTableProps): JSX.Element {
+  const unitOf = (position: Position) => unitName(lists, position);
+  const bossOf = (position: Position) => bossName(lists, position);
+  const actionsOf = (position: Position) =>
+    canManage ? <PositionActions position={position} lists={lists} onDelete={onDelete} /> : null;
   return (
-    <TableRow>
-      <TableCell className="font-medium">{position.name}</TableCell>
-      <TableCell>{unit === undefined ? '—' : `${unit.code} · ${unit.name}`}</TableCell>
-      <TableCell>{boss?.name ?? '—'}</TableCell>
-      <TableCell>
-        <PositionDocuments positionId={position.id} />
-      </TableCell>
-      <TableCell>
-        <ActiveBadge active={position.is_active} />
-      </TableCell>
-      <TableCell className="flex gap-2">
-        {props.canManage ? <PositionActions {...props} /> : null}
-      </TableCell>
-    </TableRow>
+    <RecordTable
+      label="Tabla de cargos"
+      headers={['Cargo', 'Proceso o área', 'Reporta a', 'Manual y documentos', 'Estado', '']}
+      items={lists.positions}
+      keyOf={(position) => position.id}
+      cellsOf={(position) => [
+        <span key="name" className="font-medium">
+          {position.name}
+        </span>,
+        unitOf(position),
+        bossOf(position),
+        <PositionDocuments key="documents" positionId={position.id} />,
+        <ActiveBadge key="status" active={position.is_active} />,
+        actionsOf(position),
+      ]}
+      rowOf={(position) => positionRow(lists, position, actionsOf(position))}
+    />
   );
 }
 
@@ -226,35 +271,25 @@ export function PositionsSection(props: {
 }): JSX.Element {
   const remove = useDeletePosition();
   return (
-    <section aria-labelledby="cargos-titulo" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="cargos-titulo" className="text-lg font-semibold">
-          Cargos
-        </h2>
-        {props.canManage && props.lists.units.length > 0 ? (
+    <HrBlock
+      id="cargos"
+      title="Cargos"
+      action={
+        props.canManage && props.lists.units.length > 0 ? (
           <RecordDialog
             triggerLabel="Agregar un cargo"
+            variant="outline"
+            size="md"
             title="Agregar un cargo"
             description="Cada cargo pertenece a un proceso o área y reporta a otro cargo."
           >
             {(close) => <PositionForm position={null} lists={props.lists} onSaved={close} />}
           </RecordDialog>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {remove.error === null ? null : <FormError error={remove.error} />}
-      <SimpleTable
-        headers={['Cargo', 'Proceso o área', 'Reporta a', 'Manual y documentos', 'Estado', '']}
-      >
-        {props.lists.positions.map((position) => (
-          <PositionRow
-            key={position.id}
-            position={position}
-            lists={props.lists}
-            canManage={props.canManage}
-            onDelete={remove.execute}
-          />
-        ))}
-      </SimpleTable>
-    </section>
+      <PositionTable {...props} onDelete={remove.execute} />
+    </HrBlock>
   );
 }

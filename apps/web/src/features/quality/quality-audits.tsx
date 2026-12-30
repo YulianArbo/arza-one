@@ -14,14 +14,15 @@ import {
   type AuditProgram,
   type AuditSummary,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
-import Link from 'next/link';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrActionButton, HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton, HrDialogForm, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import {
@@ -61,6 +62,7 @@ function ProgramForm({ program }: { readonly program?: AuditProgram }): JSX.Elem
   return (
     <HrDialogForm
       allowed={canAll('qms.audit.plan')}
+      variant={editing ? 'outline' : 'primary'}
       label={editing ? 'Editar programa' : 'Crear programa anual'}
       title={editing ? `Editar el programa ${String(program.year)}` : 'Crear el programa anual'}
       description="Un programa por año: objetivos, alcance y criterios de las auditorías."
@@ -95,6 +97,7 @@ function PlanAudit({ program }: { readonly program: AuditProgram }): JSX.Element
   return (
     <HrDialogForm
       allowed={allowed}
+      variant="outline"
       label="Programar auditoría"
       title={`Programar una auditoría del ${String(program.year)}`}
       description="El auditor no puede ser del proceso auditado ni dirigirlo."
@@ -141,81 +144,86 @@ function PublishProgram({ program }: { readonly program: AuditProgram }): JSX.El
   );
 }
 
-function AuditRow({ audit }: { readonly audit: AuditSummary }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{audit.code}</strong> · {audit.process.name}
-        </span>
-        <span className="text-muted-foreground">
-          Auditor: {audit.auditor.name} · programada el {formatDate(audit.planned_on)} ·{' '}
-          {String(audit.findings)} hallazgos
-        </span>
-        <Badge tone={AUDIT_TONE[audit.status]}>{AUDIT_STATUSES[audit.status]}</Badge>
-      </span>
-      <Link className="text-sm underline" href={`/app/calidad/auditorias/${audit.id}`}>
-        Abrir {audit.code}
-      </Link>
-    </>
-  );
+function auditRow(audit: AuditSummary): HrRow {
+  return {
+    code: audit.code,
+    title: audit.process.name,
+    detail: `Auditor: ${audit.auditor.name} · programada el ${formatDate(audit.planned_on)} · ${String(audit.findings)} hallazgos`,
+    status: <Badge tone={AUDIT_TONE[audit.status]}>{AUDIT_STATUSES[audit.status]}</Badge>,
+    mark: audit.status,
+    content: (
+      <RowActions>
+        <OpenRecord href={`/app/calidad/auditorias/${audit.id}`} label={`Abrir ${audit.code}`} />
+      </RowActions>
+    ),
+  };
 }
 
 function ProgramCard({ program }: { readonly program: AuditProgram }): JSX.Element {
+  const title = `Programa ${String(program.year)}`;
   return (
-    <HrSection id={`programa-${String(program.year)}`} title={`Programa ${String(program.year)}`}>
-      <p className="text-muted-foreground">
-        {AUDIT_PROGRAM_STATUSES[program.status]} · {program.objectives} · Alcance: {program.scope} ·
-        Criterios: {program.criteria}
-      </p>
-      <div className="flex flex-wrap gap-3">
+    <HrBlock
+      id={`programa-${String(program.year)}`}
+      title={title}
+      status={
+        <Badge tone={program.status === 'draft' ? 'info' : 'success'}>
+          {AUDIT_PROGRAM_STATUSES[program.status]}
+        </Badge>
+      }
+    >
+      <FactList
+        facts={[
+          { label: 'Objetivos', value: program.objectives },
+          { label: 'Alcance', value: program.scope },
+          { label: 'Criterios', value: program.criteria },
+        ]}
+      />
+      <RowActions>
         <PlanAudit program={program} />
         <PublishProgram program={program} />
         <ProgramForm program={program} />
-      </div>
-      <HrList
+      </RowActions>
+      <HrRows
+        label={`Auditorías del programa ${String(program.year)}`}
         items={program.audits}
         empty="El programa aún no tiene auditorías."
         keyOf={(item) => item.id}
-        render={(item) => <AuditRow audit={item} />}
+        rowOf={auditRow}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 
-function FindingRow({ finding }: { readonly finding: AuditFinding }): JSX.Element {
+function findingRow(finding: AuditFinding): HrRow {
   const follow = finding.nonconformity ?? finding.action;
-  return (
-    <span className="flex flex-col gap-1">
-      <span>
-        <strong>{finding.audit.code}</strong> · {FINDING_TYPES[finding.type]} ·{' '}
-        {finding.process.name}
-      </span>
-      <span>
-        {finding.requirement}: {finding.description}
-      </span>
-      <span className="text-muted-foreground">
+  return {
+    code: finding.audit.code,
+    title: `${finding.requirement}: ${finding.description}`,
+    detail: `${FINDING_TYPES[finding.type]} · ${finding.process.name}`,
+    status: (
+      <Badge tone="neutral">
         {follow === null ? 'Sin seguimiento aún' : `Seguimiento: ${follow.code}`}
-      </span>
-    </span>
-  );
+      </Badge>
+    ),
+  };
 }
 
 function Findings(): JSX.Element {
   const query = useQmsQuery('/v1/qms/findings', auditFindingListResponseSchema);
   return (
-    <HrSection id="hallazgos" title="Hallazgos de las auditorías">
+    <HrBlock id="hallazgos" title="Hallazgos de las auditorías">
       <QueryState query={query} loadingLabel="Cargando los hallazgos">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Hallazgos de las auditorías"
             items={data}
             empty="Aún no hay hallazgos."
             keyOf={(item) => item.id}
-            render={(item) => <FindingRow finding={item} />}
+            rowOf={findingRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

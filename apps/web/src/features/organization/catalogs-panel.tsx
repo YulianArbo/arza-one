@@ -5,66 +5,58 @@ import {
   type CatalogItem,
   type CatalogListResponse,
 } from '@arza/contracts';
-import {
-  EmptyState,
-  FormField,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  plainText,
-} from '@arza/ui';
+import { EmptyState, FactList, FormField, SelectField, plainText } from '@arza/ui';
 import { ListChecks } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CatalogItemForm, isEntityCatalog } from './catalog-item-form';
 import { useCatalog, useCatalogs } from './queries';
 import { ActiveBadge, RecordDialog } from './record-dialog';
 
 /** NIT, régimen o departamento y nota de la entidad, si la fuente los trae. */
-function ItemDetails({ item }: { readonly item: CatalogItem }): JSX.Element | null {
+function detailsOf(item: CatalogItem): string | null {
   if (item.details === null) return null;
   const { nit, official_code: code, regime, note } = item.details;
-  const parts = [nit && `NIT ${nit}`, code && `Código ${code}`, regime, note].filter(Boolean);
-  return <p className="text-sm text-muted-foreground">{parts.join(' · ')}</p>;
+  return [nit && `NIT ${nit}`, code && `Código ${code}`, regime, note].filter(Boolean).join(' · ');
 }
 
-function ItemRow(props: {
-  readonly catalogKey: string;
-  readonly item: CatalogItem;
-  readonly hasDetails: boolean;
-  readonly canManage: boolean;
-}): JSX.Element {
-  const { item } = props;
-  return (
-    <TableRow>
-      <TableCell className="font-medium">{item.code}</TableCell>
-      <TableCell>
-        {item.label}
-        <ItemDetails item={item} />
-      </TableCell>
-      <TableCell className="text-right">{item.sort_order}</TableCell>
-      <TableCell>
-        <ActiveBadge active={item.is_active} />
-      </TableCell>
-      <TableCell>
-        {props.canManage ? (
-          <RecordDialog
-            triggerLabel="Editar"
-            triggerAriaLabel={`Editar ${item.label}`}
-            variant="outline"
-            title={`Editar ${item.label}`}
-            description="Los cambios quedan en la auditoría."
-          >
-            {(close) => <CatalogItemForm {...props} onSaved={close} />}
-          </RecordDialog>
-        ) : null}
-      </TableCell>
-    </TableRow>
-  );
+function itemRow(item: CatalogItem, catalogKey: string, canManage: boolean): HrRow {
+  return {
+    code: item.code,
+    title: item.label,
+    detail: detailsOf(item),
+    status: <ActiveBadge active={item.is_active} />,
+    mark: String(item.version),
+    content: (
+      <>
+        <FactList facts={[{ label: 'Orden', value: String(item.sort_order) }]} />
+        <RowActions>
+          {canManage ? (
+            <RecordDialog
+              triggerLabel="Editar"
+              triggerAriaLabel={`Editar ${item.label}`}
+              variant="outline"
+              title={`Editar ${item.label}`}
+              description="Los cambios quedan en la auditoría."
+            >
+              {(close) => (
+                <CatalogItemForm
+                  catalogKey={catalogKey}
+                  item={item}
+                  hasDetails={isEntityCatalog(catalogKey)}
+                  onSaved={close}
+                />
+              )}
+            </RecordDialog>
+          ) : null}
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 /** Desde cuántas opciones aparece el buscador, igual que en los formularios. */
@@ -101,17 +93,13 @@ function ItemTable(props: {
           </p>
         </div>
       )}
-      <SimpleTable headers={['Código', 'Texto', 'Orden', 'Estado', '']}>
-        {found.map((item) => (
-          <ItemRow
-            key={item.id}
-            catalogKey={catalog.key}
-            item={item}
-            hasDetails={isEntityCatalog(catalog.key)}
-            canManage={canManage}
-          />
-        ))}
-      </SimpleTable>
+      <HrRows
+        label={`Opciones de ${catalog.name}`}
+        items={found}
+        empty="Ninguna opción coincide."
+        keyOf={(item) => item.id}
+        rowOf={(item) => itemRow(item, catalog.key, canManage)}
+      />
     </>
   );
 }
@@ -122,20 +110,11 @@ function CatalogItems(props: {
 }) {
   const { catalog, canManage } = props;
   return (
-    <section aria-labelledby="catalogo-titulo" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 id="catalogo-titulo" className="text-lg font-semibold">
-            {catalog.name}
-          </h2>
-          <p className="text-sm text-muted-foreground">{catalog.description}</p>
-          {catalog.source === null || catalog.source_date === null ? null : (
-            <p className="text-sm text-muted-foreground">
-              Fuente: {catalog.source}, con corte al {formatDate(catalog.source_date)}.
-            </p>
-          )}
-        </div>
-        {canManage ? (
+    <HrBlock
+      id="catalogo-opciones"
+      title={catalog.name}
+      action={
+        canManage ? (
           <RecordDialog
             triggerLabel="Agregar una opción"
             title={`Agregar una opción a ${catalog.name}`}
@@ -150,10 +129,17 @@ function CatalogItems(props: {
               />
             )}
           </RecordDialog>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
+      <HrNote>{catalog.description}</HrNote>
+      {catalog.source === null || catalog.source_date === null ? null : (
+        <HrNote>
+          Fuente: {catalog.source}, con corte al {formatDate(catalog.source_date)}.
+        </HrNote>
+      )}
       <ItemTable key={catalog.key} catalog={catalog} canManage={canManage} />
-    </section>
+    </HrBlock>
   );
 }
 

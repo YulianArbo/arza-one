@@ -6,7 +6,7 @@ import {
   type Announcement,
   type AnnouncementStatus,
 } from '@arza/contracts';
-import { Badge, EmptyState, HighlightCard, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Megaphone } from 'lucide-react';
 import type { JSX } from 'react';
 
@@ -14,6 +14,7 @@ import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { AnnouncementForm } from './announcement-form';
 import { useAnnouncements } from './announcement-queries';
@@ -33,15 +34,11 @@ function isOpen(announcement: Announcement): boolean {
   return announcement.status === 'active' || announcement.status === 'scheduled';
 }
 
-function Actions(props: {
-  readonly announcement: Announcement;
-  readonly onEnd: (announcement: Announcement) => void;
-  readonly ending: boolean;
-}): JSX.Element | null {
+function Actions(props: RowProps): JSX.Element | null {
   const { announcement } = props;
   if (!isOpen(announcement)) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       <RecordDialog
         triggerLabel="Editar"
         triggerAriaLabel={`Editar ${announcement.title}`}
@@ -62,38 +59,42 @@ function Actions(props: {
           props.onEnd(announcement);
         }}
       />
-    </div>
+    </RowActions>
   );
 }
 
-function AnnouncementRow(props: {
+interface RowProps {
   readonly announcement: Announcement;
   readonly onEnd: (announcement: Announcement) => void;
   readonly ending: boolean;
-}): JSX.Element {
+}
+
+function announcementRow(props: RowProps): HrRow {
   const { announcement } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        <span className="font-medium">{announcement.title}</span>
-        <span className="block text-xs text-muted-foreground">
-          {announcement.image_file_id === null ? 'Sin imagen' : 'Con imagen'}
-        </span>
-      </TableCell>
-      <TableCell>{ANNOUNCEMENT_AUDIENCES[announcement.audience]}</TableCell>
-      <TableCell className="whitespace-nowrap">
-        {formatDate(announcement.starts_on)} a {formatDate(announcement.ends_on)}
-      </TableCell>
-      <TableCell>
-        <Badge tone={STATUS_TONES[announcement.status]}>
-          {ANNOUNCEMENT_STATUSES[announcement.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
+  return {
+    title: announcement.title,
+    detail: `${formatDate(announcement.starts_on)} a ${formatDate(announcement.ends_on)}`,
+    status: (
+      <Badge tone={STATUS_TONES[announcement.status]}>
+        {ANNOUNCEMENT_STATUSES[announcement.status]}
+      </Badge>
+    ),
+    mark: announcement.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Para quién', value: ANNOUNCEMENT_AUDIENCES[announcement.audience] },
+            {
+              label: 'Imagen',
+              value: announcement.image_file_id === null ? 'Sin imagen' : 'Con imagen',
+            },
+          ]}
+        />
         <Actions {...props} />
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 function AnnouncementTable(props: {
@@ -111,16 +112,15 @@ function AnnouncementTable(props: {
     );
   }
   return (
-    <SimpleTable headers={['Comunicado', 'Para quién', 'Vigencia', 'Estado', '']}>
-      {props.announcements.map((announcement) => (
-        <AnnouncementRow
-          key={announcement.id}
-          announcement={announcement}
-          onEnd={props.onEnd}
-          ending={props.ending}
-        />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Comunicados"
+      items={props.announcements}
+      empty=""
+      keyOf={(announcement) => announcement.id}
+      rowOf={(announcement) =>
+        announcementRow({ announcement, onEnd: props.onEnd, ending: props.ending })
+      }
+    />
   );
 }
 
@@ -129,10 +129,11 @@ export function AnnouncementsPanel(): JSX.Element {
   const announcements = useAnnouncements();
   const end = useEndAnnouncement();
   return (
-    <HighlightCard
-      title="Comunicados"
-      description="Lo que se publica aquí lo ve cualquier persona en la pantalla de acceso: nunca información confidencial."
-    >
+    <div className="flex flex-col gap-4">
+      <HrNote>
+        Lo que se publica aquí lo ve cualquier persona en la pantalla de acceso: nunca información
+        confidencial.
+      </HrNote>
       <div>
         <RecordDialog
           triggerLabel="Crear comunicado"
@@ -149,6 +150,6 @@ export function AnnouncementsPanel(): JSX.Element {
         )}
       </QueryState>
       {end.dialog}
-    </HighlightCard>
+    </div>
   );
 }

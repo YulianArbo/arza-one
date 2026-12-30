@@ -1,14 +1,16 @@
 'use client';
 
 import { createdResponseSchema, orgUnitSchema, type OrgUnit, type Position } from '@arza/contracts';
-import { DialogFooter, FormField, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { DialogFooter, FactList, FormField, SelectField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
 import { CORE_KEYS } from './queries';
 import { ActiveBadge, CheckboxField, RecordDialog, idOrNull, optionsOf } from './record-dialog';
 
@@ -190,7 +192,7 @@ interface RowProps {
 
 function UnitActions({ unit, lists, onDelete }: RowProps): JSX.Element {
   return (
-    <>
+    <RowActions>
       <RecordDialog
         triggerLabel="Editar"
         triggerAriaLabel={`Editar ${unit.name}`}
@@ -211,28 +213,73 @@ function UnitActions({ unit, lists, onDelete }: RowProps): JSX.Element {
           onDelete(unit);
         }}
       />
-    </>
+    </RowActions>
   );
 }
 
-function UnitRow(props: RowProps & { readonly canManage: boolean }): JSX.Element {
-  const { unit, lists } = props;
-  const parent = lists.units.find((u) => u.id === unit.parent_id);
-  const owner = lists.positions.find((p) => p.id === unit.owner_position_id);
+interface UnitTableProps {
+  readonly lists: StructureLists;
+  readonly canManage: boolean;
+  readonly onDelete: (unit: OrgUnit) => void;
+}
+
+function kindOf(unit: OrgUnit): string {
+  return unit.kind === 'area' ? 'Área' : 'Proceso';
+}
+
+function parentName(lists: StructureLists, unit: OrgUnit): string {
+  return lists.units.find((u) => u.id === unit.parent_id)?.name ?? '—';
+}
+
+function ownerName(lists: StructureLists, unit: OrgUnit): string {
+  return lists.positions.find((p) => p.id === unit.owner_position_id)?.name ?? '—';
+}
+
+function unitRow(lists: StructureLists, unit: OrgUnit, actions: JSX.Element | null): HrRow {
+  return {
+    code: unit.code,
+    title: unit.name,
+    detail: kindOf(unit),
+    status: <ActiveBadge active={unit.is_active} />,
+    mark: String(unit.version),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Depende de', value: parentName(lists, unit) },
+            { label: 'Líder', value: ownerName(lists, unit) },
+          ]}
+        />
+        {actions}
+      </>
+    ),
+  };
+}
+
+function UnitTable({ lists, canManage, onDelete }: UnitTableProps): JSX.Element {
+  const parentOf = (unit: OrgUnit) => parentName(lists, unit);
+  const ownerOf = (unit: OrgUnit) => ownerName(lists, unit);
+  const actionsOf = (unit: OrgUnit) =>
+    canManage ? <UnitActions unit={unit} lists={lists} onDelete={onDelete} /> : null;
   return (
-    <TableRow>
-      <TableCell className="font-medium">{unit.code}</TableCell>
-      <TableCell>{unit.name}</TableCell>
-      <TableCell>{unit.kind === 'area' ? 'Área' : 'Proceso'}</TableCell>
-      <TableCell>{parent?.name ?? '—'}</TableCell>
-      <TableCell>{owner?.name ?? '—'}</TableCell>
-      <TableCell>
-        <ActiveBadge active={unit.is_active} />
-      </TableCell>
-      <TableCell className="flex gap-2">
-        {props.canManage ? <UnitActions {...props} /> : null}
-      </TableCell>
-    </TableRow>
+    <RecordTable
+      label="Tabla de procesos y áreas"
+      headers={['Código', 'Nombre', 'Tipo', 'Depende de', 'Líder', 'Estado', '']}
+      items={lists.units}
+      keyOf={(unit) => unit.id}
+      cellsOf={(unit) => [
+        <span key="code" className="font-medium">
+          {unit.code}
+        </span>,
+        unit.name,
+        kindOf(unit),
+        parentOf(unit),
+        ownerOf(unit),
+        <ActiveBadge key="status" active={unit.is_active} />,
+        actionsOf(unit),
+      ]}
+      rowOf={(unit) => unitRow(lists, unit, actionsOf(unit))}
+    />
   );
 }
 
@@ -243,12 +290,11 @@ export function UnitsSection(props: {
 }): JSX.Element {
   const remove = useDeleteUnit();
   return (
-    <section aria-labelledby="procesos-titulo" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="procesos-titulo" className="text-lg font-semibold">
-          Procesos y áreas
-        </h2>
-        {props.canManage ? (
+    <HrBlock
+      id="procesos"
+      title="Procesos y áreas"
+      action={
+        props.canManage ? (
           <RecordDialog
             triggerLabel="Agregar un proceso o área"
             title="Agregar un proceso o área"
@@ -256,20 +302,11 @@ export function UnitsSection(props: {
           >
             {(close) => <UnitForm unit={null} lists={props.lists} onSaved={close} />}
           </RecordDialog>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {remove.error === null ? null : <FormError error={remove.error} />}
-      <SimpleTable headers={['Código', 'Nombre', 'Tipo', 'Depende de', 'Líder', 'Estado', '']}>
-        {props.lists.units.map((unit) => (
-          <UnitRow
-            key={unit.id}
-            unit={unit}
-            lists={props.lists}
-            canManage={props.canManage}
-            onDelete={remove.execute}
-          />
-        ))}
-      </SimpleTable>
-    </section>
+      <UnitTable {...props} onDelete={remove.execute} />
+    </HrBlock>
   );
 }

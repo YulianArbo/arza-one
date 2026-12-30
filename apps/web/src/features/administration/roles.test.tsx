@@ -13,6 +13,7 @@ import {
   role,
 } from '../../test-support/admin-fixtures';
 import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { RoleCreatePanel } from './role-create';
 import { RoleDetailPanel } from './role-detail';
@@ -73,8 +74,12 @@ describe('lista y ficha de roles', () => {
         <RoleList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'Comercial' })).toBeVisible();
-    expect(screen.getAllByText('Del sistema')).toHaveLength(3);
+    expect(await screen.findAllByText('Del sistema')).toHaveLength(3);
+    await openRow('Comercial');
+    expect(screen.getByRole('link', { name: 'Abrir el rol' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/app/administracion/roles/'),
+    );
     expect(screen.queryByRole('link', { name: 'Crear un rol personalizado' })).toBeNull();
   });
 

@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Multiempresa (B48): la lista de empresas del operador y la empresa con su marca y su
 // exportación, sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y oscuro. Datos
@@ -99,6 +99,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('button', { name: 'Cancelar eliminación' })).toBeVisible();
       await page.mouse.move(0, 0);
       expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
 
@@ -113,6 +114,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('191 tablas, 1.250 filas, 12 archivos')).toBeVisible();
       await page.mouse.move(0, 0);
       expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
   });

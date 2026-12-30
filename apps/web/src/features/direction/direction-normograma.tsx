@@ -7,18 +7,12 @@ import {
   type LegalRequirement,
   type LegalResult,
 } from '@arza/contracts';
-import {
-  Badge,
-  DonutChart,
-  HighlightCard,
-  PageHeader,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import type { JSX } from 'react';
+import { Badge, DonutChart, FactList, HighlightCard, PageHeader } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
 import { EvaluateForm, EvaluationHistory, RequirementForm } from './direction-legal-forms';
 import { LegalImport } from './direction-legal-import';
@@ -56,34 +50,60 @@ function LastEvaluation({ item }: { readonly item: LegalRequirement }): JSX.Elem
   );
 }
 
-function RequirementRow({ item }: { readonly item: LegalRequirement }): JSX.Element {
+function normOf(item: LegalRequirement): string {
+  return `${LEGAL_NORM_TYPES[item.norm_type]} · ${item.norm}`;
+}
+
+function issuerOf(item: LegalRequirement): string {
+  return `${item.issuer}${item.article === null ? '' : ` · ${item.article}`}`;
+}
+
+function RequirementActions({ item }: { readonly item: LegalRequirement }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>
-        <strong>{item.code}</strong>
-        {item.applies ? '' : ' (no aplica)'}
-      </TableCell>
-      <TableCell>
-        {LEGAL_NORM_TYPES[item.norm_type]} · {item.norm}
-        <span className="block text-xs text-muted-foreground">
-          {item.issuer}
-          {item.article === null ? '' : ` · ${item.article}`}
-        </span>
-      </TableCell>
-      <TableCell>{item.requirement}</TableCell>
-      <TableCell>{item.process?.name ?? '—'}</TableCell>
-      <TableCell>
-        <LastEvaluation item={item} />
-      </TableCell>
-      <TableCell>
-        <span className="flex flex-wrap gap-1">
-          <EvaluateForm item={item} />
-          <RequirementForm item={item} />
-          <EvaluationHistory item={item} />
-        </span>
-      </TableCell>
-    </TableRow>
+    <RowActions>
+      <EvaluateForm item={item} />
+      <RequirementForm item={item} />
+      <EvaluationHistory item={item} />
+    </RowActions>
   );
+}
+
+function requirementCells(item: LegalRequirement): ReactNode[] {
+  return [
+    <span key="code">
+      <strong>{item.code}</strong>
+      {item.applies ? '' : ' (no aplica)'}
+    </span>,
+    <span key="norm">
+      {normOf(item)}
+      <span className="block text-xs text-muted-foreground">{issuerOf(item)}</span>
+    </span>,
+    item.requirement,
+    item.process?.name ?? '—',
+    <LastEvaluation key="last" item={item} />,
+    <RequirementActions key="actions" item={item} />,
+  ];
+}
+
+function requirementRow(item: LegalRequirement): HrRow {
+  return {
+    code: `${item.code}${item.applies ? '' : ' (no aplica)'}`,
+    title: normOf(item),
+    detail: issuerOf(item),
+    status: <LastEvaluation item={item} />,
+    mark: item.last_evaluation?.evaluated_on ?? '',
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Requisito', value: item.requirement },
+            { label: 'Proceso', value: item.process?.name ?? '—' },
+          ]}
+        />
+        <RequirementActions item={item} />
+      </>
+    ),
+  };
 }
 
 /** Resultado de la última evaluación de los requisitos que aplican. */
@@ -124,6 +144,19 @@ function ComplianceChart({
 
 const HEADERS = ['Código', 'Norma', 'Requisito', 'Proceso', 'Última evaluación', ''];
 
+function RequirementTable({ items }: { readonly items: readonly LegalRequirement[] }): JSX.Element {
+  return (
+    <RecordTable
+      label="Normograma"
+      headers={HEADERS}
+      items={items}
+      keyOf={(item) => item.id}
+      cellsOf={requirementCells}
+      rowOf={requirementRow}
+    />
+  );
+}
+
 export function Normograma(): JSX.Element {
   const query = useDirectionQuery('/v1/qms/legal-requirements', legalRequirementListResponseSchema);
   return (
@@ -150,11 +183,7 @@ export function Normograma(): JSX.Element {
                 El normograma está vacío. Registre los requisitos o cargue el archivo RE-DG-001.
               </p>
             ) : (
-              <SimpleTable headers={HEADERS} scrollLabel="Normograma">
-                {data.data.map((item) => (
-                  <RequirementRow key={item.id} item={item} />
-                ))}
-              </SimpleTable>
+              <RequirementTable items={data.data} />
             )}
           </div>
         )}

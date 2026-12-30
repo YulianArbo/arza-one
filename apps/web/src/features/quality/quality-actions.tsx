@@ -11,13 +11,14 @@ import {
   verifyQmsActionSchema,
   type QmsAction,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader, type Fact } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, bogotaToday, useQmsPeople, useQmsQuery } from './quality-queries';
@@ -129,43 +130,55 @@ function NewImprovement(): JSX.Element | null {
   );
 }
 
-function ActionRow({ action }: { readonly action: QmsAction }): JSX.Element {
+function actionFacts(action: QmsAction): Fact[] {
+  const facts: Fact[] = [
+    { label: 'Responsable', value: action.responsible.name },
+    { label: 'Abierta el', value: formatDate(action.opened_on) },
+    { label: 'Compromiso', value: formatDate(action.due_on) },
+  ];
+  if (action.executed_on !== null) {
+    facts.push({ label: 'Ejecutada el', value: formatDate(action.executed_on) });
+  }
+  if (action.root_cause !== null) facts.push({ label: 'Causa raíz', value: action.root_cause });
+  if (action.verified_by !== null) {
+    facts.push({
+      label: `Verificó ${action.verified_by.name} el ${formatDate(action.verified_on)}`,
+      value: action.verification_note,
+    });
+  }
+  return facts;
+}
+
+function ActionSteps({ action }: { readonly action: QmsAction }): JSX.Element {
   const { canAll } = usePermissions();
-  const origin = action.origin === null ? '' : ` ${action.origin.code}`;
   return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{action.code}</strong> · {ACTION_TYPES[action.action_type]} ·{' '}
-          {ACTION_ORIGINS[action.origin_type]}
-          {origin}
-          {action.process === null ? '' : ` · ${action.process.name}`}
-        </span>
-        <span>{action.description}</span>
-        {action.root_cause === null ? null : (
-          <span className="text-muted-foreground">Causa raíz: {action.root_cause}</span>
-        )}
-        <span className="text-muted-foreground">
-          {action.responsible.name} · abierta el {formatDate(action.opened_on)} · compromiso{' '}
-          {formatDate(action.due_on)}
-          {action.executed_on === null ? '' : ` · ejecutada el ${formatDate(action.executed_on)}`}
-        </span>
-        {action.verified_by === null ? null : (
-          <span className="text-muted-foreground">
-            Verificó {action.verified_by.name} el {formatDate(action.verified_on)}:{' '}
-            {action.verification_note}
-          </span>
-        )}
-        <Badge tone={action.overdue ? 'destructive' : STATUS_TONE[action.status]}>
-          {action.overdue ? 'Vencida' : ACTION_STATUSES[action.status]}
-        </Badge>
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {canAll('qms.action.manage') ? <ExecuteAction action={action} /> : null}
-        {canAll('qms.action.verify') ? <VerifyAction action={action} /> : null}
-      </div>
-    </>
+    <RowActions>
+      {canAll('qms.action.manage') ? <ExecuteAction action={action} /> : null}
+      {canAll('qms.action.verify') ? <VerifyAction action={action} /> : null}
+    </RowActions>
   );
+}
+
+function actionRow(action: QmsAction): HrRow {
+  const origin = action.origin === null ? '' : ` ${action.origin.code}`;
+  const process = action.process === null ? '' : ` · ${action.process.name}`;
+  return {
+    code: action.code,
+    title: action.description,
+    detail: `${ACTION_TYPES[action.action_type]} · ${ACTION_ORIGINS[action.origin_type]}${origin}${process}`,
+    status: (
+      <Badge tone={action.overdue ? 'destructive' : STATUS_TONE[action.status]}>
+        {action.overdue ? 'Vencida' : ACTION_STATUSES[action.status]}
+      </Badge>
+    ),
+    mark: action.status,
+    content: (
+      <>
+        <FactList facts={actionFacts(action)} />
+        <ActionSteps action={action} />
+      </>
+    ),
+  };
 }
 
 export function QualityActions(): JSX.Element {
@@ -180,18 +193,19 @@ export function QualityActions(): JSX.Element {
         <NewImprovement />
         <ReportExport report="quality_actions" />
       </div>
-      <HrSection id="acciones" title="Acciones">
+      <HrBlock id="acciones" title="Acciones">
         <QueryState query={query} loadingLabel="Cargando la bitácora">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Bitácora de acciones"
               items={data}
               empty="La bitácora aún no tiene acciones."
               keyOf={(item) => item.id}
-              render={(item) => <ActionRow action={item} />}
+              rowOf={actionRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

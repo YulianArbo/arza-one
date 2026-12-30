@@ -15,6 +15,7 @@ import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
 import { ImageField } from '../media/image-field';
+import { HrBlock, HrNote } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { BRANDING_LOGO_PATH } from './labels';
 import { TENANCY_KEYS, useBranding } from './queries';
@@ -148,15 +149,8 @@ export function BrandingPanel(): JSX.Element {
   const branding = useBranding();
   const canEdit = usePermissions().can('core.tenant.update');
   return (
-    <section aria-labelledby="marca-titulo" className="flex flex-col gap-4">
-      <div>
-        <h2 id="marca-titulo" className="text-lg font-semibold">
-          Marca de la empresa
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Se ve en la barra superior de la aplicación y del portal de sus clientes.
-        </p>
-      </div>
+    <HrBlock id="marca" title="Marca de la empresa" card>
+      <HrNote>Se ve en la barra superior de la aplicación y del portal de sus clientes.</HrNote>
       <QueryState query={branding} loadingLabel="Cargando la marca de la empresa">
         {(brand) => (
           <div className="flex flex-col gap-6">
@@ -171,6 +165,6 @@ export function BrandingPanel(): JSX.Element {
           </div>
         )}
       </QueryState>
-    </section>
+    </HrBlock>
   );
 }

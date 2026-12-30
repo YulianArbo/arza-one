@@ -5,16 +5,18 @@ import {
   type PermissionCatalogResponse,
   type RoleDetailResponse,
 } from '@arza/contracts';
-import { Alert, AlertDescription, Badge, Button } from '@arza/ui';
+import { Alert, AlertDescription, Badge } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError, FormSuccess } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
 import { EntityHistory } from '../audit/entity-history';
 import { PERMISSIONS_QUERY_KEY, usePermissions } from '../session/permissions';
 import { useAdminAction } from './admin-action';
-import { USER_KIND_LABELS } from './labels';
+import { ADMIN_PATHS, USER_KIND_LABELS } from './labels';
 import { PermissionPicker, choiceOf, grantedOf, groupsFor } from './permission-picker';
 import { ADMIN_KEYS, usePermissionCatalog, useRole } from './queries';
 import { QueryState } from './query-state';
@@ -69,9 +71,12 @@ function RoleEditor({ role, catalog }: RoleProps): JSX.Element {
         onChange={setChoice}
       />
       <div>
-        <Button type="submit" disabled={save.pending || choice.size === 0}>
-          {save.pending ? 'Guardando…' : 'Guardar cambios'}
-        </Button>
+        <SubmitButton
+          label="Guardar cambios"
+          pendingLabel="Guardando…"
+          pending={save.pending}
+          disabled={choice.size === 0}
+        />
       </div>
       {save.dialog}
     </form>
@@ -96,12 +101,12 @@ function RoleView({ role, catalog }: RoleProps): JSX.Element {
   const groups = groupsFor(catalog, role.audience);
   return (
     <>
-      {role.description === null ? (
-        <PageHeader title={role.name} />
-      ) : (
-        <PageHeader title={role.name} description={role.description} />
-      )}
-      <RoleBadges role={role} />
+      <PageHeader
+        title={role.name}
+        description={role.description ?? undefined}
+        status={<RoleBadges role={role} />}
+        eyebrow={<BackToList href={ADMIN_PATHS.roles} label="Volver a Roles" />}
+      />
       {role.is_system ? (
         <Alert tone="info">
           <AlertDescription>

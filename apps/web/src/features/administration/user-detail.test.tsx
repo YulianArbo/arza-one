@@ -22,6 +22,7 @@ import {
   renderWithApi,
   type SentRequest,
 } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { UserDetailPanel } from './user-detail';
 
@@ -96,7 +97,7 @@ describe('ficha de usuario según quién la mira', () => {
     ).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Retirar' })).toBeNull();
     expect(screen.queryByLabelText('Asignar un rol')).toBeNull();
-    expect(screen.queryByLabelText('Cargo')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Cargo' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Bloquear la cuenta' })).toBeNull();
   });
 
@@ -173,6 +174,7 @@ describe('roles de la persona', () => {
       [`POST /v1/users/${LUIS_ID}/roles/${ASSIGNMENT_ID}/actions/revoke`]: () => noContent(),
     });
     renderWithApi(<Screen />);
+    await openRow('Comercial');
     await confirm('Retirar');
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/actions/revoke'))).toBe(true);
@@ -193,7 +195,7 @@ describe('cargo de la persona: elegir y guardar', () => {
     });
     renderWithApi(<Screen />);
     expect(await screen.findByText('Sin cargo', { selector: 'p *, p' })).toBeVisible();
-    const select = await screen.findByLabelText('Cargo');
+    const select = await screen.findByRole('combobox', { name: 'Cargo' });
     await vi.waitFor(() => {
       expect(within(select).getByRole('option', { name: 'Director General' })).toBeInTheDocument();
     });
@@ -214,7 +216,7 @@ describe('cargo de la persona: elegir y guardar', () => {
       [`PATCH /v1/users/${LUIS_ID}`]: () => noContent(),
     });
     renderWithApi(<Screen />);
-    const select = await screen.findByLabelText('Cargo');
+    const select = await screen.findByRole('combobox', { name: 'Cargo' });
     expect(select).toHaveDisplayValue('Gerente de Tecnología (cargo inactivo)');
     await userEvent.selectOptions(select, 'Sin cargo');
     await userEvent.click(screen.getByRole('button', { name: 'Guardar el cargo' }));
@@ -231,7 +233,7 @@ describe('cargo de la persona: avisos y permisos', () => {
         apiError(409, 'VERSION_CONFLICT', 'Otra persona cambió este registro. Recargue.'),
     });
     renderWithApi(<Screen />);
-    const select = await screen.findByLabelText('Cargo');
+    const select = await screen.findByRole('combobox', { name: 'Cargo' });
     await vi.waitFor(() => {
       expect(within(select).getByRole('option', { name: 'Director General' })).toBeInTheDocument();
     });
@@ -245,7 +247,7 @@ describe('cargo de la persona: avisos y permisos', () => {
     serve(DIRECTOR_PERMISSIONS, detail({ security: null, position }));
     renderWithApi(<Screen />);
     expect(await screen.findByText('Director General')).toBeVisible();
-    expect(screen.queryByLabelText('Cargo')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Cargo' })).toBeNull();
   });
 
   it('si Talento Humano administra el cargo, Usuarios lo muestra sin poder cambiarlo (B51)', async () => {
@@ -253,7 +255,7 @@ describe('cargo de la persona: avisos y permisos', () => {
     serve(ADMIN_PERMISSIONS, detail({ position, position_managed: true }));
     renderWithApi(<Screen />);
     expect(await screen.findByText(/lo administra Talento Humano/)).toBeVisible();
-    expect(screen.queryByLabelText('Cargo')).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Cargo' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Guardar el cargo' })).toBeNull();
   });
 

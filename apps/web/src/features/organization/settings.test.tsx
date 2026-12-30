@@ -13,6 +13,7 @@ import {
   serveCore,
 } from '../../test-support/core-fixtures';
 import { apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { HolidaysPanel } from './holidays-panel';
 import { ParametersPanel, describeDays, describeSchedule } from './parameters-panel';
 import { SequencesPanel } from './sequences-panel';
@@ -126,6 +127,7 @@ describe('consecutivos (2)', () => {
         <SequencesPanel />
       </Screen>,
     );
+    await openRow('Cotizaciones');
     await userEvent.click(await screen.findByRole('button', { name: 'Editar Cotizaciones' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByLabelText('Clave técnica')).toBeDisabled();
@@ -165,11 +167,11 @@ describe('festivos y días hábiles', () => {
         <HolidaysPanel />
       </Screen>,
     );
-    expect(await screen.findByText('20/07/2026')).toBeVisible();
-    expect(screen.getByText('lunes')).toBeVisible();
+    expect(await screen.findByRole('button', { name: /20\/07\/2026/ })).toHaveTextContent('lunes');
     await userEvent.type(screen.getByLabelText('Fecha'), '2026-09-15');
     await userEvent.type(screen.getByLabelText('Nombre'), 'Día cívico');
     await userEvent.click(screen.getByRole('button', { name: 'Agregar el festivo' }));
+    await openRow('Día de la Independencia');
     await userEvent.click(screen.getByRole('button', { name: 'Quitar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, quitar' }));
     await vi.waitFor(() => {
