@@ -1,6 +1,8 @@
 # Entrega entre agentes — ARZA ONE
 
-**Botones «Franja», etapas 1 a 8, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6`, `-e7` y `-e8` (cada una sale de la anterior), solicitudes en borrador. Para quien continúe:
+**Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
+
+**Botones «Franja», etapas 1 a 8, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6`, `-e7` y `-e8` (cada una salió de la anterior), fusionadas en `main` el 29/12/2026. Para quien continúe:
 
 1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina no lo usa: no la envuelva. El portal (`portal`), los enlaces para clientes (`enlaces`) y el acceso (`acceso`) sí, desde sus `layout.tsx`.
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.

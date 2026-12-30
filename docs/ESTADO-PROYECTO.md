@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Formularios públicos, 29/12/2026 (Claude Code).** Los campos de PQRSF, derechos del titular y verificación (también en la portada) esperan a que la página esté lista, para que no se pierda lo escrito. Rama `fix/public-forms-early-input`, solicitud en borrador. Detalle en `docs/bloques/mantenimiento-2026-12-29-formularios-publicos.md`.
+
 **Botones «Franja», etapa 8 de 8, 29/12/2026 (Claude Code).**
 
 - **Hecho en la etapa 1:** colores por módulo, botón nuevo con sus estados, íconos y movimiento según el verbo.
@@ -11,8 +13,8 @@
 - **Hecho en la etapa 7:** Calidad, Innovación, Dirección, Privacidad, Sitio web, Administración, Auditoría, Estado del sistema y comunicados. Las portadas de Privacidad, Sitio web y Administración abren la primera pantalla permitida.
 - **Hecho en la etapa 8:** portal del cliente, enlaces de cotización, firma, encuesta y certificado, y los botones de acceso. El portal conserva su encabezado y sus pestañas.
 - **Alcance:** `packages/ui`, `apps/web` y documentación. Sin cambios en API, contratos, permisos, migraciones ni dependencias. La vitrina no cambia.
-- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190), `-e6` (191), `-e7` (192) y `-e8`, cada una sale de la anterior; las ocho en borrador, sin fusionar. Producción no se tocó.
-- **Siguiente:** el propietario revisa las ocho solicitudes y las fusiona en orden. La copia de Cloudflare no cabe en el plan gratuito (3.901 de 3.072 KiB); `main` ya no cabía (3.843). No impide fusionar.
+- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190), `-e6` (191), `-e7` (192) y `-e8`, fusionadas en orden en `main` el 29/12/2026 (`d98c0d96`). Producción no se tocó.
+- **Siguiente:** probar el toque en un celular real. La copia de Cloudflare no cabe en el plan gratuito (3.901 de 3.072 KiB); `main` ya no cabía (3.843).
 
 Detalle, plan y pruebas en `docs/bloques/mantenimiento-2026-12-29-botones-franja.md`.
 

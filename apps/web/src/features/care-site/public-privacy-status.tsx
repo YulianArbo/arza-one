@@ -12,6 +12,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { ReadyFields } from '../../components/ready-fields';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -129,7 +130,15 @@ export function PublicPrivacyStatusLookup(): JSX.Element {
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <FormSummary problems={problems} fields={FIELDS} />
         {lookup.isError ? <FormError error={lookup.error} /> : null}
-        <Fields code={code} email={email} problems={problems} onCode={setCode} onEmail={setEmail} />
+        <ReadyFields>
+          <Fields
+            code={code}
+            email={email}
+            problems={problems}
+            onCode={setCode}
+            onEmail={setEmail}
+          />
+        </ReadyFields>
         <SubmitButton label="Consultar" pendingLabel="Consultando…" pending={lookup.isPending} />
       </form>
       {lookup.data === undefined ? null : <StatusCard status={lookup.data} />}
