@@ -642,9 +642,24 @@ El compilador repite las piezas comunes en unos 130 archivos de pantalla; por es
 | Tipos, ESLint de los archivos cambiados y límites      | En verde                                                                                                                                                                                                                                     |
 | Tamaño comprimido de la web                            | Navegador: de 2.433 a 2.480 KiB (+47), sumando todos los archivos. Servidor: de 3.321 a 3.343 KiB (+22)                                                                                                                                      |
 
+### Tamaño en Cloudflare
+
+Medido el 29/12/2026 en Windows con `wrangler deploy --dry-run`, sin publicar. El límite del plan gratuito, según `docs/runbooks/vista-previa-cloudflare.md` de la rama `deploy/cloudflare`, es de 3 MB (3.072 KiB).
+
+| Copia                             | Comprimido  | Frente al límite    |
+| --------------------------------- | ----------- | ------------------- |
+| 11/12/2026, medición anterior     | 2.908,6 KiB | Cabía               |
+| `main` (`93d5442e`), sin «Franja» | 3.843,1 KiB | Se pasa por 771 KiB |
+| Etapas 1 a 8 (`cafbdfde`)         | 3.901,4 KiB | Se pasa por 829 KiB |
+
+- «Franja» suma 58 KiB; `main` ya no cabía.
+- Unos 600 KiB son de `next/og`, que genera la imagen para compartir (`apps/web/src/app/(public)/opengraph-image.tsx`). Con una imagen fija la web quedaría cerca de 3.300 KiB, todavía por encima.
+- No impide fusionar en `main` ni afecta al servidor propio. Actualizar `deploy/cloudflare` exige antes el plan pagado o reducir la web.
+- La cifra en Cloudflare puede variar un poco: las versiones de algunas dependencias no son idénticas a las de esa rama.
+
 ### Pendientes
 
-- Medir el tamaño exacto en Cloudflare antes de fusionar.
+- Decisión del propietario: la vista previa de Cloudflare no cabe en el plan gratuito. No actualice `deploy/cloudflare` hasta resolverlo.
 - Probar el toque en un celular real.
 - Decisión del propietario: algunos formularios públicos pierden lo escrito si se llenan antes de que termine de cargar la página. Ya pasaba antes de este trabajo.
 - El propietario revisa las ocho solicitudes. Se fusionan en orden, de la 1 a la 8.

@@ -7,7 +7,7 @@
 3. Use `pending`, `done` y `failed`, no solo `disabled`: así se distingue «trabajando» de «deshabilitado».
 4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hacen todas las piezas de `@arza/ui` que se abren encima.
 5. Los colores van en `packages/ui/src/styles/modules.css`; `contrast.test.ts` revisa los pares de cada módulo.
-6. Mida la web en cada etapa: queda poco margen en la copia de Cloudflare.
+6. La copia de Cloudflare ya no cabe en el plan gratuito (3.901 de 3.072 KiB el 29/12/2026; `main` sin «Franja», 3.843). No actualice `deploy/cloudflare` sin decisión del propietario.
 7. Las superficies están en `packages/ui/src/styles/surfaces.css`. `arza-sweep` es el barrido común; un botón dentro del marco pierde `absolute` porque su estilo manda sobre las utilidades.
 8. Piezas para las fichas: `ExpandableList`, `ProgressStrips`, `ProgressPath`, `FactGroups`, `ChangeMark` y `pending` en `SectionTabs`. Hay ejemplos en Sistema de diseño.
 9. Una tabla ancha necesita `scrollLabel`: sin él no se recorre con teclado y axe falla a 390 px.

@@ -12,7 +12,7 @@
 - **Hecho en la etapa 8:** portal del cliente, enlaces de cotización, firma, encuesta y certificado, y los botones de acceso. El portal conserva su encabezado y sus pestañas.
 - **Alcance:** `packages/ui`, `apps/web` y documentación. Sin cambios en API, contratos, permisos, migraciones ni dependencias. La vitrina no cambia.
 - **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190), `-e6` (191), `-e7` (192) y `-e8`, cada una sale de la anterior; las ocho en borrador, sin fusionar. Producción no se tocó.
-- **Siguiente:** el propietario revisa las ocho solicitudes y las fusiona en orden. Antes, medir el tamaño en Cloudflare.
+- **Siguiente:** el propietario revisa las ocho solicitudes y las fusiona en orden. La copia de Cloudflare no cabe en el plan gratuito (3.901 de 3.072 KiB); `main` ya no cabía (3.843). No impide fusionar.
 
 Detalle, plan y pruebas en `docs/bloques/mantenimiento-2026-12-29-botones-franja.md`.
 
