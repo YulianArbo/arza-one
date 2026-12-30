@@ -1,5 +1,9 @@
+'use client';
+
 import { FormField } from '@arza/ui';
 import type { JSX } from 'react';
+
+import { useEarlyText } from '../../lib/hydration/use-early-text';
 
 interface EmailFieldProps {
   readonly value: string;
@@ -16,8 +20,10 @@ export function EmailField({
   showMissing,
   autoComplete,
 }: EmailFieldProps): JSX.Element {
+  const ref = useEarlyText(value, onChange);
   return (
     <FormField
+      ref={ref}
       id="correo"
       label="Correo electrónico"
       type="email"

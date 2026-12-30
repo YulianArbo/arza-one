@@ -1,6 +1,6 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
-import { mockApi } from './support/api-mock';
+import { apiError, mockApi } from './support/api-mock';
 import { expect, test } from './support/fixtures';
 
 // Conexión lenta (29/12/2026): la página se dibuja antes de cargar su lógica. Lo escrito en ese
@@ -66,5 +66,66 @@ for (const { path, field, text, send } of FORMS) {
       form.getByRole('alert').or(form.locator('[aria-invalid=true]')).first(),
     ).toBeVisible();
     await expect(input).toHaveValue(text);
+  });
+}
+
+// El acceso no bloquea sus campos, para no estorbar a los gestores de contraseñas: el formulario
+// recoge lo que ya tengan cuando la página está lista.
+
+/** Llena el campo sin avisarle a la página, como puede hacerlo un gestor de contraseñas. */
+async function autofill(input: Locator, text: string): Promise<void> {
+  await input.evaluate((element, value) => {
+    (element as HTMLInputElement).value = value;
+  }, text);
+}
+
+const EARLY = [
+  { how: 'escrito', fill: (input: Locator, text: string) => input.fill(text) },
+  { how: 'llenado por el navegador', fill: autofill },
+] as const;
+
+/** Lo que se envió a la API en la ruta dada. */
+async function sentTo(page: Page, path: string, send: () => Promise<void>): Promise<unknown> {
+  const sent = page.waitForRequest(
+    (request) => request.method() === 'POST' && new URL(request.url()).pathname === path,
+  );
+  await send();
+  return (await sent).postDataJSON() as unknown;
+}
+
+for (const { how, fill } of EARLY) {
+  test(`iniciar sesión envía lo ${how} antes de cargar`, async ({ page }) => {
+    await mockApi(page, {
+      '/v1/auth/login': {
+        status: 401,
+        body: apiError('INVALID_CREDENTIALS', 'El correo o la contraseña no son correctos.', 'c1'),
+      },
+    });
+    const release = await holdScripts(page);
+    await page.goto('/iniciar-sesion', { waitUntil: 'commit' });
+    const email = page.getByLabel('Correo electrónico');
+    const password = page.getByLabel('Contraseña');
+    await fill(email, 'ana@demo-uno.test');
+    await fill(password, 'una frase propia');
+    release();
+    const body = await sentTo(page, '/v1/auth/login', () =>
+      page.getByRole('button', { name: 'Iniciar sesión' }).click(),
+    );
+    expect(body).toEqual({ email: 'ana@demo-uno.test', password: 'una frase propia' });
+    await expect(email).toHaveValue('ana@demo-uno.test');
+  });
+
+  test(`recuperar contraseña envía lo ${how} antes de cargar`, async ({ page }) => {
+    await mockApi(page, {
+      '/v1/auth/password/forgot': { status: 202, body: { message: 'Revise su correo.' } },
+    });
+    const release = await holdScripts(page);
+    await page.goto('/recuperar-contrasena', { waitUntil: 'commit' });
+    await fill(page.getByLabel('Correo electrónico'), 'ana@demo-uno.test');
+    release();
+    const body = await sentTo(page, '/v1/auth/password/forgot', () =>
+      page.getByRole('button', { name: 'Enviar enlace' }).click(),
+    );
+    expect(body).toEqual({ email: 'ana@demo-uno.test' });
   });
 }

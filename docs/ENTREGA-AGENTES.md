@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
+**Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso: allí `EmailField` y `CurrentPasswordField` recogen lo que ya tengan con `useEarlyText`. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
 
 **Botones «Franja», etapas 1 a 8, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6`, `-e7` y `-e8` (cada una salió de la anterior), fusionadas en `main` el 29/12/2026. Para quien continúe:
 
