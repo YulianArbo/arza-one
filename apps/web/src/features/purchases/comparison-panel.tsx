@@ -6,18 +6,20 @@ import {
   type PurchaseQuote,
   type PurchaseRequest,
 } from '@arza/contracts';
-import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, Card, CardContent, CardHeader, CardTitle, EmptyState } from '@arza/ui';
 import { Scale } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { SupportButton } from '../files/support-button';
 import { NewRecord } from '../finance/ledger-ui';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
-import { REQUEST_STATUS, quotesText } from './labels';
+import { REQUEST_STATUS, REQUEST_TONES, quotesText } from './labels';
 import { PurchaseButton, usePurchaseQuery } from './purchase-ui';
 import { QuoteForm } from './quote-form';
 
@@ -34,7 +36,7 @@ function isQuoting(request: PurchaseRequest): boolean {
 export function ComparisonPanel(): JSX.Element {
   const requests = usePurchaseQuery('/v1/purchase-requests', purchaseRequestListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Cuadro comparativo"
         description="Compare las cotizaciones de cada solicitud aprobada, elija una y emita la orden."
@@ -72,7 +74,7 @@ function ComparisonCard({ request }: { readonly request: PurchaseRequest }): JSX
           {request.code} · {request.description}
         </CardTitle>
         <p className="flex flex-wrap items-center gap-2 text-sm">
-          <Badge>{REQUEST_STATUS[request.status]}</Badge>
+          <Badge tone={REQUEST_TONES[request.status]}>{REQUEST_STATUS[request.status]}</Badge>
           <QuoteCount request={request} />
         </p>
       </CardHeader>
@@ -82,15 +84,18 @@ function ComparisonCard({ request }: { readonly request: PurchaseRequest }): JSX
         ) : (
           <QuoteTable request={request} manage={manage} />
         )}
-        <NewRecord
-          allowed={manage}
-          label="Agregar cotización"
-          title={`Agregar cotización a ${request.code}`}
-          description="Adjunte la cotización del proveedor."
-        >
-          {(close) => <QuoteForm request={request} onDone={close} />}
-        </NewRecord>
-        {manage && request.status === 'quoted' ? <IssueOrder request={request} /> : null}
+        <RowActions>
+          <NewRecord
+            allowed={manage}
+            variant={request.status === 'quoted' ? 'outline' : 'primary'}
+            label="Agregar cotización"
+            title={`Agregar cotización a ${request.code}`}
+            description="Adjunte la cotización del proveedor."
+          >
+            {(close) => <QuoteForm request={request} onDone={close} />}
+          </NewRecord>
+          {manage && request.status === 'quoted' ? <IssueOrder request={request} /> : null}
+        </RowActions>
       </CardContent>
     </Card>
   );
@@ -106,41 +111,78 @@ function QuoteCount({ request }: { readonly request: PurchaseRequest }): JSX.Ele
   );
 }
 
+interface QuoteProps {
+  readonly request: PurchaseRequest;
+  readonly quote: PurchaseQuote;
+  readonly manage: boolean;
+}
+
+const UNVERIFIED = 'Sin conocimiento del tercero vigente';
+
+/** Abrir el soporte y, mientras se compara, elegir o quitar la cotización. */
+function QuoteButtons({ request, quote, manage }: QuoteProps): JSX.Element {
+  return (
+    <RowActions>
+      <SupportButton
+        path={`/v1/purchase-quotes/${quote.id}`}
+        label="Abrir cotización"
+        context={`${quote.supplier.name} · ${request.code}`}
+      />
+      {manage && !quote.selected ? <QuoteActions request={request} quote={quote} /> : null}
+    </RowActions>
+  );
+}
+
+function quoteCells(props: QuoteProps): readonly ReactNode[] {
+  const { quote } = props;
+  return [
+    <div key="proveedor">
+      {quote.supplier.name}
+      {quote.supplier.verified ? null : (
+        <span className="block text-xs text-muted-foreground">{UNVERIFIED}</span>
+      )}
+    </div>,
+    formatPesos(quote.amount),
+    `${String(quote.delivery_days)} días`,
+    quote.selected ? (
+      <Badge key="elegida" tone="success">
+        Elegida
+      </Badge>
+    ) : (
+      'No'
+    ),
+    <QuoteButtons key="acciones" {...props} />,
+  ];
+}
+
+function quoteRow(props: QuoteProps): HrRow {
+  const { quote } = props;
+  return {
+    title: quote.supplier.name,
+    detail: `${formatPesos(quote.amount)} · Entrega: ${String(quote.delivery_days)} días`,
+    status: quote.selected ? <Badge tone="success">Elegida</Badge> : undefined,
+    content: (
+      <>
+        {quote.supplier.verified ? null : <p>{UNVERIFIED}</p>}
+        <QuoteButtons {...props} />
+      </>
+    ),
+  };
+}
+
 function QuoteTable(props: {
   readonly request: PurchaseRequest;
   readonly manage: boolean;
 }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label={`Cotizaciones de ${props.request.code}`}
       headers={['Proveedor', 'Valor', 'Entrega', 'Elegida', '']}
-      caption={`Cotizaciones de ${props.request.code}`}
-    >
-      {props.request.quotes.map((quote) => (
-        <tr key={quote.id}>
-          <td className="p-2">
-            {quote.supplier.name}
-            {quote.supplier.verified ? null : (
-              <span className="block text-xs text-muted-foreground">
-                Sin conocimiento del tercero vigente
-              </span>
-            )}
-          </td>
-          <td className="p-2">{formatPesos(quote.amount)}</td>
-          <td className="p-2">{String(quote.delivery_days)} días</td>
-          <td className="p-2">{quote.selected ? <Badge>Elegida</Badge> : 'No'}</td>
-          <td className="p-2">
-            <SupportButton
-              path={`/v1/purchase-quotes/${quote.id}`}
-              label="Abrir cotización"
-              context={`${quote.supplier.name} · ${props.request.code}`}
-            />
-            {props.manage && !quote.selected ? (
-              <QuoteActions request={props.request} quote={quote} />
-            ) : null}
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={props.request.quotes}
+      keyOf={(quote) => quote.id}
+      cellsOf={(quote) => quoteCells({ ...props, quote })}
+      rowOf={(quote) => quoteRow({ ...props, quote })}
+    />
   );
 }
 
@@ -152,9 +194,10 @@ function QuoteActions(props: {
   const { request, quote } = props;
   const name = `${quote.supplier.name} en ${request.code}`;
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       <PurchaseButton
         label="Elegir"
+        iconFor="Marcar"
         pendingLabel="Eligiendo…"
         ariaLabel={`Elegir la cotización de ${name}`}
         run={(csrfToken) =>
@@ -171,7 +214,7 @@ function QuoteActions(props: {
         ariaLabel={`Quitar la cotización de ${name}`}
         run={(csrfToken) => api.delete(`/v1/purchase-quotes/${quote.id}`, { csrfToken })}
       />
-    </div>
+    </>
   );
 }
 
@@ -180,6 +223,7 @@ function IssueOrder({ request }: { readonly request: PurchaseRequest }): JSX.Ele
   return (
     <PurchaseButton
       label="Emitir orden de compra"
+      variant="primary"
       pendingLabel="Emitiendo…"
       ariaLabel={`Emitir la orden de compra de ${request.code}`}
       run={(csrfToken) =>

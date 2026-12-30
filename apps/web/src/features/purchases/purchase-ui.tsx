@@ -52,8 +52,12 @@ export function usePurchaseOptions(enabled = true): PurchaseOptions | undefined 
 /** Botón de una acción sobre un registro (enviar, aprobar, cerrar), con su error. */
 export function PurchaseButton(props: {
   readonly label: string;
+  /** Verbo del ícono, cuando el texto solo no lo dice («Cerrar» un registro, no una ventana). */
+  readonly iconFor?: string;
   readonly pendingLabel: string;
   readonly ariaLabel: string;
+  /** «primary» para la acción que sigue; las demás quedan secundarias. */
+  readonly variant?: 'primary' | 'outline';
   readonly run: (csrfToken: string) => Promise<unknown>;
 }): JSX.Element {
   const action = usePurchaseAction<undefined>((_args, csrfToken) => props.run(csrfToken));
@@ -62,9 +66,9 @@ export function PurchaseButton(props: {
       <Button
         type="button"
         size="sm"
-        variant="outline"
+        variant={props.variant ?? 'outline'}
         aria-label={props.ariaLabel}
-        action={props.label}
+        action={props.iconFor ?? props.label}
         pending={action.pending}
         failed={action.error !== null}
         disabled={action.pending}
@@ -72,7 +76,7 @@ export function PurchaseButton(props: {
           action.execute(undefined);
         }}
       >
-        {action.pending ? null : <ActionIcon label={props.label} />}
+        {action.pending ? null : <ActionIcon label={props.iconFor ?? props.label} />}
         {action.pending ? props.pendingLabel : props.label}
       </Button>
       {action.error === null ? null : <FormError error={action.error} />}

@@ -1,10 +1,11 @@
 'use client';
 
 import type { AcknowledgementReport } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState } from '@arza/ui';
 import { BookOpenCheck } from 'lucide-react';
 import type { JSX } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError, FormSuccess } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
@@ -75,26 +76,39 @@ function AskAgain({ documentId }: { readonly documentId: string }): JSX.Element 
   );
 }
 
+type Section = AcknowledgementReport['positions'][number];
+type Reader = Section['readers'][number];
+
+function ReadingStatus({ reader }: { readonly reader: Reader }): JSX.Element {
+  return reader.acknowledged_at === null ? (
+    <Badge tone="warning">Pendiente</Badge>
+  ) : (
+    <Badge tone="success">Leído el {formatDateTime(reader.acknowledged_at)}</Badge>
+  );
+}
+
 function ByPosition({ report }: { readonly report: AcknowledgementReport }): JSX.Element | null {
   if (report.positions.length === 0) return null;
+  const rows = report.positions.flatMap(({ position, readers }) =>
+    readers.map((reader) => ({ position, reader })),
+  );
   return (
-    <SimpleTable headers={['Cargo', 'Persona', 'Lectura']}>
-      {report.positions.flatMap((section) =>
-        section.readers.map((reader) => (
-          <TableRow key={`${section.position?.id ?? 'sin-cargo'}-${reader.user.id}`}>
-            <TableCell>{section.position?.name ?? 'Sin cargo'}</TableCell>
-            <TableCell>{reader.user.name}</TableCell>
-            <TableCell>
-              {reader.acknowledged_at === null ? (
-                <Badge tone="warning">Pendiente</Badge>
-              ) : (
-                <Badge tone="success">Leído el {formatDateTime(reader.acknowledged_at)}</Badge>
-              )}
-            </TableCell>
-          </TableRow>
-        )),
-      )}
-    </SimpleTable>
+    <RecordTable
+      label="Lectura por cargo"
+      headers={['Cargo', 'Persona', 'Lectura']}
+      items={rows}
+      keyOf={({ position, reader }) => `${position?.id ?? 'sin-cargo'}-${reader.user.id}`}
+      cellsOf={({ position, reader }) => [
+        position?.name ?? 'Sin cargo',
+        reader.user.name,
+        <ReadingStatus key="lectura" reader={reader} />,
+      ]}
+      rowOf={({ position, reader }) => ({
+        title: reader.user.name,
+        detail: position?.name ?? 'Sin cargo',
+        status: <ReadingStatus reader={reader} />,
+      })}
+    />
   );
 }
 
@@ -110,7 +124,7 @@ function ReadingBody({ report }: { readonly report: AcknowledgementReport }): JS
   }
   const { requested, acknowledged } = report.totals;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <p className="text-sm">
         Versión vigente {report.version.label}: {String(acknowledged)} de {String(requested)}{' '}
         personas confirmaron su lectura.

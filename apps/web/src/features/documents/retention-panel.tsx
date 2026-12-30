@@ -12,6 +12,7 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
+import { FactsCard } from '../crm/crm-facts';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog, idOrNull, optionsOf } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
@@ -42,16 +43,7 @@ function Facts({ retention }: { readonly retention: DocumentRetention }): JSX.El
     ['El plazo corre desde', since(retention)],
     ['Vence', retention.due_on === null ? '—' : formatDate(retention.due_on)],
   ];
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactsCard title="Datos de la retención" facts={facts} />;
 }
 
 function RuleForm(props: {
@@ -103,6 +95,7 @@ function ChangeRule(props: {
     <RecordDialog
       triggerLabel="Cambiar la regla"
       variant="outline"
+      size="md"
       title="Regla de retención del documento"
       description="Una excepción a la regla de su tipo y su proceso. Queda en la auditoría."
     >
@@ -125,7 +118,7 @@ export function RetentionPanel({ document }: { readonly document: Document }): J
   return (
     <QueryState query={retention} loadingLabel="Cargando la retención">
       {(data) => (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-5">
           <Facts retention={data} />
           {data.expired && !disposed ? (
             <p role="status" className="text-sm">

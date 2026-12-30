@@ -18,9 +18,14 @@ export function ListToolbar(props: {
 }
 
 /** Botón que lleva a la ficha desde una fila abierta. */
-export function OpenRecord(props: { readonly href: string; readonly label: string }): JSX.Element {
+export function OpenRecord(props: {
+  readonly href: string;
+  readonly label: string;
+  /** «outline» cuando la fila tiene otra acción principal. */
+  readonly variant?: 'primary' | 'outline';
+}): JSX.Element {
   return (
-    <Button asChild size="sm">
+    <Button asChild size="sm" variant={props.variant ?? 'primary'}>
       <Link href={props.href}>{props.label}</Link>
     </Button>
   );

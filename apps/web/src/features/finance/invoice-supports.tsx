@@ -43,9 +43,12 @@ function SupportList({ invoice }: { readonly invoice: InvoiceSummary }): JSX.Ele
   return (
     <QueryState query={detail} loadingLabel="Cargando los soportes">
       {({ data }) => (
-        <ul className="divide-y rounded-md border">
+        <ul className="divide-y rounded-xl border">
           {supportsOf(data).map((support) => (
-            <li key={support.path} className="flex items-center justify-between gap-3 p-3">
+            <li
+              key={support.path}
+              className="flex flex-wrap items-center justify-between gap-3 p-3"
+            >
               <span>{support.text}</span>
               <SupportButton path={support.path} context={support.text} />
             </li>

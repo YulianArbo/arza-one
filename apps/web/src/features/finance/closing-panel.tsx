@@ -7,14 +7,16 @@ import {
   type ExportBatch,
   type FinancePeriod,
 } from '@arza/contracts';
-import { Badge, Card, CardContent, CardHeader, CardTitle, SimpleTable } from '@arza/ui';
-import type { JSX } from 'react';
+import { Badge, Card, CardContent, CardHeader, CardTitle, FactList } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable, plainRow } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import { ActionButton, LEDGER_KEY, monthLabel, useLedgerQuery } from './ledger-ui';
@@ -27,7 +29,7 @@ export function ClosingPanel(): JSX.Element {
   const periods = useLedgerQuery('/v1/finance/periods', financePeriodListResponseSchema);
   const { can } = usePermissions();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Cierre y exportación contable"
         description="Cierre los meses terminados y entregue al Contador el archivo del mes. El CSV para el software contable está pendiente de validar."
@@ -74,22 +76,46 @@ function FinanceReportsCard(): JSX.Element {
   );
 }
 
+function PeriodStatus({ period }: { readonly period: FinancePeriod }): JSX.Element {
+  const closed = period.status === 'closed';
+  return <Badge tone={closed ? 'neutral' : 'info'}>{closed ? 'Cerrado' : 'Abierto'}</Badge>;
+}
+
+function periodCells(period: FinancePeriod): readonly ReactNode[] {
+  return [
+    <span key="mes" className="font-medium">
+      {monthLabel(period.period)}
+    </span>,
+    <PeriodStatus key="estado" period={period} />,
+    period.pending_expenses,
+    <PeriodActions key="acciones" period={period} />,
+  ];
+}
+
+function periodRow(period: FinancePeriod): HrRow {
+  return {
+    title: monthLabel(period.period),
+    status: <PeriodStatus period={period} />,
+    mark: period.status,
+    content: (
+      <>
+        <FactList facts={[{ label: 'Gastos sin decidir', value: period.pending_expenses }]} />
+        <PeriodActions period={period} />
+      </>
+    ),
+  };
+}
+
 function PeriodTable({ periods }: { readonly periods: readonly FinancePeriod[] }): JSX.Element {
   return (
-    <SimpleTable headers={['Mes', 'Estado', 'Gastos sin decidir', '']} caption="Meses contables">
-      {periods.map((period) => (
-        <tr key={period.period}>
-          <td className="p-2 font-medium">{monthLabel(period.period)}</td>
-          <td className="p-2">
-            <Badge>{period.status === 'closed' ? 'Cerrado' : 'Abierto'}</Badge>
-          </td>
-          <td className="p-2">{period.pending_expenses}</td>
-          <td className="p-2">
-            <PeriodActions period={period} />
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Meses contables"
+      headers={['Mes', 'Estado', 'Gastos sin decidir', '']}
+      items={periods}
+      keyOf={(period) => period.period}
+      cellsOf={periodCells}
+      rowOf={periodRow}
+    />
   );
 }
 
@@ -98,10 +124,11 @@ function PeriodActions({ period }: { readonly period: FinancePeriod }): JSX.Elem
   const { can } = usePermissions();
   const kind = period.status === 'closed' ? 'definitivo' : 'preliminar';
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {period.closable && can('finance.period.close') ? (
         <ActionButton
           label="Cerrar mes"
+          variant="primary"
           pendingLabel="Cerrando…"
           ariaLabel={`Cerrar mes ${monthLabel(period.period)}`}
           run={(csrfToken) =>
@@ -118,59 +145,60 @@ function PeriodActions({ period }: { readonly period: FinancePeriod }): JSX.Elem
         csv={(month) => ({ path: '/v1/finance/exports/accounting', body: { period: month } })}
         invalidate={[LEDGER_KEY]}
       />
-    </div>
+    </RowActions>
   );
 }
 
 function BatchList(): JSX.Element {
   const batches = useLedgerQuery('/v1/finance/exports', exportBatchListResponseSchema);
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Archivos exportados</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <QueryState query={batches} loadingLabel="Cargando archivos">
-          {(result) =>
-            result.data.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aún no se ha exportado ningún mes.</p>
-            ) : (
-              <BatchTable batches={result.data} />
-            )
-          }
-        </QueryState>
-      </CardContent>
-    </Card>
+    <HrBlock id="archivos-exportados" title="Archivos exportados">
+      <QueryState query={batches} loadingLabel="Cargando archivos">
+        {(result) =>
+          result.data.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Aún no se ha exportado ningún mes.</p>
+          ) : (
+            <BatchTable batches={result.data} />
+          )
+        }
+      </QueryState>
+    </HrBlock>
   );
+}
+
+const BATCH_HEADERS = [
+  'Mes',
+  'Tipo',
+  'Movimientos',
+  'Facturas',
+  'Recaudos',
+  'Gastos',
+  'Caja menor',
+  'Exportado',
+];
+
+function batchCells(batch: ExportBatch): readonly ReactNode[] {
+  return [
+    monthLabel(batch.period),
+    batch.kind === 'definitive' ? 'Definitivo' : 'Preliminar',
+    batch.row_count,
+    formatPesos(batch.totals.invoice),
+    formatPesos(batch.totals.payment),
+    formatPesos(batch.totals.expense),
+    formatPesos(batch.totals.petty_cash),
+    formatDateTime(batch.exported_at),
+  ];
 }
 
 function BatchTable({ batches }: { readonly batches: readonly ExportBatch[] }): JSX.Element {
   return (
-    <SimpleTable
-      headers={[
-        'Mes',
-        'Tipo',
-        'Movimientos',
-        'Facturas',
-        'Recaudos',
-        'Gastos',
-        'Caja menor',
-        'Exportado',
-      ]}
-      caption="Lotes exportados con sus totales"
-    >
-      {batches.map((batch) => (
-        <tr key={batch.id}>
-          <td className="p-2">{monthLabel(batch.period)}</td>
-          <td className="p-2">{batch.kind === 'definitive' ? 'Definitivo' : 'Preliminar'}</td>
-          <td className="p-2">{batch.row_count}</td>
-          <td className="p-2">{formatPesos(batch.totals.invoice)}</td>
-          <td className="p-2">{formatPesos(batch.totals.payment)}</td>
-          <td className="p-2">{formatPesos(batch.totals.expense)}</td>
-          <td className="p-2">{formatPesos(batch.totals.petty_cash)}</td>
-          <td className="p-2">{formatDateTime(batch.exported_at)}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Lotes exportados con sus totales"
+      headers={BATCH_HEADERS}
+      items={batches}
+      keyOf={(batch) => batch.id}
+      cellsOf={batchCells}
+      rowOf={(batch) => plainRow(BATCH_HEADERS, batchCells(batch))}
+    />
   );
 }

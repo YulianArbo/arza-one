@@ -14,6 +14,7 @@ import {
   serveForms,
   templateOf,
 } from '../../test-support/form-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { TemplateDetail } from './template-detail';
 import { TemplateList } from './template-list';
@@ -54,12 +55,15 @@ describe('lista de formatos', () => {
         <TemplateList />
       </Screen>,
     );
-    expect(await screen.findAllByRole('link', { name: 'FT-COM-002' })).toHaveLength(2);
+    await openRow('Solicitud de Acción');
+    expect(screen.getByText('Lo llena la plataforma')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Diligenciar' })).toBeNull();
+    await openRow('Versión 1 ·');
+    expect(screen.getByRole('link', { name: 'Abrir el formato' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Diligenciar' })).toHaveAttribute(
       'href',
       `/app/documentos/registros/nuevo?formato=${TEMPLATE_ID}`,
     );
-    expect(screen.getByText('Lo llena la plataforma')).toBeVisible();
     expect(screen.queryByText('FT-SGC-002')).toBeNull();
     await userEvent.click(screen.getByLabelText('Ver también las versiones retiradas'));
     expect(screen.getByText('FT-SGC-002')).toBeVisible();

@@ -5,22 +5,17 @@ import {
   CHANGE_REQUEST_STATUSES,
   type ChangeRequest,
 } from '@arza/contracts';
-import {
-  Badge,
-  buttonVariants,
-  EmptyState,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, buttonVariants, EmptyState, FactList, SelectField } from '@arza/ui';
 import { FilePen } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { NEW_REQUEST_PATH, REQUEST_STATUS_TONES, requestPath } from './labels';
 import { useChangeRequests } from './sgc-queries';
@@ -33,32 +28,35 @@ const STATUS_OPTIONS = [
   ...Object.entries(CHANGE_REQUEST_STATUSES).map(([value, label]) => ({ value, label })),
 ];
 
-function RequestRow({ request }: { readonly request: ChangeRequest }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell className="font-medium">
-        <Link href={requestPath(request.id)} className="text-primary hover:underline">
-          {request.code}
-        </Link>
-      </TableCell>
-      <TableCell>{CHANGE_REQUEST_ACTIONS[request.action]}</TableCell>
-      <TableCell>
-        <p>{request.document?.code ?? request.title}</p>
-        {request.document === null ? null : (
-          <p className="text-xs text-muted-foreground">{request.document.title}</p>
-        )}
-      </TableCell>
-      <TableCell>
-        <Badge tone={REQUEST_STATUS_TONES[request.status]}>
-          {CHANGE_REQUEST_STATUSES[request.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <p>{request.requested_by?.name ?? '—'}</p>
-        <p className="text-xs text-muted-foreground">{formatDateTime(request.requested_at)}</p>
-      </TableCell>
-    </TableRow>
-  );
+function requestRow(request: ChangeRequest): HrRow {
+  const action = CHANGE_REQUEST_ACTIONS[request.action];
+  const { document } = request;
+  return {
+    code: request.code,
+    title: document?.title ?? request.title,
+    detail: document === null ? action : `${action} · ${document.code}`,
+    status: (
+      <Badge tone={REQUEST_STATUS_TONES[request.status]}>
+        {CHANGE_REQUEST_STATUSES[request.status]}
+      </Badge>
+    ),
+    mark: request.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            {
+              label: 'Pidió',
+              value: `${request.requested_by?.name ?? '—'} · ${formatDateTime(request.requested_at)}`,
+            },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={requestPath(request.id)} label="Abrir la solicitud" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function Requests({ requests }: { readonly requests: readonly ChangeRequest[] }): JSX.Element {
@@ -72,11 +70,13 @@ function Requests({ requests }: { readonly requests: readonly ChangeRequest[] })
     );
   }
   return (
-    <SimpleTable headers={['Código', 'Acción', 'Documento', 'Estado', 'Pidió']}>
-      {requests.map((request) => (
-        <RequestRow key={request.id} request={request} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Solicitudes"
+      items={requests}
+      empty=""
+      keyOf={(request) => request.id}
+      rowOf={requestRow}
+    />
   );
 }
 
@@ -84,6 +84,7 @@ function NewRequestLink(): JSX.Element | null {
   if (!usePermissions().can('doc.change_request.create')) return null;
   return (
     <Link href={NEW_REQUEST_PATH} className={buttonVariants()}>
+      <ActionIcon label="Nueva solicitud" />
       Nueva solicitud
     </Link>
   );
@@ -93,13 +94,12 @@ export function ChangeRequestList(): JSX.Element {
   const [status, setStatus] = useState('');
   const requests = useChangeRequests({ status });
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Solicitudes de Acción Documental"
         description="Para crear, modificar o eliminar un documento del SGC (FT-SGC-001). Calidad las analiza y decide; quien la pide no la decide."
-        action={<NewRequestLink />}
       />
-      <div className="max-w-xs">
+      <ListToolbar action={<NewRequestLink />}>
         <SelectField
           id="solicitudes-estado"
           label="Estado"
@@ -110,7 +110,7 @@ export function ChangeRequestList(): JSX.Element {
             setStatus(event.target.value);
           }}
         />
-      </div>
+      </ListToolbar>
       <QueryState query={requests} loadingLabel="Cargando las solicitudes">
         {(data) => <Requests requests={data.data} />}
       </QueryState>

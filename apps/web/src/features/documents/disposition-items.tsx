@@ -6,13 +6,14 @@ import {
   type DispositionItem,
   type DispositionProposalDetail,
 } from '@arza/contracts';
-import { Badge, Button, TableCell, TableRow } from '@arza/ui';
-import Link from 'next/link';
+import { Badge, Button, FactList } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
 import { DOCUMENT_STATUS_LABELS, documentPath } from './labels';
@@ -106,39 +107,33 @@ function documentStatus(status: string): string {
   return parsed.success ? DOCUMENT_STATUS_LABELS[parsed.data] : status;
 }
 
-export function ItemRow(props: {
-  readonly proposal: DispositionProposalDetail;
-  readonly item: DispositionItem;
-}): JSX.Element {
-  const { item } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={documentPath(item.document.id)}
-          className="font-medium text-primary hover:underline"
-        >
-          {item.document.code}
-        </Link>
-        <p className="text-xs text-muted-foreground">
-          {item.document.title} · {documentStatus(item.document.status)}
-        </p>
-      </TableCell>
-      <TableCell>
-        {item.rule.code} · {item.rule.name}
-      </TableCell>
-      <TableCell>{formatDate(item.due_on)}</TableCell>
-      <TableCell>
-        <Badge tone={item.action === 'destroy' ? 'warning' : 'info'}>
-          {DISPOSITION_ACTIONS[item.action]}
-        </Badge>
-        {item.keep_reason === null ? null : (
-          <p className="text-xs text-muted-foreground">«{item.keep_reason}»</p>
-        )}
-      </TableCell>
-      <TableCell>
-        <ItemDecision proposal={props.proposal} item={item} />
-      </TableCell>
-    </TableRow>
-  );
+export function itemRow(proposal: DispositionProposalDetail, item: DispositionItem): HrRow {
+  const { document, rule } = item;
+  return {
+    code: document.code,
+    title: document.title,
+    detail: `${documentStatus(document.status)} · Venció el ${formatDate(item.due_on)}`,
+    status: (
+      <Badge tone={item.action === 'destroy' ? 'warning' : 'info'}>
+        {DISPOSITION_ACTIONS[item.action]}
+      </Badge>
+    ),
+    mark: item.action,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Serie', value: `${rule.code} · ${rule.name}` },
+            ...(item.keep_reason === null
+              ? []
+              : [{ label: 'Por qué se conserva', value: `«${item.keep_reason}»` }]),
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={documentPath(document.id)} label="Abrir el documento" />
+          <ItemDecision proposal={proposal} item={item} />
+        </RowActions>
+      </>
+    ),
+  };
 }

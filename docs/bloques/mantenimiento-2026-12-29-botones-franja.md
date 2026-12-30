@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 5 construidas; las etapas 6 a 8 esperan el visto bueno de la anterior.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 6 construidas; las etapas 7 y 8 esperan el visto bueno de la anterior.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -458,3 +458,70 @@ Después de la corrida completa hubo dos ajustes: el ancho de una etiqueta en En
 - Probar el toque en un celular real y el arrastre del tablero en Safari.
 - Decidir si se corrige, en una tarea aparte, que los formularios públicos pierdan lo escrito antes de terminar la carga.
 - El propietario revisa y aprueba la etapa 5 para seguir con la 6.
+
+## Etapa 6: qué se hizo
+
+**Compras y Activos**
+
+- **Compras:** el recorrido se conserva. Solicitudes, órdenes, recepciones, proveedores y viajes son tabla en computador y filas en celular.
+- **Cuadro comparativo y legalización de viajes:** igual, dentro de su tarjeta o ventana.
+- **Activos:** inventario, mantenimientos y las dos tablas del historial, igual.
+
+**Finanzas**
+
+- **Facturas y presupuestos:** filas que se abren. Las partidas y la ejecución del presupuesto siguen como tabla en computador.
+- **Gastos, caja menor, conciliaciones, certificaciones y cierre:** tabla en computador y filas en celular.
+- **Parámetros tributarios:** filas por grupo, con «Por autorizar» a la vista. El historial es tabla en computador.
+- «Exportar a Excel» bajó del encabezado y quedó junto a la acción principal.
+
+**Documentos, formatos y archivos**
+
+- **Explorador:** las carpetas siguen en su lugar y los documentos son filas.
+- **Ficha del documento:** estado en el encabezado, acciones y las mismas cinco pestañas. Cada versión muestra su recorrido Borrador → En revisión → Aprobada → Vigente, porque es la versión la que avanza, no el documento.
+- **Solicitudes de acción documental y disposición final:** filas, y ficha con recorrido, acciones y datos.
+- **Listado Maestro, tabla de retención y lectura por cargo:** tabla en computador y filas en celular.
+- **Formatos, registros y plantillas de salida:** filas. Las fichas de formato y registro tienen recorrido y una tarjeta por sección.
+- **Archivos, adjuntos y comentarios:** filas o tarjeta. El motivo de un rechazo del antivirus se lee sin abrir la fila.
+
+Rechazada, anulada, obsoleta y retirado no llenan franjas: los dicen el texto y el color.
+
+En cada pantalla o fila queda una acción principal (D4). Ningún formulario cambió de campos, obligatorios, ayudas, validaciones ni envío.
+
+**Tres cambios que conviene conocer**
+
+- El cuerpo de una plantilla de salida se consulta al abrir su fila, no al entrar a la lista. Es la misma consulta.
+- La huella SHA-256 de un archivo, la serie de un documento por eliminar y el motivo por el que se conserva se ven al abrir la fila.
+- «Subir archivo», «Adjuntar» y «Comentar» mostraban un instante el chulo verde de «listo» sin haber enviado nada. Ahora solo se ven deshabilitados hasta que haya algo por enviar.
+
+### Cómo probarla
+
+1. En Compras, abra una solicitud aprobada y pulse «Ir al cuadro comparativo». Elija una cotización y emita la orden.
+2. En Activos, pulse «Ver historial» de uno. Repita en el celular.
+3. En Finanzas › Facturas, abra una fila: la acción principal debe ser la que sigue según el estado.
+4. En Presupuesto, abra un año y pulse «Ver». Agregue una línea.
+5. En Documentos, elija una carpeta, abra un documento y entre a Versiones.
+6. En Formatos, pulse «Diligenciar», guarde el borrador y envíelo: la franja debe avanzar.
+7. En Archivos, suba uno y descárguelo.
+8. Repita en el celular y en modo oscuro.
+
+### Verificación
+
+| Qué                                                  | Resultado                                                                                                                                                  |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas en navegador (Chromium)                      | 564 casos: 563 pasaron en la corrida completa. La restante, de la portada pública, pasó al repetirla sola                                                  |
+| WebKit (el motor de Safari), los módulos de la etapa | 98 de 98                                                                                                                                                   |
+| Movimiento normal                                    | 142 de 144 en Chromium. Las otras 2, Órdenes y Recepciones en claro, midieron el contraste con la entrada a medio camino; pasaron al repetirlas (12 de 12) |
+| Accesibilidad (axe) y ancho                          | Sin violaciones a 1440 y a 390 px, claro y oscuro, con una fila abierta. Sin desborde a 390 px                                                             |
+| Tablas en celular                                    | Prueba nueva: 14 tablas conservan sus datos y sus botones como filas                                                                                       |
+| Pruebas de la web                                    | 1.396 en verde; ramas 85,53 % (mínimo 85 %)                                                                                                                |
+| Tipos, ESLint de los archivos cambiados y límites    | En verde. Formato y código sin uso solo señalan archivos locales del propietario                                                                           |
+| Tamaño comprimido de la web                          | Navegador: de 2.089 a 2.144 KiB (+55). Servidor: de 3.295 a 3.302 KiB (+7)                                                                                 |
+
+Después de la corrida completa solo cambió el apoyo de las pruebas a 390 px: ahora espera a que la tabla pase a filas. La corrida con movimiento normal ya lo usó; la de WebKit fue anterior.
+
+### Pendientes
+
+- El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
+- Probar el toque en un celular real.
+- El editor de plantillas de aviso muestra el mismo chulo verde al entrar. Es de Avisos y se corrige en la etapa 7.
+- El propietario revisa y aprueba la etapa 6 para seguir con la 7.

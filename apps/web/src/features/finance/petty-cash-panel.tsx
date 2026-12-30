@@ -8,18 +8,20 @@ import {
   type PettyCashMovement,
   type PettyCashResponse,
 } from '@arza/contracts';
-import { EmptyState, SimpleTable, StatCard } from '@arza/ui';
+import { EmptyState, FactList, StatCard } from '@arza/ui';
 import { Wallet } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import {
@@ -56,20 +58,22 @@ export function PettyCashPanel(): JSX.Element {
   const ledger = useLedgerQuery('/v1/finance/petty-cash', pettyCashResponseSchema);
   const { can } = usePermissions();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Caja menor"
         description="Fondo, vales y reembolsos con el saldo de cada movimiento."
-        action={<ReportExport report="petty_cash" />}
       />
-      <NewRecord
-        allowed={can('finance.petty_cash.manage')}
-        label="Registrar movimiento"
-        title="Movimiento de caja menor"
-        description="Un vale lleva centro de costo y rubro."
-      >
-        {(close) => <MovementForm onDone={close} />}
-      </NewRecord>
+      <RowActions>
+        <NewRecord
+          allowed={can('finance.petty_cash.manage')}
+          label="Registrar movimiento"
+          title="Movimiento de caja menor"
+          description="Un vale lleva centro de costo y rubro."
+        >
+          {(close) => <MovementForm onDone={close} />}
+        </NewRecord>
+        <ReportExport report="petty_cash" />
+      </RowActions>
       <QueryState query={ledger} loadingLabel="Cargando la caja menor">
         {(result) => <CashSummary data={result.data} />}
       </QueryState>
@@ -80,7 +84,7 @@ export function PettyCashPanel(): JSX.Element {
 function CashSummary({ data }: { readonly data: PettyCashResponse['data'] }): JSX.Element {
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <StatCard label="Saldo" value={formatPesos(data.balance)} />
         <StatCard label="Fondo" value={data.fund === null ? 'Sin abrir' : formatPesos(data.fund)} />
       </div>
@@ -97,34 +101,62 @@ function CashSummary({ data }: { readonly data: PettyCashResponse['data'] }): JS
   );
 }
 
+function chargedTo(row: PettyCashMovement): string | null {
+  if (row.cost_center === null) return null;
+  return `${row.cost_center.code} · ${row.category?.label ?? ''}`;
+}
+
+function movementCells(row: PettyCashMovement): readonly ReactNode[] {
+  const charged = chargedTo(row);
+  return [
+    <span key="codigo" className="font-medium">
+      {row.code}
+    </span>,
+    formatDate(row.movement_date),
+    TYPES[row.type],
+    <div key="concepto">
+      {row.concept}
+      {charged === null ? null : (
+        <span className="block text-xs text-muted-foreground">{charged}</span>
+      )}
+    </div>,
+    formatPesos(row.amount),
+    formatPesos(row.balance),
+  ];
+}
+
+function movementRow(row: PettyCashMovement): HrRow {
+  const charged = chargedTo(row);
+  return {
+    code: row.code,
+    title: row.concept,
+    detail: `${TYPES[row.type]} · ${formatPesos(row.amount)}`,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Fecha', value: formatDate(row.movement_date) },
+          { label: 'Saldo', value: formatPesos(row.balance) },
+          ...(charged === null ? [] : [{ label: 'Centro de costo y rubro', value: charged }]),
+        ]}
+      />
+    ),
+  };
+}
+
 function MovementTable({
   movements,
 }: {
   readonly movements: readonly PettyCashMovement[];
 }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Movimientos de la caja menor"
       headers={['Código', 'Fecha', 'Tipo', 'Concepto', 'Valor', 'Saldo']}
-      caption="Movimientos de la caja menor"
-    >
-      {movements.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2 font-medium">{row.code}</td>
-          <td className="p-2">{formatDate(row.movement_date)}</td>
-          <td className="p-2">{TYPES[row.type]}</td>
-          <td className="p-2">
-            {row.concept}
-            {row.cost_center === null ? null : (
-              <span className="block text-xs text-muted-foreground">
-                {row.cost_center.code} · {row.category?.label ?? ''}
-              </span>
-            )}
-          </td>
-          <td className="p-2">{formatPesos(row.amount)}</td>
-          <td className="p-2">{formatPesos(row.balance)}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={movements}
+      keyOf={(row) => row.id}
+      cellsOf={movementCells}
+      rowOf={movementRow}
+    />
   );
 }
 

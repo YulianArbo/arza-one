@@ -1,15 +1,18 @@
 'use client';
 
 import { RETENTION_DISPOSITIONS, type RetentionRule } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, buttonVariants, EmptyState, FactList } from '@arza/ui';
 import { Archive } from 'lucide-react';
 import Link from 'next/link';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { ActiveBadge, RecordDialog } from '../organization/record-dialog';
 import { DISPOSITIONS_PATH, documentPath, retentionYears } from './labels';
 import {
@@ -38,7 +41,7 @@ function RuleActions(props: {
   const { rule } = props;
   const toggle = rule.is_active ? 'Desactivar' : 'Activar';
   return (
-    <>
+    <RowActions>
       <RecordDialog
         triggerLabel="Editar"
         triggerAriaLabel={`Editar ${rule.code}`}
@@ -63,37 +66,57 @@ function RuleActions(props: {
           props.onToggle(rule);
         }}
       />
-    </>
+    </RowActions>
   );
 }
 
-function RuleRow(props: {
-  readonly rule: RetentionRule;
-  readonly onToggle: (rule: RetentionRule) => void;
-}): JSX.Element {
-  const { rule } = props;
+type Toggle = (rule: RetentionRule) => void;
+
+function DispositionBadge({ rule }: { readonly rule: RetentionRule }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell className="font-medium">{rule.code}</TableCell>
-      <TableCell>
-        <p>{rule.name}</p>
-        <p className="text-xs text-muted-foreground">{target(rule)}</p>
-      </TableCell>
-      <TableCell>{retentionYears(rule.active_years, rule.archive_years)}</TableCell>
-      <TableCell>
-        <Badge tone={rule.disposition === 'destroy' ? 'warning' : 'info'}>
-          {RETENTION_DISPOSITIONS[rule.disposition]}
-        </Badge>
-      </TableCell>
-      <TableCell>{rule.documents}</TableCell>
-      <TableCell>
-        <ActiveBadge active={rule.is_active} />
-      </TableCell>
-      <TableCell className="flex gap-2">
-        <RuleActions rule={rule} onToggle={props.onToggle} />
-      </TableCell>
-    </TableRow>
+    <Badge tone={rule.disposition === 'destroy' ? 'warning' : 'info'}>
+      {RETENTION_DISPOSITIONS[rule.disposition]}
+    </Badge>
   );
+}
+
+function ruleCells(rule: RetentionRule, onToggle: Toggle): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="font-medium">
+      {rule.code}
+    </span>,
+    <div key="serie">
+      <p>{rule.name}</p>
+      <p className="text-xs text-muted-foreground">{target(rule)}</p>
+    </div>,
+    retentionYears(rule.active_years, rule.archive_years),
+    <DispositionBadge key="al-vencer" rule={rule} />,
+    rule.documents,
+    <ActiveBadge key="estado" active={rule.is_active} />,
+    <RuleActions key="acciones" rule={rule} onToggle={onToggle} />,
+  ];
+}
+
+function ruleRow(rule: RetentionRule, onToggle: Toggle): HrRow {
+  return {
+    code: rule.code,
+    title: rule.name,
+    detail: target(rule),
+    status: <ActiveBadge active={rule.is_active} />,
+    mark: String(rule.is_active),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Conservación', value: retentionYears(rule.active_years, rule.archive_years) },
+            { label: 'Al vencer', value: RETENTION_DISPOSITIONS[rule.disposition] },
+            { label: 'Documentos', value: rule.documents },
+          ]}
+        />
+        <RuleActions rule={rule} onToggle={onToggle} />
+      </>
+    ),
+  };
 }
 
 function Rules(props: {
@@ -110,7 +133,8 @@ function Rules(props: {
     );
   }
   return (
-    <SimpleTable
+    <RecordTable
+      label="Tabla de retención"
       headers={[
         'Código',
         'Serie y a qué se aplica',
@@ -120,11 +144,11 @@ function Rules(props: {
         'Estado',
         '',
       ]}
-    >
-      {props.rules.map((rule) => (
-        <RuleRow key={rule.id} rule={rule} onToggle={props.onToggle} />
-      ))}
-    </SimpleTable>
+      items={props.rules}
+      keyOf={(rule) => rule.id}
+      cellsOf={(rule) => ruleCells(rule, props.onToggle)}
+      rowOf={(rule) => ruleRow(rule, props.onToggle)}
+    />
   );
 }
 
@@ -158,7 +182,7 @@ function Unassigned({ total }: { readonly total: number }): JSX.Element {
     );
   }
   return (
-    <details className="rounded-md border p-3 text-sm">
+    <details className="rounded-xl border bg-card p-4 text-sm">
       <summary className="cursor-pointer font-medium">
         {total === 1 ? 'Un documento no tiene' : `${String(total)} documentos no tienen`} regla de
         retención
@@ -172,30 +196,29 @@ export function RetentionRules(): JSX.Element {
   const rules = useRetentionRules();
   const toggle = useToggleRetentionRule();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Tabla de retención"
         description="RE-SGC-005: cuánto tiempo se conserva cada serie de documentos y qué pasa al vencer. Cada documento toma la regla de su tipo y su proceso; la más específica gana."
-        action={
-          <div className="flex flex-wrap gap-2">
-            <Link href={DISPOSITIONS_PATH} className="text-sm text-primary hover:underline">
-              Ver la disposición final
-            </Link>
-            <RecordDialog
-              triggerLabel="Agregar una regla"
-              title="Agregar una regla de retención"
-              description="Elija el tipo de documento, el proceso o los dos."
-            >
-              {(close) => <RuleForm rule={null} onSaved={close} />}
-            </RecordDialog>
-          </div>
-        }
       />
+      <RowActions>
+        <RecordDialog
+          triggerLabel="Agregar una regla"
+          title="Agregar una regla de retención"
+          description="Elija el tipo de documento, el proceso o los dos."
+        >
+          {(close) => <RuleForm rule={null} onSaved={close} />}
+        </RecordDialog>
+        <Link href={DISPOSITIONS_PATH} className={buttonVariants({ variant: 'outline' })}>
+          <ActionIcon label="Ver la disposición final" />
+          Ver la disposición final
+        </Link>
+      </RowActions>
       {toggle.error === null ? null : <FormError error={toggle.error} />}
       {toggle.dialog}
       <QueryState query={rules} loadingLabel="Cargando la tabla de retención">
         {(data) => (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             <Unassigned total={data.unassigned_documents} />
             <Rules rules={data.data} onToggle={toggle.execute} />
           </div>

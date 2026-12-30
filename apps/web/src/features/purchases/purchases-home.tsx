@@ -10,6 +10,7 @@ import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
 import { RequirePermission, usePermissions } from '../session/permissions';
 import { purchaseJourney, stageToHighlight, type JourneyStage } from './purchase-journey';
@@ -60,6 +61,7 @@ function StageCard({ stage }: { readonly stage: JourneyStage }): JSX.Element {
         href={stage.href}
         className={buttonVariants({ variant: 'outline', className: 'self-start' })}
       >
+        <ActionIcon label="Abrir" />
         Abrir {stage.caption.toLowerCase()}
       </Link>
     </HighlightCard>
@@ -110,7 +112,7 @@ export function PurchasesHome(): JSX.Element {
   const { can } = usePermissions();
   return (
     <RequirePermission anyOf={PURCHASE_HOME_PERMISSIONS}>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5">
         <PageHeader
           title="Compras"
           description="Ubique cada compra en el recorrido desde la solicitud hasta la recepción."

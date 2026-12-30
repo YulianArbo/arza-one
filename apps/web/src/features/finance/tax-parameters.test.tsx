@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import { SESSION, json, mockApi, noContent, renderWithApi } from '../../test-support/fake-api';
 import { permissionsOf } from '../../test-support/party-fixtures';
@@ -123,6 +124,7 @@ describe('consulta', () => {
     show([VAT, wage()]);
     expect(await screen.findByText(/Hoy: 19 %, desde el 01\/01\/2026/u)).toBeVisible();
     expect(screen.getByText('Sin valor vigente hoy')).toBeVisible();
+    await openRow('IVA general');
     await userEvent.click(screen.getByRole('button', { name: 'Historial de IVA general' }));
     expect(await screen.findByRole('table')).toHaveTextContent('Sigue vigente');
     await userEvent.keyboard('{Escape}');
@@ -159,6 +161,7 @@ describe('autorización', () => {
   it('otra persona autoriza el valor o lo rechaza con un motivo', async () => {
     const sent = show([wage()]);
     const name = 'Salario mínimo desde el 01/01/2027';
+    await openRow('Salario mínimo');
     await userEvent.click(await screen.findByRole('button', { name: `Rechazar ${name}` }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Rechazar valor' }));
@@ -170,12 +173,14 @@ describe('autorización', () => {
 
   it('quien lo cargó no lo autoriza', async () => {
     show([wage({ mine: true })]);
+    await openRow('Salario mínimo');
     expect(await screen.findByText('Lo autoriza otra persona')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Autorizar/u })).toBeNull();
   });
 
   it('uno por confirmar se corrige antes de autorizarlo', async () => {
     const sent = show([wage({ tentative: true })]);
+    await openRow('Salario mínimo');
     expect(await screen.findByText('Por confirmar')).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Autorizar/u })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: /^Corregir Salario mínimo/u }));

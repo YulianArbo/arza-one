@@ -13,6 +13,7 @@ import {
   serveDocuments,
 } from '../../test-support/doc-fixtures';
 import { apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { DocumentExplorer } from './document-explorer';
 import { DocumentForm } from './document-form';
@@ -51,7 +52,8 @@ describe('explorador de expedientes', () => {
     renderExplorer();
     const tree = await screen.findByRole('navigation', { name: 'Carpetas y expedientes' });
     expect(within(tree).getByRole('button', { name: /Gestión de la Calidad/ })).toBeVisible();
-    expect(await screen.findByRole('link', { name: 'PR-SGC-001' })).toBeVisible();
+    await openRow('PR-SGC-001');
+    expect(screen.getByRole('link', { name: 'Abrir el documento' })).toBeVisible();
     expect(screen.getByText('Vigente')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nuevo documento' })).toBeVisible();
   });

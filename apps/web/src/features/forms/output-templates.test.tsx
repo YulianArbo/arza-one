@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
 import { DESIGNER, OUTPUT_ID, outputOf, serveForms } from '../../test-support/form-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { OutputTemplatesPanel } from './output-templates';
 
@@ -83,6 +84,7 @@ describe('plantillas de salida', () => {
       [`GET /v1/output-templates/${OUTPUT_ID}/preview`]: () => json({ html: '<p>[codigo]</p>' }),
     });
     renderPanel();
+    await openRow('FT-SGC-001');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Editar FT-SGC-001 versión 1' }),
     );
@@ -119,6 +121,7 @@ describe('plantillas de salida', () => {
         apiError(422, 'DOC_OUTPUT_TEMPLATE_INVALID', 'La plantilla tiene un error.'),
     });
     renderPanel();
+    await openRow('FT-SGC-001');
     await userEvent.click(
       await screen.findByRole('button', { name: 'Nueva versión de FT-SGC-001' }),
     );

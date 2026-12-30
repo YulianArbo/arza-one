@@ -7,9 +7,10 @@ import { useState, type JSX } from 'react';
 import { PageHeader } from '../../components/app-shell/page-header';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { ReportExport } from '../reports/report-export';
-import { InvoiceRow } from './invoice-row';
+import { invoiceRow } from './invoice-row';
 import { RequestInvoiceDialog } from './invoice-request-form';
 import { useFinanceData } from './invoice-finance-data';
 
@@ -17,7 +18,7 @@ export function FinanceInvoicesPanel(): JSX.Element {
   const data = useFinanceData();
   const [created, setCreated] = useState(false);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Facturas"
         description="Solicite facturas desde hitos y registre sus documentos fiscales y recaudos."
@@ -53,7 +54,9 @@ function InvoiceRequestCard(props: {
             description="Cuando se acepten los entregables de un hito, aparecerá aquí."
           />
         ) : (
-          <RequestInvoiceDialogButton onCreated={props.setCreated} />
+          <RowActions>
+            <RequestInvoiceDialogButton onCreated={props.setCreated} />
+          </RowActions>
         )}
         {props.created ? (
           <p role="status" className="text-sm text-muted-foreground">
@@ -103,18 +106,15 @@ function InvoiceList({
             description="Las solicitudes y documentos fiscales aparecerán aquí."
           />
         ) : (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Facturas y solicitudes</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4">
-              <ul className="flex flex-col divide-y" aria-label="Facturas y solicitudes">
-                {result.data.map((invoice) => (
-                  <InvoiceRow key={invoice.id} invoice={invoice} />
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
+          <HrBlock id="facturas-lista" title="Facturas y solicitudes">
+            <HrRows
+              label="Facturas y solicitudes"
+              items={result.data}
+              empty=""
+              keyOf={(invoice) => invoice.id}
+              rowOf={invoiceRow}
+            />
+          </HrBlock>
         )
       }
     </QueryState>

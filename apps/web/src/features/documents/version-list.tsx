@@ -1,73 +1,72 @@
 'use client';
 
 import type { Document, Version } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { History } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
+import { RecordPath } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { RENDER_LABELS, VERSION_STATUS_LABELS, VERSION_STATUS_TONES, requestPath } from './labels';
 import { VersionSteps } from './version-steps';
 
 // Versiones del documento (B18): estado, quién elaboró y quién aprobó, desde cuándo rigió y los
 // pasos que la persona puede dar. Desde B19, el paso de su trámite y la solicitud que la originó.
 
-/** Estado de la versión, el paso de su trámite y la conversión a PDF. */
-function StatusCell({ version }: { readonly version: Version }): JSX.Element {
-  return (
-    <TableCell>
+/** Una versión obsoleta sale del camino: lo dice su etiqueta. */
+const PATH = ['draft', 'in_review', 'approved', 'current'] as const;
+
+function versionFacts(version: Version) {
+  const request = version.change_request;
+  return [
+    { label: 'Qué cambia', value: version.change_summary },
+    ...(request === null
+      ? []
+      : [
+          {
+            label: 'Solicitud',
+            value: (
+              <Link href={requestPath(request.id)} className="text-primary hover:underline">
+                {request.code}
+              </Link>
+            ),
+          },
+        ]),
+    {
+      label: 'Elaboró',
+      value: `${version.created_by?.name ?? '—'} · ${formatDateTime(version.created_at)}`,
+    },
+    { label: 'Aprobó', value: version.approved_by?.name ?? '—' },
+    { label: 'Rige desde', value: formatDate(version.effective_date) },
+  ];
+}
+
+function versionRow(document: Document, version: Version): HrRow {
+  return {
+    title: `Versión ${version.label}`,
+    detail: version.step === null ? version.change_summary : `Paso: ${version.step}`,
+    status: (
       <Badge tone={VERSION_STATUS_TONES[version.status]}>
         {VERSION_STATUS_LABELS[version.status]}
       </Badge>
-      {version.step === null ? null : (
-        <p className="mt-1 text-xs text-muted-foreground">Paso: {version.step}</p>
-      )}
-      {version.render_status === 'ready' ? null : (
-        <p className="mt-1 text-xs text-muted-foreground">{RENDER_LABELS[version.render_status]}</p>
-      )}
-    </TableCell>
-  );
-}
-
-function VersionRow(props: {
-  readonly document: Document;
-  readonly version: Version;
-}): JSX.Element {
-  const { version } = props;
-  return (
-    <TableRow>
-      <TableCell className="font-medium">{version.label}</TableCell>
-      <StatusCell version={version} />
-      <TableCell>
-        <p>{version.change_summary}</p>
-        {version.change_request === null ? null : (
-          <Link
-            href={requestPath(version.change_request.id)}
-            className="text-xs text-primary hover:underline"
-          >
-            {version.change_request.code}
-          </Link>
+    ),
+    mark: version.status,
+    content: (
+      <>
+        <RecordPath path={PATH} labels={VERSION_STATUS_LABELS} status={version.status} />
+        {version.render_status === 'ready' ? null : (
+          <p className="text-muted-foreground">{RENDER_LABELS[version.render_status]}</p>
         )}
         {version.review_note === null ? null : (
-          <p className="mt-1 text-xs text-warning-foreground">Devuelta: {version.review_note}</p>
+          <p className="text-warning-foreground">Devuelta: {version.review_note}</p>
         )}
-      </TableCell>
-      <TableCell>
-        <p>{version.created_by?.name ?? '—'}</p>
-        <p className="text-xs text-muted-foreground">{formatDateTime(version.created_at)}</p>
-      </TableCell>
-      <TableCell>
-        <p>{version.approved_by?.name ?? '—'}</p>
-        <p className="text-xs text-muted-foreground">
-          Rige desde {formatDate(version.effective_date)}
-        </p>
-      </TableCell>
-      <TableCell>
-        <VersionSteps document={props.document} version={version} />
-      </TableCell>
-    </TableRow>
-  );
+        <FactList facts={versionFacts(version)} />
+        <VersionSteps document={document} version={version} />
+      </>
+    ),
+  };
 }
 
 export function VersionList(props: {
@@ -84,10 +83,13 @@ export function VersionList(props: {
     );
   }
   return (
-    <SimpleTable headers={['Versión', 'Estado', 'Qué cambia', 'Elaboró', 'Aprobó', 'Pasos']}>
-      {props.versions.map((version) => (
-        <VersionRow key={version.id} document={props.document} version={version} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Versiones"
+      items={props.versions}
+      empty=""
+      initialOpen={props.document.open_version?.id}
+      keyOf={(version) => version.id}
+      rowOf={(version) => versionRow(props.document, version)}
+    />
   );
 }

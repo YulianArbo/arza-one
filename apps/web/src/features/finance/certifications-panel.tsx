@@ -9,17 +9,19 @@ import {
   type CostCertification,
   type CreateCostCertification,
 } from '@arza/contracts';
-import { EmptyState, SimpleTable } from '@arza/ui';
+import { EmptyState, FactList } from '@arza/ui';
 import { FileCheck } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
 import {
@@ -55,20 +57,22 @@ export function CertificationsPanel(): JSX.Element {
   );
   const { can } = usePermissions();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Certificación de costos"
         description="Horas aprobadas y valor certificado de los proyectos de desarrollo, por mes."
-        action={<ReportExport report="costs" />}
       />
-      <NewRecord
-        allowed={can('finance.cost_certification.manage')}
-        label="Nueva certificación"
-        title="Certificar costos de desarrollo"
-        description="Las horas se toman de las aprobadas en el proyecto durante el mes."
-      >
-        {(close) => <CertificationForm onDone={close} />}
-      </NewRecord>
+      <RowActions>
+        <NewRecord
+          allowed={can('finance.cost_certification.manage')}
+          label="Nueva certificación"
+          title="Certificar costos de desarrollo"
+          description="Las horas se toman de las aprobadas en el proyecto durante el mes."
+        >
+          {(close) => <CertificationForm onDone={close} />}
+        </NewRecord>
+        <ReportExport report="costs" />
+      </RowActions>
       <QueryState query={list} loadingLabel="Cargando certificaciones">
         {(result) =>
           result.data.length === 0 ? (
@@ -86,29 +90,50 @@ export function CertificationsPanel(): JSX.Element {
   );
 }
 
+function certificationCells(row: CostCertification): readonly ReactNode[] {
+  return [
+    <span key="codigo" className="font-medium">
+      {row.code}
+    </span>,
+    `${row.project.code} · ${row.project.name}`,
+    monthLabel(row.period),
+    PHASES[row.phase],
+    row.hours.replace('.', ','),
+    formatPesos(row.amount),
+  ];
+}
+
+function certificationRow(row: CostCertification): HrRow {
+  return {
+    code: row.code,
+    title: `${row.project.code} · ${row.project.name}`,
+    detail: monthLabel(row.period),
+    content: (
+      <FactList
+        facts={[
+          { label: 'Fase', value: PHASES[row.phase] },
+          { label: 'Horas', value: row.hours.replace('.', ',') },
+          { label: 'Valor', value: formatPesos(row.amount) },
+        ]}
+      />
+    ),
+  };
+}
+
 function CertificationTable({
   rows,
 }: {
   readonly rows: readonly CostCertification[];
 }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Certificaciones de costos"
       headers={['Código', 'Proyecto', 'Mes', 'Fase', 'Horas', 'Valor']}
-      caption="Certificaciones de costos"
-    >
-      {rows.map((row) => (
-        <tr key={row.id}>
-          <td className="p-2 font-medium">{row.code}</td>
-          <td className="p-2">
-            {row.project.code} · {row.project.name}
-          </td>
-          <td className="p-2">{monthLabel(row.period)}</td>
-          <td className="p-2">{PHASES[row.phase]}</td>
-          <td className="p-2">{row.hours.replace('.', ',')}</td>
-          <td className="p-2">{formatPesos(row.amount)}</td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={rows}
+      keyOf={(row) => row.id}
+      cellsOf={certificationCells}
+      rowOf={certificationRow}
+    />
   );
 }
 

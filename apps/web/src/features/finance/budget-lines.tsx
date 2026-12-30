@@ -6,10 +6,11 @@ import {
   type BudgetLine,
   type ReplaceBudgetLines,
 } from '@arza/contracts';
-import { Button, SimpleTable } from '@arza/ui';
+import { Button } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
@@ -82,7 +83,7 @@ export function BudgetLineEditor({ budget }: { readonly budget: BudgetDetail }):
   const { can } = usePermissions();
   const editable = budget.status === 'draft' && can('finance.budget.manage');
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <BudgetLineTable budget={budget} editable={editable} />
       {editable ? <AddLineForm budget={budget} /> : null}
     </div>
@@ -103,19 +104,25 @@ function BudgetLineTable(props: {
   };
   return (
     <>
-      <SimpleTable headers={['Centro de costo', 'Rubro', 'Mes', 'Planeado', '']} caption="Líneas">
-        {props.budget.lines.map((line) => (
-          <tr key={line.id}>
-            <td className="p-2">{line.cost_center.code}</td>
-            <td className="p-2">{line.category.label}</td>
-            <td className="p-2">{MONTHS[line.month - 1]}</td>
-            <td className="p-2">{formatPesos(line.planned)}</td>
-            <td className="p-2">
-              {props.editable ? <RemoveButton line={line} onRemove={remove} /> : null}
-            </td>
-          </tr>
-        ))}
-      </SimpleTable>
+      <RecordTable
+        label="Líneas"
+        headers={['Centro de costo', 'Rubro', 'Mes', 'Planeado', '']}
+        items={props.budget.lines}
+        keyOf={(line) => line.id}
+        cellsOf={(line) => [
+          line.cost_center.code,
+          line.category.label,
+          MONTHS[line.month - 1],
+          formatPesos(line.planned),
+          props.editable ? <RemoveButton key="quitar" line={line} onRemove={remove} /> : null,
+        ]}
+        rowOf={(line) => ({
+          code: line.cost_center.code,
+          title: line.category.label,
+          detail: `${MONTHS[line.month - 1] ?? ''} · ${formatPesos(line.planned)}`,
+          content: props.editable ? <RemoveButton line={line} onRemove={remove} /> : undefined,
+        })}
+      />
       {save.error === null ? null : <FormError error={save.error} />}
       {save.dialog}
     </>
@@ -168,7 +175,12 @@ function AddLineForm({ budget }: { readonly budget: BudgetDetail }): JSX.Element
       <FormSummary problems={problems} fields={FIELDS} />
       <LineFields form={form} problems={problems} />
       {save.error === null ? null : <FormError error={save.error} />}
-      <SubmitButton label="Agregar línea" pendingLabel="Guardando…" pending={save.pending} />
+      <SubmitButton
+        label="Agregar línea"
+        pendingLabel="Guardando…"
+        pending={save.pending}
+        className="sm:justify-self-start sm:self-start"
+      />
       {save.dialog}
     </form>
   );

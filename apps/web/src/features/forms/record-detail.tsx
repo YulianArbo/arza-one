@@ -7,11 +7,14 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { FactsCard } from '../crm/crm-facts';
 import { DownloadButton } from '../files/file-list';
+import { RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
 import { requestPath } from '../documents/labels';
@@ -38,16 +41,7 @@ function Facts({ record }: { readonly record: FormRecord }): JSX.Element {
     ['Clasificación', record.classification === 'confidential' ? 'Confidencial' : 'Interno'],
     ['PDF', PDF_STATUS_LABELS[record.pdf_status]],
   ];
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactsCard title="Datos del registro" facts={facts} />;
 }
 
 function EntityLink({ record }: { readonly record: FormRecord }): JSX.Element | null {
@@ -179,12 +173,13 @@ function Decision({ record }: { readonly record: FormRecord }): JSX.Element | nu
   const approve = useRecordStep();
   if (!record.actions.includes('approve')) return null;
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <RowActions>
       <ConfirmActionButton
         label="Aprobar"
         title={`Aprobar: ${record.code}`}
         description="El registro queda terminado y se genera su PDF con el encabezado institucional."
         confirmLabel="Sí, aprobar"
+        variant="primary"
         disabled={approve.pending}
         onConfirm={() => {
           approve.execute({
@@ -206,42 +201,40 @@ function Decision({ record }: { readonly record: FormRecord }): JSX.Element | nu
       </RecordDialog>
       {approve.error === null ? null : <FormError error={approve.error} />}
       {approve.dialog}
-    </div>
+    </RowActions>
   );
 }
+
+const PATH = ['draft', 'in_approval', 'completed'] as const;
 
 function RecordView({ record }: { readonly record: FormRecord }): JSX.Element {
   const requestLink = useRecordPdfLink();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={`${record.code} · ${record.template.name}`}
+        eyebrow={<BackToList href={RECORDS_PATH} label="Volver a los registros" />}
         description="Conserva siempre la versión del formato con que se creó."
-        action={
-          record.actions.includes('download') ? (
-            <DownloadButton
-              label="Descargar PDF"
-              requestLink={async () => requestLink(record.id)}
-            />
-          ) : undefined
+        status={
+          <Badge tone={RECORD_STATUS_TONES[record.status]}>
+            {FORM_RECORD_STATUSES[record.status]}
+          </Badge>
         }
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={RECORD_STATUS_TONES[record.status]}>
-          {FORM_RECORD_STATUSES[record.status]}
-        </Badge>
-        <Link href={RECORDS_PATH} className="text-sm text-primary hover:underline">
-          Volver a los registros
-        </Link>
-      </div>
+      <RecordState>
+        <RecordPath path={PATH} labels={FORM_RECORD_STATUSES} status={record.status} />
+        {record.return_note === null || record.status !== 'draft' ? null : (
+          <p className="text-sm" role="status">
+            Devuelto para corregir: «{record.return_note}»
+          </p>
+        )}
+        <Decision record={record} />
+        {record.actions.includes('download') ? (
+          <DownloadButton label="Descargar PDF" requestLink={async () => requestLink(record.id)} />
+        ) : null}
+      </RecordState>
       <Facts record={record} />
       <EntityLink record={record} />
-      {record.return_note === null || record.status !== 'draft' ? null : (
-        <p className="text-sm" role="status">
-          Devuelto para corregir: «{record.return_note}»
-        </p>
-      )}
-      <Decision record={record} />
       {record.actions.includes('edit') ? (
         <DraftEditor record={record} />
       ) : (

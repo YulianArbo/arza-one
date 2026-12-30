@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DOCUMENT_ID, serveDocuments } from '../../test-support/doc-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import {
   PROPOSAL_ID,
@@ -136,7 +137,8 @@ describe('disposición final: propuestas', () => {
         <DispositionList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'DIS-2026-0001' })).toBeVisible();
+    await openRow('DIS-2026-0001');
+    expect(screen.getByRole('link', { name: 'Abrir la propuesta' })).toBeVisible();
     expect(screen.getByText('1 para eliminar · 1 para conservar')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Generar la propuesta del mes' }));
     await vi.waitFor(() => {

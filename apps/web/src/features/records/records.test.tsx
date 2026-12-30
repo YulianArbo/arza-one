@@ -21,6 +21,7 @@ import {
   comment,
   permissions,
 } from '../../test-support/ntf-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { RequireSession } from '../session/session-provider';
 import { emailsOf } from './comments-panel';
 import { RecordActivity } from './record-activity';
@@ -134,7 +135,7 @@ describe('adjuntos de un registro', () => {
     serve(['party.update', 'doc.document.read']);
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     show();
-    expect(await screen.findByText('RUT 2026')).toBeVisible();
+    await openRow('RUT 2026');
     expect(screen.queryByRole('button', { name: 'Retirar' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Descargar' }));
     await waitFor(() => {
@@ -172,6 +173,7 @@ describe('adjuntos propios', () => {
       [`DELETE /v1/attachments/${ATTACHMENT_ID}`]: () => noContent(),
     });
     show();
+    await openRow('RUT 2026');
     await userEvent.click(await screen.findByRole('button', { name: 'Retirar' }));
     await waitFor(() => {
       expect(sent.some((request) => request.path === `/v1/attachments/${ATTACHMENT_ID}`)).toBe(

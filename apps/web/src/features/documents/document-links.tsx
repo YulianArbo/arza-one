@@ -7,7 +7,7 @@ import {
   linkRelationSchema,
   type DocumentLink,
 } from '@arza/contracts';
-import { EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { EmptyState, SelectField } from '@arza/ui';
 import { Link2 } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -15,6 +15,7 @@ import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions } from '../hr/hr-block';
 import { useOrgUnits, usePositions } from '../organization/queries';
 import { RecordDialog } from '../organization/record-dialog';
 import { useParties } from '../parties/queries';
@@ -124,36 +125,53 @@ function LinkForm(props: {
   );
 }
 
-function LinkRow(props: {
+function nameOf(link: DocumentLink): string {
+  return link.entity_name ?? 'Registro retirado';
+}
+
+function RemoveLink(props: {
   readonly documentId: string;
   readonly link: DocumentLink;
-  readonly canEdit: boolean;
 }): JSX.Element {
   const remove = useRemoveLink(props.documentId);
   const { link } = props;
-  const name = link.entity_name ?? 'Registro retirado';
   return (
-    <TableRow>
-      <TableCell>{LINK_RELATIONS[link.relation]}</TableCell>
-      <TableCell>{LINK_ENTITIES[link.entity_type]}</TableCell>
-      <TableCell>{name}</TableCell>
-      <TableCell>
-        {props.canEdit ? (
-          <ConfirmActionButton
-            label="Retirar"
-            title={`Retirar el vínculo con ${name}`}
-            description="El documento deja de aparecer ligado a este registro. Puede volver a vincularlo."
-            confirmLabel="Sí, retirar"
-            disabled={remove.pending}
-            onConfirm={() => {
-              remove.execute(link.id);
-            }}
-          />
-        ) : null}
-        {remove.error === null ? null : <FormError error={remove.error} />}
-        {remove.dialog}
-      </TableCell>
-    </TableRow>
+    <RowActions>
+      <ConfirmActionButton
+        label="Retirar"
+        size="sm"
+        title={`Retirar el vínculo con ${nameOf(link)}`}
+        description="El documento deja de aparecer ligado a este registro. Puede volver a vincularlo."
+        confirmLabel="Sí, retirar"
+        disabled={remove.pending}
+        onConfirm={() => {
+          remove.execute(link.id);
+        }}
+      />
+      {remove.error === null ? null : <FormError error={remove.error} />}
+      {remove.dialog}
+    </RowActions>
+  );
+}
+
+function LinkRows(props: {
+  readonly documentId: string;
+  readonly links: readonly DocumentLink[];
+  readonly canEdit: boolean;
+}): JSX.Element {
+  const { documentId, links, canEdit } = props;
+  return (
+    <HrRows
+      label="Vínculos"
+      items={links}
+      empty=""
+      keyOf={(link) => link.id}
+      rowOf={(link) => ({
+        title: nameOf(link),
+        detail: `${LINK_RELATIONS[link.relation]} · ${LINK_ENTITIES[link.entity_type]}`,
+        content: canEdit ? <RemoveLink documentId={documentId} link={link} /> : undefined,
+      })}
+    />
   );
 }
 
@@ -161,11 +179,12 @@ export function DocumentLinks({ documentId }: { readonly documentId: string }): 
   const links = useDocumentLinks(documentId);
   const canEdit = usePermissions().can('doc.document.update');
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       {canEdit ? (
         <RecordDialog
           triggerLabel="Vincular"
           variant="outline"
+          size="md"
           title="Vincular el documento"
           description="Con un cargo, un proceso o un tercero."
         >
@@ -181,11 +200,7 @@ export function DocumentLinks({ documentId }: { readonly documentId: string }): 
               description="Aquí aparecerán los cargos, procesos y terceros ligados al documento."
             />
           ) : (
-            <SimpleTable headers={['Relación', 'Tipo', 'Registro', 'Acciones']}>
-              {data.data.map((link) => (
-                <LinkRow key={link.id} documentId={documentId} link={link} canEdit={canEdit} />
-              ))}
-            </SimpleTable>
+            <LinkRows documentId={documentId} links={data.data} canEdit={canEdit} />
           )
         }
       </QueryState>

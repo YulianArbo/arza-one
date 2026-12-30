@@ -15,6 +15,7 @@ import {
   versionOf,
 } from '../../test-support/doc-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { DocumentDetail } from './document-detail';
 import { DocumentExplorer } from './document-explorer';
@@ -113,6 +114,7 @@ describe('declarar obsoleta', () => {
     });
     renderDetail();
     await userEvent.click(await screen.findByRole('tab', { name: 'Versiones' }));
+    await openRow('Versión 00');
     await userEvent.click(await screen.findByRole('button', { name: 'Declarar obsoleta' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.type(within(dialog).getByLabelText('Motivo'), 'Se reemplaza por el manual');
@@ -149,7 +151,7 @@ describe('vínculos retirados y versiones devueltas', () => {
     });
     renderDetail();
     await userEvent.click(await screen.findByRole('tab', { name: 'Vínculos' }));
-    expect(await screen.findByText('Registro retirado')).toBeVisible();
+    await openRow('Registro retirado');
     await userEvent.click(screen.getByRole('button', { name: 'Retirar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, retirar' }));
     await vi.waitFor(() => {
@@ -166,6 +168,7 @@ describe('vínculos retirados y versiones devueltas', () => {
     });
     renderDetail();
     await userEvent.click(await screen.findByRole('tab', { name: 'Versiones' }));
+    await openRow('Versión 00');
     expect(await screen.findByText('Devuelta: Falta el alcance')).toBeVisible();
   });
 });

@@ -15,6 +15,7 @@ import {
   versionOf,
 } from '../../test-support/doc-fixtures';
 import { SESSION, apiError, json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { DocumentDetail } from './document-detail';
 import { VersionForm } from './version-form';
@@ -106,6 +107,7 @@ describe('pasos de la versión', () => {
     });
     renderDetail();
     await openTab('Versiones');
+    await openRow('Versión 00');
     await userEvent.click(await screen.findByRole('button', { name: 'Aprobar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, aprobar' }));
     await vi.waitFor(() => {
@@ -127,6 +129,7 @@ describe('pasos de la versión: devolver', () => {
     });
     renderDetail();
     await openTab('Versiones');
+    await openRow('Versión 00');
     await userEvent.click(await screen.findByRole('button', { name: 'Devolver' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Devolver' }));
@@ -151,6 +154,7 @@ describe('pasos de la versión: errores y publicación', () => {
     });
     renderDetail();
     await openTab('Versiones');
+    await openRow('Versión 00');
     await userEvent.click(await screen.findByRole('button', { name: 'Aprobar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, aprobar' }));
     expect(await screen.findByText('Quien elabora una versión no puede aprobarla.')).toBeVisible();
@@ -164,6 +168,7 @@ describe('pasos de la versión: errores y publicación', () => {
     });
     renderDetail();
     await openTab('Versiones');
+    await openRow('Versión 00');
     await userEvent.click(await screen.findByRole('button', { name: 'Publicar' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Publicar' }));
@@ -188,7 +193,8 @@ describe('vínculos', () => {
     });
     renderDetail();
     await openTab('Vínculos');
-    expect(await screen.findByText('Aplica a')).toBeVisible();
+    await openRow('SGC · Gestión de la Calidad');
+    expect(await screen.findByText(/Aplica a/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Vincular' }));
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByRole('option', { name: 'SGC · Gestión de la Calidad' });

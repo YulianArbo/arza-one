@@ -1,13 +1,15 @@
 'use client';
 
 import { CLASSIFICATIONS, type Document, type Version } from '@arza/contracts';
-import { Badge, buttonVariants } from '@arza/ui';
+import { Badge, buttonVariants, FactList } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordState } from '../../components/record-parts';
 import { QueryState } from '../administration/query-state';
 import { AssistantPanel } from '../assistant/assistant-panel';
+import { RowActions } from '../hr/hr-block';
 import { SectionTabs, type SectionTab } from '../parties/section-tabs';
 import { usePermissions } from '../session/permissions';
 import { DocumentLinks } from './document-links';
@@ -21,6 +23,7 @@ import {
 } from './labels';
 import { useDocument, useVersions } from './queries';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { VersionList } from './version-list';
 import { VersionViewer } from './version-viewer';
 
@@ -44,14 +47,9 @@ function Summary({ document }: { readonly document: Document }): JSX.Element {
     ['Versión en trámite', document.open_version?.label ?? 'Ninguna'],
   ];
   return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
+    <div className="arza-highlight rounded-xl border bg-card p-6">
+      <FactList facts={facts.map(([label, value]) => ({ label, value }))} />
+    </div>
   );
 }
 
@@ -63,9 +61,11 @@ function RequestChangeLinks({ document }: { readonly document: Document }): JSX.
   return (
     <>
       <Link href={newRequestFor(document.id, 'update')} className={outline}>
+        <ActionIcon label="Solicitar modificación" />
         Solicitar modificación
       </Link>
       <Link href={newRequestFor(document.id, 'obsolete')} className={outline}>
+        <ActionIcon label="Solicitar eliminación" />
         Solicitar eliminación
       </Link>
     </>
@@ -77,6 +77,7 @@ function NewVersionLink({ document }: { readonly document: Document }): JSX.Elem
   if (!canEdit || document.open_version !== null || document.status === 'disposed') return null;
   return (
     <Link href={versionFormPath(document.id)} className={buttonVariants()}>
+      <ActionIcon label="Nueva versión" />
       Nueva versión
     </Link>
   );
@@ -84,17 +85,17 @@ function NewVersionLink({ document }: { readonly document: Document }): JSX.Elem
 
 function HeaderActions({ document }: { readonly document: Document }): JSX.Element {
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       <RequestChangeLinks document={document} />
       <NewVersionLink document={document} />
-    </div>
+    </RowActions>
   );
 }
 
 /** El contenido se borró por disposición final: queda la ficha como evidencia del acta. */
 function DisposedNotice({ document }: { readonly document: Document }): JSX.Element {
   return (
-    <p role="status" className="rounded-md border p-4 text-sm">
+    <p role="status" className="rounded-xl border bg-card p-4 text-sm">
       Este documento se eliminó por disposición final el {formatDateTime(document.disposed_at)}. Su
       contenido ya no existe; se conservan su código y su nombre como evidencia en el acta de
       disposición.
@@ -107,7 +108,7 @@ function DocumentPane(props: {
   readonly shown: Version | undefined;
 }): JSX.Element {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <Summary document={props.document} />
       {props.document.status === 'disposed' ? (
         <DisposedNotice document={props.document} />
@@ -156,18 +157,19 @@ function DocumentTabs(props: {
 function DocumentView({ document }: { readonly document: Document }): JSX.Element {
   const versions = useVersions(document.id);
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={`${document.code} · ${document.title}`}
         description="Solo hay una versión vigente. Una versión vigente no se modifica: los cambios van en una versión nueva."
-        action={<HeaderActions document={document} />}
-      >
-        <div className="flex flex-wrap items-center gap-2">
+        status={
           <Badge tone={DOCUMENT_STATUS_TONES[document.status]}>
             {DOCUMENT_STATUS_LABELS[document.status]}
           </Badge>
-        </div>
-      </PageHeader>
+        }
+      />
+      <RecordState>
+        <HeaderActions document={document} />
+      </RecordState>
       {document.status === 'current' && document.classification !== 'restricted' ? (
         <AssistantPanel targetId={document.id} useCases={['doc_summary']} />
       ) : null}

@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { openRow } from '../../test-support/hr-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import {
   SESSION,
@@ -63,6 +64,7 @@ async function openBudget(): Promise<void> {
       <BudgetsPanel />
     </Screen>,
   );
+  await openRow('2026');
   await userEvent.click(await screen.findByRole('button', { name: 'Ver el presupuesto 2026' }));
   expect(await screen.findByText('Presupuesto 2026 · Borrador')).toBeVisible();
 }

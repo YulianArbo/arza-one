@@ -11,10 +11,14 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { FactsCard } from '../crm/crm-facts';
+import { RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
 import { WorkflowHistory } from '../workflows/workflow-history';
@@ -57,16 +61,7 @@ function Facts({ request }: { readonly request: ChangeRequest }): JSX.Element {
         : `${request.decided_by.name} el ${formatDateTime(request.decided_at)}`,
     ],
   ];
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactsCard title="Datos de la solicitud" facts={facts} />;
 }
 
 function RejectForm(props: {
@@ -118,6 +113,7 @@ function ConfirmRequestStep(props: {
             : 'La solicitud pasa a análisis y le llega la tarea de decidirla.'
         }
         confirmLabel={`Sí, ${label.toLowerCase()}`}
+        variant="primary"
         disabled={action.pending}
         onConfirm={() => {
           const { id, version } = props.request;
@@ -133,7 +129,7 @@ function ConfirmRequestStep(props: {
 function Steps({ request }: { readonly request: ChangeRequest }): JSX.Element | null {
   if (request.actions.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <RowActions>
       {(['analyze', 'approve'] as const)
         .filter((step) => request.actions.includes(step))
         .map((step) => (
@@ -150,7 +146,7 @@ function Steps({ request }: { readonly request: ChangeRequest }): JSX.Element | 
           {(close) => <RejectForm request={request} onDone={close} />}
         </RecordDialog>
       ) : null}
-    </div>
+    </RowActions>
   );
 }
 
@@ -165,7 +161,8 @@ function NextMove({ request }: { readonly request: ChangeRequest }): JSX.Element
         ? [versionFormPath(target), 'Crear la versión nueva']
         : [documentPath(target ?? ''), 'Ir al documento para declararlo obsoleto'];
   return (
-    <Link href={href} className={buttonVariants()}>
+    <Link href={href} className={buttonVariants({ className: 'self-start' })}>
+      <ActionIcon label={label} />
       {label}
     </Link>
   );
@@ -174,29 +171,38 @@ function NextMove({ request }: { readonly request: ChangeRequest }): JSX.Element
 function History({ instanceId }: { readonly instanceId: string }): JSX.Element | null {
   const instance = useInstance(instanceId);
   if (instance.data === undefined) return null;
-  return <WorkflowHistory history={instance.data.history} />;
+  return (
+    <div className="arza-highlight rounded-xl border bg-card p-6">
+      <WorkflowHistory history={instance.data.history} />
+    </div>
+  );
 }
+
+/** Una solicitud rechazada sale del camino: lo dice su estado. */
+const PATH = ['filed', 'in_analysis', 'approved', 'executed'] as const;
 
 function RequestView({ request }: { readonly request: ChangeRequest }): JSX.Element {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={`${request.code} · ${request.title}`}
+        eyebrow={<BackToList href={REQUESTS_PATH} label="Volver a las solicitudes" />}
         description={request.justification}
-        action={<NextMove request={request} />}
+        status={
+          <Badge tone={REQUEST_STATUS_TONES[request.status]}>
+            {CHANGE_REQUEST_STATUSES[request.status]}
+          </Badge>
+        }
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={REQUEST_STATUS_TONES[request.status]}>
-          {CHANGE_REQUEST_STATUSES[request.status]}
-        </Badge>
-        <Link href={REQUESTS_PATH} className="text-sm text-primary hover:underline">
-          Volver a las solicitudes
-        </Link>
-      </div>
+      <RecordState>
+        <RecordPath path={PATH} labels={CHANGE_REQUEST_STATUSES} status={request.status} />
+        {request.decision_note === null ? null : (
+          <p className="text-sm">Motivo de la decisión: «{request.decision_note}»</p>
+        )}
+        <NextMove request={request} />
+        <Steps request={request} />
+      </RecordState>
       <Facts request={request} />
-      {request.decision_note === null ? null : (
-        <p className="text-sm">Motivo de la decisión: «{request.decision_note}»</p>
-      )}
       {request.form_record_id === null ? null : (
         <Link
           href={recordPath(request.form_record_id)}
@@ -205,7 +211,6 @@ function RequestView({ request }: { readonly request: ChangeRequest }): JSX.Elem
           Ver el FT-SGC-001 de esta solicitud, con su PDF
         </Link>
       )}
-      <Steps request={request} />
       {request.workflow_instance_id === null ? null : (
         <History instanceId={request.workflow_instance_id} />
       )}

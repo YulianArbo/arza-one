@@ -80,7 +80,7 @@ export function FileUpload(): JSX.Element {
         label="Subir archivo"
         pendingLabel="Subiendo…"
         pending={upload.isPending}
-        done={file === null || problem !== null}
+        disabled={file === null || problem !== null}
         className="self-start"
       />
     </form>

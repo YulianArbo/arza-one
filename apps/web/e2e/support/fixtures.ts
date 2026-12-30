@@ -198,6 +198,10 @@ export async function accessibilityViolations(page: Page): Promise<string[]> {
  */
 export async function checkOnPhone(page: Page): Promise<void> {
   await page.setViewportSize({ width: 390, height: 900 });
+  // Las tablas anchas pasan a filas en el siguiente dibujo de la página.
+  await page.evaluate(async () => {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   // «Mover a» abre un menú, no una fila.
   const closed = page.locator('main li button[aria-expanded=false]:not([aria-haspopup])');
   if ((await closed.count()) > 0) await closed.first().click();

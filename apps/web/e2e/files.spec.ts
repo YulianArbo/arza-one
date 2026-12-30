@@ -1,6 +1,6 @@
 import { fulfillJson, mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantalla de archivos de B14: accesibilidad WCAG 2.2 AA en modo claro y oscuro, los estados del
 // análisis, una carga rechazada en la pantalla y quien no tiene permiso.
@@ -53,6 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByText('El antivirus encontró un virus')).toBeVisible();
       await expect(page.getByText('En análisis')).toBeVisible();
       expect(await accessibilityViolations(page)).toEqual([]);
+      await checkOnPhone(page);
       expect(consoleErrors).toEqual([]);
     });
   });

@@ -7,11 +7,12 @@ import {
   type PurchaseOrder,
   type RegisterReceipt,
 } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { PackageCheck } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -19,9 +20,10 @@ import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { LedgerField, problemsOf } from '../finance/ledger-ui';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { CheckboxField, RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
-import { ORDER_STATUS } from './labels';
+import { ORDER_STATUS, ORDER_TONES } from './labels';
 import { PurchaseButton, usePurchaseAction, usePurchaseQuery } from './purchase-ui';
 
 // Órdenes de compra (B33): se reciben (otra persona que quien pidió la compra) y se cierran. Una
@@ -30,7 +32,7 @@ import { PurchaseButton, usePurchaseAction, usePurchaseQuery } from './purchase-
 export function OrdersPanel(): JSX.Element {
   const orders = usePurchaseQuery('/v1/purchase-orders', purchaseOrderListResponseSchema);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Órdenes de compra"
         description="Órdenes emitidas a proveedores. Las recibe una persona distinta de quien pidió la compra."
@@ -52,31 +54,61 @@ export function OrdersPanel(): JSX.Element {
   );
 }
 
+function OrderStatus({ order }: { readonly order: PurchaseOrder }): JSX.Element {
+  return <Badge tone={ORDER_TONES[order.status]}>{ORDER_STATUS[order.status]}</Badge>;
+}
+
+function orderCells(order: PurchaseOrder): readonly ReactNode[] {
+  return [
+    <span key="orden" className="font-medium">
+      {order.code}
+    </span>,
+    <div key="solicitud">
+      {order.request.code}
+      <span className="block text-xs text-muted-foreground">{order.request.description}</span>
+    </div>,
+    order.supplier.name,
+    formatPesos(order.total),
+    formatDate(order.issued_at.slice(0, 10)),
+    <OrderStatus key="estado" order={order} />,
+    <OrderActions key="acciones" order={order} />,
+  ];
+}
+
+function orderRow(order: PurchaseOrder): HrRow {
+  return {
+    code: order.code,
+    title: order.request.description,
+    detail: order.supplier.name,
+    status: <OrderStatus order={order} />,
+    mark: order.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Solicitud', value: order.request.code },
+            { label: 'Total', value: formatPesos(order.total) },
+            { label: 'Emitida', value: formatDate(order.issued_at.slice(0, 10)) },
+          ]}
+        />
+        <RowActions>
+          <OrderActions order={order} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function OrderTable({ orders }: { readonly orders: readonly PurchaseOrder[] }): JSX.Element {
   return (
-    <SimpleTable
+    <RecordTable
+      label="Órdenes de compra"
       headers={['Orden', 'Solicitud', 'Proveedor', 'Total', 'Emitida', 'Estado', '']}
-      caption="Órdenes de compra"
-    >
-      {orders.map((order) => (
-        <tr key={order.id}>
-          <td className="p-2 font-medium">{order.code}</td>
-          <td className="p-2">
-            {order.request.code}
-            <span className="block text-xs text-muted-foreground">{order.request.description}</span>
-          </td>
-          <td className="p-2">{order.supplier.name}</td>
-          <td className="p-2">{formatPesos(order.total)}</td>
-          <td className="p-2">{formatDate(order.issued_at.slice(0, 10))}</td>
-          <td className="p-2">
-            <Badge>{ORDER_STATUS[order.status]}</Badge>
-          </td>
-          <td className="p-2">
-            <OrderActions order={order} />
-          </td>
-        </tr>
-      ))}
-    </SimpleTable>
+      items={orders}
+      keyOf={(order) => order.id}
+      cellsOf={orderCells}
+      rowOf={orderRow}
+    />
   );
 }
 
@@ -93,7 +125,7 @@ function OrderActions({ order }: { readonly order: PurchaseOrder }): JSX.Element
         triggerAriaLabel={`Registrar recepción de la orden ${order.code}`}
         title={`Recepción de la orden ${order.code}`}
         description="Indique si llegó conforme. Si no, explique la novedad; la orden sigue abierta."
-        variant="outline"
+        size="sm"
       >
         {(close) => <ReceiptForm order={order} onDone={close} />}
       </RecordDialog>
@@ -103,6 +135,8 @@ function OrderActions({ order }: { readonly order: PurchaseOrder }): JSX.Element
     return (
       <PurchaseButton
         label="Cerrar"
+        iconFor="Archivar"
+        variant="primary"
         pendingLabel="Cerrando…"
         ariaLabel={`Cerrar la orden ${order.code}`}
         run={(csrfToken) =>

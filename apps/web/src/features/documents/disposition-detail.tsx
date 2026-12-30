@@ -1,24 +1,26 @@
 'use client';
 
 import { DISPOSITION_PROPOSAL_STATUSES, type DispositionProposalDetail } from '@arza/contracts';
-import { Badge, SimpleTable } from '@arza/ui';
-import Link from 'next/link';
+import { Badge } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { FactsCard, type Fact } from '../crm/crm-facts';
 import { DownloadButton } from '../files/file-list';
+import { HrRows, RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
 import { WorkflowHistory } from '../workflows/workflow-history';
 import { useInstance } from '../workflows/queries';
 import { DISPOSITIONS_PATH, DISPOSITION_STATUS_TONES, periodLabel } from './labels';
 import { useCertificateLink, useDisposition, useDispositionStep } from './retention-queries';
-import { ItemRow } from './disposition-items';
+import { itemRow } from './disposition-items';
 
 // Ficha de una propuesta de disposición (B21): sus documentos con la regla que venció. Mientras
 // Calidad la revisa puede conservar un documento con su motivo; después la envía y Dirección la
@@ -27,24 +29,20 @@ import { ItemRow } from './disposition-items';
 function Facts({ proposal }: { readonly proposal: DispositionProposalDetail }): JSX.Element {
   const person = (who: DispositionProposalDetail['sent_by'], at: string | null) =>
     who === null ? '—' : `${who.name} el ${formatDateTime(at)}`;
-  const facts: readonly (readonly [string, string])[] = [
-    ['Mes', periodLabel(proposal.period)],
+  const facts: readonly Fact[] = [
+    [
+      'Mes',
+      <span key="mes" className="inline-block first-letter:uppercase">
+        {periodLabel(proposal.period)}
+      </span>,
+    ],
     ['Propuesta el', formatDateTime(proposal.created_at)],
     ['Paso actual', proposal.step ?? '—'],
     ['Revisó y envió', person(proposal.sent_by, proposal.sent_at)],
     ['Decidió', person(proposal.decided_by, proposal.decided_at)],
     ['Ejecutada', proposal.executed_at === null ? '—' : formatDateTime(proposal.executed_at)],
   ];
-  return (
-    <dl className="grid gap-3 text-sm sm:grid-cols-3">
-      {facts.map(([label, value]) => (
-        <div key={label}>
-          <dt className="text-muted-foreground">{label}</dt>
-          <dd className="font-medium first-letter:uppercase">{value}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  return <FactsCard title="Datos de la propuesta" facts={facts} />;
 }
 
 function RejectForm(props: {
@@ -104,6 +102,7 @@ function ConfirmStep(props: {
         title={`${text.label}: ${props.proposal.code}`}
         description={text.description}
         confirmLabel={`Sí, ${text.label.toLowerCase()}`}
+        variant="primary"
         disabled={action.pending}
         {...(props.step === 'approve' ? { confirmCode: props.proposal.code } : {})}
         onConfirm={() => {
@@ -120,7 +119,7 @@ function ConfirmStep(props: {
 function Steps({ proposal }: { readonly proposal: DispositionProposalDetail }): JSX.Element | null {
   if (proposal.actions.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <RowActions>
       {(['send', 'approve'] as const)
         .filter((step) => proposal.actions.includes(step))
         .map((step) => (
@@ -137,14 +136,18 @@ function Steps({ proposal }: { readonly proposal: DispositionProposalDetail }): 
           {(close) => <RejectForm proposal={proposal} onDone={close} />}
         </RecordDialog>
       ) : null}
-    </div>
+    </RowActions>
   );
 }
 
 function History({ instanceId }: { readonly instanceId: string }): JSX.Element | null {
   const instance = useInstance(instanceId);
   if (instance.data === undefined) return null;
-  return <WorkflowHistory history={instance.data.history} />;
+  return (
+    <div className="arza-highlight rounded-xl border bg-card p-6">
+      <WorkflowHistory history={instance.data.history} />
+    </div>
+  );
 }
 
 function Notes({ proposal }: { readonly proposal: DispositionProposalDetail }): JSX.Element {
@@ -162,38 +165,42 @@ function Notes({ proposal }: { readonly proposal: DispositionProposalDetail }): 
   );
 }
 
+/** Una propuesta rechazada sale del camino: lo dice su estado. */
+const PATH = ['review', 'in_approval', 'approved', 'executed'] as const;
+
 function ProposalView({ proposal }: { readonly proposal: DispositionProposalDetail }): JSX.Element {
   const requestLink = useCertificateLink();
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={`${proposal.code} · Disposición final`}
         description="Documentos con la retención vencida y regla de eliminar. Nada se elimina sin la aprobación de Dirección."
-        action={
-          proposal.has_certificate ? (
-            <DownloadButton
-              label="Descargar el acta"
-              requestLink={async () => requestLink(proposal.id)}
-            />
-          ) : undefined
+        eyebrow={<BackToList href={DISPOSITIONS_PATH} label="Volver a las propuestas" />}
+        status={
+          <Badge tone={DISPOSITION_STATUS_TONES[proposal.status]}>
+            {DISPOSITION_PROPOSAL_STATUSES[proposal.status]}
+          </Badge>
         }
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={DISPOSITION_STATUS_TONES[proposal.status]}>
-          {DISPOSITION_PROPOSAL_STATUSES[proposal.status]}
-        </Badge>
-        <Link href={DISPOSITIONS_PATH} className="text-sm text-primary hover:underline">
-          Volver a las propuestas
-        </Link>
-      </div>
+      <RecordState>
+        <RecordPath path={PATH} labels={DISPOSITION_PROPOSAL_STATUSES} status={proposal.status} />
+        <Notes proposal={proposal} />
+        <Steps proposal={proposal} />
+        {proposal.has_certificate ? (
+          <DownloadButton
+            label="Descargar el acta"
+            requestLink={async () => requestLink(proposal.id)}
+          />
+        ) : null}
+      </RecordState>
       <Facts proposal={proposal} />
-      <Notes proposal={proposal} />
-      <Steps proposal={proposal} />
-      <SimpleTable headers={['Documento', 'Serie', 'Venció el', 'Decisión', '']}>
-        {proposal.items.map((item) => (
-          <ItemRow key={item.id} proposal={proposal} item={item} />
-        ))}
-      </SimpleTable>
+      <HrRows
+        label="Documentos de la propuesta"
+        items={proposal.items}
+        empty=""
+        keyOf={(item) => item.id}
+        rowOf={(item) => itemRow(proposal, item)}
+      />
       {proposal.workflow_instance_id === null ? null : (
         <History instanceId={proposal.workflow_instance_id} />
       )}

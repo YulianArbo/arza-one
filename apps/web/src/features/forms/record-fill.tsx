@@ -119,7 +119,12 @@ function FillForm(props: {
         problems={problems}
         onChange={setValues}
       />
-      <SubmitButton label="Guardar borrador" pendingLabel="Guardando…" pending={create.pending} />
+      <SubmitButton
+        label="Guardar borrador"
+        pendingLabel="Guardando…"
+        pending={create.pending}
+        className="sm:self-start"
+      />
       {create.dialog}
     </form>
   );
@@ -136,7 +141,7 @@ export function RecordFill({
   return (
     <QueryState query={template} loadingLabel="Cargando el formato">
       {(data) => (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
           <PageHeader
             title={`${data.code} · ${data.name}`}
             description={`Versión ${String(data.form_version)}. Puede guardar el borrador incompleto y terminarlo después.`}
