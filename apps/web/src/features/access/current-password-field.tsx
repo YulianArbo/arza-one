@@ -1,5 +1,9 @@
+'use client';
+
 import { FormField } from '@arza/ui';
 import type { JSX } from 'react';
+
+import { useEarlyText } from '../../lib/hydration/use-early-text';
 
 interface CurrentPasswordFieldProps {
   readonly id: string;
@@ -18,8 +22,10 @@ export function CurrentPasswordField({
   onChange,
   missingMessage,
 }: CurrentPasswordFieldProps): JSX.Element {
+  const ref = useEarlyText(value, onChange);
   return (
     <FormField
+      ref={ref}
       id={id}
       label={label}
       type="password"

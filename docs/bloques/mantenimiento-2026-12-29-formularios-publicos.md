@@ -1,6 +1,6 @@
 # Formularios públicos que borraban lo escrito
 
-Plan aprobado por el propietario el 29/12/2026. **Estado: construido, en solicitud en borrador.**
+Plan aprobado por el propietario el 29/12/2026. **Estado: fusionado (solicitud 194).**
 
 ## Qué pasaba
 
@@ -32,6 +32,34 @@ Contacto, cotización y encuesta no lo necesitan: aparecen cuando la página ya 
 | Unitarias de la web                                            | 1.415; ramas 85,31 %                                       |
 | Aspecto antes y después, 1440 y 390 px                         | portada idéntica; en las demás solo cambia la hora del pie |
 
+## Segunda parte: iniciar sesión y recuperar contraseña (30/12/2026)
+
+Aprobada por el propietario el 30/12/2026. **Estado: construida, en solicitud en borrador.** La primera parte se fusionó con la solicitud 194 (`4b0f925f`).
+
+Estas dos pantallas tenían el mismo problema. Aquí los campos no se bloquean, porque eso puede estorbar a los gestores de contraseñas. Apenas la página está lista, el formulario recoge lo que ya tengan el correo y la contraseña (`useEarlyText`, en `apps/web/src/lib/hydration/use-early-text.ts`).
+
+- Sirve para lo escrito a mano y para lo que llene el navegador.
+- La contraseña va solo al formulario, igual que si se acabara de escribir. No se guarda ni se registra.
+- No cambian el aspecto, los mensajes, las reglas de acceso ni lo que se envía.
+- Activar cuenta, contraseña nueva, segundo factor y aceptar términos no lo necesitan: aparecen cuando la página ya cargó.
+
+**Cómo probarlo:** con «3G lenta», escriba el correo y la contraseña apenas aparezca `/iniciar-sesion` y pulse el botón cuando se active. Debe entrar sin volver a pedirlos. Repita en `/recuperar-contrasena`.
+
+| Revisión                                                                            | Resultado                                            |
+| ----------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Cuatro pruebas nuevas (escrito y llenado automático), versión anterior              | fallan las 4, como se esperaba                       |
+| Chromium: conexión lenta, acceso, segundo factor, seguridad, accesibilidad e Inicio | 63 de 63                                             |
+| WebKit: las mismas                                                                  | 62 de 63 la primera vez; 63 de 63 en dos vueltas más |
+| Unitarias de la web                                                                 | en verde; ramas 85,31 %                              |
+
+La que falló una vez en WebKit fue «cambiar la contraseña» en Mi perfil. No se encontró la causa ni se pudo repetir: pasó 38 veces seguidas sola, 30 de ellas con más carga, y en las dos vueltas completas. En esa pantalla el campo aparece vacío y la corrección no actúa.
+
 ## Pendientes
 
-- Iniciar sesión y recuperar contraseña están hechos igual. No se cambiaron porque un campo inactivo puede estorbar a los gestores de contraseñas. Queda a decisión del propietario revisarlo aparte.
+- El propietario prueba una vez con su gestor de contraseñas real; aquí solo se simuló.
+- Si «cambiar la contraseña» vuelve a fallar en WebKit, revisar el registro de esa falla.
+
+## Arreglos relacionados (30/12/2026)
+
+- **Puerto 443 (solicitud 195):** los equipos de GitHub traen un programa propio, `outbound-proxy`, en `127.0.0.2:443`, y Caddy no podía abrir el puerto. Los ensayos usan ahora solo `127.0.0.1` (`CADDY_BIND`). Sin esa variable, la configuración de pruebas y de producción es idéntica a la anterior.
+- **Prueba nocturna (solicitud 196):** `legal-notice.int.test.ts` fallaba entre las 11 p. m. y la medianoche al final de cada semestre. Ahora simula el último instante del día.

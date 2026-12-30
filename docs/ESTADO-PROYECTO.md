@@ -1,6 +1,6 @@
 # Estado del proyecto ARZA ONE
 
-**Formularios públicos, 29/12/2026 (Claude Code).** Los campos de PQRSF, derechos del titular y verificación (también en la portada) esperan a que la página esté lista, para que no se pierda lo escrito. Rama `fix/public-forms-early-input`, solicitud en borrador. Detalle en `docs/bloques/mantenimiento-2026-12-29-formularios-publicos.md`.
+**Formularios públicos, 29/12/2026 (Claude Code).** Los campos de PQRSF, derechos del titular y verificación (también en la portada) esperan a que la página esté lista, para que no se pierda lo escrito. Fusionado en `main` (solicitud 194, `4b0f925f`). El 30/12/2026, iniciar sesión y recuperar contraseña recogen lo escrito antes de cargar: rama `fix/access-early-input`, solicitud en borrador. Detalle en `docs/bloques/mantenimiento-2026-12-29-formularios-publicos.md`.
 
 **Botones «Franja», etapa 8 de 8, 29/12/2026 (Claude Code).**
 
