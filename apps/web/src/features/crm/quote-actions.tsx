@@ -7,7 +7,7 @@ import {
   sendQuoteRequestSchema,
   type QuoteDetail,
 } from '@arza/contracts';
-import { Button, buttonVariants, DialogFooter, TextareaField } from '@arza/ui';
+import { Button, DialogFooter, TextareaField } from '@arza/ui';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type JSX, type SubmitEvent } from 'react';
@@ -15,10 +15,10 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { FormSummary } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
-import { save } from '../reports/save-file';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { RecordDialog } from '../organization/record-dialog';
+import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { useCrmAction } from './crm-action';
 import { CRM_PATHS } from './labels';
@@ -70,6 +70,7 @@ function ApproveQuote({ quote }: Props): JSX.Element {
     <>
       <ConfirmActionButton
         label="Aprobar"
+        variant="primary"
         title={`¿Aprobar ${quote.code} v${String(quote.version_number)}?`}
         description="Su descuento pasa el tope. Al aprobarla se prepara el PDF y Comercial podrá enviarla."
         confirmLabel="Sí, aprobar"
@@ -232,9 +233,9 @@ function DownloadPdf({ quote }: Props): JSX.Element {
 function DraftActions({ quote }: Props): JSX.Element {
   return (
     <>
-      <Link href={CRM_PATHS.editQuote(quote.id)} className={buttonVariants({ variant: 'outline' })}>
-        Editar
-      </Link>
+      <Button asChild variant="outline">
+        <Link href={CRM_PATHS.editQuote(quote.id)}>Editar</Link>
+      </Button>
       <SubmitQuote quote={quote} />
     </>
   );

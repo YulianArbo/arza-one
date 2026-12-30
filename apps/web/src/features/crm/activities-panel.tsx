@@ -1,23 +1,14 @@
 'use client';
 
 import type { CrmActivity } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { CalendarClock } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { CompleteActivityForm, NewActivityForm, type ActivityTarget } from './activity-forms';
@@ -39,52 +30,52 @@ function recordLink(activity: CrmActivity): JSX.Element {
   );
 }
 
-function ActivityRow(props: {
-  readonly activity: CrmActivity;
+interface RowOptions {
   readonly showRecord: boolean;
   readonly canUpdate: boolean;
-}): JSX.Element {
-  const { activity } = props;
-  const late = activity.done_at === null && new Date(activity.due_at) < new Date();
-  return (
-    <TableRow>
-      <TableCell>
-        <p className="font-medium">{activity.subject}</p>
-        <p className="text-xs text-muted-foreground">
-          {ACTIVITY_TYPES[activity.type]}
-          {activity.outcome === null ? '' : ` · ${activity.outcome}`}
-        </p>
-      </TableCell>
-      {props.showRecord ? <TableCell>{recordLink(activity)}</TableCell> : null}
-      <TableCell>
-        {formatDateTime(activity.due_at)} {late ? <Badge tone="warning">Atrasada</Badge> : null}
-      </TableCell>
-      <TableCell>{activity.assignee?.name ?? '—'}</TableCell>
-      <TableCell>
-        <ActivityStatus activity={activity} canUpdate={props.canUpdate} />
-      </TableCell>
-    </TableRow>
-  );
 }
 
-/** Hecha, pendiente o el botón para marcarla hecha. */
-function ActivityStatus(props: {
-  readonly activity: CrmActivity;
-  readonly canUpdate: boolean;
-}): JSX.Element {
-  const { activity } = props;
-  if (activity.done_at !== null) return <Badge tone="success">Hecha</Badge>;
-  if (!props.canUpdate) return <Badge>Pendiente</Badge>;
+function activityRow(activity: CrmActivity, options: RowOptions): HrRow {
+  const pending = activity.done_at === null;
+  const late = pending && new Date(activity.due_at) < new Date();
+  return {
+    title: activity.subject,
+    detail: `${ACTIVITY_TYPES[activity.type]} · ${formatDateTime(activity.due_at)}`,
+    status: (
+      <span className="flex flex-wrap gap-1.5">
+        <Badge tone={pending ? 'neutral' : 'success'}>{pending ? 'Pendiente' : 'Hecha'}</Badge>
+        {late ? <Badge tone="warning">Atrasada</Badge> : null}
+      </span>
+    ),
+    mark: pending ? 'pendiente' : 'hecha',
+    content: (
+      <>
+        <FactList
+          facts={[
+            ...(options.showRecord ? [{ label: 'Registro', value: recordLink(activity) }] : []),
+            { label: 'Responsable', value: activity.assignee?.name ?? '—' },
+            ...(activity.outcome === null ? [] : [{ label: 'Resultado', value: activity.outcome }]),
+          ]}
+        />
+        {pending && options.canUpdate ? <CompleteAction activity={activity} /> : null}
+      </>
+    ),
+  };
+}
+
+function CompleteAction({ activity }: { readonly activity: CrmActivity }): JSX.Element {
   return (
-    <RecordDialog
-      triggerLabel="Marcar hecha"
-      triggerAriaLabel={`Marcar hecha: ${activity.subject}`}
-      variant="outline"
-      title="Marcar la actividad como hecha"
-      description={activity.subject}
-    >
-      {(close) => <CompleteActivityForm activity={activity} onDone={close} />}
-    </RecordDialog>
+    <RowActions>
+      <RecordDialog
+        triggerLabel="Marcar hecha"
+        triggerAriaLabel={`Marcar hecha: ${activity.subject}`}
+        variant="outline"
+        title="Marcar la actividad como hecha"
+        description={activity.subject}
+      >
+        {(close) => <CompleteActivityForm activity={activity} onDone={close} />}
+      </RecordDialog>
+    </RowActions>
   );
 }
 
@@ -102,15 +93,14 @@ function ActivityTable(props: {
       />
     );
   }
-  const headers = props.showRecord
-    ? ['Actividad', 'Registro', 'Fecha y hora', 'Responsable', 'Estado']
-    : ['Actividad', 'Fecha y hora', 'Responsable', 'Estado'];
   return (
-    <SimpleTable headers={headers} scrollLabel="Actividades">
-      {props.activities.map((activity) => (
-        <ActivityRow key={activity.id} {...props} activity={activity} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Actividades"
+      items={props.activities}
+      empty=""
+      keyOf={(activity) => activity.id}
+      rowOf={(activity) => activityRow(activity, props)}
+    />
   );
 }
 
@@ -148,10 +138,11 @@ export function ActivitiesPanel(props: {
       ? { opportunity_id: props.target.opportunityId, view: 'all' }
       : { lead_id: props.target.leadId, view: 'all' };
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle>Actividades</CardTitle>
-        {canUpdate && props.open ? (
+    <HrBlock
+      id="actividades"
+      title="Actividades"
+      action={
+        canUpdate && props.open ? (
           <RecordDialog
             triggerLabel="Agendar actividad"
             variant="outline"
@@ -160,11 +151,10 @@ export function ActivitiesPanel(props: {
           >
             {(close) => <NewActivityForm target={props.target} onDone={close} />}
           </RecordDialog>
-        ) : null}
-      </CardHeader>
-      <CardContent>
-        <ActivityList filters={filters} showRecord={false} canUpdate={canUpdate} />
-      </CardContent>
-    </Card>
+        ) : null
+      }
+    >
+      <ActivityList filters={filters} showRecord={false} canUpdate={canUpdate} />
+    </HrBlock>
   );
 }

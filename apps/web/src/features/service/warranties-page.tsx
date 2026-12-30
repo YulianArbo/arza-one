@@ -1,7 +1,7 @@
 'use client';
 
 import type { Warranty, WarrantyListResponse } from '@arza/contracts';
-import { Badge, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList, SelectField } from '@arza/ui';
 import { ShieldCheck } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
@@ -9,10 +9,10 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { DialogForm, Fields, useDialogForm, type FieldSpec } from '../projects/form-bits';
 import { useServiceAction, useWarranties } from './queries';
-import { BackLink } from './service-bits';
 
 // Garantías por entregable (B28, decisión 10). Nacen cuando el cliente acepta un entregable en
 // Proyectos: 90 días desde la aceptación. Servicio al cliente ajusta su fin y su alcance.
@@ -77,40 +77,42 @@ function WarrantyForm(props: { readonly warranty: Warranty; readonly onDone: () 
   );
 }
 
-function WarrantyRow(props: { readonly warranty: Warranty; readonly canManage: boolean }) {
-  const { warranty } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        {warranty.deliverable.name}
-        <p className="text-xs text-muted-foreground">
-          {warranty.project.code} · {warranty.project.name}
-        </p>
-      </TableCell>
-      <TableCell>{warranty.party?.name ?? '—'}</TableCell>
-      <TableCell>
-        {formatDate(warranty.starts_on)} – {formatDate(warranty.ends_on)}
-      </TableCell>
-      <TableCell>
-        <Badge tone={warranty.active ? 'success' : 'neutral'}>
-          {warranty.active ? 'Vigente' : 'Vencida'}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {props.canManage ? (
-          <RecordDialog
-            triggerLabel="Ajustar"
-            variant="outline"
-            triggerAriaLabel={`Ajustar la garantía de ${warranty.deliverable.name}`}
-            title="Ajustar la garantía"
-            description={warranty.deliverable.name}
-          >
-            {(close) => <WarrantyForm warranty={warranty} onDone={close} />}
-          </RecordDialog>
+function warrantyRow(warranty: Warranty, canManage: boolean): HrRow {
+  return {
+    title: warranty.deliverable.name,
+    detail: `${warranty.project.code} · ${warranty.project.name}`,
+    status: (
+      <Badge tone={warranty.active ? 'success' : 'neutral'}>
+        {warranty.active ? 'Vigente' : 'Vencida'}
+      </Badge>
+    ),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Cliente', value: warranty.party?.name ?? '—' },
+            {
+              label: 'Vigencia',
+              value: `${formatDate(warranty.starts_on)} – ${formatDate(warranty.ends_on)}`,
+            },
+          ]}
+        />
+        {canManage ? (
+          <RowActions>
+            <RecordDialog
+              triggerLabel="Ajustar"
+              variant="outline"
+              triggerAriaLabel={`Ajustar la garantía de ${warranty.deliverable.name}`}
+              title="Ajustar la garantía"
+              description={warranty.deliverable.name}
+            >
+              {(close) => <WarrantyForm warranty={warranty} onDone={close} />}
+            </RecordDialog>
+          </RowActions>
         ) : null}
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 function WarrantyTable({ data }: { readonly data: WarrantyListResponse }): JSX.Element {
@@ -124,15 +126,13 @@ function WarrantyTable({ data }: { readonly data: WarrantyListResponse }): JSX.E
     );
   }
   return (
-    <SimpleTable
-      caption="Garantías por entregable"
-      scrollLabel="Garantías; desplácese a los lados para ver todas las columnas"
-      headers={['Entregable', 'Cliente', 'Vigencia', 'Estado', 'Acción']}
-    >
-      {data.data.map((warranty) => (
-        <WarrantyRow key={warranty.id} warranty={warranty} canManage={data.can_manage} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Garantías por entregable"
+      items={data.data}
+      empty=""
+      keyOf={(warranty) => warranty.id}
+      rowOf={(warranty) => warrantyRow(warranty, data.can_manage)}
+    />
   );
 }
 
@@ -146,8 +146,7 @@ export function WarrantiesPage(): JSX.Element {
   const [active, setActive] = useState('true');
   const warranties = useWarranties(active);
   return (
-    <div className="flex flex-col gap-4">
-      <BackLink />
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Garantías"
         description="Nacen cuando el cliente acepta un entregable: 90 días desde la aceptación. Las que vencen primero, arriba."

@@ -1,6 +1,6 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Proyectos (B26 y B27): lista, asistente, ficha, tablero de trabajo con arrastrar y soltar y con el
 // teclado («Mover a»), horas, entregables, indicadores y «Mis horas», sin violaciones de
@@ -219,6 +219,7 @@ const PAGES = [
   },
   {
     path: `/app/proyectos/${PROJECT}`,
+    row: 'Portal de autogestión',
     ready: 'En firma del cliente',
     name: 'los entregables',
     tab: 'Entregables',
@@ -251,8 +252,10 @@ for (const theme of ['light', 'dark'] as const) {
         await mockApi(browser, API);
         await browser.goto(page.path);
         if (page.tab !== null) await browser.getByRole('tab', { name: page.tab }).click();
+        if ('row' in page) await browser.getByRole('button', { name: page.row }).click();
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
+        await checkOnPhone(browser);
         expect(consoleErrors).toEqual([]);
       });
     }

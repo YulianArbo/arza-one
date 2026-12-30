@@ -16,6 +16,7 @@ import {
   SALES,
   serveParties,
 } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { BankAccountsPanel } from './bank-accounts-panel';
 import { ContactsPanel } from './contacts-panel';
 import { DueDiligencePanel } from './due-diligence-panel';
@@ -49,10 +50,8 @@ describe('cuentas bancarias', () => {
       </Screen>,
     );
     expect(await screen.findByText('Ahorros •••• 6789')).toBeVisible();
-    expect(screen.getByText('Usted lo registró: lo revisa otra persona.')).toBeVisible();
-    const [reveal] = screen.getAllByRole('button', { name: 'Ver número completo' });
-    if (reveal === undefined) throw new Error('Falta el botón');
-    await userEvent.click(reveal);
+    await openRow('Ahorros •••• 6789');
+    await userEvent.click(screen.getByRole('button', { name: 'Ver número completo' }));
     expect(await screen.findByText('Número: 00123456789')).toBeVisible();
     expect(sent.some((r) => r.path.endsWith('/actions/reveal'))).toBe(true);
   });
@@ -84,6 +83,7 @@ describe('cuentas bancarias (2)', () => {
         replaces_id: null,
       });
     });
+    await openRow('Ahorros •••• 6789');
     await userEvent.click(screen.getByRole('button', { name: 'Aprobar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, aprobar' }));
     await vi.waitFor(() => {
@@ -169,6 +169,7 @@ describe('contactos (2)', () => {
         <ContactsPanel party={party} />
       </Screen>,
     );
+    await openRow('Gerente de compras');
     await userEvent.click(await screen.findByRole('button', { name: 'Retirar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, retirar' }));
     await vi.waitFor(() => {

@@ -102,7 +102,7 @@ function RemoveLink(props: Props & { readonly link: ProjectLink }): JSX.Element 
       <Button
         type="button"
         size="sm"
-        variant="ghost"
+        variant="outline"
         disabled={remove.pending}
         aria-label={`Quitar el enlace ${props.link.label}`}
         onClick={() => {
@@ -159,7 +159,7 @@ export function LinksPanel({ project }: Props): JSX.Element {
           description="Agregue el repositorio, los entornos y el diseño del proyecto."
         />
       ) : (
-        <ul className="flex flex-col gap-2 text-sm">
+        <ul className="arza-highlight flex flex-col gap-3 rounded-xl border bg-card p-6">
           {project.links.map((link) => (
             <LinkItem key={link.id} project={project} link={link} />
           ))}

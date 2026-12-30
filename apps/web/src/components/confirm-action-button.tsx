@@ -23,7 +23,7 @@ interface ConfirmActionButtonProps {
   readonly description: string;
   /** Texto del botón que confirma, por ejemplo «Sí, cerrar». */
   readonly confirmLabel: string;
-  readonly variant?: 'outline' | 'destructive';
+  readonly variant?: 'primary' | 'outline' | 'destructive';
   /** «sm» en filas de tabla, junto a otros botones pequeños (simetría, B49). */
   readonly size?: 'sm' | 'md';
   readonly disabled: boolean;

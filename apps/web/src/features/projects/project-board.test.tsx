@@ -15,6 +15,7 @@ import {
   serveProjects,
   CAN_NOTHING,
 } from '../../test-support/project-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ProjectDetailPanel } from './project-detail';
 
 // Tablero, lista de pendientes e iteraciones de un proyecto (B26): «Mover a» solo ofrece los pasos
@@ -189,6 +190,7 @@ describe('iteraciones, hitos y equipo', () => {
         new Response(JSON.stringify({ id: ITEM_ID }), { status: 201 }),
     });
     await openTab('Iteraciones');
+    await openRow('Iteración 1');
     await userEvent.click(await screen.findByRole('button', { name: 'Cerrar Iteración 1' }));
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/actions/close'))).toBe(true);
@@ -217,6 +219,7 @@ describe('iteraciones, hitos y equipo', () => {
     const memberPath = `/v1/projects/${PROJECT_ID}/members/01999a00-0000-7000-8000-0000000e0302`;
     const sent = serveProjects(PROJECT_LEADER, { [`DELETE ${memberPath}`]: () => noContent() });
     await openTab('Equipo');
+    await openRow('Carlos Ruiz');
     await userEvent.click(await screen.findByRole('button', { name: 'Retirar a Carlos Ruiz' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, retirar' }));
     await vi.waitFor(() => {

@@ -6,21 +6,23 @@ import {
   type ProjectItem,
   type ProjectSprint,
 } from '@arza/contracts';
-import { Badge, EmptyState, SelectField, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList, SelectField } from '@arza/ui';
 import { ListTodo } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { ItemForm } from './item-form';
 import {
   ITEM_PRIORITIES,
-  ITEM_STATUSES,
   ITEM_STATUS_TONES,
-  ITEM_TYPES,
+  ITEM_STATUSES,
   ITEM_TYPE_TONES,
+  ITEM_TYPES,
   itemLabel,
 } from './labels';
 import { useProjectAction, useProjectItems } from './queries';
@@ -137,34 +139,66 @@ function EditItem(
   );
 }
 
-function ItemRow(
-  props: Props & { readonly item: ProjectItem; readonly items: readonly ProjectItem[] },
-): JSX.Element {
+type RowProps = Props & { readonly item: ProjectItem; readonly items: readonly ProjectItem[] };
+
+function canEdit({ item, project }: RowProps): boolean {
+  return project.can.manage_items && item.status !== 'done';
+}
+
+/** La iteración del ítem: una lista para llevarlo a otra o, si no puede cambiar, su nombre. */
+function SprintCell(props: RowProps): JSX.Element {
   const { item, project } = props;
-  const editable = project.can.manage_items && item.status !== 'done';
-  return (
-    <TableRow>
-      <TableCell>
-        <ItemTitle item={item} />
-      </TableCell>
-      <TableCell>
-        <Badge tone={ITEM_TYPE_TONES[item.type]}>{ITEM_TYPES[item.type]}</Badge>
-      </TableCell>
-      <TableCell>
-        <Badge tone={ITEM_STATUS_TONES[item.status]}>{ITEM_STATUSES[item.status]}</Badge>
-      </TableCell>
-      <TableCell>{ITEM_PRIORITIES[item.priority]}</TableCell>
-      <TableCell>{item.assignee?.name ?? 'Sin asignar'}</TableCell>
-      <TableCell>
-        {editable && isWorkItem(item.type) ? (
-          <PlanSelect project={project} item={item} />
-        ) : (
-          sprintName(project, item.sprint_id)
-        )}
-      </TableCell>
-      <TableCell>{editable ? <EditItem {...props} /> : null}</TableCell>
-    </TableRow>
-  );
+  if (canEdit(props) && isWorkItem(item.type)) return <PlanSelect project={project} item={item} />;
+  return <>{sprintName(project, item.sprint_id)}</>;
+}
+
+function StatusBadge({ item }: { readonly item: ProjectItem }): JSX.Element {
+  return <Badge tone={ITEM_STATUS_TONES[item.status]}>{ITEM_STATUSES[item.status]}</Badge>;
+}
+
+function itemCells(props: RowProps): readonly ReactNode[] {
+  const { item } = props;
+  return [
+    <ItemTitle key="item" item={item} />,
+    <Badge key="tipo" tone={ITEM_TYPE_TONES[item.type]}>
+      {ITEM_TYPES[item.type]}
+    </Badge>,
+    <StatusBadge key="estado" item={item} />,
+    ITEM_PRIORITIES[item.priority],
+    item.assignee?.name ?? 'Sin asignar',
+    <SprintCell key="iteracion" {...props} />,
+    canEdit(props) ? <EditItem key="editar" {...props} /> : null,
+  ];
+}
+
+/** El mismo ítem en el celular. */
+function itemRow(props: RowProps): HrRow {
+  const { item, project } = props;
+  const missing = isWorkItem(item.type) && item.acceptance_criteria === null;
+  const editable = canEdit(props) && isWorkItem(item.type);
+  return {
+    code: item.code,
+    title: itemLabel(item),
+    detail: `${ITEM_TYPES[item.type]} · ${item.assignee?.name ?? 'Sin asignar'}`,
+    status: <StatusBadge item={item} />,
+    mark: item.status,
+    content: (
+      <>
+        {missing ? <Badge tone="warning">Sin criterios de aceptación</Badge> : null}
+        <FactList
+          facts={[
+            ...(item.parent === null ? [] : [{ label: 'En', value: itemLabel(item.parent) }]),
+            { label: 'Prioridad', value: ITEM_PRIORITIES[item.priority] },
+            ...(editable
+              ? []
+              : [{ label: 'Iteración', value: sprintName(project, item.sprint_id) }]),
+          ]}
+        />
+        {editable ? <SprintCell {...props} /> : null}
+        <RowActions>{canEdit(props) ? <EditItem {...props} /> : null}</RowActions>
+      </>
+    ),
+  };
 }
 
 function ItemsTable(props: Props & { readonly items: readonly ProjectItem[] }): JSX.Element {
@@ -178,15 +212,14 @@ function ItemsTable(props: Props & { readonly items: readonly ProjectItem[] }): 
     );
   }
   return (
-    <SimpleTable
-      caption="Lista de pendientes"
-      scrollLabel="Lista de pendientes; desplácese a los lados para ver todas las columnas"
+    <RecordTable
+      label="Lista de pendientes"
       headers={['Ítem', 'Tipo', 'Estado', 'Prioridad', 'A cargo de', 'Iteración', 'Acción']}
-    >
-      {props.items.map((item) => (
-        <ItemRow key={item.id} project={props.project} item={item} items={props.items} />
-      ))}
-    </SimpleTable>
+      items={props.items}
+      keyOf={(item) => item.id}
+      cellsOf={(item) => itemCells({ ...props, item })}
+      rowOf={(item) => itemRow({ ...props, item })}
+    />
   );
 }
 

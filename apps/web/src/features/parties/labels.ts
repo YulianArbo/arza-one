@@ -15,7 +15,7 @@ import type {
 
 type Tone = 'neutral' | 'success' | 'warning' | 'destructive' | 'info';
 
-export const PARTIES_PATH = '/app/terceros';
+const PARTIES_PATH = '/app/terceros';
 export const NEW_PARTY_PATH = `${PARTIES_PATH}/nuevo`;
 
 export function partyPath(id: string): string {

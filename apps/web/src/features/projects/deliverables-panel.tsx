@@ -1,16 +1,17 @@
 'use client';
 
 import { downloadLinkResponseSchema, type Deliverable, type ProjectDetail } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList } from '@arza/ui';
 import { PackageCheck } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { save } from '../reports/save-file';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
+import { save } from '../reports/save-file';
 import { DeliverForm } from './deliver-form';
 import {
   ChoiceFields,
@@ -191,11 +192,11 @@ function canDeliver(deliverable: Deliverable): boolean {
   return deliverable.status !== 'accepted' && !open.includes(deliverable.acceptance?.status ?? '');
 }
 
-function RowActions(props: Props & { readonly deliverable: Deliverable }): JSX.Element {
+function DeliverableActions(props: Props & { readonly deliverable: Deliverable }): JSX.Element {
   const { project, deliverable } = props;
   const working = project.status !== 'closed';
   return (
-    <div className="flex flex-wrap gap-2">
+    <RowActions>
       {working && project.can.manage_items && canEdit(deliverable) ? (
         <RecordDialog
           triggerLabel="Corregir"
@@ -211,7 +212,8 @@ function RowActions(props: Props & { readonly deliverable: Deliverable }): JSX.E
       {working && project.can.deliver && canDeliver(deliverable) ? (
         <RecordDialog
           triggerLabel="Entregar al cliente"
-          variant="outline"
+          variant="primary"
+          size="sm"
           title={`Entregar «${deliverable.name}»`}
           description="Se genera el Acta de Entrega Técnica FT-TEC-001 y se envía a firmar a la persona del cliente."
         >
@@ -221,15 +223,15 @@ function RowActions(props: Props & { readonly deliverable: Deliverable }): JSX.E
       {deliverable.acceptance === null ? null : (
         <ActaButton project={project} deliverable={deliverable} />
       )}
-    </div>
+    </RowActions>
   );
 }
 
-function AcceptanceCell({ deliverable }: { readonly deliverable: Deliverable }): JSX.Element {
+function AcceptanceFact({ deliverable }: { readonly deliverable: Deliverable }): JSX.Element {
   const acceptance = deliverable.acceptance;
   if (acceptance === null) return <span className="text-muted-foreground">Sin entregar</span>;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col items-start gap-1">
       <Badge tone={ACCEPTANCE_TONES[acceptance.status]}>
         {ACCEPTANCE_STATUSES[acceptance.status]}
       </Badge>
@@ -244,6 +246,27 @@ function AcceptanceCell({ deliverable }: { readonly deliverable: Deliverable }):
   );
 }
 
+function deliverableRow(project: ProjectDetail, deliverable: Deliverable): HrRow {
+  const { version_label: version, milestone, status } = deliverable;
+  return {
+    title: `${deliverable.name}${version === null ? '' : ` · ${version}`}`,
+    detail: milestone === null ? undefined : `Hito: ${milestone.name}`,
+    status: <Badge tone={DELIVERABLE_TONES[status]}>{DELIVERABLE_STATUSES[status]}</Badge>,
+    mark: status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Hito', value: milestone?.name ?? '—' },
+            { label: 'Acta', value: <AcceptanceFact deliverable={deliverable} /> },
+          ]}
+        />
+        <DeliverableActions project={project} deliverable={deliverable} />
+      </>
+    ),
+  };
+}
+
 function DeliverablesTable(props: Props & { readonly rows: readonly Deliverable[] }): JSX.Element {
   if (props.rows.length === 0) {
     return (
@@ -255,32 +278,13 @@ function DeliverablesTable(props: Props & { readonly rows: readonly Deliverable[
     );
   }
   return (
-    <SimpleTable
-      caption="Entregables del proyecto y su acta de entrega"
-      scrollLabel="Entregables; desplácese a los lados para ver todas las columnas"
-      headers={['Entregable', 'Hito', 'Estado', 'Acta', 'Acción']}
-    >
-      {props.rows.map((deliverable) => (
-        <TableRow key={deliverable.id}>
-          <TableCell>
-            {deliverable.name}
-            {deliverable.version_label === null ? '' : ` · ${deliverable.version_label}`}
-          </TableCell>
-          <TableCell>{deliverable.milestone?.name ?? '—'}</TableCell>
-          <TableCell>
-            <Badge tone={DELIVERABLE_TONES[deliverable.status]}>
-              {DELIVERABLE_STATUSES[deliverable.status]}
-            </Badge>
-          </TableCell>
-          <TableCell>
-            <AcceptanceCell deliverable={deliverable} />
-          </TableCell>
-          <TableCell>
-            <RowActions project={props.project} deliverable={deliverable} />
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Entregables del proyecto y su acta de entrega"
+      items={props.rows}
+      empty=""
+      keyOf={(deliverable) => deliverable.id}
+      rowOf={(deliverable) => deliverableRow(props.project, deliverable)}
+    />
   );
 }
 

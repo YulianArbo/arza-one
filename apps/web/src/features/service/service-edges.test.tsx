@@ -10,6 +10,7 @@ import {
   serveService,
   ticketRoute,
 } from '../../test-support/service-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { levelLabel } from './labels';
 import { SlaPoliciesPage } from './sla-policies-page';
 import { TicketDetailPanel } from './ticket-detail';
@@ -151,6 +152,7 @@ describe('formularios con campos vacíos', () => {
         <SlaPoliciesPage />
       </Screen>,
     );
+    await openRow('Alta');
     await userEvent.click(await screen.findByRole('button', { name: /prioridad alta/u }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.clear(within(dialog).getByLabelText('Horas para la primera respuesta'));
@@ -166,6 +168,7 @@ describe('formularios con campos vacíos', () => {
         <WarrantiesPage />
       </Screen>,
     );
+    await openRow('Vigente');
     await userEvent.click(await screen.findByRole('button', { name: /Ajustar la garantía/u }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.clear(within(dialog).getByLabelText('Qué cubre'));

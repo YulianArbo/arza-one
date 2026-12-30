@@ -16,6 +16,7 @@ import {
   TIMELINE,
   serveParties,
 } from '../../test-support/party-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { PartyDetailPanel } from './party-detail';
 import { PartyForm } from './party-form';
 import { PartyList } from './party-list';
@@ -101,7 +102,11 @@ describe('ficha de una persona', () => {
     expect(screen.getByText('Sin conocimiento del tercero')).toBeVisible();
     expect(screen.getByRole('button', { name: 'Desbloquear' })).toBeVisible();
     await openTab('Contactos');
-    expect(await screen.findByRole('link', { name: ORGANIZATION.name })).toBeVisible();
+    await openRow(ORGANIZATION.name);
+    expect(screen.getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
+      'href',
+      `/app/terceros/${ORG_ID}`,
+    );
     expect(screen.queryByRole('button', { name: 'Agregar un contacto' })).toBeNull();
   });
 });

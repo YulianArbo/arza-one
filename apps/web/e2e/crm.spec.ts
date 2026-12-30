@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Comercial, CRM (B22): embudo, prospectos, ficha del prospecto, ficha de la oportunidad,
 // actividades, campañas e informe del embudo, sin violaciones de accesibilidad WCAG 2.2 AA en modo
@@ -206,6 +206,7 @@ for (const theme of ['light', 'dark'] as const) {
         await browser.goto(page.path);
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
+        await checkOnPhone(browser);
         expect(consoleErrors).toEqual([]);
       });
     }

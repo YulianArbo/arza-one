@@ -8,17 +8,7 @@ import {
   type BankAccountType,
   type PartyDetail,
 } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  DialogFooter,
-  EmptyState,
-  SearchSelectField,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, Button, DialogFooter, EmptyState, SearchSelectField, SelectField } from '@arza/ui';
 import { Landmark } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -28,6 +18,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { sourceHint, useCatalog } from '../organization/queries';
 import { RecordDialog, TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
@@ -213,56 +204,61 @@ function RevealButton(props: { readonly partyId: string; readonly account: BankA
   );
 }
 
-function AccountStatus({ account }: { readonly account: BankAccount }): JSX.Element {
+function AccountTrail({ account }: { readonly account: BankAccount }): JSX.Element {
   const who = account.requested_by?.display_name ?? 'el sistema';
   return (
     <>
-      <Badge tone={ACCOUNT_STATUS_TONES[account.status]}>
-        {ACCOUNT_STATUS_LABELS[account.status]}
-      </Badge>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-muted-foreground">
         Registró {who}, {formatDateTime(account.requested_at)}
       </p>
-      {account.review_note === null ? null : (
-        <p className="text-xs">Motivo: {account.review_note}</p>
-      )}
+      {account.review_note === null ? null : <p>Motivo: {account.review_note}</p>}
     </>
   );
 }
 
-function AccountRow(props: { readonly partyId: string; readonly account: BankAccount }) {
+function AccountActions(props: { readonly partyId: string; readonly account: BankAccount }) {
   const { partyId, account } = props;
   const { session } = useSession();
   const canApprove = usePermissions().can('party.bank_account.approve');
-  const banks = useBanks();
   return (
-    <TableRow>
-      <TableCell className="font-medium">{banks.label(account.bank)}</TableCell>
-      <TableCell>
-        {ACCOUNT_TYPE_LABELS[account.account_type]} {account.number_masked}
-      </TableCell>
-      <TableCell>
-        <AccountStatus account={account} />
-      </TableCell>
-      <TableCell className="flex flex-wrap gap-2">
-        <RevealButton partyId={partyId} account={account} />
-        {account.status === 'pending' && canApprove ? (
-          <ReviewButtons
-            path={`/v1/parties/${partyId}/bank-accounts/${account.id}/actions`}
-            what="la cuenta bancaria"
-            ownRequest={account.requested_by?.id === session.user.id}
-            reason={REASON}
-          />
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <RowActions>
+      <RevealButton partyId={partyId} account={account} />
+      {account.status === 'pending' && canApprove ? (
+        <ReviewButtons
+          path={`/v1/parties/${partyId}/bank-accounts/${account.id}/actions`}
+          what="la cuenta bancaria"
+          ownRequest={account.requested_by?.id === session.user.id}
+          reason={REASON}
+        />
+      ) : null}
+    </RowActions>
   );
+}
+
+function accountRow(partyId: string, account: BankAccount, bank: string): HrRow {
+  return {
+    title: bank,
+    detail: `${ACCOUNT_TYPE_LABELS[account.account_type]} ${account.number_masked}`,
+    status: (
+      <Badge tone={ACCOUNT_STATUS_TONES[account.status]}>
+        {ACCOUNT_STATUS_LABELS[account.status]}
+      </Badge>
+    ),
+    mark: account.status,
+    content: (
+      <>
+        <AccountTrail account={account} />
+        <AccountActions partyId={partyId} account={account} />
+      </>
+    ),
+  };
 }
 
 function AccountTable(props: {
   readonly partyId: string;
   readonly accounts: readonly BankAccount[];
 }) {
+  const banks = useBanks();
   if (props.accounts.length === 0) {
     return (
       <EmptyState
@@ -273,11 +269,13 @@ function AccountTable(props: {
     );
   }
   return (
-    <SimpleTable headers={['Banco', 'Cuenta', 'Estado', '']}>
-      {props.accounts.map((account) => (
-        <AccountRow key={account.id} partyId={props.partyId} account={account} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Cuentas bancarias"
+      items={props.accounts}
+      empty=""
+      keyOf={(account) => account.id}
+      rowOf={(account) => accountRow(props.partyId, account, banks.label(account.bank))}
+    />
   );
 }
 

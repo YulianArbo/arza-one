@@ -6,13 +6,13 @@ import {
   type ProjectDetail,
   type ProjectMember,
 } from '@arza/contracts';
-import { SimpleTable, TableCell, TableRow } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { optionsOf } from '../crm/labels';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { Choice, DialogForm, TextInput } from './form-bits';
 import { MEMBER_ROLES } from './labels';
@@ -173,6 +173,19 @@ function RemoveMember(props: Props & { readonly member: ProjectMember }): JSX.El
   );
 }
 
+function memberRow(project: ProjectDetail, member: ProjectMember): HrRow {
+  const removable = project.can.manage_members && member.role !== 'leader';
+  return {
+    title: member.person.name,
+    detail: `${MEMBER_ROLES[member.role]} · dedicación ${String(member.allocation_pct)} %`,
+    content: removable ? (
+      <RowActions>
+        <RemoveMember project={project} member={member} />
+      </RowActions>
+    ) : null,
+  };
+}
+
 export function TeamPanel({ project }: Props): JSX.Element {
   const canManage = project.can.manage_members;
   return (
@@ -189,24 +202,13 @@ export function TeamPanel({ project }: Props): JSX.Element {
           </RecordDialog>
         </div>
       ) : null}
-      <SimpleTable
-        caption="Equipo del proyecto"
-        scrollLabel="Equipo; desplácese a los lados para ver todas las columnas"
-        headers={['Persona', 'Rol', 'Dedicación', 'Acción']}
-      >
-        {project.members.map((member) => (
-          <TableRow key={member.id}>
-            <TableCell>{member.person.name}</TableCell>
-            <TableCell>{MEMBER_ROLES[member.role]}</TableCell>
-            <TableCell className="tabular-nums">{String(member.allocation_pct)} %</TableCell>
-            <TableCell>
-              {canManage && member.role !== 'leader' ? (
-                <RemoveMember project={project} member={member} />
-              ) : null}
-            </TableCell>
-          </TableRow>
-        ))}
-      </SimpleTable>
+      <HrRows
+        label="Equipo del proyecto"
+        items={project.members}
+        empty=""
+        keyOf={(member) => member.id}
+        rowOf={(member) => memberRow(project, member)}
+      />
     </div>
   );
 }

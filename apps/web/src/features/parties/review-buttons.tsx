@@ -73,6 +73,7 @@ export function ReviewButtons(props: ReviewButtonsProps): JSX.Element {
     <>
       <ConfirmActionButton
         label="Aprobar"
+        variant="primary"
         title={`¿Aprobar ${props.what}?`}
         description="La aprobación queda a su nombre en la auditoría."
         confirmLabel="Sí, aprobar"

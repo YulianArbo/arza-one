@@ -1,26 +1,16 @@
 'use client';
 
 import type { FunnelReport, FunnelRow } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  FormField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { Badge, Button, EmptyState, FactList, FormField, type Fact } from '@arza/ui';
 import { ChartNoAxesColumn } from 'lucide-react';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, type HrRow } from '../hr/hr-block';
 import { ReportExport } from '../reports/report-export';
-import { OPPORTUNITY_STAGES, STAGE_TONES, formatPercent, formatPesos } from './labels';
+import { formatPercent, formatPesos, OPPORTUNITY_STAGES, STAGE_TONES } from './labels';
 import { useFunnel } from './queries';
 
 // Informe del embudo, RE-COM-001 Registro de Oportunidades (B22): totales, etapas, motivos de
@@ -88,7 +78,7 @@ function Totals({ report }: { readonly report: FunnelReport }): JSX.Element {
   return (
     <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {tiles.map(([term, value]) => (
-        <div key={term} className="rounded-md border p-3">
+        <div key={term} className="arza-highlight rounded-xl border bg-card p-4">
           <dt className="text-xs text-muted-foreground">{term}</dt>
           <dd className="text-lg font-semibold tabular-nums">{value}</dd>
         </div>
@@ -97,36 +87,51 @@ function Totals({ report }: { readonly report: FunnelReport }): JSX.Element {
   );
 }
 
+/** Cifras de una fila, alineadas en la tabla. */
+function figures(keys: readonly string[], values: readonly string[]): readonly ReactNode[] {
+  return values.map((value, index) => (
+    <span key={keys[index]} className="tabular-nums">
+      {value}
+    </span>
+  ));
+}
+
+function factsFrom(labels: readonly string[], values: readonly string[]): readonly Fact[] {
+  return labels.map((label, index) => ({ label, value: values[index] }));
+}
+
+type StageTotal = FunnelReport['stages'][number];
+
+function stageValues(stage: StageTotal): readonly string[] {
+  return [String(stage.count), formatPesos(stage.value), formatPesos(stage.weighted_value)];
+}
+
+const STAGE_VALUES = ['Cantidad', 'Valor', 'Valor ponderado'];
+
 function Stages({ report }: { readonly report: FunnelReport }): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Por etapa</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <SimpleTable
-          headers={['Etapa', 'Cantidad', 'Valor', 'Valor ponderado']}
-          scrollLabel="Oportunidades por etapa"
-        >
-          {report.stages.map((stage) => (
-            <TableRow key={stage.stage}>
-              <TableCell>{stage.label}</TableCell>
-              <TableCell className="tabular-nums">{stage.count}</TableCell>
-              <TableCell className="tabular-nums">{formatPesos(stage.value)}</TableCell>
-              <TableCell className="tabular-nums">{formatPesos(stage.weighted_value)}</TableCell>
-            </TableRow>
-          ))}
-        </SimpleTable>
-        {report.lost_reasons.length === 0 ? null : (
-          <p className="mt-3 text-sm">
-            Motivos de pérdida:{' '}
-            {report.lost_reasons
-              .map((reason) => `${reason.label} (${String(reason.count)})`)
-              .join(', ')}
-          </p>
-        )}
-      </CardContent>
-    </Card>
+    <HrBlock id="por-etapa" title="Por etapa">
+      <RecordTable
+        label="Oportunidades por etapa"
+        headers={['Etapa', ...STAGE_VALUES]}
+        items={report.stages}
+        keyOf={(stage) => stage.stage}
+        cellsOf={(stage) => [stage.label, ...figures(STAGE_VALUES, stageValues(stage))]}
+        rowOf={(stage) => ({
+          title: stage.label,
+          detail: `${String(stage.count)} · ${formatPesos(stage.value)}`,
+          content: <FactList facts={factsFrom(STAGE_VALUES, stageValues(stage))} />,
+        })}
+      />
+      {report.lost_reasons.length === 0 ? null : (
+        <p>
+          Motivos de pérdida:{' '}
+          {report.lost_reasons
+            .map((reason) => `${reason.label} (${String(reason.count)})`)
+            .join(', ')}
+        </p>
+      )}
+    </HrBlock>
   );
 }
 
@@ -144,30 +149,69 @@ const ROW_HEADERS = [
   'Estado',
 ];
 
+function statusOf(row: FunnelRow): string {
+  return `${STATUS_LABELS[row.status]}${row.lost_reason === null ? '' : ` · ${row.lost_reason}`}`;
+}
+
+function StageBadge({ row }: { readonly row: FunnelRow }): JSX.Element {
+  return <Badge tone={STAGE_TONES[row.stage]}>{OPPORTUNITY_STAGES[row.stage]}</Badge>;
+}
+
+const MONEY_LABELS = ['Valor', 'Prob.', 'Ponderado'];
+
+function moneyOf(row: FunnelRow): readonly string[] {
+  return [
+    formatPesos(row.estimated_value),
+    `${String(row.probability)} %`,
+    formatPesos(row.weighted_value),
+  ];
+}
+
+function reportCells(row: FunnelRow): readonly ReactNode[] {
+  return [
+    row.code,
+    formatDate(row.created_on),
+    row.client,
+    row.title,
+    <StageBadge key="etapa" row={row} />,
+    ...figures(MONEY_LABELS, moneyOf(row)),
+    formatDate(row.expected_close),
+    row.owner ?? '—',
+    statusOf(row),
+  ];
+}
+
+/** La misma oportunidad en el celular. */
+function reportRow(row: FunnelRow): HrRow {
+  return {
+    code: row.code,
+    title: row.title,
+    detail: row.client,
+    status: <StageBadge row={row} />,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Creada', value: formatDate(row.created_on) },
+          ...factsFrom(MONEY_LABELS, moneyOf(row)),
+          { label: 'Cierre', value: formatDate(row.expected_close) },
+          { label: 'Responsable', value: row.owner ?? '—' },
+          { label: 'Estado', value: statusOf(row) },
+        ]}
+      />
+    ),
+  };
+}
+
 function Rows({ rows }: { readonly rows: readonly FunnelRow[] }): JSX.Element {
   return (
-    <SimpleTable headers={ROW_HEADERS} scrollLabel="Registro de oportunidades RE-COM-001">
-      {rows.map((row) => (
-        <TableRow key={row.code}>
-          <TableCell>{row.code}</TableCell>
-          <TableCell>{formatDate(row.created_on)}</TableCell>
-          <TableCell>{row.client}</TableCell>
-          <TableCell>{row.title}</TableCell>
-          <TableCell>
-            <Badge tone={STAGE_TONES[row.stage]}>{OPPORTUNITY_STAGES[row.stage]}</Badge>
-          </TableCell>
-          <TableCell className="tabular-nums">{formatPesos(row.estimated_value)}</TableCell>
-          <TableCell className="tabular-nums">{row.probability} %</TableCell>
-          <TableCell className="tabular-nums">{formatPesos(row.weighted_value)}</TableCell>
-          <TableCell>{formatDate(row.expected_close)}</TableCell>
-          <TableCell>{row.owner ?? '—'}</TableCell>
-          <TableCell>
-            {STATUS_LABELS[row.status]}
-            {row.lost_reason === null ? '' : ` · ${row.lost_reason}`}
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Registro de oportunidades RE-COM-001"
+      headers={ROW_HEADERS}
+      items={rows}
+      keyOf={(row) => row.code}
+      cellsOf={reportCells}
+      rowOf={reportRow}
+    />
   );
 }
 
@@ -180,7 +224,7 @@ export function FunnelReportPanel(): JSX.Element {
   const [period, setPeriod] = useState<Period>({ from: '', to: '' });
   const query = useFunnel({ from: period.from, to: period.to });
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <PeriodFilter onApply={setPeriod} />
         <ReportExport report="opportunities" screenFilters={dates(period)} />

@@ -1,23 +1,13 @@
 'use client';
 
-import type { Envelope } from '@arza/contracts';
-import {
-  Alert,
-  AlertDescription,
-  Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
-import type { JSX } from 'react';
+import type { Envelope, EnvelopeSigner } from '@arza/contracts';
+import { Alert, AlertDescription, Badge, EmptyState, FactList } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { EnvelopeActions, SignerResend } from './envelope-actions';
@@ -57,38 +47,78 @@ function message(envelope: Envelope): string | null {
   return envelope.closed_reason;
 }
 
+function SignerStatus({ signer }: { readonly signer: EnvelopeSigner }): JSX.Element {
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      <Badge tone={SIGNER_TONES[signer.status]}>{SIGNER_STATUSES[signer.status]}</Badge>
+      {signer.code_locked ? <Badge tone="warning">Código bloqueado</Badge> : null}
+    </span>
+  );
+}
+
+function signerDate(signer: EnvelopeSigner): string {
+  return formatDateTime(signer.signed_at ?? signer.rejected_at ?? signer.opened_at);
+}
+
+function signerCells(envelope: Envelope, signer: EnvelopeSigner): readonly ReactNode[] {
+  return [
+    signer.sign_order,
+    <div key="quien">
+      {signer.name}
+      <span className="block text-xs text-muted-foreground">
+        {signer.id_number} · {signer.email}
+      </span>
+    </div>,
+    SIGNER_KINDS[signer.kind],
+    <SignerStatus key="estado" signer={signer} />,
+    <div key="fecha">
+      {signerDate(signer)}
+      {signer.reject_reason === null ? null : (
+        <span className="block text-xs">{signer.reject_reason}</span>
+      )}
+    </div>,
+    <SignerResend key="reenviar" envelope={envelope} signer={signer} />,
+  ];
+}
+
+/** El mismo firmante en el celular. */
+function signerRow(envelope: Envelope, signer: EnvelopeSigner): HrRow {
+  return {
+    code: String(signer.sign_order),
+    title: signer.name,
+    detail: SIGNER_KINDS[signer.kind],
+    status: <SignerStatus signer={signer} />,
+    mark: signer.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Documento', value: signer.id_number },
+            { label: 'Correo', value: signer.email },
+            { label: 'Fecha', value: signerDate(signer) },
+            ...(signer.reject_reason === null
+              ? []
+              : [{ label: 'Motivo', value: signer.reject_reason }]),
+          ]}
+        />
+        <RowActions>
+          <SignerResend envelope={envelope} signer={signer} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function SignersTable({ envelope }: Props): JSX.Element {
   return (
-    <SimpleTable
-      caption={`Firmantes de ${envelope.code}`}
+    <RecordTable
+      label={`Firmantes de ${envelope.code}`}
       headers={['Turno', 'Quién', 'Por', 'Estado', 'Fecha', '']}
-    >
-      {envelope.signers.map((signer) => (
-        <TableRow key={signer.id}>
-          <TableCell>{signer.sign_order}</TableCell>
-          <TableCell>
-            {signer.name}
-            <span className="block text-xs text-muted-foreground">
-              {signer.id_number} · {signer.email}
-            </span>
-          </TableCell>
-          <TableCell>{SIGNER_KINDS[signer.kind]}</TableCell>
-          <TableCell>
-            <Badge tone={SIGNER_TONES[signer.status]}>{SIGNER_STATUSES[signer.status]}</Badge>
-            {signer.code_locked ? <Badge tone="warning">Código bloqueado</Badge> : null}
-          </TableCell>
-          <TableCell>
-            {formatDateTime(signer.signed_at ?? signer.rejected_at ?? signer.opened_at)}
-            {signer.reject_reason === null ? null : (
-              <span className="block text-xs">{signer.reject_reason}</span>
-            )}
-          </TableCell>
-          <TableCell>
-            <SignerResend envelope={envelope} signer={signer} />
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+      items={envelope.signers}
+      keyOf={(signer) => signer.id}
+      cellsOf={(signer) => signerCells(envelope, signer)}
+      rowOf={(signer) => signerRow(envelope, signer)}
+    />
   );
 }
 
@@ -124,30 +154,33 @@ function ProtectionBadge({ envelope }: Props): JSX.Element | null {
 function EnvelopeCard({ envelope }: Props): JSX.Element {
   const note = message(envelope);
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center gap-2">
-        <CardTitle className="text-base">{envelope.code}</CardTitle>
-        <Badge tone={ENVELOPE_TONES[envelope.status]}>{ENVELOPE_STATUSES[envelope.status]}</Badge>
-        <Badge tone={envelope.chain_intact ? 'success' : 'destructive'}>
-          {envelope.chain_intact ? 'Cadena de eventos intacta' : 'La cadena de eventos cambió'}
-        </Badge>
-        <ProtectionBadge envelope={envelope} />
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {note === null ? null : (
-          <Alert tone={envelope.status === 'rejected' ? 'warning' : 'info'}>
-            <AlertDescription>{note}</AlertDescription>
-          </Alert>
-        )}
-        <p className="text-xs text-muted-foreground">
-          Huella del documento enviado (SHA-256):{' '}
-          <code className="break-all">{envelope.document.sha256}</code>
-        </p>
-        <SignersTable envelope={envelope} />
-        <EventsList envelope={envelope} />
-        <EnvelopeActions envelope={envelope} />
-      </CardContent>
-    </Card>
+    <HrBlock
+      id={`proceso-${envelope.id}`}
+      title={envelope.code}
+      card
+      status={
+        <span className="flex flex-1 flex-wrap gap-2">
+          <Badge tone={ENVELOPE_TONES[envelope.status]}>{ENVELOPE_STATUSES[envelope.status]}</Badge>
+          <Badge tone={envelope.chain_intact ? 'success' : 'destructive'}>
+            {envelope.chain_intact ? 'Cadena de eventos intacta' : 'La cadena de eventos cambió'}
+          </Badge>
+          <ProtectionBadge envelope={envelope} />
+        </span>
+      }
+    >
+      {note === null ? null : (
+        <Alert tone={envelope.status === 'rejected' ? 'warning' : 'info'}>
+          <AlertDescription>{note}</AlertDescription>
+        </Alert>
+      )}
+      <p className="text-xs text-muted-foreground">
+        Huella del documento enviado (SHA-256):{' '}
+        <code className="break-all">{envelope.document.sha256}</code>
+      </p>
+      <SignersTable envelope={envelope} />
+      <EventsList envelope={envelope} />
+      <EnvelopeActions envelope={envelope} />
+    </HrBlock>
   );
 }
 
@@ -188,8 +221,8 @@ export function SignaturesPanel(props: {
           );
         }
         return (
-          <div className="flex flex-col gap-4">
-            {prepare}
+          <div className="flex flex-col items-stretch gap-5">
+            {prepare === null ? null : <div>{prepare}</div>}
             {data.items.map((envelope) => (
               <EnvelopeCard key={envelope.id} envelope={envelope} />
             ))}

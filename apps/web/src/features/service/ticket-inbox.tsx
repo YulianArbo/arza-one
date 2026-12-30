@@ -10,23 +10,23 @@ import {
   Badge,
   Button,
   EmptyState,
+  FactList,
   FormField,
   Pager,
   SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  buttonVariants,
   useCursorTrail,
 } from '@arza/ui';
 import { Headset } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX, type SubmitEvent } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { optionsOf } from '../crm/labels';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import {
   CLOCK_STATES,
@@ -34,8 +34,8 @@ import {
   PRIORITY_TONES,
   SERVICE_PATHS,
   TICKET_PRIORITIES,
-  TICKET_STATUSES,
   TICKET_STATUS_TONES,
+  TICKET_STATUSES,
   TICKET_VIEWS,
 } from './labels';
 import { useTickets } from './queries';
@@ -59,35 +59,76 @@ interface Filters {
 
 const START: Filters = { view: 'all', q: '', priority: '' };
 
-function TicketRow({ ticket }: { readonly ticket: TicketSummary }): JSX.Element {
+function TicketBadge({ ticket }: { readonly ticket: TicketSummary }): JSX.Element {
+  return <Badge tone={TICKET_STATUS_TONES[ticket.status]}>{TICKET_STATUSES[ticket.status]}</Badge>;
+}
+
+function PriorityBadge({ ticket }: { readonly ticket: TicketSummary }): JSX.Element {
+  return <Badge tone={PRIORITY_TONES[ticket.priority]}>{TICKET_PRIORITIES[ticket.priority]}</Badge>;
+}
+
+function ClockCell({ ticket }: { readonly ticket: TicketSummary }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={SERVICE_PATHS.ticket(ticket.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {ticket.code}
-        </Link>
-        <p className="text-xs text-muted-foreground">{ticket.subject}</p>
-      </TableCell>
-      <TableCell>{ticket.party?.name ?? ticket.requester?.name ?? 'Interno'}</TableCell>
-      <TableCell>
-        <Badge tone={PRIORITY_TONES[ticket.priority]}>{TICKET_PRIORITIES[ticket.priority]}</Badge>
-      </TableCell>
-      <TableCell>{ticket.assignee?.name ?? 'Sin asignar'}</TableCell>
-      <TableCell>
-        {ticket.resolution_due_at === null ? '—' : formatDateTime(ticket.resolution_due_at)}
-      </TableCell>
-      <TableCell>
-        <Badge tone={CLOCK_TONES[ticket.clock]}>{CLOCK_STATES[ticket.clock]}</Badge>
-        {ticket.in_warranty ? <p className="text-xs">En garantía</p> : null}
-      </TableCell>
-      <TableCell>
-        <Badge tone={TICKET_STATUS_TONES[ticket.status]}>{TICKET_STATUSES[ticket.status]}</Badge>
-      </TableCell>
-    </TableRow>
+    <div>
+      <Badge tone={CLOCK_TONES[ticket.clock]}>{CLOCK_STATES[ticket.clock]}</Badge>
+      {ticket.in_warranty ? <p className="text-xs">En garantía</p> : null}
+    </div>
   );
+}
+
+function ticketTexts(ticket: TicketSummary) {
+  return {
+    client: ticket.party?.name ?? ticket.requester?.name ?? 'Interno',
+    assignee: ticket.assignee?.name ?? 'Sin asignar',
+    due: ticket.resolution_due_at === null ? '—' : formatDateTime(ticket.resolution_due_at),
+  };
+}
+
+function ticketCells(ticket: TicketSummary): readonly ReactNode[] {
+  const { client, assignee, due } = ticketTexts(ticket);
+  return [
+    <div key="tiquete">
+      <Link
+        href={SERVICE_PATHS.ticket(ticket.id)}
+        className="font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {ticket.code}
+      </Link>
+      <p className="text-xs text-muted-foreground">{ticket.subject}</p>
+    </div>,
+    client,
+    <PriorityBadge key="prioridad" ticket={ticket} />,
+    assignee,
+    due,
+    <ClockCell key="reloj" ticket={ticket} />,
+    <TicketBadge key="estado" ticket={ticket} />,
+  ];
+}
+
+/** El mismo tiquete en el celular. */
+function ticketRow(ticket: TicketSummary): HrRow {
+  const { client, assignee, due } = ticketTexts(ticket);
+  return {
+    code: ticket.code,
+    title: ticket.subject,
+    detail: client,
+    status: <TicketBadge ticket={ticket} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Prioridad', value: <PriorityBadge ticket={ticket} /> },
+            { label: 'Responsable', value: assignee },
+            { label: 'Vence', value: due },
+            { label: 'Reloj', value: <ClockCell ticket={ticket} /> },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={SERVICE_PATHS.ticket(ticket.id)} label="Abrir el tiquete" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void }): JSX.Element {
@@ -151,6 +192,8 @@ function FilterFields(props: {
   );
 }
 
+const HEADERS = ['Tiquete', 'Cliente', 'Prioridad', 'Responsable', 'Vence', 'Reloj', 'Estado'];
+
 function Results({ filters }: { readonly filters: Filters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useTickets({ ...filters, cursor: trail.cursor, limit: '25' });
@@ -165,23 +208,14 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
           />
         ) : (
           <>
-            <SimpleTable
-              caption={`Tiquetes: ${TICKET_VIEWS[filters.view]}`}
-              scrollLabel="Tiquetes; desplácese a los lados para ver todas las columnas"
-              headers={[
-                'Tiquete',
-                'Cliente',
-                'Prioridad',
-                'Responsable',
-                'Vence',
-                'Reloj',
-                'Estado',
-              ]}
-            >
-              {data.data.map((ticket) => (
-                <TicketRow key={ticket.id} ticket={ticket} />
-              ))}
-            </SimpleTable>
+            <RecordTable
+              label={`Tiquetes: ${TICKET_VIEWS[filters.view]}`}
+              headers={HEADERS}
+              items={data.data}
+              keyOf={(ticket) => ticket.id}
+              cellsOf={ticketCells}
+              rowOf={ticketRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )
@@ -193,23 +227,24 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
 export function TicketInbox(): JSX.Element {
   const { can } = usePermissions();
   const [filters, setFilters] = useState(START);
+  const create = can('service.ticket.create') ? (
+    <Button asChild>
+      <Link href={SERVICE_PATHS.create}>Nuevo tiquete</Link>
+    </Button>
+  ) : null;
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Mesa de ayuda"
-        description="Tiquetes de soporte con su acuerdo de tiempo: el reloj se pausa mientras se espera al cliente."
-        action={
-          can('service.ticket.create') ? (
-            <Link href={SERVICE_PATHS.create} className={buttonVariants()}>
-              Nuevo tiquete
-            </Link>
-          ) : null
-        }
+        description="Tiquetes de soporte con su acuerdo de tiempo. El reloj se pausa mientras se espera al cliente."
       />
       {can('service.ticket.read') ? <ServiceOverview /> : null}
-      <h2 className="font-heading text-card-title font-semibold">Todos los tiquetes</h2>
-      <SearchForm onApply={setFilters} />
-      <Results key={`${filters.view}|${filters.q}|${filters.priority}`} filters={filters} />
+      <HrBlock id="tiquetes" title="Todos los tiquetes">
+        <ListToolbar action={create}>
+          <SearchForm onApply={setFilters} />
+        </ListToolbar>
+        <Results key={`${filters.view}|${filters.q}|${filters.priority}`} filters={filters} />
+      </HrBlock>
     </div>
   );
 }

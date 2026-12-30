@@ -5,32 +5,31 @@ import {
   Alert,
   AlertDescription,
   Badge,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  SimpleTable,
-  TableCell,
-  TableRow,
+  FactList,
+  HighlightCard,
+  SectionTabs,
+  type SectionTab,
 } from '@arza/ui';
-import Link from 'next/link';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, type HrRow } from '../hr/hr-block';
 import { partyPath } from '../parties/labels';
-import { FactsCard, factLink, type Fact } from './crm-facts';
+import { factLink, FactsCard, type Fact } from './crm-facts';
 import {
   CRM_PATHS,
-  QUOTE_STATUSES,
-  QUOTE_STATUS_TONES,
-  SERVICE_UNITS,
   formatPesos,
   formatRate,
+  QUOTE_STATUS_TONES,
+  QUOTE_STATUSES,
+  SERVICE_UNITS,
 } from './labels';
-import { QuoteActions } from './quote-actions';
 import { useQuote } from './queries';
+import { QuoteActions } from './quote-actions';
 
 // Ficha de la cotización (B23, numeral 16.3): estado, acciones permitidas, ítems y totales,
 // condiciones, aprobación, envío, la evidencia de la respuesta del cliente y sus versiones.
@@ -89,45 +88,65 @@ function TotalsList({ quote }: Props): JSX.Element {
   );
 }
 
-function ItemRow({ item }: { readonly item: QuoteDetail['items'][number] }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell>{item.position}</TableCell>
-      <TableCell>
-        {item.description}
-        <span className="block text-xs text-muted-foreground">
-          {SERVICE_UNITS[item.unit]}
-          {item.service === null ? '' : ` · ${item.service.code}`}
-        </span>
-      </TableCell>
-      <TableCell className="tabular-nums">{formatRate(item.quantity).replace(' %', '')}</TableCell>
-      <TableCell className="tabular-nums">{formatPesos(item.unit_price)}</TableCell>
-      <TableCell className="tabular-nums">{formatRate(item.discount_percent)}</TableCell>
-      <TableCell className="tabular-nums">{formatRate(item.tax_rate)}</TableCell>
-      <TableCell className="tabular-nums">{formatPesos(item.line_total)}</TableCell>
-    </TableRow>
-  );
+const ITEM_VALUES = ['Cantidad', 'Valor unitario', 'Desc.', 'IVA', 'Total'];
+
+type QuoteItem = QuoteDetail['items'][number];
+
+function itemValues(item: QuoteItem): readonly string[] {
+  return [
+    formatRate(item.quantity).replace(' %', ''),
+    formatPesos(item.unit_price),
+    formatRate(item.discount_percent),
+    formatRate(item.tax_rate),
+    formatPesos(item.line_total),
+  ];
+}
+
+function unitOf(item: QuoteItem): string {
+  return `${SERVICE_UNITS[item.unit]}${item.service === null ? '' : ` · ${item.service.code}`}`;
+}
+
+function itemCells(item: QuoteItem): readonly ReactNode[] {
+  return [
+    item.position,
+    <div key="descripcion">
+      {item.description}
+      <span className="block text-xs text-muted-foreground">{unitOf(item)}</span>
+    </div>,
+    ...itemValues(item).map((value, index) => (
+      <span key={ITEM_VALUES[index]} className="tabular-nums">
+        {value}
+      </span>
+    )),
+  ];
+}
+
+/** El mismo ítem en el celular. */
+function itemRow(item: QuoteItem): HrRow {
+  const values = itemValues(item);
+  return {
+    code: String(item.position),
+    title: item.description,
+    detail: `${unitOf(item)} · ${formatPesos(item.line_total)}`,
+    content: (
+      <FactList facts={ITEM_VALUES.map((label, index) => ({ label, value: values[index] }))} />
+    ),
+  };
 }
 
 function ItemsCard({ quote }: Props): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Ítems</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        <SimpleTable
-          caption="Ítems de la cotización"
-          scrollLabel="Ítems de la cotización; desplácese a los lados para ver todas las columnas"
-          headers={['#', 'Descripción', 'Cantidad', 'Valor unitario', 'Desc.', 'IVA', 'Total']}
-        >
-          {quote.items.map((item) => (
-            <ItemRow key={item.id} item={item} />
-          ))}
-        </SimpleTable>
-        <TotalsList quote={quote} />
-      </CardContent>
-    </Card>
+    <HrBlock id="items" title="Ítems">
+      <RecordTable
+        label="Ítems de la cotización"
+        headers={['#', 'Descripción', ...ITEM_VALUES]}
+        items={quote.items}
+        keyOf={(item) => item.id}
+        cellsOf={itemCells}
+        rowOf={itemRow}
+      />
+      <TotalsList quote={quote} />
+    </HrBlock>
   );
 }
 
@@ -166,60 +185,82 @@ function evidenceOf(response: NonNullable<QuoteDetail['response']>): Fact[] {
 
 function VersionsCard({ quote }: Props): JSX.Element {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Versiones</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ul className="flex flex-col gap-2 text-sm">
-          {quote.versions.map((version) => (
-            <li key={version.id} className="flex flex-wrap items-center gap-2">
-              {version.id === quote.id ? (
-                <span className="font-medium">Versión {version.version_number} (esta)</span>
-              ) : (
-                factLink(CRM_PATHS.quote(version.id), `Versión ${String(version.version_number)}`)
-              )}
-              <Badge tone={QUOTE_STATUS_TONES[version.status]}>
-                {QUOTE_STATUSES[version.status]}
-              </Badge>
-              <span className="tabular-nums text-muted-foreground">
-                {formatPesos(version.total)}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </CardContent>
-    </Card>
+    <HighlightCard title="Versiones">
+      <ul className="flex flex-col gap-2 text-sm">
+        {quote.versions.map((version) => (
+          <li key={version.id} className="flex flex-wrap items-center gap-2">
+            {version.id === quote.id ? (
+              <span className="font-medium">Versión {version.version_number} (esta)</span>
+            ) : (
+              factLink(CRM_PATHS.quote(version.id), `Versión ${String(version.version_number)}`)
+            )}
+            <Badge tone={QUOTE_STATUS_TONES[version.status]}>
+              {QUOTE_STATUSES[version.status]}
+            </Badge>
+            <span className="tabular-nums text-muted-foreground">{formatPesos(version.total)}</span>
+          </li>
+        ))}
+      </ul>
+    </HighlightCard>
   );
 }
 
-function Detail({ quote }: Props): JSX.Element {
+/** Lo que recorre una cotización; rechazada, vencida o reemplazada se sale del camino. */
+const QUOTE_PATH = ['draft', 'in_approval', 'approved', 'sent', 'accepted'] as const;
+
+function tabsOf(quote: QuoteDetail): readonly SectionTab[] {
+  const { response } = quote;
+  const facts = (id: string, label: string, title: string, list: readonly Fact[]): SectionTab => ({
+    id,
+    label,
+    content: () => <FactsCard title={title} facts={list} />,
+  });
+  return [
+    facts('datos', 'Datos', 'Datos de la cotización', factsOf(quote)),
+    { id: 'items', label: 'Ítems', content: () => <ItemsCard quote={quote} /> },
+    facts('condiciones', 'Condiciones', 'Condiciones', conditionsOf(quote)),
+    ...(response === null
+      ? []
+      : [
+          facts(
+            'respuesta',
+            'Respuesta del cliente',
+            'Evidencia de la respuesta del cliente',
+            evidenceOf(response),
+          ),
+        ]),
+    { id: 'versiones', label: 'Versiones', content: () => <VersionsCard quote={quote} /> },
+  ];
+}
+
+function QuoteState({ quote }: Props): JSX.Element {
   const message = statusMessage(quote);
   return (
-    <>
-      <PageHeader
-        title={`${quote.code} · versión ${String(quote.version_number)}`}
-        description={`Cotización para ${quote.party.name}`}
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={QUOTE_STATUS_TONES[quote.status]}>{QUOTE_STATUSES[quote.status]}</Badge>
-      </div>
+    <RecordState>
+      <RecordPath path={QUOTE_PATH} labels={QUOTE_STATUSES} status={quote.status} />
       {message === null ? null : (
         <Alert tone={quote.status === 'in_approval' ? 'warning' : 'info'}>
           <AlertDescription>{message}</AlertDescription>
         </Alert>
       )}
       <QuoteActions quote={quote} />
-      <FactsCard title="Datos de la cotización" facts={factsOf(quote)} />
-      <ItemsCard quote={quote} />
-      <FactsCard title="Condiciones" facts={conditionsOf(quote)} />
-      {quote.response === null ? null : (
-        <FactsCard
-          title="Evidencia de la respuesta del cliente"
-          facts={evidenceOf(quote.response)}
-        />
-      )}
-      <VersionsCard quote={quote} />
+    </RecordState>
+  );
+}
+
+function Detail({ quote }: Props): JSX.Element {
+  return (
+    <>
+      <PageHeader
+        eyebrow={<BackToList href={CRM_PATHS.quotes} label="Volver a las cotizaciones" />}
+        title={`${quote.code} · versión ${String(quote.version_number)}`}
+        description={`Cotización para ${quote.party.name}`}
+        status={
+          <Badge tone={QUOTE_STATUS_TONES[quote.status]}>{QUOTE_STATUSES[quote.status]}</Badge>
+        }
+      />
+      <QuoteState quote={quote} />
+      <SectionTabs label={`Ficha de ${quote.code}`} tabs={tabsOf(quote)} />
     </>
   );
 }
@@ -227,13 +268,7 @@ function Detail({ quote }: Props): JSX.Element {
 export function QuoteDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const quote = useQuote(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={CRM_PATHS.quotes}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a las cotizaciones
-      </Link>
+    <div className="flex flex-col gap-5">
       <QueryState query={quote} loadingLabel="Cargando la cotización">
         {(data) => <Detail quote={data} />}
       </QueryState>

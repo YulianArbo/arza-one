@@ -1,12 +1,13 @@
 'use client';
 
 import { slaCalendarSchema, type SlaPolicy } from '@arza/contracts';
-import { SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { FactList } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   ChoiceFields,
@@ -20,7 +21,7 @@ import {
 } from '../projects/form-bits';
 import { SLA_CALENDARS, TICKET_PRIORITIES } from './labels';
 import { useServiceAction, useSlaPolicies } from './queries';
-import { BackLink, hoursText } from './service-bits';
+import { hoursText } from './service-bits';
 
 // Acuerdos de tiempo por prioridad (B28, decisión 2). Servicio al cliente los cambia; valen para
 // los tiquetes que se registren o cambien de prioridad desde entonces.
@@ -117,52 +118,57 @@ function PolicyForm(props: { readonly policy: SlaPolicy; readonly onDone: () => 
   );
 }
 
-function PolicyRow(props: { readonly policy: SlaPolicy; readonly canManage: boolean }) {
-  const { policy } = props;
+function policyRow(policy: SlaPolicy, canManage: boolean): HrRow {
   const name = TICKET_PRIORITIES[policy.priority].toLowerCase();
-  return (
-    <TableRow>
-      <TableCell>{TICKET_PRIORITIES[policy.priority]}</TableCell>
-      <TableCell className="tabular-nums">{hoursText(policy.first_response_hours)}</TableCell>
-      <TableCell className="tabular-nums">{hoursText(policy.resolution_hours)}</TableCell>
-      <TableCell>{SLA_CALENDARS[policy.calendar]}</TableCell>
-      <TableCell>
-        {props.canManage ? (
-          <RecordDialog
-            triggerLabel="Cambiar"
-            variant="outline"
-            triggerAriaLabel={`Cambiar el acuerdo de prioridad ${name}`}
-            title={`Acuerdo de prioridad ${name}`}
-            description="Vale para los tiquetes que se registren o cambien de prioridad desde ahora."
-          >
-            {(close) => <PolicyForm policy={policy} onDone={close} />}
-          </RecordDialog>
+  const response = hoursText(policy.first_response_hours);
+  const resolution = hoursText(policy.resolution_hours);
+  return {
+    title: TICKET_PRIORITIES[policy.priority],
+    detail: `${response} para responder · ${resolution} para resolver`,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Primera respuesta', value: response },
+            { label: 'Solución', value: resolution },
+            { label: 'Reloj', value: SLA_CALENDARS[policy.calendar] },
+          ]}
+        />
+        {canManage ? (
+          <RowActions>
+            <RecordDialog
+              triggerLabel="Cambiar"
+              variant="outline"
+              triggerAriaLabel={`Cambiar el acuerdo de prioridad ${name}`}
+              title={`Acuerdo de prioridad ${name}`}
+              description="Vale para los tiquetes que se registren o cambien de prioridad desde ahora."
+            >
+              {(close) => <PolicyForm policy={policy} onDone={close} />}
+            </RecordDialog>
+          </RowActions>
         ) : null}
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 export function SlaPoliciesPage(): JSX.Element {
   const policies = useSlaPolicies();
   return (
-    <div className="flex flex-col gap-4">
-      <BackLink />
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Acuerdos de tiempo"
         description="Plazos de primera respuesta y de solución por prioridad. Al 80 % del plazo de solución se avisa al responsable y al líder."
       />
       <QueryState query={policies} loadingLabel="Cargando los acuerdos">
         {(data) => (
-          <SimpleTable
-            caption="Acuerdos de tiempo por prioridad"
-            scrollLabel="Acuerdos; desplácese a los lados para ver todas las columnas"
-            headers={['Prioridad', 'Primera respuesta', 'Solución', 'Reloj', 'Acción']}
-          >
-            {data.data.map((policy) => (
-              <PolicyRow key={policy.id} policy={policy} canManage={data.can_manage} />
-            ))}
-          </SimpleTable>
+          <HrRows
+            label="Acuerdos de tiempo por prioridad"
+            items={data.data}
+            empty=""
+            keyOf={(policy) => policy.id}
+            rowOf={(policy) => policyRow(policy, data.can_manage)}
+          />
         )}
       </QueryState>
     </div>

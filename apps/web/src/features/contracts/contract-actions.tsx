@@ -1,21 +1,21 @@
 'use client';
 
 import {
-  IN_FORCE_STATUSES,
   downloadLinkResponseSchema,
+  IN_FORCE_STATUSES,
   type ContractDetail,
   type ContractDocument,
   type PermissionCode,
 } from '@arza/contracts';
-import { Button, buttonVariants } from '@arza/ui';
+import { Button } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { CodeConfirmation } from '../../components/code-confirmation';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
-import { save } from '../reports/save-file';
 import { RecordDialog } from '../organization/record-dialog';
+import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { ApproveForm, NoteForm } from './decision-forms';
 import { CONTRACT_PATHS } from './labels';
@@ -255,11 +255,10 @@ type Allowed = (code: PermissionCode) => boolean;
 function workActions(contract: ContractDetail, allowed: Allowed): JSX.Element[] {
   const actions: JSX.Element[] = [];
   if (contract.status === 'draft' && allowed('contract.update')) {
-    const edit = buttonVariants({ variant: 'outline' });
     actions.push(
-      <Link key="editar" href={CONTRACT_PATHS.edit(contract.id)} className={edit}>
-        Editar
-      </Link>,
+      <Button key="editar" asChild variant="outline">
+        <Link href={CONTRACT_PATHS.edit(contract.id)}>Editar</Link>
+      </Button>,
       <SubmitContract key="revision" contract={contract} />,
     );
   }

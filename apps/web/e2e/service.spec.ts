@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Mesa de ayuda (B28): bandeja, ficha del tiquete con la conversación y las compensaciones,
 // registro, acuerdos de tiempo y garantías, sin violaciones de accesibilidad WCAG 2.2 AA en modo
@@ -173,6 +173,7 @@ const PAGES = [
   },
   {
     path: '/app/servicio/acuerdos',
+    row: 'Crítica',
     ready: 'Corrido, 24 horas al día',
     name: 'los acuerdos',
     tab: null,
@@ -198,8 +199,10 @@ for (const theme of ['light', 'dark'] as const) {
         await mockApi(browser, API);
         await browser.goto(page.path);
         if (page.tab !== null) await browser.getByRole('tab', { name: page.tab }).click();
+        if ('row' in page) await browser.getByRole('button', { name: page.row }).click();
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
+        await checkOnPhone(browser);
         expect(consoleErrors).toEqual([]);
       });
     }

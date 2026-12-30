@@ -1,13 +1,14 @@
 'use client';
 
 import { WORKING_STATUSES, type ProjectDetail, type ProjectSprint } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList } from '@arza/ui';
 import { Repeat } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { DialogForm, Fields, summaryOf, type FieldSpec } from './form-bits';
 import { SPRINT_STATUSES, SPRINT_TONES } from './labels';
@@ -131,28 +132,26 @@ function SprintAction(props: Props & { readonly sprint: ProjectSprint }): JSX.El
   return null;
 }
 
-function SprintRow(props: Props & { readonly sprint: ProjectSprint }): JSX.Element {
-  const { sprint } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        <span className="font-medium">{sprint.name}</span>
-        {sprint.goal === null ? null : (
-          <p className="text-xs text-muted-foreground">{sprint.goal}</p>
-        )}
-      </TableCell>
-      <TableCell>
-        {formatDate(sprint.starts_on)} – {formatDate(sprint.ends_on)}
-      </TableCell>
-      <TableCell className="tabular-nums">{String(sprint.items)}</TableCell>
-      <TableCell>
-        <Badge tone={SPRINT_TONES[sprint.status]}>{SPRINT_STATUSES[sprint.status]}</Badge>
-      </TableCell>
-      <TableCell>
-        <SprintAction project={props.project} sprint={sprint} />
-      </TableCell>
-    </TableRow>
-  );
+function sprintRow(project: ProjectDetail, sprint: ProjectSprint): HrRow {
+  return {
+    title: sprint.name,
+    detail: `${formatDate(sprint.starts_on)} – ${formatDate(sprint.ends_on)}`,
+    status: <Badge tone={SPRINT_TONES[sprint.status]}>{SPRINT_STATUSES[sprint.status]}</Badge>,
+    mark: sprint.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            ...(sprint.goal === null ? [] : [{ label: 'Meta', value: sprint.goal }]),
+            { label: 'Ítems', value: String(sprint.items) },
+          ]}
+        />
+        <RowActions>
+          <SprintAction project={project} sprint={sprint} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function SprintsTable({ project }: Props): JSX.Element {
@@ -166,15 +165,13 @@ function SprintsTable({ project }: Props): JSX.Element {
     );
   }
   return (
-    <SimpleTable
-      caption="Iteraciones"
-      scrollLabel="Iteraciones; desplácese a los lados para ver todas las columnas"
-      headers={['Iteración', 'Fechas', 'Ítems', 'Estado', 'Acción']}
-    >
-      {project.sprints.map((sprint) => (
-        <SprintRow key={sprint.id} project={project} sprint={sprint} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Iteraciones"
+      items={project.sprints}
+      empty=""
+      keyOf={(sprint) => sprint.id}
+      rowOf={(sprint) => sprintRow(project, sprint)}
+    />
   );
 }
 

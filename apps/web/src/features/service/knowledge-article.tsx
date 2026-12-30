@@ -1,17 +1,18 @@
 'use client';
 
 import type { KbArticleDetail } from '@arza/contracts';
-import { Badge, Button, Card, CardContent, buttonVariants } from '@arza/ui';
+import { Badge, Button, Card, CardContent } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { useKbArticle } from './care-queries';
-import { KB_AUDIENCES, KB_CATEGORIES, KB_STATUSES, KB_STATUS_TONES, SERVICE_PATHS } from './labels';
+import { KB_AUDIENCES, KB_CATEGORIES, KB_STATUS_TONES, KB_STATUSES, SERVICE_PATHS } from './labels';
 import { useServiceAction } from './queries';
 
 // Lectura de un artículo de la base de conocimiento (B29). El cuerpo es texto sencillo: párrafos
@@ -71,8 +72,7 @@ function StepButton(props: {
     <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant={props.action === 'publish' ? 'primary' : 'outline'}
         disabled={step.pending}
         onClick={() => {
           step.execute({});
@@ -96,12 +96,9 @@ function Actions({ article }: { readonly article: KbArticleDetail }): JSX.Elemen
       aria-label="Acciones del artículo"
     >
       {can.edit ? (
-        <Link
-          href={SERVICE_PATHS.articleEdit(article.id)}
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
-        >
-          Editar
-        </Link>
+        <Button asChild variant="outline">
+          <Link href={SERVICE_PATHS.articleEdit(article.id)}>Editar</Link>
+        </Button>
       ) : null}
       {can.publish ? <StepButton article={article} action="publish" /> : null}
       {can.archive ? <StepButton article={article} action="archive" /> : null}
@@ -109,18 +106,29 @@ function Actions({ article }: { readonly article: KbArticleDetail }): JSX.Elemen
   );
 }
 
+const ARTICLE_PATH = ['draft', 'published', 'archived'] as const;
+
 function Article({ article }: { readonly article: KbArticleDetail }): JSX.Element {
   return (
     <>
-      <PageHeader title={article.title} description={article.summary} />
-      <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-        <Badge tone={KB_STATUS_TONES[article.status]}>{KB_STATUSES[article.status]}</Badge>
-        <span>{KB_CATEGORIES[article.category]}</span>
-        <span>· {KB_AUDIENCES[article.audience]}</span>
-        <span>· Actualizado el {formatDateTime(article.updated_at)}</span>
-        {article.author === null ? null : <span>· Escribió {article.author.name}</span>}
-      </div>
-      <Actions article={article} />
+      <PageHeader
+        eyebrow={
+          <BackToList href={SERVICE_PATHS.knowledge} label="Volver a la base de conocimiento" />
+        }
+        title={article.title}
+        description={article.summary}
+        status={<Badge tone={KB_STATUS_TONES[article.status]}>{KB_STATUSES[article.status]}</Badge>}
+      >
+        <p className="text-muted-foreground">
+          {KB_CATEGORIES[article.category]} · {KB_AUDIENCES[article.audience]} · Actualizado el{' '}
+          {formatDateTime(article.updated_at)}
+          {article.author === null ? '' : ` · Escribió ${article.author.name}`}
+        </p>
+      </PageHeader>
+      <RecordState>
+        <RecordPath path={ARTICLE_PATH} labels={KB_STATUSES} status={article.status} />
+        <Actions article={article} />
+      </RecordState>
       <Card>
         <CardContent className="pt-6">
           <ArticleBody body={article.body} />
@@ -133,13 +141,7 @@ function Article({ article }: { readonly article: KbArticleDetail }): JSX.Elemen
 export function KnowledgeArticle({ id }: { readonly id: string }): JSX.Element {
   const article = useKbArticle(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={SERVICE_PATHS.knowledge}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a la base de conocimiento
-      </Link>
+    <div className="flex flex-col gap-5">
       <QueryState query={article} loadingLabel="Cargando el artículo">
         {(data) => <Article article={data} />}
       </QueryState>

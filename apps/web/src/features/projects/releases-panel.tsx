@@ -5,17 +5,19 @@ import {
   type ProjectDetail,
   type ProjectRelease,
 } from '@arza/contracts';
-import { Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Button, EmptyState, FactList } from '@arza/ui';
 import { Rocket } from 'lucide-react';
 import type { JSX } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { save } from '../reports/save-file';
 import { MissingFileHint, usePdfOptions } from '../contracts/signature-form';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
+import { save } from '../reports/save-file';
 import {
   ChoiceFields,
   DialogForm,
@@ -156,6 +158,27 @@ function ReportButton(props: Props & { readonly release: ProjectRelease }): JSX.
   );
 }
 
+function ReleaseReport(props: Props & { readonly release: ProjectRelease }): JSX.Element | null {
+  return props.release.test_report === null ? null : <ReportButton {...props} />;
+}
+
+/** La misma versión en el celular. */
+function releaseRow(project: ProjectDetail, release: ProjectRelease): HrRow {
+  return {
+    title: release.version_label,
+    detail: `${DELIVERY_ENVIRONMENTS[release.environment]} · ${formatDate(release.released_on)}`,
+    content: (
+      <>
+        <p>{release.notes}</p>
+        <FactList facts={[{ label: 'Liberó', value: release.released_by?.name ?? '—' }]} />
+        <RowActions>
+          <ReleaseReport project={project} release={release} />
+        </RowActions>
+      </>
+    ),
+  };
+}
+
 function ReleasesTable(props: Props & { readonly rows: readonly ProjectRelease[] }): JSX.Element {
   if (props.rows.length === 0) {
     return (
@@ -167,26 +190,21 @@ function ReleasesTable(props: Props & { readonly rows: readonly ProjectRelease[]
     );
   }
   return (
-    <SimpleTable
-      caption="Versiones liberadas"
-      scrollLabel="Liberaciones; desplácese a los lados para ver todas las columnas"
+    <RecordTable
+      label="Versiones liberadas"
       headers={['Versión', 'Ambiente', 'Fecha', 'Qué cambia', 'Liberó', 'Informe']}
-    >
-      {props.rows.map((release) => (
-        <TableRow key={release.id}>
-          <TableCell>{release.version_label}</TableCell>
-          <TableCell>{DELIVERY_ENVIRONMENTS[release.environment]}</TableCell>
-          <TableCell>{formatDate(release.released_on)}</TableCell>
-          <TableCell>{release.notes}</TableCell>
-          <TableCell>{release.released_by?.name ?? '—'}</TableCell>
-          <TableCell>
-            {release.test_report === null ? null : (
-              <ReportButton project={props.project} release={release} />
-            )}
-          </TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+      items={props.rows}
+      keyOf={(release) => release.id}
+      cellsOf={(release) => [
+        release.version_label,
+        DELIVERY_ENVIRONMENTS[release.environment],
+        formatDate(release.released_on),
+        release.notes,
+        release.released_by?.name ?? '—',
+        <ReleaseReport key="informe" project={props.project} release={release} />,
+      ]}
+      rowOf={(release) => releaseRow(props.project, release)}
+    />
   );
 }
 

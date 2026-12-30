@@ -2,12 +2,13 @@
 
 import type { PartyDetail } from '@arza/contracts';
 import { Badge } from '@arza/ui';
-import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordState } from '../../components/record-parts';
 import { QueryState } from '../administration/query-state';
 import { RecordDialog } from '../organization/record-dialog';
+import { RecordActivity } from '../records/record-activity';
 import { usePermissions } from '../session/permissions';
 import { BankAccountsPanel } from './bank-accounts-panel';
 import { ContactsPanel } from './contacts-panel';
@@ -15,17 +16,15 @@ import { DueDiligencePanel } from './due-diligence-panel';
 import {
   DUE_DILIGENCE_LABELS,
   DUE_DILIGENCE_TONES,
+  identification,
   KIND_LABELS,
-  PARTIES_PATH,
   STATUS_LABELS,
   STATUS_TONES,
-  identification,
 } from './labels';
 import { MergeDialog } from './merge-dialog';
 import { PartyForm } from './party-form';
 import { PartyLogo } from './party-logo';
 import { useParty } from './queries';
-import { RecordActivity } from '../records/record-activity';
 import { SectionTabs, type SectionTab } from './section-tabs';
 import { StatusActions } from './status-actions';
 import { SummaryPanel } from './summary-panel';
@@ -37,7 +36,7 @@ import { TimelinePanel } from './timeline-panel';
 function Actions({ party }: { readonly party: PartyDetail }): JSX.Element {
   const permissions = usePermissions();
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <div className="flex flex-wrap items-start gap-2 empty:hidden">
       {permissions.can('party.update') ? (
         <>
           <RecordDialog
@@ -102,15 +101,18 @@ function Detail({ party }: { readonly party: PartyDetail }): JSX.Element {
       <PageHeader
         title={party.name}
         description={`${KIND_LABELS[party.kind]} · ${identification(party)}`}
-      >
-        <div className="flex flex-wrap gap-2">
-          <Badge tone={STATUS_TONES[party.status]}>{STATUS_LABELS[party.status]}</Badge>
-          <Badge tone={DUE_DILIGENCE_TONES[party.due_diligence.state]}>
-            {DUE_DILIGENCE_LABELS[party.due_diligence.state]}
-          </Badge>
-        </div>
-      </PageHeader>
-      <Actions party={party} />
+        status={
+          <span className="flex flex-wrap gap-2">
+            <Badge tone={STATUS_TONES[party.status]}>{STATUS_LABELS[party.status]}</Badge>
+            <Badge tone={DUE_DILIGENCE_TONES[party.due_diligence.state]}>
+              {DUE_DILIGENCE_LABELS[party.due_diligence.state]}
+            </Badge>
+          </span>
+        }
+      />
+      <RecordState>
+        <Actions party={party} />
+      </RecordState>
       <PartyLogo party={party} />
       <SectionTabs label={`Ficha de ${party.name}`} tabs={tabsOf(party, canSeeAccounts)} />
     </>
@@ -120,13 +122,8 @@ function Detail({ party }: { readonly party: PartyDetail }): JSX.Element {
 export function PartyDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const party = useParty(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={PARTIES_PATH}
-        className="inline-flex min-h-6 items-center self-start text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a Terceros
-      </Link>
+    <div className="flex flex-col gap-5">
+      {/* «Volver a Terceros» está en la barra superior (B22B). */}
       <QueryState query={party} loadingLabel="Cargando la ficha del tercero">
         {(data) => <Detail party={data} />}
       </QueryState>

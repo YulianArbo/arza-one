@@ -13,6 +13,7 @@ import {
 } from '../../test-support/crm-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
 import { downloadReport } from '../../test-support/report-export';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ActivitiesPanel } from './activities-panel';
 import { ActivityAgenda } from './activity-agenda';
 import { CampaignsPanel } from './campaigns-panel';
@@ -47,6 +48,7 @@ describe('agenda comercial', () => {
     expect(sent.find((r) => r.path === '/v1/crm/activities')?.search).toBe(
       '?mine=true&view=pending',
     );
+    await openRow('Llamar para entender la necesidad');
     await userEvent.click(await screen.findByRole('button', { name: /Marcar hecha: Llamar/u }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Marcar hecha' }));

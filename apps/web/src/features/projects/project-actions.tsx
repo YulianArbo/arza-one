@@ -1,7 +1,7 @@
 'use client';
 
-import type { ProjectDetail } from '@arza/contracts';
-import { Button, buttonVariants } from '@arza/ui';
+import { WORKING_STATUSES, type ProjectDetail } from '@arza/contracts';
+import { Button } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX } from 'react';
 
@@ -35,12 +35,19 @@ function useStep(project: ProjectDetail, action: string, onDone?: () => void) {
   );
 }
 
-function StepButton(props: Props & { readonly action: string; readonly label: string }) {
+function StepButton(
+  props: Props & {
+    readonly action: string;
+    readonly label: string;
+    readonly variant?: 'primary' | 'outline';
+  },
+) {
   const step = useStep(props.project, props.action);
   return (
     <>
       <Button
         type="button"
+        variant={props.variant ?? 'primary'}
         disabled={step.pending}
         onClick={() => {
           step.execute({});
@@ -67,12 +74,18 @@ function ReasonAction(props: Props & { readonly action: string; readonly onDone:
 }
 
 function ReasonDialog(
-  props: Props & { readonly action: string; readonly label: string; readonly description: string },
+  props: Props & {
+    readonly action: string;
+    readonly label: string;
+    readonly description: string;
+    readonly variant?: 'primary';
+  },
 ): JSX.Element {
   return (
     <RecordDialog
       triggerLabel={props.label}
-      variant="outline"
+      variant={props.variant ?? 'outline'}
+      size="md"
       title={`${props.label}: ${props.project.code}`}
       description={props.description}
     >
@@ -97,20 +110,22 @@ function PlanningActions({ project }: Props): JSX.Element | null {
       project={project}
       action="request-authorization"
       label="Pedir autorización a la Dirección"
+      variant="primary"
       description="Sin contrato vigente, la Dirección decide en Mis tareas si el proyecto puede iniciar. Explique por qué."
     />
   );
 }
 
+function ClosingActions({ project }: Props): JSX.Element {
+  return (
+    <>
+      {project.can.close ? <CloseDialog project={project} /> : null}
+      <StepButton project={project} action="resume" label="Volver a ejecución" variant="outline" />
+    </>
+  );
+}
+
 function RunningActions({ project }: Props): JSX.Element {
-  if (project.status === 'closing') {
-    return (
-      <>
-        {project.can.close ? <CloseDialog project={project} /> : null}
-        <StepButton project={project} action="resume" label="Volver a ejecución" />
-      </>
-    );
-  }
   return (
     <>
       {project.status === 'in_progress' ? (
@@ -133,7 +148,12 @@ function RunningActions({ project }: Props): JSX.Element {
         <StepButton project={project} action="resume" label="Reanudar" />
       )}
       {project.can.close && project.status !== 'paused' ? (
-        <StepButton project={project} action="start-closing" label="Pasar a cierre" />
+        <StepButton
+          project={project}
+          action="start-closing"
+          label="Pasar a cierre"
+          variant={project.status === 'at_risk' ? 'outline' : 'primary'}
+        />
       ) : null}
     </>
   );
@@ -143,18 +163,15 @@ export function ProjectActions({ project }: Props): JSX.Element | null {
   if (!project.can.update || project.status === 'closed') return null;
   return (
     <div className="flex flex-wrap items-start gap-2">
-      {project.status === 'planning' ? (
-        <PlanningActions project={project} />
-      ) : (
+      {project.status === 'planning' ? <PlanningActions project={project} /> : null}
+      {project.status === 'closing' ? <ClosingActions project={project} /> : null}
+      {WORKING_STATUSES.includes(project.status) || project.status === 'paused' ? (
         <RunningActions project={project} />
-      )}
+      ) : null}
       <SettingsDialog project={project} />
-      <Link
-        href={PROJECT_PATHS.edit(project.id)}
-        className={buttonVariants({ variant: 'outline' })}
-      >
-        Editar
-      </Link>
+      <Button asChild variant="outline">
+        <Link href={PROJECT_PATHS.edit(project.id)}>Editar</Link>
+      </Button>
     </div>
   );
 }

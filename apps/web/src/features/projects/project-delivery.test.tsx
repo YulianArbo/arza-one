@@ -12,6 +12,7 @@ import {
   PROJECT_LEADER,
   serveProjects,
 } from '../../test-support/project-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ProjectDetailPanel } from './project-detail';
 
 // Entregables y actas de entrega (B27): crear, entregar al cliente con su firmante y descargar el
@@ -74,6 +75,7 @@ describe('entregar al cliente', () => {
         json({ id: ITEM_ID }, 201),
     });
     await openDeliverables();
+    await openRow('En preparación');
     await userEvent.click(await screen.findByRole('button', { name: 'Entregar al cliente' }));
     const dialog = await screen.findByRole('dialog');
     expect(await within(dialog).findByText(/10 días para responder/u)).toBeVisible();
@@ -94,6 +96,7 @@ describe('entregar al cliente', () => {
         json({ ...DELIVERY_OPTIONS, signers: [], form_ready: false }),
     });
     await openDeliverables();
+    await openRow('En preparación');
     await userEvent.click(await screen.findByRole('button', { name: 'Entregar al cliente' }));
     expect(await screen.findByText(/FT-TEC-001 no está publicado/u)).toBeVisible();
   });
@@ -108,6 +111,7 @@ describe('acta firmada', () => {
       [`PUT ${BASE}/deliverables/${DELIVERABLE_ID}`]: () => noContent(),
     });
     await openDeliverables();
+    await openRow('Aceptado');
     expect(await screen.findByText('Aceptada y firmada')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Descargar el acta firmada' }));
     await vi.waitFor(() => {

@@ -18,6 +18,7 @@ import {
 } from '../../test-support/contract-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import { noContent, renderWithApi, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { ContractDetailPanel } from './contract-detail';
 
 // Acciones de la ficha del contrato (B24) según su estado y los permisos: pedir la revisión, aprobar
@@ -187,6 +188,7 @@ describe('contrato vigente', () => {
     });
     renderDetail();
     await userEvent.click(await screen.findByRole('tab', { name: 'Obligaciones' }));
+    await openRow(OBLIGATION.description);
     await userEvent.click(screen.getByRole('button', { name: 'Marcar cumplida' }));
     await userEvent.click(screen.getByRole('button', { name: 'Registrar una obligación' }));
     const dialog = await screen.findByRole('dialog');

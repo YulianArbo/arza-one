@@ -6,13 +6,15 @@ import {
   type ProjectDetail,
   type ProjectIncident,
 } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Siren } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   CheckField,
@@ -214,43 +216,75 @@ function ResolveForm(
   );
 }
 
-function IncidentRow(props: Props & { readonly incident: ProjectIncident }): JSX.Element {
-  const { incident, project } = props;
+type RowProps = Props & { readonly incident: ProjectIncident };
+
+function SeverityBadge({ incident }: { readonly incident: ProjectIncident }): JSX.Element {
+  return (
+    <Badge tone={SEVERITY_TONES[incident.severity]}>{INCIDENT_SEVERITIES[incident.severity]}</Badge>
+  );
+}
+
+function ResolveAction({ incident, project }: RowProps): JSX.Element | null {
   const canResolve =
     project.can.manage_incidents && incident.status === 'open' && project.status !== 'closed';
+  if (!canResolve) return null;
   return (
-    <TableRow>
-      <TableCell>
-        {incident.code} · {incident.title}
-        {incident.personal_data ? <p className="text-xs">Con datos personales</p> : null}
-      </TableCell>
-      <TableCell>{INCIDENT_KINDS[incident.kind]}</TableCell>
-      <TableCell>
-        <Badge tone={SEVERITY_TONES[incident.severity]}>
-          {INCIDENT_SEVERITIES[incident.severity]}
-        </Badge>
-      </TableCell>
-      <TableCell>{formatDateTime(incident.detected_at)}</TableCell>
-      <TableCell>
-        {INCIDENT_STATUSES[incident.status]}
-        {incident.root_cause === null ? null : (
-          <p className="text-xs text-muted-foreground">Causa: {incident.root_cause}</p>
-        )}
-      </TableCell>
-      <TableCell>
-        {canResolve ? (
-          <RecordDialog
-            triggerLabel="Resolver"
-            variant="outline"
-            title={`Resolver ${incident.code}`}
-            description="Con la causa raíz y las acciones para que no se repita."
-          >
-            {(close) => <ResolveForm project={project} incident={incident} onDone={close} />}
-          </RecordDialog>
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <RecordDialog
+      triggerLabel="Resolver"
+      variant="outline"
+      title={`Resolver ${incident.code}`}
+      description="Con la causa raíz y las acciones para que no se repita."
+    >
+      {(close) => <ResolveForm project={project} incident={incident} onDone={close} />}
+    </RecordDialog>
   );
+}
+
+function incidentCells(props: RowProps): readonly ReactNode[] {
+  const { incident } = props;
+  return [
+    <div key="incidente">
+      {incident.code} · {incident.title}
+      {incident.personal_data ? <p className="text-xs">Con datos personales</p> : null}
+    </div>,
+    INCIDENT_KINDS[incident.kind],
+    <SeverityBadge key="gravedad" incident={incident} />,
+    formatDateTime(incident.detected_at),
+    <div key="estado">
+      {INCIDENT_STATUSES[incident.status]}
+      {incident.root_cause === null ? null : (
+        <p className="text-xs text-muted-foreground">Causa: {incident.root_cause}</p>
+      )}
+    </div>,
+    <ResolveAction key="accion" {...props} />,
+  ];
+}
+
+/** El mismo incidente en el celular. */
+function incidentRow(props: RowProps): HrRow {
+  const { incident } = props;
+  const cause = incident.root_cause;
+  return {
+    code: incident.code,
+    title: incident.title,
+    detail: `${INCIDENT_KINDS[incident.kind]} · ${INCIDENT_STATUSES[incident.status]}`,
+    status: <SeverityBadge incident={incident} />,
+    mark: incident.status,
+    content: (
+      <>
+        {incident.personal_data ? <p>Con datos personales</p> : null}
+        <FactList
+          facts={[
+            { label: 'Detectado', value: formatDateTime(incident.detected_at) },
+            ...(cause === null ? [] : [{ label: 'Causa', value: cause }]),
+          ]}
+        />
+        <RowActions>
+          <ResolveAction {...props} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 export function IncidentsPanel({ project }: Props): JSX.Element {
@@ -277,15 +311,14 @@ export function IncidentsPanel({ project }: Props): JSX.Element {
               description="Los incidentes críticos y de seguridad del proyecto se registran aquí."
             />
           ) : (
-            <SimpleTable
-              caption="Incidentes del proyecto (FT-TEC-004)"
-              scrollLabel="Incidentes; desplácese a los lados para ver todas las columnas"
+            <RecordTable
+              label="Incidentes del proyecto (FT-TEC-004)"
               headers={['Incidente', 'Tipo', 'Gravedad', 'Detectado', 'Estado', 'Acción']}
-            >
-              {data.data.map((incident) => (
-                <IncidentRow key={incident.id} project={project} incident={incident} />
-              ))}
-            </SimpleTable>
+              items={data.data}
+              keyOf={(incident) => incident.id}
+              cellsOf={(incident) => incidentCells({ project, incident })}
+              rowOf={(incident) => incidentRow({ project, incident })}
+            />
           )
         }
       </QueryState>

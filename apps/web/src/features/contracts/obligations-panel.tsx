@@ -1,16 +1,17 @@
 'use client';
 
 import { IN_FORCE_STATUSES, type ContractDetail, type Obligation } from '@arza/contracts';
-import { Badge, Button, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList } from '@arza/ui';
 import { ListChecks } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { useSession } from '../session/session-provider';
 import { usePermissions } from '../session/permissions';
+import { useSession } from '../session/session-provider';
 import { NoteForm } from './decision-forms';
 import { OBLIGATION_STATUSES, OBLIGATION_TONES } from './labels';
 import { useContractAction } from './queries';
@@ -76,32 +77,35 @@ function AddObligation(props: Props & { readonly onDone: () => void }): JSX.Elem
   );
 }
 
-function ObligationRow(
-  props: Props & { readonly obligation: Obligation; readonly canWrite: boolean },
-) {
-  const { obligation } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        {obligation.description}
-        {obligation.done_note === null ? null : (
-          <p className="text-xs text-muted-foreground">{obligation.done_note}</p>
-        )}
-      </TableCell>
-      <TableCell>{obligation.responsible?.name ?? '—'}</TableCell>
-      <TableCell>{formatDate(obligation.due_on)}</TableCell>
-      <TableCell>
-        <Badge tone={OBLIGATION_TONES[obligation.status]}>
-          {OBLIGATION_STATUSES[obligation.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {props.canWrite && obligation.status !== 'done' ? (
-          <CompleteButton contract={props.contract} obligation={obligation} />
+function obligationRow(contract: ContractDetail, obligation: Obligation, canWrite: boolean): HrRow {
+  return {
+    title: obligation.description,
+    detail: formatDate(obligation.due_on),
+    status: (
+      <Badge tone={OBLIGATION_TONES[obligation.status]}>
+        {OBLIGATION_STATUSES[obligation.status]}
+      </Badge>
+    ),
+    mark: obligation.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Responsable', value: obligation.responsible?.name ?? '—' },
+            { label: 'Fecha', value: formatDate(obligation.due_on) },
+            ...(obligation.done_note === null
+              ? []
+              : [{ label: 'Nota', value: obligation.done_note }]),
+          ]}
+        />
+        {canWrite && obligation.status !== 'done' ? (
+          <RowActions>
+            <CompleteButton contract={contract} obligation={obligation} />
+          </RowActions>
         ) : null}
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 export function ObligationsPanel({ contract }: Props): JSX.Element {
@@ -142,19 +146,12 @@ function ObligationsTable(props: Props & { readonly canWrite: boolean }): JSX.El
     );
   }
   return (
-    <SimpleTable
-      caption="Obligaciones del contrato"
-      scrollLabel="Obligaciones; desplácese a los lados para ver todas las columnas"
-      headers={['Obligación', 'Responsable', 'Fecha', 'Estado', 'Acción']}
-    >
-      {contract.obligations.map((obligation) => (
-        <ObligationRow
-          key={obligation.id}
-          contract={contract}
-          obligation={obligation}
-          canWrite={props.canWrite}
-        />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Obligaciones del contrato"
+      items={contract.obligations}
+      empty=""
+      keyOf={(obligation) => obligation.id}
+      rowOf={(obligation) => obligationRow(contract, obligation, props.canWrite)}
+    />
   );
 }

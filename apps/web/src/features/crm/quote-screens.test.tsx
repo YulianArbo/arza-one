@@ -15,6 +15,7 @@ import {
   quoteDetail,
   serveQuotes,
 } from '../../test-support/quote-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { OpportunityDetailPanel } from './opportunity-detail';
 import { QuoteDetailPanel } from './quote-detail';
 import { QuoteList } from './quote-list';
@@ -62,8 +63,9 @@ describe('lista de cotizaciones', () => {
         <QuoteList />
       </Screen>,
     );
-    expect(await screen.findByRole('link', { name: 'COT-2026-0001 · v2' })).toBeVisible();
-    expect(screen.getByText('Comercializadora Andina S.A.S.')).toBeVisible();
+    expect(await screen.findByText(/Comercializadora Andina S.A.S./)).toBeVisible();
+    await openRow('COT-2026-0001 · v2');
+    expect(screen.getByRole('link', { name: 'Abrir la cotización' })).toBeVisible();
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'sent');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     await vi.waitFor(() => {
@@ -93,11 +95,12 @@ describe('ficha: borrador', () => {
       'href',
       `/app/comercial/cotizaciones/${QUOTE_ID}/editar`,
     );
-    expect(screen.getByRole('cell', { name: /Desarrollo a la medida/u })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Pedir el envío' }));
     await vi.waitFor(() => {
       expect(sentTo(sent, '/actions/submit')?.headers['If-Match']).toBe('"4"');
     });
+    await openRecordTab('Ítems');
+    expect(screen.getByRole('cell', { name: /Desarrollo a la medida/u })).toBeVisible();
   });
 
   it('quien solo lee no tiene acciones', async () => {
@@ -223,9 +226,11 @@ describe('ficha: respuesta del cliente y versiones', () => {
       }),
     );
     renderQuote();
+    await openRecordTab('Respuesta del cliente');
     expect(await screen.findByText('Evidencia de la respuesta del cliente')).toBeVisible();
     expect(screen.getByText('Clara Cliente')).toBeVisible();
     expect(screen.getByText('203.0.113.7')).toBeVisible();
+    await openRecordTab('Versiones');
     expect(screen.getByRole('link', { name: 'Versión 1' })).toHaveAttribute(
       'href',
       `/app/comercial/cotizaciones/${OLD_QUOTE_ID}`,
@@ -269,10 +274,12 @@ describe('cotizaciones de la oportunidad', () => {
         <OpportunityDetailPanel id={OPPORTUNITY_ID} />
       </Screen>,
     );
+    await openRecordTab('Cotizaciones');
     expect(await screen.findByRole('link', { name: 'Nueva cotización' })).toHaveAttribute(
       'href',
       `/app/comercial/cotizaciones/nueva?oportunidad=${OPPORTUNITY_ID}`,
     );
-    expect(await screen.findByRole('link', { name: 'COT-2026-0001 · v2' })).toBeVisible();
+    await openRow('COT-2026-0001 · v2');
+    expect(screen.getByRole('link', { name: 'Abrir la cotización' })).toBeVisible();
   });
 });

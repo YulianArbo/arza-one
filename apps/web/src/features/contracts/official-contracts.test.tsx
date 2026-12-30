@@ -14,6 +14,7 @@ import {
 } from '../../test-support/contract-fixtures';
 import { Screen } from '../../test-support/core-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { LaborContractList } from './labor-contract-list';
 import { NewContract } from './contract-wizard';
 
@@ -106,7 +107,8 @@ it('lista los contratos laborales con sus otrosíes y busca por nombre y estado'
       <LaborContractList />
     </Screen>,
   );
-  expect(await screen.findByRole('link', { name: 'Ana Prueba' })).toHaveAttribute(
+  await openRow('Ana Prueba');
+  expect(screen.getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
     'href',
     `/app/talento-y-sst/colaboradores/${LABOR_ROW.employee.id}`,
   );

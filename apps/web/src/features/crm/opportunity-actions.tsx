@@ -1,6 +1,6 @@
 'use client';
 
-import { OPEN_STAGES, isOpenStage, type OpenStage, type OpportunityDetail } from '@arza/contracts';
+import { isOpenStage, OPEN_STAGES, type OpenStage, type OpportunityDetail } from '@arza/contracts';
 import { SelectField } from '@arza/ui';
 import type { JSX } from 'react';
 
@@ -64,6 +64,7 @@ function WinButton({ opportunity }: Props): JSX.Element {
     <>
       <ConfirmActionButton
         label="Marcar ganada"
+        variant="primary"
         title={`¿Ganó ${opportunity.code}?`}
         description={`${opportunity.party.name} quedará como cliente activo en Terceros. Debe tener su documento registrado.`}
         confirmLabel="Sí, ganada"
@@ -113,10 +114,14 @@ export function OpportunityActions({ opportunity }: Props): JSX.Element | null {
   const { can } = usePermissions();
   if (!isOpenStage(opportunity.stage)) return null;
   return (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-col items-start gap-4 empty:hidden">
       {can('crm.opportunity.update') ? <StageSelect opportunity={opportunity} /> : null}
-      {can('crm.opportunity.close') ? <WinButton opportunity={opportunity} /> : null}
-      {can('crm.opportunity.close') ? <LoseDialog opportunity={opportunity} /> : null}
+      {can('crm.opportunity.close') ? (
+        <div className="flex flex-wrap gap-3">
+          <WinButton opportunity={opportunity} />
+          <LoseDialog opportunity={opportunity} />
+        </div>
+      ) : null}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Contratos (B24): lista, ficha con el texto y sus cláusulas modificadas, asistente, edición del
 // borrador y biblioteca de cláusulas, sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y
@@ -150,6 +150,7 @@ for (const theme of ['light', 'dark'] as const) {
         await browser.goto(page.path);
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
+        await checkOnPhone(browser);
         expect(consoleErrors).toEqual([]);
       });
     }

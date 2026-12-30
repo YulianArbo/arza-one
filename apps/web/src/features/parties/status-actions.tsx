@@ -90,6 +90,7 @@ export function StatusActions({ party }: { readonly party: PartyDetail }): JSX.E
             title={`¿${statusActionLabel(party.status, status)} a ${party.name}?`}
             description={`Quedará en estado «${STATUS_LABELS[status]}». El cambio queda en la auditoría.`}
             confirmLabel={`Sí, ${statusActionLabel(party.status, status).toLowerCase()}`}
+            variant={status === 'active' ? 'primary' : 'outline'}
             disabled={change.pending}
             onConfirm={() => {
               change.execute({ status, reason: null });

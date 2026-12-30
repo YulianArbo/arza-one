@@ -1,7 +1,7 @@
 'use client';
 
 import type { ProjectSummary } from '@arza/contracts';
-import { AttentionList, buttonVariants, HighlightCard } from '@arza/ui';
+import { AttentionList, Button, HighlightCard } from '@arza/ui';
 import { FolderKanban } from 'lucide-react';
 import Link from 'next/link';
 import type { JSX } from 'react';
@@ -35,12 +35,9 @@ function FeaturedProject({ project }: { readonly project: ProjectSummary }): JSX
         {project.progress.done} de {project.progress.planned} elementos terminados · termina el{' '}
         {formatDate(project.ends_on)}
       </p>
-      <Link
-        href={PROJECT_PATHS.project(project.id)}
-        className={buttonVariants({ variant: 'outline', className: 'self-start' })}
-      >
-        Ver el proyecto {project.code}
-      </Link>
+      <Button asChild variant="outline" className="self-start">
+        <Link href={PROJECT_PATHS.project(project.id)}>Ver el proyecto {project.code}</Link>
+      </Button>
     </HighlightCard>
   );
 }

@@ -1,17 +1,18 @@
 'use client';
 
-import { isOpenStage, type OpportunityDetail } from '@arza/contracts';
-import { Badge } from '@arza/ui';
-import Link from 'next/link';
+import { isOpenStage, OPEN_STAGES, type OpportunityDetail } from '@arza/contracts';
+import { Badge, SectionTabs, type SectionTab } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { partyPath } from '../parties/labels';
+import { usePermissions } from '../session/permissions';
 import { ActivitiesPanel } from './activities-panel';
-import { FactsCard, factLink, type Fact } from './crm-facts';
-import { CRM_PATHS, OPPORTUNITY_STAGES, STAGE_TONES, formatPesos } from './labels';
+import { factLink, FactsCard, type Fact } from './crm-facts';
+import { CRM_PATHS, formatPesos, OPPORTUNITY_STAGES, STAGE_TONES } from './labels';
 import { OpportunityActions } from './opportunity-actions';
 import { OpportunityQuotes } from './opportunity-quotes';
 import { useOpportunity } from './queries';
@@ -53,20 +54,47 @@ function factsOf(opportunity: OpportunityDetail): Fact[] {
   return facts;
 }
 
+/** Etapas abiertas y ganada; perdida se sale del camino. */
+const OPPORTUNITY_PATH = [...OPEN_STAGES, 'won'] as const;
+
+function tabsOf(opportunity: OpportunityDetail, canReadQuotes: boolean): readonly SectionTab[] {
+  const { id } = opportunity;
+  const open = isOpenStage(opportunity.stage);
+  const quotes: SectionTab = {
+    id: 'cotizaciones',
+    label: 'Cotizaciones',
+    content: () => <OpportunityQuotes opportunityId={id} open={open} />,
+  };
+  return [
+    {
+      id: 'datos',
+      label: 'Datos',
+      content: () => <FactsCard title="Datos de la oportunidad" facts={factsOf(opportunity)} />,
+    },
+    ...(canReadQuotes ? [quotes] : []),
+    {
+      id: 'actividades',
+      label: 'Actividades',
+      content: () => <ActivitiesPanel target={{ leadId: null, opportunityId: id }} open={open} />,
+    },
+  ];
+}
+
 function Detail({ opportunity }: { readonly opportunity: OpportunityDetail }): JSX.Element {
+  const canReadQuotes = usePermissions().can('crm.quote.read');
+  const { stage, title } = opportunity;
   return (
     <>
-      <PageHeader title={opportunity.title} description={`Oportunidad ${opportunity.code}`} />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={STAGE_TONES[opportunity.stage]}>{OPPORTUNITY_STAGES[opportunity.stage]}</Badge>
-      </div>
-      <OpportunityActions opportunity={opportunity} />
-      <FactsCard title="Datos de la oportunidad" facts={factsOf(opportunity)} />
-      <OpportunityQuotes opportunityId={opportunity.id} open={isOpenStage(opportunity.stage)} />
-      <ActivitiesPanel
-        target={{ leadId: null, opportunityId: opportunity.id }}
-        open={isOpenStage(opportunity.stage)}
+      <PageHeader
+        title={title}
+        description={`Oportunidad ${opportunity.code}`}
+        status={<Badge tone={STAGE_TONES[stage]}>{OPPORTUNITY_STAGES[stage]}</Badge>}
       />
+      <RecordState>
+        <RecordPath path={OPPORTUNITY_PATH} labels={OPPORTUNITY_STAGES} status={stage} />
+        <OpportunityActions opportunity={opportunity} />
+      </RecordState>
+      <SectionTabs label={`Ficha de ${title}`} tabs={tabsOf(opportunity, canReadQuotes)} />
     </>
   );
 }
@@ -74,13 +102,8 @@ function Detail({ opportunity }: { readonly opportunity: OpportunityDetail }): J
 export function OpportunityDetailPanel({ id }: { readonly id: string }): JSX.Element {
   const opportunity = useOpportunity(id);
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={CRM_PATHS.funnel}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver al embudo
-      </Link>
+    <div className="flex flex-col gap-5">
+      {/* «Volver a Comercial» está en la barra superior (B22B). */}
       <QueryState query={opportunity} loadingLabel="Cargando la oportunidad">
         {(data) => <Detail opportunity={data} />}
       </QueryState>

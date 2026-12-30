@@ -59,6 +59,7 @@ function QualifyButton({ lead }: { readonly lead: LeadDetail }): JSX.Element {
     <>
       <ConfirmActionButton
         label="Calificar"
+        variant="primary"
         title={`¿Calificar a ${lead.person.name}?`}
         description="Confirma que es un cliente potencial. Se cierra la tarea «Contactar al prospecto»."
         confirmLabel="Sí, calificar"
@@ -77,7 +78,7 @@ export function LeadActions({ lead }: { readonly lead: LeadDetail }): JSX.Elemen
   const { can } = usePermissions();
   if (lead.status !== 'new' && lead.status !== 'qualified') return null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-start gap-2 empty:hidden">
       {lead.status === 'qualified' && can('crm.lead.convert') ? (
         <RecordDialog
           triggerLabel="Convertir en oportunidad"

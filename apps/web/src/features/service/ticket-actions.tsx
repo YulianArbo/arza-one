@@ -15,14 +15,15 @@ interface Props {
   readonly ticket: TicketDetail;
 }
 
-function OneClick(props: Props & { readonly action: string; readonly label: string }): JSX.Element {
+function OneClick(
+  props: Props & { readonly action: string; readonly label: string; readonly next: boolean },
+): JSX.Element {
   const step = useStep(props.ticket, props.action);
   return (
     <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="outline"
-        size="sm"
+        variant={props.next ? 'primary' : 'outline'}
         disabled={step.pending}
         onClick={() => {
           step.execute({});
@@ -43,11 +44,13 @@ interface DialogSpec {
   readonly render: (close: () => void) => JSX.Element;
 }
 
-function DialogStep({ spec }: { readonly spec: DialogSpec }): JSX.Element {
+function DialogStep(props: { readonly spec: DialogSpec; readonly next: boolean }): JSX.Element {
+  const { spec } = props;
   return (
     <RecordDialog
       triggerLabel={spec.label}
-      variant="outline"
+      variant={props.next ? 'primary' : 'outline'}
+      size="md"
       title={spec.title}
       description={spec.description}
     >
@@ -150,10 +153,15 @@ function oneClicks(ticket: TicketDetail): { action: string; label: string }[] {
   ];
 }
 
+/** La primera que se pueda hacer es la que sigue: va como botón principal. */
+const NEXT_STEPS = ['Empezar', 'Reanudar', 'Resolver', 'Cerrar', 'Asignar'];
+
 export function TicketActions({ ticket }: Props): JSX.Element | null {
   const dialogs = [...assignDialogs(ticket), ...textDialogs(ticket)];
   const clicks = oneClicks(ticket);
   if (dialogs.length === 0 && clicks.length === 0) return null;
+  const labels = [...dialogs, ...clicks].map(({ label }) => label);
+  const next = NEXT_STEPS.find((label) => labels.includes(label));
   return (
     <div
       className="flex flex-wrap items-start gap-2"
@@ -161,10 +169,16 @@ export function TicketActions({ ticket }: Props): JSX.Element | null {
       aria-label="Acciones del tiquete"
     >
       {dialogs.map((spec) => (
-        <DialogStep key={spec.label} spec={spec} />
+        <DialogStep key={spec.label} spec={spec} next={spec.label === next} />
       ))}
       {clicks.map((click) => (
-        <OneClick key={click.action} ticket={ticket} action={click.action} label={click.label} />
+        <OneClick
+          key={click.action}
+          ticket={ticket}
+          action={click.action}
+          label={click.label}
+          next={click.label === next}
+        />
       ))}
     </div>
   );

@@ -1,18 +1,20 @@
 'use client';
 
 import type { ProjectDetail, TimeEntry } from '@arza/contracts';
-import { Badge, Button, Checkbox, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, Checkbox, EmptyState, FactList } from '@arza/ui';
 import { Timer } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrNote, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { useSession } from '../session/session-provider';
 import { DialogForm, TextInput } from './form-bits';
-import { TIME_ENTRY_STATUSES, TIME_TONES, itemLabel } from './labels';
+import { itemLabel, TIME_ENTRY_STATUSES, TIME_TONES } from './labels';
 import { useProjectAction, useTimeEntries, useTimeOptions } from './queries';
 import { TimeForm } from './time-form';
 
@@ -140,38 +142,71 @@ function EntryActions(props: RowProps): JSX.Element | null {
   return null;
 }
 
-function EntryRow(props: RowProps): JSX.Element {
-  const { entry, project } = props;
-  const selectable = project.can.approve_time && !props.mine && entry.status === 'registered';
+function EntryNote({ entry }: { readonly entry: TimeEntry }): JSX.Element | null {
+  if (entry.decision_note === null) return null;
+  return <p className="text-xs text-muted-foreground">{entry.decision_note}</p>;
+}
+
+function entryChoice({ entry, project, mine, selected, onSelect }: RowProps, visible: boolean) {
+  if (!project.can.approve_time || mine || entry.status !== 'registered') return null;
+  const label = `Elegir las horas de ${entry.person.name} del ${formatDate(entry.work_date)}`;
   return (
-    <TableRow>
-      <TableCell>
-        {selectable ? (
-          <Checkbox
-            aria-label={`Elegir las horas de ${entry.person.name} del ${formatDate(entry.work_date)}`}
-            checked={props.selected}
-            onChange={(event) => {
-              props.onSelect(event.target.checked);
-            }}
-          />
-        ) : null}
-      </TableCell>
-      <TableCell>{formatDate(entry.work_date)}</TableCell>
-      <TableCell>{entry.person.name}</TableCell>
-      <TableCell>{entry.item === null ? 'General' : itemLabel(entry.item)}</TableCell>
-      <TableCell className="tabular-nums">{hoursText(entry.hours)}</TableCell>
-      <TableCell>{entry.billable ? 'Sí' : 'No'}</TableCell>
-      <TableCell>
-        <Badge tone={TIME_TONES[entry.status]}>{TIME_ENTRY_STATUSES[entry.status]}</Badge>
-        {entry.decision_note === null ? null : (
-          <p className="text-xs text-muted-foreground">{entry.decision_note}</p>
-        )}
-      </TableCell>
-      <TableCell>
-        <EntryActions {...props} />
-      </TableCell>
-    </TableRow>
+    <label className="flex items-center gap-2">
+      <Checkbox
+        aria-label={label}
+        checked={selected}
+        onChange={(event) => {
+          onSelect(event.target.checked);
+        }}
+      />
+      {visible ? label : null}
+    </label>
   );
+}
+
+function entryCells(props: RowProps): readonly ReactNode[] {
+  const { entry } = props;
+  return [
+    entryChoice(props, false),
+    formatDate(entry.work_date),
+    entry.person.name,
+    entry.item === null ? 'General' : itemLabel(entry.item),
+    <span key="horas" className="tabular-nums">
+      {hoursText(entry.hours)}
+    </span>,
+    entry.billable ? 'Sí' : 'No',
+    <div key="estado">
+      <Badge tone={TIME_TONES[entry.status]}>{TIME_ENTRY_STATUSES[entry.status]}</Badge>
+      <EntryNote entry={entry} />
+    </div>,
+    <EntryActions key="accion" {...props} />,
+  ];
+}
+
+/** Las mismas horas en el celular. */
+function entryRow(props: RowProps): HrRow {
+  const { entry } = props;
+  return {
+    title: `${formatDate(entry.work_date)} · ${hoursText(entry.hours)}`,
+    detail: entry.person.name,
+    status: <Badge tone={TIME_TONES[entry.status]}>{TIME_ENTRY_STATUSES[entry.status]}</Badge>,
+    mark: entry.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Ítem', value: entry.item === null ? 'General' : itemLabel(entry.item) },
+            { label: 'Se cobra', value: entry.billable ? 'Sí' : 'No' },
+          ]}
+        />
+        <EntryNote entry={entry} />
+        {entryChoice(props, true)}
+        <RowActions>
+          <EntryActions {...props} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function ApproveButton(
@@ -209,6 +244,15 @@ function EntriesTable(
   const toggle = (id: string, checked: boolean): void => {
     setSelected(checked ? [...selected, id] : selected.filter((current) => current !== id));
   };
+  const rowProps = (entry: TimeEntry): RowProps => ({
+    project: props.project,
+    entry,
+    mine: entry.person.id === session.user.id,
+    selected: selected.includes(entry.id),
+    onSelect: (checked) => {
+      toggle(entry.id, checked);
+    },
+  });
   return (
     <div className="flex flex-col gap-3">
       {props.project.can.approve_time ? (
@@ -220,24 +264,15 @@ function EntriesTable(
           }}
         />
       ) : null}
-      <SimpleTable
-        caption={`Horas registradas: ${hoursText(props.total)}`}
-        scrollLabel="Horas; desplácese a los lados para ver todas las columnas"
+      <HrNote>{`Horas registradas: ${hoursText(props.total)}`}</HrNote>
+      <RecordTable
+        label="Horas del proyecto"
         headers={['Elegir', 'Día', 'Persona', 'Ítem', 'Horas', 'Se cobra', 'Estado', 'Acción']}
-      >
-        {props.entries.map((entry) => (
-          <EntryRow
-            key={entry.id}
-            project={props.project}
-            entry={entry}
-            mine={entry.person.id === session.user.id}
-            selected={selected.includes(entry.id)}
-            onSelect={(checked) => {
-              toggle(entry.id, checked);
-            }}
-          />
-        ))}
-      </SimpleTable>
+        items={props.entries}
+        keyOf={(entry) => entry.id}
+        cellsOf={(entry) => entryCells(rowProps(entry))}
+        rowOf={(entry) => entryRow(rowProps(entry))}
+      />
     </div>
   );
 }

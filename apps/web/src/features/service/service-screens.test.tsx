@@ -14,6 +14,7 @@ import {
   WARRANTY_ID,
   serveService,
 } from '../../test-support/service-fixtures';
+import { openRow } from '../../test-support/hr-fixtures';
 import { SlaPoliciesPage } from './sla-policies-page';
 import { TicketForm } from './ticket-form';
 import { TicketInbox } from './ticket-inbox';
@@ -123,6 +124,7 @@ describe('acuerdos de tiempo', () => {
       [`PUT /v1/sla-policies/${POLICY_ID}`]: () => noContent(),
     });
     show(<SlaPoliciesPage />);
+    await openRow('Crítica');
     expect(await screen.findByText('Corrido, 24 horas al día')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /prioridad crítica/u }));
     const dialog = await screen.findByRole('dialog');
@@ -155,6 +157,7 @@ describe('garantías', () => {
     });
     show(<WarrantiesPage />);
     expect(await screen.findByText('Vigente')).toBeVisible();
+    await openRow('Vigente');
     await userEvent.click(screen.getByRole('button', { name: /Ajustar la garantía/u }));
     const dialog = await screen.findByRole('dialog');
     const ends = within(dialog).getByLabelText('Hasta cuándo cubre');

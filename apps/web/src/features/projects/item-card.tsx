@@ -1,6 +1,6 @@
 'use client';
 
-import { ITEM_STATUS_ORDER, canMoveItem, type ItemStatus, type ProjectItem } from '@arza/contracts';
+import { canMoveItem, ITEM_STATUS_ORDER, type ItemStatus, type ProjectItem } from '@arza/contracts';
 import {
   Badge,
   Button,
@@ -15,15 +15,16 @@ import { ChevronDown } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useDragSource } from '../../components/drop-zone';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import {
   ITEM_PRIORITIES,
   ITEM_STATUSES,
-  ITEM_TYPES,
   ITEM_TYPE_TONES,
+  ITEM_TYPES,
+  itemLabel,
   PRIORITY_TONES,
   REVIEW_RESULTS,
   REVIEW_TONES,
-  itemLabel,
 } from './labels';
 
 // Tarjeta de un ítem en el tablero (B26). Se arrastra a otra columna con el ratón o se mueve con
@@ -50,7 +51,8 @@ function MoveMenu(props: ItemCardProps): JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" aria-label={`Mover a otra columna: ${itemLabel(item)}`}>
+        <Button variant="outline" size="sm" aria-label={`Mover a otra columna: ${itemLabel(item)}`}>
+          <ActionIcon label="Mover a" />
           Mover a
           <ChevronDown aria-hidden="true" />
         </Button>
@@ -108,7 +110,7 @@ export function ItemCard(props: ItemCardProps): JSX.Element {
   const { item } = props;
   const drag = useDragSource(ITEM_DRAG, item.id, props.canMove);
   return (
-    <li ref={drag} className="flex flex-col gap-1 rounded-md border bg-card p-3 text-sm">
+    <li ref={drag} className="flex flex-col gap-2 rounded-xl border bg-card p-4 text-sm">
       <span className="font-medium">{itemLabel(item)}</span>
       <ItemBadges item={item} />
       {item.parent === null ? null : (

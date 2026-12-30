@@ -1,5 +1,5 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantallas de terceros de B13: accesibilidad WCAG 2.2 AA en modo claro y oscuro, la ficha con
 // sus pestañas, el aviso del dígito del NIT y quien no tiene permiso.
@@ -190,6 +190,7 @@ for (const theme of ['light', 'dark'] as const) {
         if (tab !== null) await page.getByRole('tab', { name: tab }).click();
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

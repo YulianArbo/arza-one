@@ -1,17 +1,7 @@
 'use client';
 
 import { CONTRACT_VARIABLES, createClauseRequestSchema, type Clause } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  Checkbox,
-  DialogFooter,
-  FormField,
-  Label,
-  TextareaField,
-} from '@arza/ui';
-import Link from 'next/link';
+import { Badge, Checkbox, DialogFooter, FormField, Label, TextareaField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
@@ -20,9 +10,9 @@ import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
-import { CONTRACT_PATHS } from './labels';
 import { useClauses, useContractAction } from './queries';
 
 // Biblioteca de cláusulas aprobadas (B24, ficha 17.7). Todos los que ven contratos la consultan;
@@ -181,29 +171,32 @@ function ClauseForm(props: {
   );
 }
 
-function ClauseCard(props: { readonly clause: Clause; readonly canManage: boolean }): JSX.Element {
-  const { clause } = props;
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-2 pt-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium">{clause.title}</span>
-          <Badge tone="neutral">Versión {clause.version}</Badge>
-          <Badge tone={clause.legal_validated ? 'success' : 'warning'}>
-            {clause.legal_validated
-              ? 'Validada por el asesor jurídico'
-              : 'Por validar por el asesor jurídico'}
-          </Badge>
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {clause.key} ·{' '}
-          {clause.templates.length === 0 ? 'Sin plantilla' : clause.templates.join(', ')} · aprobada{' '}
-          {clause.approved_by === null ? 'con la semilla' : `por ${clause.approved_by.name}`} el{' '}
-          {formatDateTime(clause.approved_at)}
-        </p>
-        <p className="whitespace-pre-line text-sm">{clause.body}</p>
-        {props.canManage ? (
-          <div>
+function clauseOrigin(clause: Clause): string {
+  const templates = clause.templates.length === 0 ? 'Sin plantilla' : clause.templates.join(', ');
+  const who = clause.approved_by === null ? 'con la semilla' : `por ${clause.approved_by.name}`;
+  return `${clause.key} · ${templates} · aprobada ${who} el ${formatDateTime(clause.approved_at)}`;
+}
+
+function clauseRow(clause: Clause, canManage: boolean): HrRow {
+  return {
+    title: clause.title,
+    detail: clauseOrigin(clause),
+    status: (
+      <span className="flex flex-wrap gap-1.5">
+        <Badge tone="neutral">Versión {clause.version}</Badge>
+        <Badge tone={clause.legal_validated ? 'success' : 'warning'}>
+          {clause.legal_validated
+            ? 'Validada por el asesor jurídico'
+            : 'Por validar por el asesor jurídico'}
+        </Badge>
+      </span>
+    ),
+    mark: String(clause.version),
+    content: (
+      <>
+        <p className="max-w-[90ch] whitespace-pre-line">{clause.body}</p>
+        {canManage ? (
+          <RowActions>
             <RecordDialog
               triggerLabel="Crear versión nueva"
               variant="outline"
@@ -212,10 +205,24 @@ function ClauseCard(props: { readonly clause: Clause; readonly canManage: boolea
             >
               {(close) => <ClauseForm clause={clause} onDone={close} />}
             </RecordDialog>
-          </div>
+          </RowActions>
         ) : null}
-      </CardContent>
-    </Card>
+      </>
+    ),
+  };
+}
+
+function AddClause(): JSX.Element {
+  return (
+    <div>
+      <RecordDialog
+        triggerLabel="Agregar una cláusula"
+        title="Nueva cláusula"
+        description="Queda aprobada por usted. Use solo las variables de la lista."
+      >
+        {(close) => <ClauseForm clause={null} onDone={close} />}
+      </RecordDialog>
+    </div>
   );
 }
 
@@ -224,35 +231,22 @@ export function ClauseLibrary(): JSX.Element {
   const clauses = useClauses();
   const canManage = can('contract.clause.manage');
   return (
-    <div className="flex flex-col gap-4">
-      <Link
-        href={CONTRACT_PATHS.list}
-        className="text-sm text-primary underline-offset-4 hover:underline"
-      >
-        ← Volver a los contratos
-      </Link>
+    <div className="flex flex-col gap-5">
+      {/* «Volver a Contratos» está en la barra superior (B22B). */}
       <PageHeader
         title="Biblioteca de cláusulas"
         description="Las cláusulas aprobadas con que se arman las plantillas CT-COM y OS-COM."
-        action={
-          canManage ? (
-            <RecordDialog
-              triggerLabel="Agregar una cláusula"
-              title="Nueva cláusula"
-              description="Queda aprobada por usted. Use solo las variables de la lista."
-            >
-              {(close) => <ClauseForm clause={null} onDone={close} />}
-            </RecordDialog>
-          ) : null
-        }
       />
+      {canManage ? <AddClause /> : null}
       <QueryState query={clauses} loadingLabel="Cargando la biblioteca">
         {(data) => (
-          <div className="flex flex-col gap-3">
-            {data.data.map((clause) => (
-              <ClauseCard key={clause.key} clause={clause} canManage={canManage} />
-            ))}
-          </div>
+          <HrRows
+            label="Cláusulas"
+            items={data.data}
+            empty=""
+            keyOf={(clause) => clause.key}
+            rowOf={(clause) => clauseRow(clause, canManage)}
+          />
         )}
       </QueryState>
     </div>

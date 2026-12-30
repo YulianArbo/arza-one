@@ -6,27 +6,20 @@ import {
   kbStatusSchema,
   type KbArticleSummary,
 } from '@arza/contracts';
-import {
-  Badge,
-  Button,
-  EmptyState,
-  FormField,
-  Pager,
-  SelectField,
-  buttonVariants,
-  useCursorTrail,
-} from '@arza/ui';
+import { Badge, Button, EmptyState, FormField, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import { BookOpen } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { optionsOf } from '../crm/labels';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { useKbArticles } from './care-queries';
-import { KB_AUDIENCES, KB_CATEGORIES, KB_STATUSES, KB_STATUS_TONES, SERVICE_PATHS } from './labels';
+import { KB_AUDIENCES, KB_CATEGORIES, KB_STATUS_TONES, KB_STATUSES, SERVICE_PATHS } from './labels';
 
 // Base de conocimiento (B29): artículos de ayuda para el equipo y para los clientes. Todos leen lo
 // publicado; Servicio al cliente ve también borradores y archivados, y escribe.
@@ -40,26 +33,26 @@ interface Filters {
 
 const START: Filters = { q: '', category: '', audience: '', status: '' };
 
-function ArticleCard({ article }: { readonly article: KbArticleSummary }): JSX.Element {
-  return (
-    <li className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-      <Link
-        href={SERVICE_PATHS.article(article.id)}
-        className="font-medium text-primary underline-offset-4 hover:underline"
-      >
-        {article.title}
-      </Link>
-      <p className="text-sm text-muted-foreground">{article.summary}</p>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>{KB_CATEGORIES[article.category]}</span>
-        <span>· {KB_AUDIENCES[article.audience]}</span>
-        <span>· Actualizado el {formatDate(article.updated_at.slice(0, 10))}</span>
-        {article.status === 'published' ? null : (
-          <Badge tone={KB_STATUS_TONES[article.status]}>{KB_STATUSES[article.status]}</Badge>
-        )}
-      </div>
-    </li>
-  );
+function articleRow(article: KbArticleSummary): HrRow {
+  return {
+    title: article.title,
+    detail: `${KB_CATEGORIES[article.category]} · ${KB_AUDIENCES[article.audience]}`,
+    status:
+      article.status === 'published' ? null : (
+        <Badge tone={KB_STATUS_TONES[article.status]}>{KB_STATUSES[article.status]}</Badge>
+      ),
+    content: (
+      <>
+        <p>{article.summary}</p>
+        <p className="text-muted-foreground">
+          Actualizado el {formatDate(article.updated_at.slice(0, 10))}
+        </p>
+        <RowActions>
+          <OpenRecord href={SERVICE_PATHS.article(article.id)} label="Leer el artículo" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 type Change = (event: { target: { value: string } }) => void;
@@ -154,11 +147,13 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
           />
         ) : (
           <>
-            <ul className="grid gap-3 md:grid-cols-2" aria-label="Artículos">
-              {data.data.map((article) => (
-                <ArticleCard key={article.id} article={article} />
-              ))}
-            </ul>
+            <HrRows
+              label="Artículos"
+              items={data.data}
+              empty=""
+              keyOf={(article) => article.id}
+              rowOf={articleRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )
@@ -171,20 +166,20 @@ export function KnowledgeList(): JSX.Element {
   const { can } = usePermissions();
   const manage = can('service.kb.manage');
   const [filters, setFilters] = useState(START);
+  const create = manage ? (
+    <Button asChild>
+      <Link href={SERVICE_PATHS.articleCreate}>Escribir un artículo</Link>
+    </Button>
+  ) : null;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Base de conocimiento"
         description="Respuestas a las preguntas frecuentes y guías de uso, para el equipo y para los clientes."
-        action={
-          manage ? (
-            <Link href={SERVICE_PATHS.articleCreate} className={buttonVariants()}>
-              Escribir un artículo
-            </Link>
-          ) : undefined
-        }
       />
-      <SearchForm manage={manage} onApply={setFilters} />
+      <ListToolbar action={create}>
+        <SearchForm manage={manage} onApply={setFilters} />
+      </ListToolbar>
       <Results key={JSON.stringify(filters)} filters={filters} />
     </div>
   );
