@@ -7,13 +7,14 @@ import {
   type LegalText,
   type LegalTextKey,
 } from '@arza/contracts';
-import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@arza/ui';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { HrBlock } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { ContentForm } from './content-form';
@@ -71,6 +72,7 @@ function StepButton(props: { readonly text: LegalText; readonly step: 'approve' 
   return (
     <>
       <ConfirmActionButton
+        variant="primary"
         label={approve ? 'Aprobar' : 'Publicar'}
         size="sm"
         title={`¿${approve ? 'Aprobar' : 'Publicar'} la versión ${String(text.version_number)} de ${label}?`}
@@ -99,7 +101,7 @@ function OpenVersion(props: { readonly open: LegalText; readonly canPublish: boo
       {open.status === 'draft' ? (
         <RecordDialog
           triggerLabel="Editar borrador"
-          triggerAriaLabel={`Editar el borrador de ${label}`}
+          triggerAriaLabel={`Editar borrador de ${label}`}
           variant="outline"
           title={`Borrador de ${label}`}
           description={`Versión ${String(open.version_number)}. Se puede cambiar hasta aprobarla.`}
@@ -141,17 +143,19 @@ function NextStep(props: {
     return <OpenVersion open={props.open} canPublish={props.canPublish} />;
   }
   return (
-    <RecordDialog
-      triggerLabel="Nueva versión"
-      triggerAriaLabel={`Nueva versión de ${label}`}
-      variant="outline"
-      title={`Nueva versión de ${label}`}
-      description="Se guarda como borrador; parte del texto vigente."
-    >
-      {(close) => (
-        <TextForm textKey={props.textKey} draft={null} base={props.published} onSaved={close} />
-      )}
-    </RecordDialog>
+    <div>
+      <RecordDialog
+        triggerLabel="Nueva versión"
+        triggerAriaLabel={`Nueva versión de ${label}`}
+        variant="outline"
+        title={`Nueva versión de ${label}`}
+        description="Se guarda como borrador; parte del texto vigente."
+      >
+        {(close) => (
+          <TextForm textKey={props.textKey} draft={null} base={props.published} onSaved={close} />
+        )}
+      </RecordDialog>
+    </div>
   );
 }
 
@@ -165,29 +169,30 @@ function TextCard(props: {
   const published = versions.find((text) => text.status === 'published') ?? null;
   const open = versions.find((text) => text.status === 'draft' || text.status === 'approved');
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">{label}</CardTitle>
-        <CardDescription>
-          {published === null
-            ? 'Sin versión publicada: el sitio dice que todavía no se ha publicado.'
-            : `Vigente: versión ${String(published.version_number)}, «${published.title}».`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-sm">
-        <ul className="flex flex-col gap-1" aria-label={`Versiones de ${label}`}>
-          {versions.map((text) => (
-            <VersionLine key={text.id} text={text} />
-          ))}
-        </ul>
-        <NextStep
-          textKey={textKey}
-          published={published}
-          open={open}
-          canPublish={props.canPublish}
-        />
-      </CardContent>
-    </Card>
+    <HrBlock
+      id={`texto-${textKey}`}
+      title={label}
+      card
+      status={
+        published === null ? (
+          <Badge tone="warning">Sin publicar</Badge>
+        ) : (
+          <Badge tone="success">Versión {published.version_number}</Badge>
+        )
+      }
+    >
+      <p className="text-sm text-muted-foreground">
+        {published === null
+          ? 'Sin versión publicada: el sitio dice que todavía no se ha publicado.'
+          : `Vigente: versión ${String(published.version_number)}, «${published.title}».`}
+      </p>
+      <ul className="flex flex-col gap-1 text-sm" aria-label={`Versiones de ${label}`}>
+        {versions.map((text) => (
+          <VersionLine key={text.id} text={text} />
+        ))}
+      </ul>
+      <NextStep textKey={textKey} published={published} open={open} canPublish={props.canPublish} />
+    </HrBlock>
   );
 }
 
@@ -198,7 +203,7 @@ export function LegalTextsPanel(): JSX.Element {
   return (
     <QueryState query={query} loadingLabel="Cargando los textos legales">
       {(data) => (
-        <ul className="grid gap-4 lg:grid-cols-2" aria-label="Textos legales">
+        <ul className="grid gap-5 lg:grid-cols-2" aria-label="Textos legales">
           {KEYS.map((key) => (
             <li key={key}>
               <TextCard

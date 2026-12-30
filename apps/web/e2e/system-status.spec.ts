@@ -19,7 +19,9 @@ test('avisa con texto cuando una pieza no responde', async ({ page }) => {
   });
   await page.goto('/app/estado-del-sistema');
   await expect(page.getByText('Hay piezas que no responden')).toBeVisible();
-  await expect(page.getByRole('row', { name: /Colas y caché.*No responde/ })).toBeVisible();
+  await expect(
+    page.getByRole('listitem').filter({ hasText: /Colas y caché.*No responde/u }),
+  ).toBeVisible();
 });
 
 test('un error del servidor da el código para soporte y se puede reintentar', async ({ page }) => {
@@ -51,7 +53,7 @@ test('sin permiso explica a quién pedir acceso y no muestra datos', async ({ pa
     'No tiene acceso a esta sección',
   );
   await expect(page.getByText('e2e0001')).toBeHidden();
-  await expect(page.getByRole('cell', { name: 'Base de datos' })).toBeHidden();
+  await expect(page.getByText('Base de datos', { exact: true })).toBeHidden();
 });
 
 test('sin conexión con la API lo dice en español', async ({ page }) => {

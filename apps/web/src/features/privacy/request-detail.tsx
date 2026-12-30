@@ -12,6 +12,7 @@ import { Alert, AlertDescription, Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { FactsCard, type Fact } from '../crm/crm-facts';
@@ -19,7 +20,7 @@ import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { ErasureCard, ExportsCard, HistoryCard, ResponseCard } from './request-cards';
 import { dialogsOf, ExportClick, OPEN_STATUSES, StepClick } from './request-dialogs';
-import { REQUEST_STATUS_TONES } from './request-labels';
+import { B42_PATHS, REQUEST_STATUS_TONES } from './request-labels';
 import { registeredNoticeLabel } from './request-notice';
 import { usePrivacyRequest } from './request-queries';
 
@@ -88,9 +89,36 @@ function facts(request: PrivacyRequest): Fact[] {
   ];
 }
 
+/** La acción que sigue según el estado; las demás quedan secundarias. */
+function nextAction(request: PrivacyRequest): string | null {
+  if (request.paused) return 'Registrar lo que completó';
+  if (request.status === 'verifying') return 'Verificar la identidad';
+  return request.status === 'in_progress' ? 'Responder' : null;
+}
+
+interface StepDialogProps {
+  readonly spec: ReturnType<typeof dialogsOf>[number];
+  readonly primary: boolean;
+}
+
+function StepDialog({ spec, primary }: StepDialogProps): JSX.Element {
+  return (
+    <RecordDialog
+      triggerLabel={spec.label}
+      variant={primary ? 'primary' : 'outline'}
+      size="sm"
+      title={spec.title}
+      description={spec.description}
+    >
+      {spec.render}
+    </RecordDialog>
+  );
+}
+
 function RequestActions({ request }: Props): JSX.Element | null {
   const { can } = usePermissions();
   const dialogs = dialogsOf(request, can);
+  const next = nextAction(request);
   const canExport = request.status === 'in_progress' && can('privacy.data.export');
   if (
     dialogs.length === 0 &&
@@ -106,24 +134,35 @@ function RequestActions({ request }: Props): JSX.Element | null {
       aria-label="Acciones de la solicitud"
     >
       {request.status === 'received' ? (
-        <StepClick request={request} action="start-verification" label="Empezar la verificación" />
+        <StepClick
+          request={request}
+          action="start-verification"
+          label="Empezar la verificación"
+          variant={request.paused ? 'outline' : 'primary'}
+        />
       ) : null}
       {dialogs.map((spec) => (
-        <RecordDialog
-          key={spec.label}
-          triggerLabel={spec.label}
-          variant="outline"
-          title={spec.title}
-          description={spec.description}
-        >
-          {spec.render}
-        </RecordDialog>
+        <StepDialog key={spec.label} spec={spec} primary={spec.label === next} />
       ))}
       {canExport ? <ExportClick request={request} /> : null}
       {request.status === 'responded' ? (
-        <StepClick request={request} action="close" label="Cerrar la solicitud" />
+        <StepClick request={request} action="close" label="Cerrar la solicitud" variant="primary" />
       ) : null}
     </div>
+  );
+}
+
+const PATH = ['received', 'verifying', 'in_progress', 'responded', 'closed'] as const;
+
+function Badges({ request }: Props): JSX.Element {
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Badge tone={REQUEST_STATUS_TONES[request.status]}>
+        {PRIVACY_REQUEST_STATUSES[request.status]}
+      </Badge>
+      <Badge tone="neutral">{PRIVACY_REQUEST_KINDS[request.kind]}</Badge>
+      {request.overdue ? <Badge tone="destructive">Vencida</Badge> : null}
+    </span>
   );
 }
 
@@ -133,20 +172,18 @@ function Detail({ request }: Props): JSX.Element {
       <PageHeader
         title={request.code}
         description={`${PRIVACY_RIGHTS[request.right]} · ${request.party?.name ?? request.requester_name}`}
+        status={<Badges request={request} />}
+        eyebrow={<BackToList href={B42_PATHS.requests} label="Volver a las solicitudes" />}
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={REQUEST_STATUS_TONES[request.status]}>
-          {PRIVACY_REQUEST_STATUSES[request.status]}
-        </Badge>
-        <Badge tone="neutral">{PRIVACY_REQUEST_KINDS[request.kind]}</Badge>
-        {request.overdue ? <Badge tone="destructive">Vencida</Badge> : null}
-      </div>
-      {messages(request).map((message) => (
-        <Alert key={message.text} tone={message.tone}>
-          <AlertDescription>{message.text}</AlertDescription>
-        </Alert>
-      ))}
-      <RequestActions request={request} />
+      <RecordState>
+        <RecordPath path={PATH} labels={PRIVACY_REQUEST_STATUSES} status={request.status} />
+        {messages(request).map((message) => (
+          <Alert key={message.text} tone={message.tone}>
+            <AlertDescription>{message.text}</AlertDescription>
+          </Alert>
+        ))}
+        <RequestActions request={request} />
+      </RecordState>
       <FactsCard title="La solicitud" facts={facts(request)} />
       <ExportsCard request={request} />
       <ErasureCard request={request} />
@@ -159,7 +196,7 @@ function Detail({ request }: Props): JSX.Element {
 export function RequestDetail({ id }: { readonly id: string }): JSX.Element {
   const request = usePrivacyRequest(id);
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <QueryState query={request} loadingLabel="Cargando la solicitud">
         {(found) => <Detail request={found} />}
       </QueryState>

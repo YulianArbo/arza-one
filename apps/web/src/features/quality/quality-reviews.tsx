@@ -8,13 +8,14 @@ import {
   type ManagementReviewSummary,
 } from '@arza/contracts';
 import { Badge, PageHeader } from '@arza/ui';
-import Link from 'next/link';
 import type { JSX } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, bogotaToday, useQmsQuery } from './quality-queries';
 
@@ -49,22 +50,21 @@ function CreateReview(): JSX.Element | null {
   );
 }
 
-function ReviewRow({ review }: { readonly review: ManagementReviewSummary }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{review.code}</strong> · del {formatDate(review.period_from)} al{' '}
-          {formatDate(review.period_to)}
-        </span>
-        <span className="text-muted-foreground">Reunión: {formatDate(review.meeting_on)}</span>
-        <Badge tone={REVIEW_TONE[review.status]}>{REVIEW_STATUSES[review.status]}</Badge>
-      </span>
-      <Link className="text-sm underline" href={`/app/calidad/revision-direccion/${review.id}`}>
-        Abrir {review.code}
-      </Link>
-    </>
-  );
+function reviewRow(review: ManagementReviewSummary): HrRow {
+  return {
+    code: review.code,
+    title: `Del ${formatDate(review.period_from)} al ${formatDate(review.period_to)}`,
+    detail: `Reunión: ${formatDate(review.meeting_on)}`,
+    status: <Badge tone={REVIEW_TONE[review.status]}>{REVIEW_STATUSES[review.status]}</Badge>,
+    content: (
+      <RowActions>
+        <OpenRecord
+          href={`/app/calidad/revision-direccion/${review.id}`}
+          label={`Abrir ${review.code}`}
+        />
+      </RowActions>
+    ),
+  };
 }
 
 export function QualityReviews(): JSX.Element {
@@ -78,18 +78,19 @@ export function QualityReviews(): JSX.Element {
       <div>
         <CreateReview />
       </div>
-      <HrSection id="actas" title="Actas">
+      <HrBlock id="actas" title="Actas">
         <QueryState query={query} loadingLabel="Cargando las actas">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Actas de revisión por la dirección"
               items={data}
               empty="Aún no hay actas de revisión por la dirección."
               keyOf={(item) => item.id}
-              render={(item) => <ReviewRow review={item} />}
+              rowOf={reviewRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

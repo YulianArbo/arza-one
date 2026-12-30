@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { LegalTextsPanel } from './legal-texts-panel';
@@ -94,6 +95,7 @@ it('crea una página en borrador y la publica', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar borrador' }));
   expect(await screen.findByText('Los cambios quedaron guardados.')).toBeVisible();
   expect(sentTo(sent, '/v1/site/pages')?.body).toMatchObject({ slug: 'servicios', summary: null });
+  await openRow('Nosotros');
   await userEvent.click(screen.getByRole('button', { name: 'Publicar' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Sí, publicar' }));
   expect(sentTo(sent, '/actions')?.body).toEqual({ action: 'publish' });
@@ -102,9 +104,7 @@ it('crea una página en borrador y la publica', async () => {
 it('solo quien puede publicar ve «Aprobar»; quien redacta solo edita el borrador', async () => {
   serve({ 'GET /v1/site/legal-texts': () => json({ data: [DRAFT] }) }, SALES);
   show(<LegalTextsPanel />);
-  expect(
-    await screen.findByRole('button', { name: /Editar el borrador de Política/u }),
-  ).toBeVisible();
+  expect(await screen.findByRole('button', { name: /Editar borrador de Política/u })).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
 });
 
@@ -154,8 +154,9 @@ it('lista los formularios recibidos con su prospecto y las bajas', async () => {
     SALES,
   );
   show(<SubmissionsPanel />);
-  expect(await screen.findByText('FRM-2026-0001')).toBeVisible();
-  expect(screen.getByText(/Infraestructura cloud · Lo antes posible/u)).toBeVisible();
+  await openRow('FRM-2026-0001');
+  expect(screen.getByText('Infraestructura cloud')).toBeVisible();
+  expect(screen.getByText('Lo antes posible')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Ver el prospecto LEA-2026-0004' })).toBeVisible();
   expect(await screen.findByText('Nadie se ha dado de baja')).toBeVisible();
 });

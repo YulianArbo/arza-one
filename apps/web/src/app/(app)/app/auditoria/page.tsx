@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../../../components/app-shell/page-header';
 import { AuditEvents } from '../../../../features/audit/audit-events';
+import { HrBlock } from '../../../../features/hr/hr-block';
 import { RequirePermission } from '../../../../features/session/permissions';
 
 export const metadata: Metadata = { title: 'Auditoría' };
@@ -15,9 +15,9 @@ export default function AuditPage(): JSX.Element {
         title="Auditoría"
         description="Quién hizo qué y cuándo en ARZA ONE. Consultar la auditoría también queda registrado."
       />
-      <HighlightCard title="Consulta de eventos">
+      <HrBlock id="consulta-eventos" title="Consulta de eventos">
         <AuditEvents />
-      </HighlightCard>
+      </HrBlock>
     </RequirePermission>
   );
 }

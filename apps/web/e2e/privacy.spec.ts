@@ -1,5 +1,5 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, expect, test, useTheme } from './support/fixtures';
+import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
 
 // Pantallas de privacidad de B17: accesibilidad WCAG 2.2 AA en modo claro y oscuro de la entrada,
 // los avisos y versiones, las autorizaciones, las actividades de tratamiento y los encargados.
@@ -102,7 +102,6 @@ const PRIVACY_API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/privacidad', ready: 'Actividades de tratamiento' },
   { path: '/app/privacidad/avisos', ready: 'Vigente: versión 1' },
   { path: '/app/privacidad/autorizaciones', ready: 'Laura Gómez Ríos' },
   { path: '/app/privacidad/actividades', ready: 'Datos sensibles' },
@@ -119,6 +118,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }

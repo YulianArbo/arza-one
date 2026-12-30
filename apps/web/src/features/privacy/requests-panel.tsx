@@ -7,21 +7,15 @@ import {
   type PrivacyRequestListResponse,
   type PrivacyRequestSummary,
 } from '@arza/contracts';
-import {
-  Badge,
-  EmptyState,
-  Pager,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  useCursorTrail,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import Link from 'next/link';
-import { useState, type JSX } from 'react';
+import { useState, type JSX, type ReactNode } from 'react';
 
+import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { optionsOf } from '../projects/form-bits';
 import { ReportExport } from '../reports/report-export';
@@ -47,35 +41,64 @@ function DueCell({ request }: { readonly request: PrivacyRequestSummary }): JSX.
   );
 }
 
-function RequestRow({ request }: { readonly request: PrivacyRequestSummary }): JSX.Element {
+const holderOf = (request: PrivacyRequestSummary): string =>
+  request.party?.name ?? request.requester_name;
+
+function StatusBadge({ request }: { readonly request: PrivacyRequestSummary }): JSX.Element {
   return (
-    <TableRow>
-      <TableCell>
-        <Link
-          href={B42_PATHS.request(request.id)}
-          className="font-medium text-primary underline-offset-4 hover:underline"
-        >
-          {request.code}
-        </Link>
-      </TableCell>
-      <TableCell>{request.party?.name ?? request.requester_name}</TableCell>
-      <TableCell>
-        {PRIVACY_RIGHTS[request.right]}
-        <span className="block text-xs text-muted-foreground">
-          {PRIVACY_REQUEST_KINDS[request.kind]}
-        </span>
-      </TableCell>
-      <TableCell>{formatDateTime(request.received_at)}</TableCell>
-      <TableCell>
-        <DueCell request={request} />
-      </TableCell>
-      <TableCell>
-        <Badge tone={REQUEST_STATUS_TONES[request.status]}>
-          {PRIVACY_REQUEST_STATUSES[request.status]}
-        </Badge>
-      </TableCell>
-    </TableRow>
+    <Badge tone={REQUEST_STATUS_TONES[request.status]}>
+      {PRIVACY_REQUEST_STATUSES[request.status]}
+    </Badge>
   );
+}
+
+function requestCells(request: PrivacyRequestSummary): ReactNode[] {
+  return [
+    <Link
+      key="code"
+      href={B42_PATHS.request(request.id)}
+      className="font-medium text-primary underline-offset-4 hover:underline"
+    >
+      {request.code}
+    </Link>,
+    holderOf(request),
+    <span key="right">
+      {PRIVACY_RIGHTS[request.right]}
+      <span className="block text-xs text-muted-foreground">
+        {PRIVACY_REQUEST_KINDS[request.kind]}
+      </span>
+    </span>,
+    formatDateTime(request.received_at),
+    <DueCell key="due" request={request} />,
+    <StatusBadge key="status" request={request} />,
+  ];
+}
+
+function requestRow(request: PrivacyRequestSummary): HrRow {
+  return {
+    code: request.code,
+    title: holderOf(request),
+    detail: `${PRIVACY_RIGHTS[request.right]} · ${PRIVACY_REQUEST_KINDS[request.kind]}`,
+    status: (
+      <span className="flex flex-col items-start gap-1">
+        <StatusBadge request={request} />
+        {request.overdue ? <DueCell request={request} /> : null}
+      </span>
+    ),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Recibida', value: formatDateTime(request.received_at) },
+            { label: 'Fecha límite', value: <DueCell request={request} /> },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={B42_PATHS.request(request.id)} label="Abrir la solicitud" />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 const HEADERS = ['Código', 'Titular', 'Qué pide', 'Recibida', 'Fecha límite', 'Estado'];
@@ -96,11 +119,14 @@ function RequestPage(props: {
   }
   return (
     <>
-      <SimpleTable caption="Solicitudes de titulares, las más recientes primero" headers={HEADERS}>
-        {props.page.data.map((request) => (
-          <RequestRow key={request.id} request={request} />
-        ))}
-      </SimpleTable>
+      <RecordTable
+        label="Solicitudes de titulares, las más recientes primero"
+        headers={HEADERS}
+        items={props.page.data}
+        keyOf={(request) => request.id}
+        cellsOf={requestCells}
+        rowOf={requestRow}
+      />
       <Pager page={props.page} {...props.pager} />
     </>
   );
@@ -112,7 +138,20 @@ export function RequestsPanel(): JSX.Element {
   const requests = usePrivacyRequests(status, trail.cursor);
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end gap-3">
+      <ListToolbar
+        action={
+          <RowActions>
+            <RecordDialog
+              triggerLabel="Registrar solicitud"
+              title="Registrar una solicitud"
+              description="Para lo que llega por correo, teléfono, en persona o por escrito."
+            >
+              {() => <RequestForm />}
+            </RecordDialog>
+            <ReportExport report="privacy_requests" />
+          </RowActions>
+        }
+      >
         <div className="max-w-xs">
           <SelectField
             id="solicitudes-estado"
@@ -126,15 +165,7 @@ export function RequestsPanel(): JSX.Element {
             }}
           />
         </div>
-        <RecordDialog
-          triggerLabel="Registrar solicitud"
-          title="Registrar una solicitud"
-          description="Para lo que llega por correo, teléfono, en persona o por escrito."
-        >
-          {() => <RequestForm />}
-        </RecordDialog>
-        <ReportExport report="privacy_requests" />
-      </div>
+      </ListToolbar>
       <QueryState query={requests} loadingLabel="Cargando las solicitudes">
         {(page) => <RequestPage page={page} pager={trail.pager} />}
       </QueryState>

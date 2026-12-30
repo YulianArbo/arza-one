@@ -5,9 +5,9 @@ import { PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { QueryState } from '../administration/query-state';
-import { HrList, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
-import { IdeaForm, IdeaSummary } from './innovation-ideas';
+import { IdeaForm, ideaRow } from './innovation-ideas';
 import { useInnQuery } from './innovation-queries';
 
 // Portada de Innovación (B40): todo colaborador propone ideas y ve las suyas; quien lee Innovación
@@ -44,23 +44,19 @@ function Indicators(): JSX.Element {
 function MyIdeas(): JSX.Element {
   const query = useInnQuery('/v1/innovation/my/ideas', ideaListResponseSchema);
   return (
-    <HrSection id="mis-ideas" title="Ideas que propuse">
+    <HrBlock id="mis-ideas" title="Ideas que propuse">
       <QueryState query={query} loadingLabel="Cargando sus ideas">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="Ideas que propuse"
             items={data}
             empty="Aún no ha propuesto ideas."
             keyOf={(item) => item.id}
-            render={(item) => (
-              <>
-                <IdeaSummary idea={item} />
-                <IdeaForm idea={item} />
-              </>
-            )}
+            rowOf={(item) => ideaRow(item, <IdeaForm idea={item} />)}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

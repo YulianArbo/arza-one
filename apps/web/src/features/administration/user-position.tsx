@@ -1,11 +1,13 @@
 'use client';
 
 import type { UpdateUserRequest, UserDetailResponse, UserPosition } from '@arza/contracts';
-import { Button, Card, CardContent, CardHeader, CardTitle, SelectField } from '@arza/ui';
+import { SelectField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError, FormSuccess } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
+import { HrBlock } from '../hr/hr-block';
 import { usePositions } from '../organization/queries';
 import { useAdminAction } from './admin-action';
 import { personName } from './labels';
@@ -67,9 +69,12 @@ function PositionForm({ user, onSave, pending }: PositionFormProps): JSX.Element
           setPositionId(event.target.value);
         }}
       />
-      <Button type="submit" disabled={pending || positionId === saved}>
-        {pending ? 'Guardando…' : 'Guardar el cargo'}
-      </Button>
+      <SubmitButton
+        label="Guardar el cargo"
+        pendingLabel="Guardando…"
+        pending={pending}
+        disabled={positionId === saved}
+      />
     </form>
   );
 }
@@ -94,31 +99,26 @@ export function UserPositionCard({ user, canEdit }: PositionCardProps): JSX.Elem
     save.execute(body);
   };
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Cargo</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4 text-sm">
+    <HrBlock id="cargo-persona" title="Cargo" card>
+      <p>
+        <span className="text-muted-foreground">Cargo actual: </span>
+        {positionLabel(user.position)}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        Del cargo sale el jefe inmediato que aprueba las solicitudes de {personName(user)}.
+      </p>
+      {save.error === null ? null : <FormError error={save.error} />}
+      {saved ? <FormSuccess message="Guardamos el cargo." /> : null}
+      {user.position_managed ? (
         <p>
-          <span className="text-muted-foreground">Cargo actual: </span>
-          {positionLabel(user.position)}
+          Este cargo lo administra Talento Humano desde la ficha del colaborador. Para cambiarlo,
+          use Talento y SST › Colaboradores › Cargos.
         </p>
-        <p className="text-xs text-muted-foreground">
-          Del cargo sale el jefe inmediato que aprueba las solicitudes de {personName(user)}.
-        </p>
-        {save.error === null ? null : <FormError error={save.error} />}
-        {saved ? <FormSuccess message="Guardamos el cargo." /> : null}
-        {user.position_managed ? (
-          <p>
-            Este cargo lo administra Talento Humano desde la ficha del colaborador. Para cambiarlo,
-            use Talento y SST › Colaboradores › Cargos.
-          </p>
-        ) : null}
-        {canEdit && !user.position_managed ? (
-          <PositionForm key={user.version} user={user} onSave={execute} pending={save.pending} />
-        ) : null}
-        {save.dialog}
-      </CardContent>
-    </Card>
+      ) : null}
+      {canEdit && !user.position_managed ? (
+        <PositionForm key={user.version} user={user} onSave={execute} pending={save.pending} />
+      ) : null}
+      {save.dialog}
+    </HrBlock>
   );
 }

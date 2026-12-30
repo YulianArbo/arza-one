@@ -9,6 +9,7 @@ import { FormError, FormSuccess } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrBlock } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CORE_KEYS, useTenant } from './queries';
 
@@ -107,7 +108,11 @@ export function TenantForm(): JSX.Element {
   const tenant = useTenant();
   return (
     <QueryState query={tenant} loadingLabel="Cargando los datos de la empresa">
-      {(data) => <TenantEditor key={data.version} tenant={data} />}
+      {(data) => (
+        <HrBlock id="datos-legales" title="Datos legales" card>
+          <TenantEditor key={data.version} tenant={data} />
+        </HrBlock>
+      )}
     </QueryState>
   );
 }

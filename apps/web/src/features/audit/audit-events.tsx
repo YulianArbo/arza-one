@@ -3,6 +3,7 @@
 import { Button, FormField, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { startOfBogotaDay } from '../administration/labels';
 import { QueryState } from '../administration/query-state';
 import { ReportExport } from '../reports/report-export';
@@ -109,7 +110,8 @@ function Filters({ onApply }: { readonly onApply: (filters: AuditFilters) => voi
       className="grid gap-3 sm:grid-cols-2 sm:items-end lg:grid-cols-[10rem_10rem_1fr_10rem_auto]"
     >
       <FilterFields field={field} />
-      <Button type="submit" variant="outline">
+      <Button type="submit" variant="outline" action="Buscar">
+        <ActionIcon label="Buscar" />
         Buscar
       </Button>
     </form>

@@ -1,23 +1,16 @@
 'use client';
 
 import { savePageSchema, type Page } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { FileText } from 'lucide-react';
-import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
+import { factLink } from '../crm/crm-facts';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { ContentForm, type ContentValues } from './content-form';
 import { PAGE_STATUS_LABELS, PAGE_STATUS_TONES } from './labels';
@@ -94,6 +87,7 @@ function PageActions({ page }: { readonly page: Page }): JSX.Element {
       <EditPage page={page} />
       <ConfirmActionButton
         size="sm"
+        variant={publish ? 'primary' : 'outline'}
         label={publish ? 'Publicar' : 'Retirar'}
         title={publish ? `¿Publicar «${page.title}»?` : `¿Retirar «${page.title}» del sitio?`}
         description={
@@ -117,32 +111,24 @@ function PageActions({ page }: { readonly page: Page }): JSX.Element {
   );
 }
 
-function PageCard({ page }: { readonly page: Page }): JSX.Element {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          {page.title}
-          <Badge tone={PAGE_STATUS_TONES[page.status]}>{PAGE_STATUS_LABELS[page.status]}</Badge>
-        </CardTitle>
-        <CardDescription>
-          {page.status === 'published' ? (
-            <Link href={`/${page.slug}`} className="text-primary underline underline-offset-4">
-              /{page.slug}
-            </Link>
-          ) : (
-            `/${page.slug}`
-          )}
-          {page.published_at === null
-            ? null
-            : ` · Publicada el ${formatDateTime(page.published_at)}`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+function pageRow(page: Page): HrRow {
+  const address = `/${page.slug}`;
+  const since =
+    page.published_at === null ? '' : ` · Publicada el ${formatDateTime(page.published_at)}`;
+  return {
+    title: page.title,
+    detail: `${address}${since}`,
+    status: <Badge tone={PAGE_STATUS_TONES[page.status]}>{PAGE_STATUS_LABELS[page.status]}</Badge>,
+    mark: page.status,
+    content: (
+      <>
+        {page.status === 'published' ? (
+          <FactList facts={[{ label: 'Se ve en', value: factLink(address, address) }]} />
+        ) : null}
         <PageActions page={page} />
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }
 
 export function PagesPanel(): JSX.Element {
@@ -167,13 +153,13 @@ export function PagesPanel(): JSX.Element {
               description="Cree la primera, por ejemplo «Nosotros»."
             />
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2" aria-label="Páginas del sitio">
-              {data.data.map((page) => (
-                <li key={page.id}>
-                  <PageCard page={page} />
-                </li>
-              ))}
-            </ul>
+            <HrRows
+              label="Páginas del sitio"
+              items={data.data}
+              empty=""
+              keyOf={(page) => page.id}
+              rowOf={pageRow}
+            />
           )
         }
       </QueryState>

@@ -6,14 +6,15 @@ import {
   type SiteProfile,
   type SiteSocialNetwork,
 } from '@arza/contracts';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, FormField } from '@arza/ui';
-import Link from 'next/link';
+import { FactList, FormField } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { FormSummary } from '../../components/form-summary';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
+import { factLink } from '../crm/crm-facts';
+import { HrBlock, HrNote } from '../hr/hr-block';
 import { useSaveSiteProfile, useSiteProfile } from './queries';
 
 // Sitio web › Datos de la empresa (vitrina inmersiva, E4, 12/2026): teléfono, WhatsApp, correo,
@@ -86,31 +87,13 @@ function CompanyFacts({ profile }: { readonly profile: SiteProfile }): JSX.Eleme
     { label: 'Dirección de la sede principal', value: profile.address },
   ];
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Lo que viene de la empresa</CardTitle>
-        <CardDescription>
-          Se cambian en{' '}
-          <Link
-            href="/app/administracion/empresa"
-            className="text-primary underline underline-offset-4"
-          >
-            Administración › Empresa
-          </Link>
-          ; la dirección es la de la sede principal activa.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <dl className="grid gap-3 sm:grid-cols-3">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex flex-col gap-0.5">
-              <dt className="text-sm text-muted-foreground">{fact.label}</dt>
-              <dd className="font-medium break-words">{fact.value ?? 'Sin registrar'}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
+    <HrBlock id="datos-empresa" title="Lo que viene de la empresa" card>
+      <HrNote>
+        Se cambian en {factLink('/app/administracion/empresa', 'Administración › Empresa')}; la
+        dirección es la de la sede principal activa.
+      </HrNote>
+      <FactList facts={facts} />
+    </HrBlock>
   );
 }
 
@@ -162,7 +145,11 @@ function ProfileForm({ profile }: { readonly profile: SiteProfile }): JSX.Elemen
     });
   };
   return (
-    <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+    <form
+      noValidate
+      onSubmit={submit}
+      className="arza-highlight flex flex-col gap-6 rounded-xl border bg-card p-6"
+    >
       <FormSummary problems={problems} fields={SUMMARY} />
       {save.error === null ? null : <FormError error={save.error} />}
       <ProfileFields

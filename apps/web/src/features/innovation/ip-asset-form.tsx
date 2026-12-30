@@ -120,6 +120,7 @@ export function IpAssetForm({ asset }: { readonly asset?: IpAsset }): JSX.Elemen
   return (
     <HrDialogForm
       allowed={allowed}
+      variant={editing ? 'outline' : 'primary'}
       label={editing ? 'Actualizar' : 'Registrar activo'}
       title={editing ? `Actualizar ${asset.code}` : 'Registrar una marca, un software o un dominio'}
       description="Un registro de software no pasa a radicado ni vigente sin la cesión escrita de todos sus autores."

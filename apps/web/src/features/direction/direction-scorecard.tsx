@@ -2,30 +2,20 @@
 
 import {
   INDICATOR_TRENDS,
-  indicatorListResponseSchema,
-  qmsCodeResponseSchema,
-  SCORECARD_PERSPECTIVES,
   SCORECARD_STATUSES,
-  saveStrategicObjectiveSchema,
   scorecardResponseSchema,
   scorecardStatusSchema,
-  strategicObjectiveListResponseSchema,
-  type Indicator,
   type ScorecardObjective,
   type ScorecardStatus,
-  type StrategicObjective,
 } from '@arza/contracts';
-import { Badge, DonutChart, HighlightCard, SimpleTable, TableCell, TableRow } from '@arza/ui';
-import type { JSX } from 'react';
+import { Badge, DonutChart, HighlightCard } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
-import { useApiClient } from '../../lib/api/api-provider';
+import { plainRow, RecordTable } from '../../components/record-table';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrSection, optionsOf } from '../hr/hr-dialog';
-import type { HrField } from '../hr/hr-form';
-import { usePermissions } from '../session/permissions';
+import { HrBlock } from '../hr/hr-block';
 import { shownValue } from '../quality/quality-indicators';
-import { LinkIndicatorsCell } from './direction-objective-links';
-import { DIRECTION_REFRESH, useDirectionQuery } from './direction-queries';
+import { useDirectionQuery } from './direction-queries';
 
 // Cuadro de mando integral (B46, decisiones 4 y 5): los objetivos del plan estratégico por
 // perspectiva, con sus indicadores, el último resultado y si cumplen. Calidad registra los
@@ -40,42 +30,50 @@ const STATUS_TONE: Readonly<
   no_data: 'neutral',
 };
 
+const INDICATOR_HEADERS = ['Indicador', 'Proceso', 'Meta', 'Último resultado', 'Tendencia'];
+
+type ScorecardIndicator = ScorecardObjective['indicators'][number];
+
+function indicatorCells(item: ScorecardIndicator): ReactNode[] {
+  return [
+    <span key="name">
+      <strong>{item.code}</strong> · {item.name}
+    </span>,
+    item.process,
+    shownValue(item.target, item.unit),
+    <span key="value" className="flex flex-wrap items-center gap-2">
+      {item.value === null
+        ? 'Sin medición'
+        : `${shownValue(item.value, item.unit)} · ${item.period ?? ''}`}
+      {item.meets === null ? null : (
+        <Badge tone={item.meets ? 'success' : 'destructive'}>
+          {item.meets ? 'Cumple' : 'No cumple'}
+        </Badge>
+      )}
+    </span>,
+    item.trend === null ? '—' : INDICATOR_TRENDS[item.trend],
+  ];
+}
+
 function ObjectiveTable({ objective }: { readonly objective: ScorecardObjective }): JSX.Element {
   if (objective.indicators.length === 0) {
     return <p className="text-sm text-muted-foreground">Aún no tiene indicadores asignados.</p>;
   }
   return (
-    <SimpleTable
-      headers={['Indicador', 'Proceso', 'Meta', 'Último resultado', 'Tendencia']}
-      scrollLabel={`Indicadores de ${objective.code}`}
-    >
-      {objective.indicators.map((item) => (
-        <TableRow key={item.id}>
-          <TableCell>
-            <strong>{item.code}</strong> · {item.name}
-          </TableCell>
-          <TableCell>{item.process}</TableCell>
-          <TableCell>{shownValue(item.target, item.unit)}</TableCell>
-          <TableCell>
-            {item.value === null
-              ? 'Sin medición'
-              : `${shownValue(item.value, item.unit)} · ${item.period ?? ''}`}
-            {item.meets === null ? null : (
-              <Badge tone={item.meets ? 'success' : 'destructive'}>
-                {item.meets ? 'Cumple' : 'No cumple'}
-              </Badge>
-            )}
-          </TableCell>
-          <TableCell>{item.trend === null ? '—' : INDICATOR_TRENDS[item.trend]}</TableCell>
-        </TableRow>
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label={`Indicadores de ${objective.code}`}
+      headers={INDICATOR_HEADERS}
+      items={objective.indicators}
+      keyOf={(item) => item.id}
+      cellsOf={indicatorCells}
+      rowOf={(item) => plainRow(INDICATOR_HEADERS, indicatorCells(item))}
+    />
   );
 }
 
 function ObjectiveCard({ objective }: { readonly objective: ScorecardObjective }): JSX.Element {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <section className="flex flex-col gap-3 rounded-xl border bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-medium">
           {objective.code} · {objective.name}
@@ -135,7 +133,7 @@ export function Scorecard(): JSX.Element {
           ) : null}
           <StatusChart objectives={data.perspectives.flatMap((group) => group.objectives)} />
           {data.perspectives.map((group) => (
-            <HrSection
+            <HrBlock
               key={group.perspective}
               id={`perspectiva-${group.perspective}`}
               title={group.label}
@@ -147,141 +145,10 @@ export function Scorecard(): JSX.Element {
                   <ObjectiveCard key={objective.id} objective={objective} />
                 ))
               )}
-            </HrSection>
+            </HrBlock>
           ))}
         </div>
       )}
     </QueryState>
-  );
-}
-
-function objectiveFields(item?: StrategicObjective): HrField[] {
-  const year = new Date().getFullYear();
-  return [
-    {
-      key: 'perspective',
-      label: 'Perspectiva',
-      options: optionsOf(SCORECARD_PERSPECTIVES),
-      value: item?.perspective ?? 'financial',
-    },
-    { key: 'name', label: 'Objetivo', value: item?.name ?? '' },
-    { key: 'description', label: 'Descripción (opcional)', value: item?.description ?? '' },
-    {
-      key: 'year_from',
-      label: 'Año en que empieza',
-      type: 'number',
-      value: String(item?.year_from ?? year),
-    },
-    {
-      key: 'year_to',
-      label: 'Año en que termina',
-      type: 'number',
-      value: String(item?.year_to ?? year + 2),
-    },
-    {
-      key: 'active',
-      label: 'Activo',
-      options: [
-        { value: 'true', label: 'Sí' },
-        { value: 'false', label: 'No' },
-      ],
-      value: String(item?.active ?? true),
-    },
-  ];
-}
-
-function prepareObjective(values: Record<string, string>): unknown {
-  return {
-    ...values,
-    description: values['description'] === '' ? null : values['description'],
-    year_from: Number(values['year_from']),
-    year_to: Number(values['year_to']),
-    active: values['active'] !== 'false',
-  };
-}
-
-function ObjectiveForm({ item }: { readonly item?: StrategicObjective }): JSX.Element | null {
-  const api = useApiClient();
-  const { canAll } = usePermissions();
-  const editing = item !== undefined;
-  return (
-    <HrDialogForm
-      allowed={canAll('qms.indicator.manage')}
-      label={editing ? 'Editar' : 'Registrar objetivo'}
-      title={editing ? `Editar ${item.code}` : 'Registrar un objetivo estratégico'}
-      description="Los objetivos vienen del plan estratégico (PL-DG-001)."
-      fields={objectiveFields(item)}
-      schema={saveStrategicObjectiveSchema}
-      prepare={prepareObjective}
-      run={(body, csrfToken) =>
-        editing
-          ? api.patch(`/v1/qms/strategic-objectives/${item.id}`, {
-              body,
-              csrfToken,
-              version: item.version,
-            })
-          : api.post('/v1/qms/strategic-objectives', {
-              body,
-              csrfToken,
-              schema: qmsCodeResponseSchema,
-            })
-      }
-      submitLabel="Guardar"
-      refresh={DIRECTION_REFRESH}
-    />
-  );
-}
-
-function ObjectiveRow(props: {
-  readonly item: StrategicObjective;
-  readonly indicators: readonly Indicator[];
-}): JSX.Element {
-  const { item } = props;
-  return (
-    <TableRow>
-      <TableCell>
-        <strong>{item.code}</strong> · {item.name}
-        {item.active ? '' : ' (inactivo)'}
-      </TableCell>
-      <TableCell>{SCORECARD_PERSPECTIVES[item.perspective]}</TableCell>
-      <TableCell>
-        {item.year_from} – {item.year_to}
-      </TableCell>
-      <TableCell>{item.indicator_ids.length}</TableCell>
-      <TableCell>
-        <ObjectiveForm item={item} />
-        <LinkIndicatorsCell objective={item} indicators={props.indicators} />
-      </TableCell>
-    </TableRow>
-  );
-}
-
-/** Lista de objetivos para Calidad: registrar, editar y asignar indicadores. */
-export function ObjectiveAdmin(): JSX.Element | null {
-  const { canAll } = usePermissions();
-  const manages = canAll('qms.indicator.manage');
-  const query = useDirectionQuery(
-    '/v1/qms/strategic-objectives',
-    strategicObjectiveListResponseSchema,
-    manages,
-  );
-  const indicators = useDirectionQuery('/v1/qms/indicators', indicatorListResponseSchema, manages);
-  if (!manages) return null;
-  return (
-    <HrSection id="objetivos" title="Objetivos estratégicos">
-      <ObjectiveForm />
-      <QueryState query={query} loadingLabel="Cargando los objetivos">
-        {({ data }) => (
-          <SimpleTable
-            headers={['Objetivo', 'Perspectiva', 'Vigencia', 'Indicadores', '']}
-            scrollLabel="Objetivos estratégicos"
-          >
-            {data.map((item) => (
-              <ObjectiveRow key={item.id} item={item} indicators={indicators.data?.data ?? []} />
-            ))}
-          </SimpleTable>
-        )}
-      </QueryState>
-    </HrSection>
   );
 }

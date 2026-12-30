@@ -1,6 +1,6 @@
 # Estado del proyecto ARZA ONE
 
-**Botones «Franja», etapa 6 de 8, 29/12/2026 (Claude Code).**
+**Botones «Franja», etapa 7 de 8, 29/12/2026 (Claude Code).**
 
 - **Hecho en la etapa 1:** colores por módulo, botón nuevo con sus estados, íconos y movimiento según el verbo.
 - **Hecho en la etapa 2:** el color del módulo en toda la plataforma: menú, barra superior, encabezado, ventanas, tablas y pestañas. Piezas nuevas para las fichas.
@@ -8,9 +8,10 @@
 - **Hecho en la etapa 4:** Inicio, Mis tareas y flujos, Mi espacio, Mi equipo, Asistente y Mi perfil.
 - **Hecho en la etapa 5:** Terceros, Comercial, Contratos, Proyectos y Servicio.
 - **Hecho en la etapa 6:** Compras, Activos, Finanzas, Documentos, Formatos, Archivos, adjuntos y comentarios.
+- **Hecho en la etapa 7:** Calidad, Innovación, Dirección, Privacidad, Sitio web, Administración, Auditoría, Estado del sistema y comunicados. Las portadas de Privacidad, Sitio web y Administración abren la primera pantalla permitida.
 - **Alcance:** `packages/ui`, `apps/web` y documentación. Sin cambios en API, contratos, permisos, migraciones ni dependencias. La vitrina y el portal no cambian.
-- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190) y `-e6`, cada una sale de la anterior; las seis en borrador, sin fusionar. Producción no se tocó.
-- **Siguiente:** etapa 7, cuando el propietario apruebe la 6.
+- **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190), `-e6` (191) y `-e7`, cada una sale de la anterior; las siete en borrador, sin fusionar. Producción no se tocó.
+- **Siguiente:** etapa 8, cuando el propietario apruebe la 7.
 
 Detalle, plan y pruebas en `docs/bloques/mantenimiento-2026-12-29-botones-franja.md`.
 

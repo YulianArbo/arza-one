@@ -16,7 +16,8 @@ import type { JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, bogotaToday, useQmsProcesses, useQmsQuery } from './quality-queries';
 
@@ -116,37 +117,36 @@ function Indicators(): JSX.Element {
   );
 }
 
-function MyReportRow({ item }: { readonly item: NonconformitySummary }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col">
-        <span>
-          <strong>{item.code}</strong> · detectada el {formatDate(item.detected_on)}
-        </span>
-        <span className="text-muted-foreground">{item.description}</span>
-      </span>
+function myReportRow(item: NonconformitySummary): HrRow {
+  return {
+    code: item.code,
+    title: item.description,
+    detail: `Detectada el ${formatDate(item.detected_on)}`,
+    status: (
       <Badge tone={item.status === 'closed' ? 'success' : 'info'}>
         {NONCONFORMITY_STATUSES[item.status]}
       </Badge>
-    </>
-  );
+    ),
+    mark: item.status,
+  };
 }
 
 function MyReports(): JSX.Element {
   const query = useQmsQuery('/v1/qms/my/nonconformities', nonconformityListResponseSchema);
   return (
-    <HrSection id="mis-reportes" title="No conformidades que reporté">
+    <HrBlock id="mis-reportes" title="No conformidades que reporté">
       <QueryState query={query} loadingLabel="Cargando sus reportes">
         {({ data }) => (
-          <HrList
+          <HrRows
+            label="No conformidades que reporté"
             items={data}
             empty="Aún no ha reportado no conformidades."
             keyOf={(item) => item.id}
-            render={(item) => <MyReportRow item={item} />}
+            rowOf={myReportRow}
           />
         )}
       </QueryState>
-    </HrSection>
+    </HrBlock>
   );
 }
 

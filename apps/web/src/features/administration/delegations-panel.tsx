@@ -1,14 +1,16 @@
 'use client';
 
 import type { Delegation } from '@arza/contracts';
-import { Badge, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Repeat } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { useSession } from '../session/session-provider';
 import { useAdminAction } from './admin-action';
@@ -17,43 +19,59 @@ import { DELEGATION_STATUS_LABELS, personName } from './labels';
 import { ADMIN_KEYS, useDelegations } from './queries';
 import { QueryState } from './query-state';
 
-function DelegationRow(props: {
+interface RevokeProps {
   readonly delegation: Delegation;
   readonly canRevoke: boolean;
   readonly busy: boolean;
   readonly onRevoke: (id: string) => void;
-}): JSX.Element {
+}
+
+function RevokeButton(props: RevokeProps): JSX.Element | null {
   const { delegation } = props;
   const open = delegation.status === 'active' || delegation.status === 'scheduled';
+  if (!open || !props.canRevoke) return null;
   return (
-    <TableRow>
-      <TableCell>{personName(delegation.from_user)}</TableCell>
-      <TableCell>{personName(delegation.to_user)}</TableCell>
-      <TableCell>
-        {formatDateTime(delegation.starts_at)} a {formatDateTime(delegation.ends_at)}
-      </TableCell>
-      <TableCell>{delegation.reason}</TableCell>
-      <TableCell>
-        <Badge tone={delegation.status === 'active' ? 'success' : 'neutral'}>
-          {DELEGATION_STATUS_LABELS[delegation.status]}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        {open && props.canRevoke ? (
-          <ConfirmActionButton
-            label="Retirar"
-            title={`¿Retirar la delegación a ${personName(delegation.to_user)}?`}
-            description="Dejará de poder aprobar en nombre de quien delegó desde este momento."
-            confirmLabel="Sí, retirar"
-            disabled={props.busy}
-            onConfirm={() => {
-              props.onRevoke(delegation.id);
-            }}
-          />
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <ConfirmActionButton
+      size="sm"
+      label="Retirar"
+      title={`¿Retirar la delegación a ${personName(delegation.to_user)}?`}
+      description="Dejará de poder aprobar en nombre de quien delegó desde este momento."
+      confirmLabel="Sí, retirar"
+      disabled={props.busy}
+      onConfirm={() => {
+        props.onRevoke(delegation.id);
+      }}
+    />
   );
+}
+
+function StatusBadge({ delegation }: { readonly delegation: Delegation }): JSX.Element {
+  return (
+    <Badge tone={delegation.status === 'active' ? 'success' : 'neutral'}>
+      {DELEGATION_STATUS_LABELS[delegation.status]}
+    </Badge>
+  );
+}
+
+const periodOf = (delegation: Delegation): string =>
+  `${formatDateTime(delegation.starts_at)} a ${formatDateTime(delegation.ends_at)}`;
+
+function delegationRow(props: RevokeProps): HrRow {
+  const { delegation } = props;
+  return {
+    title: `${personName(delegation.from_user)} delega en ${personName(delegation.to_user)}`,
+    detail: periodOf(delegation),
+    status: <StatusBadge delegation={delegation} />,
+    mark: delegation.status,
+    content: (
+      <>
+        <FactList facts={[{ label: 'Motivo', value: delegation.reason }]} />
+        <RowActions>
+          <RevokeButton {...props} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 function useRevokeDelegation() {
@@ -67,6 +85,16 @@ function useRevokeDelegation() {
 
 const HEADERS = ['Delega', 'Recibe', 'Periodo', 'Motivo', 'Estado', ''];
 
+function NoDelegations(): JSX.Element {
+  return (
+    <EmptyState
+      title="Todavía no hay delegaciones"
+      description="Aquí verá las delegaciones que usted haga o reciba."
+      icon={<Repeat />}
+    />
+  );
+}
+
 function DelegationTable({
   delegations,
 }: {
@@ -75,31 +103,33 @@ function DelegationTable({
   const { session } = useSession();
   const permissions = usePermissions();
   const revoke = useRevokeDelegation();
-  if (delegations.length === 0) {
-    return (
-      <EmptyState
-        title="Todavía no hay delegaciones"
-        description="Aquí verá las delegaciones que usted haga o reciba."
-        icon={<Repeat />}
-      />
-    );
-  }
+  if (delegations.length === 0) return <NoDelegations />;
   const canRevoke = (item: Delegation): boolean =>
     permissions.canAll('iam.delegation.manage') || item.from_user.id === session.user.id;
+  const revokeProps = (delegation: Delegation): RevokeProps => ({
+    delegation,
+    canRevoke: canRevoke(delegation),
+    busy: revoke.pending,
+    onRevoke: revoke.execute,
+  });
   return (
     <div className="flex flex-col gap-3">
       {revoke.error === null ? null : <FormError error={revoke.error} />}
-      <SimpleTable headers={HEADERS}>
-        {delegations.map((item) => (
-          <DelegationRow
-            key={item.id}
-            delegation={item}
-            canRevoke={canRevoke(item)}
-            busy={revoke.pending}
-            onRevoke={revoke.execute}
-          />
-        ))}
-      </SimpleTable>
+      <RecordTable
+        label="Delegaciones"
+        headers={HEADERS}
+        items={delegations}
+        keyOf={(item) => item.id}
+        cellsOf={(item) => [
+          personName(item.from_user),
+          personName(item.to_user),
+          periodOf(item),
+          item.reason,
+          <StatusBadge key="status" delegation={item} />,
+          <RevokeButton key="revoke" {...revokeProps(item)} />,
+        ]}
+        rowOf={(item) => delegationRow(revokeProps(item))}
+      />
       {revoke.dialog}
     </div>
   );

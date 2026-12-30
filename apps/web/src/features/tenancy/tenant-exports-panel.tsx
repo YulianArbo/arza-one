@@ -5,15 +5,17 @@ import {
   tenantExportCreatedResponseSchema,
   type TenantExport,
 } from '@arza/contracts';
-import { Badge, Button, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, Button, FactList } from '@arza/ui';
 import { Download, PackageOpen } from 'lucide-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordTable } from '../../components/record-table';
 import type { DownloadedFile } from '../../lib/api/api-client';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrNote, type HrRow } from '../hr/hr-block';
 import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { EXPORT_STATUS_LABELS, formatDate, formatNumber, sizeLabel } from './labels';
@@ -42,12 +44,15 @@ function RequestButton({ busy }: { readonly busy: boolean }): JSX.Element {
       <div>
         <Button
           type="button"
+          action="Generar exportación"
+          pending={action.pending}
+          failed={action.error !== null}
           disabled={busy || action.pending}
           onClick={() => {
             action.execute(undefined);
           }}
         >
-          <PackageOpen aria-hidden="true" />
+          {action.pending ? null : <PackageOpen aria-hidden="true" />}
           {busy ? 'Hay una exportación en curso' : 'Generar exportación'}
         </Button>
       </div>
@@ -73,13 +78,16 @@ function DownloadButton({ entry }: { readonly entry: TenantExport }): JSX.Elemen
         type="button"
         variant="outline"
         size="sm"
+        action="Descargar"
+        pending={action.pending}
+        failed={action.error !== null}
         disabled={action.pending}
         aria-label={`Descargar la exportación del ${formatDate(entry.requested_at)}`}
         onClick={() => {
           action.execute(undefined);
         }}
       >
-        <Download aria-hidden="true" />
+        {action.pending ? null : <Download aria-hidden="true" />}
         {action.pending ? 'Descargando…' : 'Descargar'}
       </Button>
       {action.error === null ? null : <FormError error={action.error} />}
@@ -88,23 +96,49 @@ function DownloadButton({ entry }: { readonly entry: TenantExport }): JSX.Elemen
   );
 }
 
-function ExportRow({ entry }: { readonly entry: TenantExport }): JSX.Element {
-  const contents =
-    entry.rows === null
-      ? '—'
-      : `${formatNumber(entry.tables ?? 0)} tablas, ${formatNumber(entry.rows)} filas, ${formatNumber(entry.files ?? 0)} archivos`;
-  return (
-    <TableRow>
-      <TableCell>{formatDate(entry.requested_at)}</TableCell>
-      <TableCell>
-        <Badge tone={EXPORT_TONES[entry.status]}>{EXPORT_STATUS_LABELS[entry.status]}</Badge>
-      </TableCell>
-      <TableCell>{contents}</TableCell>
-      <TableCell>{entry.size_bytes === null ? '—' : sizeLabel(entry.size_bytes)}</TableCell>
-      <TableCell>{entry.expires_at === null ? '—' : formatDate(entry.expires_at)}</TableCell>
-      <TableCell>{entry.status === 'ready' ? <DownloadButton entry={entry} /> : null}</TableCell>
-    </TableRow>
-  );
+function contentsOf(entry: TenantExport): string {
+  if (entry.rows === null) return '—';
+  return `${formatNumber(entry.tables ?? 0)} tablas, ${formatNumber(entry.rows)} filas, ${formatNumber(entry.files ?? 0)} archivos`;
+}
+
+const sizeOf = (entry: TenantExport): string =>
+  entry.size_bytes === null ? '—' : sizeLabel(entry.size_bytes);
+const expiryOf = (entry: TenantExport): string =>
+  entry.expires_at === null ? '—' : formatDate(entry.expires_at);
+
+function StatusBadge({ entry }: { readonly entry: TenantExport }): JSX.Element {
+  return <Badge tone={EXPORT_TONES[entry.status]}>{EXPORT_STATUS_LABELS[entry.status]}</Badge>;
+}
+
+function exportCells(entry: TenantExport): ReactNode[] {
+  return [
+    formatDate(entry.requested_at),
+    <StatusBadge key="status" entry={entry} />,
+    contentsOf(entry),
+    sizeOf(entry),
+    expiryOf(entry),
+    entry.status === 'ready' ? <DownloadButton key="download" entry={entry} /> : null,
+  ];
+}
+
+function exportRow(entry: TenantExport): HrRow {
+  return {
+    title: `Pedida el ${formatDate(entry.requested_at)}`,
+    detail: contentsOf(entry),
+    status: <StatusBadge entry={entry} />,
+    mark: entry.status,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tamaño', value: sizeOf(entry) },
+            { label: 'Disponible hasta', value: expiryOf(entry) },
+          ]}
+        />
+        {entry.status === 'ready' ? <DownloadButton entry={entry} /> : null}
+      </>
+    ),
+  };
 }
 
 const EXPORT_TONES = {
@@ -121,17 +155,12 @@ const HEADERS = ['Pedida', 'Estado', 'Contenido', 'Tamaño', 'Disponible hasta',
 export function TenantExportsPanel(): JSX.Element {
   const exports = useTenantExports();
   return (
-    <section aria-labelledby="exportacion-titulo" className="flex flex-col gap-4">
-      <div>
-        <h2 id="exportacion-titulo" className="text-lg font-semibold">
-          Exportación completa de la empresa
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          Un archivo ZIP con todos los datos de la empresa en hojas de Excel (CSV), sus archivos
-          originales y un índice para comprobar que está completo. No incluye contraseñas ni códigos
-          de acceso. Queda disponible {TENANT_EXPORT_TTL_DAYS} días.
-        </p>
-      </div>
+    <HrBlock id="exportacion" title="Exportación completa de la empresa">
+      <HrNote>
+        Un archivo ZIP con todos los datos de la empresa en hojas de Excel (CSV), sus archivos
+        originales y un índice para comprobar que está completo. No incluye contraseñas ni códigos
+        de acceso. Queda disponible {TENANT_EXPORT_TTL_DAYS} días.
+      </HrNote>
       <QueryState query={exports} loadingLabel="Cargando las exportaciones">
         {({ data }) => (
           <div className="flex flex-col gap-4">
@@ -141,16 +170,19 @@ export function TenantExportsPanel(): JSX.Element {
             {data.length === 0 ? (
               <p className="text-sm text-muted-foreground">Todavía no hay exportaciones.</p>
             ) : (
-              <SimpleTable headers={HEADERS} caption="Exportaciones de la empresa">
-                {data.map((entry) => (
-                  <ExportRow key={entry.id} entry={entry} />
-                ))}
-              </SimpleTable>
+              <RecordTable
+                label="Exportaciones de la empresa"
+                headers={HEADERS}
+                items={data}
+                keyOf={(entry) => entry.id}
+                cellsOf={exportCells}
+                rowOf={exportRow}
+              />
             )}
           </div>
         )}
       </QueryState>
-    </section>
+    </HrBlock>
   );
 }
 

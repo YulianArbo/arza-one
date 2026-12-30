@@ -7,12 +7,14 @@ import {
   type ManagementReview,
   type ReviewInput,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, PageHeader, SectionTabs, type SectionTab } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrList, HrSection } from '../hr/hr-dialog';
+import { FactsCard, type Fact } from '../crm/crm-facts';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
 import { useQmsQuery } from './quality-queries';
 import { REVIEW_TONE } from './quality-reviews';
 import { AddDecision, CommentInput, EditConclusions, ReviewSteps } from './review-steps';
@@ -27,7 +29,12 @@ function InputSection(props: {
   const { input } = props;
   const manual = REVIEW_INPUTS[input.key].manual;
   return (
-    <HrSection id={`entrada-${input.key}`} title={input.title}>
+    <HrBlock
+      id={`entrada-${input.key}`}
+      title={input.title}
+      card
+      action={<CommentInput review={props.review} inputKey={input.key} comment={input.comment} />}
+    >
       {input.lines.length === 0 ? (
         <p className="text-muted-foreground">
           {manual
@@ -42,66 +49,91 @@ function InputSection(props: {
         </ul>
       )}
       {input.comment === null ? null : <p>{input.comment}</p>}
-      <div>
-        <CommentInput review={props.review} inputKey={input.key} comment={input.comment} />
-      </div>
-    </HrSection>
+    </HrBlock>
   );
+}
+
+function decisionRow(item: ManagementReview['decisions'][number]): HrRow {
+  return {
+    title: item.description,
+    detail: `${item.responsible.name} · ${formatDate(item.due_on)}`,
+    status: item.action === null ? null : <Badge tone="info">Acción {item.action.code}</Badge>,
+  };
 }
 
 function Decisions({ review }: { readonly review: ManagementReview }): JSX.Element {
   return (
-    <HrSection id="decisiones" title="Decisiones y acciones">
-      <div>
-        <AddDecision review={review} />
-      </div>
-      <HrList
+    <HrBlock id="decisiones" title="Decisiones y acciones" action={<AddDecision review={review} />}>
+      <HrRows
+        label="Decisiones y acciones"
         items={review.decisions}
         empty="Aún no hay decisiones."
         keyOf={(item) => `${item.description}-${item.due_on}`}
-        render={(item) => (
-          <span className="flex flex-col gap-1">
-            <span>{item.description}</span>
-            <span className="text-muted-foreground">
-              {item.responsible.name} · {formatDate(item.due_on)}
-              {item.action === null ? '' : ` · acción ${item.action.code}`}
-            </span>
-          </span>
-        )}
+        rowOf={decisionRow}
       />
-    </HrSection>
+    </HrBlock>
   );
 }
 
+function tabsOf(review: ManagementReview): SectionTab[] {
+  return [
+    {
+      id: 'entradas',
+      label: 'Entradas de la revisión',
+      content: () => (
+        <div className="flex flex-col gap-5">
+          {review.inputs.map((input) => (
+            <InputSection key={input.key} review={review} input={input} />
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: 'conclusiones',
+      label: 'Conclusiones',
+      content: () => (
+        <HrBlock
+          id="conclusiones"
+          title="Conclusiones"
+          card
+          action={<EditConclusions review={review} />}
+        >
+          <p>{review.conclusions ?? 'Aún no hay conclusiones.'}</p>
+        </HrBlock>
+      ),
+    },
+    { id: 'decisiones', label: 'Decisiones', content: () => <Decisions review={review} /> },
+  ];
+}
+
+function facts(review: ManagementReview): Fact[] {
+  const found: Fact[] = [['Asistentes', review.attendees]];
+  if (review.approved_by !== null && review.approved_on !== null) {
+    found.push(['Aprobó', `${review.approved_by.name} el ${formatDate(review.approved_on)}`]);
+  }
+  return found;
+}
+
+const PATH = ['draft', 'submitted', 'approved'] as const;
+
 function Review({ review }: { readonly review: ManagementReview }): JSX.Element {
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title={`Acta ${review.code}`}
         description={`Periodo del ${formatDate(review.period_from)} al ${formatDate(review.period_to)} · reunión el ${formatDate(review.meeting_on)}`}
+        status={<Badge tone={REVIEW_TONE[review.status]}>{REVIEW_STATUSES[review.status]}</Badge>}
+        eyebrow={<BackToList href="/app/calidad/revision-direccion" label="Volver a las actas" />}
       />
-      <Badge tone={REVIEW_TONE[review.status]}>{REVIEW_STATUSES[review.status]}</Badge>
-      {review.return_reason === null || review.status !== 'draft' ? null : (
-        <p role="status">La Dirección la devolvió: {review.return_reason}</p>
-      )}
-      <p>Asistentes: {review.attendees}</p>
-      {review.approved_by === null || review.approved_on === null ? null : (
-        <p>
-          Aprobó {review.approved_by.name} el {formatDate(review.approved_on)}.
-        </p>
-      )}
-      <ReviewSteps review={review} />
-      <h2 className="text-section font-semibold">Entradas de la revisión</h2>
-      {review.inputs.map((input) => (
-        <InputSection key={input.key} review={review} input={input} />
-      ))}
-      <HrSection id="conclusiones" title="Conclusiones">
-        <p>{review.conclusions ?? 'Aún no hay conclusiones.'}</p>
-        <div>
-          <EditConclusions review={review} />
-        </div>
-      </HrSection>
-      <Decisions review={review} />
+      <RecordState>
+        <RecordPath path={PATH} labels={REVIEW_STATUSES} status={review.status} />
+        {review.return_reason === null || review.status !== 'draft' ? null : (
+          <p role="status">La Dirección la devolvió: {review.return_reason}</p>
+        )}
+        <ReviewSteps review={review} />
+      </RecordState>
+      <FactsCard title="Datos del acta" facts={facts(review)} />
+      <SectionTabs label="Secciones del acta" tabs={tabsOf(review)} />
     </div>
   );
 }

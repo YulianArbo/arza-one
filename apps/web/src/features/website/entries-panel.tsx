@@ -1,20 +1,13 @@
 'use client';
 
 import { ENTRY_STATUSES, NEWS_CATEGORIES, type Entry, type EntryKind } from '@arza/contracts';
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList, type Fact } from '@arza/ui';
 import { CircleQuestionMark, FolderKanban, Megaphone } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { EntryActions } from './entry-actions';
@@ -56,36 +49,31 @@ function publishedText(entry: Entry): string {
   return ` · ${future ? 'Programado para el' : 'Publicado el'} ${formatDateTime(entry.published_at)}`;
 }
 
-function PeopleLine({ entry }: { readonly entry: Entry }): JSX.Element {
-  return (
-    <p className="text-sm text-muted-foreground">
-      Redactó: {entry.drafted_by?.name ?? 'el sistema'}
-      {entry.approved_by === null ? null : ` · Aprobó: ${entry.approved_by.name}`}
-      {entry.client === null ? null : ` · Cliente: ${entry.client.name}`}
-    </p>
-  );
+function entryFacts(entry: Entry): Fact[] {
+  const facts: Fact[] = [{ label: 'Redactó', value: entry.drafted_by?.name ?? 'el sistema' }];
+  if (entry.approved_by !== null) facts.push({ label: 'Aprobó', value: entry.approved_by.name });
+  if (entry.client !== null) facts.push({ label: 'Cliente', value: entry.client.name });
+  return facts;
 }
 
-function EntryCard({ entry }: { readonly entry: Entry }): JSX.Element {
-  return (
-    <Card className="h-full">
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2 text-base">
-          {entry.title}
-          <Badge tone={ENTRY_STATUS_TONES[entry.status]}>{ENTRY_STATUSES[entry.status]}</Badge>
-          {entry.category === null ? null : <Badge>{NEWS_CATEGORIES[entry.category]}</Badge>}
-        </CardTitle>
-        <CardDescription className="break-words">
-          {ENTRY_PUBLIC_PATHS[entry.kind]}/{entry.slug}
-          {publishedText(entry)}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <PeopleLine entry={entry} />
+function entryRow(entry: Entry): HrRow {
+  return {
+    title: entry.title,
+    detail: `${ENTRY_PUBLIC_PATHS[entry.kind]}/${entry.slug}${publishedText(entry)}`,
+    status: (
+      <span className="flex flex-wrap gap-2">
+        <Badge tone={ENTRY_STATUS_TONES[entry.status]}>{ENTRY_STATUSES[entry.status]}</Badge>
+        {entry.category === null ? null : <Badge>{NEWS_CATEGORIES[entry.category]}</Badge>}
+      </span>
+    ),
+    mark: entry.status,
+    content: (
+      <>
+        <FactList facts={entryFacts(entry)} />
         <EntryActions entry={entry} />
-      </CardContent>
-    </Card>
-  );
+      </>
+    ),
+  };
 }
 
 export function EntriesPanel({ kind }: { readonly kind: EntryKind }): JSX.Element {
@@ -114,13 +102,13 @@ export function EntriesPanel({ kind }: { readonly kind: EntryKind }): JSX.Elemen
               description="Lo que se publique aquí se verá en el sitio."
             />
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2" aria-label={texts.list}>
-              {data.map((entry) => (
-                <li key={entry.id}>
-                  <EntryCard entry={entry} />
-                </li>
-              ))}
-            </ul>
+            <HrRows
+              label={texts.list}
+              items={data}
+              empty=""
+              keyOf={(entry) => entry.id}
+              rowOf={entryRow}
+            />
           )
         }
       </QueryState>

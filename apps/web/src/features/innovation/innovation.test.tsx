@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { EVALUATED, IDEA, INN_ID, ME, OTHER, OWN_IDEA } from './innovation-fixtures';
@@ -79,6 +80,14 @@ it('quien lee Innovación ve los indicadores y las partes del módulo', async ()
   expect(await screen.findByText('Aún no ha propuesto ideas.')).toBeInTheDocument();
 });
 
+const CRITERIA = [
+  'Mercado o necesidad',
+  'Viabilidad técnica',
+  'Alineación con la estrategia',
+  'Costo frente a beneficio',
+  'Riesgos (5 = riesgo bajo)',
+];
+
 it('Calidad inicia la evaluación, diligencia el FT-INN-003 y aprueba', async () => {
   const sent = serve(
     {
@@ -90,24 +99,21 @@ it('Calidad inicia la evaluación, diligencia el FT-INN-003 y aprueba', async ()
     QUALITY,
   );
   show(<InnovationIdeas />);
+  await openRow('IDE-2026-0001');
   await userEvent.click(
-    await screen.findByRole('button', { name: 'Iniciar la evaluación de IDE-2026-0001' }),
+    await screen.findByRole('button', { name: 'Iniciar evaluación de IDE-2026-0001' }),
   );
   await vi.waitFor(() => {
     expect(sentTo(sent, `${IDEA.id}/evaluation`)?.headers['If-Match']).toBe('"1"');
   });
+  await openRow('IDE-2026-0003');
   expect(
-    screen.queryByRole('button', { name: 'Iniciar la evaluación de IDE-2026-0003' }),
+    screen.queryByRole('button', { name: 'Iniciar evaluación de IDE-2026-0003' }),
   ).not.toBeInTheDocument();
-  expect(screen.getByText(/Viabilidad: 20 de 25/u)).toBeInTheDocument();
+  await openRow('IDE-2026-0002');
+  expect(screen.getByText(/^20 de 25/u)).toBeInTheDocument();
   const viability = await openDialog('Evaluar de nuevo');
-  for (const label of [
-    'Mercado o necesidad',
-    'Viabilidad técnica',
-    'Alineación con la estrategia',
-    'Costo frente a beneficio',
-    'Riesgos (5 = riesgo bajo)',
-  ]) {
+  for (const label of CRITERIA) {
     await userEvent.selectOptions(within(viability).getByLabelText(label), '4');
   }
   await userEvent.selectOptions(within(viability).getByLabelText('Concepto'), 'viable');
@@ -124,6 +130,7 @@ it('el colaborador sin permisos de evaluación no ve los pasos', async () => {
   serve({ 'GET /v1/innovation/ideas': () => json({ data: [IDEA] }) }, ['inn.read']);
   show(<InnovationIdeas />);
   expect(await screen.findByText('IDE-2026-0001')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: /Iniciar la evaluación/u })).not.toBeInTheDocument();
+  await openRow('IDE-2026-0001');
+  expect(screen.queryByRole('button', { name: /Iniciar evaluación/u })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Aprobar o archivar' })).not.toBeInTheDocument();
 });

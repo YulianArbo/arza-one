@@ -1,17 +1,10 @@
 'use client';
 
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-  Pager,
-  useCursorTrail,
-} from '@arza/ui';
+import { Pager, useCursorTrail } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrNote } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { AuditEventTable } from './audit-event-table';
 import { useEntityHistory } from './queries';
@@ -50,16 +43,9 @@ export function EntityHistory(props: EntityHistoryProps): JSX.Element | null {
   const permissions = usePermissions();
   if (!permissions.can('audit.event.read')) return null;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Historial</CardTitle>
-        <CardDescription>
-          Todo lo que le ha pasado a este registro, lo más reciente primero.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <HistoryTable {...props} />
-      </CardContent>
-    </Card>
+    <HrBlock id="historial" title="Historial">
+      <HrNote>Todo lo que le ha pasado a este registro, lo más reciente primero.</HrNote>
+      <HistoryTable {...props} />
+    </HrBlock>
   );
 }

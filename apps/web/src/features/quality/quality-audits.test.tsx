@@ -4,7 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
-import { openRow } from '../../test-support/hr-fixtures';
+import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { MyAudits } from './my-quality';
@@ -137,6 +137,7 @@ it('en ejecución, guarda la lista de chequeo completa, registra hallazgos y emi
     ['qms.audit.execute'],
   );
   show(<QualityAuditDetail id={AUDIT.id} />);
+  await openRecordTab('Lista de chequeo');
   expect(await screen.findByText('Sin registro en octubre')).toBeInTheDocument();
   const add = await openDialog('Agregar pregunta');
   await userEvent.type(within(add).getByLabelText('Requisito o numeral'), 'ISO 9001 9.2');
@@ -148,6 +149,7 @@ it('en ejecución, guarda la lista de chequeo completa, registra hallazgos y emi
     expect(items).toHaveLength(2);
     expect(items[1]).toMatchObject({ requirement: 'ISO 9001 9.2', evidence: null });
   });
+  await openRecordTab('Hallazgos');
   await addFinding();
   await vi.waitFor(() => {
     expect(sentTo(sent, '/findings')?.body).toMatchObject({ type: 'minor' });
@@ -178,7 +180,10 @@ it('con informe, Calidad cierra, crea la acción de la oportunidad y descarga el
     QUALITY,
   );
   show(<QualityAuditDetail id={AUDIT.id} />);
+  await openRecordTab('Conclusiones');
   expect(await screen.findByText('Conforme con una excepción.')).toBeInTheDocument();
+  await openRecordTab('Hallazgos');
+  await openRow(OPPORTUNITY.description);
   expect(screen.getAllByRole('button', { name: 'Crear acción de mejora' })).toHaveLength(1);
   const action = await openDialog('Crear acción de mejora');
   await userEvent.type(within(action).getByLabelText('Qué se hará'), 'Automatizar el aviso');
@@ -188,12 +193,12 @@ it('con informe, Calidad cierra, crea la acción de la oportunidad y descarga el
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/action')?.body).toMatchObject({ responsible_id: ANA.id });
   });
-  await userEvent.click(screen.getByRole('button', { name: 'Cerrar AUD-2026-0001' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Cerrar auditoría AUD-2026-0001' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/close')?.headers['If-Match']).toBe('"4"');
   });
   await userEvent.click(
-    screen.getByRole('button', { name: 'Descargar el informe de AUD-2026-0001' }),
+    screen.getByRole('button', { name: 'Descargar informe (PDF) de AUD-2026-0001' }),
   );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('https://archivos.test/informe.pdf', '_self');

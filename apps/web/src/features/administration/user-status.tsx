@@ -1,11 +1,13 @@
 'use client';
 
 import type { UserDetailResponse } from '@arza/contracts';
-import { Button, Card, CardContent, CardHeader, CardTitle, TextareaField } from '@arza/ui';
+import { Button, TextareaField } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { AUDIT_KEYS } from '../audit/queries';
+import { HrBlock } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { FormDialog } from '../tenancy/tenant-dialogs';
 import { useAdminAction } from './admin-action';
@@ -62,6 +64,7 @@ function useStatusChange(user: UserDetailResponse, kind: StatusKind, onDone: () 
 function statusTrigger(kind: StatusKind): JSX.Element {
   return (
     <Button type="button" variant={kind === 'deactivate' ? 'destructive' : 'outline'}>
+      <ActionIcon label={SPECS[kind].label} />
       {SPECS[kind].label}
     </Button>
   );
@@ -118,28 +121,22 @@ export function UserStatusCard({
   const canReactivate = inactive && permissions.can('iam.user.reactivate');
   if (user.kind !== 'internal' || (!canDeactivate && !canReactivate)) return null;
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Estado de la cuenta</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3 text-sm">
-        {canReactivate ? (
-          <div>
-            <StatusDialog user={user} kind="reactivate" />
-          </div>
-        ) : null}
-        {canDeactivate && user.position_managed ? (
-          <p className="text-muted-foreground">
-            Tiene ficha de colaborador activa: para inactivarla, registre el retiro en Talento
-            Humano.
-          </p>
-        ) : null}
-        {canDeactivate && !user.position_managed ? (
-          <div>
-            <StatusDialog user={user} kind="deactivate" />
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+    <HrBlock id="estado-cuenta" title="Estado de la cuenta" card>
+      {canReactivate ? (
+        <div>
+          <StatusDialog user={user} kind="reactivate" />
+        </div>
+      ) : null}
+      {canDeactivate && user.position_managed ? (
+        <p className="text-muted-foreground">
+          Tiene ficha de colaborador activa: para inactivarla, registre el retiro en Talento Humano.
+        </p>
+      ) : null}
+      {canDeactivate && !user.position_managed ? (
+        <div>
+          <StatusDialog user={user} kind="deactivate" />
+        </div>
+      ) : null}
+    </HrBlock>
   );
 }

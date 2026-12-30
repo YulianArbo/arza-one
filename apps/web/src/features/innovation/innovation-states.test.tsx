@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { ASSET, EVALUATED, IDEA, INN_ID, ITEM, ME, OTHER, OWN_IDEA } from './innovation-fixtures';
@@ -71,21 +72,22 @@ it('cada etapa de la idea muestra solo sus pasos', async () => {
     [`POST /v1/innovation/ideas/${DEVELOPING.id}/decision`]: () => noContent(),
   });
   show(<InnovationIdeas />);
-  expect(await screen.findAllByText(/Decisión: Va para el primer trimestre/u)).toHaveLength(2);
+  await openRow('IDE-2026-0004');
+  expect(await screen.findByText(/^Va para el primer trimestre/u)).toBeInTheDocument();
   await userEvent.click(
     await screen.findByRole('button', { name: 'Pasar a desarrollo: IDE-2026-0004' }),
   );
   await vi.waitFor(() => {
     expect(sentTo(sent, '/progress')?.body).toEqual({ stage: 'in_development' });
   });
+  await openRow('IDE-2026-0006');
+  expect(screen.queryByRole('button', { name: 'Aprobar o archivar' })).not.toBeInTheDocument();
+  await openRow('IDE-2026-0005');
   expect(
     screen.getByRole('button', { name: 'Marcar implementada: IDE-2026-0005' }),
   ).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: /Descargar la evaluación/u })).toHaveLength(2);
-  const decision = (await screen.findAllByRole('button', { name: 'Aprobar o archivar' }))[1];
-  if (decision === undefined) throw new Error('Falta la decisión');
-  await userEvent.click(decision);
-  const dialog = await screen.findByRole('dialog');
+  expect(screen.getByRole('button', { name: /Descargar evaluación/u })).toBeInTheDocument();
+  const dialog = await openDialog('Aprobar o archivar');
   await userEvent.selectOptions(within(dialog).getByLabelText('Decisión'), 'archive');
   await userEvent.type(within(dialog).getByLabelText('Por qué'), 'Se pospone un año.');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Registrar decisión' }));
@@ -103,6 +105,7 @@ it('el colaborador corrige su idea inscrita', async () => {
     ['inn.idea.create'],
   );
   show(<InnovationHome />);
+  await openRow('IDE-2026-0003');
   const dialog = await openDialog('Corregir');
   const title = within(dialog).getByLabelText('Nombre corto de la idea');
   await userEvent.clear(title);
@@ -132,10 +135,11 @@ it('la hoja de ruta muestra lo liberado con su registro y agrega hitos', async (
     'POST /v1/innovation/roadmap': () => json({ id: INN_ID(22) }, 201),
   });
   show(<InnovationRoadmap />);
+  await openRow('Portal de clientes');
   expect(
     await screen.findByRole('link', { name: 'Registro propuesto PI-2026-0001' }),
   ).toBeInTheDocument();
-  expect(screen.getByText(/versión 1.0.0 liberada/u)).toBeInTheDocument();
+  expect(screen.getByText(/^1\.0\.0 el /u)).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Liberar versión' })).not.toBeInTheDocument();
   const dialog = await openDialog('Agregar hito');
   await userEvent.type(within(dialog).getByLabelText('Producto'), 'ARZA ONE');
@@ -207,9 +211,10 @@ it('la ficha descarga el certificado y lista aportes; quien solo lee no gestiona
   };
   serve({ [`GET /v1/innovation/ip-assets/${ASSET.id}`]: () => json(withFile) }, ['inn.read']);
   show(<InnovationAssetDetail id={ASSET.id} />);
+  await openRow(OTHER.name);
   expect(await screen.findByText(/Diseño del logotipo/u)).toBeInTheDocument();
   expect(
-    await screen.findByRole('button', { name: 'Descargar el certificado de PI-2026-0001' }),
+    await screen.findByRole('button', { name: 'Descargar certificado de PI-2026-0001' }),
   ).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Agregar autor' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Quitar/u })).not.toBeInTheDocument();
@@ -253,12 +258,9 @@ it('vigilancia y competencia muestran sus registros y se editan', async () => {
   });
   show(<InnovationWatch />);
   expect(await screen.findByText('Relevancia baja')).toBeInTheDocument();
+  await openRow('Competidor S.A.S.');
   expect(await screen.findByText(/competidor.example/u)).toBeInTheDocument();
-  const buttons = await screen.findAllByRole('button', { name: 'Actualizar' });
-  const last = buttons.at(-1);
-  if (last === undefined) throw new Error('Falta el botón');
-  await userEvent.click(last);
-  const dialog = await screen.findByRole('dialog');
+  const dialog = await openDialog('Actualizar');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar' }));
   await vi.waitFor(() => {
     expect(sentTo(sent, `/competitors/${rival.id}`)?.headers['If-Match']).toBe('"2"');

@@ -5,7 +5,8 @@ import type { JSX } from 'react';
 
 import { Board } from './direction-board';
 import { useDirectionSections } from './direction-nav';
-import { ObjectiveAdmin, Scorecard } from './direction-scorecard';
+import { ObjectiveAdmin } from './direction-objectives';
+import { Scorecard } from './direction-scorecard';
 
 // Dirección (M16, B46): tablero gerencial, cuadro de mando, tablero de cumplimiento y normograma.
 // Cada persona ve las partes que su rol le permite.

@@ -11,13 +11,15 @@ import {
   saveIndicatorSchema,
   type Indicator,
 } from '@arza/contracts';
-import { Badge, PageHeader, SimpleTable, TableCell, TableRow } from '@arza/ui';
-import Link from 'next/link';
-import type { JSX } from 'react';
+import { Badge, FactList, PageHeader } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
+import { OpenRecord } from '../../components/record-parts';
+import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrSection, optionsOf } from '../hr/hr-dialog';
+import { HrBlock, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { ReportExport } from '../reports/report-export';
 import { usePermissions } from '../session/permissions';
@@ -102,6 +104,7 @@ export function IndicatorForm({ item }: { readonly item?: Indicator }): JSX.Elem
   return (
     <HrDialogForm
       allowed={allowed}
+      variant={editing ? 'outline' : 'primary'}
       label={editing ? 'Editar ficha' : 'Crear indicador'}
       title={editing ? `Editar ${item.code}` : 'Crear la ficha de un indicador'}
       description="Si la fuente es automática, la plataforma lo calcula al cerrar cada periodo."
@@ -119,47 +122,68 @@ export function IndicatorForm({ item }: { readonly item?: Indicator }): JSX.Elem
   );
 }
 
-function ResultCell({ item }: { readonly item: Indicator }): JSX.Element {
+function Result({ item }: { readonly item: Indicator }): JSX.Element {
   const last = item.last;
-  if (last === null) {
-    return <TableCell className="text-muted-foreground">Sin medición</TableCell>;
-  }
+  if (last === null) return <span className="text-muted-foreground">Sin medición</span>;
   return (
-    <TableCell>
-      <span className="flex flex-col gap-1">
-        <span>
-          {shownValue(last.value, item.unit)} · {last.period}
-        </span>
-        <Badge tone={last.meets ? 'success' : 'destructive'}>
-          {last.meets ? 'Cumple' : 'No cumple'}
-        </Badge>
+    <span className="flex flex-col items-start gap-1">
+      <span>
+        {shownValue(last.value, item.unit)} · {last.period}
       </span>
-    </TableCell>
+      <Badge tone={last.meets ? 'success' : 'destructive'}>
+        {last.meets ? 'Cumple' : 'No cumple'}
+      </Badge>
+    </span>
   );
 }
 
-function MatrixRow({ item }: { readonly item: Indicator }): JSX.Element {
+function goal(item: Indicator): string {
+  return `${shownValue(item.target, item.unit)} · ${INDICATOR_DIRECTIONS[item.direction].toLowerCase()}`;
+}
+
+function trendOf(item: Indicator): string {
   const trend = item.last?.trend ?? null;
-  return (
-    <TableRow>
-      <TableCell>{item.process.name}</TableCell>
-      <TableCell>
-        <strong>{item.code}</strong> · {item.name}
-        {item.active ? '' : ' (inactivo)'}
-      </TableCell>
-      <TableCell>
-        {shownValue(item.target, item.unit)} · {INDICATOR_DIRECTIONS[item.direction].toLowerCase()}
-      </TableCell>
-      <ResultCell item={item} />
-      <TableCell>{trend === null ? '—' : INDICATOR_TRENDS[trend]}</TableCell>
-      <TableCell>{item.responsible.name}</TableCell>
-      <TableCell>
-        <Link className="text-sm underline" href={`/app/calidad/indicadores/${item.id}`}>
-          Ver {item.code}
-        </Link>
-      </TableCell>
-    </TableRow>
-  );
+  return trend === null ? '—' : INDICATOR_TRENDS[trend];
+}
+
+const sheetPath = (item: Indicator): string => `/app/calidad/indicadores/${item.id}`;
+
+function indicatorCells(item: Indicator): ReactNode[] {
+  return [
+    item.process.name,
+    <span key="name">
+      <strong>{item.code}</strong> · {item.name}
+      {item.active ? '' : ' (inactivo)'}
+    </span>,
+    goal(item),
+    <Result key="result" item={item} />,
+    trendOf(item),
+    item.responsible.name,
+    <OpenRecord key="open" variant="outline" href={sheetPath(item)} label={`Ver ${item.code}`} />,
+  ];
+}
+
+function indicatorRow(item: Indicator): HrRow {
+  return {
+    code: item.code,
+    title: `${item.name}${item.active ? '' : ' (inactivo)'}`,
+    detail: item.process.name,
+    status: <Result item={item} />,
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Meta', value: goal(item) },
+            { label: 'Tendencia', value: trendOf(item) },
+            { label: 'Responsable', value: item.responsible.name },
+          ]}
+        />
+        <RowActions>
+          <OpenRecord href={sheetPath(item)} label={`Ver ${item.code}`} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 const MATRIX_HEADERS = [
@@ -174,11 +198,14 @@ const MATRIX_HEADERS = [
 
 function Matrix({ data }: { readonly data: readonly Indicator[] }): JSX.Element {
   return (
-    <SimpleTable headers={MATRIX_HEADERS} scrollLabel="Matriz de indicadores">
-      {data.map((item) => (
-        <MatrixRow key={item.id} item={item} />
-      ))}
-    </SimpleTable>
+    <RecordTable
+      label="Matriz de indicadores"
+      headers={MATRIX_HEADERS}
+      items={data}
+      keyOf={(item) => item.id}
+      cellsOf={indicatorCells}
+      rowOf={indicatorRow}
+    />
   );
 }
 
@@ -194,7 +221,7 @@ export function QualityIndicators(): JSX.Element {
         <IndicatorForm />
         <ReportExport report="indicators" />
       </div>
-      <HrSection id="matriz" title="Matriz de indicadores">
+      <HrBlock id="matriz" title="Matriz de indicadores">
         <QueryState query={query} loadingLabel="Cargando la matriz">
           {({ data }) =>
             data.length === 0 ? (
@@ -204,7 +231,7 @@ export function QualityIndicators(): JSX.Element {
             )
           }
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

@@ -46,6 +46,8 @@ test('la administración de noticias permite revisar con vista previa', async ({
   await page.goto('/app/sitio-web/noticias');
   await expect(page.getByText('En revisión')).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: new RegExp(`^${PUBLISHED.title}`, 'u') }).click();
+  expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByRole('button', { name: `Vista previa de ${PUBLISHED.title}` }).click();
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Programa' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);

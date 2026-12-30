@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { ASSET, INN_ID, ITEM, ME, OTHER, SOFTWARE } from './innovation-fixtures';
@@ -52,6 +53,7 @@ it('Calidad libera una versión de la hoja de ruta', async () => {
   );
   show(<InnovationRoadmap />);
   expect(await screen.findByText(/Portal de clientes/u)).toBeInTheDocument();
+  await openRow('Portal de clientes');
   const dialog = await openDialog('Liberar versión');
   await userEvent.type(within(dialog).getByLabelText('Versión liberada, como 1.2.0'), '2.0.0');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Liberar' }));
@@ -111,6 +113,7 @@ it('la ficha muestra los autores y Calidad quita uno', async () => {
   );
   show(<InnovationAssetDetail id={SOFTWARE.id} />);
   expect(await screen.findByText('Autora externa')).toBeInTheDocument();
+  await openRow('Autora externa');
   expect(screen.getByText(/cesion.pdf/u)).toBeInTheDocument();
   await userEvent.click(
     await screen.findByRole('button', { name: 'Quitar a Autora externa de los autores' }),

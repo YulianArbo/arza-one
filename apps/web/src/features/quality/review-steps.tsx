@@ -58,6 +58,7 @@ function SaveReview(props: {
   return (
     <HrDialogForm
       allowed={useDraft(props.review)}
+      variant="outline"
       label={props.label}
       title={props.title}
       description="El acta se guarda completa; puede volver a editarla mientras esté en preparación."
@@ -158,10 +159,12 @@ function StepButton(props: {
   readonly step: 'load-inputs' | 'submit' | 'approve';
   readonly label: string;
   readonly pending: string;
+  readonly variant?: 'primary' | 'outline';
 }): JSX.Element {
   const api = useApiClient();
   return (
     <HrActionButton
+      variant={props.variant ?? 'primary'}
       label={props.label}
       pendingLabel={props.pending}
       ariaLabel={`${props.label} ${props.review.code}`}
@@ -180,12 +183,15 @@ function StepButton(props: {
 export function ReviewSteps({ review }: ReviewProps): JSX.Element {
   const { canAll } = usePermissions();
   const draft = useDraft(review);
+  // Sin las cifras del periodo, lo que sigue es precargarlas; con ellas, enviar el acta.
+  const loaded = review.inputs.some((input) => input.lines.length > 0);
   const approver = canAll('qms.review.approve') && review.status === 'submitted';
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="flex flex-wrap items-start gap-3 empty:hidden">
       {draft ? (
         <StepButton
           review={review}
+          variant={loaded ? 'outline' : 'primary'}
           step="load-inputs"
           label="Precargar entradas"
           pending="Precargando…"
@@ -194,6 +200,7 @@ export function ReviewSteps({ review }: ReviewProps): JSX.Element {
       {draft ? (
         <StepButton
           review={review}
+          variant={loaded ? 'primary' : 'outline'}
           step="submit"
           label="Enviar a la Dirección"
           pending="Enviando…"
@@ -214,6 +221,7 @@ function ReturnReview({ review }: ReviewProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={canAll('qms.review.approve') && review.status === 'submitted'}
+      variant="outline"
       label="Devolver a Calidad"
       title={`Devolver ${review.code}`}
       description="Indique qué falta; Calidad lo ajusta y la envía de nuevo."
@@ -239,7 +247,7 @@ function ReviewPdf({ review }: ReviewProps): JSX.Element | null {
     <HrActionButton
       label="Descargar acta (PDF)"
       pendingLabel="Preparando…"
-      ariaLabel={`Descargar el acta ${review.code}`}
+      ariaLabel={`Descargar acta (PDF) ${review.code}`}
       run={async (csrfToken) => {
         const link = await api.post(`/v1/qms/management-reviews/${review.id}/download-link`, {
           body: {},

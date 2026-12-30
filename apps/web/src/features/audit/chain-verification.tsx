@@ -7,6 +7,7 @@ import type { JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { useAdminAction } from '../administration/admin-action';
 import { AUDIT_KEYS } from './queries';
@@ -43,13 +44,9 @@ function Result({ result }: { readonly result: ChainVerification }): JSX.Element
   );
 }
 
-/**
- * Verificación de la integridad de la auditoría (audit.chain.verify): recalcula el sello de cada
- * evento. El worker la hace también todos los días a las 3:00 a. m.
- */
-export function ChainVerificationPanel(): JSX.Element {
+function useChainVerification() {
   const api = useApiClient();
-  const action = useAdminAction<undefined, ChainVerification>({
+  return useAdminAction<undefined, ChainVerification>({
     run: (_args, csrfToken) =>
       api.post('/v1/audit-events/verify-chain', {
         body: {},
@@ -58,6 +55,14 @@ export function ChainVerificationPanel(): JSX.Element {
       }),
     invalidate: [AUDIT_KEYS.security],
   });
+}
+
+/**
+ * Verificación de la integridad de la auditoría (audit.chain.verify): recalcula el sello de cada
+ * evento. El worker la hace también todos los días a las 3:00 a. m.
+ */
+export function ChainVerificationPanel(): JSX.Element {
+  const action = useChainVerification();
   return (
     <div className="flex max-w-2xl flex-col gap-4">
       <p className="text-sm text-muted-foreground">
@@ -68,11 +73,15 @@ export function ChainVerificationPanel(): JSX.Element {
       <div>
         <Button
           type="button"
+          action="Verificar ahora"
+          pending={action.pending}
+          failed={action.error !== null}
           disabled={action.pending}
           onClick={() => {
             action.execute(undefined);
           }}
         >
+          {action.pending ? null : <ActionIcon label="Verificar ahora" />}
           {action.pending ? 'Verificando…' : 'Verificar ahora'}
         </Button>
       </div>

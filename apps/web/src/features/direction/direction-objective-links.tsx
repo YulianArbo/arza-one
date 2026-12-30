@@ -88,7 +88,7 @@ export function LinkIndicatorsCell({ objective, indicators }: LinkProps): JSX.El
     <Dialog open={open} onOpenChange={openChange}>
       <Button
         type="button"
-        variant="ghost"
+        variant="outline"
         size="sm"
         onClick={() => {
           openChange(true);

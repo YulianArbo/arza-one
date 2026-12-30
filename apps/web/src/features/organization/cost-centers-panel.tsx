@@ -6,15 +6,7 @@ import {
   type CostCenter,
   type OrgUnit,
 } from '@arza/contracts';
-import {
-  DialogFooter,
-  EmptyState,
-  FormField,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+import { DialogFooter, EmptyState, FormField, SelectField } from '@arza/ui';
 import { Landmark } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -24,6 +16,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CORE_KEYS, useCostCenters, useOrgUnits } from './queries';
 import { ActiveBadge, CheckboxField, RecordDialog, idOrNull, optionsOf } from './record-dialog';
@@ -156,43 +149,42 @@ interface RowProps {
   readonly onDelete: (center: CostCenter) => void;
 }
 
-function CenterRow({ center, units, canManage, onDelete }: RowProps): JSX.Element {
+function centerRow({ center, units, canManage, onDelete }: RowProps): HrRow {
   const unit = units.find((u) => u.id === center.org_unit_id);
+  return {
+    code: center.code,
+    title: center.name,
+    detail: unit?.name ?? 'Sin proceso o área',
+    status: <ActiveBadge active={center.is_active} />,
+    mark: String(center.version),
+    content: canManage ? <CenterActions center={center} units={units} onDelete={onDelete} /> : null,
+  };
+}
+
+function CenterActions({ center, units, onDelete }: Omit<RowProps, 'canManage'>): JSX.Element {
   return (
-    <TableRow>
-      <TableCell className="font-medium">{center.code}</TableCell>
-      <TableCell>{center.name}</TableCell>
-      <TableCell>{unit?.name ?? '—'}</TableCell>
-      <TableCell>
-        <ActiveBadge active={center.is_active} />
-      </TableCell>
-      <TableCell className="flex gap-2">
-        {canManage ? (
-          <>
-            <RecordDialog
-              triggerLabel="Editar"
-              triggerAriaLabel={`Editar ${center.name}`}
-              variant="outline"
-              title={`Editar ${center.name}`}
-              description="Los cambios quedan en la auditoría."
-            >
-              {(close) => <CenterForm center={center} units={units} onSaved={close} />}
-            </RecordDialog>
-            <ConfirmActionButton
-              label="Eliminar"
-              size="sm"
-              title={`¿Eliminar el centro de costo ${center.name}?`}
-              description="Dejará de aparecer en las listas. Queda en la auditoría."
-              confirmLabel="Sí, eliminar"
-              disabled={false}
-              onConfirm={() => {
-                onDelete(center);
-              }}
-            />
-          </>
-        ) : null}
-      </TableCell>
-    </TableRow>
+    <RowActions>
+      <RecordDialog
+        triggerLabel="Editar"
+        triggerAriaLabel={`Editar ${center.name}`}
+        variant="outline"
+        title={`Editar ${center.name}`}
+        description="Los cambios quedan en la auditoría."
+      >
+        {(close) => <CenterForm center={center} units={units} onSaved={close} />}
+      </RecordDialog>
+      <ConfirmActionButton
+        label="Eliminar"
+        size="sm"
+        title={`¿Eliminar el centro de costo ${center.name}?`}
+        description="Dejará de aparecer en las listas. Queda en la auditoría."
+        confirmLabel="Sí, eliminar"
+        disabled={false}
+        onConfirm={() => {
+          onDelete(center);
+        }}
+      />
+    </RowActions>
   );
 }
 
@@ -209,11 +201,13 @@ function CenterTable(
     );
   }
   return (
-    <SimpleTable headers={['Código', 'Nombre', 'Proceso o área', 'Estado', '']}>
-      {props.centers.map((center) => (
-        <CenterRow key={center.id} {...props} center={center} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Centros de costo"
+      items={props.centers}
+      empty=""
+      keyOf={(center) => center.id}
+      rowOf={(center) => centerRow({ ...props, center })}
+    />
   );
 }
 

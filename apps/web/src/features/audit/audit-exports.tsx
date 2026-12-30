@@ -1,28 +1,35 @@
 'use client';
 
 import type { AuditExport } from '@arza/contracts';
-import { EmptyState, Pager, SimpleTable, TableCell, TableRow, useCursorTrail } from '@arza/ui';
+import { EmptyState, FactList, Pager, useCursorTrail } from '@arza/ui';
 import { Download } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { changesSummary } from './labels';
 import { useAuditExports } from './queries';
 
-const HEADERS = ['Fecha y hora', 'Quién', 'Filtros', 'Eventos'];
-
-function ExportRow({ item }: { readonly item: AuditExport }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap">{formatDateTime(item.exported_at)}</TableCell>
-      <TableCell>{item.requested_by.display_name ?? item.requested_by.email ?? '—'}</TableCell>
-      <TableCell className="text-sm">
-        {Object.keys(item.scope).length === 0 ? 'Todos los eventos' : changesSummary(item.scope)}
-      </TableCell>
-      <TableCell>{item.row_count.toLocaleString('es-CO')}</TableCell>
-    </TableRow>
-  );
+function exportRow(item: AuditExport): HrRow {
+  return {
+    title: item.requested_by.display_name ?? item.requested_by.email ?? '—',
+    detail: formatDateTime(item.exported_at),
+    status: `${item.row_count.toLocaleString('es-CO')} eventos`,
+    content: (
+      <FactList
+        facts={[
+          {
+            label: 'Filtros',
+            value:
+              Object.keys(item.scope).length === 0
+                ? 'Todos los eventos'
+                : changesSummary(item.scope),
+          },
+        ]}
+      />
+    ),
+  };
 }
 
 /** Exportaciones de la auditoría ya hechas: quién, cuándo y con qué filtros (numeral 13.2). */
@@ -40,11 +47,13 @@ export function AuditExports(): JSX.Element {
           />
         ) : (
           <>
-            <SimpleTable headers={HEADERS} caption="Exportaciones, la más reciente primero">
-              {data.data.map((item) => (
-                <ExportRow key={item.id} item={item} />
-              ))}
-            </SimpleTable>
+            <HrRows
+              label="Exportaciones, la más reciente primero"
+              items={data.data}
+              empty=""
+              keyOf={(item) => item.id}
+              rowOf={exportRow}
+            />
             <Pager page={data} {...trail.pager} />
           </>
         )

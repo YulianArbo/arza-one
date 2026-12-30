@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { currentYear } from '../sst/sst-options';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
@@ -129,7 +130,8 @@ it('la matriz agrupa por tipo y el factor PESTEL viaja solo si se elige', async 
   expect(within(threats).getByText(/Alza del dólar · impacto medio/u)).toBeInTheDocument();
   const weaknesses = screen.getByRole('region', { name: 'Debilidad' });
   expect(within(weaknesses).getByText('Sin factores.')).toBeInTheDocument();
-  expect(screen.getByText('Seguimiento: Encuesta trimestral')).toBeInTheDocument();
+  await openRow(CLIENTS.name);
+  expect(screen.getByText('Encuesta trimestral')).toBeInTheDocument();
   const factor = await openDialog('Agregar factor');
   await userEvent.selectOptions(within(factor).getByLabelText('Tipo'), 'weakness');
   await userEvent.type(within(factor).getByLabelText('Descripción'), 'Pocos procesos escritos');

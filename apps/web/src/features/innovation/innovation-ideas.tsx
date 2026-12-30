@@ -9,13 +9,15 @@ import {
   type Idea,
   type IdeaStage,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
-import type { JSX } from 'react';
+import { Badge, FactList, PageHeader, type Fact } from '@arza/ui';
+import type { JSX, ReactNode } from 'react';
 
+import { RecordPath } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { IdeaSteps } from './idea-steps';
@@ -83,30 +85,40 @@ export function IdeaForm({ idea }: { readonly idea?: Idea }): JSX.Element | null
   );
 }
 
-export function IdeaSummary({ idea }: { readonly idea: Idea }): JSX.Element {
-  const viability = idea.viability;
-  return (
-    <span className="flex flex-col gap-1">
-      <span>
-        <strong>{idea.code}</strong> · {idea.title}
-      </span>
-      <span className="text-muted-foreground">
-        Propuso {idea.proposer.name} el {formatDate(idea.proposed_on)}
-        {idea.evaluator === null ? '' : ` · evalúa ${idea.evaluator.name}`}
-      </span>
-      <span>{idea.description}</span>
-      {viability === null ? null : (
-        <span className="text-muted-foreground">
-          Viabilidad: {String(viability.total)} de 25 · {VIABILITY_CONCEPTS[viability.concept]}
-          {viability.record_code === null ? '' : ` · ${viability.record_code}`}
-        </span>
-      )}
-      {idea.decision_note === null ? null : (
-        <span className="text-muted-foreground">Decisión: {idea.decision_note}</span>
-      )}
-      <Badge tone={STAGE_TONE[idea.stage]}>{IDEA_STAGES[idea.stage]}</Badge>
-    </span>
-  );
+function ideaFacts(idea: Idea): Fact[] {
+  const { viability } = idea;
+  const facts: Fact[] = [{ label: 'Qué propone', value: idea.description }];
+  if (viability !== null) {
+    const record = viability.record_code === null ? '' : ` · ${viability.record_code}`;
+    facts.push({
+      label: 'Viabilidad',
+      value: `${String(viability.total)} de 25 · ${VIABILITY_CONCEPTS[viability.concept]}${record}`,
+    });
+  }
+  if (idea.decision_note !== null) facts.push({ label: 'Decisión', value: idea.decision_note });
+  return facts;
+}
+
+/** Lo que recorre una idea; archivada se sale del camino. */
+const PATH = ['registered', 'evaluating', 'approved', 'in_development', 'implemented'] as const;
+
+/** La idea como fila; `actions`, lo que se puede hacer con ella en esa pantalla. */
+export function ideaRow(idea: Idea, actions: ReactNode): HrRow {
+  const evaluator = idea.evaluator === null ? '' : ` · evalúa ${idea.evaluator.name}`;
+  return {
+    code: idea.code,
+    title: idea.title,
+    detail: `Propuso ${idea.proposer.name} el ${formatDate(idea.proposed_on)}${evaluator}`,
+    status: <Badge tone={STAGE_TONE[idea.stage]}>{IDEA_STAGES[idea.stage]}</Badge>,
+    mark: String(idea.version),
+    content: (
+      <>
+        <RecordPath path={PATH} labels={IDEA_STAGES} status={idea.stage} />
+        <FactList facts={ideaFacts(idea)} />
+        <RowActions>{actions}</RowActions>
+      </>
+    ),
+  };
 }
 
 export function InnovationIdeas(): JSX.Element {
@@ -120,23 +132,19 @@ export function InnovationIdeas(): JSX.Element {
       <div>
         <IdeaForm />
       </div>
-      <HrSection id="ideas" title="Ideas, de la más reciente a la más antigua">
+      <HrBlock id="ideas" title="Ideas, de la más reciente a la más antigua">
         <QueryState query={query} loadingLabel="Cargando el banco de ideas">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Banco de ideas"
               items={data}
               empty="Aún no hay ideas inscritas."
               keyOf={(item) => item.id}
-              render={(item) => (
-                <>
-                  <IdeaSummary idea={item} />
-                  <IdeaSteps idea={item} />
-                </>
-              )}
+              rowOf={(item) => ideaRow(item, <IdeaSteps idea={item} />)}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

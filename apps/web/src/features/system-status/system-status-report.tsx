@@ -13,19 +13,13 @@ import {
   AlertTitle,
   Badge,
   Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
+  FactList,
+  HighlightCard,
 } from '@arza/ui';
 import { CircleCheck, CircleX, RotateCw, TriangleAlert } from 'lucide-react';
 import type { JSX } from 'react';
+
+import { HrBlock, HrRows } from '../hr/hr-block';
 
 const ENVIRONMENT_LABELS: Record<VersionResponse['environment'], string> = {
   local: 'Local',
@@ -51,12 +45,10 @@ export function SystemStatusReport({
   onRefresh,
 }: SystemStatusReportProps): JSX.Element {
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <OverallAlert health={health} />
-      <div className="grid gap-4 lg:grid-cols-2">
-        <VersionCard version={version} />
-        <ComponentsCard health={health} />
-      </div>
+      <VersionCard version={version} />
+      <ComponentsCard health={health} />
       <Button variant="outline" className="self-start" onClick={onRefresh}>
         <RotateCw aria-hidden="true" />
         Actualizar
@@ -87,57 +79,34 @@ function OverallAlert({ health }: { health: HealthResponse }): JSX.Element {
 }
 
 function VersionCard({ version }: { version: VersionResponse }): JSX.Element {
-  const rows: [string, string][] = [
-    ['Versión', version.version],
-    ['Ambiente', ENVIRONMENT_LABELS[version.environment]],
-    ['Commit', version.commit],
-  ];
   return (
-    <Card aria-labelledby="version-title">
-      <CardHeader>
-        <CardTitle id="version-title">Versión de la API</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-          {rows.map(([label, value]) => (
-            <div key={label} className="contents">
-              <dt className="text-muted-foreground">{label}</dt>
-              <dd className="font-medium break-all">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
+    <HighlightCard title="Versión de la API">
+      <FactList
+        facts={[
+          { label: 'Versión', value: version.version },
+          { label: 'Ambiente', value: ENVIRONMENT_LABELS[version.environment] },
+          { label: 'Commit', value: version.commit },
+        ]}
+      />
+    </HighlightCard>
   );
 }
 
 function ComponentsCard({ health }: { health: HealthResponse }): JSX.Element {
   return (
-    <Card aria-labelledby="components-title">
-      <CardHeader>
-        <CardTitle id="components-title">Piezas del sistema</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Pieza</TableHead>
-              <TableHead>Estado</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {HEALTH_COMPONENTS.map((component) => (
-              <TableRow key={component}>
-                <TableCell>{COMPONENT_LABELS[component]}</TableCell>
-                <TableCell>
-                  <StatusBadge status={health.checks[component]} />
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+    <HrBlock id="piezas" title="Piezas del sistema">
+      <HrRows
+        label="Piezas del sistema"
+        items={HEALTH_COMPONENTS}
+        empty=""
+        keyOf={(component) => component}
+        rowOf={(component) => ({
+          title: COMPONENT_LABELS[component],
+          status: <StatusBadge status={health.checks[component]} />,
+          mark: health.checks[component],
+        })}
+      />
+    </HrBlock>
   );
 }
 

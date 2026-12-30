@@ -111,10 +111,10 @@ describe('autorizaciones: solo lectura y filtros', () => {
 });
 
 describe('entrada de privacidad', () => {
-  it('muestra solo las secciones permitidas', async () => {
+  it('muestra la primera pantalla permitida', async () => {
     servePrivacy(privacyPermissions(['privacy.consent.read']));
     render(<PrivacyHome />);
-    expect(await screen.findByRole('link', { name: 'Abrir autorizaciones' })).toBeVisible();
-    expect(screen.queryByRole('link', { name: 'Abrir encargados' })).toBeNull();
+    expect(await screen.findByRole('region', { name: 'Autorizaciones' })).toBeVisible();
+    expect(screen.queryByText('Encargados')).toBeNull();
   });
 });

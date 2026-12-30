@@ -99,12 +99,11 @@ it('muestra el origen enlazado y solo el paso que admite cada estado', async () 
     QUALITY,
   );
   show(<QualityNonconformities />);
-  expect(
-    await screen.findByText(/Queja o reclamo procedente PQRSF-2026-0007/u),
-  ).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: 'Contener' })).toHaveLength(1);
-  expect(screen.getAllByRole('button', { name: /Registrar el plan/u })).toHaveLength(1);
-  expect(screen.getAllByRole('button', { name: 'Cerrar como eficaz' })).toHaveLength(1);
+  await openRow('NC-2026-0001');
+  expect(screen.getByText('Queja o reclamo procedente PQRSF-2026-0007')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Contener' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Registrar plan/u })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Cerrar como eficaz' })).not.toBeInTheDocument();
   const dialog = await openDialog('Contener');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.type(field('Corrección inmediata'), 'Se llamó al cliente.');
@@ -116,8 +115,13 @@ it('muestra el origen enlazado y solo el paso que admite cada estado', async () 
     expect(request?.body).toMatchObject({ classification: 'major', process_id: ORG_PROCESS.id });
     expect(request?.headers['If-Match']).toBe('"1"');
   });
-  await userEvent.click(screen.getByRole('button', { name: 'Ver el detalle de NC-2026-0002' }));
+  await openRow('NC-2026-0002');
+  expect(screen.getByRole('button', { name: /Registrar plan/u })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Contener' })).not.toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Ver detalle de NC-2026-0002' }));
   expect(await screen.findByText('No había quién')).toBeInTheDocument();
+  await openRow('NC-2026-0003');
+  expect(screen.getByRole('button', { name: 'Cerrar como eficaz' })).toBeInTheDocument();
 });
 
 it('el análisis con los cinco porqués envía solo los porqués escritos', async () => {
@@ -129,6 +133,7 @@ it('el análisis con los cinco porqués envía solo los porqués escritos', asyn
     QUALITY,
   );
   show(<QualityNonconformities />);
+  await openRow('NC-2026-0002');
   const dialog = await openDialog('Analizar causa');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.selectOptions(field('Método'), 'five_whys');
@@ -154,7 +159,9 @@ it('la bitácora marca la vencida y la verificación envía el resultado', async
   );
   show(<QualityActions />);
   expect(await screen.findByText('Vencida')).toBeInTheDocument();
-  expect(screen.getAllByRole('button', { name: 'Verificar eficacia' })).toHaveLength(1);
+  await openRow('AC-2026-0001');
+  expect(screen.queryByRole('button', { name: 'Verificar eficacia' })).not.toBeInTheDocument();
+  await openRow('AC-2026-0002');
   const dialog = await openDialog('Verificar eficacia');
   const field = (label: string) => within(dialog).getByLabelText(label);
   await userEvent.selectOptions(field('Resultado'), 'false');

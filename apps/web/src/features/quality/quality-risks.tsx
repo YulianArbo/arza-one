@@ -11,13 +11,14 @@ import {
   saveQmsRiskSchema,
   type QmsRisk,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, useQmsPeople, useQmsProcesses, useQmsQuery } from './quality-queries';
@@ -127,28 +128,34 @@ function RiskForm({ risk }: { readonly risk?: QmsRisk }): JSX.Element | null {
   );
 }
 
-function RiskRow({ risk }: { readonly risk: QmsRisk }): JSX.Element {
-  return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{risk.code}</strong> · {QMS_RISK_KINDS[risk.kind]} · {risk.process.name}
-          {risk.status === 'retired' ? ' · retirado' : ''}
-        </span>
-        <span>{risk.description}</span>
-        <span className="text-muted-foreground">
-          {QMS_RISK_TREATMENTS[risk.treatment]} · {risk.owner.name} · revisión{' '}
-          {formatDate(risk.review_on)}
-          {risk.review_due ? ' (ya debía revisarse)' : ''}
-        </span>
-        <Badge tone={LEVEL_TONE[risk.level]}>
-          {QMS_RISK_LEVELS[risk.level]} ({String(risk.probability)} × {String(risk.impact)} ={' '}
-          {String(risk.score)})
-        </Badge>
-      </span>
-      <RiskForm risk={risk} />
-    </>
-  );
+function riskRow(risk: QmsRisk): HrRow {
+  const review = `${formatDate(risk.review_on)}${risk.review_due ? ' (ya debía revisarse)' : ''}`;
+  return {
+    code: risk.code,
+    title: risk.description,
+    detail: `${QMS_RISK_KINDS[risk.kind]} · ${risk.process.name}${risk.status === 'retired' ? ' · retirado' : ''}`,
+    status: (
+      <Badge tone={LEVEL_TONE[risk.level]}>
+        {QMS_RISK_LEVELS[risk.level]} ({String(risk.probability)} × {String(risk.impact)} ={' '}
+        {String(risk.score)})
+      </Badge>
+    ),
+    mark: String(risk.version),
+    content: (
+      <>
+        <FactList
+          facts={[
+            { label: 'Tratamiento', value: QMS_RISK_TREATMENTS[risk.treatment] },
+            { label: 'Responsable', value: risk.owner.name },
+            { label: 'Próxima revisión', value: review },
+          ]}
+        />
+        <RowActions>
+          <RiskForm risk={risk} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 export function QualityRisks(): JSX.Element {
@@ -162,18 +169,19 @@ export function QualityRisks(): JSX.Element {
       <div>
         <RiskForm />
       </div>
-      <HrSection id="riesgos" title="Matriz de riesgos y oportunidades">
+      <HrBlock id="riesgos" title="Matriz de riesgos y oportunidades">
         <QueryState query={query} loadingLabel="Cargando la matriz">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Matriz de riesgos y oportunidades"
               items={data}
               empty="Aún no hay riesgos ni oportunidades."
               keyOf={(item) => item.id}
-              render={(item) => <RiskRow risk={item} />}
+              rowOf={riskRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

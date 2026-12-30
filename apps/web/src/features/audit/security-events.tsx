@@ -1,25 +1,15 @@
 'use client';
 
 import type { SecurityEvent } from '@arza/contracts';
-import {
-  Badge,
-  EmptyState,
-  Pager,
-  SelectField,
-  SimpleTable,
-  TableCell,
-  TableRow,
-  useCursorTrail,
-} from '@arza/ui';
+import { Badge, EmptyState, FactList, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import { ShieldCheck } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows, type HrRow } from '../hr/hr-block';
 import { SEVERITY_LABELS, SEVERITY_TONES, changesSummary } from './labels';
 import { useSecurityEvents } from './queries';
-
-const HEADERS = ['Fecha y hora', 'Gravedad', 'Qué pasó', 'Persona', 'Detalle'];
 
 const SEVERITY_OPTIONS = [
   { value: '', label: 'Todas' },
@@ -46,26 +36,21 @@ const TYPE_LABELS: Readonly<Record<string, string>> = {
   'audit.chain.broken': 'La auditoría fue alterada',
 };
 
-function SecurityRow({ event }: { readonly event: SecurityEvent }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell className="whitespace-nowrap">{formatDateTime(event.occurred_at)}</TableCell>
-      <TableCell>
-        <Badge tone={SEVERITY_TONES[event.severity]}>{SEVERITY_LABELS[event.severity]}</Badge>
-      </TableCell>
-      <TableCell>
-        {TYPE_LABELS[event.type] ?? event.type}
-        <p className="font-mono text-xs text-muted-foreground">{event.type}</p>
-      </TableCell>
-      <TableCell>{event.user?.display_name ?? event.user?.email ?? '—'}</TableCell>
-      <TableCell className="max-w-md text-sm break-words">
-        {changesSummary(event.detail)}
-        {event.ip === null ? null : (
-          <p className="text-xs text-muted-foreground">Desde {event.ip}</p>
-        )}
-      </TableCell>
-    </TableRow>
-  );
+function securityRow(event: SecurityEvent): HrRow {
+  return {
+    title: TYPE_LABELS[event.type] ?? event.type,
+    detail: `${formatDateTime(event.occurred_at)} · ${event.user?.display_name ?? event.user?.email ?? '—'}`,
+    status: <Badge tone={SEVERITY_TONES[event.severity]}>{SEVERITY_LABELS[event.severity]}</Badge>,
+    content: (
+      <FactList
+        facts={[
+          { label: 'Tipo', value: event.type },
+          { label: 'Desde', value: event.ip ?? '—' },
+          { label: 'Detalle', value: changesSummary(event.detail) || '—' },
+        ]}
+      />
+    ),
+  };
 }
 
 function SecurityTable({ events }: { readonly events: readonly SecurityEvent[] }): JSX.Element {
@@ -79,11 +64,13 @@ function SecurityTable({ events }: { readonly events: readonly SecurityEvent[] }
     );
   }
   return (
-    <SimpleTable headers={HEADERS} caption="Eventos de seguridad, lo más reciente primero">
-      {events.map((event) => (
-        <SecurityRow key={event.id} event={event} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Eventos de seguridad, lo más reciente primero"
+      items={events}
+      empty=""
+      keyOf={(event) => event.id}
+      rowOf={securityRow}
+    />
   );
 }
 

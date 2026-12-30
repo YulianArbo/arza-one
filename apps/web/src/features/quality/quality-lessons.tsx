@@ -6,13 +6,14 @@ import {
   saveLessonSchema,
   type Lesson,
 } from '@arza/contracts';
-import { PageHeader } from '@arza/ui';
+import { FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, orNull } from '../hr/hr-dialog';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, useQmsProcesses, useQmsQuery } from './quality-queries';
 
@@ -50,19 +51,25 @@ function NewLesson(): JSX.Element | null {
   );
 }
 
-function LessonRow({ item }: { readonly item: Lesson }): JSX.Element {
-  return (
-    <span className="flex flex-col gap-1">
-      <strong>{item.title}</strong>
-      <span>Qué pasó: {item.context}</span>
-      <span>Lección: {item.lesson}</span>
-      <span className="text-muted-foreground">
-        {item.process === null ? '' : `${item.process.name} · `}
-        {item.nonconformity === null ? '' : `${item.nonconformity.code} · `}
-        {item.recorded_by.name} · {formatDate(item.recorded_on)}
-      </span>
-    </span>
-  );
+function lessonRow(item: Lesson): HrRow {
+  const parts = [
+    item.process?.name ?? null,
+    item.nonconformity?.code ?? null,
+    item.recorded_by.name,
+    formatDate(item.recorded_on),
+  ];
+  return {
+    title: item.title,
+    detail: parts.filter((part) => part !== null).join(' · '),
+    content: (
+      <FactList
+        facts={[
+          { label: 'Qué pasó', value: item.context },
+          { label: 'Lección', value: item.lesson },
+        ]}
+      />
+    ),
+  };
 }
 
 export function QualityLessons(): JSX.Element {
@@ -73,19 +80,19 @@ export function QualityLessons(): JSX.Element {
         title="Lecciones aprendidas"
         description="Lo que aprendimos para no repetirlo. Las lee todo el personal."
       />
-      <HrSection id="lecciones" title="Lecciones">
-        <NewLesson />
+      <HrBlock id="lecciones" title="Lecciones" action={<NewLesson />}>
         <QueryState query={query} loadingLabel="Cargando las lecciones">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Lecciones aprendidas"
               items={data}
               empty="Aún no hay lecciones registradas."
               keyOf={(item) => item.id}
-              render={(item) => <LessonRow item={item} />}
+              rowOf={lessonRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

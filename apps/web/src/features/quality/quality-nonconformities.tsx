@@ -14,13 +14,15 @@ import {
   type NonconformityDetailResponse,
   type NonconformitySummary,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
+import { RecordPath } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrActionButton, HrList, HrSection } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrActionButton } from '../hr/hr-dialog';
 import { NonconformitySteps } from './nonconformity-steps';
 import { ReportNonconformity } from './quality-home';
 import { useQmsQuery } from './quality-queries';
@@ -65,7 +67,7 @@ function AnalysisView({ analysis }: { readonly analysis: NonconformityAnalysis }
 function Detail({ detail }: { readonly detail: NonconformityDetailResponse }): JSX.Element {
   const nc = detail.nonconformity;
   return (
-    <div className="flex w-full flex-col gap-1 rounded-md bg-muted p-3">
+    <div className="flex w-full flex-col gap-1 rounded-lg bg-muted p-4">
       <span>Qué se detectó: {nc.description}</span>
       {nc.containment === null ? null : (
         <span>
@@ -91,44 +93,55 @@ function Detail({ detail }: { readonly detail: NonconformityDetailResponse }): J
   );
 }
 
-function OriginLine({ item }: { readonly item: NonconformitySummary }): JSX.Element {
-  const origin = item.origin === null ? '' : ` ${item.origin.code}`;
-  return (
-    <span className="text-muted-foreground">
-      Origen: {NONCONFORMITY_SOURCES[item.source]}
-      {origin} · reportó {item.reported_by.name} · {formatDate(item.detected_on)}
-    </span>
-  );
-}
+/** El camino de una no conformidad; reabierta, vuelve a análisis y lo dice su estado. */
+const PATH = ['detected', 'contained', 'analyzing', 'planned', 'verified', 'closed'] as const;
 
-function NonconformityRow({ item }: { readonly item: NonconformitySummary }): JSX.Element {
+function NonconformityContent({ item }: { readonly item: NonconformitySummary }): JSX.Element {
   const api = useApiClient();
   const [detail, setDetail] = useState<NonconformityDetailResponse | null>(null);
   return (
     <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{item.code}</strong>
-          {item.classification === null ? '' : ` · ${NONCONFORMITY_CLASSES[item.classification]}`}
-          {item.process === null ? '' : ` · ${item.process.name}`}
-        </span>
-        <span>{item.description}</span>
-        <OriginLine item={item} />
-        <Badge tone={STATUS_TONE[item.status]}>{NONCONFORMITY_STATUSES[item.status]}</Badge>
-      </span>
-      <HrActionButton
-        label="Ver detalle"
-        pendingLabel="Abriendo…"
-        ariaLabel={`Ver el detalle de ${item.code}`}
-        run={async () => {
-          const path = `/v1/qms/nonconformities/${item.id}`;
-          setDetail(await api.get(path, { schema: nonconformityDetailResponseSchema }));
-        }}
+      <RecordPath path={PATH} labels={NONCONFORMITY_STATUSES} status={item.status} />
+      <FactList
+        facts={[
+          {
+            label: 'Origen',
+            value: `${NONCONFORMITY_SOURCES[item.source]}${item.origin === null ? '' : ` ${item.origin.code}`}`,
+          },
+          { label: 'Reportó', value: item.reported_by.name },
+        ]}
       />
-      <NonconformitySteps item={item} />
+      <RowActions>
+        <NonconformitySteps item={item} />
+        <HrActionButton
+          label="Ver detalle"
+          pendingLabel="Abriendo…"
+          ariaLabel={`Ver detalle de ${item.code}`}
+          run={async () => {
+            const path = `/v1/qms/nonconformities/${item.id}`;
+            setDetail(await api.get(path, { schema: nonconformityDetailResponseSchema }));
+          }}
+        />
+      </RowActions>
       {detail === null ? null : <Detail detail={detail} />}
     </>
   );
+}
+
+function nonconformityRow(item: NonconformitySummary): HrRow {
+  const parts = [
+    item.classification === null ? null : NONCONFORMITY_CLASSES[item.classification],
+    item.process?.name ?? null,
+    formatDate(item.detected_on),
+  ];
+  return {
+    code: item.code,
+    title: item.description,
+    detail: parts.filter((part) => part !== null).join(' · '),
+    status: <Badge tone={STATUS_TONE[item.status]}>{NONCONFORMITY_STATUSES[item.status]}</Badge>,
+    mark: item.status,
+    content: <NonconformityContent item={item} />,
+  };
 }
 
 export function QualityNonconformities(): JSX.Element {
@@ -142,18 +155,19 @@ export function QualityNonconformities(): JSX.Element {
       <div>
         <ReportNonconformity />
       </div>
-      <HrSection id="no-conformidades" title="No conformidades y salidas no conformes">
+      <HrBlock id="no-conformidades" title="No conformidades y salidas no conformes">
         <QueryState query={query} loadingLabel="Cargando no conformidades">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="No conformidades y salidas no conformes"
               items={data}
               empty="No hay no conformidades registradas."
               keyOf={(item) => item.id}
-              render={(item) => <NonconformityRow item={item} />}
+              rowOf={nonconformityRow}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

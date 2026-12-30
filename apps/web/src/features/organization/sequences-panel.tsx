@@ -1,7 +1,7 @@
 'use client';
 
 import { createdResponseSchema, sequenceSchema, type Sequence } from '@arza/contracts';
-import { DialogFooter, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { DialogFooter, EmptyState } from '@arza/ui';
 import { Hash } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -10,6 +10,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { CORE_KEYS, useSequences } from './queries';
 import { RecordDialog, TextInput } from './record-dialog';
 
@@ -116,30 +117,27 @@ function SequenceForm(props: { readonly sequence: Sequence | null; readonly onSa
   );
 }
 
-function SequenceRow({ sequence }: { readonly sequence: Sequence }): JSX.Element {
-  return (
-    <TableRow>
-      <TableCell className="font-medium">{sequence.name}</TableCell>
-      <TableCell className="font-mono text-xs">{sequence.key}</TableCell>
-      <TableCell>{sequence.year}</TableCell>
-      <TableCell className="font-mono">{sequence.next_code}</TableCell>
-      <TableCell>
-        {sequence.editable ? (
-          <RecordDialog
-            triggerLabel="Editar"
-            triggerAriaLabel={`Editar ${sequence.name}`}
-            variant="outline"
-            title={`Editar ${sequence.name}`}
-            description="El siguiente número no se cambia a mano: así no hay saltos ni repetidos."
-          >
-            {(close) => <SequenceForm sequence={sequence} onSaved={close} />}
-          </RecordDialog>
-        ) : (
-          <span className="text-sm text-muted-foreground">Solo consulta</span>
-        )}
-      </TableCell>
-    </TableRow>
-  );
+function sequenceRow(sequence: Sequence): HrRow {
+  return {
+    code: sequence.next_code,
+    title: sequence.name,
+    detail: `Año ${String(sequence.year)} · ${sequence.key}`,
+    status: sequence.editable ? null : 'Solo consulta',
+    mark: String(sequence.version),
+    content: sequence.editable ? (
+      <RowActions>
+        <RecordDialog
+          triggerLabel="Editar"
+          triggerAriaLabel={`Editar ${sequence.name}`}
+          variant="outline"
+          title={`Editar ${sequence.name}`}
+          description="El siguiente número no se cambia a mano: así no hay saltos ni repetidos."
+        >
+          {(close) => <SequenceForm sequence={sequence} onSaved={close} />}
+        </RecordDialog>
+      </RowActions>
+    ) : null,
+  };
 }
 
 /** Consecutivos de negocio (ADR-021): PREFIJO-AAAA-NNNN, sin saltos ni duplicados. */
@@ -165,11 +163,16 @@ export function SequencesPanel(): JSX.Element {
               description="Cada módulo crea los suyos al construirse; también puede agregarlos aquí."
             />
           ) : (
-            <SimpleTable headers={['Nombre', 'Clave', 'Año', 'Siguiente código', '']}>
-              {data.data.map((sequence) => (
-                <SequenceRow key={sequence.id} sequence={sequence} />
-              ))}
-            </SimpleTable>
+            <>
+              <HrNote>El código de cada fila es el siguiente que se asignará.</HrNote>
+              <HrRows
+                label="Consecutivos"
+                items={data.data}
+                empty=""
+                keyOf={(sequence) => sequence.id}
+                rowOf={sequenceRow}
+              />
+            </>
           )
         }
       </QueryState>

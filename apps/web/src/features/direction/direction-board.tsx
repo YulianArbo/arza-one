@@ -14,13 +14,11 @@ import {
   DialogTitle,
   FunnelBars,
   HighlightCard,
-  SimpleTable,
-  TableCell,
-  TableRow,
 } from '@arza/ui';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
+import { plainRow, RecordTable } from '../../components/record-table';
 import { QueryState } from '../administration/query-state';
 import { bogotaMoment, figureValue, useDirectionQuery } from './direction-queries';
 
@@ -38,31 +36,30 @@ function DrilldownTable(props: {
   const query = useDirectionQuery(path, drilldownResponseSchema);
   return (
     <QueryState query={query} loadingLabel="Cargando los registros">
-      {(data) =>
-        data.rows.length === 0 ? (
+      {(data) => {
+        const headers = data.columns.map((column) => column.label);
+        const cellsOf = (row: (typeof data.rows)[number]) =>
+          data.columns.map((column) => row.cells[column.key] ?? '');
+        return data.rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">No hay registros detrás de esta cifra.</p>
         ) : (
           <div className="flex flex-col gap-2">
-            <SimpleTable
-              headers={data.columns.map((column) => column.label)}
-              scrollLabel={`Registros de ${data.label}`}
-            >
-              {data.rows.map((row) => (
-                <TableRow key={row.id}>
-                  {data.columns.map((column) => (
-                    <TableCell key={column.key}>{row.cells[column.key] ?? ''}</TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            </SimpleTable>
+            <RecordTable
+              label={`Registros de ${data.label}`}
+              headers={headers}
+              items={data.rows}
+              keyOf={(row) => row.id}
+              cellsOf={cellsOf}
+              rowOf={(row) => plainRow(headers, cellsOf(row))}
+            />
             {data.truncated ? (
               <p className="text-xs text-muted-foreground">
                 Se muestran los primeros 200; el listado completo está en el módulo.
               </p>
             ) : null}
           </div>
-        )
-      }
+        );
+      }}
     </QueryState>
   );
 }

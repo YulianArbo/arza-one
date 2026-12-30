@@ -1,21 +1,19 @@
 'use client';
 
-import { COOKIE_CATEGORIES, COOKIE_RETENTION_YEARS, type CookieReport } from '@arza/contracts';
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  EmptyState,
-  SimpleTable,
-  TableCell,
-  TableRow,
-} from '@arza/ui';
+  COOKIE_CATEGORIES,
+  COOKIE_RETENTION_YEARS,
+  type CookieConsentListResponse,
+  type CookieReport,
+} from '@arza/contracts';
+import { EmptyState } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
+import { plainRow, RecordTable } from '../../components/record-table';
 import { formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { HrBlock } from '../hr/hr-block';
 import { TextInput } from '../projects/form-bits';
 import { useCookieConsents } from './request-queries';
 
@@ -33,6 +31,38 @@ function categoryLabel(category: string): string {
   return found?.label ?? category;
 }
 
+function CountTable(props: {
+  readonly label: string;
+  readonly headers: readonly [string, string];
+  readonly rows: readonly (readonly [string, number])[];
+}): JSX.Element {
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <h3 className="font-medium">{props.label}</h3>
+      <RecordTable
+        label={props.label}
+        headers={props.headers}
+        items={props.rows}
+        keyOf={(row) => row[0]}
+        cellsOf={(row) => row}
+        rowOf={(row) => ({ title: row[0], status: row[1] })}
+      />
+    </div>
+  );
+}
+
+const CHOICE_HEADERS = ['Fecha', 'Navegador', 'Versión', 'Categorías', 'IP'];
+
+function choiceCells(row: CookieConsentListResponse['data'][number]): string[] {
+  return [
+    formatDateTime(row.decided_at),
+    `${row.visitor}…`,
+    String(row.policy_version),
+    row.categories.map(categoryLabel).join(', '),
+    row.ip_truncated ?? '—',
+  ];
+}
+
 function Summary({ report }: { readonly report: CookieReport }): JSX.Element {
   if (report.total === 0) {
     return (
@@ -40,34 +70,27 @@ function Summary({ report }: { readonly report: CookieReport }): JSX.Element {
     );
   }
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">
-          {report.total} elecciones · {report.only_necessary} rechazaron las no necesarias
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="grid gap-4 md:grid-cols-2">
-        <SimpleTable caption="Aceptación por categoría" headers={['Categoría', 'Visitantes']}>
-          {report.by_category.map((item) => (
-            <TableRow key={item.category}>
-              <TableCell>{categoryLabel(item.category)}</TableCell>
-              <TableCell>{item.count}</TableCell>
-            </TableRow>
-          ))}
-        </SimpleTable>
-        <SimpleTable
-          caption="Elecciones por versión de la política"
+    <HrBlock
+      id="cookies-resumen"
+      title={`${String(report.total)} elecciones · ${String(report.only_necessary)} rechazaron las no necesarias`}
+      card
+    >
+      <div className="grid gap-4 md:grid-cols-2">
+        <CountTable
+          label="Aceptación por categoría"
+          headers={['Categoría', 'Visitantes']}
+          rows={report.by_category.map((item) => [categoryLabel(item.category), item.count])}
+        />
+        <CountTable
+          label="Elecciones por versión de la política"
           headers={['Versión', 'Elecciones']}
-        >
-          {report.by_version.map((item) => (
-            <TableRow key={item.policy_version}>
-              <TableCell>Versión {item.policy_version}</TableCell>
-              <TableCell>{item.count}</TableCell>
-            </TableRow>
-          ))}
-        </SimpleTable>
-      </CardContent>
-    </Card>
+          rows={report.by_version.map((item) => [
+            `Versión ${String(item.policy_version)}`,
+            item.count,
+          ])}
+        />
+      </div>
+    </HrBlock>
   );
 }
 
@@ -90,20 +113,16 @@ export function CookiesPanel(): JSX.Element {
       </QueryState>
       <QueryState query={list} loadingLabel="Cargando las elecciones">
         {(page) => (
-          <SimpleTable
-            caption="Últimas elecciones del periodo"
-            headers={['Fecha', 'Navegador', 'Versión', 'Categorías', 'IP']}
-          >
-            {page.data.map((row) => (
-              <TableRow key={row.id}>
-                <TableCell>{formatDateTime(row.decided_at)}</TableCell>
-                <TableCell>{row.visitor}…</TableCell>
-                <TableCell>{row.policy_version}</TableCell>
-                <TableCell>{row.categories.map(categoryLabel).join(', ')}</TableCell>
-                <TableCell>{row.ip_truncated ?? '—'}</TableCell>
-              </TableRow>
-            ))}
-          </SimpleTable>
+          <HrBlock id="cookies-ultimas" title="Últimas elecciones del periodo">
+            <RecordTable
+              label="Últimas elecciones del periodo"
+              headers={CHOICE_HEADERS}
+              items={page.data}
+              keyOf={(row) => row.id}
+              cellsOf={choiceCells}
+              rowOf={(row) => plainRow(CHOICE_HEADERS, choiceCells(row))}
+            />
+          </HrBlock>
         )}
       </QueryState>
     </div>

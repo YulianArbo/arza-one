@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { LegalTextsPanel } from './legal-texts-panel';
@@ -95,7 +96,7 @@ it('publica la versión aprobada y edita un borrador', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Publicar' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Sí, publicar' }));
   expect(sentTo(sent, '/actions/publish')?.headers['If-Match']).toBe('"3"');
-  const dialog = await openDialog('Editar el borrador de Política de cookies');
+  const dialog = await openDialog('Editar borrador de Política de cookies');
   await userEvent.clear(within(dialog).getByLabelText('Texto'));
   await userEvent.click(within(dialog).getByRole('button', { name: 'Guardar borrador' }));
   expect(within(dialog).getAllByText(/al menos 20 caracteres/u).length).toBeGreaterThan(0);
@@ -123,6 +124,7 @@ it('edita y retira una página publicada', async () => {
     [`POST /v1/site/pages/${ID(5)}/actions`]: () => noContent(),
   });
   show(<PagesPanel />);
+  await openRow('Nosotros');
   expect(await screen.findByRole('link', { name: '/nosotros' })).toBeVisible();
   const dialog = await openDialog('Editar la página Nosotros');
   expect(within(dialog).getByText(/el cambio se verá en el sitio/u)).toBeVisible();

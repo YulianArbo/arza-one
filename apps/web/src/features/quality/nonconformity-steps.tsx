@@ -83,6 +83,7 @@ function AnalyzeStep(props: StepProps): JSX.Element | null {
   return (
     <HrDialogForm
       allowed={open}
+      variant={props.item.status === 'analyzing' ? 'outline' : 'primary'}
       label="Analizar causa"
       title={`Análisis de causa · ${props.item.code}`}
       description="Use los cinco porqués o la espina de pescado (6M). La causa raíz es obligatoria."
@@ -116,6 +117,7 @@ function AddAction({ item }: { readonly item: NonconformitySummary }): JSX.Eleme
   return (
     <HrDialogForm
       allowed={open}
+      variant="outline"
       label="Agregar acción"
       title={`Acción correctiva · ${item.code}`}
       description="Cada acción tiene responsable y fecha compromiso; el responsable recibe el aviso."
@@ -160,6 +162,7 @@ function CloseSteps(props: StepProps): JSX.Element | null {
       />
       <HrDialogForm
         allowed
+        variant="outline"
         label="Reabrir"
         title={`Reabrir · ${props.item.code}`}
         description="La no conformidad vuelve a análisis."
@@ -184,20 +187,21 @@ export function NonconformitySteps({ item }: { readonly item: NonconformitySumma
     });
   const manages = canAll('qms.nonconformity.manage');
   return (
-    <div className="flex flex-wrap gap-2">
+    <>
       {manages ? <ContainStep item={item} post={post} /> : null}
       {manages ? <AnalyzeStep item={item} post={post} /> : null}
       {canAll('qms.action.manage') ? <AddAction item={item} /> : null}
       {manages && item.status === 'analyzing' ? (
         <HrActionButton
+          variant="primary"
           label="Registrar plan"
           pendingLabel="Registrando…"
-          ariaLabel={`Registrar el plan de ${item.code}`}
+          ariaLabel={`Registrar plan de ${item.code}`}
           run={(csrfToken) => post('plan', {}, csrfToken)}
           refresh={QMS_REFRESH}
         />
       ) : null}
       {canAll('qms.nonconformity.close') ? <CloseSteps item={item} post={post} /> : null}
-    </div>
+    </>
   );
 }

@@ -10,13 +10,14 @@ import {
   type QmsProcess,
   type SaveCharacterization,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
+import { Badge, FactList, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import type { ApiClient } from '../../lib/api/api-client';
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, useQmsQuery } from './quality-queries';
@@ -91,24 +92,27 @@ function Characterize({ process }: { readonly process: QmsProcess }): JSX.Elemen
   );
 }
 
-function ProcessRow({ process }: { readonly process: QmsProcess }): JSX.Element {
+function processRow(process: QmsProcess, manages: boolean): HrRow {
   const current = process.characterization;
-  return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{process.code}</strong> · {process.name}
-          {process.owner_position === null ? '' : ` · responsable: ${process.owner_position.name}`}
-        </span>
-        {current === null ? (
-          <Badge tone="warning">Sin caracterización</Badge>
-        ) : (
-          <span className="text-muted-foreground">Objetivo: {current.objective}</span>
-        )}
-      </span>
-      <Characterize process={process} />
-    </>
-  );
+  const owner = process.owner_position;
+  return {
+    code: process.code,
+    title: process.name,
+    detail: owner === null ? null : `Responsable: ${owner.name}`,
+    status: current === null ? <Badge tone="warning">Sin caracterización</Badge> : null,
+    mark: String(current?.version ?? 0),
+    content:
+      current === null && !manages ? null : (
+        <>
+          {current === null ? null : (
+            <FactList facts={[{ label: 'Objetivo', value: current.objective }]} />
+          )}
+          <RowActions>
+            <Characterize process={process} />
+          </RowActions>
+        </>
+      ),
+  };
 }
 
 /** Los procesos por tipo, en el orden del mapa; al final, los que aún no tienen tipo. */
@@ -126,18 +130,20 @@ function groupsOf(processes: readonly QmsProcess[]) {
 }
 
 function ProcessMap({ processes }: { readonly processes: readonly QmsProcess[] }): JSX.Element {
+  const manages = usePermissions().canAll('qms.process.manage');
   const groups = groupsOf(processes);
   if (groups.length === 0) return <p className="text-muted-foreground">No hay procesos activos.</p>;
   return (
     <div className="flex flex-col gap-6">
       {groups.map((group) => (
-        <section key={group.title} aria-label={group.title} className="space-y-2">
+        <section key={group.title} aria-label={group.title} className="space-y-3">
           <h3 className="font-semibold">{group.title}</h3>
-          <HrList
+          <HrRows
+            label={group.title}
             items={group.items}
             empty=""
             keyOf={(item) => item.id}
-            render={(item) => <ProcessRow process={item} />}
+            rowOf={(item) => processRow(item, manages)}
           />
         </section>
       ))}
@@ -153,11 +159,11 @@ export function QualityProcesses(): JSX.Element {
         title="Mapa de procesos"
         description="Los procesos vienen del organigrama; aquí se registra su tipo y su caracterización."
       />
-      <HrSection id="procesos" title="Procesos por tipo">
+      <HrBlock id="procesos" title="Procesos por tipo">
         <QueryState query={query} loadingLabel="Cargando el mapa">
           {({ data }) => <ProcessMap processes={data} />}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

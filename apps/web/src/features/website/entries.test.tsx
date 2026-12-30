@@ -4,6 +4,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, noContent, SESSION, type SentRequest } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { openDialog, sentTo, show } from '../sst/sst-test-support';
 import { EntriesPanel } from './entries-panel';
@@ -86,6 +87,7 @@ it('redacta una noticia; la dirección sale del título', async () => {
 it('quien redacta ve la vista previa y envía a revisión, pero no aprueba', async () => {
   const sent = serve([entry()], EDITOR, { [`POST ${PATH}/actions/edit`]: noContent });
   show(<EntriesPanel kind="news" />);
+  await openRow('Feria ficticia');
   const preview = await openDialog('Vista previa de Feria ficticia');
   expect(within(preview).getByText('Texto de la noticia de ejemplo.')).toBeVisible();
   await userEvent.keyboard('{Escape}');
@@ -100,6 +102,7 @@ it('quien aprueba programa la publicación en hora de Colombia', async () => {
   const approved = entry({ status: 'approved', approved_by: { id: ID(9), name: 'Otra persona' } });
   const sent = serve([approved], REVIEWER, { [`POST ${PATH}/actions/publish`]: noContent });
   show(<EntriesPanel kind="news" />);
+  await openRow('Feria ficticia');
   const form = within(await openDialog('Publicar Feria ficticia'));
   await userEvent.type(form.getByLabelText(/^Publicar desde/u), '2026-12-24T08:00');
   await userEvent.click(form.getByRole('button', { name: 'Publicar' }));
@@ -126,7 +129,8 @@ it('un proyecto de un cliente muestra su autorización; lo publicado se retira',
   const createObjectURL = vi.fn(() => 'blob:autorizacion');
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
   show(<EntriesPanel kind="project" />);
-  expect(await screen.findByText(/Cliente: Cliente ficticio/u)).toBeVisible();
+  await openRow('Feria ficticia');
+  expect(await screen.findByText('Cliente ficticio')).toBeVisible();
   expect(screen.getByRole('button', { name: /^Retirar/u })).toBeEnabled();
   await userEvent.click(screen.getByRole('button', { name: 'Ver autorización' }));
   await vi.waitFor(() => {
@@ -145,6 +149,7 @@ it('al editar un proyecto conserva su cliente y pide la fecha de su autorizació
   });
   const sent = serve([project], EDITOR, { [`PATCH ${PATH}`]: noContent });
   show(<EntriesPanel kind="project" />);
+  await openRow('Feria ficticia');
   const form = within(await openDialog('Editar Feria ficticia'));
   expect(form.getByLabelText(/^Empresa cliente/u)).toHaveValue(ID(5));
   expect(form.getByLabelText('Fecha de la autorización')).toHaveValue('2026-11-01');

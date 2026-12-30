@@ -116,11 +116,12 @@ describe('cookies y entrada', () => {
 });
 
 describe('cookies y entrada', () => {
-  it('la entrada de Privacidad ofrece solicitudes, incidentes y cookies', async () => {
+  it('la entrada de Privacidad muestra las solicitudes de los titulares, sin tarjetas', async () => {
     servePrivacy(DPO);
     render(<PrivacyHome />);
-    expect(await screen.findByText('Solicitudes de titulares')).toBeInTheDocument();
-    expect(screen.getByText('Incidentes')).toBeInTheDocument();
-    expect(screen.getByText('Cookies')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('region', { name: 'Solicitudes de titulares' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Incidentes')).toBeNull();
   });
 });

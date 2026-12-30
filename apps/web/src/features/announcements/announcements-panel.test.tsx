@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Screen, serveCore } from '../../test-support/core-fixtures';
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import { permissionsOf } from '../../test-support/party-fixtures';
 import { bogotaToday } from '../crm/labels';
 import { AnnouncementsPanel } from './announcements-panel';
@@ -68,16 +69,17 @@ function show(extra = {}) {
 describe('lista de comunicados', () => {
   it('muestra vigencia y estado; solo el vigente se edita o se termina', async () => {
     show();
-    const active = (await screen.findByText('Mantenimiento del sábado')).closest('tr');
-    expect(active).not.toBeNull();
+    await openRow('Mantenimiento del sábado');
+    const active = screen.getByText('Mantenimiento del sábado').closest('li');
     const row = within(active as HTMLElement);
     expect(row.getByText('Vigente')).toBeVisible();
     expect(row.getByText('20/11/2026 a 30/11/2026')).toBeVisible();
     expect(row.getByRole('button', { name: 'Editar Mantenimiento del sábado' })).toBeVisible();
-    const expired = within(screen.getByText('Cierre de año').closest('tr') as HTMLElement);
+    await openRow('Cierre de año');
+    const expired = within(screen.getByText('Cierre de año').closest('li') as HTMLElement);
     expect(expired.getByText('Vencido')).toBeVisible();
     expect(expired.getByText('Clientes')).toBeVisible();
-    expect(expired.queryByRole('button')).toBeNull();
+    expect(expired.queryByRole('button', { name: /Editar|Terminar/u })).toBeNull();
   });
 });
 
@@ -109,10 +111,8 @@ describe('crear un comunicado', () => {
 describe('terminar un comunicado', () => {
   it('pide confirmar y lo termina con la versión vista', async () => {
     const sent = show({ [`POST /v1/announcements/${ACTIVE.id}/end`]: () => noContent() });
-    const row = within(
-      (await screen.findByText('Mantenimiento del sábado')).closest('tr') as HTMLElement,
-    );
-    await userEvent.click(row.getByRole('button', { name: 'Terminar' }));
+    await openRow('Mantenimiento del sábado');
+    await userEvent.click(screen.getByRole('button', { name: 'Terminar' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Sí, terminar' }));
     await vi.waitFor(() => {
       const end = sent.find((request) => request.path.endsWith('/end'));

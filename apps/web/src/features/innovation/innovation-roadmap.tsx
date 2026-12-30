@@ -10,14 +10,15 @@ import {
   saveRoadmapItemSchema,
   type RoadmapItem,
 } from '@arza/contracts';
-import { Badge, PageHeader } from '@arza/ui';
-import Link from 'next/link';
+import { Badge, FactList, PageHeader, type Fact } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrDialogForm, HrList, HrSection, optionsOf, orNull } from '../hr/hr-dialog';
+import { factLink } from '../crm/crm-facts';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import {
@@ -91,6 +92,7 @@ function ItemForm(props: { readonly item?: RoadmapItem; readonly products: strin
   return (
     <HrDialogForm
       allowed={allowed}
+      variant={item === undefined ? 'primary' : 'outline'}
       label={item === undefined ? 'Agregar hito' : 'Actualizar'}
       title={
         item === undefined ? 'Agregar un hito a la hoja de ruta' : `Actualizar «${item.title}»`
@@ -146,38 +148,43 @@ function ReleaseForm({ item }: { readonly item: RoadmapItem }): JSX.Element | nu
   );
 }
 
-function ItemRow(props: { readonly item: RoadmapItem; readonly products: string[] }) {
-  const { item } = props;
-  return (
-    <>
-      <span className="flex flex-col gap-1">
-        <span>
-          <strong>{item.quarter}</strong> · {item.product} · {item.title}
-        </span>
-        {item.description === null ? null : <span>{item.description}</span>}
-        <span className="text-muted-foreground">
-          Responsable: {item.owner.name}
-          {item.idea === null ? '' : ` · nace de ${item.idea.code}`}
-          {item.released_on === null
-            ? ''
-            : ` · versión ${item.version_label ?? ''} liberada el ${formatDate(item.released_on)}`}
-        </span>
-        {item.ip_asset === null ? null : (
-          <Link
-            className="underline"
-            href={`/app/innovacion/propiedad-intelectual/${item.ip_asset.id}`}
-          >
-            Registro propuesto {item.ip_asset.code}
-          </Link>
-        )}
-        <Badge tone={STATUS_TONE[item.status]}>{ROADMAP_STATUSES[item.status]}</Badge>
-      </span>
-      <span className="flex flex-wrap gap-2">
-        <ItemForm item={item} products={props.products} />
-        <ReleaseForm item={item} />
-      </span>
-    </>
-  );
+function itemFacts(item: RoadmapItem): Fact[] {
+  const facts: Fact[] = [];
+  if (item.description !== null) facts.push({ label: 'Descripción', value: item.description });
+  if (item.idea !== null) facts.push({ label: 'Nace de', value: item.idea.code });
+  if (item.released_on !== null) {
+    facts.push({
+      label: 'Versión liberada',
+      value: `${item.version_label ?? ''} el ${formatDate(item.released_on)}`,
+    });
+  }
+  if (item.ip_asset !== null) {
+    const { id, code } = item.ip_asset;
+    facts.push({
+      label: 'Derecho de Autor',
+      value: factLink(`/app/innovacion/propiedad-intelectual/${id}`, `Registro propuesto ${code}`),
+    });
+  }
+  return facts;
+}
+
+function itemRow(item: RoadmapItem, products: string[]): HrRow {
+  return {
+    code: item.quarter,
+    title: `${item.product} · ${item.title}`,
+    detail: `Responsable: ${item.owner.name}`,
+    status: <Badge tone={STATUS_TONE[item.status]}>{ROADMAP_STATUSES[item.status]}</Badge>,
+    mark: String(item.version),
+    content: (
+      <>
+        <FactList facts={itemFacts(item)} />
+        <RowActions>
+          <ReleaseForm item={item} />
+          <ItemForm item={item} products={products} />
+        </RowActions>
+      </>
+    ),
+  };
 }
 
 export function InnovationRoadmap(): JSX.Element {
@@ -192,18 +199,19 @@ export function InnovationRoadmap(): JSX.Element {
       <div>
         <ItemForm products={products} />
       </div>
-      <HrSection id="hoja-de-ruta" title="Hitos por trimestre">
+      <HrBlock id="hoja-de-ruta" title="Hitos por trimestre">
         <QueryState query={query} loadingLabel="Cargando la hoja de ruta">
           {({ data }) => (
-            <HrList
+            <HrRows
+              label="Hitos por trimestre"
               items={data}
               empty="Aún no hay hitos en la hoja de ruta."
               keyOf={(item) => item.id}
-              render={(item) => <ItemRow item={item} products={products} />}
+              rowOf={(item) => itemRow(item, products)}
             />
           )}
         </QueryState>
-      </HrSection>
+      </HrBlock>
     </div>
   );
 }

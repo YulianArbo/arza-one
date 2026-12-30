@@ -5,6 +5,7 @@ import { Alert, AlertDescription, Button, FormField, TextareaField } from '@arza
 import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
+import { ActionIcon } from '../../lib/ui/action-icon';
 import { useAdminAction } from '../administration/admin-action';
 import { formatDate } from './labels';
 import { TENANCY_KEYS } from './queries';
@@ -39,6 +40,7 @@ function useStatusChange(
 function trigger(label: string, destructive = false): JSX.Element {
   return (
     <Button type="button" variant={destructive ? 'destructive' : 'outline'} size="sm">
+      <ActionIcon label={label} />
       {label}
     </Button>
   );

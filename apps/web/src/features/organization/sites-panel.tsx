@@ -1,7 +1,7 @@
 'use client';
 
 import { createdResponseSchema, siteSchema, type Site } from '@arza/contracts';
-import { Badge, DialogFooter, EmptyState, SimpleTable, TableCell, TableRow } from '@arza/ui';
+import { Badge, DialogFooter, EmptyState, FactList } from '@arza/ui';
 import { Building2 } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
@@ -11,6 +11,7 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { useAdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { CORE_KEYS, useSites } from './queries';
 import { ActiveBadge, CheckboxField, RecordDialog, TextInput } from './record-dialog';
@@ -147,33 +148,35 @@ function useDeleteSite() {
   });
 }
 
-function SiteRow(props: {
-  readonly site: Site;
+interface SiteListProps {
   readonly canManage: boolean;
   readonly onDelete: (site: Site) => void;
-}): JSX.Element {
-  const { site } = props;
-  return (
-    <TableRow>
-      <TableCell className="font-medium">
-        {site.name} {site.is_main ? <Badge tone="info">Principal</Badge> : null}
-      </TableCell>
-      <TableCell>{site.city}</TableCell>
-      <TableCell>{site.address}</TableCell>
-      <TableCell>
+}
+
+function siteRow(site: Site, props: SiteListProps): HrRow {
+  return {
+    title: site.name,
+    detail: site.city,
+    status: (
+      <span className="flex flex-wrap gap-2">
+        {site.is_main ? <Badge tone="info">Principal</Badge> : null}
         <ActiveBadge active={site.is_active} />
-      </TableCell>
-      <TableCell className="flex gap-2">
+      </span>
+    ),
+    mark: String(site.version),
+    content: (
+      <>
+        <FactList facts={[{ label: 'Dirección', value: site.address }]} />
         {props.canManage ? <SiteActions site={site} onDelete={props.onDelete} /> : null}
-      </TableCell>
-    </TableRow>
-  );
+      </>
+    ),
+  };
 }
 
 function SiteActions(props: { readonly site: Site; readonly onDelete: (site: Site) => void }) {
   const { site } = props;
   return (
-    <>
+    <RowActions>
       <RecordDialog
         triggerLabel="Editar"
         triggerAriaLabel={`Editar ${site.name}`}
@@ -196,7 +199,7 @@ function SiteActions(props: { readonly site: Site; readonly onDelete: (site: Sit
           }}
         />
       )}
-    </>
+    </RowActions>
   );
 }
 
@@ -206,34 +209,32 @@ export function SitesPanel(): JSX.Element {
   const canManage = usePermissions().can('core.org.manage');
   const remove = useDeleteSite();
   return (
-    <section aria-labelledby="sedes-titulo" className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="sedes-titulo" className="text-lg font-semibold">
-          Sedes
-        </h2>
-        {canManage ? (
+    <HrBlock
+      id="sedes"
+      title="Sedes"
+      action={
+        canManage ? (
           <RecordDialog
             triggerLabel="Agregar una sede"
+            variant="outline"
+            size="md"
             title="Agregar una sede"
             description="La primera sede queda como principal."
           >
             {(close) => <SiteForm site={null} onSaved={close} />}
           </RecordDialog>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {remove.error === null ? null : <FormError error={remove.error} />}
       <QueryState query={sites} loadingLabel="Cargando las sedes">
         {(data) => <SitesTable sites={data.data} canManage={canManage} onDelete={remove.execute} />}
       </QueryState>
-    </section>
+    </HrBlock>
   );
 }
 
-function SitesTable(props: {
-  readonly sites: readonly Site[];
-  readonly canManage: boolean;
-  readonly onDelete: (site: Site) => void;
-}): JSX.Element {
+function SitesTable(props: SiteListProps & { readonly sites: readonly Site[] }): JSX.Element {
   return props.sites.length === 0 ? (
     <EmptyState
       icon={<Building2 aria-hidden="true" />}
@@ -241,10 +242,12 @@ function SitesTable(props: {
       description="Agregue la sede principal de la empresa."
     />
   ) : (
-    <SimpleTable headers={['Sede', 'Ciudad', 'Dirección', 'Estado', '']}>
-      {props.sites.map((site) => (
-        <SiteRow key={site.id} site={site} canManage={props.canManage} onDelete={props.onDelete} />
-      ))}
-    </SimpleTable>
+    <HrRows
+      label="Sedes"
+      items={props.sites}
+      empty=""
+      keyOf={(site) => site.id}
+      rowOf={(site) => siteRow(site, props)}
+    />
   );
 }

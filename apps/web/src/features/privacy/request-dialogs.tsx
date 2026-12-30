@@ -29,13 +29,16 @@ function OneClick(props: {
   readonly action: AdminAction<never, unknown>;
   readonly label: string;
   readonly run: () => void;
+  readonly variant?: 'primary' | 'outline' | 'destructive';
 }): JSX.Element {
   return (
     <div className="flex flex-col gap-1">
       <Button
         type="button"
-        variant="outline"
+        variant={props.variant ?? 'outline'}
         size="sm"
+        pending={props.action.pending}
+        failed={props.action.error !== null}
         disabled={props.action.pending}
         onClick={props.run}
       >
@@ -51,11 +54,17 @@ export function StepClick({
   request,
   action,
   label,
-}: Props & { readonly action: string; readonly label: string }): JSX.Element {
+  variant,
+}: Props & {
+  readonly action: string;
+  readonly label: string;
+  readonly variant: 'primary' | 'outline';
+}): JSX.Element {
   const step = useRequestStep(request, action);
   return (
     <OneClick
       action={step}
+      variant={variant}
       label={label}
       run={() => {
         step.execute({});
@@ -88,6 +97,7 @@ function EraseConfirm({ request, onDone }: Props & { readonly onDone: () => void
       </p>
       <OneClick
         action={erase}
+        variant="destructive"
         label="Sí, suprimir los datos"
         run={() => {
           erase.execute(null);

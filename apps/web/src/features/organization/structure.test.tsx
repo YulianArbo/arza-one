@@ -41,7 +41,8 @@ describe('organigrama', () => {
   it('cuelga cada cargo de su jefe y avisa que la estructura es provisional', async () => {
     serveCore(CORE_READER);
     renderStructure();
-    const director = await screen.findByText('Director General', { selector: 'span' });
+    const chart = within(await screen.findByRole('region', { name: 'Organigrama' }));
+    const director = await chart.findByText('Director General', { selector: 'span' });
     const branch = director.closest('li');
     if (branch === null) throw new Error('Falta la rama del director');
     expect(within(branch).getByText('Gerente de Tecnología', { selector: 'span' })).toBeVisible();

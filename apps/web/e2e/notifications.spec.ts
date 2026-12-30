@@ -1,6 +1,7 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
 import {
   accessibilityViolations,
+  checkOnPhone,
   expect,
   test,
   useTheme,
@@ -58,6 +59,7 @@ for (const theme of ['light', 'dark'] as const) {
         await page.goto(path);
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
+        await checkOnPhone(page);
         expect(consoleErrors).toEqual([]);
       });
     }
