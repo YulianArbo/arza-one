@@ -12,7 +12,9 @@ export function Card({ className, ...props }: ComponentProps<'section'>): JSX.El
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<'div'>): JSX.Element {
-  return <div className={cn('flex flex-col gap-1 p-4 pb-2', className)} {...props} />;
+  return (
+    <div className={cn('arza-card-header flex flex-col gap-1 p-4 pb-2', className)} {...props} />
+  );
 }
 
 export function CardTitle({ className, children, ...props }: ComponentProps<'h2'>): JSX.Element {
@@ -28,5 +30,5 @@ export function CardDescription({ className, ...props }: ComponentProps<'p'>): J
 }
 
 export function CardContent({ className, ...props }: ComponentProps<'div'>): JSX.Element {
-  return <div className={cn('p-4 pt-2', className)} {...props} />;
+  return <div className={cn('arza-card-content p-4 pt-2', className)} {...props} />;
 }

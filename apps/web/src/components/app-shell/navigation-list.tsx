@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useId, type JSX } from 'react';
 
 import { MenuTooltip } from './menu-tooltip';
+import { moduleKey, motionOf } from './module-look';
 import {
   hrefFor,
   isActive,
@@ -132,7 +133,7 @@ function ModuleEntry({
   const active = isActive(item, pathname);
   const navigate = onNavigate ? { onNavigate } : {};
   return (
-    <li>
+    <li data-module={moduleKey(item.slug)}>
       <NavigationLink
         item={item}
         active={active}
@@ -211,18 +212,15 @@ function NavigationLink({
   const link = (
     <Link
       href={hrefFor(item)}
+      data-motion={motionOf(item.slug)}
       aria-current={active ? (inSubmodule ? 'true' : 'page') : undefined}
       {...(onNavigate ? { onClick: onNavigate } : {})}
       className={cn(
-        'flex items-center gap-2.5 rounded-lg px-3 py-2 text-nav font-medium text-foreground hover-invert',
-        active && 'bg-primary/10 text-primary',
+        'arza-sweep flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-nav font-medium text-foreground pointer-coarse:min-h-11',
         collapsible && 'justify-center menu-wide:justify-start',
       )}
     >
-      <Icon
-        aria-hidden="true"
-        className={cn('size-[18px] shrink-0', active ? 'text-primary' : 'text-muted-foreground')}
-      />
+      <Icon aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
       <span className={cn(collapsible && 'sr-only menu-wide:not-sr-only')}>{item.label}</span>
     </Link>
   );

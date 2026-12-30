@@ -25,7 +25,7 @@ export function HighlightCard({
     <section
       aria-labelledby={titleId}
       className={cn(
-        'flex flex-col gap-3 rounded-xl border bg-card p-6 text-card-foreground transition-colors duration-200 focus-within:border-primary',
+        'arza-highlight flex flex-col gap-3 rounded-xl border bg-card p-6 text-card-foreground transition-colors duration-200 focus-within:border-primary',
         className,
       )}
     >

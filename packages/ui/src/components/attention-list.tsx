@@ -46,7 +46,7 @@ export function AttentionList({
         <li key={item.id} className="border-b last:border-b-0">
           <Link
             href={item.href}
-            className="flex items-center gap-3 rounded-md py-3 transition-colors duration-200 hover:bg-accent"
+            className="arza-sweep flex items-center gap-3 rounded-md px-2 py-3 transition-colors duration-200 hover:bg-accent"
           >
             {item.icon ? (
               <span

@@ -43,6 +43,11 @@
     background-color 0.25s,
     box-shadow 0.2s;
 
+  /* El botón flotante del asistente conserva su lugar en la pantalla. */
+  &.fixed {
+    position: fixed;
+  }
+
   &.arza-button-lg {
     min-height: 2.75rem;
   }

@@ -44,6 +44,28 @@ function NoticeItem(props: {
   );
 }
 
+/** Campana y su número. */
+function BellTrigger({ count }: { readonly count: number }): JSX.Element {
+  // El número va fuera del botón, que recorta su contenido para el barrido.
+  return (
+    <span className="relative inline-flex">
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="icon" action="Avisos" aria-label={unreadLabel(count)}>
+          <Bell aria-hidden="true" />
+        </Button>
+      </DropdownMenuTrigger>
+      {count === 0 ? null : (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-action px-1 text-[10px] leading-4 font-semibold text-action-foreground"
+        >
+          {badgeCount(count)}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Campanita de la zona 2 (numeral 16.3): cuántos avisos sin leer hay y los más recientes. */
 export function NotificationsMenu(): JSX.Element {
   const unread = useNotifications(true, MENU_LIMIT);
@@ -52,19 +74,7 @@ export function NotificationsMenu(): JSX.Element {
   const items = unread.data?.items ?? [];
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" aria-label={unreadLabel(count)} className="relative">
-          <Bell aria-hidden="true" />
-          {count === 0 ? null : (
-            <span
-              aria-hidden="true"
-              className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-action px-1 text-[10px] leading-4 font-semibold text-action-foreground"
-            >
-              {badgeCount(count)}
-            </span>
-          )}
-        </Button>
-      </DropdownMenuTrigger>
+      <BellTrigger count={count} />
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel>Avisos</DropdownMenuLabel>
         <DropdownMenuSeparator />

@@ -19,6 +19,21 @@ export {
 } from './components/attention-list.js';
 export { Avatar, type AvatarProps } from './components/avatar.js';
 export { HighlightCard, type HighlightCardProps } from './components/highlight-card.js';
+export { ChangeMark, type ChangeMarkProps } from './components/change-mark.js';
+export {
+  ExpandableList,
+  ExpandableRow,
+  type ExpandableListProps,
+  type ExpandableRowProps,
+} from './components/expandable-list.js';
+export { FactGroups, FactList, type Fact, type FactGroup } from './components/fact-groups.js';
+export {
+  ProgressPath,
+  ProgressStrips,
+  type ProgressPathProps,
+  type ProgressStripsProps,
+  type StripState,
+} from './components/progress-strips.js';
 export { PageHeader, type PageHeaderProps } from './components/page-header.js';
 export { SectionTabs, type SectionTab } from './components/section-tabs.js';
 export { StageSummary, type Stage, type StageSummaryProps } from './components/stage-summary.js';

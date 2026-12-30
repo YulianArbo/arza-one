@@ -137,7 +137,16 @@ describe('direcciones y ruta de navegación', () => {
     expect(parentModuleFor('/app/compras')).toBeUndefined();
     expect(parentModuleFor('/app/compras/')).toBeUndefined();
     expect(parentModuleFor('/app')).toBeUndefined();
-    expect(parentModuleFor('/app/no-existe/algo')).toBeUndefined();
+    expect(parentModuleFor('/app/perfil')).toBeUndefined();
+  });
+
+  it('«Volver a» también sale en Mi perfil y en lo que no está en el menú', () => {
+    expect(parentModuleFor('/app/perfil/sesiones')).toEqual({
+      href: '/app/perfil',
+      label: 'Mi perfil',
+    });
+    expect(parentModuleFor('/app/avisos')).toEqual({ href: '/app', label: 'Inicio' });
+    expect(parentModuleFor('/app/no-existe/algo')?.label).toBe('Inicio');
   });
 
   it('la ruta muestra Inicio y el módulo actual', () => {

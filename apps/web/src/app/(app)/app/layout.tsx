@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { JSX, ReactNode } from 'react';
 
+import { AppModule } from '../../../components/app-module';
 import { AppShell } from '../../../components/app-shell/app-shell';
 import { AssistantChat } from '../../../features/assistant/assistant-chat';
 import { FormDraftRestore } from '../../../features/session/form-draft-restore';
@@ -17,7 +18,9 @@ export default function InternalAppLayout({ children }: { children: ReactNode })
     <RequireSession kind="internal">
       <FormDraftRestore />
       <AppShell>{children}</AppShell>
-      <AssistantChat />
+      <AppModule module="asistente" className="contents">
+        <AssistantChat />
+      </AppModule>
     </RequireSession>
   );
 }
