@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { json, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import {
   ARTICLE_ID,
   CLIENT_ADMIN,
@@ -115,7 +116,8 @@ describe('PQRSF respondida y ayuda', () => {
         }),
     });
     show(<PortalSupportPage />);
-    expect(await screen.findByText('Ya devolvimos el valor.')).toBeVisible();
+    await openRow('Cobro repetido');
+    expect(screen.getByText('Ya devolvimos el valor.')).toBeVisible();
     await userEvent.type(screen.getByLabelText('Buscar en la ayuda'), 'factura');
     await vi.waitFor(() => {
       expect(sent.some((r) => r.search === '?q=factura')).toBe(true);

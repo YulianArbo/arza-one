@@ -82,7 +82,13 @@ function AcceptForm({ terms }: { readonly terms: PortalTerms }): JSX.Element {
       <AcceptCheck checked={checked} problem={problem} onChange={setChecked} />
       {accept.error === null ? null : <FormError error={accept.error} />}
       <div>
-        <Button type="submit" disabled={accept.pending}>
+        <Button
+          type="submit"
+          action="Aceptar y continuar"
+          pending={accept.pending}
+          failed={accept.error !== null}
+          disabled={accept.pending}
+        >
           {accept.pending ? 'Guardando…' : 'Aceptar y continuar'}
         </Button>
       </div>

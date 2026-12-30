@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
+import { AppModule } from '../../components/app-module';
 import { BrandLogo } from '../../components/brand-logo';
 import { ThemeMenu } from '../../components/theme-menu';
 
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function ClientLayout({ children }: { children: ReactNode }): JSX.Element {
   return (
-    <div className="flex min-h-dvh flex-col">
+    <AppModule module="enlaces" className="flex min-h-dvh flex-col">
       <header className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-8">
         <Link href="/" className="text-foreground">
           <BrandLogo className="h-7 w-auto" />
@@ -30,6 +31,6 @@ export default function ClientLayout({ children }: { children: ReactNode }): JSX
           Privacidad
         </Link>
       </footer>
-    </div>
+    </AppModule>
   );
 }

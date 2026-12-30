@@ -8,13 +8,14 @@ import {
   type PortalPqrsf,
   type PortalTicketSummary,
 } from '@arza/contracts';
-import { EmptyState, FormField, HighlightCard } from '@arza/ui';
+import { EmptyState, FactList, FormField } from '@arza/ui';
 import { BookOpen, LifeBuoy, MessageSquareWarning } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDate, formatDateTime } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrBlock, HrRows, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
 import { Fact, OpenCard, PQRSF_STATUSES, StatusBadge, TICKET_STATUSES } from './portal-bits';
 import { usePortalArticles, usePortalPqrsf, usePortalTickets } from './portal-queries';
@@ -67,24 +68,21 @@ function Tickets(): JSX.Element {
   );
 }
 
-function PqrsfItem({ pqrsf }: { readonly pqrsf: PortalPqrsf }): JSX.Element {
-  return (
-    <li className="flex flex-col gap-1 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">
-          {pqrsf.subject}
-          <span className="block text-sm font-normal text-muted-foreground">
-            {PQRSF_TYPES[pqrsf.type]} · {pqrsf.code}
-          </span>
-        </span>
-        <StatusBadge status={pqrsf.status} labels={PQRSF_STATUSES} />
-      </div>
-      <Fact label="Respuesta a más tardar">{formatDate(pqrsf.due_on)}</Fact>
-      {pqrsf.response === null ? null : (
-        <p className="rounded-xl bg-muted p-3 text-sm whitespace-pre-wrap">{pqrsf.response}</p>
-      )}
-    </li>
-  );
+function pqrsfRow(pqrsf: PortalPqrsf): HrRow {
+  return {
+    code: pqrsf.code,
+    title: pqrsf.subject,
+    detail: PQRSF_TYPES[pqrsf.type],
+    status: <StatusBadge status={pqrsf.status} labels={PQRSF_STATUSES} />,
+    content: (
+      <>
+        <FactList facts={[{ label: 'Respuesta a más tardar', value: formatDate(pqrsf.due_on) }]} />
+        {pqrsf.response === null ? null : (
+          <p className="rounded-xl bg-muted p-3 text-sm whitespace-pre-wrap">{pqrsf.response}</p>
+        )}
+      </>
+    ),
+  };
 }
 
 function PqrsfList(): JSX.Element {
@@ -99,11 +97,13 @@ function PqrsfList(): JSX.Element {
             description="Si tiene una petición, queja, reclamo, sugerencia o felicitación, radíquela aquí."
           />
         ) : (
-          <ul className="flex flex-col divide-y" aria-label="Sus PQRSF">
-            {data.data.map((pqrsf) => (
-              <PqrsfItem key={pqrsf.id} pqrsf={pqrsf} />
-            ))}
-          </ul>
+          <HrRows
+            label="Sus PQRSF"
+            items={data.data}
+            empty=""
+            keyOf={(pqrsf) => pqrsf.id}
+            rowOf={pqrsfRow}
+          />
         )
       }
     </QueryState>
@@ -170,20 +170,19 @@ export function PortalSupportPage(): JSX.Element {
         description="Sus solicitudes, sus PQRSF y artículos de ayuda."
         action={canCreate ? <NewTicket /> : undefined}
       />
-      <HighlightCard title="Solicitudes">
+      <HrBlock id="solicitudes" title="Solicitudes">
         <Tickets />
-      </HighlightCard>
-      <HighlightCard title="Peticiones, quejas, reclamos, sugerencias y felicitaciones">
-        {canCreate ? (
-          <div className="self-start">
-            <NewPqrsf />
-          </div>
-        ) : null}
+      </HrBlock>
+      <HrBlock
+        id="pqrsf"
+        title="Peticiones, quejas, reclamos, sugerencias y felicitaciones"
+        action={canCreate ? <NewPqrsf /> : undefined}
+      >
         <PqrsfList />
-      </HighlightCard>
-      <HighlightCard title="Ayuda">
+      </HrBlock>
+      <HrBlock id="ayuda" title="Ayuda">
         <Articles />
-      </HighlightCard>
+      </HrBlock>
     </>
   );
 }

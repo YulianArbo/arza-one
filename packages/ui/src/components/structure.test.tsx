@@ -39,6 +39,19 @@ describe('encabezado del módulo', () => {
     const band = within(container.querySelector<HTMLElement>('.arza-band') ?? container);
     expect(band.getByRole('button', { name: 'Elegir foto' })).toBeVisible();
   });
+});
+
+describe('encabezado sencillo', () => {
+  it.each(['portal', 'enlaces', 'acceso'])('en %s conserva el encabezado sencillo', (module) => {
+    const { container } = render(
+      <ModuleScope module={module} lookFor={lookFor}>
+        <PageHeader title="Proyecto" description="Uno. Dos tres." status={<b>En curso</b>} />
+      </ModuleScope>,
+    );
+    expect(container.querySelector('.arza-band')).toBeNull();
+    expect(screen.getByText('Uno. Dos tres.')).toBeVisible();
+    expect(screen.getByText('En curso')).toBeVisible();
+  });
 
   it('fuera de un módulo no usa la franja', () => {
     const { container } = render(<PageHeader title="Portal" description="Uno. Dos tres." />);

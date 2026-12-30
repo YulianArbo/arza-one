@@ -1,7 +1,7 @@
 'use client';
 
 import type { PortalHome, PortalProjectSummary } from '@arza/contracts';
-import { EmptyState, HighlightCard, buttonVariants } from '@arza/ui';
+import { Button, EmptyState, HighlightCard } from '@arza/ui';
 import { ArrowUpRight, ClipboardCheck, FolderKanban, Headset, PenLine } from 'lucide-react';
 import Link from 'next/link';
 import { createElement, type JSX } from 'react';
@@ -40,13 +40,9 @@ function ProjectHighlight({ project }: { readonly project: PortalProjectSummary 
           ? 'Sin hitos pendientes.'
           : `${milestone.name} prevista el ${formatDate(milestone.due_on)}.`}
       </p>
-      <Link
-        href={PORTAL_PATHS.projects}
-        className={buttonVariants({ variant: 'outline', className: 'self-start' })}
-      >
-        <FolderKanban aria-hidden="true" />
-        Ver mis proyectos
-      </Link>
+      <Button asChild variant="outline" className="mt-auto self-start">
+        <Link href={PORTAL_PATHS.projects}>Ver mis proyectos</Link>
+      </Button>
     </HighlightCard>
   );
 }
@@ -119,29 +115,25 @@ export function ReviewCard({ home }: { readonly home: PortalHome }): JSX.Element
       {pending.length === 0 ? (
         <p className="text-muted-foreground">No tiene nada pendiente por revisar.</p>
       ) : (
-        <ul className="flex flex-col divide-y">
+        <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
           {pending.map(({ label, count, href, icon }) => (
             <li key={href}>
-              <Link href={href} className="flex items-center gap-2 py-2 hover:underline">
+              <Link href={href} className="arza-sweep flex min-h-11 items-center gap-2 px-3 py-2">
                 {createElement(icon, {
                   'aria-hidden': true,
                   className: 'size-4 shrink-0 text-muted-foreground',
                 })}
                 <span className="font-medium">{`${String(count)} ${label}`}</span>
-                <ArrowUpRight aria-hidden="true" className="size-4 shrink-0" />
+                <ArrowUpRight aria-hidden="true" className="ml-auto size-4 shrink-0" />
               </Link>
             </li>
           ))}
         </ul>
       )}
       {permissions.can('portal.contract.read') ? (
-        <Link
-          href={PORTAL_PATHS.approvals}
-          className={buttonVariants({ variant: 'outline', className: 'mt-auto' })}
-        >
-          <ArrowUpRight aria-hidden="true" />
-          Abrir aprobaciones
-        </Link>
+        <Button asChild variant="outline" className="mt-auto self-start">
+          <Link href={PORTAL_PATHS.approvals}>Abrir aprobaciones</Link>
+        </Button>
       ) : null}
     </HighlightCard>
   );

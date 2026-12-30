@@ -77,6 +77,8 @@ function DownloadPdf({ token }: { readonly token: string }): JSX.Element {
         type="button"
         variant="outline"
         className="self-start"
+        pending={download.isPending}
+        failed={download.isError}
         disabled={download.isPending}
         onClick={() => {
           download.mutate();
@@ -155,23 +157,23 @@ function AcceptForm({ token }: { readonly token: string }): JSX.Element {
   );
 }
 
+function OpenReject({ onOpen }: { readonly onOpen: () => void }): JSX.Element {
+  return (
+    <Button type="button" variant="outline" className="self-start" onClick={onOpen}>
+      Rechazar la cotización
+    </Button>
+  );
+}
+
 function RejectForm({ token }: { readonly token: string }): JSX.Element {
   const reject = useAnswer('reject');
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
   if (!open) {
-    return (
-      <Button
-        type="button"
-        variant="outline"
-        className="self-start"
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        Rechazar la cotización
-      </Button>
-    );
+    const show = (): void => {
+      setOpen(true);
+    };
+    return <OpenReject onOpen={show} />;
   }
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
@@ -188,7 +190,14 @@ function RejectForm({ token }: { readonly token: string }): JSX.Element {
           setReason(event.target.value);
         }}
       />
-      <Button type="submit" variant="outline" className="self-start" disabled={reject.isPending}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="self-start"
+        pending={reject.isPending}
+        failed={reject.isError}
+        disabled={reject.isPending}
+      >
         Confirmar el rechazo
       </Button>
     </form>
@@ -239,9 +248,9 @@ function QuoteView(props: { readonly quote: PublicQuote; readonly token: string 
       <Alert tone={quote.state === 'open' ? 'info' : 'warning'}>
         <AlertDescription>{stateMessage(quote)}</AlertDescription>
       </Alert>
+      <ItemsTable quote={quote} />
       <Card>
-        <CardContent className="flex flex-col gap-4 pt-6">
-          <ItemsTable quote={quote} />
+        <CardContent className="flex flex-col pt-6">
           <Totals quote={quote} />
         </CardContent>
       </Card>

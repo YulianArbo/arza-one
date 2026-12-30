@@ -52,6 +52,8 @@ function RequestCode(props: Step & { readonly emailHint: string }): JSX.Element 
         type="button"
         variant={request.isSuccess ? 'outline' : 'primary'}
         className="self-start"
+        pending={request.isPending}
+        failed={request.isError}
         disabled={request.isPending}
         onClick={() => {
           request.mutate();
@@ -239,7 +241,14 @@ function RejectReason(props: Ticketed): JSX.Element {
           setReason(event.target.value);
         }}
       />
-      <Button type="submit" variant="outline" className="self-start" disabled={reject.isPending}>
+      <Button
+        type="submit"
+        variant="outline"
+        className="self-start"
+        pending={reject.isPending}
+        failed={reject.isError}
+        disabled={reject.isPending}
+      >
         Confirmar el rechazo
       </Button>
     </form>

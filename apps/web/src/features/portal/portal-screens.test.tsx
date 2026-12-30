@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import {
   CLIENT_ADMIN,
   CLIENT_USER,
@@ -177,6 +178,7 @@ describe('firmas y contratos', () => {
     show(<PortalSignaturesPage />);
     expect(await screen.findByText('Espera la firma de otra persona.')).toBeVisible();
     expect(screen.getByText(/su rol no le permite/u)).toBeVisible();
+    await openRow('CTR-2026-0001');
     expect(screen.getByText(/45.000.000/u)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Descargar firmado' }));
     await vi.waitFor(() => {
@@ -202,9 +204,8 @@ describe('documentos', () => {
         json(DOWNLOAD_LINK, 201),
     });
     show(<PortalDocumentsPage />);
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Descargar Manual de usuario' }),
-    );
+    await openRow('Manual de usuario');
+    await userEvent.click(screen.getByRole('button', { name: 'Descargar Manual de usuario' }));
     await vi.waitFor(() => {
       expect(sent.some((r) => r.path === '/v1/files/download/llave')).toBe(true);
     });
@@ -247,7 +248,8 @@ describe('facturas y notas crédito', () => {
         }),
     });
     show(<PortalInvoicesPage />);
-    expect(await screen.findByText('Factura FE-001')).toBeVisible();
+    await openRow('Factura FE-001');
+    expect(screen.getByText('FAC-2026-0001')).toBeVisible();
     expect(screen.getByText(/Nota crédito NC-001/u)).toBeVisible();
     expect(screen.getByRole('button', { name: 'Descargar factura FE-001' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Descargar nota crédito NC-001' })).toBeVisible();

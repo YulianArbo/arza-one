@@ -11,7 +11,6 @@ import {
   Alert,
   AlertDescription,
   Badge,
-  Button,
   Card,
   CardContent,
   TextareaField,
@@ -23,6 +22,7 @@ import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
+import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { BackLink, Fact, StatusBadge, TICKET_STATUSES } from './portal-bits';
 import { usePortalAction, usePortalArticle, usePortalTicket } from './portal-queries';
@@ -46,23 +46,24 @@ function MessageItem({ message }: { readonly message: PortalTicketMessage }): JS
   );
 }
 
-function Reply({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element {
+function useReply(ticketId: string, onSent: () => void) {
   const api = useApiClient();
+  return usePortalAction<string>(async (body, csrfToken) => {
+    await api.post(`/v1/portal/tickets/${ticketId}/messages`, { body: { body }, csrfToken });
+  }, onSent);
+}
+
+function Reply({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element {
   const [text, setText] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
-  const send = usePortalAction<string>(
-    async (body, csrfToken) => {
-      await api.post(`/v1/portal/tickets/${ticket.id}/messages`, { body: { body }, csrfToken });
-    },
-    () => {
-      setText('');
-    },
-  );
+  const send = useReply(ticket.id, () => {
+    setText('');
+  });
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
-    const empty = text.trim() === '';
-    setProblem(empty ? 'Escriba el mensaje.' : null);
-    if (!empty) send.execute(text.trim());
+    const message = text.trim();
+    setProblem(message === '' ? 'Escriba el mensaje.' : null);
+    if (message !== '') send.execute(message);
   };
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3">
@@ -76,11 +77,13 @@ function Reply({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element
         }}
       />
       {send.error === null ? null : <FormError error={send.error} />}
-      <div>
-        <Button type="submit" disabled={send.pending}>
-          {send.pending ? 'Enviando…' : 'Enviar respuesta'}
-        </Button>
-      </div>
+      <SubmitButton
+        label="Enviar respuesta"
+        pendingLabel="Enviando…"
+        pending={send.pending}
+        failed={send.error !== null}
+        className="self-start"
+      />
       {send.dialog}
     </form>
   );
@@ -90,7 +93,6 @@ function TicketFacts({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.E
   return (
     <Card>
       <CardContent className="flex flex-col gap-2 p-4">
-        <StatusBadge status={ticket.status} labels={TICKET_STATUSES} />
         <Fact label="Tipo">{TICKET_CATEGORIES[ticket.category]}</Fact>
         <Fact label="Urgencia">{TICKET_PRIORITIES[ticket.priority]}</Fact>
         {ticket.project === null ? null : <Fact label="Proyecto">{ticket.project}</Fact>}
@@ -107,7 +109,11 @@ function TicketView({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.El
   return (
     <>
       <BackLink href={PORTAL_PATHS.support} label="Volver a Soporte" />
-      <PageHeader title={ticket.subject} description={ticket.code} />
+      <PageHeader
+        title={ticket.subject}
+        description={ticket.code}
+        status={<StatusBadge status={ticket.status} labels={TICKET_STATUSES} />}
+      />
       {ticket.status === 'waiting_customer' ? (
         <Alert tone="warning">
           <AlertDescription>Esta solicitud espera su respuesta.</AlertDescription>

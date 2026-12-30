@@ -1,6 +1,6 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
-Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Etapas 1 a 7 construidas; la etapa 8 espera el visto bueno de la 7.**
+Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Las ocho etapas están construidas, en solicitudes en borrador, a la espera del visto bueno del propietario.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.
 
@@ -592,3 +592,59 @@ El compilador repite las piezas comunes en unos 130 archivos de pantalla; por es
 - El tamaño exacto en Cloudflare sigue sin medirse; conviene medirlo antes de fusionar.
 - Probar el toque en un celular real.
 - El propietario revisa y aprueba la etapa 7 para seguir con la 8.
+
+## Etapa 8: qué se hizo
+
+**Portal del cliente**
+
+- **Conserva** su encabezado claro u oscuro, las pestañas subrayadas en azul, «Volver al portal», sus títulos y sus ventanas. No lleva encabezado de color.
+- **Botones:** el estilo «Franja» en azul, con ícono según la acción y sus estados de trabajando y error.
+- **Contratos, facturas, documentos, PQRSF y usuarios:** filas que se abren. Los datos y botones que antes estaban a la vista en cada tarjeta ahora salen al abrir la fila.
+- **Solicitudes, proyectos, firmas por hacer y artículos de ayuda:** siguen en tarjetas.
+- **Proyecto y solicitud de soporte:** el estado pasa al encabezado.
+- **Facturas:** el estado tiene color (verde pagada, naranja pago parcial, rojo anulada).
+
+**Enlaces para clientes** (cotización, firma, encuesta y certificado laboral)
+
+- Botones nuevos. En la cotización, «Aceptar» es verde y «Rechazar» lleva la franja roja.
+- Los servicios cotizados son tabla en computador y filas en celular, con los mismos datos.
+
+**Acceso (D2)**
+
+- Solo cambian los botones del formulario, con la franja verde limón. El panel de marca, los comunicados y el selector quedan iguales.
+
+**Barrido final**
+
+- Las pruebas de accesibilidad ahora fallan si un botón con el estilo nuevo sale sin ícono, en cualquier pantalla que revisan.
+
+### Cómo probarla
+
+1. Entre al portal como administrador de un cliente. El encabezado y las pestañas deben verse como antes.
+2. En Facturas, abra una: deben estar el total, las fechas, «Descargar factura» y sus notas crédito.
+3. En Usuarios, abra a otra persona: puede cambiar su rol, desactivarla y elegir sus proyectos. En su propia fila no hay botones.
+4. En Contratos y firmas, abra un contrato y descargue la copia firmada.
+5. En Soporte, radique una PQRSF y ábrala en la lista.
+6. Abra el enlace de una cotización en computador y en celular.
+7. Cierre sesión y revise iniciar sesión, recuperar contraseña y el segundo factor.
+8. Repita en el celular y en modo oscuro. La vitrina debe verse igual que antes.
+
+### Verificación
+
+| Qué                                                    | Resultado                                                                                                                                                                                                                                    |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas en navegador (Chromium)                        | 617 de 617                                                                                                                                                                                                                                   |
+| WebKit (el motor de Safari), las pantallas de la etapa | 126 de 128. Las otras 2 son formularios públicos sin cambios (radicar una PQRSF y verificar un documento), que ya fallaban en la etapa 5: lo escrito antes de que cargue la página se borra                                                  |
+| Movimiento normal                                      | 124 de 128 en Chromium. Dos son de la portada de la vitrina, que se mide mientras aparecen los títulos. Una exige movimiento reducido y no aplica aquí. La del asistente de cotizaciones pasa si se espera a que termine la entrada (4 de 4) |
+| Accesibilidad (axe) y ancho                            | Sin violaciones a 1440 y a 390 px, claro y oscuro, con una fila abierta. Sin desborde a 390 px                                                                                                                                               |
+| Botones sin ícono                                      | Ninguno en las pantallas revisadas                                                                                                                                                                                                           |
+| Pruebas de la web                                      | 1.414 en verde; ramas 85,31 % (mínimo 85 %)                                                                                                                                                                                                  |
+| Pruebas de `@arza/ui`                                  | 94 en verde                                                                                                                                                                                                                                  |
+| Tipos, ESLint de los archivos cambiados y límites      | En verde                                                                                                                                                                                                                                     |
+| Tamaño comprimido de la web                            | Navegador: de 2.433 a 2.480 KiB (+47), sumando todos los archivos. Servidor: de 3.321 a 3.343 KiB (+22)                                                                                                                                      |
+
+### Pendientes
+
+- Medir el tamaño exacto en Cloudflare antes de fusionar.
+- Probar el toque en un celular real.
+- Decisión del propietario: algunos formularios públicos pierden lo escrito si se llenan antes de que termine de cargar la página. Ya pasaba antes de este trabajo.
+- El propietario revisa las ocho solicitudes. Se fusionan en orden, de la 1 a la 8.

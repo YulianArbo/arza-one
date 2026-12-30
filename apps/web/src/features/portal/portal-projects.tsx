@@ -162,11 +162,12 @@ function ProjectDetailView({ project }: { readonly project: PortalProjectDetail 
   return (
     <>
       <BackLink href={PORTAL_PATHS.projects} label="Volver a proyectos" />
-      <PageHeader title={project.name} description={project.description ?? project.code} />
+      <PageHeader
+        title={project.name}
+        description={project.description ?? project.code}
+        status={<StatusBadge status={project.status} labels={PROJECT_STATUSES} />}
+      />
       <HighlightCard title="Avance">
-        <span className="self-start">
-          <StatusBadge status={project.status} labels={PROJECT_STATUSES} />
-        </span>
         <Progress percent={project.progress_pct} label="Avance de las tareas" />
         <Fact label="Desde">{formatDate(project.starts_on)}</Fact>
         <Fact label="Hasta">{formatDate(project.ends_on)}</Fact>

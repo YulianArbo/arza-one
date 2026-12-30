@@ -66,14 +66,17 @@ function BandHeader(props: PageHeaderProps): JSX.Element {
   );
 }
 
+/** El portal, los enlaces para clientes y el acceso: botones nuevos sin encabezado de color. */
+const PLAIN_MODULES: ReadonlySet<string> = new Set(['portal', 'enlaces', 'acceso']);
+
 /**
  * Encabezado de página (figura 16.3, zona 3). En la plataforma es la franja del color del módulo
  * (28/12/2026). En el portal conserva la jerarquía de B22B: título, descripción y la acción a la
  * derecha, separados del contenido por un borde fino.
  */
 export function PageHeader(props: PageHeaderProps): JSX.Element {
-  const inModule = useModuleScope() !== null;
-  if (inModule) return <BandHeader {...props} />;
+  const scope = useModuleScope();
+  if (scope !== null && !PLAIN_MODULES.has(scope.module)) return <BandHeader {...props} />;
   const { title, description, action, eyebrow, children, status, media, mediaActions } = props;
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">
@@ -82,7 +85,7 @@ export function PageHeader(props: PageHeaderProps): JSX.Element {
         {eyebrow ? <div className="text-sm text-muted-foreground">{eyebrow}</div> : null}
         <h1 className="font-heading text-title font-semibold text-balance">{title}</h1>
         {description ? <p className="text-muted-foreground">{description}</p> : null}
-        {status}
+        {status ? <div className="flex">{status}</div> : null}
         {mediaActions}
         {children}
       </div>

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { apiError, json, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import {
   CLIENT_ADMIN,
   CONTRACTS,
@@ -106,6 +107,8 @@ describe('firmas con error', () => {
     show(<PortalSignaturesPage />);
     await userEvent.click(await screen.findByRole('button', { name: 'Revisar y firmar' }));
     expect(await screen.findByText('Algo falló. Intente de nuevo.')).toBeVisible();
+    await openRow('CTR-2026-0001');
+    expect(screen.getByText('Vigencia')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Descargar firmado' })).toBeNull();
     expect(screen.queryByText('Valor')).toBeNull();
   });
@@ -136,7 +139,8 @@ describe('documentos con error', () => {
       [`POST /v1/portal/documents/contract/${SHARED_ID}/link`]: FAILED,
     });
     show(<PortalDocumentsPage />);
-    await userEvent.click(await screen.findByRole('button', { name: /Descargar/u }));
+    await openRow('Manual de usuario');
+    await userEvent.click(screen.getByRole('button', { name: /Descargar/u }));
     expect(await screen.findByText('Algo falló. Intente de nuevo.')).toBeVisible();
   });
 });
@@ -191,10 +195,14 @@ describe('usuarios inactivos e invitados', () => {
       [`PUT /v1/portal/users/${USER_ID}`]: FAILED,
     });
     show(<PortalUsersPage />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Activar' }));
+    await openRow('Inactivo');
+    await userEvent.click(screen.getByRole('button', { name: 'Activar' }));
     expect(await screen.findByText('Algo falló. Intente de nuevo.')).toBeVisible();
     expect(screen.getByText('Invitado')).toBeVisible();
-    expect(screen.getAllByRole('button', { name: 'Guardar proyectos' })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Guardar proyectos' })).toBeVisible();
+    await openRow('Otra Administradora');
+    expect(screen.getByRole('button', { name: 'Desactivar' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Guardar proyectos' })).toBeNull();
   });
 });
 

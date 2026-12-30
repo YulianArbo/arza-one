@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
+import { AppModule } from '../../../components/app-module';
 import { UserMenu } from '../../../components/app-shell/top-bar-menus';
 import { BrandLogo } from '../../../components/brand-logo';
 import { ThemeMenu } from '../../../components/theme-menu';
@@ -57,7 +58,7 @@ export default function PortalLayout({ children }: { children: ReactNode }): JSX
   return (
     <RequireSession kind="portal">
       <FormDraftRestore />
-      <div className="flex min-h-dvh flex-col">
+      <AppModule module="portal" className="flex min-h-dvh flex-col">
         <PortalHeader />
         <main
           id="contenido"
@@ -66,7 +67,7 @@ export default function PortalLayout({ children }: { children: ReactNode }): JSX
           <PortalTabs />
           <PortalGate>{children}</PortalGate>
         </main>
-      </div>
+      </AppModule>
     </RequireSession>
   );
 }

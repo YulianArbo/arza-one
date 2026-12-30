@@ -183,13 +183,24 @@ export const test = base.extend<Fixtures>({
   ],
 });
 
+/** Botones «Franja» sin ícono: sin él no hay franja (29/12/2026). */
+async function buttonsWithoutIcon(page: Page): Promise<string[]> {
+  const names = await page
+    .locator('[data-module] .arza-button:not(:has(svg))')
+    .evaluateAll((buttons) => buttons.map((button) => button.textContent));
+  return names.map((name) => `botón sin ícono: ${name}`);
+}
+
 /** Revisa la página con axe-core y devuelve las violaciones de accesibilidad encontradas. */
 export async function accessibilityViolations(page: Page): Promise<string[]> {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
-  return results.violations.map(
-    (violation) =>
-      `${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.target.join(' ')).join(', ')})`,
-  );
+  return [
+    ...(await buttonsWithoutIcon(page)),
+    ...results.violations.map(
+      (violation) =>
+        `${violation.id}: ${violation.help} (${violation.nodes.map((node) => node.target.join(' ')).join(', ')})`,
+    ),
+  ];
 }
 
 /**
