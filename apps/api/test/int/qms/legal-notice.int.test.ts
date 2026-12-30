@@ -15,9 +15,9 @@ import { complies, requirement } from './support/qms-legal-fixture.js';
 
 const scenario = new AccessScenario('normograma aviso');
 
-/** Las 11 p. m. en Colombia del día dado: después de que la prueba creó a las personas. */
-function nightOf(day: string): Date {
-  return new Date(fromCalendarDate(day).getTime() + 28 * 60 * 60 * 1000);
+/** El último instante del día en Colombia: siempre después de que la prueba creó a las personas. */
+function endOf(day: string): Date {
+  return new Date(fromCalendarDate(day).getTime() + 29 * 60 * 60 * 1000 - 1);
 }
 
 function semesterEnd(): string {
@@ -25,7 +25,7 @@ function semesterEnd(): string {
 }
 
 async function runOn(day: string) {
-  return runQmsDailyWork({ database: scenario.db, clock: { now: () => nightOf(day) } });
+  return runQmsDailyWork({ database: scenario.db, clock: { now: () => endOf(day) } });
 }
 
 async function noticesOf(person: Person): Promise<string[]> {
