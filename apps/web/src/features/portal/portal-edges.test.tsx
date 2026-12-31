@@ -25,7 +25,8 @@ import {
 import { StatusBadge, signatureLine } from './portal-bits';
 import { PortalDocumentsPage } from './portal-documents';
 import { PortalMyDataPage } from './portal-my-data';
-import { PortalProjectPage, PortalProjectsPage } from './portal-projects';
+import { PortalProjectPage } from './portal-project';
+import { PortalProjectsPage } from './portal-projects';
 import { PortalSignaturesPage } from './portal-signatures';
 import { PortalSupportPage } from './portal-support';
 import { PortalTicketPage } from './portal-ticket';
@@ -73,6 +74,7 @@ describe('proyecto sin hitos ni entregables', () => {
     expect(await screen.findByText('Sin hitos pendientes')).toBeVisible();
     show(<PortalProjectPage id={PROJECT_ID} />);
     expect(await screen.findByText('El proyecto no tiene hitos todavía.')).toBeVisible();
+    await userEvent.click(screen.getByRole('tab', { name: 'Entregables' }));
     expect(screen.getByText('Aún no hay entregables entregados.')).toBeVisible();
   });
 });
@@ -90,7 +92,10 @@ describe('entregable sin acta', () => {
         json({ ...PROJECT, deliverables: [deliverable] }),
     });
     show(<PortalProjectPage id={PROJECT_ID} />);
-    expect(await screen.findByText('Módulo de facturas')).toBeVisible();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Entregables' }));
+    expect(screen.getByText('Módulo de facturas')).toBeVisible();
+    // Sin nada más que decir, la fila no se abre.
+    expect(screen.queryByRole('button', { name: /Módulo de facturas/u })).toBeNull();
     expect(screen.queryByText('Acta')).toBeNull();
   });
 });

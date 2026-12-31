@@ -409,6 +409,35 @@
   }
 }
 
+/* Barra de avance inclinada. Dentro de una tarjeta llena toma el color del texto: sobre su mismo
+   color no se vería. */
+[data-module] .arza-progress {
+  overflow: hidden;
+  height: 0.75rem;
+  margin-inline: 0.125rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--muted);
+  transform: skewX(-13deg);
+
+  & > span {
+    display: block;
+    height: 100%;
+    background-color: var(--module);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .arza-sweep:hover & {
+      border-color: currentcolor;
+      background-color: transparent;
+
+      & > span {
+        background-color: currentcolor;
+      }
+    }
+  }
+}
+
 /* Contenido que se descubre, entrada de derecha a izquierda y marca de lo que cambió. */
 .arza-reveal {
   animation: arza-reveal 0.42s var(--ease-sweep);

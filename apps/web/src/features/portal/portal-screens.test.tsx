@@ -20,7 +20,8 @@ import { PortalDocumentsPage } from './portal-documents';
 import { PortalGate } from './portal-gate';
 import { PortalHomePage } from './portal-home';
 import { PortalInvoicesPage } from './portal-invoices';
-import { PortalProjectPage, PortalProjectsPage } from './portal-projects';
+import { PortalProjectPage } from './portal-project';
+import { PortalProjectsPage } from './portal-projects';
 import { PortalApprovalsPage, PortalSignaturesPage } from './portal-signatures';
 
 // Pantallas del portal del cliente (B30): la puerta de los términos, el inicio, los proyectos, lo
@@ -61,6 +62,7 @@ describe('términos del primer ingreso', () => {
     show(<PortalGate>Contenido del portal</PortalGate>);
     expect(await screen.findByText('Términos de uso del portal')).toBeVisible();
     expect(screen.queryByText('Contenido del portal')).toBeNull();
+    expect(screen.getByLabelText(/Leí y acepto/u)).not.toBeChecked();
     await userEvent.click(screen.getByRole('button', { name: 'Aceptar y continuar' }));
     expect(screen.getByText('Marque la casilla para aceptar.')).toBeVisible();
     await userEvent.click(screen.getByLabelText(/Leí y acepto/u));
@@ -136,8 +138,10 @@ describe('proyectos', () => {
       '40',
     );
     show(<PortalProjectPage id={PROJECT_ID} />);
-    expect(await screen.findByText('Módulo de facturas')).toBeVisible();
-    expect(screen.getByText(/En firma del cliente/u)).toBeVisible();
+    await userEvent.click(await screen.findByRole('tab', { name: 'Entregables' }));
+    await openRow('Módulo de facturas');
+    expect(screen.getByText('En firma del cliente · responder antes del 17/11/2026')).toBeVisible();
+    expect(screen.getByText('Entrega 1', { selector: 'span' })).toBeVisible();
   });
 
   it('sin proyectos explica a quién pedirlos', async () => {
@@ -148,6 +152,19 @@ describe('proyectos', () => {
 });
 
 describe('aprobar y firmar', () => {
+  it('muestra una franja por firma con su cuenta en texto', async () => {
+    servePortal(CLIENT_ADMIN, {
+      'GET /v1/portal/signatures': () => json({ pending: [signature({ signed: 1 })], recent: [] }),
+    });
+    show(<PortalApprovalsPage />);
+    const strips = await screen.findByRole('img', { name: '1 de 2 firmas' });
+    expect([...strips.children].map((strip) => strip.getAttribute('data-strip'))).toEqual([
+      'done',
+      'empty',
+    ]);
+    expect(screen.getByText('1 de 2 firmas · vence el 22/11/2026')).toBeVisible();
+  });
+
   it('abre la pantalla de firma con el enlace nuevo', async () => {
     const url = 'http://app.test/firmar#token=llave';
     servePortal(CLIENT_ADMIN, {

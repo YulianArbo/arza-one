@@ -1,6 +1,6 @@
 # Portal de clientes con el diseño de la plataforma empresarial
 
-**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 construida en `feat/portal-clientes-c1`, en solicitud en borrador. C2, C3 y C4 sin empezar.
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 en `feat/portal-clientes-c1` (solicitud 199, verificaciones de GitHub en verde) y C2 en `feat/portal-clientes-c2`, que sale de C1; las dos en borrador. C3 y C4 sin empezar.
 
 **Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
 
@@ -173,3 +173,47 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 | Código sin uso                                            | Nada del proyecto. Localmente solo señala archivos sin seguimiento de `.claude/`                                                                                   |
 
 **Pendientes de C1:** entre 768 y 1024 px la ruta puede mostrar solo la página actual, porque no cabe completa; es lo mismo que hace la plataforma. Falta probar el toque en un celular real.
+
+## C2: qué se hizo
+
+- **Primer ingreso:** cada documento completo en su tarjeta y la casilla con su botón en otra. La casilla llega sin marcar. Mismos textos, versiones y envío.
+- **Inicio:** el proyecto principal y los próximos hitos llevan el color de Proyectos. En «Por revisar», cada fila lleva el ícono y el color de su sección. Los hitos son filas que se llenan y abren el proyecto.
+- **Proyectos:** la tarjeta completa se llena con el color. La barra de avance es inclinada, toma el color de la sección y conserva su porcentaje en texto.
+- **Ficha del proyecto:** bloque «Avance» con barra, fechas y el camino En planeación, En ejecución, En cierre y Cerrado. «En riesgo» cuenta como ejecución. «Pausado» no llena franjas y dice «Sin avance mientras esté pausado» (P1). Debajo, pestañas «Hitos», con una franja por hito, y «Entregables», con filas que se abren.
+- **Por aprobar y Contratos y firmas:** una franja por firma en cada tarjeta. Mismo botón y mismos textos de espera.
+
+**Datos:** los mismos de antes. En la ficha, el hito y el acta de un entregable se ven al abrir su fila; antes estaban siempre a la vista. Las franjas salen de datos que la pantalla ya recibía.
+
+**También cambia en Soporte:** sus tarjetas usan la misma pieza (`OpenCard`), así que ya se llenan con su color. El resto de Soporte es de C3.
+
+### Pruebas que cambiaron
+
+| Prueba                                     | Cambio                                                                                                     |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `portal-screens.test`, `portal-edges.test` | Abren la pestaña «Entregables» y la fila antes de revisar los mismos datos. Se exige la casilla sin marcar |
+| `portal-project.test.tsx` (nueva)          | Los seis estados del camino, los hitos que cuentan como cumplidos y el color de cada fila del Inicio       |
+| `structure.test.tsx`                       | El lector de pantalla dice la aclaración de un estado fuera del camino                                     |
+| `e2e/portal.spec.ts`                       | Tarjeta llena, pestañas y entregable abierto, con axe en claro y oscuro y a 390 px                         |
+
+### Cómo probar C2
+
+1. En Inicio, revise que cada fila de «Por revisar» tenga el color de la sección a la que lleva.
+2. Toque un hito: debe abrir su proyecto.
+3. En Proyectos, pase el cursor por una tarjeta: se llena de amarillo y todo se sigue leyendo.
+4. Abra el proyecto, pase a «Entregables» y abra una fila: deben salir el hito, el acta y la fecha para responder.
+5. En «Por aprobar», compare las franjas con el texto «1 de 2 firmas».
+6. Repita en el celular y en modo oscuro.
+
+### Verificación de C2 (31/12/2026)
+
+| Revisión                                        | Resultado                                                                                                                                                                                          |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas web del portal, tipos y compilado       | Pasaron                                                                                                                                                                                            |
+| Navegador en Chromium: todo el portal           | Pasó completo. En una repetición aparte, la prueba nueva falló en claro y en oscuro; no se alcanzó a ver el error. Luego pasó 12 de 12 veces, con más carga. Conviene mirar su resultado en GitHub |
+| Navegador en WebKit: pantallas de C2            | 18 de 18                                                                                                                                                                                           |
+| Peticiones a la API en las once pantallas       | Idénticas a las de antes de C1                                                                                                                                                                     |
+| Plataforma, acceso y vitrina: 36 capturas       | Sin cambios por esta etapa. Difieren el mensaje del día, que sale al azar, y Compras, que en una de las dos tomas estaba cargando                                                                  |
+| Tamaño de la web frente a C1                    | JavaScript +21 KB sin comprimir (comprimido, 6 KB menos). Estilos, +0,6 KB                                                                                                                         |
+| Suite web completa, integración y demás pruebas | Las corre GitHub                                                                                                                                                                                   |
+
+**Pendientes de C2:** decidir el color de «Aceptar y continuar» en el primer ingreso. Es verde desde la etapa 8 de «Franja», porque su verbo es «Aceptar»; el encargo reserva el verde para aprobar. No se cambió. Falta probar en un celular real.

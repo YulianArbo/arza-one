@@ -1,11 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
-**Portal de clientes con el diseño de la plataforma, etapa C1 de 4, 31/12/2026 (Claude Code).** Rama `feat/portal-clientes-c1`, solicitud en borrador. C2 no empieza sin el visto bueno del propietario. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
+**Portal de clientes con el diseño de la plataforma, etapas C1 y C2 de 4, 31/12/2026 (Claude Code).** Ramas `feat/portal-clientes-c1` y `-c2` (sale de la anterior), solicitudes en borrador: se fusionan en orden. C3 no empieza sin el visto bueno del propietario. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
 
 1. `ShellFrame`, `SidebarFrame`, `MobileMenu`, `MenuLink` y `CrumbTrail` (`components/app-shell`) son el marco común; la plataforma y el portal les pasan su propia lista. Un cambio en ellos se ve en los dos.
 2. El color de cada sección sale de la dirección: `portalSectionAt` y `portalModule` en `features/portal/portal-sections.ts`. Sin aceptar los términos se usa `portal-inicio`.
 3. La barra del portal no hace peticiones propias para el nombre de la ficha: `usePortalRecordName` solo lee lo que la pantalla ya pidió. Antes de aceptar los términos la API rechazaría la petición.
 4. En el portal, `PageHeader` debe ser lo primero de la pantalla para que el encabezado llegue a los bordes. «Volver» está en la barra.
+5. `Progress` (`portal-bits.tsx`) usa `.arza-progress`: dentro de una tarjeta que se llena (`arza-sweep`) cambia al color del texto.
+6. Para mostrar algo con el color de otra sección, envuélvalo en `data-module` con `portalModule(...)`, como «Por revisar» en el Inicio.
 
 **Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso: allí `EmailField` y `CurrentPasswordField` recogen lo que ya tengan con `useEarlyText`. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
 

@@ -19,14 +19,14 @@ function TermsText({ terms }: { readonly terms: PortalTerms }): JSX.Element {
     <div className="flex flex-col gap-4">
       {terms.documents.map((document) => (
         <Card key={document.id}>
-          <CardContent className="flex flex-col gap-2 p-4">
-            <h2 className="font-heading text-lg font-semibold">
+          <CardContent className="flex flex-col gap-3">
+            <h2 className="font-heading text-card-title font-semibold">
               {document.title}{' '}
               <span className="text-sm font-normal text-muted-foreground">
                 (versión {document.version_number})
               </span>
             </h2>
-            <div className="text-sm whitespace-pre-wrap">{document.body}</div>
+            <div className="max-w-[90ch] whitespace-pre-wrap">{document.body}</div>
           </CardContent>
         </Card>
       ))}
@@ -41,7 +41,7 @@ function AcceptCheck(props: {
 }): JSX.Element {
   return (
     <>
-      <div className="flex items-start gap-2">
+      <div className="flex items-start gap-3">
         <Checkbox
           id="aceptar-terminos"
           checked={props.checked}
@@ -115,7 +115,11 @@ function TermsScreen({ terms }: { readonly terms: PortalTerms }): JSX.Element {
         description="Lea y acepte los términos de uso del portal y la política de privacidad vigentes."
       />
       <TermsText terms={terms} />
-      <AcceptForm terms={terms} />
+      <Card>
+        <CardContent>
+          <AcceptForm terms={terms} />
+        </CardContent>
+      </Card>
     </div>
   );
 }

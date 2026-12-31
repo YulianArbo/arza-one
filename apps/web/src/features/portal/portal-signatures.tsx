@@ -21,6 +21,7 @@ import {
   CONTRACT_STATUSES,
   ENVELOPE_STATUSES,
   PORTAL_SIGNABLE_LABELS,
+  SignatureStrips,
   StatusBadge,
   signatureLine,
 } from './portal-bits';
@@ -85,7 +86,7 @@ function SignatureCard({ signature }: { readonly signature: PortalSignature }): 
   const waiting = waitingText(signature);
   return (
     <Card className="h-full">
-      <CardContent className="flex h-full flex-col gap-2 p-4">
+      <CardContent className="flex h-full flex-col gap-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="font-heading font-semibold">
             {signature.document_title}
@@ -95,6 +96,7 @@ function SignatureCard({ signature }: { readonly signature: PortalSignature }): 
           </h3>
           <StatusBadge status={signature.status} labels={ENVELOPE_STATUSES} />
         </div>
+        <SignatureStrips signature={signature} />
         <p className="text-sm text-muted-foreground">{signatureLine(signature)}</p>
         {signature.status === 'sent' && signature.can_sign ? (
           <SignButton signature={signature} />

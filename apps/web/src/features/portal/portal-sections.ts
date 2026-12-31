@@ -109,6 +109,9 @@ export function portalModule(section: PortalSection | undefined): string {
   return `portal-${slug === '' ? 'inicio' : slug}`;
 }
 
+/** Lo que habla de proyectos en el Inicio lleva el color de Proyectos. */
+export const PROJECTS_MODULE = portalModule(portalSectionAt('/portal/proyectos'));
+
 /** A dónde vuelve cada página: la ficha, a su sección; la sección, al portal; el inicio, a ninguna. */
 export function portalBack(
   pathname: string,

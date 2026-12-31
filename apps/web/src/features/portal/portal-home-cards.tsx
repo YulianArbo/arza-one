@@ -11,7 +11,7 @@ import { QueryState } from '../administration/query-state';
 import { usePermissions } from '../session/permissions';
 import { Progress } from './portal-bits';
 import { usePortalProjects } from './portal-queries';
-import { PORTAL_PATHS } from './portal-sections';
+import { PORTAL_PATHS, PROJECTS_MODULE, portalModule, portalSectionAt } from './portal-sections';
 
 // Tarjetas del inicio del cliente (B22B F5b, bocetos 24 y 29): el avance del proyecto principal
 // y lo que espera su respuesta. Clara con borde azul, nunca oscura (decisión del dueño).
@@ -30,20 +30,22 @@ export function mainProject(
 function ProjectHighlight({ project }: { readonly project: PortalProjectSummary }): JSX.Element {
   const milestone = project.next_milestone;
   return (
-    <HighlightCard title={project.name} className="lg:col-span-2">
-      <p className="font-heading text-display font-semibold tabular-nums">
-        {project.progress_pct} %
-      </p>
-      <Progress percent={project.progress_pct} label="Avance del proyecto" />
-      <p className="text-muted-foreground">
-        {milestone === null
-          ? 'Sin hitos pendientes.'
-          : `${milestone.name} prevista el ${formatDate(milestone.due_on)}.`}
-      </p>
-      <Button asChild variant="outline" className="mt-auto self-start">
-        <Link href={PORTAL_PATHS.projects}>Ver mis proyectos</Link>
-      </Button>
-    </HighlightCard>
+    <div data-module={PROJECTS_MODULE} className="lg:col-span-2">
+      <HighlightCard title={project.name} className="h-full">
+        <p className="font-heading text-display font-semibold tabular-nums">
+          {project.progress_pct} %
+        </p>
+        <Progress percent={project.progress_pct} label="Avance del proyecto" />
+        <p className="text-muted-foreground">
+          {milestone === null
+            ? 'Sin hitos pendientes.'
+            : `${milestone.name} prevista el ${formatDate(milestone.due_on)}.`}
+        </p>
+        <Button asChild variant="outline" className="mt-auto self-start">
+          <Link href={PORTAL_PATHS.projects}>Ver mis proyectos</Link>
+        </Button>
+      </HighlightCard>
+    </div>
   );
 }
 
@@ -117,12 +119,14 @@ export function ReviewCard({ home }: { readonly home: PortalHome }): JSX.Element
       ) : (
         <ul className="flex flex-col divide-y overflow-hidden rounded-xl border">
           {pending.map(({ label, count, href, icon }) => (
-            <li key={href}>
-              <Link href={href} className="arza-sweep flex min-h-11 items-center gap-2 px-3 py-2">
-                {createElement(icon, {
-                  'aria-hidden': true,
-                  className: 'size-4 shrink-0 text-muted-foreground',
-                })}
+            <li key={href} data-module={portalModule(portalSectionAt(href))}>
+              <Link
+                href={href}
+                className="arza-sweep flex min-h-11 items-center gap-3 px-3 py-2 -outline-offset-4"
+              >
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-(--module) text-(--module-foreground)">
+                  {createElement(icon, { 'aria-hidden': true, className: 'size-4' })}
+                </span>
                 <span className="font-medium">{`${String(count)} ${label}`}</span>
                 <ArrowUpRight aria-hidden="true" className="ml-auto size-4 shrink-0" />
               </Link>

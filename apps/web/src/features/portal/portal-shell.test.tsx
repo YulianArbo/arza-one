@@ -16,7 +16,7 @@ import {
 } from '../../test-support/portal-fixtures';
 import { PortalArticlePage, PortalTicketPage } from './portal-ticket';
 import { PortalGate } from './portal-gate';
-import { PortalProjectPage } from './portal-projects';
+import { PortalProjectPage } from './portal-project';
 import { PORTAL_SECTIONS, portalModule, portalPath, portalSectionAt } from './portal-sections';
 import { PortalShell } from './portal-shell';
 
