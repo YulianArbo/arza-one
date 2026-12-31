@@ -8,7 +8,7 @@ import {
   type PortalPqrsf,
   type PortalTicketSummary,
 } from '@arza/contracts';
-import { EmptyState, FactList, FormField } from '@arza/ui';
+import { EmptyState, FactList, FormField, SectionTabs } from '@arza/ui';
 import { BookOpen, LifeBuoy, MessageSquareWarning } from 'lucide-react';
 import { useState, type JSX } from 'react';
 
@@ -29,10 +29,10 @@ function TicketCard({ ticket }: { readonly ticket: PortalTicketSummary }): JSX.E
   return (
     <OpenCard href={PORTAL_PATHS.ticket(ticket.id)}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="font-heading font-semibold">
+        <h2 className="font-heading font-semibold">
           {ticket.subject}
           <span className="block text-sm font-normal text-muted-foreground">{ticket.code}</span>
-        </h3>
+        </h2>
         <StatusBadge status={ticket.status} labels={TICKET_STATUSES} />
       </div>
       <Fact label="Categoría">{TICKET_CATEGORIES[ticket.category]}</Fact>
@@ -43,10 +43,9 @@ function TicketCard({ ticket }: { readonly ticket: PortalTicketSummary }): JSX.E
   );
 }
 
-function Tickets(): JSX.Element {
-  const tickets = usePortalTickets();
+function Tickets(props: { readonly tickets: ReturnType<typeof usePortalTickets> }): JSX.Element {
   return (
-    <QueryState query={tickets} loadingLabel="Cargando sus solicitudes">
+    <QueryState query={props.tickets} loadingLabel="Cargando sus solicitudes">
       {(data) =>
         data.data.length === 0 ? (
           <EmptyState
@@ -55,7 +54,7 @@ function Tickets(): JSX.Element {
             description="Cuando necesite ayuda, pídala con el botón «Pedir soporte»."
           />
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2" aria-label="Solicitudes de soporte">
+          <ul className="grid gap-4 md:grid-cols-2" aria-label="Solicitudes de soporte">
             {data.data.map((ticket) => (
               <li key={ticket.id}>
                 <TicketCard ticket={ticket} />
@@ -85,10 +84,9 @@ function pqrsfRow(pqrsf: PortalPqrsf): HrRow {
   };
 }
 
-function PqrsfList(): JSX.Element {
-  const list = usePortalPqrsf();
+function PqrsfList(props: { readonly list: ReturnType<typeof usePortalPqrsf> }): JSX.Element {
   return (
-    <QueryState query={list} loadingLabel="Cargando sus PQRSF">
+    <QueryState query={props.list} loadingLabel="Cargando sus PQRSF">
       {(data) =>
         data.data.length === 0 ? (
           <EmptyState
@@ -124,11 +122,11 @@ function ArticleList(props: {
     );
   }
   return (
-    <ul className="grid gap-3 md:grid-cols-2" aria-label="Artículos de ayuda">
+    <ul className="grid gap-4 md:grid-cols-2" aria-label="Artículos de ayuda">
       {articles.map((article) => (
         <li key={article.id}>
           <OpenCard href={PORTAL_PATHS.article(article.id)}>
-            <h3 className="font-heading font-semibold">{article.title}</h3>
+            <h2 className="font-heading font-semibold">{article.title}</h2>
             <p className="text-sm text-muted-foreground">{article.summary}</p>
             <Fact label="Tema">{KB_CATEGORIES[article.category]}</Fact>
           </OpenCard>
@@ -138,25 +136,61 @@ function ArticleList(props: {
   );
 }
 
-function Articles(): JSX.Element {
-  const [search, setSearch] = useState('');
-  const articles = usePortalArticles(search);
+function Articles(props: {
+  readonly search: string;
+  readonly onSearch: (search: string) => void;
+  readonly articles: ReturnType<typeof usePortalArticles>;
+}): JSX.Element {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       <FormField
         id="ayuda-buscar"
         label="Buscar en la ayuda"
         required={false}
         type="search"
-        value={search}
+        value={props.search}
         onChange={(event) => {
-          setSearch(event.target.value);
+          props.onSearch(event.target.value);
         }}
       />
-      <QueryState query={articles} loadingLabel="Cargando la ayuda">
+      <QueryState query={props.articles} loadingLabel="Cargando la ayuda">
         {({ data }) => <ArticleList articles={data} />}
       </QueryState>
     </div>
+  );
+}
+
+/** Las consultas viven aquí, no en cada pestaña: cambiar de pestaña no las repite ni borra la búsqueda. */
+function SupportTabs({ canCreate }: { readonly canCreate: boolean }): JSX.Element {
+  const [search, setSearch] = useState('');
+  const tickets = usePortalTickets();
+  const pqrsf = usePortalPqrsf();
+  const articles = usePortalArticles(search);
+  return (
+    <SectionTabs
+      label="Partes de Soporte"
+      tabs={[
+        { id: 'solicitudes', label: 'Solicitudes', content: () => <Tickets tickets={tickets} /> },
+        {
+          id: 'pqrsf',
+          label: 'PQRSF',
+          content: () => (
+            <HrBlock
+              id="pqrsf"
+              title="Peticiones, quejas, reclamos, sugerencias y felicitaciones"
+              action={canCreate ? <NewPqrsf /> : undefined}
+            >
+              <PqrsfList list={pqrsf} />
+            </HrBlock>
+          ),
+        },
+        {
+          id: 'ayuda',
+          label: 'Ayuda',
+          content: () => <Articles search={search} onSearch={setSearch} articles={articles} />,
+        },
+      ]}
+    />
   );
 }
 
@@ -170,19 +204,7 @@ export function PortalSupportPage(): JSX.Element {
         description="Sus solicitudes, sus PQRSF y artículos de ayuda."
         action={canCreate ? <NewTicket /> : undefined}
       />
-      <HrBlock id="solicitudes" title="Solicitudes">
-        <Tickets />
-      </HrBlock>
-      <HrBlock
-        id="pqrsf"
-        title="Peticiones, quejas, reclamos, sugerencias y felicitaciones"
-        action={canCreate ? <NewPqrsf /> : undefined}
-      >
-        <PqrsfList />
-      </HrBlock>
-      <HrBlock id="ayuda" title="Ayuda">
-        <Articles />
-      </HrBlock>
+      <SupportTabs canCreate={canCreate} />
     </>
   );
 }

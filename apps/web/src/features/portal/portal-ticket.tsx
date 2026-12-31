@@ -6,6 +6,7 @@ import {
   TICKET_PRIORITIES,
   type PortalTicketDetail,
   type PortalTicketMessage,
+  type TicketStatus,
 } from '@arza/contracts';
 import {
   Alert,
@@ -13,26 +14,38 @@ import {
   Badge,
   Card,
   CardContent,
-  TextareaField,
+  ChangeMark,
+  cn,
+  FactList,
   HighlightCard,
+  TextareaField,
 } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { RecordPath, RecordState } from '../../components/record-parts';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
-import { Fact, StatusBadge, TICKET_STATUSES } from './portal-bits';
+import { StatusBadge, TICKET_STATUSES } from './portal-bits';
 import { usePortalAction, usePortalArticle, usePortalTicket } from './portal-queries';
 
 // Una solicitud de soporte en el portal (B30, decisión 7): la conversación pública con el equipo
 // (nunca sus notas internas) y la respuesta del cliente, que reanuda el reloj si esperaba por usted.
 
+const PATH: readonly TicketStatus[] = ['new', 'assigned', 'in_progress', 'resolved', 'closed'];
+
+/** El equipo a la izquierda con fondo suave; la persona y su empresa, a la derecha. */
 function MessageItem({ message }: { readonly message: PortalTicketMessage }): JSX.Element {
   return (
-    <li className={`rounded-xl border p-3 ${message.from_client ? '' : 'bg-muted'}`}>
+    <li
+      className={cn(
+        'max-w-[90%] min-w-0 rounded-xl border p-4 sm:max-w-[75%]',
+        message.from_client ? 'self-end' : 'self-start bg-muted',
+      )}
+    >
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge tone={message.from_client ? 'info' : 'neutral'}>
           {message.from_client ? 'Usted o su empresa' : 'Soporte'}
@@ -40,8 +53,25 @@ function MessageItem({ message }: { readonly message: PortalTicketMessage }): JS
         <span>{message.author}</span>
         <span>· {formatDateTime(message.created_at)}</span>
       </div>
-      <p className="mt-2 text-sm whitespace-pre-wrap">{message.body}</p>
+      <p className="mt-2 whitespace-pre-wrap wrap-anywhere">{message.body}</p>
     </li>
+  );
+}
+
+/** La franja pasa una vez cuando llega un mensaje: el que la persona acaba de enviar o uno del equipo. */
+function Messages(props: { readonly messages: readonly PortalTicketMessage[] }): JSX.Element {
+  return (
+    <ChangeMark value={props.messages.length}>
+      {props.messages.length === 0 ? (
+        <p className="text-muted-foreground">Aún no hay mensajes del equipo de soporte.</p>
+      ) : (
+        <ol className="flex flex-col gap-3" aria-label="Conversación">
+          {props.messages.map((message) => (
+            <MessageItem key={message.id} message={message} />
+          ))}
+        </ol>
+      )}
+    </ChangeMark>
   );
 }
 
@@ -91,13 +121,17 @@ function Reply({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element
 function TicketFacts({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element {
   return (
     <Card>
-      <CardContent className="flex flex-col gap-2 p-4">
-        <Fact label="Tipo">{TICKET_CATEGORIES[ticket.category]}</Fact>
-        <Fact label="Urgencia">{TICKET_PRIORITIES[ticket.priority]}</Fact>
-        {ticket.project === null ? null : <Fact label="Proyecto">{ticket.project}</Fact>}
-        <p className="text-sm whitespace-pre-wrap">{ticket.description}</p>
+      <CardContent className="flex flex-col gap-4 p-6">
+        <FactList
+          facts={[
+            { label: 'Tipo', value: TICKET_CATEGORIES[ticket.category] },
+            { label: 'Urgencia', value: TICKET_PRIORITIES[ticket.priority] },
+            ...(ticket.project === null ? [] : [{ label: 'Proyecto', value: ticket.project }]),
+          ]}
+        />
+        <p className="max-w-[90ch] whitespace-pre-wrap wrap-anywhere">{ticket.description}</p>
         {ticket.resolution === null ? null : (
-          <p className="rounded-xl bg-muted p-3 text-sm">Solución: {ticket.resolution}</p>
+          <p className="rounded-xl bg-muted p-4">Solución: {ticket.resolution}</p>
         )}
       </CardContent>
     </Card>
@@ -112,24 +146,22 @@ function TicketView({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.El
         description={ticket.code}
         status={<StatusBadge status={ticket.status} labels={TICKET_STATUSES} />}
       />
-      {ticket.status === 'waiting_customer' ? (
-        <Alert tone="warning">
-          <AlertDescription>Esta solicitud espera su respuesta.</AlertDescription>
-        </Alert>
-      ) : null}
+      <RecordState>
+        {ticket.status === 'waiting_customer' ? (
+          <Alert tone="warning">
+            <AlertDescription>Esta solicitud espera su respuesta.</AlertDescription>
+          </Alert>
+        ) : null}
+        <RecordPath
+          path={PATH}
+          labels={TICKET_STATUSES}
+          status={ticket.status}
+          countsAs={{ waiting_customer: 'in_progress' }}
+        />
+      </RecordState>
       <TicketFacts ticket={ticket} />
       <HighlightCard title="Conversación">
-        {ticket.messages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Aún no hay mensajes del equipo de soporte.
-          </p>
-        ) : (
-          <ol className="flex flex-col gap-3" aria-label="Conversación">
-            {ticket.messages.map((message) => (
-              <MessageItem key={message.id} message={message} />
-            ))}
-          </ol>
-        )}
+        <Messages messages={ticket.messages} />
         {ticket.can_reply ? <Reply ticket={ticket} /> : null}
       </HighlightCard>
     </>
@@ -153,7 +185,9 @@ export function PortalArticlePage({ id }: { readonly id: string }): JSX.Element 
         <>
           <PageHeader title={data.title} description={KB_CATEGORIES[data.category]} />
           <Card>
-            <CardContent className="p-4 text-sm whitespace-pre-wrap">{data.body}</CardContent>
+            <CardContent className="p-6">
+              <p className="max-w-[90ch] whitespace-pre-wrap wrap-anywhere">{data.body}</p>
+            </CardContent>
           </Card>
         </>
       )}

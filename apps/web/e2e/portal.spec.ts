@@ -145,6 +145,36 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`las pestañas de Soporte en modo ${theme}`, async ({ page }) => {
+    await useTheme(page, theme);
+    await mockSession(page, 'portal');
+    await mockApi(page, PORTAL_API);
+    await page.goto('/portal/soporte');
+    await page.getByRole('tab', { name: 'PQRSF' }).click();
+    await expect(page.getByText('No ha radicado PQRSF')).toBeVisible();
+    await page.getByRole('tab', { name: 'Ayuda' }).click();
+    await expect(page.getByLabel('Buscar en la ayuda')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Cómo descargar su factura/u })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await checkOnPhone(page);
+  });
+
+  test(`la solicitud dice en qué va y un usuario se abre en modo ${theme}`, async ({ page }) => {
+    await useTheme(page, theme);
+    await mockSession(page, 'portal');
+    await mockApi(page, PORTAL_API);
+    await page.goto(`/portal/soporte/${PORTAL_TICKET}`);
+    await expect(page.getByRole('img', { name: /^Paso 3 de 5/u })).toBeVisible();
+    await page.goto('/portal/usuarios');
+    await page.getByRole('button', { name: /Luis Cliente/u }).click();
+    await expect(page.getByRole('button', { name: 'Desactivar' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Proyectos que ve' })).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await checkOnPhone(page);
+  });
+}
+
 test('una factura se abre con sus datos y sus dos descargas, y cabe en un celular', async ({
   page,
 }) => {
@@ -166,6 +196,7 @@ test('el encabezado y las ventanas llevan el color de la sección', async ({ pag
   await expect(page.getByText('No abre el reporte mensual de ventas')).toBeVisible();
   await expect(page.locator('.arza-band')).toHaveCount(1);
   await expect(page.locator('.arza-band')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await page.getByRole('tab', { name: 'PQRSF' }).click();
   await page.getByRole('button', { name: 'Radicar PQRSF' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toHaveAttribute('data-module', 'portal-soporte');

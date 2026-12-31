@@ -37,6 +37,10 @@ afterEach(() => {
   push.mockReset();
 });
 
+async function openTab(name: string): Promise<void> {
+  await userEvent.click(await screen.findByRole('tab', { name }));
+}
+
 function show(ui: ReactNode): void {
   renderWithApi(<PortalScreen>{ui}</PortalScreen>);
 }
@@ -67,6 +71,8 @@ describe('pedir soporte', () => {
     show(<PortalSupportPage />);
     expect(await screen.findByText('Sin solicitudes de soporte')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Pedir soporte' })).toBeNull();
+    await openTab('PQRSF');
+    expect(await screen.findByText('No ha radicado PQRSF')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Radicar PQRSF' })).toBeNull();
   });
 });
@@ -78,7 +84,13 @@ describe('PQRSF', () => {
         json({ id: TICKET_ID, code: 'PQRSF-2026-0007', due_on: '2026-11-28' }, 201),
     });
     show(<PortalSupportPage />);
+    await openTab('PQRSF');
     expect(await screen.findByText('No ha radicado PQRSF')).toBeVisible();
+    expect(
+      screen.getByRole('heading', {
+        name: 'Peticiones, quejas, reclamos, sugerencias y felicitaciones',
+      }),
+    ).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Radicar PQRSF' }));
     const dialog = await screen.findByRole('dialog');
     await userEvent.selectOptions(within(dialog).getByLabelText('Tipo'), 'complaint');
@@ -116,12 +128,22 @@ describe('PQRSF respondida y ayuda', () => {
         }),
     });
     show(<PortalSupportPage />);
+    await openTab('PQRSF');
     await openRow('Cobro repetido');
     expect(screen.getByText('Ya devolvimos el valor.')).toBeVisible();
+    await openTab('Ayuda');
     await userEvent.type(screen.getByLabelText('Buscar en la ayuda'), 'factura');
     await vi.waitFor(() => {
       expect(sent.some((r) => r.search === '?q=factura')).toBe(true);
     });
+    expect(await screen.findByRole('list', { name: 'Artículos de ayuda' })).toBeVisible();
+    // Cambiar de pestaña no repite consultas ni borra la búsqueda.
+    const asked = sent.length;
+    await openTab('Solicitudes');
+    expect(screen.getByText('No abre el reporte')).toBeVisible();
+    await openTab('Ayuda');
+    expect(screen.getByLabelText('Buscar en la ayuda')).toHaveValue('factura');
+    expect(sent).toHaveLength(asked);
   });
 });
 
@@ -142,7 +164,45 @@ describe('una solicitud', () => {
       expect(reply?.body).toEqual({ body: 'Desde el celular.' });
     });
   });
+});
 
+describe('una solicitud: camino y conversación', () => {
+  it('muestra en qué va, a cada quien de su lado, y señala el mensaje nuevo', async () => {
+    let detail = ticketDetail();
+    servePortal(CLIENT_ADMIN, {
+      [`GET /v1/portal/tickets/${TICKET_ID}`]: () => json(detail),
+      [`POST /v1/portal/tickets/${TICKET_ID}/messages`]: () => {
+        const mine = {
+          id: ARTICLE_ID,
+          author: 'Ana Cliente',
+          from_client: true,
+          body: 'Desde el celular.',
+          created_at: '2026-11-07T16:30:00.000Z',
+        };
+        detail = ticketDetail({ status: 'in_progress', messages: [...detail.messages, mine] });
+        return json({ id: ARTICLE_ID }, 201);
+      },
+    });
+    show(<PortalTicketPage id={TICKET_ID} />);
+    expect(
+      await screen.findByRole('img', { name: 'Paso 3 de 5: En espera del cliente' }),
+    ).toBeVisible();
+    const talk = screen.getByRole('list', { name: 'Conversación' });
+    expect(talk.parentElement?.querySelector('.arza-change-mark')).toBeNull();
+    await userEvent.type(screen.getByLabelText('Su respuesta'), 'Desde el celular.');
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar respuesta' }));
+    const mine = (await screen.findByText('Usted o su empresa')).closest('li');
+    expect(mine).toHaveClass('self-end');
+    expect(screen.getByText('¿Desde qué navegador lo abre?').closest('li')).toHaveClass(
+      'self-start',
+    );
+    expect(talk.parentElement?.querySelector('.arza-change-mark')).not.toBeNull();
+    expect(screen.getByRole('img', { name: 'Paso 3 de 5: En curso' })).toBeVisible();
+    expect(screen.queryByText('Esta solicitud espera su respuesta.')).toBeNull();
+  });
+});
+
+describe('una solicitud cerrada y la ayuda', () => {
   it('una solicitud cerrada muestra la solución y no deja responder', async () => {
     servePortal(CLIENT_ADMIN, {
       [`GET /v1/portal/tickets/${TICKET_ID}`]: () =>
@@ -158,6 +218,7 @@ describe('una solicitud', () => {
     show(<PortalTicketPage id={TICKET_ID} />);
     expect(await screen.findByText(/Se reinició el servicio/u)).toBeVisible();
     expect(screen.getByText('Aún no hay mensajes del equipo de soporte.')).toBeVisible();
+    expect(screen.getByRole('img', { name: 'Paso 5 de 5: Cerrado' })).toBeVisible();
     expect(screen.queryByLabelText('Su respuesta')).toBeNull();
   });
 

@@ -15,7 +15,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { HrRows, type HrRow } from '../hr/hr-block';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import {
   ChoiceFields,
@@ -203,7 +203,7 @@ function UserActions({ user }: { readonly user: PortalUser }): JSX.Element {
   return (
     <div className="flex flex-col gap-2">
       {change.error === null ? null : <FormError error={change.error} />}
-      <div className="flex flex-wrap gap-2">
+      <RowActions>
         {active ? (
           <Button
             type="button"
@@ -228,7 +228,7 @@ function UserActions({ user }: { readonly user: PortalUser }): JSX.Element {
         >
           {active ? 'Desactivar' : 'Activar'}
         </Button>
-      </div>
+      </RowActions>
       {change.dialog}
     </div>
   );

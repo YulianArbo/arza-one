@@ -7,11 +7,13 @@ import {
   privacyRightSchema,
   type PrivacyRequestReceipt,
 } from '@arza/contracts';
-import { Alert, AlertDescription, HighlightCard, SelectField } from '@arza/ui';
+import { Alert, AlertDescription, Badge, HighlightCard, SelectField } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { HrRows } from '../hr/hr-block';
+import { REQUEST_STATUS_TONES } from '../privacy/request-labels';
 import { RequestNoticeText, useRequestNotice } from '../privacy/request-notice';
 import { useFileMyPrivacyRequest, useMyPrivacyRequests } from '../privacy/request-queries';
 import { DialogForm, Fields, useDialogForm, type FieldSpec } from '../projects/form-bits';
@@ -98,23 +100,27 @@ function MyRequests(): JSX.Element {
   const mine = useMyPrivacyRequests();
   return (
     <QueryState query={mine} loadingLabel="Cargando sus solicitudes">
-      {(page) =>
-        page.data.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Todavía no ha presentado solicitudes.</p>
-        ) : (
-          <ul className="flex flex-col gap-2 text-sm" aria-label="Sus solicitudes">
-            {page.data.map((item) => (
-              <li key={item.id}>
-                <strong>{item.code}</strong> · {PRIVACY_RIGHTS[item.right]} ·{' '}
+      {(page) => (
+        <HrRows
+          label="Sus solicitudes"
+          items={page.data}
+          empty="Todavía no ha presentado solicitudes."
+          keyOf={(item) => item.id}
+          rowOf={(item) => ({
+            code: item.code,
+            title: PRIVACY_RIGHTS[item.right],
+            detail:
+              item.due_on === null
+                ? null
+                : `Responderemos a más tardar el ${formatDate(item.due_on)}`,
+            status: (
+              <Badge tone={REQUEST_STATUS_TONES[item.status]}>
                 {PRIVACY_REQUEST_STATUSES[item.status]}
-                {item.due_on === null
-                  ? ''
-                  : ` · responderemos a más tardar el ${formatDate(item.due_on)}`}
-              </li>
-            ))}
-          </ul>
-        )
-      }
+              </Badge>
+            ),
+          })}
+        />
+      )}
     </QueryState>
   );
 }
@@ -123,7 +129,7 @@ export function PortalPrivacyRequests(): JSX.Element {
   const [receipt, setReceipt] = useState<PrivacyRequestReceipt | null>(null);
   return (
     <HighlightCard title="Sus derechos sobre sus datos">
-      <p className="text-sm text-muted-foreground">
+      <p className="max-w-[90ch] text-sm text-muted-foreground">
         Pida conocer, corregir o suprimir sus datos personales, o revoque su autorización. Las
         consultas se responden en máximo 10 días hábiles y los reclamos en máximo 15.
       </p>
