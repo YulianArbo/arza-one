@@ -9,10 +9,12 @@ import {
   draftMaterial,
   ensureProgram,
   materialBody,
+  planItem,
   programBody,
   publishedMaterial,
   record,
   start,
+  toLastMonth,
 } from '../../sst/support/break-fixture.js';
 import {
   at,
@@ -90,6 +92,16 @@ export const SST_BREAK_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
     const { id } = breakOf(await record(s, f.worker, RECORD));
     const body = { reason: 'Registro de prueba' };
     return { test: at(s, `/v1/sst/breaks/${id}/actions/void`, f.sst, 1, body) };
+  },
+  'POST /v1/sst/breaks/actions/attach-evidence': async (s) => {
+    const f = await staffWithProgram(s, 'auditoria-evidencia');
+    const { id } = breakOf(await record(s, f.worker, RECORD));
+    const body = {
+      period: await toLastMonth(s, id),
+      done_on: today(s),
+      work_plan_item_id: await planItem(s, f),
+    };
+    return { test: at(s, '/v1/sst/breaks/actions/attach-evidence', f.sst, 1, body) };
   },
   'POST /v1/sst/breaks/programs': async (s) => {
     const f = await sstFixture(s, 'auditoria-programa');

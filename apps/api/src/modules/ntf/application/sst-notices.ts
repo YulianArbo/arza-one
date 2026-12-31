@@ -85,10 +85,20 @@ const onComplaint: Handler = (_tx, event) => {
   );
 };
 
+const onBreak =
+  (kind: 'sst_break_reminder' | 'sst_break_routine'): Handler =>
+  (_tx, event) => {
+    const { recipients } = recipientsSchema.parse(event.payload);
+    const link = '/app/perfil/pausas-activas';
+    return Promise.resolve(toEach(recipients, event.actorId, { kind, values: {}, link }));
+  };
+
 export const SST_HANDLERS: Readonly<Record<string, Handler>> = {
   'sst.report.received': onReport,
   'sst.arl.due': onArlDue,
   'sst.exam.due': onExamDue,
   'sst.task.assigned': onTask,
   'sst.complaint.received': onComplaint,
+  'sst.break.reminder': onBreak('sst_break_reminder'),
+  'sst.break.assigned': onBreak('sst_break_routine'),
 };

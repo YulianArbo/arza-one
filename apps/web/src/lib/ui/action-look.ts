@@ -74,13 +74,13 @@ const VERBS: readonly Entry[] = [
   ['subir cargar adjuntar reemplazar elegir importar escoger', Upload, 'up'],
   ['aprobar aceptar', Check, 'draw', 'approve'],
   [
-    'confirmar confirmo validar verificar marcar certificar autorizar calificar resolver completar leí listo usar contener liberar legalizar decidir clasificar reclasificar dar la sí copiados',
+    'confirmar confirmo validar verificar marcar certificar autorizar calificar resolver completar leí listo usar contener liberar legalizar decidir clasificar reclasificar dar la ya sí copiados',
     Check,
     'draw',
   ],
   ['firmar', PenLine, 'draw'],
   [
-    'iniciar empezar reanudar tomar activar avanzar pasar continuar reactivar desbloquear',
+    'hacer iniciar empezar reanudar tomar activar avanzar pasar continuar reactivar desbloquear',
     Play,
     'go',
   ],
@@ -138,6 +138,7 @@ const TEXTS: readonly Entry[] = [
   ['Suspender la empresa', Pause, 'drop', 'reject'],
   ['Suspender', Pause, 'drop', 'reject'],
   ['Pausar', Pause, 'drop'],
+  ['Terminar pausa', Check, 'draw'],
   ['Vincular colaborador', Check, 'draw'],
   ['Agendar', CalendarPlus, 'draw'],
   ['Según el sistema', Monitor, 'drop'],

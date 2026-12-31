@@ -154,6 +154,27 @@ describe('preferencias', () => {
   });
 });
 
+describe('avisos que se apagan en la plataforma (B53)', () => {
+  it('el recordatorio de pausa se apaga en la plataforma y nunca va por correo', async () => {
+    const person = await scenario.people('sin-recordatorio', ['COLABORADOR']);
+    const items = [
+      { kind: 'sst_break_reminder', email: true, in_app: false },
+      // Los demás avisos no se pueden apagar en la plataforma: se ignora.
+      { kind: 'task_assigned', email: true, in_app: false },
+    ];
+    const saved = await scenario.put('/v1/me/notification-preferences', person.session, { items });
+    expect(saved.status, saved.text).toBe(200);
+    const prefs = notificationPreferencesSchema.parse(saved.body).items;
+    expect(prefs.find(({ kind }) => kind === 'sst_break_reminder')).toMatchObject({
+      email: false,
+      in_app: false,
+    });
+    expect(prefs.find(({ kind }) => kind === 'task_assigned')).not.toHaveProperty('in_app');
+    await assignTo(person, PAST_WORKDAY);
+    expect(await scenario.notifications(person)).toHaveLength(1);
+  });
+});
+
 describe('aislamiento y permiso', () => {
   it('nadie ve ni marca los avisos de otra persona, tampoco de otra empresa', async () => {
     const owner = await scenario.people('dueno-aviso', ['COLABORADOR']);

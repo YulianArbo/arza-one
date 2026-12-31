@@ -164,3 +164,28 @@ describe('preferencias de aviso', () => {
     expect(JSON.stringify(put?.body)).toContain('{"kind":"task_assigned","email":false}');
   });
 });
+
+it('el recordatorio de pausas se apaga en la plataforma y no se ofrece por correo (B53)', async () => {
+  const reminder = {
+    kind: 'sst_break_reminder',
+    label: 'Es hora de su pausa activa',
+    email: false,
+    in_app: true,
+    urgent: false,
+  };
+  const sent = serve({
+    'GET /v1/me/notification-preferences': () => json({ items: [...PREFERENCES.items, reminder] }),
+  });
+  renderWithApi(
+    <Screen>
+      <NotificationPreferencesPanel />
+    </Screen>,
+  );
+  // Una sola casilla: la de la plataforma.
+  await userEvent.click(await screen.findByRole('checkbox', { name: reminder.label }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar preferencias' }));
+  const put = sent.find((request) => request.method === 'PUT');
+  expect(JSON.stringify(put?.body)).toContain(
+    '{"kind":"sst_break_reminder","email":false,"in_app":false}',
+  );
+});

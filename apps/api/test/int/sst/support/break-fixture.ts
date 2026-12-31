@@ -5,6 +5,7 @@ import { v7 as uuidv7 } from 'uuid';
 import {
   addDays,
   bogotaStartOf,
+  fromCalendarDate,
   isBusinessDay,
   seedCore,
   workCalendarBetween,
@@ -118,4 +119,32 @@ export function act(
 export function breakOf(response: request.Response): OwnBreak {
   if (response.status >= 300) throw new Error(response.text);
   return ownBreakSchema.parse(response.body);
+}
+
+/** Lleva una pausa ya registrada al mes anterior; devuelve ese mes, «AAAA-MM». */
+export async function toLastMonth(s: AccessScenario, breakId: string): Promise<string> {
+  const day = addDays(`${today(s).slice(0, 7)}-01`, -1);
+  const startedAt = new Date(`${day}T15:00:00Z`);
+  await s.inTenant((tx) =>
+    tx.sstBreak.update({
+      where: { id: breakId },
+      data: {
+        onDate: fromCalendarDate(day),
+        startedAt,
+        finishedAt: new Date(startedAt.getTime() + 5 * MINUTE),
+      },
+    }),
+  );
+  return day.slice(0, 7);
+}
+
+export async function planItem(s: AccessScenario, f: SstStaff): Promise<string> {
+  const date = today(s);
+  const body = {
+    year: Number(date.slice(0, 4)),
+    activity: 'Pausas activas del mes',
+    responsible_id: f.sst.id,
+    due_on: date,
+  };
+  return created(await s.post('/v1/sst/work-plan', f.sst.session, body));
 }

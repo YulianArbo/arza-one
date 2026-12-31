@@ -21,6 +21,8 @@ export interface SstPerson extends HrRef {
 }
 
 export interface SstRosterEntry extends SstPerson {
+  /** Su cuenta, para avisarle; null si no tiene. */
+  readonly userId: string | null;
   readonly hiredOn: string;
   /** Último día laborado; null si sigue vinculado. */
   readonly leftOn: string | null;
@@ -69,11 +71,12 @@ export async function sstRosterBetween(
       hireDate: { lte: fromCalendarDate(to) },
       OR: [{ terminationDate: null }, { terminationDate: { gte: fromCalendarDate(from) } }],
     },
-    select: { id: true, partyId: true, hireDate: true, terminationDate: true },
+    select: { id: true, partyId: true, userId: true, hireDate: true, terminationDate: true },
   });
   return (await peopleOf(tx, rows))
     .map(({ row, person }) => ({
       ...person,
+      userId: row.userId,
       hiredOn: toCalendarDate(row.hireDate),
       leftOn: row.terminationDate === null ? null : toCalendarDate(row.terminationDate),
     }))

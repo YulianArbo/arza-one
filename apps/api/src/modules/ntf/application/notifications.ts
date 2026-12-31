@@ -1,8 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
 import {
+  IN_APP_OPTIONAL_KINDS,
   NOTIFICATION_KIND_KEYS,
   NOTIFICATION_KINDS,
   notificationKindSchema,
+  PLATFORM_ONLY_KINDS,
   type Notification as NotificationView,
   type NotificationKind,
   type NotificationListResponse,
@@ -39,30 +41,54 @@ function notificationView(row: Notification): NotificationView {
   };
 }
 
-/** Tipos de aviso en los que la persona apagó el correo. */
-export async function emailDisabledKinds(
+type Channel = 'email' | 'in_app';
+
+/** Los avisos «persona:tipo» que cada quien apagó en ese canal. */
+export async function disabledKinds(
   tx: TenantTransaction,
   userIds: readonly string[],
+  channel: Channel,
 ): Promise<Set<string>> {
   const rows = await tx.notificationPreference.findMany({
-    where: { userId: { in: [...userIds] }, channel: 'email', enabled: false, deletedAt: null },
+    where: { userId: { in: [...userIds] }, channel, enabled: false, deletedAt: null },
     select: { userId: true, eventKey: true },
   });
   return new Set(rows.map((row) => `${row.userId}:${row.eventKey}`));
 }
 
-async function saveEmailPreference(
+interface PreferenceChange {
+  readonly kind: NotificationKind;
+  readonly channel: Channel;
+  readonly enabled: boolean;
+}
+
+/** Lo que cambia frente a lo guardado. Se ignora lo que ese aviso no permite elegir. */
+function changesOf(
+  before: NotificationPreferences,
+  input: UpdateNotificationPreferencesRequest,
+): PreferenceChange[] {
+  const current = new Map(before.items.map((item) => [item.kind, item]));
+  return input.items.flatMap(({ kind, email, in_app: inApp }): PreferenceChange[] => {
+    const saved = current.get(kind);
+    if (saved === undefined) return [];
+    const byEmail = email !== saved.email && !PLATFORM_ONLY_KINDS.includes(kind);
+    const inPlatform = inApp !== undefined && saved.in_app !== undefined && inApp !== saved.in_app;
+    return [
+      ...(byEmail ? [{ kind, channel: 'email' as const, enabled: email }] : []),
+      ...(inPlatform ? [{ kind, channel: 'in_app' as const, enabled: inApp }] : []),
+    ];
+  });
+}
+
+async function savePreference(
   tx: TenantTransaction,
-  principal: Principal,
-  item: { readonly kind: NotificationKind; readonly email: boolean },
+  { tenantId, userId }: Principal,
+  { kind, channel, enabled }: PreferenceChange,
 ): Promise<void> {
-  const { tenantId, userId } = principal;
   await tx.notificationPreference.upsert({
-    where: {
-      tenantId_userId_eventKey_channel: { tenantId, userId, eventKey: item.kind, channel: 'email' },
-    },
-    create: { tenantId, userId, eventKey: item.kind, enabled: item.email },
-    update: { enabled: item.email },
+    where: { tenantId_userId_eventKey_channel: { tenantId, userId, eventKey: kind, channel } },
+    create: { tenantId, userId, eventKey: kind, channel, enabled },
+    update: { enabled },
   });
 }
 
@@ -147,11 +173,13 @@ export class NotificationsUseCase {
     const now = this.clock.now();
     return this.database.withTenant(principal, async (tx) => {
       const before = await this.preferencesIn(tx, principal.userId);
-      const changed = input.items.filter((item) =>
-        before.items.some((pref) => pref.kind === item.kind && pref.email !== item.email),
-      );
+      const changed = changesOf(before, input);
       if (changed.length === 0) return before;
-      for (const item of changed) await saveEmailPreference(tx, principal, item);
+      for (const change of changed) await savePreference(tx, principal, change);
+      const audited: Partial<Record<NotificationKind, Partial<Record<Channel, boolean>>>> = {};
+      for (const { kind, channel, enabled } of changed) {
+        audited[kind] = { ...audited[kind], [channel]: enabled };
+      }
       await auditNtf(
         tx,
         { ...principal, meta, at: now },
@@ -159,7 +187,7 @@ export class NotificationsUseCase {
           action: 'ntf.preference.update',
           entityType: 'ntf_preference',
           entityId: principal.userId,
-          changes: Object.fromEntries(changed.map((item) => [item.kind, { email: item.email }])),
+          changes: audited,
         },
       );
       return this.preferencesIn(tx, principal.userId);
@@ -171,18 +199,22 @@ export class NotificationsUseCase {
     tx: TenantTransaction,
     userId: string,
   ): Promise<NotificationPreferences> {
-    const [templates, disabled] = await Promise.all([
+    const [templates, emailOff, inAppOff] = await Promise.all([
       currentTemplates(tx),
-      emailDisabledKinds(tx, [userId]),
+      disabledKinds(tx, [userId], 'email'),
+      disabledKinds(tx, [userId], 'in_app'),
     ]);
     return {
       items: NOTIFICATION_KIND_KEYS.map((kind) => {
         const urgent = templates.get(kind)?.urgent ?? false;
+        const key = `${userId}:${kind}`;
+        const byEmail = !PLATFORM_ONLY_KINDS.includes(kind) && (urgent || !emailOff.has(key));
         return {
           kind,
           label: NOTIFICATION_KINDS[kind].label,
-          email: urgent || !disabled.has(`${userId}:${kind}`),
+          email: byEmail,
           urgent,
+          ...(IN_APP_OPTIONAL_KINDS.includes(kind) && { in_app: !inAppOff.has(key) }),
         };
       }),
     };
