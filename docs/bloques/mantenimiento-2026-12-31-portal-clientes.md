@@ -1,6 +1,6 @@
 # Portal de clientes con el diseño de la plataforma empresarial
 
-**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. Las cuatro etapas están construidas en `feat/portal-clientes-c1` (solicitud 199), `-c2` (200), `-c3` (201) y `-c4` (202). Cada rama sale de la anterior y todas están en borrador, a la espera del visto bueno. C1, C2 y C3, con las verificaciones de GitHub en verde.
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. Las cuatro etapas están construidas en `feat/portal-clientes-c1` (solicitud 199), `-c2` (200), `-c3` (201) y `-c4` (202). El propietario aprobó las cuatro y se fusionaron en orden en `main` el 31/12/2026 (`bf3e6e5e`). No se han desplegado. Las cuatro, con las verificaciones de GitHub en verde.
 
 **Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
 
@@ -311,6 +311,5 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 
 **Pendiente del propietario:**
 
-1. Dar el visto bueno y fusionar en orden: C1, C2, C3 y C4.
-2. Probar en un celular real, sobre todo firmar desde el portal y volver.
-3. Desplegar cuando lo decida; nada de esto se publicó.
+1. Probar en un celular real, sobre todo firmar desde el portal y volver.
+2. Desplegar cuando lo decida; nada de esto se publicó.

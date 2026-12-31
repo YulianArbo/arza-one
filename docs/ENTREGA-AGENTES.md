@@ -1,6 +1,6 @@
 # Entrega entre agentes — ARZA ONE
 
-**Portal de clientes con el diseño de la plataforma, cuatro etapas, 31/12/2026 (Claude Code).** Ramas `feat/portal-clientes-c1`, `-c2`, `-c3` y `-c4` (cada una sale de la anterior), solicitudes en borrador: se fusionan en orden, con el visto bueno del propietario. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
+**Portal de clientes con el diseño de la plataforma, cuatro etapas, 31/12/2026 (Claude Code).** Ramas `feat/portal-clientes-c1`, `-c2`, `-c3` y `-c4` (cada una sale de la anterior), solicitudes 199 a 202, fusionadas en orden en `main` (`bf3e6e5e`). Sin desplegar. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
 
 1. `ShellFrame`, `SidebarFrame`, `MobileMenu`, `MenuLink` y `CrumbTrail` (`components/app-shell`) son el marco común; la plataforma y el portal les pasan su propia lista. Un cambio en ellos se ve en los dos.
 2. El color de cada sección sale de la dirección: `portalSectionAt` y `portalModule` en `features/portal/portal-sections.ts`. Sin aceptar los términos se usa `portal-inicio`.
@@ -11,6 +11,7 @@
 7. `portal-requests.test.tsx` fija qué pide a la API cada pantalla. En Soporte las consultas viven en `SupportTabs`, no en cada pestaña, para no repetirlas.
 8. Las páginas del correo (`app/(client)`) usan `PageHeader` con el azul de `enlaces`. Solo `acceso` conserva el encabezado sencillo. El `overflow-x-clip` de su `main` evita que la franja inclinada desborde en celular.
 9. «Volver al portal» en la firma depende de `document.referrer`: no cambie `Referrer-Policy` sin revisarlo.
+10. `pdf-seal.test.ts` fallaba al azar, 1 de cada 256 veces: la ayuda `checkPdfSeal` quitaba ceros que eran de la firma. Ahora lee el largo que declara la firma (`withoutPadding`). El sello del producto no cambió.
 
 **Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso: allí `EmailField` y `CurrentPasswordField` recogen lo que ya tengan con `useEarlyText`. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
 
