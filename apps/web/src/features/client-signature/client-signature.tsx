@@ -8,8 +8,10 @@ import {
 } from '@arza/contracts';
 import { Alert, AlertDescription, Badge, Button, Card, CardContent, LoadingState } from '@arza/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
+import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -46,20 +48,18 @@ function useSignature(token: string) {
 function Header({ signature }: { readonly signature: PublicSignature }): JSX.Element {
   const { document, signer, company } = signature;
   return (
-    <header className="flex flex-col gap-1">
-      <p className="text-sm text-muted-foreground">
-        {company.name} · NIT {company.tax_id}
-      </p>
-      <h1 className="text-2xl font-semibold">
-        {document.kind} {document.code}
-      </h1>
-      <p className="text-sm">{document.title}</p>
-      <div>
-        <Badge tone={STATE_TONES[signature.state]}>
-          {PUBLIC_SIGNATURE_STATES[signature.state]}
-        </Badge>
-      </div>
-      <Card className="mt-3">
+    <>
+      <PageHeader
+        title={`${document.kind} ${document.code}`}
+        description={document.title}
+        eyebrow={`${company.name} · NIT ${company.tax_id}`}
+        status={
+          <Badge tone={STATE_TONES[signature.state]}>
+            {PUBLIC_SIGNATURE_STATES[signature.state]}
+          </Badge>
+        }
+      />
+      <Card>
         <CardContent className="grid gap-1 pt-4 text-sm sm:grid-cols-2">
           <span>
             Firma: <strong>{signer.name}</strong>
@@ -73,7 +73,7 @@ function Header({ signature }: { readonly signature: PublicSignature }): JSX.Ele
           </span>
         </CardContent>
       </Card>
-    </header>
+    </>
   );
 }
 
@@ -123,6 +123,28 @@ function SignedCopy({ token }: { readonly token: string }): JSX.Element {
   );
 }
 
+const ANSWERED: ReadonlySet<PublicSignatureState> = new Set(['signed', 'completed', 'rejected']);
+
+/**
+ * La página de firma también se abre desde el correo, sin sesión. Que la persona viene del portal lo
+ * dice la página anterior que informa el navegador; si la oculta, el botón no sale.
+ */
+function cameFromPortal(): boolean {
+  if (!URL.canParse(document.referrer)) return false;
+  const previous = new URL(document.referrer);
+  return previous.origin === window.location.origin && /^\/portal(\/|$)/u.test(previous.pathname);
+}
+
+function BackToPortal(): JSX.Element | null {
+  const [fromPortal] = useState(cameFromPortal);
+  if (!fromPortal) return null;
+  return (
+    <Button asChild variant="outline" className="self-start">
+      <Link href="/portal">Volver al portal</Link>
+    </Button>
+  );
+}
+
 function SignatureView(props: {
   readonly signature: PublicSignature;
   readonly token: string;
@@ -131,7 +153,7 @@ function SignatureView(props: {
   const [ticket, setTicket] = useState<string | null>(null);
   const pending = signature.state === 'pending';
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-4">
+    <div className="flex w-full max-w-4xl flex-col gap-6">
       <Header signature={signature} />
       <Alert tone={pending || signature.state === 'completed' ? 'info' : 'warning'}>
         <AlertDescription>{stateMessage(signature)}</AlertDescription>
@@ -153,6 +175,7 @@ function SignatureView(props: {
       {signature.state === 'completed' && signature.signed_copy ? (
         <SignedCopy token={token} />
       ) : null}
+      {ANSWERED.has(signature.state) ? <BackToPortal /> : null}
     </div>
   );
 }

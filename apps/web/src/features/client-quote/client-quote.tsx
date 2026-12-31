@@ -23,6 +23,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
@@ -206,19 +207,12 @@ function RejectForm({ token }: { readonly token: string }): JSX.Element {
 
 function QuoteHeader({ quote }: { readonly quote: PublicQuote }): JSX.Element {
   return (
-    <header className="flex flex-col gap-1">
-      <p className="text-sm text-muted-foreground">
-        {quote.company.name}
-        {quote.company.tax_id === null ? '' : ` · NIT ${quote.company.tax_id}`}
-      </p>
-      <h1 className="text-2xl font-semibold">
-        Cotización {quote.code} · versión {quote.version_number}
-      </h1>
-      <p className="text-sm">Para {quote.party_name}</p>
-      <div>
-        <Badge tone={STATE_TONES[quote.state]}>{PUBLIC_QUOTE_STATES[quote.state]}</Badge>
-      </div>
-    </header>
+    <PageHeader
+      title={`Cotización ${quote.code} · versión ${String(quote.version_number)}`}
+      description={`Para ${quote.party_name}`}
+      eyebrow={`${quote.company.name}${quote.company.tax_id === null ? '' : ` · NIT ${quote.company.tax_id}`}`}
+      status={<Badge tone={STATE_TONES[quote.state]}>{PUBLIC_QUOTE_STATES[quote.state]}</Badge>}
+    />
   );
 }
 
@@ -243,7 +237,7 @@ function AnswerCard({ token }: { readonly token: string }): JSX.Element {
 function QuoteView(props: { readonly quote: PublicQuote; readonly token: string }): JSX.Element {
   const { quote, token } = props;
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-4">
+    <div className="flex w-full max-w-4xl flex-col gap-6">
       <QuoteHeader quote={quote} />
       <Alert tone={quote.state === 'open' ? 'info' : 'warning'}>
         <AlertDescription>{stateMessage(quote)}</AlertDescription>

@@ -124,7 +124,7 @@
   --module: var(--module-brick);
 }
 
-/* Los enlaces para clientes conservan el azul de la marca. */
+/* Los enlaces para clientes usan el azul de la marca. */
 [data-module='enlaces'] {
   --module: var(--brand-primary);
   --module-stripe: var(--brand-navy);

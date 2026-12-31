@@ -20,6 +20,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -132,5 +133,44 @@ describe('la página de firma: estados', () => {
       const copy = sent.find((request) => request.path.endsWith('/document'));
       expect(copy?.body).toEqual({ token: TOKEN, document: 'signed', disposition: 'attachment' });
     });
+  });
+});
+
+describe('la página de firma: volver al portal', () => {
+  function arriveFrom(referrer: string): void {
+    vi.spyOn(document, 'referrer', 'get').mockReturnValue(referrer);
+  }
+
+  it.each(['signed', 'completed', 'rejected'])(
+    'desde el portal, con estado %s, ofrece volver',
+    async (state) => {
+      arriveFrom(`${window.location.origin}/portal/por-aprobar`);
+      serve(publicSignature({ state }));
+      renderWithApi(<ClientSignature />);
+      expect(await screen.findByRole('link', { name: 'Volver al portal' })).toHaveAttribute(
+        'href',
+        '/portal',
+      );
+    },
+  );
+
+  it.each([
+    ['correo o página oculta', ''],
+    ['otro sitio', 'https://otro.test/portal/firmas'],
+    ['otra página del sitio', `${window.location.origin}/portales`],
+  ])('no lo ofrece si llega desde %s', async (_name, referrer) => {
+    arriveFrom(referrer);
+    serve(publicSignature({ state: 'signed' }));
+    renderWithApi(<ClientSignature />);
+    expect(await screen.findByText(/Usted firmó el/u)).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Volver al portal' })).toBeNull();
+  });
+
+  it('no lo ofrece mientras falta firmar', async () => {
+    arriveFrom(`${window.location.origin}/portal`);
+    serve();
+    renderWithApi(<ClientSignature />);
+    expect(await screen.findByRole('button', { name: 'Enviarme el código' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'Volver al portal' })).toBeNull();
   });
 });

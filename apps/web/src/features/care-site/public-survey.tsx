@@ -1,19 +1,11 @@
 'use client';
 
 import { publicSurveySchema, type PublicSurvey } from '@arza/contracts';
-import {
-  Alert,
-  AlertDescription,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  LoadingState,
-  TextareaField,
-} from '@arza/ui';
+import { Alert, AlertDescription, Card, CardContent, LoadingState, TextareaField } from '@arza/ui';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { PageHeader } from '../../components/app-shell/page-header';
 import { FormSummary } from '../../components/form-summary';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
@@ -210,22 +202,24 @@ function SurveyView(props: { readonly token: string }): JSX.Element {
   if (survey.isError) return <FormError error={survey.error} />;
   const data = survey.data;
   return (
-    <Card className="w-full max-w-2xl">
-      <CardHeader>
-        <p className="text-sm text-muted-foreground">{data.company}</p>
-        <CardTitle>¿Cómo le fue con su solicitud {data.ticket_code}?</CardTitle>
-        <p className="text-sm">{data.ticket_subject}</p>
-      </CardHeader>
-      <CardContent>
-        {data.state === 'open' ? (
-          <AnswerForm survey={data} token={props.token} />
-        ) : (
-          <Alert tone="info">
-            <AlertDescription>{CLOSED[data.state]}</AlertDescription>
-          </Alert>
-        )}
-      </CardContent>
-    </Card>
+    <div className="flex w-full max-w-4xl flex-col gap-6">
+      <PageHeader
+        title={`¿Cómo le fue con su solicitud ${data.ticket_code}?`}
+        description={data.ticket_subject}
+        eyebrow={data.company}
+      />
+      <Card>
+        <CardContent className="pt-6">
+          {data.state === 'open' ? (
+            <AnswerForm survey={data} token={props.token} />
+          ) : (
+            <Alert tone="info">
+              <AlertDescription>{CLOSED[data.state]}</AlertDescription>
+            </Alert>
+          )}
+        </CardContent>
+      </Card>
+    </div>
   );
 }
 

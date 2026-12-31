@@ -22,7 +22,11 @@ export default function ClientLayout({ children }: { children: ReactNode }): JSX
         </Link>
         <ThemeMenu />
       </header>
-      <main id="contenido" className="flex flex-1 justify-center px-4 py-8 sm:px-8">
+      {/* El recorte deja que el encabezado de color llegue a los bordes sin crear desborde. */}
+      <main
+        id="contenido"
+        className="arza-main flex flex-1 justify-center overflow-x-clip px-(--page-x) pt-(--page-top) pb-8"
+      >
         {children}
       </main>
       <footer className="flex justify-between gap-3 px-4 py-4 text-xs text-muted-foreground sm:px-8">

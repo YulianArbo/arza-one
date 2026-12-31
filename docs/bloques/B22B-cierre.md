@@ -1,5 +1,7 @@
 # Cierre del bloque B22B — Nueva jerarquía visual
 
+> **Nota, 31/12/2026.** El portal de clientes y las páginas que el cliente abre desde un correo cambiaron de apariencia después: menú lateral, un color por sección y encabezado de color. Reemplaza lo que este cierre dice de esas pantallas. Manda `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`.
+
 - Estado: **Terminado**. Las 24 entregas están unidas a `main` (PR #57 y #59 a #82).
 - Plan aprobado por el propietario el 18/11/2026 (`B22B-guia.md`, `B22B-validacion.md`), con los
   ajustes que pidió durante la construcción (ver «Decisiones»).

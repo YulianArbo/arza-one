@@ -175,6 +175,32 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
+test('desactivar a una persona pide confirmación', async ({ page }) => {
+  await mockSession(page, 'portal');
+  await mockApi(page, PORTAL_API);
+  await page.goto('/portal/usuarios');
+  await page.getByRole('button', { name: /Luis Cliente/u }).click();
+  await page.getByRole('button', { name: 'Desactivar' }).click();
+  const dialog = page.getByRole('alertdialog', { name: 'Desactivar a Luis Cliente' });
+  await expect(dialog.getByRole('button', { name: 'Sí, desactivar' })).toBeVisible();
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(dialog.getByRole('button', { name: 'Sí, desactivar' })).toBeInViewport({ ratio: 1 });
+  expect(await accessibilityViolations(page)).toEqual([]);
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('del entregable se llega a «Por aprobar»', async ({ page }) => {
+  await mockSession(page, 'portal');
+  await mockApi(page, PORTAL_API);
+  await page.goto(`/portal/proyectos/${PORTAL_PROJECT}`);
+  await page.getByRole('tab', { name: 'Entregables' }).click();
+  await page.getByRole('button', { name: /Módulo de facturas/u }).click();
+  await page.getByRole('link', { name: 'Abrir aprobaciones' }).click();
+  await expect(page).toHaveURL(/\/portal\/por-aprobar$/);
+});
+
 test('una factura se abre con sus datos y sus dos descargas, y cabe en un celular', async ({
   page,
 }) => {

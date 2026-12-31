@@ -7,19 +7,22 @@ import type {
   ProjectStatus,
 } from '@arza/contracts';
 import {
+  Button,
   HighlightCard,
   ProgressPath,
   ProgressStrips,
   SectionTabs,
   type StripState,
 } from '@arza/ui';
+import Link from 'next/link';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { RecordPath } from '../../components/record-parts';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import { HrRows, type HrRow } from '../hr/hr-block';
+import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
+import { usePermissions } from '../session/permissions';
 import {
   ACCEPTANCE_STATUSES,
   DELIVERABLE_STATUSES,
@@ -30,6 +33,7 @@ import {
   StatusBadge,
 } from './portal-bits';
 import { usePortalProject } from './portal-queries';
+import { PORTAL_PATHS } from './portal-sections';
 
 // Ficha de un proyecto en el portal (B30; 31/12/2026): en qué va, sus hitos y sus entregables con el
 // acta. Nunca horas, dinero ni notas del equipo.
@@ -90,6 +94,18 @@ function Milestones({ items }: { readonly items: readonly PortalMilestone[] }): 
   );
 }
 
+/** Lleva a «Por aprobar»: el entregable no trae cuál es su firma. */
+function OpenApprovals(): JSX.Element | null {
+  if (!usePermissions().can('portal.contract.read')) return null;
+  return (
+    <RowActions>
+      <Button asChild size="sm" variant="outline">
+        <Link href={PORTAL_PATHS.approvals}>Abrir aprobaciones</Link>
+      </Button>
+    </RowActions>
+  );
+}
+
 function deliverableRow({ milestone, acceptance, ...deliverable }: PortalDeliverable): HrRow {
   return {
     title: deliverable.name,
@@ -105,6 +121,7 @@ function deliverableRow({ milestone, acceptance, ...deliverable }: PortalDeliver
               {formatDate(acceptance.respond_by)}
             </Fact>
           )}
+          {acceptance?.status === 'in_signature' ? <OpenApprovals /> : null}
         </>
       ),
   };

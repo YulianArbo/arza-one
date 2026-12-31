@@ -5,6 +5,7 @@ import { Alert, AlertDescription, Button, Card, CardContent, LoadingState } from
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { JSX } from 'react';
 
+import { PageHeader } from '../../components/app-shell/page-header';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDayOf } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
@@ -47,13 +48,11 @@ function CertificateView(props: {
 }): JSX.Element {
   const { certificate } = props;
   return (
-    <div className="flex w-full max-w-xl flex-col gap-4">
-      <header className="flex flex-col gap-1">
-        <p className="text-sm text-muted-foreground">
-          {certificate.company.name} · NIT {certificate.company.tax_id}
-        </p>
-        <h1 className="text-2xl font-semibold">Certificado laboral {certificate.code}</h1>
-      </header>
+    <div className="flex w-full max-w-4xl flex-col gap-6">
+      <PageHeader
+        title={`Certificado laboral ${certificate.code}`}
+        eyebrow={`${certificate.company.name} · NIT ${certificate.company.tax_id}`}
+      />
       <Card>
         <CardContent className="flex flex-col gap-3 pt-4 text-sm">
           <p>
