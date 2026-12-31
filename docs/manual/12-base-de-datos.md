@@ -253,6 +253,10 @@ Se listan las tablas con su propósito y sus columnas propias más relevantes. T
 | **sst_ppe_deliveries**        | Entrega de elementos de protección        | employee_id, item, delivered_on, acknowledged                                 |
 | **sst_committee_minutes**     | Actas de comités                          | committee, meeting_on, document_id                                            |
 | **sst_standards_assessments** | Autoevaluación de estándares mínimos      | year, standard, score, evidence, action_id                                    |
+| **sst_break_programs** | Versiones del programa de pausas activas | valid_from, pauses_per_day, min_minutes, suggested_times, days, reminder |
+| **sst_break_materials** | Material de pausas activas | title, type, minutes, posture, steps, file_id, video_url, source, status |
+| **sst_breaks** | Pausas activas hechas | employee_id, on_date, started_at, finished_at, minutes, counts, form, status |
+| **sst_break_adjustments** | Ajustes de rutina pedidos | employee_id, avoid_encrypted, material_id, assigned_at |
 
 **Calidad, mejora y dirección (qms\_)**
 

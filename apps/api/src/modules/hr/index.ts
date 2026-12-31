@@ -15,5 +15,13 @@ export {
   type SstEmployee,
   type SstScope,
 } from './application/sst-links.js';
+export {
+  sstAbsencesBetween,
+  sstEmployeeIdsOfParty,
+  sstPeopleById,
+  sstRosterBetween,
+  sstWorkplaceOf,
+  type SstRosterEntry,
+} from './application/sst-break-links.js';
 export { signedEmploymentContractOfUser } from './application/innovation-links.js';
 export { employmentCertificateRecipient } from './application/certificate-recipient.js';

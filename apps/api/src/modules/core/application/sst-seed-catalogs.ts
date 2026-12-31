@@ -65,4 +65,30 @@ export const SST_CATALOGS: readonly SeedCatalog[] = [
       ['DIRECTORIO', 'Directorio de emergencias visible y actualizado'],
     ],
   },
+  {
+    key: 'sst_break_types',
+    name: 'Tipos de pausa activa',
+    description:
+      'Clases de rutina del material de pausas activas (B53). Valores de ejemplo por validar con el responsable del SG-SST.',
+    items: [
+      ['VISUAL', 'Visual'],
+      ['CUELLO', 'Cuello y hombros'],
+      ['MANOS', 'Manos'],
+      ['ESPALDA', 'Espalda y brazos'],
+      ['RESPIRACION', 'Respiración'],
+    ],
+  },
+  {
+    key: 'sst_break_avoid',
+    name: 'Pausas activas: lo que se puede evitar',
+    description:
+      'Opciones para pedir otra rutina sin contar el motivo (B53). No agregue enfermedades, síntomas ni creencias. Valores de ejemplo por validar con el responsable del SG-SST.',
+    items: [
+      ['MUSICA', 'Música o baile'],
+      ['GRUPO', 'Hacerla en grupo'],
+      ['DE_PIE', 'Ejercicios de pie'],
+      ['BRAZOS', 'Subir los brazos'],
+      ['CUELLO', 'Mover el cuello'],
+    ],
+  },
 ];
