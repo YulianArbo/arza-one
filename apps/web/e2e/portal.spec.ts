@@ -1,6 +1,13 @@
 import { mockApi, mockSession } from './support/api-mock';
 import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
-import { ACCEPTED_TERMS, PENDING_TERMS, PORTAL_API, PORTAL_PAGES } from './support/portal-api';
+import {
+  ACCEPTED_TERMS,
+  PENDING_TERMS,
+  PORTAL_API,
+  PORTAL_PAGES,
+  PORTAL_PROJECT,
+  PORTAL_TICKET,
+} from './support/portal-api';
 
 const INVOICE = {
   id: '01999a00-0000-7000-8000-0000000fa801',
@@ -44,21 +51,77 @@ for (const theme of ['light', 'dark'] as const) {
   });
 }
 
-test('las pestañas llevan a cada sección y marcan la actual', async ({ page }) => {
+test('el menú lleva a cada sección, marca la actual y estrena su color', async ({ page }) => {
   await mockSession(page, 'portal');
   await mockApi(page, PORTAL_API);
   await page.goto('/portal');
-  const tabs = page.getByRole('navigation', { name: 'Secciones del portal' });
-  await expect(tabs.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
-  await tabs.getByRole('link', { name: 'Soporte' }).click();
+  const menu = page.getByRole('navigation', { name: 'Secciones del portal' });
+  await expect(menu.getByRole('link')).toHaveCount(9);
+  await expect(menu.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
+  const support = menu.getByRole('link', { name: 'Soporte' });
+  await support.click();
   await expect(page).toHaveURL(/\/portal\/soporte$/);
-  await expect(tabs.getByRole('link', { name: 'Soporte' })).toHaveAttribute('aria-current', 'page');
-  // B22B: en una sección, la ruta arriba ofrece volver al inicio del portal.
-  await expect(page.getByRole('navigation', { name: 'Ruta de navegación' })).toHaveText(
-    'Portal de clientes / Soporte',
-  );
+  await expect(support).toHaveAttribute('aria-current', 'page');
+  await expect(support).toHaveCSS('color', 'rgb(255, 255, 255)');
+  const trail = page.getByRole('navigation', { name: 'Ruta de navegación' });
+  await expect(trail).toHaveText('Portal de clientesSoporte');
   await page.getByRole('link', { name: 'Volver al portal' }).click();
   await expect(page).toHaveURL(/\/portal$/);
+});
+
+test('la ruta de una ficha termina en su nombre y sus partes son enlaces', async ({ page }) => {
+  await mockSession(page, 'portal');
+  await mockApi(page, PORTAL_API);
+  await page.goto(`/portal/proyectos/${PORTAL_PROJECT}`);
+  const trail = page.getByRole('navigation', { name: 'Ruta de navegación' });
+  await expect(trail.getByText('Portal de autogestión para clientes')).toBeVisible();
+  await trail.getByRole('link', { name: 'Proyectos' }).click();
+  await expect(page).toHaveURL(/\/portal\/proyectos$/);
+});
+
+test('el usuario del cliente ve solo las secciones de su rol', async ({ page }) => {
+  await mockSession(page, 'portal');
+  const codes = ['portal.project.read', 'portal.ticket.read', 'portal.personal_data.manage'];
+  await mockApi(page, {
+    ...PORTAL_API,
+    '/v1/me/permissions': {
+      body: {
+        roles: [
+          {
+            id: '01999a00-0000-7000-8000-00000000c090',
+            code: 'CLIENTE_USUARIO',
+            name: 'Usuario del cliente',
+          },
+        ],
+        permissions: codes.map((code) => ({ code, scope: 'all' })),
+      },
+    },
+  });
+  await page.goto('/portal');
+  const menu = page.getByRole('navigation', { name: 'Secciones del portal' });
+  await expect(menu.getByRole('link')).toHaveText([
+    'Inicio',
+    'Proyectos',
+    'Soporte',
+    'Documentos',
+    'Mis datos',
+  ]);
+});
+
+test('el plano corre al cambiar de sección y no al abrir una ficha', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await mockSession(page, 'portal');
+  await mockApi(page, PORTAL_API);
+  await page.goto('/portal');
+  const main = page.getByRole('main');
+  const menu = page.getByRole('navigation', { name: 'Secciones del portal' });
+  await menu.getByRole('link', { name: 'Proyectos' }).click();
+  await expect(main).toHaveAttribute('data-entering', 'module');
+  await expect(main).not.toHaveAttribute('data-entering', 'module');
+  await main.getByRole('link', { name: /Portal de autogestión para clientes/u }).click();
+  await expect(page).toHaveURL(new RegExp(PORTAL_PROJECT, 'u'));
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(main).not.toHaveAttribute('data-entering', 'module');
 });
 
 test('una factura se abre con sus datos y sus dos descargas, y cabe en un celular', async ({
@@ -75,16 +138,16 @@ test('una factura se abre con sus datos y sus dos descargas, y cabe en un celula
   await checkOnPhone(page);
 });
 
-test('el portal conserva su encabezado y sus ventanas, y estrena los botones', async ({ page }) => {
+test('el encabezado y las ventanas llevan el color de la sección', async ({ page }) => {
   await mockSession(page, 'portal');
   await mockApi(page, PORTAL_API);
   await page.goto('/portal/soporte');
   await expect(page.getByText('No abre el reporte mensual de ventas')).toBeVisible();
-  await expect(page.locator('[data-module="portal"]').first()).toBeVisible();
-  await expect(page.locator('.arza-band')).toHaveCount(0);
+  await expect(page.locator('.arza-band')).toHaveCount(1);
+  await expect(page.locator('.arza-band')).toHaveCSS('color', 'rgb(255, 255, 255)');
   await page.getByRole('button', { name: 'Radicar PQRSF' }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog).toHaveAttribute('data-module', 'portal');
+  await expect(dialog).toHaveAttribute('data-module', 'portal-soporte');
   expect(await accessibilityViolations(page)).toEqual([]);
 });
 
@@ -133,6 +196,31 @@ test.describe('portal en celular', () => {
     });
   }
 });
+
+for (const width of [390, 820]) {
+  test(`«Volver» y el menú están a la vista a ${String(width)} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await mockSession(page, 'portal');
+    await mockApi(page, PORTAL_API);
+    for (const { path } of PORTAL_PAGES.slice(1)) {
+      const label = path.endsWith(PORTAL_PROJECT)
+        ? 'Volver a Proyectos'
+        : path.endsWith(PORTAL_TICKET)
+          ? 'Volver a Soporte'
+          : 'Volver al portal';
+      await page.goto(path);
+      await expect(page.getByRole('link', { name: label })).toBeInViewport({ ratio: 1 });
+    }
+    if (width === 820) return;
+    await page.getByRole('button', { name: 'Abrir menú' }).click();
+    const panel = page.getByRole('dialog');
+    await expect(panel.getByRole('link')).toHaveCount(9);
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await panel.getByRole('link', { name: 'Documentos' }).click();
+    await expect(page).toHaveURL(/\/portal\/documentos$/);
+    await expect(panel).toBeHidden();
+  });
+}
 
 test('la empresa cliente de la persona aparece arriba a la derecha (B22A)', async ({ page }) => {
   await mockSession(page, 'portal');

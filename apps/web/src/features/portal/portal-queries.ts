@@ -116,6 +116,45 @@ export function usePortalMyData(): UseQueryResult<PortalMyData> {
   return usePortalQuery('/v1/portal/me', portalMyDataSchema);
 }
 
+/** Una ficha del portal: su dirección en la API y qué es, mientras llega su nombre. */
+interface PortalRecord {
+  readonly path: string;
+  readonly schema: z.ZodType<PortalProjectDetail | PortalTicketDetail | PortalArticle>;
+  readonly kind: string;
+}
+
+/** La ficha que muestra una dirección del portal, o null si no es una ficha. */
+export function portalRecordAt(pathname: string): PortalRecord | null {
+  const [, , section, id, article] = pathname.split('/');
+  if (!id) return null;
+  if (section === 'proyectos') {
+    return {
+      path: `/v1/portal/projects/${id}`,
+      schema: portalProjectDetailSchema,
+      kind: 'Proyecto',
+    };
+  }
+  if (section !== 'soporte') return null;
+  return id === 'ayuda'
+    ? {
+        path: `/v1/portal/articles/${article ?? ''}`,
+        schema: portalArticleSchema,
+        kind: 'Artículo de ayuda',
+      }
+    : { path: `/v1/portal/tickets/${id}`, schema: portalTicketDetailSchema, kind: 'Solicitud' };
+}
+
+/**
+ * Nombre de la ficha para la ruta de navegación. Solo lee lo que la pantalla ya pidió: la barra se
+ * dibuja antes de aceptar los términos y no debe hacer peticiones propias.
+ */
+export function usePortalRecordName(record: PortalRecord): string {
+  const { data } = usePortalQuery(record.path, record.schema, false);
+  if (data === undefined) return record.kind;
+  if ('subject' in data) return data.subject;
+  return 'title' in data ? data.title : data.name;
+}
+
 /** Acción del portal: vuelve a pedir lo del portal y, si hace falta, confirma la identidad. */
 export function usePortalAction<TArgs, TResult = void>(
   run: (args: TArgs, csrfToken: string) => Promise<TResult>,

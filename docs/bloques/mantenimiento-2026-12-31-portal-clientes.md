@@ -1,0 +1,175 @@
+# Portal de clientes con el diseño de la plataforma empresarial
+
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 construida en `feat/portal-clientes-c1`, en solicitud en borrador. C2, C3 y C4 sin empezar.
+
+**Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
+
+**Guía visual:** boceto aprobado el 31/12/2026 (privado). Si el boceto y el código no coinciden en un dato, un texto o un campo, manda el código.
+
+## Diagnóstico
+
+Revisado en `main` `63a26e30`.
+
+1. Lo descrito en el encargo sigue igual: `AppModule module="portal"` en `layout.tsx`, tres lugares que quitan el color y `hover-invert` en `OpenCard`.
+2. Los nueve colores cumplen 4,5:1. El más bajo es Soporte, con 5,27. El azul de los enlaces da 5,39.
+3. Al cambiar las claves, el color llega a los encabezados y ventanas de todo el portal desde C1, antes de rehacer cada pantalla.
+4. El encabezado solo llega a los bordes si es lo primero de la página. Hoy `BackLink` va antes en las fichas de proyecto, solicitud y artículo; debe salir en C1.
+5. El menú está atado a `navigation.ts` en cuatro archivos: `sidebar`, `mobile-navigation`, `navigation-list` y `app-breadcrumb`. Se separa el aspecto de la lista.
+6. El nombre de la ficha en la ruta exige datos. Se leen de lo ya cargado, sin pedir nada; una consulta desde la barra saldría antes de aceptar los términos y la API la rechazaría.
+7. En el primer ingreso la dirección puede ser la de cualquier sección. El color de Inicio depende de si aceptó los términos, no solo de la dirección.
+8. Una tarjeta con relleno propio taparía el barrido, y la barra de avance desaparecería sobre su mismo color. `OpenCard` y `Progress` se ajustan juntos.
+9. `RecordPath` oculta las franjas cuando el estado se sale del camino; para «Pausado» se usa `ProgressPath`, que las deja vacías.
+10. Las pestañas de Soporte solo cargan la que está abierta. Al volver a una, sus datos se piden otra vez, y la búsqueda de Ayuda se perdería si no se guarda en la página.
+11. La página de firma puede saber si la persona viene del portal por la página anterior que informa el navegador, sin guardar nada ni tocar la llave.
+12. Nada del encargo exige tocar API, contratos, permisos ni textos legales.
+
+## Qué del boceto no se construye
+
+Además de lo que el encargo ya excluye («Ver como», «Propuesta», datos de ejemplo):
+
+| En el boceto                                  | En el código                                           | Queda                                            |
+| --------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------ |
+| «Código» entre los datos del proyecto         | Sale solo si el proyecto no tiene descripción          | Como en el código                                |
+| «Nombre» en «Lo que guardamos de usted»       | El nombre solo está en el campo que se corrige         | La marca de cambio pasa sobre ese campo          |
+| Apariencia dentro del menú en celular         | Hoy no sale en celular; tampoco en la plataforma       | Como en el código                                |
+| Empresa cliente en el menú lateral            | Está en la barra superior, desde 640 px                | Como en el código                                |
+| Botón «Cancelar» en las ventanas              | No existe; se cierran con la X, con Escape o por fuera | Como en el código                                |
+| Franjas de hitos cumplidos, todas al comienzo | Los hitos vienen en su orden                           | Una franja por hito, en su orden y con su estado |
+
+## Plan por archivo
+
+Ramas `feat/portal-clientes-c1` a `-c4`, cada una desde la anterior, con un PR en borrador. No se fusiona nada. Los cambios locales del propietario (`CLAUDE.md` y archivos sin seguimiento) no entran.
+
+### C1. Colores, menú, barra superior y entrada
+
+| Archivo                                                               | Cambio                                                                                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `packages/ui/src/styles/modules.css`                                  | Nueve claves `portal-*` en los grupos de cada tono y en el de texto azul noche. Sale `portal`; queda `enlaces`                 |
+| `packages/ui/src/styles/surfaces.css`                                 | Sale `portal` de las dos exclusiones de ventanas                                                                               |
+| `packages/ui/src/components/page-header.tsx`                          | Sale `portal` de `PLAIN_MODULES`                                                                                               |
+| `packages/ui/src/components/structure.test.tsx`                       | El encabezado sencillo se exige en `enlaces` y `acceso`; se agrega una prueba de color para una clave del portal               |
+| `components/app-shell/menu-link.tsx` (nuevo)                          | El enlace del menú, sacado de `navigation-list.tsx`: dirección, nombre, ícono y si es el actual                                |
+| `components/app-shell/{sidebar,mobile-navigation,app-breadcrumb}.tsx` | El marco recibe la lista, el nombre del menú y el inicio. La plataforma lo usa con los mismos datos y clases de hoy            |
+| `features/portal/portal-sections.ts`                                  | `portalModuleFor(dirección)`, sección actual, a dónde lleva «Volver» y partes de la ruta                                       |
+| `features/portal/portal-shell.tsx` (nuevo)                            | Color, «Saltar al contenido», menú, barra, `arza-main` y `useModuleEntrance`. Sin aceptar los términos, usa `portal-inicio`    |
+| `features/portal/portal-top-bar.tsx` (nuevo)                          | Lo que hoy muestra `PortalHeader`, «Volver», la ruta y «Abrir menú». En celular, una fila: menú, logo o «Volver», y la persona |
+| `features/portal/portal-menu.tsx` (nuevo)                             | Las secciones de `PORTAL_SECTIONS` que el permiso deja ver, cada una con su color                                              |
+| `features/portal/portal-queries.ts`                                   | Lectura del nombre de la ficha desde lo ya cargado, sin petición                                                               |
+| `app/(portal)/portal/layout.tsx`                                      | Usa `PortalShell`; sale `animate-enter`                                                                                        |
+| `features/portal/{portal-projects,portal-ticket,portal-bits}.tsx`     | Sale `BackLink`                                                                                                                |
+| `features/portal/portal-tabs.tsx`, `portal-trail.tsx`                 | Se retiran con sus pruebas; `portal-menu.test.tsx` y `portal-top-bar.test.tsx` exigen lo mismo y más                           |
+| `features/design-system/button-section.tsx`                           | `portal` pasa a las nueve secciones                                                                                            |
+| `e2e/portal.spec.ts`                                                  | Menú en vez de pestañas, color por sección, «Volver» en secciones y fichas a 390 px, y los dos roles                           |
+
+### C2. Primer ingreso, Inicio, Proyectos, Por aprobar, Contratos y firmas
+
+| Archivo                                    | Cambio                                                                                                                                 |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `surfaces.css`                             | Barra de avance inclinada en el color de la sección, que cambia al color del texto dentro de una tarjeta llena                         |
+| `portal-bits.tsx`                          | `OpenCard` con `arza-sweep`: el enlace es la tarjeta. `Progress` con la barra nueva y su porcentaje en texto. Franjas de firma         |
+| `portal-gate.tsx`                          | Tarjetas y casilla con la estructura nueva; mismos textos, versiones y envío                                                           |
+| `portal-home.tsx`, `portal-home-cards.tsx` | Proyecto principal en el color de Proyectos, «Por revisar» con el color de cada sección e hitos que se llenan y llevan al proyecto     |
+| `portal-projects.tsx`                      | La ficha pasa a `portal-project.tsx` para no superar 300 líneas. Bloque «Avance» con `ProgressPath` y pestañas «Hitos» y «Entregables» |
+| `portal-signatures.tsx`                    | Una franja por firma en cada tarjeta; mismo botón y mismos textos de espera                                                            |
+| Pruebas                                    | `portal-screens` y `portal-edges` abren la pestaña o la fila antes de revisar los mismos datos. Se suman estados en riesgo y pausado   |
+
+### C3. Facturas, Soporte, Documentos, Usuarios y Mis datos
+
+| Archivo                                             | Cambio                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `portal-support.tsx`                                | Pestañas «Solicitudes», «PQRSF» y «Ayuda»; la búsqueda se conserva al cambiar de pestaña                                |
+| `portal-ticket.tsx`                                 | Camino de la solicitud, conversación a izquierda y derecha, y marca al enviar la respuesta. El artículo, en una tarjeta |
+| `portal-invoices.tsx`, `portal-documents.tsx`       | Ajustes de espacio; ya son filas que se abren                                                                           |
+| `portal-users.tsx`                                  | «Invitar» debajo del encabezado y botones de fila con la estructura común; la marca de rol y estado ya existe           |
+| `portal-my-data.tsx`, `portal-privacy-requests.tsx` | Dos tarjetas alineadas, marca al cambiar el nombre y solicitudes en filas con los mismos datos                          |
+| Pruebas                                             | `portal-support` abre cada pestaña. Una prueba nueva fija qué pide cada pantalla a la API                               |
+
+### C4. Agregados, limpieza y cierre
+
+| Agregado | Archivo                                                                                              | Cambio                                                                                          |
+| -------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| A1       | `portal-users.tsx`                                                                                   | «Desactivar» pide confirmación con `ConfirmActionButton`                                        |
+| A2       | `portal-project.tsx`                                                                                 | «Abrir aprobaciones» en el entregable «En firma del cliente», con `portal.contract.read`        |
+| A3       | `client-signature.tsx`                                                                               | «Volver al portal» al terminar, solo si llegó desde el portal                                   |
+| A4       | `app/(client)/layout.tsx`, `client-quote`, `client-signature`, `public-survey`, `client-certificate` | `PageHeader` con nombre y estado; la empresa y su NIT bajan al contenido. Mismos pasos y textos |
+| A4       | `page-header.tsx`, `surfaces.css`, `structure.test.tsx`                                              | `enlaces` deja de ser excepción; `acceso` se queda                                              |
+
+El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento, y deja en el de «Franja», `B22A-cierre.md` y `B22B-cierre.md` una nota que remite aquí.
+
+## Decisiones que se aprueban con el plan
+
+| #   | Tema                        | Recomendación                                                                                                                                                                                                            |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P1  | Proyecto pausado            | Franjas vacías con «Pausado» y, al lado, «Sin avance mientras esté pausado». El texto común, «Fuera del camino normal», puede alarmar a un cliente                                                                       |
+| P2  | Texto de A1                 | Título «Desactivar a (nombre)». Texto «Se cerrarán sus sesiones y no podrá entrar al portal. Si tenía una invitación sin usar, el enlace deja de servir. Usted puede activar la cuenta de nuevo.» Botón «Sí, desactivar» |
+| P3  | «Volver al portal» en firma | También después de rechazar, como en el boceto. Lleva a `/portal`. Si el navegador de la persona oculta la página anterior, el botón no sale                                                                             |
+| P4  | Enlace dañado o vencido     | Las cuatro páginas de correo muestran hoy solo el aviso, sin título. Se dejan sin encabezado de color, para no inventar un texto                                                                                         |
+
+## Riesgos
+
+- **La plataforma comparte el menú.** Se comparan capturas y clases de la plataforma antes y después de separar las piezas.
+- **Barra superior estrecha entre 768 y 1280 px.** Con el menú al lado hay menos espacio; el nombre de la marca se recoge a su logo, como en la plataforma, y sigue en la ayuda.
+- **Colores claros sobre blanco.** Amarillo, lima y aguamarina se distinguen poco como barra. Por eso el porcentaje y el estado van siempre en texto.
+- **Peticiones.** Solo Soporte cambia: cada pestaña pide lo suyo al abrirse y al volver a ella.
+- **Memoria del equipo.** Si `pnpm check` no cabe de una sola vez, se corre por partes y la corrida completa la hace GitHub. En el PR se dirá qué se corrió dónde.
+- **Cloudflare.** La web crece y la copia ya no cabía en el plan gratuito. No se actualiza.
+
+## Verificación de cada etapa
+
+1. `pnpm check`; pruebas del navegador en Chromium y WebKit.
+2. axe en claro y oscuro, y `contrast.test.ts` con las claves nuevas.
+3. Capturas a 390, 820 y 1440 px, en claro y oscuro, con fila y ventana abiertas y con movimiento reducido, comparadas con el boceto.
+4. Sin desborde a 390 px y «Volver» visible en secciones y fichas.
+5. Administrador con nueve secciones; usuario con cinco. Las direcciones sin permiso responden igual que hoy.
+6. Peticiones a la API y formularios comparados antes y después.
+7. Vitrina, acceso y plataforma sin diferencias.
+8. En el PR: archivos, datos y acciones antes y después, y cuánto crece la web.
+
+## C1: qué se hizo
+
+- **Menú lateral** igual al de la plataforma: completo en computador, íconos en tableta y panel con «Abrir menú» en celular. Muestra las secciones que el rol permite, en su orden, sin grupos ni contadores.
+- **Un color por sección** en menú, encabezado, ventanas y franja de los botones. El botón principal sigue azul. Las fichas usan el color de su sección; el primer ingreso, el de Inicio.
+- **Barra superior** con todo lo que ya tenía (logo, apariencia, marca, empresa cliente, persona y «Cerrar sesión»), más «Volver» siempre a la vista y la ruta desde tableta.
+- **Entrada animada** al cambiar de sección. Entre una lista y su ficha solo entra el contenido.
+- **«Saltar al contenido»** para quien navega con teclado.
+
+**Diferencias con el plan:** las piezas comunes quedaron en archivos propios (`shell-frame`, `sidebar-frame`, `mobile-menu`, `menu-link`, `crumb-trail`), para que el portal no descargue la lista de módulos de la plataforma. Las pruebas del menú, la barra y el color están juntas en `portal-shell.test.tsx`.
+
+**Lo que aún se ve como antes:** el contenido de cada pantalla. Tarjetas, avance, pestañas y conversación cambian en C2 y C3.
+
+### Pruebas que cambiaron
+
+| Prueba                                  | Antes                                    | Ahora                                                                                                         |
+| --------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `structure.test.tsx`                    | El portal no lleva franja de color       | Se exige sencillo en `enlaces` y `acceso`, y con franja en el portal                                          |
+| `contrast.test.ts`                      | Al menos 24 módulos                      | Al menos 33, y exactamente nueve del portal                                                                   |
+| `portal-tabs.test`, `portal-trail.test` | Pestañas y ruta                          | `portal-shell.test.tsx`: lo mismo, más color, fichas, celular y que la barra no repita ni adelante peticiones |
+| `e2e/portal.spec.ts`, pestañas          | Llevan a cada sección y marcan la actual | Igual con el menú, más color, los dos roles y la entrada animada                                              |
+| `e2e/portal.spec.ts`, encabezado        | Sin franja; la ventana usa `portal`      | Con una franja; la ventana usa `portal-soporte`                                                               |
+| `e2e/portal.spec.ts`, «Volver»          | No se revisaba en celular                | A 390 y 820 px, en todas las secciones y fichas                                                               |
+
+### Cómo probar C1
+
+1. Entre al portal como administrador de un cliente. A la izquierda deben salir nueve secciones.
+2. Pase el cursor por el menú: cada opción se llena con su color. Abra una: queda llena y el encabezado toma ese color.
+3. Abra un proyecto. Arriba deben verse «Volver a Proyectos» y la ruta con el nombre.
+4. En el celular, toque «Abrir menú», elija una sección y revise que «Volver al portal» siga a la vista.
+5. Repita en modo oscuro.
+6. Entre como usuario del cliente: solo Inicio, Proyectos, Soporte, Documentos y Mis datos.
+7. Entre a la plataforma: el menú y la barra deben verse como antes.
+
+### Verificación de C1 (31/12/2026)
+
+| Revisión                                                  | Resultado                                                                                                                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pruebas de `@arza/ui`                                     | 94 pasaron, con el contraste de las nueve claves                                                                                                                   |
+| Pruebas web del portal, el menú y el sistema de diseño    | Pasaron. La suite web completa y la cobertura las corre GitHub                                                                                                     |
+| Navegador en Chromium: portal, superficies y estructura   | Pasaron, en claro y oscuro, con axe y a 390 px                                                                                                                     |
+| Navegador en WebKit: portal                               | 42 de 44 en la corrida completa; las otras dos no cargaron en 10 s con el equipo sin memoria y pasaron tres veces cada una al repetirlas                           |
+| Peticiones a la API en las once pantallas del portal      | Idénticas antes y después                                                                                                                                          |
+| Plataforma, acceso y vitrina: 36 capturas antes y después | 27 idénticas y seis con un punto de color. Tres distintas sin relación con el cambio: acceso (dos; el mensaje del día sale al azar) y Compras (una quedó cargando) |
+| Tamaño de la web                                          | JavaScript +19 KB sin comprimir (comprimido, 2 KB menos). Estilos, 1,6 KB menos                                                                                    |
+| Analizador, tipos, límites entre módulos y compilado      | Pasaron; el analizador, solo en los archivos cambiados                                                                                                             |
+| Código sin uso                                            | Nada del proyecto. Localmente solo señala archivos sin seguimiento de `.claude/`                                                                                   |
+
+**Pendientes de C1:** entre 768 y 1024 px la ruta puede mostrar solo la página actual, porque no cabe completa; es lo mismo que hace la plataforma. Falta probar el toque en un celular real.

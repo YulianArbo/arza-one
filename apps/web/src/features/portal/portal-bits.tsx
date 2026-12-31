@@ -130,12 +130,3 @@ export function signatureLine(signature: PortalSignature): string {
   if (signature.status !== 'sent') return progress;
   return `${progress} · vence el ${formatDate(signature.expires_at.slice(0, 10))}`;
 }
-
-/** «Volver» a la lista de la sección. */
-export function BackLink(props: { readonly href: string; readonly label: string }): JSX.Element {
-  return (
-    <Link href={props.href} className="text-sm text-primary underline-offset-4 hover:underline">
-      ← {props.label}
-    </Link>
-  );
-}

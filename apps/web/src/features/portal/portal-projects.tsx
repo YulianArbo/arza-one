@@ -10,7 +10,6 @@ import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import {
   ACCEPTANCE_STATUSES,
-  BackLink,
   DELIVERABLE_STATUSES,
   Fact,
   MILESTONE_STATUSES,
@@ -161,7 +160,6 @@ function DeliverableSection({ project }: { readonly project: PortalProjectDetail
 function ProjectDetailView({ project }: { readonly project: PortalProjectDetail }): JSX.Element {
   return (
     <>
-      <BackLink href={PORTAL_PATHS.projects} label="Volver a proyectos" />
       <PageHeader
         title={project.name}
         description={project.description ?? project.code}

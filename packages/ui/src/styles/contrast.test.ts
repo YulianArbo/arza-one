@@ -92,8 +92,9 @@ function lowest(module: string, mode: Mode, [text, fill, layer]: (typeof PAIRS)[
 }
 
 describe('contraste de los colores de módulo', () => {
-  it('lee todos los módulos del menú y los de fuera', () => {
-    expect(MODULES.length).toBeGreaterThanOrEqual(24);
+  it('lee los módulos del menú, los de fuera y las nueve secciones del portal', () => {
+    expect(MODULES.length).toBeGreaterThanOrEqual(33);
+    expect(MODULES.filter((module) => module.startsWith('portal-'))).toHaveLength(9);
   });
 
   it.each(['light', 'dark'] as const)('todos los pares cumplen 4,5:1 en modo %s', (mode) => {

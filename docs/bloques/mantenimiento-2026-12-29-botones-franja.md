@@ -597,6 +597,8 @@ El compilador repite las piezas comunes en unos 130 archivos de pantalla; por es
 
 **Portal del cliente**
 
+> Reemplazado el 31/12/2026: el portal toma el menú, los colores y el encabezado de la plataforma. Ver `mantenimiento-2026-12-31-portal-clientes.md`.
+
 - **Conserva** su encabezado claro u oscuro, las pestañas subrayadas en azul, «Volver al portal», sus títulos y sus ventanas. No lleva encabezado de color.
 - **Botones:** el estilo «Franja» en azul, con ícono según la acción y sus estados de trabajando y error.
 - **Contratos, facturas, documentos, PQRSF y usuarios:** filas que se abren. Los datos y botones que antes estaban a la vista en cada tarjeta ahora salen al abrir la fila.
