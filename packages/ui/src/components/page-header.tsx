@@ -66,13 +66,13 @@ function BandHeader(props: PageHeaderProps): JSX.Element {
   );
 }
 
-/** El portal, los enlaces para clientes y el acceso: botones nuevos sin encabezado de color. */
-const PLAIN_MODULES: ReadonlySet<string> = new Set(['portal', 'enlaces', 'acceso']);
+/** Los enlaces para clientes y el acceso: botones nuevos sin encabezado de color. */
+const PLAIN_MODULES: ReadonlySet<string> = new Set(['enlaces', 'acceso']);
 
 /**
- * Encabezado de página (figura 16.3, zona 3). En la plataforma es la franja del color del módulo
- * (28/12/2026). En el portal conserva la jerarquía de B22B: título, descripción y la acción a la
- * derecha, separados del contenido por un borde fino.
+ * Encabezado de página (figura 16.3, zona 3). En la plataforma y en el portal es la franja del
+ * color del módulo (28 y 31/12/2026). En los enlaces para clientes y el acceso conserva la jerarquía
+ * de B22B: título, descripción y la acción a la derecha, separados por un borde fino.
  */
 export function PageHeader(props: PageHeaderProps): JSX.Element {
   const scope = useModuleScope();

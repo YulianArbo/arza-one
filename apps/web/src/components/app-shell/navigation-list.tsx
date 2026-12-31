@@ -2,11 +2,10 @@
 
 import { cn } from '@arza/ui';
 import { ChevronDown } from 'lucide-react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useId, type JSX } from 'react';
 
-import { MenuTooltip } from './menu-tooltip';
+import { MenuLink } from './menu-link';
 import { moduleKey, motionOf } from './module-look';
 import {
   hrefFor,
@@ -131,13 +130,17 @@ function ModuleEntry({
   onNavigate,
 }: ModuleEntryProps): JSX.Element {
   const active = isActive(item, pathname);
+  // Si la página es un submódulo, ese lleva «página actual» y el módulo, «aquí está».
+  const inSubmodule = inVisibleSubmodule(item.slug, pathname, granted, grantedAll);
   const navigate = onNavigate ? { onNavigate } : {};
   return (
     <li data-module={moduleKey(item.slug)}>
-      <NavigationLink
-        item={item}
-        active={active}
-        inSubmodule={inVisibleSubmodule(item.slug, pathname, granted, grantedAll)}
+      <MenuLink
+        href={hrefFor(item)}
+        label={item.label}
+        icon={item.icon}
+        motion={motionOf(item.slug)}
+        current={active ? (inSubmodule ? 'true' : 'page') : undefined}
         collapsible={collapsible}
         {...navigate}
       />
@@ -190,39 +193,4 @@ function GroupHeader({
       </button>
     </h2>
   );
-}
-
-interface NavigationLinkProps {
-  item: NavigationItem;
-  active: boolean;
-  /** La página actual es un submódulo: ese lleva «página actual» y el módulo, «aquí está». */
-  inSubmodule: boolean;
-  collapsible: boolean;
-  onNavigate?: () => void;
-}
-
-function NavigationLink({
-  item,
-  active,
-  inSubmodule,
-  collapsible,
-  onNavigate,
-}: NavigationLinkProps): JSX.Element {
-  const Icon = item.icon;
-  const link = (
-    <Link
-      href={hrefFor(item)}
-      data-motion={motionOf(item.slug)}
-      aria-current={active ? (inSubmodule ? 'true' : 'page') : undefined}
-      {...(onNavigate ? { onClick: onNavigate } : {})}
-      className={cn(
-        'arza-sweep flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 text-nav font-medium text-foreground pointer-coarse:min-h-11',
-        collapsible && 'justify-center menu-wide:justify-start',
-      )}
-    >
-      <Icon aria-hidden="true" className="size-[18px] shrink-0 text-muted-foreground" />
-      <span className={cn(collapsible && 'sr-only menu-wide:not-sr-only')}>{item.label}</span>
-    </Link>
-  );
-  return collapsible ? <MenuTooltip label={item.label}>{link}</MenuTooltip> : link;
 }

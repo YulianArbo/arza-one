@@ -283,13 +283,9 @@
   }
 }
 
-/* Ventanas: el título va en un encabezado del color del módulo que queda fijo al desplazar. Las del
-   portal, los enlaces para clientes y el acceso conservan la suya. */
-[data-module]:not(
-    [data-module='portal'],
-    [data-module='enlaces'],
-    [data-module='acceso']
-  ).arza-dialog {
+/* Ventanas: el título va en un encabezado del color del módulo que queda fijo al desplazar. Los
+   enlaces para clientes y el acceso conservan la suya. */
+[data-module]:not([data-module='enlaces'], [data-module='acceso']).arza-dialog {
   --dialog-pad: 1.25rem;
 
   overflow: hidden;
@@ -373,11 +369,7 @@
 }
 
 @media (min-width: 40rem) {
-  [data-module]:not(
-      [data-module='portal'],
-      [data-module='enlaces'],
-      [data-module='acceso']
-    ).arza-dialog {
+  [data-module]:not([data-module='enlaces'], [data-module='acceso']).arza-dialog {
     --dialog-pad: 1.5rem;
   }
 }

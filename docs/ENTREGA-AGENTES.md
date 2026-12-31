@@ -1,10 +1,17 @@
 # Entrega entre agentes — ARZA ONE
 
+**Portal de clientes con el diseño de la plataforma, etapa C1 de 4, 31/12/2026 (Claude Code).** Rama `feat/portal-clientes-c1`, solicitud en borrador. C2 no empieza sin el visto bueno del propietario. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
+
+1. `ShellFrame`, `SidebarFrame`, `MobileMenu`, `MenuLink` y `CrumbTrail` (`components/app-shell`) son el marco común; la plataforma y el portal les pasan su propia lista. Un cambio en ellos se ve en los dos.
+2. El color de cada sección sale de la dirección: `portalSectionAt` y `portalModule` en `features/portal/portal-sections.ts`. Sin aceptar los términos se usa `portal-inicio`.
+3. La barra del portal no hace peticiones propias para el nombre de la ficha: `usePortalRecordName` solo lee lo que la pantalla ya pidió. Antes de aceptar los términos la API rechazaría la petición.
+4. En el portal, `PageHeader` debe ser lo primero de la pantalla para que el encabezado llegue a los bordes. «Volver» está en la barra.
+
 **Formularios públicos, 29/12/2026 (Claude Code).** Un formulario que ya viene dibujado desde el servidor debe envolver sus campos en `ReadyFields` (`components/ready-fields.tsx`); si no, se pierde lo escrito antes de cargar. No la use en el acceso: allí `EmailField` y `CurrentPasswordField` recogen lo que ya tengan con `useEarlyText`. `e2e/early-input.spec.ts` lo revisa reteniendo los programas de la página.
 
 **Botones «Franja», etapas 1 a 8, 29/12/2026 (Claude Code).** Ramas `feat/botones-franja-e1`, `-e2`, `-e3`, `-e4`, `-e5`, `-e6`, `-e7` y `-e8` (cada una salió de la anterior), fusionadas en `main` el 29/12/2026. Para quien continúe:
 
-1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina no lo usa: no la envuelva. El portal (`portal`), los enlaces para clientes (`enlaces`) y el acceso (`acceso`) sí, desde sus `layout.tsx`.
+1. El estilo solo existe dentro de `<AppModule module="…">` (`apps/web/src/components/app-module.tsx`). `AppShell` ya lo pone según la dirección. La vitrina no lo usa: no la envuelva. Los enlaces para clientes (`enlaces`) y el acceso (`acceso`) sí, desde sus `layout.tsx`; el portal, desde `PortalShell`, con una clave por sección (`portal-…`).
 2. Un `Button` con solo texto toma ícono, movimiento y color de su texto. Un verbo nuevo se agrega en `lib/ui/action-look.ts`. Si el texto cambia al trabajar, pase `action` con el texto original.
 3. Use `pending`, `done` y `failed`, no solo `disabled`: así se distingue «trabajando» de «deshabilitado».
 4. Las ventanas se dibujan fuera de la página y deben repetir `data-module`. Ya lo hacen todas las piezas de `@arza/ui` que se abren encima.
@@ -29,7 +36,7 @@
 23. `FirstScreen` (`components/app-shell/first-screen.tsx`) es la portada sin tarjetas: recibe las pantallas en el orden del menú. Impórtelas con `dynamic` para no descargarlas todas.
 24. El nombre accesible de un botón debe contener su texto visible tal cual («Descargar acta (PDF) RD-…»); `e2e/governance.spec.ts` lo revisa en Calidad, Innovación y Sitio web.
 25. Las tablas de la etapa 7 en celular las fija `record-table-governance.test.tsx`. Al imprimir, `RecordTable` siempre es tabla.
-26. `portal`, `enlaces` y `acceso` no llevan encabezado de color: `PLAIN_MODULES` en `page-header.tsx` y la misma excepción para las ventanas en `surfaces.css`.
+26. `enlaces` y `acceso` no llevan encabezado de color: `PLAIN_MODULES` en `page-header.tsx` y la misma excepción para las ventanas en `surfaces.css`.
 27. `accessibilityViolations` también falla si un botón «Franja» sale sin ícono.
 
 **Vitrina «Retícula viva», 28/12/2026 (Claude Code).** Fusionada en `main` el 29/12/2026 (solicitud 184); la rama se borró. Para quien continúe:

@@ -21,9 +21,9 @@ export interface PortalSection {
   readonly slug: string;
   readonly label: string;
   readonly description: string;
-  /** Permiso que la muestra en las pestañas; sin él, la sección no aparece. */
+  /** Permiso que la muestra en el menú; sin él, la sección no aparece. */
   readonly permission: string;
-  /** Ícono de la pestaña (B22B). */
+  /** Ícono del menú (B22B). */
   readonly icon: LucideIcon;
 }
 
@@ -97,9 +97,28 @@ export function portalPath(section: PortalSection): string {
   return section.slug === '' ? '/portal' : `/portal/${section.slug}`;
 }
 
-/** La sección de una dirección, o undefined si no existe. */
-export function portalSection(slug: string): PortalSection | undefined {
-  return PORTAL_SECTIONS.find((section) => section.slug === slug && slug !== '');
+/** La sección de una dirección; una ficha pertenece a la suya. undefined si no existe. */
+export function portalSectionAt(pathname: string): PortalSection | undefined {
+  const slug = pathname.split('/')[2] ?? '';
+  return PORTAL_SECTIONS.find((section) => section.slug === slug);
+}
+
+/** Nombre de una sección en los estilos (`data-module`, en packages/ui/src/styles/modules.css). */
+export function portalModule(section: PortalSection | undefined): string {
+  const slug = section?.slug ?? '';
+  return `portal-${slug === '' ? 'inicio' : slug}`;
+}
+
+/** A dónde vuelve cada página: la ficha, a su sección; la sección, al portal; el inicio, a ninguna. */
+export function portalBack(
+  pathname: string,
+): { readonly href: string; readonly label: string } | null {
+  const section = portalSectionAt(pathname);
+  if (section === undefined || section.slug === '') return null;
+  const isRecord = pathname.split('/').slice(3).some(Boolean);
+  return isRecord
+    ? { href: portalPath(section), label: `Volver a ${section.label}` }
+    : { href: PORTAL_PATHS.home, label: 'Volver al portal' };
 }
 
 /** Rutas de las fichas del portal. */

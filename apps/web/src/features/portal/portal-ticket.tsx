@@ -24,9 +24,8 @@ import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
-import { BackLink, Fact, StatusBadge, TICKET_STATUSES } from './portal-bits';
+import { Fact, StatusBadge, TICKET_STATUSES } from './portal-bits';
 import { usePortalAction, usePortalArticle, usePortalTicket } from './portal-queries';
-import { PORTAL_PATHS } from './portal-sections';
 
 // Una solicitud de soporte en el portal (B30, decisión 7): la conversación pública con el equipo
 // (nunca sus notas internas) y la respuesta del cliente, que reanuda el reloj si esperaba por usted.
@@ -108,7 +107,6 @@ function TicketFacts({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.E
 function TicketView({ ticket }: { readonly ticket: PortalTicketDetail }): JSX.Element {
   return (
     <>
-      <BackLink href={PORTAL_PATHS.support} label="Volver a Soporte" />
       <PageHeader
         title={ticket.subject}
         description={ticket.code}
@@ -153,7 +151,6 @@ export function PortalArticlePage({ id }: { readonly id: string }): JSX.Element 
     <QueryState query={article} loadingLabel="Cargando el artículo">
       {(data) => (
         <>
-          <BackLink href={PORTAL_PATHS.support} label="Volver a Soporte" />
           <PageHeader title={data.title} description={KB_CATEGORIES[data.category]} />
           <Card>
             <CardContent className="p-4 text-sm whitespace-pre-wrap">{data.body}</CardContent>

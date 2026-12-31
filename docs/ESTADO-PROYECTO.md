@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Portal de clientes con el diseño de la plataforma, etapa C1 de 4, 31/12/2026 (Claude Code).** Menú lateral, un color por sección, encabezado de color, barra superior con «Volver» y ruta, y la misma entrada animada de la plataforma. Solo `packages/ui`, `apps/web` y documentación. Rama `feat/portal-clientes-c1`, solicitud en borrador, sin fusionar. Faltan C2, C3 y C4. Detalle en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`.
+
 **Formularios públicos, 29/12/2026 (Claude Code).** Los campos de PQRSF, derechos del titular y verificación (también en la portada) esperan a que la página esté lista, para que no se pierda lo escrito. Fusionado en `main` (solicitud 194, `4b0f925f`). El 30/12/2026, iniciar sesión y recuperar contraseña recogen lo escrito antes de cargar: rama `fix/access-early-input`, solicitud en borrador. Detalle en `docs/bloques/mantenimiento-2026-12-29-formularios-publicos.md`.
 
 **Botones «Franja», etapa 8 de 8, 29/12/2026 (Claude Code).**
@@ -11,7 +13,7 @@
 - **Hecho en la etapa 5:** Terceros, Comercial, Contratos, Proyectos y Servicio.
 - **Hecho en la etapa 6:** Compras, Activos, Finanzas, Documentos, Formatos, Archivos, adjuntos y comentarios.
 - **Hecho en la etapa 7:** Calidad, Innovación, Dirección, Privacidad, Sitio web, Administración, Auditoría, Estado del sistema y comunicados. Las portadas de Privacidad, Sitio web y Administración abren la primera pantalla permitida.
-- **Hecho en la etapa 8:** portal del cliente, enlaces de cotización, firma, encuesta y certificado, y los botones de acceso. El portal conserva su encabezado y sus pestañas.
+- **Hecho en la etapa 8:** portal del cliente, enlaces de cotización, firma, encuesta y certificado, y los botones de acceso. El portal conservó su encabezado y sus pestañas hasta el 31/12/2026 (ver arriba).
 - **Alcance:** `packages/ui`, `apps/web` y documentación. Sin cambios en API, contratos, permisos, migraciones ni dependencias. La vitrina no cambia.
 - **Estado:** ramas `feat/botones-franja-e1` (solicitud 186), `-e2` (187), `-e3` (188), `-e4` (189), `-e5` (190), `-e6` (191), `-e7` (192) y `-e8`, fusionadas en orden en `main` el 29/12/2026 (`d98c0d96`). Producción no se tocó.
 - **Siguiente:** probar el toque en un celular real. La copia de Cloudflare no cabe en el plan gratuito (3.901 de 3.072 KiB); `main` ya no cabía (3.843).

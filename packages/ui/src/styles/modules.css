@@ -1,6 +1,7 @@
 /*
  * Color por módulo (estilo «Franja», aprobado por el propietario el 28/12/2026; excepción a B22A).
  * El contenedor de la página lleva data-module y de ahí salen --module y --module-foreground.
+ * En el portal de clientes cada sección usa el tono del módulo equivalente (31/12/2026).
  * Ninguna pantalla escribe un color a mano. En un mismo grupo del menú no se repite color.
  * El contraste de cada par lo revisa styles/contrast.test.ts.
  */
@@ -41,31 +42,41 @@
 [data-module='mis-tareas'],
 [data-module='comercial'],
 [data-module='talento-y-sst'],
-[data-module='direccion'] {
+[data-module='direccion'],
+[data-module='portal-por-aprobar'] {
   --module: var(--module-orange);
 }
 
 [data-module='mi-espacio'],
 [data-module='calidad'],
-[data-module='perfil'] {
+[data-module='perfil'],
+[data-module='portal-mis-datos'] {
   --module: var(--module-aqua);
 }
 
 [data-module='terceros'],
 [data-module='documentos'],
-[data-module='sitio-web'] {
+[data-module='sitio-web'],
+[data-module='portal-documentos'] {
   --module: var(--module-sky);
 }
 
 [data-module='proyectos'],
-[data-module='innovacion'] {
+[data-module='innovacion'],
+[data-module='portal-proyectos'] {
   --module: var(--module-yellow);
 }
 
 [data-module='compras'],
 [data-module='estado-del-sistema'],
-[data-module='acceso'] {
+[data-module='acceso'],
+[data-module='portal-facturas'] {
   --module: var(--module-lime);
+}
+
+/* Inicio del portal, igual que el de la plataforma. */
+[data-module='portal-inicio'] {
+  --module: var(--module-blue);
 }
 
 /* Colores claros: el texto encima va en azul noche. */
@@ -83,7 +94,12 @@
 [data-module='innovacion'],
 [data-module='compras'],
 [data-module='estado-del-sistema'],
-[data-module='acceso'] {
+[data-module='acceso'],
+[data-module='portal-proyectos'],
+[data-module='portal-por-aprobar'],
+[data-module='portal-facturas'],
+[data-module='portal-documentos'],
+[data-module='portal-mis-datos'] {
   --module-foreground: var(--night);
   --module-progress: var(--on-color);
 }
@@ -91,22 +107,24 @@
 [data-module='asistente'],
 [data-module='servicio'],
 [data-module='archivos'],
-[data-module='administracion'] {
+[data-module='administracion'],
+[data-module='portal-soporte'] {
   --module: var(--module-magenta);
 }
 
 [data-module='contratos'],
 [data-module='finanzas'],
-[data-module='privacidad'] {
+[data-module='privacidad'],
+[data-module='portal-firmas'] {
   --module: var(--module-teal);
 }
 
-[data-module='auditoria'] {
+[data-module='auditoria'],
+[data-module='portal-usuarios'] {
   --module: var(--module-brick);
 }
 
-/* El portal y los enlaces para clientes no estrenan color. */
-[data-module='portal'],
+/* Los enlaces para clientes conservan el azul de la marca. */
 [data-module='enlaces'] {
   --module: var(--brand-primary);
   --module-stripe: var(--brand-navy);

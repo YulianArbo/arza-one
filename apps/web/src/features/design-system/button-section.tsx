@@ -175,7 +175,15 @@ const MODULES = [
   ['toda-la-plataforma', 'En toda la plataforma'],
   ['perfil', 'Mi perfil'],
   ['acceso', 'Acceso'],
-  ['portal', 'Portal de clientes'],
+  ['portal-inicio', 'Portal: Inicio'],
+  ['portal-proyectos', 'Portal: Proyectos'],
+  ['portal-por-aprobar', 'Portal: Por aprobar'],
+  ['portal-firmas', 'Portal: Contratos y firmas'],
+  ['portal-facturas', 'Portal: Facturas'],
+  ['portal-soporte', 'Portal: Soporte'],
+  ['portal-documentos', 'Portal: Documentos'],
+  ['portal-usuarios', 'Portal: Usuarios'],
+  ['portal-mis-datos', 'Portal: Mis datos'],
   ['enlaces', 'Enlaces para clientes'],
 ] as const;
 

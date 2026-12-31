@@ -41,8 +41,20 @@ describe('encabezado del módulo', () => {
   });
 });
 
+describe('encabezado del portal de clientes', () => {
+  it('lleva la franja de color, igual que la plataforma', () => {
+    const { container } = render(
+      <ModuleScope module="portal-proyectos" lookFor={lookFor}>
+        <PageHeader title="Proyecto" description="Uno. Dos tres." status={<b>En curso</b>} />
+      </ModuleScope>,
+    );
+    expect(container.querySelector('.arza-band')).toHaveTextContent(/^ProyectoUno\.En curso$/u);
+    expect(screen.getByText('Dos tres.')).toBeVisible();
+  });
+});
+
 describe('encabezado sencillo', () => {
-  it.each(['portal', 'enlaces', 'acceso'])('en %s conserva el encabezado sencillo', (module) => {
+  it.each(['enlaces', 'acceso'])('en %s conserva el encabezado sencillo', (module) => {
     const { container } = render(
       <ModuleScope module={module} lookFor={lookFor}>
         <PageHeader title="Proyecto" description="Uno. Dos tres." status={<b>En curso</b>} />
