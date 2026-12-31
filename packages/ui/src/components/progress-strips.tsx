@@ -49,7 +49,7 @@ export function ProgressPath({ steps, status, current, note }: ProgressPathProps
   const done = current ?? -1;
   const label =
     current === null
-      ? `${status}: fuera del camino normal`
+      ? `${status}: ${typeof note === 'string' ? note : 'fuera del camino normal'}`
       : `Paso ${String(current + 1)} de ${String(steps.length)}: ${status}`;
   return (
     <div className="flex flex-col gap-2">

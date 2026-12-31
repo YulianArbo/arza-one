@@ -105,6 +105,8 @@ describe('franjas de avance', () => {
     expect(screen.getByText('Es el último paso')).toBeVisible();
     rerender(<ProgressPath steps={steps} status="Rechazada" current={null} />);
     expect(screen.getByText('Fuera del camino normal')).toBeVisible();
+    rerender(<ProgressPath steps={steps} status="Pausada" current={null} note="En espera" />);
+    expect(screen.getByRole('img', { name: 'Pausada: En espera' })).toBeVisible();
   });
 });
 

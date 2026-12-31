@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { JSX } from 'react';
 
-import { PortalProjectPage } from '../../../../../features/portal/portal-projects';
+import { PortalProjectPage } from '../../../../../features/portal/portal-project';
 import { RequirePermission } from '../../../../../features/session/permissions';
 
 export const metadata: Metadata = { title: 'Proyecto' };

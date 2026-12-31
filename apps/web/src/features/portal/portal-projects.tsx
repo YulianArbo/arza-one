@@ -1,28 +1,19 @@
 'use client';
 
-import type { PortalDeliverable, PortalProjectDetail, PortalProjectSummary } from '@arza/contracts';
-import { EmptyState, HighlightCard } from '@arza/ui';
+import type { PortalProjectSummary } from '@arza/contracts';
+import { EmptyState } from '@arza/ui';
 import { FolderKanban } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
-import {
-  ACCEPTANCE_STATUSES,
-  DELIVERABLE_STATUSES,
-  Fact,
-  MILESTONE_STATUSES,
-  OpenCard,
-  PROJECT_STATUSES,
-  Progress,
-  StatusBadge,
-} from './portal-bits';
-import { usePortalProject, usePortalProjects } from './portal-queries';
+import { Fact, OpenCard, PROJECT_STATUSES, Progress, StatusBadge } from './portal-bits';
+import { usePortalProjects } from './portal-queries';
 import { PORTAL_PATHS } from './portal-sections';
 
-// Proyectos del cliente (B30, ficha 17.10): avance, próximos hitos y entregables con su acta. Nunca horas,
-// dinero ni notas del equipo; el usuario del cliente ve solo los que su administrador le asignó.
+// Proyectos del cliente (B30, ficha 17.10): avance y próximo hito. Nunca horas, dinero ni notas del
+// equipo; el usuario del cliente ve solo los que su administrador le asignó.
 
 function ProjectCard({ project }: { readonly project: PortalProjectSummary }): JSX.Element {
   return (
@@ -81,106 +72,5 @@ export function PortalProjectsPage(): JSX.Element {
         }
       </QueryState>
     </>
-  );
-}
-
-function DeliverableItem({
-  deliverable,
-}: {
-  readonly deliverable: PortalDeliverable;
-}): JSX.Element {
-  return (
-    <li className="flex flex-col gap-1 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium">
-          {deliverable.name}
-          {deliverable.version_label === null ? null : (
-            <span className="text-sm font-normal text-muted-foreground">
-              {' '}
-              · {deliverable.version_label}
-            </span>
-          )}
-        </span>
-        <StatusBadge status={deliverable.status} labels={DELIVERABLE_STATUSES} />
-      </div>
-      {deliverable.milestone === null ? null : <Fact label="Hito">{deliverable.milestone}</Fact>}
-      {deliverable.acceptance === null ? null : (
-        <Fact label="Acta">
-          {ACCEPTANCE_STATUSES[deliverable.acceptance.status]} · responder antes del{' '}
-          {formatDate(deliverable.acceptance.respond_by)}
-        </Fact>
-      )}
-    </li>
-  );
-}
-
-function MilestoneSection({ project }: { readonly project: PortalProjectDetail }): JSX.Element {
-  return (
-    <HighlightCard title="Hitos">
-      {project.milestones.length === 0 ? (
-        <p className="text-sm text-muted-foreground">El proyecto no tiene hitos todavía.</p>
-      ) : (
-        <ol className="flex flex-col divide-y">
-          {project.milestones.map((milestone) => (
-            <li
-              key={milestone.id}
-              className="flex flex-wrap items-center justify-between gap-2 py-2"
-            >
-              <span>
-                {milestone.name}
-                <span className="block text-sm text-muted-foreground">
-                  {formatDate(milestone.due_on)}
-                </span>
-              </span>
-              <StatusBadge status={milestone.status} labels={MILESTONE_STATUSES} />
-            </li>
-          ))}
-        </ol>
-      )}
-    </HighlightCard>
-  );
-}
-
-function DeliverableSection({ project }: { readonly project: PortalProjectDetail }): JSX.Element {
-  return (
-    <HighlightCard title="Entregables">
-      {project.deliverables.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aún no hay entregables entregados.</p>
-      ) : (
-        <ul className="flex flex-col divide-y">
-          {project.deliverables.map((deliverable) => (
-            <DeliverableItem key={deliverable.id} deliverable={deliverable} />
-          ))}
-        </ul>
-      )}
-    </HighlightCard>
-  );
-}
-
-function ProjectDetailView({ project }: { readonly project: PortalProjectDetail }): JSX.Element {
-  return (
-    <>
-      <PageHeader
-        title={project.name}
-        description={project.description ?? project.code}
-        status={<StatusBadge status={project.status} labels={PROJECT_STATUSES} />}
-      />
-      <HighlightCard title="Avance">
-        <Progress percent={project.progress_pct} label="Avance de las tareas" />
-        <Fact label="Desde">{formatDate(project.starts_on)}</Fact>
-        <Fact label="Hasta">{formatDate(project.ends_on)}</Fact>
-      </HighlightCard>
-      <MilestoneSection project={project} />
-      <DeliverableSection project={project} />
-    </>
-  );
-}
-
-export function PortalProjectPage({ id }: { readonly id: string }): JSX.Element {
-  const project = usePortalProject(id);
-  return (
-    <QueryState query={project} loadingLabel="Cargando el proyecto">
-      {(data) => <ProjectDetailView project={data} />}
-    </QueryState>
   );
 }

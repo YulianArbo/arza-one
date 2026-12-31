@@ -124,6 +124,27 @@ test('el plano corre al cambiar de sección y no al abrir una ficha', async ({ p
   await expect(main).not.toHaveAttribute('data-entering', 'module');
 });
 
+for (const theme of ['light', 'dark'] as const) {
+  test(`tarjeta llena, pestañas y entregable abierto en modo ${theme}`, async ({ page }) => {
+    await useTheme(page, theme);
+    await mockSession(page, 'portal');
+    await mockApi(page, PORTAL_API);
+    await page.goto('/portal/proyectos');
+    const card = page.getByRole('main').getByRole('link', { name: /Portal de autogestión/u });
+    await card.hover();
+    await expect(card).toHaveCSS('color', 'rgb(11, 37, 69)');
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await card.click();
+    await expect(page.getByRole('img', { name: 'Paso 2 de 4: En ejecución' })).toBeVisible();
+    await expect(page.getByRole('img', { name: '0 de 1 hito cumplido' })).toBeVisible();
+    await page.getByRole('tab', { name: 'Entregables' }).click();
+    await page.getByRole('button', { name: /Módulo de facturas/u }).click();
+    await expect(page.getByText(/En firma del cliente · responder antes del/u)).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+    await checkOnPhone(page);
+  });
+}
+
 test('una factura se abre con sus datos y sus dos descargas, y cabe en un celular', async ({
   page,
 }) => {
@@ -166,7 +187,10 @@ test('el primer ingreso pide aceptar los términos vigentes', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel(/Leí y acepto/u).check();
-  await page.getByRole('button', { name: 'Aceptar y continuar' }).click();
+  // En azul: el verde es solo para aprobar (decisión del propietario, 31/12/2026).
+  const accept = page.getByRole('button', { name: 'Aceptar y continuar' });
+  await expect(accept).toHaveCSS('background-color', 'rgb(0, 90, 254)');
+  await accept.click();
   await expect(page.getByText('Su espacio de cliente')).toBeVisible();
 });
 

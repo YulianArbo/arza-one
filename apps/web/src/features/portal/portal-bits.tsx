@@ -10,7 +10,7 @@ import {
   TICKET_STATUSES,
   type PortalSignature,
 } from '@arza/contracts';
-import { Badge, Card, CardContent } from '@arza/ui';
+import { Badge, ProgressStrips } from '@arza/ui';
 import Link from 'next/link';
 import type { JSX, ReactNode } from 'react';
 
@@ -72,17 +72,20 @@ export function StatusBadge(props: {
   return <Badge tone={TONES[props.status] ?? 'neutral'}>{props.labels[props.status] ?? '—'}</Badge>;
 }
 
-/** Tarjeta que se abre: toda la tarjeta es el enlace. */
+/** Tarjeta que se abre: toda la tarjeta es el enlace y se llena con el color de su sección. */
 export function OpenCard(props: {
   readonly href: string;
   readonly children: ReactNode;
 }): JSX.Element {
   return (
-    <Link href={props.href} className="block rounded-xl focus-visible:outline-2">
-      <Card className="h-full hover-invert">
-        <CardContent className="flex flex-col gap-2 p-4">{props.children}</CardContent>
-      </Card>
-    </Link>
+    <div className="h-full overflow-hidden rounded-xl border bg-card">
+      <Link
+        href={props.href}
+        className="arza-sweep flex h-full flex-col gap-2 rounded-xl p-4 -outline-offset-4 sm:p-6"
+      >
+        {props.children}
+      </Link>
+    </div>
   );
 }
 
@@ -106,11 +109,22 @@ export function Progress({
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2 overflow-hidden rounded-full bg-muted"
+        className="arza-progress"
       >
-        <div className="h-full rounded-full bg-success" style={{ width: `${String(percent)}%` }} />
+        <span style={{ width: `${String(percent)}%` }} />
       </div>
     </div>
+  );
+}
+
+/** Una franja por firma, llenas las que ya están. Al lado va siempre `signatureLine`. */
+export function SignatureStrips(props: { readonly signature: PortalSignature }): JSX.Element {
+  const { signed, signers } = props.signature;
+  return (
+    <ProgressStrips
+      label={signedText(props.signature)}
+      strips={Array.from({ length: signers }, (_, index) => (index < signed ? 'done' : 'empty'))}
+    />
   );
 }
 
@@ -124,9 +138,13 @@ export function Fact(props: { readonly label: string; readonly children: ReactNo
   );
 }
 
+function signedText(signature: PortalSignature): string {
+  return `${String(signature.signed)} de ${String(signature.signers)} firmas`;
+}
+
 /** Cómo va la firma, en una frase. */
 export function signatureLine(signature: PortalSignature): string {
-  const progress = `${String(signature.signed)} de ${String(signature.signers)} firmas`;
+  const progress = signedText(signature);
   if (signature.status !== 'sent') return progress;
   return `${progress} · vence el ${formatDate(signature.expires_at.slice(0, 10))}`;
 }
