@@ -1,6 +1,6 @@
 # Portal de clientes con el diseño de la plataforma empresarial
 
-**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. Las cuatro etapas están construidas en `feat/portal-clientes-c1` (solicitud 199), `-c2` (200), `-c3` (201) y `-c4`. Cada rama sale de la anterior y todas están en borrador, a la espera del visto bueno. C1, C2 y C3, con las verificaciones de GitHub en verde.
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. Las cuatro etapas están construidas en `feat/portal-clientes-c1` (solicitud 199), `-c2` (200), `-c3` (201) y `-c4` (202). Cada rama sale de la anterior y todas están en borrador, a la espera del visto bueno. C1, C2 y C3, con las verificaciones de GitHub en verde.
 
 **Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
 
@@ -292,15 +292,16 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 
 ### Verificación de C4 (31/12/2026)
 
-| Revisión                                                          | Resultado                                                                                                               |
-| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Pruebas web del portal y de las cuatro páginas, tipos y compilado | Pasaron (109 pruebas)                                                                                                   |
-| Navegador en Chromium: lo nuevo y las cuatro páginas              | Pasaron. La primera vez se halló un desborde de 1 a 7 px a 390 px, por la franja inclinada; se corrigió                 |
-| Navegador en WebKit: lo mismo                                     | Pasaron. La confirmación de «Desactivar» agotó el tiempo una vez; repetida, pasó 3 de 3                                 |
-| Capturas de los quince estados de las cuatro páginas              | Revisadas a 1200 px en claro y a 390 px en oscuro                                                                       |
-| Código sin uso (`knip`)                                           | No cupo en la memoria del equipo; lo corre GitHub                                                                       |
-| Plataforma, acceso y vitrina                                      | No se compararon otra vez. Lo común que cambió solo afecta a `enlaces`; que el acceso siga sencillo lo exige una prueba |
-| Suite web completa, integración y demás pruebas                   | Las corre GitHub                                                                                                        |
+| Revisión                                                          | Resultado                                                                                                                                                                                    |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas web del portal y de las cuatro páginas, tipos y compilado | Pasaron (109 pruebas)                                                                                                                                                                        |
+| Navegador en Chromium: lo nuevo y las cuatro páginas              | Pasaron. La primera vez se halló un desborde de 1 a 7 px a 390 px, por la franja inclinada; se corrigió                                                                                      |
+| Navegador en WebKit: lo mismo                                     | Pasaron. La confirmación de «Desactivar» agotó el tiempo una vez; repetida, pasó 3 de 3                                                                                                      |
+| Capturas de los quince estados de las cuatro páginas              | Revisadas a 1200 px en claro y a 390 px en oscuro                                                                                                                                            |
+| Código sin uso (`knip`)                                           | No cupo en la memoria del equipo; lo corre GitHub                                                                                                                                            |
+| Plataforma, acceso y vitrina                                      | 36 capturas contra las de antes de C1 (claro y oscuro; 390, 820 y 1440 px): sin cambios de diseño. Solo difieren el «mensaje del día» del acceso, que rota, y el momento de carga de Compras |
+| Peticiones de cada pantalla del portal                            | Las mismas que antes de C1                                                                                                                                                                   |
+| Suite web completa, integración y demás pruebas                   | Las corre GitHub                                                                                                                                                                             |
 
 ## Cierre
 
