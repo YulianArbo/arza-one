@@ -187,7 +187,10 @@ test('el primer ingreso pide aceptar los términos vigentes', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Antes de empezar' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await page.getByLabel(/Leí y acepto/u).check();
-  await page.getByRole('button', { name: 'Aceptar y continuar' }).click();
+  // En azul: el verde es solo para aprobar (decisión del propietario, 31/12/2026).
+  const accept = page.getByRole('button', { name: 'Aceptar y continuar' });
+  await expect(accept).toHaveCSS('background-color', 'rgb(0, 90, 254)');
+  await accept.click();
   await expect(page.getByText('Su espacio de cliente')).toBeVisible();
 });
 

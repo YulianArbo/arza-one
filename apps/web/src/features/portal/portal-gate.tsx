@@ -85,6 +85,7 @@ function AcceptForm({ terms }: { readonly terms: PortalTerms }): JSX.Element {
         <Button
           type="submit"
           action="Aceptar y continuar"
+          tone="module"
           pending={accept.pending}
           failed={accept.error !== null}
           disabled={accept.pending}

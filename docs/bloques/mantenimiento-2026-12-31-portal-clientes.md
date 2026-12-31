@@ -176,7 +176,7 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 
 ## C2: qué se hizo
 
-- **Primer ingreso:** cada documento completo en su tarjeta y la casilla con su botón en otra. La casilla llega sin marcar. Mismos textos, versiones y envío.
+- **Primer ingreso:** cada documento completo en su tarjeta y la casilla con su botón en otra. La casilla llega sin marcar. «Aceptar y continuar» pasa de verde a azul (decisión del propietario, 31/12/2026); el de los términos de la plataforma no cambia. Mismos textos, versiones y envío.
 - **Inicio:** el proyecto principal y los próximos hitos llevan el color de Proyectos. En «Por revisar», cada fila lleva el ícono y el color de su sección. Los hitos son filas que se llenan y abren el proyecto.
 - **Proyectos:** la tarjeta completa se llena con el color. La barra de avance es inclinada, toma el color de la sección y conserva su porcentaje en texto.
 - **Ficha del proyecto:** bloque «Avance» con barra, fechas y el camino En planeación, En ejecución, En cierre y Cerrado. «En riesgo» cuenta como ejecución. «Pausado» no llena franjas y dice «Sin avance mientras esté pausado» (P1). Debajo, pestañas «Hitos», con una franja por hito, y «Entregables», con filas que se abren.
@@ -216,4 +216,4 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 | Tamaño de la web frente a C1                    | JavaScript +21 KB sin comprimir (comprimido, 6 KB menos). Estilos, +0,6 KB                                                                                                                         |
 | Suite web completa, integración y demás pruebas | Las corre GitHub                                                                                                                                                                                   |
 
-**Pendientes de C2:** decidir el color de «Aceptar y continuar» en el primer ingreso. Es verde desde la etapa 8 de «Franja», porque su verbo es «Aceptar»; el encargo reserva el verde para aprobar. No se cambió. Falta probar en un celular real.
+**Pendientes de C2:** falta probar en un celular real.
