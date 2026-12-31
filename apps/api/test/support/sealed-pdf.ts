@@ -48,6 +48,18 @@ function lastByteRange(pdf: Buffer): [number, number, number, number] {
   return [Number(last[1]), Number(last[2]), Number(last[3]), Number(last[4])];
 }
 
+/**
+ * La firma sin el relleno de ceros que completa su espacio en el PDF. El largo lo declara la propia
+ * firma (DER): quitar los ceros del final dañaba, 1 de cada 256 veces, una firma terminada en cero.
+ */
+export function withoutPadding(padded: Buffer): Buffer {
+  const first = padded.readUInt8(1);
+  if (first < 0x80) return padded.subarray(0, 2 + first);
+  const lengthBytes = first - 0x80;
+  if (lengthBytes === 0) throw new Error('La firma no declara su largo.');
+  return padded.subarray(0, 2 + lengthBytes + padded.readUIntBE(2, lengthBytes));
+}
+
 /** Lo que hace un lector de PDF con el sello: recalcula la huella y comprueba la firma. */
 export function checkPdfSeal(pdf: Buffer): SealCheck {
   const [start, firstLength, second, secondLength] = lastByteRange(pdf);
@@ -56,7 +68,7 @@ export function checkPdfSeal(pdf: Buffer): SealCheck {
     pdf.subarray(second, second + secondLength),
   ]);
   const hex = pdf.subarray(start + firstLength + 1, second - 1).toString('latin1');
-  const der = Buffer.from(hex.replace(/(00)+$/, ''), 'hex').toString('binary');
+  const der = withoutPadding(Buffer.from(hex, 'hex')).toString('binary');
   const message = forge.pkcs7.messageFromAsn1(forge.asn1.fromDer(der, false));
   const capture = (message as unknown as { rawCapture: RawCapture }).rawCapture;
   const certificate = (message as unknown as { certificates: forge.pki.Certificate[] })
