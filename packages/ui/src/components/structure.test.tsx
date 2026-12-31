@@ -41,10 +41,10 @@ describe('encabezado del módulo', () => {
   });
 });
 
-describe('encabezado del portal de clientes', () => {
-  it('lleva la franja de color, igual que la plataforma', () => {
+describe('encabezado del portal y de los enlaces para clientes', () => {
+  it.each(['portal-proyectos', 'enlaces'])('en %s lleva la franja de color', (module) => {
     const { container } = render(
-      <ModuleScope module="portal-proyectos" lookFor={lookFor}>
+      <ModuleScope module={module} lookFor={lookFor}>
         <PageHeader title="Proyecto" description="Uno. Dos tres." status={<b>En curso</b>} />
       </ModuleScope>,
     );
@@ -54,9 +54,9 @@ describe('encabezado del portal de clientes', () => {
 });
 
 describe('encabezado sencillo', () => {
-  it.each(['enlaces', 'acceso'])('en %s conserva el encabezado sencillo', (module) => {
+  it('en el acceso conserva el encabezado sencillo', () => {
     const { container } = render(
-      <ModuleScope module={module} lookFor={lookFor}>
+      <ModuleScope module="acceso" lookFor={lookFor}>
         <PageHeader title="Proyecto" description="Uno. Dos tres." status={<b>En curso</b>} />
       </ModuleScope>,
     );

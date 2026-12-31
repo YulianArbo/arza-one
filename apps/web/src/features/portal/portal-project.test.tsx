@@ -1,9 +1,12 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { json, renderWithApi } from '../../test-support/fake-api';
+import { openRow } from '../../test-support/hr-fixtures';
 import {
   CLIENT_ADMIN,
+  CLIENT_USER,
   PROJECT,
   PROJECT_ID,
   PortalScreen,
@@ -95,5 +98,43 @@ describe('colores del inicio', () => {
     expect(moduleOf(/Entrega 1/u)).toBe('portal-proyectos');
     await screen.findByRole('link', { name: 'Ver mis proyectos' });
     expect(moduleOf(/Ver mis proyectos/u)).toBe('portal-proyectos');
+  });
+});
+
+describe('abrir aprobaciones desde un entregable', () => {
+  const deliverable = PROJECT.deliverables[0];
+
+  async function openDeliverable(status: string, session: typeof CLIENT_ADMIN): Promise<void> {
+    servePortal(session, {
+      [`GET /v1/portal/projects/${PROJECT_ID}`]: () =>
+        json({
+          ...PROJECT,
+          deliverables: [{ ...deliverable, acceptance: { ...deliverable?.acceptance, status } }],
+        }),
+    });
+    renderWithApi(
+      <PortalScreen>
+        <PortalProjectPage id={PROJECT_ID} />
+      </PortalScreen>,
+    );
+    await userEvent.click(await screen.findByRole('tab', { name: 'Entregables' }));
+    await openRow(deliverable?.name ?? '');
+    expect(screen.getByText('Acta')).toBeVisible();
+  }
+
+  it('sale con el acta en firma y lleva a «Por aprobar»', async () => {
+    await openDeliverable('in_signature', CLIENT_ADMIN);
+    expect(screen.getByRole('link', { name: 'Abrir aprobaciones' })).toHaveAttribute(
+      'href',
+      '/portal/por-aprobar',
+    );
+  });
+
+  it('no sale sin permiso para ver contratos ni con el acta ya aceptada', async () => {
+    await openDeliverable('in_signature', CLIENT_USER);
+    expect(screen.queryByRole('link', { name: 'Abrir aprobaciones' })).toBeNull();
+    cleanup();
+    await openDeliverable('accepted', CLIENT_ADMIN);
+    expect(screen.queryByRole('link', { name: 'Abrir aprobaciones' })).toBeNull();
   });
 });

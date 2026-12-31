@@ -76,6 +76,7 @@ describe('usuarios de mi empresa: cambios', () => {
     await openRow('Luis Cliente');
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar a administrador' }));
     await userEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Sí, desactivar' }));
     await userEvent.click(screen.getByLabelText(/Portal de autogestión/u));
     await userEvent.click(screen.getByRole('button', { name: 'Guardar proyectos' }));
     await vi.waitFor(() => {
@@ -87,6 +88,22 @@ describe('usuarios de mi empresa: cambios', () => {
       ]);
       expect(puts[0]?.headers['If-Match']).toBe('"3"');
     });
+  });
+});
+
+describe('desactivar a una persona', () => {
+  it('pide confirmación con su nombre y la consecuencia; al cancelar no envía nada', async () => {
+    const sent = servePortal(CLIENT_ADMIN);
+    show(<PortalUsersPage />);
+    await openRow('Luis Cliente');
+    await userEvent.click(screen.getByRole('button', { name: 'Desactivar' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Desactivar a Luis Cliente' });
+    expect(dialog).toHaveTextContent(
+      'Se cerrarán sus sesiones y no podrá entrar al portal. Si tenía una invitación sin usar, el enlace deja de servir. Usted puede activar la cuenta de nuevo.',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(sent.some((request) => request.method === 'PUT')).toBe(false);
   });
 });
 

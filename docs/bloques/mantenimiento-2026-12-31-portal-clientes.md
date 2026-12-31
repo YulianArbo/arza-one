@@ -1,6 +1,6 @@
 # Portal de clientes con el diseño de la plataforma empresarial
 
-**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 (solicitud 199), C2 (solicitud 200) y C3 en `feat/portal-clientes-c1`, `-c2` y `-c3`; cada rama sale de la anterior y las tres están en borrador. C1 y C2, con las verificaciones de GitHub en verde. C4 sin empezar.
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. Las cuatro etapas están construidas en `feat/portal-clientes-c1` (solicitud 199), `-c2` (200), `-c3` (201) y `-c4` (202). Cada rama sale de la anterior y todas están en borrador, a la espera del visto bueno. C1, C2 y C3, con las verificaciones de GitHub en verde.
 
 **Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
 
@@ -260,3 +260,57 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 | Suite web completa, integración y demás pruebas | Las corre GitHub                                                                                     |
 
 **Pendientes de C3:** probar en un celular real. «Desactivar» todavía actúa con un toque: la confirmación es el agregado A1, de C4.
+
+## C4: qué se hizo
+
+- **A1. Confirmar antes de desactivar.** La ventana nombra a la persona y dice la consecuencia, con el texto aprobado en P2. «Activar» sigue con un toque.
+- **A2. «Abrir aprobaciones».** Sale dentro del entregable con el acta «En firma del cliente», solo para quien puede ver contratos. Lleva a «Por aprobar».
+- **A3. «Volver al portal».** Sale después de firmar o rechazar, solo si la persona llegó desde el portal. Lo dice la página anterior que informa el navegador; no se guarda nada ni se toca la llave del enlace.
+- **A4. Encabezado azul** en cotización, firma, encuesta y certificado laboral. El nombre y el estado van en el color; la empresa y su NIT, justo debajo. Un enlace dañado o vencido deja solo el aviso (P4).
+- **Limpieza.** `enlaces` deja de ser excepción en `PageHeader` y en las ventanas; solo queda `acceso`. Lo demás sin uso (pestañas, ruta y excepciones del portal) ya había salido en C1. La invitación pasó a su propio archivo, `portal-user-invite.tsx`, sin cambios, para no superar 300 líneas. `hover-invert` se queda: lo usa `stat-card.tsx`.
+
+**Datos:** los mismos, y ninguna petición nueva. En los enlaces del correo, la empresa pasa de estar encima del título a estar debajo, y encuesta y certificado usan el mismo ancho que cotización y firma.
+
+### Pruebas que cambiaron
+
+| Prueba                             | Cambio                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `structure.test.tsx`               | `enlaces` pasa del encabezado sencillo al de color; `acceso` se sigue exigiendo sencillo              |
+| `portal-account.test`              | Confirma antes de desactivar. Suma título, texto y que «Cancelar» no envía nada                       |
+| `portal-project.test`              | «Abrir aprobaciones»: con acta en firma, sin permiso y con acta aceptada                              |
+| `client-signature.test`            | «Volver al portal» en los tres estados finales; no sale desde el correo, otro sitio o antes de firmar |
+| `e2e/client-links.spec.ts` (nueva) | Encabezado azul con axe, enlaces incompletos y el recorrido real portal, firma y regreso              |
+| `e2e/portal.spec.ts`               | Ventana de confirmación y paso del entregable a «Por aprobar»                                         |
+
+### Cómo probar C4
+
+1. En Usuarios, toque «Desactivar» en otra persona: debe pedir confirmación. Toque «Cancelar» y revise que siga activa.
+2. En un proyecto, abra un entregable «En firma del cliente» y toque «Abrir aprobaciones».
+3. En «Por aprobar», toque «Revisar y firmar», firme y toque «Volver al portal».
+4. Abra otro enlace de firma desde el correo: ese botón no debe salir.
+5. Abra una cotización, una encuesta y un certificado desde el correo, en computador y en celular.
+
+### Verificación de C4 (31/12/2026)
+
+| Revisión                                                          | Resultado                                                                                                                                                                                    |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pruebas web del portal y de las cuatro páginas, tipos y compilado | Pasaron (109 pruebas)                                                                                                                                                                        |
+| Navegador en Chromium: lo nuevo y las cuatro páginas              | Pasaron. La primera vez se halló un desborde de 1 a 7 px a 390 px, por la franja inclinada; se corrigió                                                                                      |
+| Navegador en WebKit: lo mismo                                     | Pasaron. La confirmación de «Desactivar» agotó el tiempo una vez; repetida, pasó 3 de 3                                                                                                      |
+| Capturas de los quince estados de las cuatro páginas              | Revisadas a 1200 px en claro y a 390 px en oscuro                                                                                                                                            |
+| Código sin uso (`knip`)                                           | No cupo en la memoria del equipo; lo corre GitHub                                                                                                                                            |
+| Plataforma, acceso y vitrina                                      | 36 capturas contra las de antes de C1 (claro y oscuro; 390, 820 y 1440 px): sin cambios de diseño. Solo difieren el «mensaje del día» del acceso, que rota, y el momento de carga de Compras |
+| Peticiones de cada pantalla del portal                            | Las mismas que antes de C1                                                                                                                                                                   |
+| Suite web completa, integración y demás pruebas                   | Las corre GitHub                                                                                                                                                                             |
+
+## Cierre
+
+**En pocas palabras:** el portal de clientes se ve y se mueve como la plataforma. Tiene menú lateral, un color por sección, «Volver» siempre a la vista, tarjetas que se llenan, avance en franjas y pestañas. Las páginas que el cliente abre desde un correo llevan el encabezado azul de la marca. No cambiaron datos, permisos, textos legales, correos ni PDF.
+
+**Tamaño de la web, de antes de C1 a C4:** JavaScript +35 KB sin comprimir (+6 KB comprimido). Estilos, 1 KB menos. La copia de Cloudflare no se actualizó: ya pasaba el límite gratuito.
+
+**Pendiente del propietario:**
+
+1. Dar el visto bueno y fusionar en orden: C1, C2, C3 y C4.
+2. Probar en un celular real, sobre todo firmar desde el portal y volver.
+3. Desplegar cuando lo decida; nada de esto se publicó.

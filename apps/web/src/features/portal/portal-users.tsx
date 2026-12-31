@@ -3,7 +3,6 @@
 import {
   PORTAL_ROLE_LABELS,
   PORTAL_USER_STATUSES,
-  createdResponseSchema,
   type PortalUser,
   type PortalUserList,
 } from '@arza/contracts';
@@ -11,105 +10,20 @@ import { Badge, Button, Checkbox, FactList } from '@arza/ui';
 import { useState, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
+import { ConfirmActionButton } from '../../components/confirm-action-button';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import {
-  ChoiceFields,
-  DialogForm,
-  Fields,
-  optionsOf,
-  summaryOf,
-  useDialogForm,
-  type ChoiceSpec,
-  type FieldSpec,
-} from '../projects/form-bits';
 import { nameWithNumber } from '../../lib/format/account-number';
 import { usePortalAction, usePortalUsers } from './portal-queries';
+import { InviteForm } from './portal-user-invite';
 
 // Usuarios de mi empresa (B30, ficha 17.10): el administrador del cliente invita a las personas de
 // su empresa, las cambia entre administrador y usuario, las desactiva y decide qué proyectos ve
 // cada usuario. No puede cambiar su propia cuenta. La API revisa todo de nuevo.
-
-type InviteKey = 'email' | 'name' | 'role';
-
-const INVITE_TEXTS: readonly FieldSpec<InviteKey>[] = [
-  { key: 'name', field: 'display_name', id: 'invitar-nombre', label: 'Nombre' },
-  { key: 'email', field: 'email', id: 'invitar-correo', label: 'Correo' },
-];
-
-const INVITE_CHOICES: readonly ChoiceSpec<InviteKey>[] = [
-  {
-    key: 'role',
-    field: 'role',
-    id: 'invitar-rol',
-    label: 'Rol',
-    hint: 'El administrador ve todo lo de su empresa y debe usar segundo factor. El usuario ve los proyectos que usted le asigne.',
-    options: optionsOf(PORTAL_ROLE_LABELS),
-  },
-];
-
-function inviteProblems(values: Readonly<Record<InviteKey, string>>): Record<string, string> {
-  const found: Record<string, string> = {};
-  if (values.name.trim().length < 3) found['display_name'] = 'Escriba el nombre de la persona.';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(values.email.trim()))
-    found['email'] = 'Revise el correo.';
-  return found;
-}
-
-/** Envía la invitación y cierra el diálogo. */
-function useInviteForm(close: () => void) {
-  const api = useApiClient();
-  const invite = usePortalAction<object, string>(
-    async (body, csrfToken) =>
-      (await api.post('/v1/portal/users', { body, schema: createdResponseSchema, csrfToken })).id,
-    close,
-  );
-  const form = useDialogForm(
-    { email: '', name: '', role: 'CLIENTE_USUARIO' },
-    inviteProblems,
-    (values) => {
-      invite.execute({
-        email: values.email.trim().toLowerCase(),
-        display_name: values.name.trim(),
-        role: values.role,
-      });
-    },
-  );
-  return { invite, form };
-}
-
-function InviteForm({ close }: { readonly close: () => void }): JSX.Element {
-  const { invite, form } = useInviteForm(close);
-  const change = (key: InviteKey, value: string): void => {
-    form.set({ [key]: value });
-  };
-  return (
-    <DialogForm
-      problems={form.problems}
-      fields={[...summaryOf(INVITE_TEXTS), ...summaryOf(INVITE_CHOICES)]}
-      action={invite}
-      submitLabel="Enviar invitación"
-      onSubmit={form.submit}
-    >
-      <Fields
-        specs={INVITE_TEXTS}
-        values={form.values}
-        problems={form.problems}
-        onChange={change}
-      />
-      <ChoiceFields
-        specs={INVITE_CHOICES}
-        values={form.values}
-        problems={form.problems}
-        onChange={change}
-      />
-    </DialogForm>
-  );
-}
 
 interface Change {
   readonly user: PortalUser;
@@ -193,6 +107,46 @@ function ProjectAccess(props: { readonly user: PortalUser; readonly list: Portal
   );
 }
 
+/** «Desactivar» cierra las sesiones de la persona: pide confirmación. «Activar» no. */
+function ActiveButton(props: {
+  readonly user: PortalUser;
+  readonly disabled: boolean;
+  readonly onChange: (body: object) => void;
+}): JSX.Element {
+  const { user, disabled } = props;
+  const set = (active: boolean): void => {
+    props.onChange({ role: user.role, active });
+  };
+  if (user.status === 'inactive') {
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={disabled}
+        onClick={() => {
+          set(true);
+        }}
+      >
+        Activar
+      </Button>
+    );
+  }
+  return (
+    <ConfirmActionButton
+      label="Desactivar"
+      title={`Desactivar a ${user.name}`}
+      description="Se cerrarán sus sesiones y no podrá entrar al portal. Si tenía una invitación sin usar, el enlace deja de servir. Usted puede activar la cuenta de nuevo."
+      confirmLabel="Sí, desactivar"
+      size="sm"
+      disabled={disabled}
+      onConfirm={() => {
+        set(false);
+      }}
+    />
+  );
+}
+
 function UserActions({ user }: { readonly user: PortalUser }): JSX.Element {
   const change = useUserChange();
   const active = user.status !== 'inactive';
@@ -217,17 +171,7 @@ function UserActions({ user }: { readonly user: PortalUser }): JSX.Element {
             Cambiar a {PORTAL_ROLE_LABELS[other].toLowerCase()}
           </Button>
         ) : null}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={change.pending}
-          onClick={() => {
-            run({ role: user.role, active: !active });
-          }}
-        >
-          {active ? 'Desactivar' : 'Activar'}
-        </Button>
+        <ActiveButton user={user} disabled={change.pending} onChange={run} />
       </RowActions>
       {change.dialog}
     </div>

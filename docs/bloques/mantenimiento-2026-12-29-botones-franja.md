@@ -1,5 +1,7 @@
 # Botones «Franja» y estructura de la ficha en todos los módulos
 
+> **Nota, 31/12/2026.** El portal de clientes y las páginas que el cliente abre desde un correo cambiaron de apariencia después: menú lateral, un color por sección y encabezado de color. Reemplaza lo que la etapa 8 dice del encabezado, las pestañas y las ventanas del portal y de los enlaces para clientes. Manda `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`.
+
 Pedido y diseño aprobados por el propietario el 28/12/2026. **Estado: plan y decisiones D1 a D6 aprobados el 29/12/2026. Las ocho etapas están construidas, en solicitudes en borrador, a la espera del visto bueno del propietario.**
 
 Solo cambia la interfaz: `packages/ui` y `apps/web`. No se tocan API, contratos, base de datos, permisos, rutas, consultas, validaciones, textos legales, correos ni PDF. No se encontró nada del diseño que obligue a tocarlos.

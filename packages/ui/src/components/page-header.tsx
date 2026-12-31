@@ -66,17 +66,17 @@ function BandHeader(props: PageHeaderProps): JSX.Element {
   );
 }
 
-/** Los enlaces para clientes y el acceso: botones nuevos sin encabezado de color. */
-const PLAIN_MODULES: ReadonlySet<string> = new Set(['enlaces', 'acceso']);
+/** El acceso: botones nuevos sin encabezado de color. */
+const PLAIN_MODULE = 'acceso';
 
 /**
- * Encabezado de página (figura 16.3, zona 3). En la plataforma y en el portal es la franja del
- * color del módulo (28 y 31/12/2026). En los enlaces para clientes y el acceso conserva la jerarquía
+ * Encabezado de página (figura 16.3, zona 3). En la plataforma, el portal y los enlaces para clientes
+ * es la franja del color del módulo (28 y 31/12/2026). En el acceso conserva la jerarquía
  * de B22B: título, descripción y la acción a la derecha, separados por un borde fino.
  */
 export function PageHeader(props: PageHeaderProps): JSX.Element {
   const scope = useModuleScope();
-  if (scope !== null && !PLAIN_MODULES.has(scope.module)) return <BandHeader {...props} />;
+  if (scope !== null && scope.module !== PLAIN_MODULE) return <BandHeader {...props} />;
   const { title, description, action, eyebrow, children, status, media, mediaActions } = props;
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 border-b pb-5">

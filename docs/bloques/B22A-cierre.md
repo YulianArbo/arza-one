@@ -1,5 +1,7 @@
 # Cierre del bloque B22A: Nueva apariencia de ARZA ONE
 
+> **Nota, 31/12/2026.** El portal de clientes y las páginas que el cliente abre desde un correo cambiaron de apariencia después: menú lateral, un color por sección y encabezado de color. Reemplaza lo que este cierre dice de esas pantallas. Manda `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`.
+
 Bloque intermedio entre B22 y B23, aprobado el 24/10/2026 con las cuatro recomendaciones del plan.
 Aplica el «Boceto final» del lienzo «ARZA ONE — Bocetos de apariencia» a las cuatro superficies:
 vitrina, acceso, plataforma empresarial y portal de clientes. La definición está en
