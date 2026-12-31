@@ -1,6 +1,6 @@
 # Portal de clientes con el diseño de la plataforma empresarial
 
-**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 en `feat/portal-clientes-c1` (solicitud 199, verificaciones de GitHub en verde) y C2 en `feat/portal-clientes-c2`, que sale de C1; las dos en borrador. C3 y C4 sin empezar.
+**Estado, 31/12/2026:** plan aprobado por el propietario, con P1 a P4 como se recomendaron. C1 (solicitud 199), C2 (solicitud 200) y C3 en `feat/portal-clientes-c1`, `-c2` y `-c3`; cada rama sale de la anterior y las tres están en borrador. C1 y C2, con las verificaciones de GitHub en verde. C4 sin empezar.
 
 **Decisión del propietario (31/12/2026).** El portal queda con la misma dinámica, los mismos colores y las mismas animaciones de la plataforma empresarial. Reemplaza, de la etapa 8 de `mantenimiento-2026-12-29-botones-franja.md`, lo que decía que el portal conserva su encabezado claro, sus pestañas azules y sus ventanas, sin color de módulo. Los enlaces para clientes también pasan a llevar encabezado de color (agregado A4). Lo demás de ese documento sigue vigente.
 
@@ -217,3 +217,46 @@ El cierre actualiza `ESTADO-PROYECTO.md`, `ENTREGA-AGENTES.md` y este documento,
 | Suite web completa, integración y demás pruebas | Las corre GitHub                                                                                                                                                                                   |
 
 **Pendientes de C2:** falta probar en un celular real.
+
+## C3: qué se hizo
+
+- **Soporte:** pestañas «Solicitudes», «PQRSF» y «Ayuda». «Pedir soporte» queda debajo del encabezado y «Radicar PQRSF», dentro de su pestaña con el título completo. Cambiar de pestaña no borra la búsqueda.
+- **Ficha de la solicitud:** el aviso si espera su respuesta y el camino Nuevo, Asignado, En curso, Resuelto y Cerrado. «En espera del cliente» cuenta como en curso. El equipo habla a la izquierda, con fondo suave, y la persona a la derecha. La franja pasa una vez al llegar un mensaje.
+- **Artículo de ayuda:** el texto en una tarjeta, con un ancho cómodo de leer.
+- **Usuarios:** los botones de cada fila usan la pieza común.
+- **Mis datos:** la franja pasa una vez sobre el nombre al guardarlo. Las solicitudes sobre sus datos son filas con código, derecho, fecha y estado con su color.
+- **Facturas y Documentos:** se revisaron y no necesitaron cambios; el color y las filas ya venían de C1.
+
+**Datos y peticiones:** los mismos. Soporte sigue pidiendo sus tres listas al entrar y no las repite al cambiar de pestaña. En la lista de solicitudes de privacidad, «responderemos a más tardar el» empieza ahora con mayúscula.
+
+### Pruebas que cambiaron
+
+| Prueba                                     | Cambio                                                                                                                                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `portal-support.test`, `portal-edges.test` | Abren la pestaña antes de revisar lo mismo. Se suman el camino, los lados de la conversación, la franja del mensaje nuevo y que la búsqueda se conserve sin repetir consultas |
+| `portal-account.test`                      | Suma las filas de solicitudes de privacidad                                                                                                                                   |
+| `portal-requests.test.tsx` (nueva)         | Fija qué pide a la API cada una de las doce pantallas. Se corrió antes y después de los cambios, con el mismo resultado                                                       |
+| `e2e/portal.spec.ts`                       | Abre «PQRSF» antes de radicar. Suma pestañas, ficha y usuario abierto, con axe en claro y oscuro y a 390 px                                                                   |
+
+### Cómo probar C3
+
+1. En Soporte, escriba algo en «Buscar en la ayuda», pase a «Solicitudes» y vuelva: la búsqueda sigue ahí.
+2. En «PQRSF», toque «Radicar PQRSF»: la ventana se abre con el color de Soporte.
+3. Abra una solicitud que espere su respuesta y contéstela: su mensaje aparece a la derecha y la franja pasa una vez.
+4. En Usuarios, abra a otra persona y cambie su rol. Su propia cuenta no tiene botones.
+5. En Mis datos, corrija su nombre y guarde.
+6. Repita en el celular y en modo oscuro.
+
+### Verificación de C3 (31/12/2026)
+
+| Revisión                                        | Resultado                                                                                            |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Pruebas web del portal, tipos y compilado       | Pasaron                                                                                              |
+| Navegador en Chromium: todo el portal           | Con tres pruebas a la vez, 3 agotaron el tiempo. Repetidas de una en una, pasaron dos veces cada una |
+| Navegador en WebKit: pantallas de C3            | Pasaron. La prueba nueva agotaba el tiempo y se dividió en dos, con las mismas comprobaciones        |
+| Capturas a 390, 820 y 1440 px                   | Revisadas las de 390 en oscuro y 1440 en claro                                                       |
+| Plataforma, acceso y vitrina                    | No se compararon otra vez: esta etapa solo toca `features/portal`                                    |
+| Tamaño de la web frente a C2                    | JavaScript +10 KB sin comprimir (comprimido, 10 KB menos). Estilos, sin cambio                       |
+| Suite web completa, integración y demás pruebas | Las corre GitHub                                                                                     |
+
+**Pendientes de C3:** probar en un celular real. «Desactivar» todavía actúa con un toque: la confirmación es el agregado A1, de C4.

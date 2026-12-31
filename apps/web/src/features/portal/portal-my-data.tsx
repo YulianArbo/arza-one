@@ -1,7 +1,7 @@
 'use client';
 
 import { PORTAL_ROLE_LABELS, portalDataExportSchema, type PortalMyData } from '@arza/contracts';
-import { Button, FormField, HighlightCard } from '@arza/ui';
+import { Button, ChangeMark, FormField, HighlightCard } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
@@ -19,17 +19,17 @@ import { usePortalAction, usePortalMyData } from './portal-queries';
 // plataforma guarda de ella, corrige su nombre y descarga una copia. La descarga queda registrada.
 // Las demás solicitudes sobre sus datos se hacen como PQRSF de datos personales (Soporte).
 
-function NameForm({ data }: { readonly data: PortalMyData }): JSX.Element {
+function useRename(version: PortalMyData['version']) {
   const api = useApiClient();
+  return usePortalAction<string>(async (displayName, csrfToken) => {
+    await api.put('/v1/portal/me', { body: { display_name: displayName }, version, csrfToken });
+  });
+}
+
+function NameForm({ data }: { readonly data: PortalMyData }): JSX.Element {
   const [name, setName] = useState(data.display_name ?? '');
   const [problem, setProblem] = useState<string | null>(null);
-  const rename = usePortalAction<string>(async (displayName, csrfToken) => {
-    await api.put('/v1/portal/me', {
-      body: { display_name: displayName },
-      version: data.version,
-      csrfToken,
-    });
-  });
+  const rename = useRename(data.version);
   const submit = (event: SubmitEvent<HTMLFormElement>): void => {
     event.preventDefault();
     const short = name.trim().length < 3;
@@ -38,15 +38,17 @@ function NameForm({ data }: { readonly data: PortalMyData }): JSX.Element {
   };
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-3">
-      <FormField
-        id="mis-datos-nombre"
-        label="Su nombre"
-        value={name}
-        error={problem}
-        onChange={(event) => {
-          setName(event.target.value);
-        }}
-      />
+      <ChangeMark value={data.display_name}>
+        <FormField
+          id="mis-datos-nombre"
+          label="Su nombre"
+          value={name}
+          error={problem}
+          onChange={(event) => {
+            setName(event.target.value);
+          }}
+        />
+      </ChangeMark>
       {rename.error === null ? null : <FormError error={rename.error} />}
       <SubmitButton
         label="Guardar"

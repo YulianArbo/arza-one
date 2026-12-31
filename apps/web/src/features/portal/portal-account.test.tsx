@@ -1,3 +1,4 @@
+import { PRIVACY_REQUEST_STATUSES, PRIVACY_RIGHTS } from '@arza/contracts';
 import { screen, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import type { ReactNode } from 'react';
@@ -86,6 +87,46 @@ describe('usuarios de mi empresa: cambios', () => {
       ]);
       expect(puts[0]?.headers['If-Match']).toBe('"3"');
     });
+  });
+});
+
+describe('mis solicitudes de privacidad', () => {
+  it('muestra cada solicitud de privacidad con su derecho, estado y fecha límite', async () => {
+    const base = { kind: 'inquiry', channel: 'portal', requester_name: 'Ana Cliente', party: null };
+    const rest = { received_at: '2026-11-20T15:00:00.000Z', overdue: false, extended: false };
+    const request = { ...base, ...rest, paused: false, version: 1 };
+    servePortal(CLIENT_ADMIN, {
+      'GET /v1/portal/me/privacy-requests': () =>
+        json({
+          data: [
+            {
+              ...request,
+              id: USER_ID,
+              code: 'PRV-2026-0001',
+              right: 'know',
+              status: 'received',
+              due_on: '2026-12-04',
+            },
+            {
+              ...request,
+              id: PROJECT_ID,
+              code: 'PRV-2026-0002',
+              right: 'know',
+              status: 'closed',
+              due_on: null,
+            },
+          ],
+        }),
+    });
+    show(<PortalMyDataPage />);
+    const list = await screen.findByRole('list', { name: 'Sus solicitudes' });
+    const [open, closed] = within(list).getAllByRole('listitem');
+    expect(open).toHaveTextContent('PRV-2026-0001');
+    expect(open).toHaveTextContent(PRIVACY_RIGHTS.know);
+    expect(open).toHaveTextContent(PRIVACY_REQUEST_STATUSES.received);
+    expect(open).toHaveTextContent('Responderemos a más tardar el 04/12/2026');
+    expect(closed).toHaveTextContent(PRIVACY_REQUEST_STATUSES.closed);
+    expect(closed).not.toHaveTextContent('Responderemos');
   });
 });
 

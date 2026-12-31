@@ -157,9 +157,10 @@ describe('soporte sin datos', () => {
       'GET /v1/portal/tickets': () => json({ data: [ticketDetail({ requester: null })] }),
     });
     show(<PortalSupportPage />);
-    expect(await screen.findByText('No encontramos artículos')).toBeVisible();
     expect(await screen.findByText('No abre el reporte')).toBeVisible();
     expect(screen.queryByText('Pidió')).toBeNull();
+    await userEvent.click(screen.getByRole('tab', { name: 'Ayuda' }));
+    expect(await screen.findByText('No encontramos artículos')).toBeVisible();
   });
 });
 
