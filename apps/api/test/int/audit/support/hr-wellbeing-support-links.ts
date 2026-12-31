@@ -1,6 +1,3 @@
-import { v7 as uuidv7 } from 'uuid';
-
-import { staffFixture, type Staff } from '../../hr/support/people-fixture.js';
 import {
   agreementOf,
   availableImage,
@@ -10,6 +7,7 @@ import {
   ME,
   partnerFor,
   postBody,
+  sharedStaff,
   withCertificate,
 } from '../../hr/support/wellbeing-fixture.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
@@ -17,11 +15,8 @@ import type { SupportLink } from './support-link.js';
 
 // Archivos de bienestar y formación (B53, paso 3).
 
-const staffOf = async (s: AccessScenario, label: string): Promise<Staff> =>
-  staffFixture(s, `${label}-${uuidv7().slice(-6)}`);
-
 async function postWithImage(s: AccessScenario): Promise<string> {
-  const staff = await staffOf(s, 'soporte-cartelera');
+  const staff = await sharedStaff(s);
   const image = { image_file_id: await availableImage(s, staff.hr) };
   return idOf(keyedPost(s, staff.hr, '/v1/hr/board-posts', postBody(s, image)));
 }
@@ -41,7 +36,7 @@ export const HR_WELLBEING_SUPPORT_LINKS: Record<string, SupportLink> = {
     reader: 'TALENTO_HUMANO',
     denied: 'DIRECCION',
     prepare: async (s) => {
-      const staff = await staffOf(s, 'soporte-convenio');
+      const staff = await sharedStaff(s);
       const agreement = await agreementOf(s, staff.hr, day(s, 30));
       const id = await partnerFor(s, staff, agreement);
       return `/v1/hr/training-partners/${id}/agreement/download-link`;
@@ -51,7 +46,7 @@ export const HR_WELLBEING_SUPPORT_LINKS: Record<string, SupportLink> = {
     reader: 'TALENTO_HUMANO',
     denied: 'DIRECCION',
     prepare: async (s) => {
-      const id = await withCertificate(s, await staffOf(s, 'soporte-certificado'));
+      const id = await withCertificate(s, await sharedStaff(s));
       return `/v1/hr/course-enrollments/${id}/certificate/download-link`;
     },
   },

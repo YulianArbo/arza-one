@@ -13,7 +13,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { addDays, bogotaToday } from '../../../../src/modules/core/index.js';
 import type { AccessScenario, Person } from '../../iam/support/access-scenario.js';
 import { organizationBody } from '../../party/support/party-scenario.js';
-import { availableFile, type Staff } from './people-fixture.js';
+import { availableFile, staffFixture, type Staff } from './people-fixture.js';
 
 // Cartelera, cursos y entidades de prueba (B53, paso 3). Datos ficticios.
 
@@ -90,6 +90,15 @@ export async function publishedActivity(
   return { postId, activityId: post.activity.id };
 }
 
+const walkStaff = new WeakMap<AccessScenario, Promise<Staff>>();
+
+/** Las mismas personas para todo el recorrido de rutas, por el mismo límite. */
+export async function sharedStaff(s: AccessScenario): Promise<Staff> {
+  const staff = walkStaff.get(s) ?? staffFixture(s, 'recorrido-bienestar');
+  walkStaff.set(s, staff);
+  return staff;
+}
+
 /** Una imagen ya revisada que subió la persona. */
 export async function availableImage(s: AccessScenario, owner: Person): Promise<string> {
   return availableFile(s, owner, 'image/png');
@@ -106,9 +115,14 @@ export async function afterDays(s: AccessScenario, staff: Staff, days: number): 
   };
 }
 
+// El plan de la empresa de prueba limita sus usuarios: una sola persona registra todos los terceros.
+const registrars = new WeakMap<AccessScenario, Promise<Person>>();
+
 export async function partyFor(s: AccessScenario): Promise<string> {
-  const sales = await s.person(`entidad-${uuidv7().slice(-6)}`, ['COMERCIAL']);
-  return idOf(s.post('/v1/parties', sales.session, organizationBody()));
+  const sales = registrars.get(s) ?? s.person('registra-entidades', ['COMERCIAL']);
+  registrars.set(s, sales);
+  const { session } = await s.refresh(await sales);
+  return idOf(s.post('/v1/parties', session, organizationBody()));
 }
 
 export async function agreementOf(
