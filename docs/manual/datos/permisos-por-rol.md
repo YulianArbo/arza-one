@@ -22,7 +22,7 @@ permisos de una persona son la suma de sus roles vigentes.
 | Servicio al cliente | `SERVICIO` | Interno | 49 | 10 |
 | Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 67 | 6 |
 | Contador | `CONTADOR` | Interno | 24 | 2 |
-| Talento humano | `TALENTO_HUMANO` | Interno | 49 | 10 |
+| Talento humano | `TALENTO_HUMANO` | Interno | 50 | 10 |
 | Seguridad y salud en el trabajo | `SST` | Interno | 36 | 9 |
 | Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 42 | 6 |
 | Colaborador | `COLABORADOR` | Interno | 28 | 21 |
@@ -208,7 +208,7 @@ Contador Público externo. Lectura financiera, exportaciones contables, parámet
 
 ## Talento humano (`TALENTO_HUMANO`)
 
-Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 49 permisos.
+Coordinador de talento humano. Colaboradores, selección, novedades, formación, disciplinarios. 50 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Terceros (M02):** Ver terceros · Crear terceros · Editar terceros · Fusionar terceros duplicados · Registrar el conocimiento del tercero
@@ -219,7 +219,7 @@ Coordinador de talento humano. Colaboradores, selección, novedades, formación,
 - **Contratos y firma (M06):** Ver contratos (solo lo propio)
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
-- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Gestionar procesos disciplinarios · Gestionar retiros · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver la historia laboral · Ver salarios · Ver la lista de contratos laborales · Descargar el reporte del personal activo
+- **Talento humano (M12):** Ver colaboradores · Administrar colaboradores · Retirar soportes de la historia laboral · Gestionar vacantes · Gestionar candidatos · Solicitar permisos y vacaciones · Aprobar permisos y vacaciones · Autorizar horas extras · Registrar novedades de nómina · Cerrar el periodo de novedades de nómina · Gestionar evaluaciones de desempeño · Gestionar formación · Publicar en la cartelera de bienestar · Gestionar procesos disciplinarios · Gestionar retiros · Ver el reglamento interno de trabajo · Escoger el reglamento interno de trabajo · Ver la historia laboral · Ver salarios · Ver la lista de contratos laborales · Descargar el reporte del personal activo
 - **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Ver las actas del comité
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 

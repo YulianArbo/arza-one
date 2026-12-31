@@ -53,6 +53,13 @@ import { PayrollNovelties } from '../application/payroll-novelties.js';
 import { PayrollPeriods } from '../application/payroll-periods.js';
 import { PerformanceReviews } from '../application/performance-reviews.js';
 import { Trainings } from '../application/trainings.js';
+import { BoardPosts } from '../application/board-posts.js';
+import { CourseOffers } from '../application/course-offers.js';
+import { CourseEnrollments } from '../application/course-enrollments.js';
+import { TrainingPartners } from '../application/training-partners.js';
+import { MyWellbeing } from '../application/my-wellbeing.js';
+import { MyCourses } from '../application/my-courses.js';
+import { WellbeingLinks } from '../application/wellbeing-links.js';
 import { AbsencesController } from './absences.controller.js';
 import { CandidateStageController } from './candidate-stage.controller.js';
 import { DevelopmentController } from './development.controller.js';
@@ -90,6 +97,9 @@ import { OffboardingController } from './offboarding.controller.js';
 import { OvertimeController } from './overtime.controller.js';
 import { PayrollController } from './payroll.controller.js';
 import { VacanciesController } from './vacancies.controller.js';
+import { BoardPostsController } from './board-posts.controller.js';
+import { CoursesController } from './courses.controller.js';
+import { MyWellbeingController } from './my-wellbeing.controller.js';
 
 @Module({
   imports: [IamModule, DocModule],
@@ -115,6 +125,9 @@ import { VacanciesController } from './vacancies.controller.js';
     OvertimeController,
     PayrollController,
     DevelopmentController,
+    BoardPostsController,
+    CoursesController,
+    MyWellbeingController,
     DisciplineController,
     DisciplineFaultsController,
     WorkRulesController,
@@ -169,6 +182,13 @@ import { VacanciesController } from './vacancies.controller.js';
     PayrollPeriods,
     PerformanceReviews,
     Trainings,
+    BoardPosts,
+    CourseOffers,
+    CourseEnrollments,
+    TrainingPartners,
+    MyWellbeing,
+    MyCourses,
+    WellbeingLinks,
     DisciplinaryCases,
     DisciplinaryFaults,
     WorkRules,

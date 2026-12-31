@@ -11,6 +11,8 @@ export * from './labor-rules.js';
 export * from './absences.js';
 export * from './payroll.js';
 export * from './development.js';
+export * from './wellbeing.js';
+export * from './courses.js';
 export * from './discipline.js';
 export * from './discipline-faults.js';
 export * from './discipline-steps.js';

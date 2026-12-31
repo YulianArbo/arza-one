@@ -155,7 +155,11 @@ export function weekdayAfter(scenario: AccessScenario, days: number): string {
 }
 
 /** Un soporte ya revisado por el antivirus que la persona subió: se puede adjuntar. */
-export async function availableFile(scenario: AccessScenario, owner: Person): Promise<string> {
+export async function availableFile(
+  scenario: AccessScenario,
+  owner: Person,
+  mimeType = 'application/pdf',
+): Promise<string> {
   const tenantId = scenario.tenant.id;
   const file = await scenario.db.withTenant({ tenantId, userId: owner.id }, (tx) =>
     tx.file.create({
@@ -163,7 +167,7 @@ export async function availableFile(scenario: AccessScenario, owner: Person): Pr
         tenantId,
         storageKey: `${tenantId}/${uuidv7()}`,
         fileName: 'soporte.pdf',
-        mimeType: 'application/pdf',
+        mimeType,
         sizeBytes: 1024,
         scanStatus: 'available',
         scannedAt: scenario.clock.now(),

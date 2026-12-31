@@ -22,6 +22,7 @@ import { HR_WORK_RULES_ROUTE_CALLS } from './hr-work-rules-route-calls.js';
 import { HR_DISCIPLINE_ROUTE_CALLS } from './hr-discipline-route-calls.js';
 import { HR_PEOPLE_ROUTE_CALLS } from './hr-people-route-calls.js';
 import { HR_ROUTE_CALLS } from './hr-route-calls.js';
+import { HR_WELLBEING_ROUTE_CALLS } from './hr-wellbeing-route-calls.js';
 import { LEDGER_ROUTE_CALLS } from './ledger-route-calls.js';
 import { MEDIA_ROUTE_CALLS } from './media-route-calls.js';
 import { NTF_ROUTE_CALLS } from './ntf-route-calls.js';
@@ -69,6 +70,7 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_ROUTE_CALLS,
   ...HR_ABSENCE_ROUTE_CALLS,
   ...HR_PEOPLE_ROUTE_CALLS,
+  ...HR_WELLBEING_ROUTE_CALLS,
   ...HR_DISCIPLINE_ROUTE_CALLS,
   ...HR_DISCIPLINE_FOLLOWUP_ROUTE_CALLS,
   ...HR_WORK_RULES_ROUTE_CALLS,
