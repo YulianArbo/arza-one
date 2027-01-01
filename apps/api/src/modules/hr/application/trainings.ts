@@ -88,7 +88,8 @@ async function assertActiveEmployees(tx: TenantTransaction, ids: readonly string
 
 async function requireTraining(tx: TenantTransaction, target: TrainingTarget) {
   const row = await tx.hrTraining.findFirst({
-    where: { id: target.id, deletedAt: null },
+    // Las capacitaciones internas tienen sus propias reglas y rutas (B53).
+    where: { id: target.id, origin: { not: 'internal' }, deletedAt: null },
     include: { attendance: { where: { deletedAt: null } } },
   });
   if (row === null) throw hrNotFound('La formación no existe.');

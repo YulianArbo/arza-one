@@ -1,0 +1,191 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { MIN_TRAINING_QUESTIONS, type RecordSessionAttendance } from '@arza/contracts';
+
+import type { Prisma } from '../../../generated/prisma/client.js';
+import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
+import { DatabaseService } from '../../../platform/database/database.service.js';
+import { versionConflict } from '../../../platform/http/if-match.js';
+import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
+import { recipientsOf } from '../domain/training-audience.js';
+import {
+  auditHr,
+  hrConflict,
+  hrInvalid,
+  hrNotFound,
+  type HrActor,
+  type HrViewer,
+} from './hr-support.js';
+import { fixParticipants } from './internal-training-participants.js';
+import {
+  assertEditable,
+  assertOpen,
+  figuresOf,
+  internalRow,
+  isSeenBy,
+  lockTraining,
+  missingTraining,
+  participantsOf,
+  requireManaged,
+  saveRow,
+  scopeOf,
+  type InternalRow,
+} from './internal-training-support.js';
+import { asLoader, scopeFor, type LoaderContext } from './training-audience.js';
+import { assertOwnFile, type VersionedTarget } from './wellbeing-support.js';
+
+// El recorrido de una capacitación interna (B53): publicar, registrar la asistencia de la sesión,
+// cerrar o cancelar. Nada de esto genera sanciones, notas de desempeño ni novedades.
+
+/** Sin material o sin las cinco preguntas no se publica, ni por la pantalla ni por la API. */
+function assertReady(row: InternalRow, today: string): void {
+  if (row.stage !== 'draft') throw hrConflict('La capacitación ya se publicó.');
+  if (row.materials.length === 0) {
+    throw hrInvalid('Falta el material: agregue al menos un archivo o un enlace.');
+  }
+  if (row._count.questions < MIN_TRAINING_QUESTIONS) {
+    throw hrInvalid(
+      `El cuestionario necesita al menos ${String(MIN_TRAINING_QUESTIONS)} preguntas para publicar.`,
+    );
+  }
+  const date = row.dueOn ?? row.scheduledOn;
+  if (toCalendarDate(date) < today) throw hrInvalid('La fecha ya pasó: cámbiela para publicar.');
+}
+
+function assertSession(row: InternalRow, input: RecordSessionAttendance, today: string): void {
+  assertOpen(row);
+  if (row.modality !== 'scheduled') {
+    throw hrConflict('A su ritmo no se registra asistencia: cada persona abre el material.');
+  }
+  if (toCalendarDate(row.scheduledOn) > today) {
+    throw hrInvalid('La asistencia se registra desde el día de la sesión.');
+  }
+  const invited = new Map(row.attendance.map((one) => [one.employeeId, one]));
+  for (const { employee_id, attended } of input.attendance) {
+    const person = invited.get(employee_id);
+    if (person === undefined) throw hrNotFound('Alguna persona no está convocada.');
+    if (!attended && person.approvedAt !== null) {
+      throw hrConflict('Alguna persona ya aprobó: su asistencia no se quita.');
+    }
+  }
+}
+
+@Injectable()
+export class InternalTrainingActions {
+  constructor(
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(CLOCK) private readonly clock: Clock,
+  ) {}
+
+  /** El alcance se calcula otra vez: quien cambió de cargo ya no publica a su equipo anterior. */
+  async publish(viewer: HrViewer, meta: RequestMeta, target: VersionedTarget): Promise<void> {
+    const actor = this.actor(viewer, meta);
+    await asLoader(this.database, viewer, async ({ tx, org, loader }) => {
+      const row = await requireManaged(tx, loader, target);
+      assertEditable(row);
+      const today = bogotaToday(actor.at);
+      const scope = scopeFor(org, loader, {
+        audience: scopeOf(row).audience,
+        area_id: row.areaId,
+        employee_ids: row.audienceEmployeeIds,
+      });
+      assertReady(row, today);
+      const people = recipientsOf(org, scope).map(({ id }) => id);
+      if (people.length === 0) throw hrInvalid('La capacitación no le llega a ninguna persona.');
+      await saveRow(tx, row, {
+        stage: 'published',
+        publishedAt: actor.at,
+        companyWide: scope.companyWide,
+        ownerPositionId: scope.ownerPositionId,
+        ...(row.modality === 'self_paced' ? { scheduledOn: fromCalendarDate(today) } : {}),
+      });
+      if (row.modality === 'scheduled') await fixParticipants(tx, row, people, actor.at);
+      await this.audit({ tx }, actor, row, 'publish', { people: people.length });
+    });
+  }
+
+  async attendance(
+    viewer: HrViewer,
+    meta: RequestMeta,
+    target: VersionedTarget,
+    input: RecordSessionAttendance,
+  ): Promise<void> {
+    const actor = this.actor(viewer, meta);
+    await asLoader(this.database, viewer, async ({ tx, loader }) => {
+      const row = await requireManaged(tx, loader, target);
+      assertSession(row, input, bogotaToday(actor.at));
+      await assertOwnFile(tx, viewer.principal, input.evidence_file_id, 'evidence');
+      for (const attended of [true, false]) {
+        const ids = input.attendance.filter((one) => one.attended === attended);
+        await tx.hrTrainingAttendance.updateMany({
+          where: {
+            trainingId: row.id,
+            employeeId: { in: ids.map(({ employee_id }) => employee_id) },
+            deletedAt: null,
+          },
+          data: { attended },
+        });
+      }
+      await saveRow(tx, row, { evidenceFileId: input.evidence_file_id });
+      await this.audit({ tx }, actor, row, 'attendance', {
+        attended: input.attendance.filter(({ attended }) => attended).length,
+        registered: input.attendance.length,
+      });
+    });
+  }
+
+  /** La cierra quien la cargó o Talento humano; desde ahí las cifras no cambian. */
+  async close(viewer: HrViewer, meta: RequestMeta, target: VersionedTarget): Promise<void> {
+    const actor = this.actor(viewer, meta);
+    await asLoader(this.database, viewer, async ({ tx, org, loader }) => {
+      await lockTraining(tx, target.id);
+      const row = await internalRow(tx, target.id);
+      if (!isSeenBy(row, loader)) throw missingTraining();
+      if (row.version !== target.version) throw versionConflict();
+      assertOpen(row);
+      const people = participantsOf(org, row);
+      await fixParticipants(
+        tx,
+        row,
+        people.map(({ employeeId }) => employeeId),
+        actor.at,
+      );
+      await saveRow(tx, row, { stage: 'closed', status: 'held', closedAt: actor.at });
+      await this.audit({ tx }, actor, row, 'close', figuresOf(people));
+    });
+  }
+
+  async cancel(
+    viewer: HrViewer,
+    meta: RequestMeta,
+    target: VersionedTarget,
+    reason: string,
+  ): Promise<void> {
+    const actor = this.actor(viewer, meta);
+    await asLoader(this.database, viewer, async ({ tx, loader }) => {
+      const row = await requireManaged(tx, loader, target);
+      assertEditable(row);
+      await saveRow(tx, row, { status: 'cancelled', cancelReason: reason });
+      await this.audit({ tx }, actor, row, 'cancel', { stage: row.stage });
+    });
+  }
+
+  private actor(viewer: HrViewer, meta: RequestMeta): HrActor {
+    return { ...viewer.principal, at: this.clock.now(), meta };
+  }
+
+  private async audit(
+    { tx }: Pick<LoaderContext, 'tx'>,
+    actor: HrActor,
+    row: InternalRow,
+    action: 'publish' | 'attendance' | 'close' | 'cancel',
+    changes: Prisma.InputJsonObject,
+  ): Promise<void> {
+    await auditHr(tx, actor, {
+      action: `hr.internal_training.${action}`,
+      entityType: 'hr_training',
+      entityId: row.id,
+      changes: { code: row.code, ...changes },
+    });
+  }
+}

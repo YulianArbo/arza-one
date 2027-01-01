@@ -1,5 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 5: datos y API de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-api`, sale de `feat/b53-bienestar-web`. No empiece el paso 6 sin el visto bueno del propietario. Para quien continúe:
+
+1. Quién recibe cada capacitación sale de `hr/domain/training-audience.ts` (reglas puras) y `hr/application/training-audience.ts` (organigrama y permisos). No calcule alcances en otra parte ni confíe en los que mande la petición.
+2. `participantsOf` (`internal-training-support.ts`) decide si la lista es en vivo o fija. Úselo para cualquier cifra, también en el informe.
+3. El paso 7 llena `hr_training_questions` y `hr_training_attempts`, y las columnas `observations`, `final_figures` y `report_file_id`. El paso 6 usa `last_reminder_at`.
+4. En las pruebas, `internal-training-fixture.ts` publica poniendo las preguntas directo en la base. Con el paso 7, cámbielo por la API.
+5. En Prisma, `{ not: true }` no encuentra filas nulas: por eso `fixParticipants` pregunta por nulo o falso.
+
 **B53, paso 4: pantallas de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-web`, sale de `feat/b53-bienestar-api`. No empiece el paso 5 sin el visto bueno del propietario. Para quien continúe:
 
 1. Las pantallas están en `apps/web/src/features/wellbeing/`: `my-*` son del colaborador y `admin-*` de Talento Humano. Lo compartido va en `wellbeing-parts.tsx`.

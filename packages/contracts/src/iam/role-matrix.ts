@@ -86,6 +86,8 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     // Resuelve las impugnaciones de las decisiones disciplinarias: alguien distinto de Talento
     // humano, que decide el caso (B51, decisión 55).
     'hr.disciplinary.review',
+    // Cargan capacitaciones para toda la empresa: Dirección, Calidad, Talento humano y SST (B53, D8).
+    'hr.training.company',
   ],
   // Quien administra la plataforma vigila el uso del asistente (B47, decisión 6).
   ADMIN_PLATAFORMA: ['ai.request.read'],
@@ -107,12 +109,18 @@ const EXTRAS: Readonly<Partial<Record<InternalRoleCode, readonly PermissionCode[
     'finance.period.close',
     'hr.salary.read',
   ],
-  TALENTO_HUMANO: ['hr.file.read', 'hr.salary.read', 'hr.contract.read', 'hr.staff_report.export'],
+  TALENTO_HUMANO: [
+    'hr.file.read',
+    'hr.salary.read',
+    'hr.contract.read',
+    'hr.staff_report.export',
+    'hr.training.company',
+  ],
   // La Coordinación de Calidad diligencia la verificación de RE-GTH-002: consulta las fichas y su
   // historia laboral, sin salario (B51, decisión 13).
-  CALIDAD: ['hr.employee.read', 'hr.file.read'],
+  CALIDAD: ['hr.employee.read', 'hr.file.read', 'hr.training.company'],
   // «Incluidos los conceptos de aptitud; nunca diagnósticos».
-  SST: ['sst.medical.read', 'sst.medical.manage'],
+  SST: ['sst.medical.read', 'sst.medical.manage', 'hr.training.company'],
   // «Solo lectura de evidencias y auditoría». El registro de usos del asistente es evidencia (B47).
   AUDITOR: ['audit.event.export', 'ai.request.read'],
   // Las PQRSF sobre datos personales se le trasladan (B29, decisión 5): debe poder abrirlas.

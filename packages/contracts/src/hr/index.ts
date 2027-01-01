@@ -13,6 +13,8 @@ export * from './payroll.js';
 export * from './development.js';
 export * from './wellbeing.js';
 export * from './courses.js';
+export * from './internal-trainings.js';
+export * from './own-internal-trainings.js';
 export * from './discipline.js';
 export * from './discipline-faults.js';
 export * from './discipline-steps.js';

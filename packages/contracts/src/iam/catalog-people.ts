@@ -26,6 +26,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.performance.manage', 'write', 'Gestionar evaluaciones de desempeño'],
       ['hr.training.manage', 'write', 'Gestionar formación'],
       ['hr.wellbeing.manage', 'write', 'Publicar en la cartelera de bienestar'],
+      // Un jefe capacita a su línea sin este permiso; esto es para toda la empresa (B53, D8).
+      ['hr.training.company', 'restricted', 'Cargar capacitaciones para toda la empresa'],
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
       ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],

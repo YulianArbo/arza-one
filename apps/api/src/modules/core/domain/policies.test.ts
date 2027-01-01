@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { createsCycle } from './hierarchy.js';
+import { createsCycle, descendantsOf } from './hierarchy.js';
 import { currentAndScheduled, previousValidTo, validFromProblem } from './parameter-policy.js';
 
 describe('jerarquías sin ciclos', () => {
@@ -20,6 +20,13 @@ describe('jerarquías sin ciclos', () => {
   it('cambiar de jefe dentro de otra rama o quedar en la cabeza sí se puede', () => {
     expect(createsCycle('desarrollador', 'gerente', parents)).toBe(false);
     expect(createsCycle('gerente', null, parents)).toBe(false);
+  });
+
+  it('baja todos los niveles, y un ciclo en los datos no lo detiene', () => {
+    expect([...descendantsOf('gerente', parents)].sort()).toEqual(['desarrollador', 'lider']);
+    expect(descendantsOf('desarrollador', parents).size).toBe(0);
+    const broken = new Map(parents).set('director', 'desarrollador');
+    expect(descendantsOf('gerente', broken).size).toBe(3);
   });
 });
 

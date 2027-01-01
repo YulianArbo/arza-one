@@ -18,6 +18,7 @@ import {
 import { at, today } from '../../sst/support/sst-fixture.js';
 import { day } from './contract-steps.js';
 import { issued } from './finance-route-calls.js';
+import { HR_INTERNAL_TRAINING_LINKS } from './hr-internal-training-route-calls.js';
 import { HR_WELLBEING_SUPPORT_LINKS } from './hr-wellbeing-support-links.js';
 import { SST_SUPPORT_LINKS } from './sst-support-links.js';
 import { created, type SupportLink } from './support-link.js';
@@ -211,6 +212,7 @@ export const SUPPORT_LINKS: Readonly<Record<string, SupportLink>> = {
   ...PRIVACY,
   ...HR,
   ...HR_WELLBEING_SUPPORT_LINKS,
+  ...HR_INTERNAL_TRAINING_LINKS,
 };
 
 type RouteCall = (scenario: AccessScenario) => Promise<{ readonly test: request.Test }>;

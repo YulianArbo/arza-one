@@ -111,7 +111,7 @@ function employeeData(cipher: FieldCipher, row: HrEmployee) {
   };
 }
 
-/** Cursos con su estado y actividades de bienestar en las que se inscribió (B53). */
+/** Cursos con su estado, capacitaciones con su nota y actividades de bienestar en las que se inscribió (B53). */
 async function wellbeingData(tx: Parameters<PersonalDataSource['collect']>[0], employeeId: string) {
   const courses = await tx.hrCourseEnrollment.findMany({
     where: { employeeId, deletedAt: null },
@@ -121,6 +121,11 @@ async function wellbeingData(tx: Parameters<PersonalDataSource['collect']>[0], e
   const activities = await tx.hrTraining.findMany({
     where: { origin: 'board', attendance: { some: { employeeId, deletedAt: null } } },
     orderBy: { scheduledOn: 'asc' },
+  });
+  const trainings = await tx.hrTrainingAttendance.findMany({
+    where: { employeeId, deletedAt: null, training: { origin: 'internal', deletedAt: null } },
+    include: { training: { select: { title: true } } },
+    orderBy: { createdAt: 'asc' },
   });
   const joined = (values: readonly string[]) => (values.length === 0 ? null : values.join('; '));
   const labels: Readonly<Record<string, string>> = COURSE_ENROLLMENT_STATUS;
@@ -132,6 +137,14 @@ async function wellbeingData(tx: Parameters<PersonalDataSource['collect']>[0], e
         value: joined(courses.map((row) => `${row.course.title}: ${labels[row.status] ?? ''}`)),
       },
       { label: 'Actividades', value: joined(activities.map(({ title }) => title)) },
+      {
+        label: 'Capacitaciones internas',
+        value: joined(
+          trainings.map(({ training, bestScore }) =>
+            bestScore === null ? training.title : `${training.title}: ${String(bestScore)} %`,
+          ),
+        ),
+      },
     ],
   };
 }
