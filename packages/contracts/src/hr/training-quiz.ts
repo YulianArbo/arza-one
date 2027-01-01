@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { quizRulesSchema } from './internal-trainings.js';
+import { quizRulesSchema } from './training-rules.js';
 
 // Cuestionario de una capacitación interna (B53, paso 7). Lo califica siempre el servidor. Las
 // respuestas correctas van en esquemas aparte: los que recibe quien responde no las tienen.
@@ -29,7 +29,11 @@ export const trainingQuestionKindSchema = z.enum([
 /** Marca del espacio que se completa. */
 export const QUESTION_BLANK = '___';
 
-const optionTextSchema = z.string().trim().min(1, 'Escriba la opción.').max(300);
+const optionTextSchema = z
+  .string()
+  .trim()
+  .min(1, 'Escriba la opción.')
+  .max(300, 'Son máximo 300 caracteres.');
 
 /** Sin repetidas, aunque cambien las mayúsculas. */
 function hasNoRepeats(texts: readonly string[]): boolean {
@@ -42,10 +46,18 @@ const optionsSchema = z
   .max(10, 'Son máximo 10 opciones.')
   .refine(hasNoRepeats, 'Hay opciones repetidas.');
 
+const LONG_TEXT = 'Son máximo 1000 caracteres.';
+
 const questionFields = {
-  prompt: z.string().trim().min(3, 'Escriba la pregunta.').max(1000),
+  prompt: z.string().trim().min(3, 'Escriba la pregunta.').max(1000, LONG_TEXT),
   points: z.number().int().min(1, 'Vale de 1 a 3 puntos.').max(3, 'Vale de 1 a 3 puntos.'),
-  explanation: z.string().trim().min(3).max(1000).nullable().default(null),
+  explanation: z
+    .string()
+    .trim()
+    .min(3, 'Escriba al menos 3 caracteres.')
+    .max(1000, LONG_TEXT)
+    .nullable()
+    .default(null),
 };
 
 const positionSchema = z.number().int().nonnegative().describe('Lugar de la opción, desde 0');
@@ -195,6 +207,9 @@ export const trainingAttemptSchema = z.object({
   number: z.number().int().positive(),
   started_at: dateTimeSchema,
   expires_at: dateTimeSchema.nullable().describe('Lo mide el servidor; null sin límite'),
+  seconds_left: countSchema
+    .nullable()
+    .describe('Lo que queda al responder, sin depender de la hora del equipo; null sin límite'),
   answered: countSchema,
   questions: z.array(shownQuestionSchema).describe('Vacío si ya se envió'),
   result: attemptResultSchema.nullable().describe('null mientras esté abierto'),

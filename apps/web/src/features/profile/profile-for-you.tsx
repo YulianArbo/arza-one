@@ -13,7 +13,7 @@ import { createElement, type JSX } from 'react';
 import { useMyBreaks } from '../breaks/break-queries';
 import { useHrQuery } from '../hr/hr-queries';
 import { isToDo } from '../internal-trainings/my-trainings';
-import { MY_TRAININGS, OWN_PATH, trainingsOpen } from '../internal-trainings/training-access';
+import { MY_TRAININGS, OWN_PATH } from '../internal-trainings/training-access';
 import { usePermissions } from '../session/permissions';
 
 function progressText(day: MyBreaks | undefined): string {
@@ -58,11 +58,8 @@ function BigLink(props: {
   );
 }
 
-/** Oculto hasta el paso 8. */
-function TrainingsLink(): JSX.Element | null {
-  const isOpen = trainingsOpen();
-  const query = useHrQuery(MY_TRAININGS, ownInternalTrainingListResponseSchema, isOpen);
-  if (!isOpen) return null;
+function TrainingsLink(): JSX.Element {
+  const query = useHrQuery(MY_TRAININGS, ownInternalTrainingListResponseSchema);
   return (
     <BigLink
       href={OWN_PATH}

@@ -2,6 +2,7 @@
 
 import {
   cancelTrainingSchema,
+  hrCreatedResponseSchema,
   internalTrainingDetailSchema,
   MIN_TRAINING_QUESTIONS,
   trainingAudienceOptionsSchema,
@@ -9,13 +10,14 @@ import {
 } from '@arza/contracts';
 import { Button, PageHeader, ProgressPath } from '@arza/ui';
 import Link from 'next/link';
-import type { JSX } from 'react';
+import { useRouter } from 'next/navigation';
+import { useState, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { ActionIcon } from '../../lib/ui/action-icon';
 import { QueryState } from '../administration/query-state';
 import { NewRecord } from '../finance/ledger-ui';
-import { HrBlock, HrNote } from '../hr/hr-block';
+import { HrBlock, RowActions } from '../hr/hr-block';
 import { HrActionButton, HrDialogForm } from '../hr/hr-dialog';
 import { useHrQuery } from '../hr/hr-queries';
 import { LOAD_PATH, TRAININGS } from './training-access';
@@ -23,6 +25,7 @@ import { TrainingFollowUp } from './training-follow-up';
 import { TrainingForm } from './training-form';
 import { canChange, TrainingMaterials } from './training-materials';
 import { audienceText, peopleText, StageBadge, TrainingFacts } from './training-parts';
+import { TrainingQuiz } from './training-quiz';
 
 // Una capacitación interna para quien la carga (B53): en borrador, sus tres pasos; publicada, el
 // seguimiento. Talento Humano la consulta y la puede cerrar.
@@ -84,22 +87,32 @@ function CancelTraining({ training }: TrainingProps): JSX.Element {
   );
 }
 
-function Quiz({ training }: TrainingProps): JSX.Element {
-  if (training.stage !== 'draft') {
-    return (
-      <HrBlock id="cuestionario" title="Cuestionario">
-        <p>Tiene {String(training.questions)} preguntas. Una vez publicado, no cambia.</p>
-      </HrBlock>
-    );
-  }
+/** La forma de corregir un cuestionario publicado: otro borrador con los mismos datos. */
+function CopyTraining({ training }: TrainingProps): JSX.Element | null {
+  const api = useApiClient();
+  const router = useRouter();
+  const [key] = useState(() => crypto.randomUUID());
+  if (!training.is_owner || training.stage === 'draft') return null;
   return (
-    <HrBlock id="cuestionario" title="Cuestionario">
-      <p>
-        Lleva {String(training.questions)} de {String(MIN_TRAINING_QUESTIONS)} preguntas, el mínimo
-        para publicar.
-      </p>
-      <HrNote>Disponible pronto: aquí va a escribir las preguntas y las reglas.</HrNote>
-    </HrBlock>
+    <HrActionButton
+      label="Cargar otra a partir de esta"
+      pendingLabel="Copiando…"
+      run={async (csrfToken) => {
+        const { id } = await api.post(`${TRAININGS}/${training.id}/actions/copy`, {
+          body: {},
+          csrfToken,
+          idempotencyKey: key,
+          schema: hrCreatedResponseSchema,
+        });
+        router.push(`${LOAD_PATH}/${id}`);
+      }}
+      confirm={{
+        title: `Cargar otra a partir de ${training.title}`,
+        description:
+          'Queda en borrador, con el mismo material, preguntas y reglas. No trae personas ni notas. Revise el plazo o la fecha antes de publicar.',
+        confirmLabel: 'Sí, crear el borrador',
+      }}
+    />
   );
 }
 
@@ -166,9 +179,12 @@ function Training({ training }: TrainingProps): JSX.Element {
       {isDraft ? null : <TrainingFollowUp training={training} />}
       <Data training={training} />
       <TrainingMaterials training={training} />
-      <Quiz training={training} />
+      <TrainingQuiz training={training} />
       {isDraft ? <Publish training={training} /> : null}
-      <CancelTraining training={training} />
+      <RowActions>
+        <CopyTraining training={training} />
+        <CancelTraining training={training} />
+      </RowActions>
     </>
   );
 }

@@ -1,10 +1,4 @@
-// Capacitaciones internas (B53). Las pantallas existen, pero nadie debe llegar a ellas hasta que se
-// pueda cargar y responder el cuestionario (paso 8): mientras tanto ningún menú ni botón las enlaza.
-// Esto solo esconde los accesos; quién puede hacer qué lo decide siempre la API.
-
-export function trainingsOpen(): boolean {
-  return false;
-}
+// Direcciones de las capacitaciones internas (B53): las pantallas y sus rutas en la API.
 
 export const LOAD_PATH = '/app/mi-espacio/capacitaciones-internas';
 export const OWN_PATH = '/app/perfil/mis-capacitaciones';

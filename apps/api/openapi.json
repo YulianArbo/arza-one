@@ -151093,12 +151093,20 @@
                   "string",
                   "null"
                 ]
+              },
+              "version": {
+                "description": "La vigente en la Lista Maestra",
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             },
             "required": [
               "title",
               "process",
-              "code"
+              "code",
+              "version"
             ],
             "additionalProperties": false
           },
@@ -151488,6 +151496,19 @@
             ],
             "description": "Lo mide el servidor; null sin límite"
           },
+          "seconds_left": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lo que queda al responder, sin depender de la hora del equipo; null sin límite"
+          },
           "answered": {
             "type": "integer",
             "minimum": 0,
@@ -151696,6 +151717,7 @@
           "number",
           "started_at",
           "expires_at",
+          "seconds_left",
           "answered",
           "questions",
           "result"

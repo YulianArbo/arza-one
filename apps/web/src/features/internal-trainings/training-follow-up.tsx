@@ -15,7 +15,9 @@ import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block'
 import { HrActionButton, HrDialogForm } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { TRAININGS } from './training-access';
+import { ReportLink } from './training-links';
 import { ProgressBadge, scoreText } from './training-parts';
+import { PersonDetail } from './training-person';
 
 // Seguimiento de una capacitación interna (B53): cuántos terminaron, quién falta, recordarles,
 // registrar la asistencia de la sesión y cerrarla.
@@ -60,7 +62,7 @@ export function CloseTraining({
       }
       confirm={{
         title: `Cerrar ${title}`,
-        description: `Las cifras quedan fijas y no se puede volver a abrir. Personas que no han terminado: ${String(missing)}.`,
+        description: `El informe queda definitivo, con su PDF, y no se puede volver a abrir. Personas que no han terminado: ${String(missing)}.`,
         confirmLabel: 'Sí, cerrar',
       }}
     />
@@ -159,6 +161,7 @@ function personRow(training: InternalTrainingDetail, person: PersonRow): HrRow {
       </span>
     ),
     mark: person.status,
+    content: person.attempts === 0 ? null : <PersonDetail training={training} person={person} />,
   };
 }
 
@@ -226,6 +229,7 @@ export function TrainingFollowUp({
             context="asistencia de la sesión"
           />
         ) : null}
+        <ReportLink training={training} />
         <CloseTraining training={training} />
       </RowActions>
       <People training={training} />

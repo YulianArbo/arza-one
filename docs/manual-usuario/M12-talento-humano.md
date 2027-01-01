@@ -81,6 +81,50 @@
 
 1. En Talento y SST › Formación cree la formación, convoque y, al final, registre asistencia y lista firmada.
 
+### Cargar una capacitación a su equipo
+
+1. En Mi equipo, pulse «Ir a Capacitaciones internas» y luego «Cargar capacitación». Calidad, SST, Talento humano y Dirección también entran desde Mi espacio, y pueden cargar a toda la compañía.
+2. Escriba el título, de qué trata y a quién le llega. Elija si cada persona la hace a su ritmo, con un plazo, o si es una sesión con fecha y hora. Guarde el borrador.
+3. Agregue el material: PDF, imagen, Word, Excel o un enlace.
+4. En Cuestionario, use «Agregar pregunta». Hay seis clases: selección única, selección múltiple, verdadero o falso, completar la frase, relacionar y ordenar. Son mínimo cinco.
+5. En «Cambiar reglas» fije la nota para aprobar, los intentos y, si quiere, los minutos.
+6. Revise a cuántas personas les llega y pulse «Publicar capacitación». Desde ahí las preguntas y las reglas no cambian.
+
+### Seguir una capacitación y cerrarla
+
+1. Ábrala desde la pestaña «Cargadas». Verá a cada persona con su estado y su nota. Abra la fila para leer lo que respondió.
+2. Si alguien agotó los intentos sin aprobar, use «Habilitar otro intento».
+3. «Recordar a quienes faltan» se puede usar una vez al día.
+4. En una sesión con fecha, registre la asistencia y adjunte el soporte.
+5. Al terminar, pulse «Cerrar capacitación». Las cifras quedan fijas.
+6. Si necesita corregir una ya publicada, use «Cargar otra a partir de esta»: trae los datos, el material y las preguntas en un borrador nuevo.
+
+### Sacar el informe de una capacitación
+
+1. Pulse «Ver informe». Mientras esté abierta, el informe es provisional y solo baja en Excel.
+2. Escriba las observaciones antes de cerrar.
+3. Al cerrarla, el informe queda definitivo y su PDF se genera en unos segundos.
+
+### Hacer una capacitación
+
+1. En Mi perfil, abra «Mis capacitaciones» y entre a la que tiene por hacer.
+2. Abra todo el material. Después pulse «Responder cuestionario».
+3. Cada respuesta se guarda sola. Si se va la señal, siga respondiendo: se guarda cuando vuelva, sin cerrar la pestaña.
+4. En la última pregunta pulse «Enviar respuestas». Verá su nota de inmediato.
+5. Si aprobó, verá cuáles respondió bien. Si no, las verá cuando cierren la capacitación.
+
+### Usar la cartelera y los cursos
+
+1. En Mi perfil, abra «Bienestar y formación». En la cartelera están las actividades, los beneficios y los avisos vigentes; pulse «Asistiré» para tomar su cupo.
+2. En Cursos puede pedir inscripción o decir que ya se inscribió en la entidad. ARZA ONE no le envía datos suyos a ninguna entidad.
+3. En «Lo mío» siga sus solicitudes y suba el certificado al terminar.
+
+### Publicar en la cartelera y administrar cursos
+
+1. Talento humano entra a Talento y SST › Bienestar y formación.
+2. En Cartelera publica con fecha de inicio y de fin; en Cursos y Entidades registra la oferta y los convenios.
+3. En Inscripciones confirma, rechaza y revisa los certificados.
+
 ### Retirar a un colaborador
 
 1. Registre el motivo y el último día; cada área marca su ítem de la lista.
@@ -115,6 +159,8 @@
 - El salario exacto solo lo ven Talento humano, la Dirección y el Contador.
 - Los procesos disciplinarios son información restringida. Sus documentos se abren desde «Ver el caso» y cada apertura queda registrada.
 - El soporte de una ausencia lo abren Talento humano y la Dirección, no el jefe inmediato.
+- En las capacitaciones internas, el equipo sale del organigrama. Si un cargo no tiene jefe asignado, a su gente no le llega la capacitación.
+- Las notas de las capacitaciones las ven la persona, quien la cargó y Talento humano. No generan sanciones ni cuentan en el desempeño.
 - El cargo no da permisos: los roles los asigna Administración.
 - Quien completa una inducción desde Mis tareas necesita tener ficha para subir el soporte.
 - Los textos del proceso disciplinario no los ha validado un abogado: hágalos revisar antes de usarlos con personas reales.

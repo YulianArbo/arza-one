@@ -94,6 +94,17 @@ it('carga un borrador para un área y abre su pantalla', async () => {
   });
 });
 
+it('sin llenar, dice en español qué falta en cada campo', async () => {
+  serve();
+  const dialog = await startLoading();
+  await userEvent.clear(dialog.getByLabelText(/^Duración/u));
+  await userEvent.click(dialog.getByRole('button', { name: 'Guardar borrador' }));
+  expect(dialog.getAllByText(/Escoja una opción\./u).length).toBeGreaterThan(2);
+  expect(dialog.getAllByText(/Escriba entre 3 y/u).length).toBeGreaterThan(1);
+  expect(dialog.getAllByText(/Escriba la duración\./u).length).toBeGreaterThan(0);
+  expect(dialog.queryByText(/Invalid|Too small/u)).not.toBeInTheDocument();
+});
+
 it('con fecha y hora, para personas escogidas', async () => {
   const sent = serve({ [`POST ${BASE}`]: () => json({ id: DRAFT.id }, 201) });
   const dialog = await startLoading();

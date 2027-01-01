@@ -70,7 +70,7 @@ it('sin respuestas no hay porcentajes; con ellas, las cifras salen de ahí', asy
   expect(empty).toMatchObject({
     status: 'provisional',
     pdf: 'none',
-    format: { title: 'Informe de capacitación', code: null },
+    format: { title: 'Informe de capacitación', code: null, version: null },
     results: { invited: 2, covered: 0, coverage: 0, adherence: null, meets_goal: null },
   });
   expect(empty.questions.every((one) => one.percentage === null)).toBe(true);

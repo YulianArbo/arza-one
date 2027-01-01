@@ -74,6 +74,11 @@ function isReady({ row, progress }: Received): boolean {
   );
 }
 
+function secondsLeft({ submittedAt, expiresAt }: HrTrainingAttempt, at: Date): number | null {
+  if (submittedAt !== null || expiresAt === null) return null;
+  return Math.max(0, Math.ceil((expiresAt.getTime() - at.getTime()) / 1000));
+}
+
 function attemptView(quiz: Quiz, attempt: HrTrainingAttempt): TrainingAttempt {
   const { order, answers } = attemptedOf(attempt);
   const { row, questions, attempts } = quiz;
@@ -82,6 +87,7 @@ function attemptView(quiz: Quiz, attempt: HrTrainingAttempt): TrainingAttempt {
     number: attempts.findIndex(({ id }) => id === attempt.id) + 1,
     started_at: attempt.startedAt.toISOString(),
     expires_at: attempt.expiresAt?.toISOString() ?? null,
+    seconds_left: secondsLeft(attempt, quiz.actor.at),
     answered: answeredCount(answers),
     questions: attempt.submittedAt === null ? shownQuestions(questions, order, answers) : [],
     result: resultOf(row, questions, attempt, isRevealed(quiz)),

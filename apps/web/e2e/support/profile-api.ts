@@ -36,6 +36,7 @@ export const LABOR_PROFILE_API: ApiRoutes = {
   '/v1/me/mfa': { body: MFA },
   '/v1/hr/me': { body: MY_SPACE },
   '/v1/hr/me/change-requests': { body: { data: [] } },
+  '/v1/hr/me/internal-trainings': { body: { data: [] } },
   '/v1/catalogs/identification_types': choiceCatalog('identification_types', 'CC', 'Cédula'),
   '/v1/catalogs/banks': choiceCatalog('banks', 'BANCOLOMBIA', 'Bancolombia'),
   '/v1/hr/me/certificates': { body: { data: [] } },

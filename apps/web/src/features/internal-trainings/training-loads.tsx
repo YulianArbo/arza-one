@@ -23,6 +23,7 @@ import { HrBlock, HrNote, HrRows, RowActions, type HrRow } from '../hr/hr-block'
 import { useHrQuery } from '../hr/hr-queries';
 import { LOAD_PATH, TRAININGS } from './training-access';
 import { TrainingForm } from './training-form';
+import { ReportLink } from './training-links';
 import {
   audienceText,
   ownerText,
@@ -70,6 +71,7 @@ function ownRow(training: InternalTraining): HrRow {
             training={training}
             label={training.stage === 'draft' ? 'Continuar borrador' : 'Abrir seguimiento'}
           />
+          <ReportLink training={training} />
         </RowActions>
       </div>
     ),

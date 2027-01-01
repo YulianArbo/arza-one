@@ -242,6 +242,7 @@ it('el tiempo lo mide el servidor y se califica con lo guardado', async () => {
   const attempt = await startAttempt(s, staff.worker, training);
   const start = new Date(attempt.started_at).getTime();
   expect(attempt.expires_at).toBe(new Date(start + 10 * MINUTE).toISOString());
+  expect(attempt.seconds_left).toBe(600);
   const { answers } = answersFor(attempt);
   const path = `${MINE}/${training.id}/attempts/${attempt.id}`;
   const some = answers.filter((_, index) => attempt.questions[index]?.kind === 'match');
@@ -250,7 +251,8 @@ it('el tiempo lo mide el servidor y se califica con lo guardado', async () => {
 
   s.clock.advance(10 * MINUTE);
   const late = await submitCall(s, staff.worker, training, attempt.id, { answers }).expect(200);
-  const { result } = trainingAttemptSchema.parse(late.body);
+  const { result, seconds_left: left } = trainingAttemptSchema.parse(late.body);
+  expect(left).toBeNull();
   expect(result).toMatchObject({ score: 33, submitted_at: attempt.expires_at });
 
   // El de quien no volvió lo cierra el worker, una sola vez.
