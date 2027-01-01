@@ -25,6 +25,9 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.payroll_novelty.close', 'approve', 'Cerrar el periodo de novedades de nómina'],
       ['hr.performance.manage', 'write', 'Gestionar evaluaciones de desempeño'],
       ['hr.training.manage', 'write', 'Gestionar formación'],
+      ['hr.wellbeing.manage', 'write', 'Publicar en la cartelera de bienestar'],
+      // Un jefe capacita a su línea sin este permiso; esto es para toda la empresa (B53, D8).
+      ['hr.training.company', 'restricted', 'Cargar capacitaciones para toda la empresa'],
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
       ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],
@@ -51,6 +54,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['sst.committee.manage', 'write', 'Gestionar el comité'],
       ['sst.standards.manage', 'manage', 'Gestionar los estándares mínimos'],
       ['sst.ppe.manage', 'write', 'Registrar la entrega de elementos de protección'],
+      // Registro con nombres, material, programa y ajustes pedidos (B53): solo SST.
+      ['sst.break.manage', 'write', 'Gestionar las pausas activas'],
     ],
   },
   {

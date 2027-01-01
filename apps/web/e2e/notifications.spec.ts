@@ -45,7 +45,7 @@ const NTF_API: ApiRoutes = {
 
 const PAGES = [
   { path: '/app/avisos', ready: 'Nueva tarea: Revisar la cotización' },
-  { path: '/app/perfil/avisos', ready: 'Avisos por correo' },
+  { path: '/app/perfil/avisos', ready: 'Sus avisos' },
   { path: '/app/administracion/plantillas', ready: 'Guardar versión nueva' },
 ];
 

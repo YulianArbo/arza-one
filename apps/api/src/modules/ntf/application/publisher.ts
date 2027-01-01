@@ -1,3 +1,5 @@
+import { PLATFORM_ONLY_KINDS } from '@arza/contracts';
+
 import type { OutboxEvent } from '../../../generated/prisma/client.js';
 import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
@@ -7,7 +9,7 @@ import { noticeRecipients, type NoticeRecipient } from '../../iam/index.js';
 import { deferredToWorkday, MAX_ATTEMPTS } from '../domain/delivery-rules.js';
 import { fillTemplate } from '../domain/templates.js';
 import { noticesFor, type Notice } from './event-notices.js';
-import { emailDisabledKinds } from './notifications.js';
+import { disabledKinds } from './notifications.js';
 import { currentTemplates } from './templates.js';
 
 // Publicación de la bandeja de salida (numeral 13.2, B16). Cada evento se publica en su propia
@@ -29,6 +31,7 @@ interface Delivery {
   readonly event: OutboxEvent;
   readonly templates: Templates;
   readonly emailOff: ReadonlySet<string>;
+  readonly inAppOff: ReadonlySet<string>;
   /** Inicio de la jornada desde el evento, calculado una sola vez y solo si hace falta. */
   readonly workday: () => Promise<Date>;
 }
@@ -61,10 +64,17 @@ async function writeNotice(
   if (rendered === null) return;
   const { template, shown } = rendered;
   const { tenantId, id: eventId } = delivery.event;
+  const key = `${person.id}:${notice.kind}`;
+  const inApp = !delivery.inAppOff.has(key);
+  const byEmail =
+    !PLATFORM_ONLY_KINDS.includes(notice.kind) && (template.urgent || !delivery.emailOff.has(key));
+  if (!inApp && !byEmail) return;
+  // El correo cuelga del aviso: si la persona lo apagó en la plataforma, nace retirado.
+  const deletedAt = inApp ? null : shown.deliverAt;
   const notification = await tx.notification.create({
-    data: { tenantId, userId: person.id, eventId, kind: notice.kind, ...shown },
+    data: { tenantId, userId: person.id, eventId, kind: notice.kind, ...shown, deletedAt },
   });
-  if (!template.urgent && delivery.emailOff.has(`${person.id}:${notice.kind}`)) return;
+  if (!byEmail) return;
   await tx.notificationDelivery.create({
     data: {
       tenantId,
@@ -85,16 +95,18 @@ async function writeNotices(tx: TenantTransaction, event: OutboxEvent, now: Date
   const notices = await noticesFor(tx, event, now);
   if (notices.length === 0) return;
   const userIds = notices.map((notice) => notice.userId);
-  const [people, templates, emailOff] = await Promise.all([
+  const [people, templates, emailOff, inAppOff] = await Promise.all([
     noticeRecipients(tx, userIds),
     currentTemplates(tx),
-    emailDisabledKinds(tx, userIds),
+    disabledKinds(tx, userIds, 'email'),
+    disabledKinds(tx, userIds, 'in_app'),
   ]);
   let workday: Promise<Date> | undefined;
   const delivery: Delivery = {
     event,
     templates,
     emailOff,
+    inAppOff,
     workday: async () => (workday ??= nextBusinessMoment(tx, event.occurredAt)),
   };
   const byId = new Map(people.map((person) => [person.id, person]));

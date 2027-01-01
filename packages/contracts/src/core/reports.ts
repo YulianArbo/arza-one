@@ -17,11 +17,14 @@ export interface ReportDefinition {
   readonly path: string;
   /** «screen»: usa los filtros que la persona ya tiene puestos en la pantalla. */
   readonly filter: ReportFilter;
+  /** Quien tiene este permiso ve las descargas de todos; los demás, las suyas. Si falta, `permission`. */
+  readonly historyPermission?: PermissionCode;
 }
 
 const FINANCE = 'Finanzas, contabilidad y tributación';
 const PEOPLE = 'Gestión del talento humano';
 const QUALITY = 'Sistema de gestión de la calidad';
+const SAFETY = 'Seguridad y Salud en el Trabajo (SST)';
 const PRIVACY = 'Protección de datos personales';
 
 export const REPORTS = {
@@ -103,6 +106,24 @@ export const REPORTS = {
     process: PEOPLE,
     permission: 'hr.payroll_novelty.close',
     path: '/v1/reports/payroll/export',
+    filter: 'period',
+  },
+  // El código y la versión salen de aquí: al crear el formato oficial, se cambian solo en este lugar.
+  internal_training: {
+    title: 'Informe de capacitación',
+    code: null,
+    process: PEOPLE,
+    permission: 'hr.employee.read',
+    historyPermission: 'hr.training.manage',
+    path: '/v1/hr/internal-trainings/{id}/report/export',
+    filter: 'screen',
+  },
+  active_breaks: {
+    title: 'Registro de asistencia a pausas activas',
+    code: 'RE-SST-002',
+    process: SAFETY,
+    permission: 'sst.break.manage',
+    path: '/v1/reports/active-breaks/export',
     filter: 'period',
   },
   contracts: {

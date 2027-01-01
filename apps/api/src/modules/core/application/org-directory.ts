@@ -43,6 +43,41 @@ export async function activeProcesses(tx: TenantTransaction): Promise<OrgUnitRec
   return units.map((unit) => ({ ...unit, kind: 'process' }));
 }
 
+/** Un cargo en el organigrama: a quién reporta y en qué área está. */
+export interface ChartPosition {
+  readonly id: string;
+  readonly name: string;
+  readonly reportsToId: string | null;
+  readonly orgUnitId: string;
+}
+
+/** Un proceso o área: dentro de cuál está y qué cargo lo dirige. */
+export interface ChartUnit {
+  readonly id: string;
+  readonly name: string;
+  readonly parentId: string | null;
+  readonly ownerPositionId: string | null;
+  readonly isActive: boolean;
+}
+
+/**
+ * El organigrama completo para bajar por él (B53). Trae también los cargos inactivos o retirados:
+ * quien depende de uno de ellos sigue en la línea de su gerencia.
+ */
+export async function orgChart(
+  tx: TenantTransaction,
+): Promise<{ readonly positions: ChartPosition[]; readonly units: ChartUnit[] }> {
+  const positions = await tx.position.findMany({
+    select: { id: true, name: true, reportsToId: true, orgUnitId: true },
+  });
+  const units = await tx.orgUnit.findMany({
+    where: { deletedAt: null },
+    select: { id: true, name: true, parentId: true, ownerPositionId: true, isActive: true },
+    orderBy: { name: 'asc' },
+  });
+  return { positions, units };
+}
+
 /** Cargos que existen (también los inactivos), por identificador. */
 export async function positionsById(
   tx: TenantTransaction,

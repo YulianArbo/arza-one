@@ -75,7 +75,8 @@ function formValues(form: FormData, fields: readonly HrField[]): Record<string, 
 
 /** Casillas para elegir varias opciones; el error se anuncia con el grupo. */
 function HrCheckboxes(props: { readonly field: HrField; readonly error: string | null }) {
-  const { key, label, options = [] } = props.field;
+  const { key, label, options = [], value = '' } = props.field;
+  const marked = value.split('\n');
   return (
     <fieldset
       id={`hr-${key}`}
@@ -84,12 +85,22 @@ function HrCheckboxes(props: { readonly field: HrField; readonly error: string |
       aria-describedby={props.error === null ? undefined : `hr-${key}-error`}
     >
       <legend className="text-sm font-medium">{label}</legend>
-      {options.map((option) => (
-        <label key={option.value} className="flex min-h-11 items-center gap-2 text-sm">
-          <Checkbox name={key} value={option.value} />
-          {option.label}
-        </label>
-      ))}
+      <div
+        className={
+          options.length > SEARCH_FROM ? 'grid max-h-80 gap-2 overflow-y-auto' : 'grid gap-2'
+        }
+      >
+        {options.map((option) => (
+          <label key={option.value} className="flex min-h-11 items-center gap-2 text-sm">
+            <Checkbox
+              name={key}
+              value={option.value}
+              defaultChecked={marked.includes(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
       {props.error === null ? null : (
         <p id={`hr-${key}-error`} className="text-sm text-destructive">
           {props.error}

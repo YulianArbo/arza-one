@@ -22,6 +22,8 @@ import { HR_WORK_RULES_ROUTE_CALLS } from './hr-work-rules-route-calls.js';
 import { HR_DISCIPLINE_ROUTE_CALLS } from './hr-discipline-route-calls.js';
 import { HR_PEOPLE_ROUTE_CALLS } from './hr-people-route-calls.js';
 import { HR_ROUTE_CALLS } from './hr-route-calls.js';
+import { HR_INTERNAL_TRAINING_ROUTE_CALLS } from './hr-internal-training-route-calls.js';
+import { HR_WELLBEING_ROUTE_CALLS } from './hr-wellbeing-route-calls.js';
 import { LEDGER_ROUTE_CALLS } from './ledger-route-calls.js';
 import { MEDIA_ROUTE_CALLS } from './media-route-calls.js';
 import { NTF_ROUTE_CALLS } from './ntf-route-calls.js';
@@ -40,6 +42,7 @@ import { INN_ROUTE_CALLS } from './inn-route-calls.js';
 import { QMS_REVIEW_ROUTE_CALLS } from './qms-review-route-calls.js';
 import { QMS_LEGAL_ROUTE_CALLS } from './qms-legal-route-calls.js';
 import { QMS_ROUTE_CALLS } from './qms-route-calls.js';
+import { SST_BREAK_ROUTE_CALLS } from './sst-break-route-calls.js';
 import { SST_PEOPLE_ROUTE_CALLS } from './sst-people-route-calls.js';
 import { SST_ROUTE_CALLS } from './sst-route-calls.js';
 import { SUPPORT_LINK_ROUTE_CALLS } from './support-link-route-calls.js';
@@ -68,11 +71,14 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_ROUTE_CALLS,
   ...HR_ABSENCE_ROUTE_CALLS,
   ...HR_PEOPLE_ROUTE_CALLS,
+  ...HR_WELLBEING_ROUTE_CALLS,
+  ...HR_INTERNAL_TRAINING_ROUTE_CALLS,
   ...HR_DISCIPLINE_ROUTE_CALLS,
   ...HR_DISCIPLINE_FOLLOWUP_ROUTE_CALLS,
   ...HR_WORK_RULES_ROUTE_CALLS,
   ...SST_ROUTE_CALLS,
   ...SST_PEOPLE_ROUTE_CALLS,
+  ...SST_BREAK_ROUTE_CALLS,
   ...QMS_ROUTE_CALLS,
   ...QMS_AUDIT_ROUTE_CALLS,
   ...QMS_REVIEW_ROUTE_CALLS,

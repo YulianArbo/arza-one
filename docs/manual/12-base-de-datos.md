@@ -234,7 +234,14 @@ Se listan las tablas con su propósito y sus columnas propias más relevantes. T
 | **hr_overtime**                           | Horas extras                            | employee_id, work_date, hours, kind, authorized_by                                   |
 | **hr_payroll_novelties**                  | Novedades de nómina                     | period, employee_id, concept, quantity, amount, source_entity                        |
 | **hr_performance_reviews**                | Evaluación de desempeño                 | employee_id, period, objectives, score, reviewer_id, agreed_on                       |
-| **hr_trainings · hr_training_attendance** | Formación y asistencia                  | title, kind, scheduled_on, hours; employee_id, attended, evaluation                  |
+| **hr_trainings · hr_training_attendance** | Formación y asistencia                  | title, kind, scheduled_on, hours, origin, stage, audience, owner_id, modality, due_on; employee_id, attended, evaluation, opened_material_ids, best_score, approved_at |
+| **hr_board_posts** | Cartelera de bienestar | kind, title, body, starts_on, ends_on, pinned, training_id, ended_at |
+| **hr_training_partners** | Entidades aliadas | party_id, status, agreement_file_id, agreement_ends_on |
+| **hr_course_offers** | Cursos de entidades | partner_id, title, modality, hours, cost, seats, taken_seats, status |
+| **hr_course_enrollments** | Inscripciones a cursos | course_id, employee_id, status, holds_seat, reason, certificate_file_id |
+| **hr_training_materials** | Material de una capacitación interna | training_id, title, position, file_id, url |
+| **hr_training_questions** | Preguntas del cuestionario | training_id, kind, prompt, options, answer, points, explanation, position |
+| **hr_training_attempts** | Intentos de cada persona | training_id, employee_id, started_at, expires_at, answers, score, submitted_at |
 | **hr_disciplinary_cases**                 | Proceso disciplinario                   | employee_id, code, facts, hearing_on, decision, status                               |
 | **hr_offboardings**                       | Retiro                                  | employee_id, reason, last_day, checklist, exit_interview_record_id                   |
 | **hr_file_checklist**                     | Lista de chequeo de la historia laboral | employee_id, item, document_id, status                                               |
@@ -253,6 +260,10 @@ Se listan las tablas con su propósito y sus columnas propias más relevantes. T
 | **sst_ppe_deliveries**        | Entrega de elementos de protección        | employee_id, item, delivered_on, acknowledged                                 |
 | **sst_committee_minutes**     | Actas de comités                          | committee, meeting_on, document_id                                            |
 | **sst_standards_assessments** | Autoevaluación de estándares mínimos      | year, standard, score, evidence, action_id                                    |
+| **sst_break_programs** | Versiones del programa de pausas activas | valid_from, pauses_per_day, min_minutes, suggested_times, days, reminder |
+| **sst_break_materials** | Material de pausas activas | title, type, minutes, posture, steps, file_id, video_url, source, status |
+| **sst_breaks** | Pausas activas hechas | employee_id, on_date, started_at, finished_at, minutes, counts, form, status |
+| **sst_break_adjustments** | Ajustes de rutina pedidos | employee_id, avoid_encrypted, material_id, assigned_at |
 
 **Calidad, mejora y dirección (qms\_)**
 

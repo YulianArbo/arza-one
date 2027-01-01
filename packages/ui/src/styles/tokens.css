@@ -12,6 +12,7 @@
 @import './button.css';
 @import './icon-motion.css';
 @import './surfaces.css';
+@import './break-figure.css';
 
 :root {
   color-scheme: light dark;

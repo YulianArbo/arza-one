@@ -19,8 +19,11 @@ El módulo M13 ejecuta y evidencia el SG-SST (ficha 17.14). En la web está en *
 | `sst_committee_members` · `sst_committee_minutes` | Integrantes del COPASST (o Vigía) y del Comité de Convivencia; actas con el resumen cifrado. |
 | `sst_coexistence_complaints` | Quejas de convivencia (`CCL-AAAA-NNNN`) con los hechos y la gestión cifrados. |
 | `sst_standards_assessments` | Un registro por estándar y año de la autoevaluación (Resolución 0312 de 2019). |
+| `sst_break_programs` · `sst_break_materials` | Versiones del programa de pausas activas y su material, con la fuente (B53). |
+| `sst_breaks` | Pausas de cada colaborador: hora del servidor, minutos, si cuenta y el cargo, el área y la sede de ese día. No guarda nombre ni documento. Una sola en curso por persona. |
+| `sst_break_adjustments` | Lo que alguien prefiere evitar, cifrado, y la rutina que SST le asignó. |
 
-Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safety_and_health`; las tres del B51 (E7.1), la migración `20261217000000_sst_position_risks_ppe`, que también agrega `hr_employees.site_id`. Quitar un cargo o una sede de un peligro, o un elemento de un cargo, marca la fila como borrada (`deleted_at`) y queda en la auditoría.
+Todas llevan `tenant_id` y RLS. Las de pausas activas las crea la migración `20261231000000_sst_active_breaks`. Las demás las crea la migración `20261121000000_sst_safety_and_health`; las tres del B51 (E7.1), la migración `20261217000000_sst_position_risks_ppe`, que también agrega `hr_employees.site_id`. Quitar un cargo o una sede de un peligro, o un elemento de un cargo, marca la fila como borrada (`deleted_at`) y queda en la auditoría.
 
 ## Reglas
 
@@ -45,6 +48,18 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safet
   - Cada lectura de lo de Convivencia queda registrada.
   - El aviso `sst_complaint_received` no lleva el contenido de la queja.
 - **Estándares mínimos.** La tabla de 60 estándares con sus pesos suma 100 puntos (`packages/contracts/src/sst/standards-table.ts`). «Cumple» y «No aplica» con justificación suman el peso; «No cumple» exige una acción de mejora y suma 0. Menos de 60 puntos es crítico; de 60 a 85, moderadamente aceptable; más de 85, aceptable. La tabla está por validar contra RE-SST-003.
+- **Pausas activas (B53).** Son tiempo de trabajo: no tocan horas, ausencias ni nómina.
+  - La persona sale de la sesión y la hora, del servidor. No se registra por otro ni en días anteriores.
+  - Cuenta si dura al menos el mínimo del programa. La corta se guarda, pero no suma. Lo que estuvo detenida no suma. La que no se termina en una hora se descarta.
+  - «Ya la hice» termina en ese momento y no puede cruzarse con otra pausa ni haber empezado ayer.
+  - Cumplimiento: pausas que cuentan, con tope por persona y día, sobre las programadas. Cada día se mide con el programa que regía. No se programan pausas en festivos, días fuera del programa ni a quien tiene un permiso aprobado. Sin nada programado no hay porcentaje.
+  - Nadie borra una pausa: SST la anula con motivo y deja de contar.
+  - De un permiso, Talento Humano solo responde «ausente», sin tipo ni motivo.
+  - En «Pedir otra rutina» se escoge de una lista, sin motivo ni texto libre. Lo ven la persona y SST, y cada consulta de SST queda registrada (`sst.break_adjustment.read`) sin decir qué se escogió.
+  - Los tipos y lo que se puede evitar son los catálogos `sst_break_types` y `sst_break_avoid`.
+  - No hay programa ni material inicial: los carga SST.
+  - Recordatorio: si el programa lo pide, a la hora sugerida avisa en la campanita a quien le falte la pausa. No llega por correo ni a quien está ausente o ya va al día. `reminded_at` evita repetirlo. La función `sst_tenants_with_break_reminders()` dice al worker qué empresas lo usan.
+  - Reporte RE-SST-002: un mes, con las mismas filas y estados del registro en pantalla. Un mes terminado y con pausas puede quedar como evidencia de una actividad pendiente del plan anual; pide también `sst.plan.manage`.
 
 ## Acceso
 
@@ -55,6 +70,9 @@ Todas llevan `tenant_id` y RLS. Las crea la migración `20261121000000_sst_safet
 | `sst.hazard.manage` · `sst.plan.manage` · `sst.incident.investigate` · `sst.inspection.manage` · `sst.committee.manage` · `sst.ppe.manage` | SST | Gestionar cada parte |
 | `sst.incident.close` · `sst.standards.manage` | SST | Cerrar incidentes y evaluar estándares |
 | `sst.medical.read` · `sst.medical.manage` | SST | Conceptos de aptitud |
+| `sst.break.manage` | SST | Pausas activas: registro con nombres, anulación, material, programa y ajustes |
+
+Rutas del B53: `/v1/sst/me/breaks…` pide `sst.incident.report` y solo trata lo propio; `GET /v1/sst/breaks/summary` pide `sst.read` y responde cifras sin nombres; el resto de `/v1/sst/breaks…` pide `sst.break.manage`. El jefe inmediato no ve las pausas de su equipo.
 
 Rutas del B51 (E7.1): `GET /v1/sst/position-ppe` y `GET /v1/sst/employees/{id}/ppe-status` piden `sst.read`; `POST /v1/sst/position-ppe`, `PATCH` y `DELETE /v1/sst/position-ppe/{id}` piden `sst.ppe.manage` (las dos últimas con `If-Match`). Auditoría: `sst.position_ppe.create`, `sst.position_ppe.update` y `sst.position_ppe.remove`; `sst.hazard.create` y `sst.hazard.update` registran además los cargos y sedes (`position_ids`, `site_ids`).
 

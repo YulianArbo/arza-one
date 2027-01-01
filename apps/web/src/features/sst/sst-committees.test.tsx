@@ -7,6 +7,7 @@ import { json, noContent } from '../../test-support/fake-api';
 import { openRow } from '../../test-support/hr-fixtures';
 import { ANA, COMPLAINT, LUIS, MY_SST, SST_ID } from './sst-fixtures';
 import { SstCommittees } from './sst-committees';
+import { SUMMARY } from '../breaks/break-fixtures';
 import { SstHome } from './sst-home';
 import { openDialog, sentTo, serveSst, show } from './sst-test-support';
 import { TalentLanding } from './talent-landing';
@@ -173,9 +174,12 @@ it('la portada de SST cuenta los accidentes con plazo vencido', async () => {
     {
       'GET /v1/sst/incidents': () => json({ data: [accident] }),
       'GET /v1/sst/work-plan': () => json({ year: 2026, compliance: COMPLIANCE, data: [] }),
+      'GET /v1/sst/breaks/summary': () => json(SUMMARY),
     },
     SST,
   );
   show(<SstHome />);
+  // Cumplimiento de las pausas activas del mes (B53).
+  expect(await screen.findByText('34 de 40 pausas programadas')).toBeInTheDocument();
   expect(await screen.findByText('Hay plazos vencidos')).toBeInTheDocument();
 });

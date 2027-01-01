@@ -1,6 +1,4 @@
-import { createdResponseSchema, type SystemRoleCode } from '@arza/contracts';
 import type request from 'supertest';
-import { expect } from 'vitest';
 import { v7 as uuidv7 } from 'uuid';
 
 import { createdId, expenseBody, keyed, ledgerBasics } from '../../fin/support/ledger-steps.js';
@@ -17,33 +15,17 @@ import {
   supplier,
   travelExpense,
 } from '../../purchase/support/purchase-steps.js';
-import {
-  ACCIDENT,
-  at,
-  put,
-  quickReport,
-  sstFixture,
-  today,
-} from '../../sst/support/sst-fixture.js';
+import { at, today } from '../../sst/support/sst-fixture.js';
 import { day } from './contract-steps.js';
 import { issued } from './finance-route-calls.js';
+import { HR_INTERNAL_TRAINING_LINKS } from './hr-internal-training-route-calls.js';
+import { HR_WELLBEING_SUPPORT_LINKS } from './hr-wellbeing-support-links.js';
+import { SST_SUPPORT_LINKS } from './sst-support-links.js';
+import { created, type SupportLink } from './support-link.js';
 
 // Soportes que se abren desde la pantalla de su registro. Cada entrada prepara el registro con un
 // archivo que subió otra persona y dice qué rol lo abre y cuál, aunque cercano, no puede. Sirve al
 // recorrido de auditoría y a la prueba de permisos y aislamiento. Datos ficticios.
-
-interface SupportLink {
-  readonly reader: SystemRoleCode;
-  readonly denied: SystemRoleCode;
-  /** Ruta del enlace de descarga de un registro recién preparado. */
-  readonly prepare: (s: AccessScenario) => Promise<string>;
-}
-
-async function created(test: request.Test): Promise<string> {
-  const response = await test;
-  expect(response.status, response.text).toBe(201);
-  return createdResponseSchema.parse(response.body).id;
-}
 
 const FINANCE: Record<string, SupportLink> = {
   '/v1/finance/invoices/{id}/fiscal-document/download-link': {
@@ -118,66 +100,6 @@ const PURCHASES: Record<string, SupportLink> = {
       const team = await purchaseTeam(s, `viaje-${uuidv7().slice(-6)}`);
       const id = await travelExpense(s, team, await approvedTravel(s, team), '80000.00');
       return `/v1/travel-expenses/${id}/download-link`;
-    },
-  },
-};
-
-const SST: Record<string, SupportLink> = {
-  '/v1/sst/work-plan/{id}/evidence/download-link': {
-    reader: 'TALENTO_HUMANO',
-    denied: 'COMERCIAL',
-    prepare: async (s) => {
-      const f = await sstFixture(s, 'soporte-plan');
-      const item = {
-        year: Number(today(s).slice(0, 4)),
-        activity: 'Simulacro de evacuación',
-        responsible_id: f.sst.id,
-        due_on: today(s),
-      };
-      const id = await created(s.post('/v1/sst/work-plan', f.sst.session, item));
-      const body = { done_on: today(s), evidence_file_id: await availableFile(s, f.sst) };
-      await at(s, `/v1/sst/work-plan/${id}/actions/complete`, f.sst, 1, body).expect(204);
-      return `/v1/sst/work-plan/${id}/evidence/download-link`;
-    },
-  },
-  '/v1/sst/standards-assessments/{year}/standards/{code}/evidence/download-link': {
-    reader: 'TALENTO_HUMANO',
-    denied: 'COMERCIAL',
-    prepare: async (s) => {
-      const f = await sstFixture(s, 'soporte-estandar');
-      // Un año que ninguna otra prueba evalúa: hay un registro por estándar y año.
-      const path = '/v1/sst/standards-assessments/2024/standards/1.1.1';
-      const current = await s.inTenant((tx) =>
-        tx.sstStandardsAssessment.findFirst({ where: { year: 2024, standard: '1.1.1' } }),
-      );
-      const body = { result: 'meets', evidence_file_id: await availableFile(s, f.sst) };
-      await put(s, path, f.sst, body, current?.version).expect(204);
-      return `${path}/evidence/download-link`;
-    },
-  },
-  '/v1/sst/unsafe-reports/{id}/photo/download-link': {
-    reader: 'TALENTO_HUMANO',
-    denied: 'COMERCIAL',
-    prepare: async (s) => {
-      const f = await sstFixture(s, 'soporte-reporte');
-      const id = await quickReport(s, f.worker, {
-        kind: 'unsafe_condition',
-        description: 'Cable suelto en el pasillo.',
-        location: 'Pasillo',
-        photo_file_id: await availableFile(s, f.worker),
-      });
-      return `/v1/sst/unsafe-reports/${id}/photo/download-link`;
-    },
-  },
-  // Talento humano lee el incidente, pero su foto puede mostrar lesiones: solo la abre SST.
-  '/v1/sst/incidents/{id}/photo/download-link': {
-    reader: 'SST',
-    denied: 'TALENTO_HUMANO',
-    prepare: async (s) => {
-      const f = await sstFixture(s, 'soporte-accidente');
-      const photo = await availableFile(s, f.worker);
-      const id = await quickReport(s, f.worker, { ...ACCIDENT, photo_file_id: photo });
-      return `/v1/sst/incidents/${id}/photo/download-link`;
     },
   },
 };
@@ -286,9 +208,11 @@ const HR: Record<string, SupportLink> = {
 export const SUPPORT_LINKS: Readonly<Record<string, SupportLink>> = {
   ...FINANCE,
   ...PURCHASES,
-  ...SST,
+  ...SST_SUPPORT_LINKS,
   ...PRIVACY,
   ...HR,
+  ...HR_WELLBEING_SUPPORT_LINKS,
+  ...HR_INTERNAL_TRAINING_LINKS,
 };
 
 type RouteCall = (scenario: AccessScenario) => Promise<{ readonly test: request.Test }>;

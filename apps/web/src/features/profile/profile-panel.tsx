@@ -29,6 +29,7 @@ import { NTF_PATHS } from '../notifications/labels';
 import { SESSIONS_PATH } from '../session/access-routes';
 import { useSession } from '../session/session-provider';
 import { MyRolesCard } from './my-roles-card';
+import { ProfileForYou } from './profile-for-you';
 import { ProfileEmployment } from './profile-employment';
 import { ProfileWorkRules } from './profile-work-rules';
 import { SecondFactorCard } from './second-factor-card';
@@ -213,6 +214,7 @@ function PasswordCard(): JSX.Element {
 export function ProfilePanel(): JSX.Element {
   return (
     <div className="flex flex-col gap-8">
+      <ProfileForYou />
       <section aria-labelledby="perfil-cuenta">
         <h2 id="perfil-cuenta" className="mb-4 font-heading text-card-title font-semibold">
           Cuenta y foto

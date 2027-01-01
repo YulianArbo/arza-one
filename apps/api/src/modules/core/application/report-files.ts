@@ -6,7 +6,13 @@ import {
   type ReportKey,
   type ReportRange,
 } from '@arza/contracts';
-import { excelReport, printedDate, type ReportCell, type ReportColumn } from '@arza/templates';
+import {
+  excelReport,
+  printedDate,
+  type ReportCell,
+  type ReportColumn,
+  type ReportSection,
+} from '@arza/templates';
 
 import type { Prisma } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
@@ -35,6 +41,7 @@ export interface ReportTable {
   readonly columns: readonly ReportColumn[];
   readonly rows: readonly (readonly ReportCell[])[];
   readonly totals?: readonly ReportCell[];
+  readonly sections?: readonly ReportSection[];
 }
 
 /** Las columnas en orden, con el tipo de las que no son texto. */

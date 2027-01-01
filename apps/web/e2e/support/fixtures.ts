@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { test as base, expect, type Page } from '@playwright/test';
 
+import { SUMMARY, myDay } from '../../src/features/breaks/break-fixtures';
 import { ALL_PERMISSIONS, INTERNAL_SESSION, fulfillJson } from './api-mock';
 import { E2E_API_URL, E2E_WEB_URL } from './environment';
 
@@ -60,6 +61,9 @@ const EMPTY_LISTS: Readonly<Record<string, unknown>> = {
   },
   '/v1/tasks/mine': { data: [], next_cursor: null },
   '/v1/crm/reports/funnel': EMPTY_FUNNEL,
+  // La portada de SST muestra las pausas del mes y Mi perfil las de hoy (B53).
+  '/v1/sst/breaks/summary': SUMMARY,
+  '/v1/sst/me/breaks': myDay(),
   '/v1/comments': { items: [] },
   '/v1/attachments': { items: [] },
   '/v1/files': { data: [] },

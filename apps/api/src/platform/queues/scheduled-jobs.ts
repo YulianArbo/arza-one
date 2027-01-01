@@ -69,9 +69,18 @@ export const SCHEDULED_JOBS = [
     job: JOBS.hrDisciplinaryPdf,
     pattern: '*/20 * * * * *',
   },
+  // Cada 30 segundos: se califican los cuestionarios que se quedaron sin tiempo y se genera el PDF del
+  // informe de las capacitaciones cerradas (B53).
+  {
+    id: 'hr.training-work.every-30-seconds',
+    job: JOBS.hrTrainingWork,
+    pattern: '*/30 * * * * *',
+  },
   // Cada día a las 6:00: SST recibe el recordatorio de cada accidente sin reportar a la ARL, las
   // evaluaciones médicas que vencen en 30 días y las actividades vencidas del plan (B37).
   { id: 'sst.daily-work.daily', job: JOBS.sstDailyWork, pattern: '0 6 * * *' },
+  // Cada minuto: el recordatorio de la pausa activa llega a la hora sugerida o un minuto después (B53).
+  { id: 'sst.break-reminders.every-minute', job: JOBS.sstBreakReminders, pattern: '* * * * *' },
   // Cada día a las 6:15: las acciones de calidad vencidas sin ejecutar escalan a su responsable, a
   // Calidad y a la Dirección; el aviso se repite cada 7 días (B38, decisión 11).
   { id: 'qms.daily-work.daily', job: JOBS.qmsDailyWork, pattern: '15 6 * * *' },

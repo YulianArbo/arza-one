@@ -19,6 +19,42 @@ async function run(eventType: string, payload: object) {
   return handler(tx, event(eventType, payload), new Date());
 }
 
+it('la novedad de un curso le llega a la persona, sin el motivo (B53)', async () => {
+  const payload = { enrollment_id: BOSS, decision: 'reject', recipients: [WORKER, ACTOR] };
+  expect(await run('hr.course.decided', payload)).toEqual([
+    {
+      userId: WORKER,
+      kind: 'hr_course_update',
+      values: { novedad: 'Su inscripción a un curso no fue aceptada' },
+      link: '/app/perfil/bienestar-y-formacion?ver=mio',
+    },
+  ]);
+  expect(await run('hr.course.decided', { ...payload, decision: 'otra' })).toEqual([]);
+});
+
+it('una capacitación nueva o sin terminar dice el plazo o la sesión, sin decir cuál es (B53)', async () => {
+  const due = { due_on: '2027-01-20', scheduled_on: '2027-01-05', start_time: null };
+  const session = { due_on: null, scheduled_on: '2027-01-15', start_time: '14:30' };
+  const recipients = [WORKER, ACTOR];
+  const link = '/app/perfil/mis-capacitaciones';
+  expect(await run('hr.training.assigned', { ...due, recipients })).toEqual([
+    {
+      userId: WORKER,
+      kind: 'hr_training_assigned',
+      values: { cuando: 'con plazo hasta el 20/01/2027' },
+      link,
+    },
+  ]);
+  expect(await run('hr.training.reminded', { ...session, recipients })).toEqual([
+    {
+      userId: WORKER,
+      kind: 'hr_training_reminder',
+      values: { cuando: 'con sesión el 15/01/2027 a las 14:30' },
+      link,
+    },
+  ]);
+});
+
 describe('avisos de ausencias y horas extras (B36)', () => {
   it('al jefe le llega la solicitud con enlace a «Mi equipo»', async () => {
     const notices = await run('hr.leave.requested', {

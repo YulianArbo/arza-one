@@ -426,6 +426,39 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 - Formación (código FOR-AAAA-NNNN): capacitación, inducción, reinducción o bienestar, con sus
   convocados; después, asistencia y calificación de 1 a 5 por persona y la lista firmada.
 
+## Bienestar y formación (B53, paso 3)
+
+- **Cartelera** (`hr_board_posts`): interna y con sesión. Clases: actividad, beneficio, aviso y campaña. Sale y se retira sola según sus fechas de Colombia. Terminarla a mano la quita enseguida y ya no se edita. No lleva datos de una persona.
+- **Actividad con «Asistiré»**: es una formación de clase bienestar (`hr_trainings`, código FOR) con `origin = 'board'`, lugar y cupos. La lista es la de siempre, `hr_training_attendance`: cancelar retira la fila (`deleted_at`) y volver a inscribirse la recupera. La asistencia se registra, y la actividad se cancela, con las rutas de formación que ya existían. «Desempeño y formación» y Mi espacio no la muestran.
+- **Entidades** (`hr_training_partners`): un tercero ya registrado, una sola vez. Estados: en conversación y convenio vigente, que exige PDF y fecha final. «Vencido» no se guarda: sale de la fecha.
+- **Cursos** (`hr_course_offers`): se publican y se cierran. «En convenio» se dice solo mientras el convenio esté vigente. Cerrar no cambia lo ya inscrito.
+- **Inscripciones** (`hr_course_enrollments`): solicitada, inscrita, certificado por revisar, terminada, rechazada o cancelada. Una viva por persona y curso. Rechazar y devolver el certificado llevan motivo.
+- **Inscripción en la entidad**: «Ya me inscribí» la deja inscrita sin confirmación y no toma cupo aquí, porque los cupos los lleva la entidad. ARZA ONE no le envía datos de nadie.
+- **Cupos**: se toman por turnos y la base impide pasar del límite. La solicitud lo reserva; el rechazo o la cancelación lo devuelve.
+- **Certificado**: lo abren la persona y Talento humano, y cada enlace queda registrado.
+- **Titular de los datos**: la entrega incluye sus cursos y actividades. La supresión los conserva con la historia laboral.
+
+Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbeing.manage` (Talento humano), para la cartelera. Cursos, inscripciones y entidades usan `hr.training.manage`; el colaborador usa `hr.employee.read`.
+
+## Capacitaciones internas (B53, pasos 5 a 8)
+
+- **Es la misma formación** (`hr_trainings`, código FOR) con `origin = 'internal'`. El código se asigna con el borrador: uno descartado deja un número sin publicar.
+- **Quién carga:** un jefe, a su línea; quien tenga `hr.training.company`, también a toda la compañía. El alcance sale del cargo principal de quien carga y baja todos los niveles del organigrama, también por cargos vacantes o inactivos. Se calcula en cada consulta y en cada escritura.
+- **Alcance:** equipo directo, todo el equipo, un área con las que tiene dentro, personas escogidas o toda la compañía. Quien la carga no se cuenta.
+- **A su ritmo**, con plazo: quién la recibe se calcula en vivo y la fila de la persona nace cuando abre el primer material. **Con fecha y hora:** los convocados quedan fijos al publicar y la asistencia exige soporte, desde el día de la sesión.
+- **Etapas:** borrador (solo lo ve quien lo carga), publicada y cerrada; cancelar lleva motivo. Publicar exige material y cinco preguntas. Cerrar fija la lista de personas.
+- **Recordatorio:** `last_reminder_at` guarda el último; se permite uno por día de Colombia, solo a quien la cargó.
+- **Vencida** se muestra, pero no bloquea hasta que la cierren.
+- **Material** (`hr_training_materials`): PDF, imagen, Word, Excel o un enlace https. Lo abren quien la recibe, quien la cargó y Talento humano, con enlaces de cinco minutos.
+- **Cuestionario** (`hr_training_questions`, `hr_training_attempts`): seis clases, cada una vale completa o no vale, de 1 a 3 puntos. Las preguntas cambian solo en borrador. Cada intento guarda el orden mostrado, las respuestas, los puntos y la nota en porcentaje; un índice único permite uno abierto por persona. `extra_attempts` suma los que habilita quien la cargó.
+- **Tiempo:** `expires_at` lo pone el servidor. Vencido, se califica con lo guardado, al consultarlo o en la pasada del worker (`hr.training-work`, cada 30 segundos).
+- **Informe:** `final_figures` guarda el informe completo al cerrar y `report_file_id` su PDF, que genera el worker. Desde entonces no cambia. Las respuestas de cada persona las ven ella, quien la cargó y Talento humano.
+- **Pantallas** (paso 8): cada respuesta se guarda al cambiarla. Sin señal queda en la pestaña del navegador (`sessionStorage`, solo los identificadores de ese intento) y se borra al guardarse. El reloj usa `seconds_left`, que calcula el servidor.
+- **Notas:** las ven la persona, quien cargó la capacitación y Talento humano. No generan sanciones, desempeño ni novedades.
+- **Titular de los datos:** la entrega incluye sus capacitaciones con su nota. La supresión las conserva con la historia laboral.
+
+Migraciones `20270104000000_hr_internal_trainings` y `20270106000000_hr_training_work` (políticas de lectura y función para el worker). Permiso nuevo: `hr.training.company` (Calidad, SST, Talento humano y Dirección). El jefe y el colaborador usan `hr.employee.read`; el equipo lo define el organigrama.
+
 ## Proceso disciplinario (información restringida)
 
 Artículo 115 del CST, modificado por el artículo 7 de la Ley 2466 de 2025 (B51, E6.1, decisiones

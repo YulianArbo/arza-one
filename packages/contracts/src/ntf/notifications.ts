@@ -106,6 +106,19 @@ export const NOTIFICATION_KINDS = {
     label: 'Le corresponde una tarea de un retiro',
     variables: ['nombre', 'tarea', 'fecha'],
   },
+  // Bienestar y formación (B53).
+  hr_course_update: {
+    label: 'Novedad de un curso en el que se inscribió',
+    variables: ['nombre', 'novedad'],
+  },
+  hr_training_assigned: {
+    label: 'Le llegó una capacitación',
+    variables: ['nombre', 'cuando'],
+  },
+  hr_training_reminder: {
+    label: 'Recordatorio de una capacitación sin terminar',
+    variables: ['nombre', 'cuando'],
+  },
   // Seguridad y salud en el trabajo (B37).
   sst_report_received: {
     label: 'Llegó un reporte de seguridad y salud',
@@ -126,6 +139,15 @@ export const NOTIFICATION_KINDS = {
   sst_complaint_received: {
     label: 'Queja nueva para el Comité de Convivencia',
     variables: ['nombre', 'codigo'],
+  },
+  // Pausas activas (B53): sin decir qué prefiere evitar la persona.
+  sst_break_reminder: {
+    label: 'Es hora de su pausa activa',
+    variables: ['nombre'],
+  },
+  sst_break_routine: {
+    label: 'SST le asignó una rutina de pausa activa',
+    variables: ['nombre'],
   },
   // Calidad y mejora continua (B38).
   qms_nonconformity_reported: {
@@ -183,6 +205,18 @@ export const NOTIFICATION_KINDS = {
 
 export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
 
+/** Avisos que cada persona también puede apagar en la plataforma (B53). */
+export const IN_APP_OPTIONAL_KINDS: readonly NotificationKind[] = [
+  'sst_break_reminder',
+  'sst_break_routine',
+  'hr_course_update',
+  'hr_training_assigned',
+  'hr_training_reminder',
+];
+
+/** Avisos que nunca van por correo: solo sirven en el momento (B53). */
+export const PLATFORM_ONLY_KINDS: readonly NotificationKind[] = ['sst_break_reminder'];
+
 /** Los tipos de aviso, en el orden en que se muestran. */
 export const NOTIFICATION_KIND_KEYS = Object.keys(NOTIFICATION_KINDS) as [
   NotificationKind,
@@ -224,6 +258,10 @@ export const notificationPreferenceSchema = z.object({
   label: z.string(),
   email: z.boolean().describe('Recibir también por correo'),
   urgent: z.boolean().describe('Urgente: se entrega al instante y siempre por correo'),
+  in_app: z
+    .boolean()
+    .optional()
+    .describe('Recibir en la plataforma; solo viene en los avisos que se pueden apagar ahí'),
 });
 
 export const notificationPreferencesSchema = z.object({
@@ -234,7 +272,13 @@ export type NotificationPreferences = z.infer<typeof notificationPreferencesSche
 
 export const updateNotificationPreferencesRequestSchema = z.object({
   items: z
-    .array(z.object({ kind: notificationKindSchema, email: z.boolean() }))
+    .array(
+      z.object({
+        kind: notificationKindSchema,
+        email: z.boolean(),
+        in_app: z.boolean().optional(),
+      }),
+    )
     .min(1)
     .max(NOTIFICATION_KIND_KEYS.length),
 });

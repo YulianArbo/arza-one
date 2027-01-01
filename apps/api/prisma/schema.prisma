@@ -165,6 +165,9 @@ model Tenant {
   hrPerformanceReviews     HrPerformanceReview[]
   hrTrainings              HrTraining[]
   hrTrainingAttendance     HrTrainingAttendance[]
+  hrTrainingMaterials      HrTrainingMaterial[]
+  hrTrainingQuestions      HrTrainingQuestion[]
+  hrTrainingAttempts       HrTrainingAttempt[]
   hrDisciplinaryCases      HrDisciplinaryCase[]
   hrDisciplinaryFaults     HrDisciplinaryFault[]
   hrDisciplinaryMemos      HrDisciplinaryMemo[]
@@ -183,6 +186,14 @@ model Tenant {
   sstInspections           SstInspection[]
   sstMedicalExams          SstMedicalExam[]
   sstPpeDeliveries         SstPpeDelivery[]
+  hrBoardPosts             HrBoardPost[]
+  hrTrainingPartners       HrTrainingPartner[]
+  hrCourseOffers           HrCourseOffer[]
+  hrCourseEnrollments      HrCourseEnrollment[]
+  sstBreakPrograms         SstBreakProgram[]
+  sstBreakMaterials        SstBreakMaterial[]
+  sstBreaks                SstBreak[]
+  sstBreakAdjustments      SstBreakAdjustment[]
   sstCommitteeMembers      SstCommitteeMember[]
   sstCommitteeMinutes      SstCommitteeMinute[]
   sstCoexistenceComplaints SstCoexistenceComplaint[]
@@ -4436,63 +4447,67 @@ model HrSelectionEvaluation {
 
 /// Colaboradores: «por vincular» mientras se firma el contrato; «activo» desde que se vincula.
 model HrEmployee {
-  id                String                    @id @default(uuid(7)) @db.Uuid
-  tenantId          String                    @map("tenant_id") @db.Uuid
-  partyId           String                    @map("party_id") @db.Uuid
-  candidateId       String?                   @map("candidate_id") @db.Uuid
-  positionId        String                    @map("position_id") @db.Uuid
-  hireDate          DateTime                  @map("hire_date") @db.Date
-  terminationDate   DateTime?                 @map("termination_date") @db.Date
-  contractType      String                    @map("contract_type")
-  workMode          String                    @map("work_mode")
-  status            String                    @default("pending")
+  id                  String                    @id @default(uuid(7)) @db.Uuid
+  tenantId            String                    @map("tenant_id") @db.Uuid
+  partyId             String                    @map("party_id") @db.Uuid
+  candidateId         String?                   @map("candidate_id") @db.Uuid
+  positionId          String                    @map("position_id") @db.Uuid
+  hireDate            DateTime                  @map("hire_date") @db.Date
+  terminationDate     DateTime?                 @map("termination_date") @db.Date
+  contractType        String                    @map("contract_type")
+  workMode            String                    @map("work_mode")
+  status              String                    @default("pending")
   /// hiring: nació de una candidatura con firma; existing: personal que ya trabajaba (B51).
-  origin            String                    @default("hiring")
-  workEmail         String                    @map("work_email")
-  personalContact   String?                   @map("personal_contact")
+  origin              String                    @default("hiring")
+  workEmail           String                    @map("work_email")
+  personalContact     String?                   @map("personal_contact")
   /// Datos personales de la ficha, cifrados (B52).
-  personalDetails   String?                   @map("personal_details")
+  personalDetails     String?                   @map("personal_details")
   /// La cuenta del colaborador (Identidad); la crea la vinculación.
-  userId            String?                   @map("user_id") @db.Uuid
+  userId              String?                   @map("user_id") @db.Uuid
   /// Foto puesta por Talento Humano, independiente de la foto de la cuenta (B51, decisión 17).
-  photoFileId       String?                   @map("photo_file_id") @db.Uuid
+  photoFileId         String?                   @map("photo_file_id") @db.Uuid
   /// Sede de trabajo que indica Talento Humano; vacía = todas las sedes (B51, E7, decisión 58).
-  siteId            String?                   @map("site_id") @db.Uuid
-  activatedAt       DateTime?                 @map("activated_at") @db.Timestamptz(6)
-  activatedBy       String?                   @map("activated_by") @db.Uuid
-  closedReason      String?                   @map("closed_reason")
-  requestKey        String                    @map("request_key")
-  createdAt         DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy         String?                   @map("created_by") @db.Uuid
-  updatedAt         DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy         String?                   @map("updated_by") @db.Uuid
-  version           Int                       @default(1)
-  deletedAt         DateTime?                 @map("deleted_at") @db.Timestamptz(6)
-  tenant            Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  candidate         HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
-  site              Site?                     @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "hr_employees_site_fkey")
-  contracts         HrContract[]
-  onboardingTasks   HrOnboardingTask[]
-  fileChecklist     HrFileChecklistItem[]
-  fileSupports      HrFileSupport[]
-  leaveRequests     HrLeaveRequest[]
-  overtime          HrOvertime[]
-  novelties         HrPayrollNovelty[]
-  reviews           HrPerformanceReview[]
-  trainings         HrTrainingAttendance[]
-  disciplinary      HrDisciplinaryCase[]
-  disciplinaryMemos HrDisciplinaryMemo[]
-  offboardings      HrOffboarding[]
-  sstIncidents      SstIncident[]
-  sstInspections    SstInspection[]
-  sstMedicalExams   SstMedicalExam[]
-  sstPpeDeliveries  SstPpeDelivery[]
-  changeRequests    HrEmployeeChange[]
-  certificates      HrEmploymentCertificate[]
-  positions         HrPositionAssignment[]
-  positionReviews   HrPositionReview[]
-  amendments        HrContractAmendment[]
-  recordSections    HrEmployeeRecordSection[]
+  siteId              String?                   @map("site_id") @db.Uuid
+  activatedAt         DateTime?                 @map("activated_at") @db.Timestamptz(6)
+  activatedBy         String?                   @map("activated_by") @db.Uuid
+  closedReason        String?                   @map("closed_reason")
+  requestKey          String                    @map("request_key")
+  createdAt           DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?                   @map("created_by") @db.Uuid
+  updatedAt           DateTime                  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy           String?                   @map("updated_by") @db.Uuid
+  version             Int                       @default(1)
+  deletedAt           DateTime?                 @map("deleted_at") @db.Timestamptz(6)
+  tenant              Tenant                    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  candidate           HrCandidate?              @relation(fields: [tenantId, candidateId], references: [tenantId, id], onDelete: Restrict)
+  site                Site?                     @relation(fields: [tenantId, siteId], references: [tenantId, id], onDelete: Restrict, map: "hr_employees_site_fkey")
+  contracts           HrContract[]
+  onboardingTasks     HrOnboardingTask[]
+  fileChecklist       HrFileChecklistItem[]
+  fileSupports        HrFileSupport[]
+  leaveRequests       HrLeaveRequest[]
+  overtime            HrOvertime[]
+  novelties           HrPayrollNovelty[]
+  reviews             HrPerformanceReview[]
+  trainings           HrTrainingAttendance[]
+  trainingAttempts    HrTrainingAttempt[]
+  disciplinary        HrDisciplinaryCase[]
+  disciplinaryMemos   HrDisciplinaryMemo[]
+  offboardings        HrOffboarding[]
+  sstIncidents        SstIncident[]
+  sstInspections      SstInspection[]
+  sstMedicalExams     SstMedicalExam[]
+  sstPpeDeliveries    SstPpeDelivery[]
+  courseEnrollments   HrCourseEnrollment[]
+  sstBreaks           SstBreak[]
+  sstBreakAdjustments SstBreakAdjustment[]
+  changeRequests      HrEmployeeChange[]
+  certificates        HrEmploymentCertificate[]
+  positions           HrPositionAssignment[]
+  positionReviews     HrPositionReview[]
+  amendments          HrContractAmendment[]
+  recordSections      HrEmployeeRecordSection[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, requestKey])
@@ -5005,42 +5020,111 @@ model HrPerformanceReview {
 
 /// Formación y bienestar (B36, ficha 17.13).
 model HrTraining {
-  id             String                 @id @default(uuid(7)) @db.Uuid
-  tenantId       String                 @map("tenant_id") @db.Uuid
-  code           String
-  title          String
-  kind           String
-  scheduledOn    DateTime               @map("scheduled_on") @db.Date
-  hours          Decimal                @db.Decimal(5, 2)
-  facilitator    String?
-  description    String?
-  status         String                 @default("scheduled")
-  evidenceFileId String?                @map("evidence_file_id") @db.Uuid
-  cancelReason   String?                @map("cancel_reason")
-  requestKey     String                 @map("request_key")
-  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  createdBy      String?                @map("created_by") @db.Uuid
-  updatedAt      DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
-  updatedBy      String?                @map("updated_by") @db.Uuid
-  version        Int                    @default(1)
-  deletedAt      DateTime?              @map("deleted_at") @db.Timestamptz(6)
-  tenant         Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  attendance     HrTrainingAttendance[]
+  id                  String                 @id @default(uuid(7)) @db.Uuid
+  tenantId            String                 @map("tenant_id") @db.Uuid
+  code                String
+  title               String
+  kind                String
+  scheduledOn         DateTime               @map("scheduled_on") @db.Date
+  hours               Decimal                @db.Decimal(5, 2)
+  facilitator         String?
+  description         String?
+  status              String                 @default("scheduled")
+  evidenceFileId      String?                @map("evidence_file_id") @db.Uuid
+  cancelReason        String?                @map("cancel_reason")
+  requestKey          String                 @map("request_key")
+  /// hr: la programa Talento humano; board: actividad de la cartelera; internal: capacitación
+  /// interna (B53).
+  origin              String                 @default("hr")
+  openEnrollment      Boolean                @default(false) @map("open_enrollment")
+  place               String?
+  seats               Int?
+  takenSeats          Int                    @default(0) @map("taken_seats")
+  /// Desde aquí, solo capacitaciones internas: draft, published o closed.
+  stage               String?
+  audience            String?
+  areaId              String?                @map("area_id") @db.Uuid
+  audienceEmployeeIds String[]               @default([]) @map("audience_employee_ids") @db.Uuid
+  /// Se cargó con el permiso de toda la compañía, no con el equipo de quien la carga.
+  companyWide         Boolean                @default(false) @map("company_wide")
+  ownerId             String?                @map("owner_id") @db.Uuid
+  ownerPositionId     String?                @map("owner_position_id") @db.Uuid
+  modality            String?
+  dueOn               DateTime?              @map("due_on") @db.Date
+  startTime           String?                @map("start_time")
+  meetingUrl          String?                @map("meeting_url")
+  mandatory           Boolean                @default(false)
+  countsForSst        Boolean                @default(false) @map("counts_for_sst")
+  passScore           Int?                   @map("pass_score")
+  maxAttempts         Int?                   @map("max_attempts")
+  timeLimitMinutes    Int?                   @map("time_limit_minutes")
+  shuffle             Boolean                @default(true)
+  showAnswers         Boolean                @default(true) @map("show_answers")
+  adherenceGoal       Int?                   @map("adherence_goal")
+  publishedAt         DateTime?              @map("published_at") @db.Timestamptz(6)
+  closedAt            DateTime?              @map("closed_at") @db.Timestamptz(6)
+  lastReminderAt      DateTime?              @map("last_reminder_at") @db.Timestamptz(6)
+  observations        String?
+  finalFigures        Json?                  @map("final_figures")
+  reportFileId        String?                @map("report_file_id") @db.Uuid
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy           String?                @map("created_by") @db.Uuid
+  updatedAt           DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy           String?                @map("updated_by") @db.Uuid
+  version             Int                    @default(1)
+  deletedAt           DateTime?              @map("deleted_at") @db.Timestamptz(6)
+  tenant              Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  attendance          HrTrainingAttendance[]
+  boardPosts          HrBoardPost[]
+  materials           HrTrainingMaterial[]
+  questions           HrTrainingQuestion[]
+  attempts            HrTrainingAttempt[]
 
   @@unique([tenantId, id])
   @@unique([tenantId, code])
   @@unique([tenantId, requestKey])
+  @@index([tenantId, stage])
   @@map("hr_trainings")
 }
 
 /// Asistencia y calificación de cada persona a una formación.
 model HrTrainingAttendance {
+  id                String     @id @default(uuid(7)) @db.Uuid
+  tenantId          String     @map("tenant_id") @db.Uuid
+  trainingId        String     @map("training_id") @db.Uuid
+  employeeId        String     @map("employee_id") @db.Uuid
+  attended          Boolean?
+  evaluation        Int?
+  /// Avance en una capacitación interna (B53).
+  openedMaterialIds String[]   @default([]) @map("opened_material_ids") @db.Uuid
+  extraAttempts     Int        @default(0) @map("extra_attempts")
+  bestScore         Int?       @map("best_score")
+  approvedAt        DateTime?  @map("approved_at") @db.Timestamptz(6)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?    @map("created_by") @db.Uuid
+  updatedAt         DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?    @map("updated_by") @db.Uuid
+  version           Int        @default(1)
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  training          HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict)
+  employee          HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, trainingId, employeeId])
+  @@index([tenantId, employeeId])
+  @@map("hr_training_attendance")
+}
+
+/// Material de una capacitación interna: un archivo o un enlace https (B53).
+model HrTrainingMaterial {
   id         String     @id @default(uuid(7)) @db.Uuid
   tenantId   String     @map("tenant_id") @db.Uuid
   trainingId String     @map("training_id") @db.Uuid
-  employeeId String     @map("employee_id") @db.Uuid
-  attended   Boolean?
-  evaluation Int?
+  title      String
+  position   Int
+  fileId     String?    @map("file_id") @db.Uuid
+  url        String?
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy  String?    @map("created_by") @db.Uuid
   updatedAt  DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -5048,13 +5132,191 @@ model HrTrainingAttendance {
   version    Int        @default(1)
   deletedAt  DateTime?  @map("deleted_at") @db.Timestamptz(6)
   tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  training   HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict)
-  employee   HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict)
+  training   HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict, map: "hr_training_materials_training_fkey")
 
   @@unique([tenantId, id])
-  @@unique([tenantId, trainingId, employeeId])
+  @@index([tenantId, trainingId])
+  @@map("hr_training_materials")
+}
+
+/// Pregunta de una capacitación interna, con su respuesta correcta (B53, paso 7).
+model HrTrainingQuestion {
+  id          String     @id @default(uuid(7)) @db.Uuid
+  tenantId    String     @map("tenant_id") @db.Uuid
+  trainingId  String     @map("training_id") @db.Uuid
+  kind        String
+  prompt      String
+  options     Json
+  answer      Json
+  points      Int
+  explanation String?
+  position    Int
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?    @map("created_by") @db.Uuid
+  updatedAt   DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?    @map("updated_by") @db.Uuid
+  version     Int        @default(1)
+  deletedAt   DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  training    HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict, map: "hr_training_questions_training_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, trainingId])
+  @@map("hr_training_questions")
+}
+
+/// Intento de una persona; solo uno abierto a la vez (B53, paso 7).
+model HrTrainingAttempt {
+  id           String     @id @default(uuid(7)) @db.Uuid
+  tenantId     String     @map("tenant_id") @db.Uuid
+  trainingId   String     @map("training_id") @db.Uuid
+  employeeId   String     @map("employee_id") @db.Uuid
+  startedAt    DateTime   @map("started_at") @db.Timestamptz(6)
+  expiresAt    DateTime?  @map("expires_at") @db.Timestamptz(6)
+  shownOrder   Json       @map("shown_order")
+  answers      Json       @default("{}")
+  earnedPoints Int?       @map("earned_points")
+  totalPoints  Int        @map("total_points")
+  score        Int?
+  submittedAt  DateTime?  @map("submitted_at") @db.Timestamptz(6)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy    String?    @map("created_by") @db.Uuid
+  updatedAt    DateTime   @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy    String?    @map("updated_by") @db.Uuid
+  version      Int        @default(1)
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz(6)
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  training     HrTraining @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict, map: "hr_training_attempts_training_fkey")
+  employee     HrEmployee @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_training_attempts_employee_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, trainingId, employeeId])
   @@index([tenantId, employeeId])
-  @@map("hr_training_attendance")
+  @@map("hr_training_attempts")
+}
+
+/// Cartelera interna de bienestar, con vigencia de una fecha a otra (B53).
+model HrBoardPost {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  tenantId    String      @map("tenant_id") @db.Uuid
+  kind        String
+  title       String
+  body        String
+  startsOn    DateTime    @map("starts_on") @db.Date
+  endsOn      DateTime    @map("ends_on") @db.Date
+  pinned      Boolean     @default(false)
+  imageFileId String?     @map("image_file_id") @db.Uuid
+  linkUrl     String?     @map("link_url")
+  trainingId  String?     @map("training_id") @db.Uuid
+  endedAt     DateTime?   @map("ended_at") @db.Timestamptz(6)
+  requestKey  String      @map("request_key")
+  createdAt   DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?     @map("created_by") @db.Uuid
+  updatedAt   DateTime    @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?     @map("updated_by") @db.Uuid
+  version     Int         @default(1)
+  deletedAt   DateTime?   @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  training    HrTraining? @relation(fields: [tenantId, trainingId], references: [tenantId, id], onDelete: Restrict, map: "hr_board_posts_training_fkey")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@unique([tenantId, trainingId])
+  @@index([tenantId, endsOn])
+  @@map("hr_board_posts")
+}
+
+/// Entidad aliada: un tercero ya registrado y su convenio (B53). El vencimiento sale de la fecha.
+model HrTrainingPartner {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  tenantId        String          @map("tenant_id") @db.Uuid
+  partyId         String          @map("party_id") @db.Uuid
+  status          String          @default("talking")
+  agreementFileId String?         @map("agreement_file_id") @db.Uuid
+  agreementEndsOn DateTime?       @map("agreement_ends_on") @db.Date
+  requestKey      String          @map("request_key")
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy       String?         @map("created_by") @db.Uuid
+  updatedAt       DateTime        @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy       String?         @map("updated_by") @db.Uuid
+  version         Int             @default(1)
+  deletedAt       DateTime?       @map("deleted_at") @db.Timestamptz(6)
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  courses         HrCourseOffer[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@map("hr_training_partners")
+}
+
+/// Curso de una entidad aliada (B53).
+model HrCourseOffer {
+  id                 String               @id @default(uuid(7)) @db.Uuid
+  tenantId           String               @map("tenant_id") @db.Uuid
+  partnerId          String               @map("partner_id") @db.Uuid
+  title              String
+  description        String
+  modality           String
+  hours              Int
+  startsOn           DateTime?            @map("starts_on") @db.Date
+  endsOn             DateTime?            @map("ends_on") @db.Date
+  enrollUntil        DateTime?            @map("enroll_until") @db.Date
+  schedule           String
+  withinWorkingHours Boolean              @default(false) @map("within_working_hours")
+  cost               Decimal              @db.Decimal(18, 2)
+  givesCertificate   Boolean              @map("gives_certificate")
+  underAgreement     Boolean              @default(false) @map("under_agreement")
+  enrollmentMode     String               @map("enrollment_mode")
+  linkUrl            String?              @map("link_url")
+  seats              Int?
+  takenSeats         Int                  @default(0) @map("taken_seats")
+  status             String               @default("open")
+  requestKey         String               @map("request_key")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy          String?              @map("created_by") @db.Uuid
+  updatedAt          DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy          String?              @map("updated_by") @db.Uuid
+  version            Int                  @default(1)
+  deletedAt          DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  partner            HrTrainingPartner    @relation(fields: [tenantId, partnerId], references: [tenantId, id], onDelete: Restrict, map: "hr_course_offers_partner_fkey")
+  enrollments        HrCourseEnrollment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, status])
+  @@index([tenantId, partnerId])
+  @@map("hr_course_offers")
+}
+
+/// Inscripción de una persona a un curso y su certificado (B53).
+model HrCourseEnrollment {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  tenantId          String        @map("tenant_id") @db.Uuid
+  courseId          String        @map("course_id") @db.Uuid
+  employeeId        String        @map("employee_id") @db.Uuid
+  status            String
+  /// Ocupa un cupo del curso; se devuelve al rechazarla o cancelarla.
+  holdsSeat         Boolean       @map("holds_seat")
+  reason            String?
+  certificateFileId String?       @map("certificate_file_id") @db.Uuid
+  requestedAt       DateTime      @map("requested_at") @db.Timestamptz(6)
+  requestKey        String        @map("request_key")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy         String?       @map("created_by") @db.Uuid
+  updatedAt         DateTime      @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy         String?       @map("updated_by") @db.Uuid
+  version           Int           @default(1)
+  deletedAt         DateTime?     @map("deleted_at") @db.Timestamptz(6)
+  tenant            Tenant        @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  course            HrCourseOffer @relation(fields: [tenantId, courseId], references: [tenantId, id], onDelete: Restrict, map: "hr_course_enrollments_course_fkey")
+  employee          HrEmployee    @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "hr_course_enrollments_employee_fkey")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, employeeId])
+  @@index([tenantId, courseId, status])
+  @@map("hr_course_enrollments")
 }
 
 /// Proceso disciplinario: información restringida, con los textos cifrados (B36, decisión 8).
@@ -5587,6 +5849,128 @@ model SstPositionPpe {
   @@unique([tenantId, id])
   @@index([tenantId, positionId])
   @@map("sst_position_ppe")
+}
+
+/// Versiones del programa de pausas activas (B53): rige la última que empezó en o antes del día.
+model SstBreakProgram {
+  id             String    @id @default(uuid(7)) @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  validFrom      DateTime  @map("valid_from") @db.Date
+  pausesPerDay   Int       @map("pauses_per_day")
+  minMinutes     Int       @map("min_minutes")
+  suggestedTimes String[]  @map("suggested_times")
+  /// 1 = lunes … 7 = domingo.
+  days           Int[]
+  reminder       Boolean   @default(false)
+  /// Hora sugerida del último recordatorio enviado.
+  remindedAt     DateTime? @map("reminded_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?   @map("created_by") @db.Uuid
+  updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?   @map("updated_by") @db.Uuid
+  version        Int       @default(1)
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant    @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, id])
+  @@index([tenantId, validFrom])
+  @@map("sst_break_programs")
+}
+
+/// Rutinas de pausas activas que carga SST (B53).
+model SstBreakMaterial {
+  id          String               @id @default(uuid(7)) @db.Uuid
+  tenantId    String               @map("tenant_id") @db.Uuid
+  title       String
+  type        String
+  minutes     Int
+  posture     String
+  withMusic   Boolean              @default(false) @map("with_music")
+  steps       Json                 @default("[]")
+  fileId      String?              @map("file_id") @db.Uuid
+  videoUrl    String?              @map("video_url")
+  source      String
+  status      String               @default("draft")
+  requestKey  String               @map("request_key")
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy   String?              @map("created_by") @db.Uuid
+  updatedAt   DateTime             @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy   String?              @map("updated_by") @db.Uuid
+  version     Int                  @default(1)
+  deletedAt   DateTime?            @map("deleted_at") @db.Timestamptz(6)
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  breaks      SstBreak[]
+  adjustments SstBreakAdjustment[]
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, status])
+  @@map("sst_break_materials")
+}
+
+/// Pausas activas de cada colaborador (B53). Conserva la actividad, el cargo, el área y la sede de
+/// ese día; el nombre y el documento se piden a Talento Humano al mostrar.
+model SstBreak {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  tenantId      String            @map("tenant_id") @db.Uuid
+  employeeId    String            @map("employee_id") @db.Uuid
+  materialId    String?           @map("material_id") @db.Uuid
+  activity      String
+  form          String
+  status        String            @default("open")
+  onDate        DateTime          @map("on_date") @db.Date
+  startedAt     DateTime          @map("started_at") @db.Timestamptz(6)
+  finishedAt    DateTime?         @map("finished_at") @db.Timestamptz(6)
+  pausedAt      DateTime?         @map("paused_at") @db.Timestamptz(6)
+  pausedSeconds Int               @default(0) @map("paused_seconds")
+  minutes       Int?
+  counts        Boolean           @default(false)
+  positionName  String            @map("position_name")
+  areaName      String            @map("area_name")
+  siteName      String?           @map("site_name")
+  voidReason    String?           @map("void_reason")
+  voidedAt      DateTime?         @map("voided_at") @db.Timestamptz(6)
+  voidedBy      String?           @map("voided_by") @db.Uuid
+  requestKey    String            @map("request_key")
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy     String?           @map("created_by") @db.Uuid
+  updatedAt     DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy     String?           @map("updated_by") @db.Uuid
+  version       Int               @default(1)
+  deletedAt     DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant        Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee      HrEmployee        @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "sst_breaks_employee_fkey")
+  material      SstBreakMaterial? @relation(fields: [tenantId, materialId], references: [tenantId, id], onDelete: Restrict, map: "sst_breaks_material_fkey")
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, onDate])
+  @@index([tenantId, employeeId, onDate])
+  @@map("sst_breaks")
+}
+
+/// Lo que cada colaborador prefiere evitar, cifrado, y la rutina que SST le asigna (B53).
+model SstBreakAdjustment {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  tenantId       String            @map("tenant_id") @db.Uuid
+  employeeId     String            @map("employee_id") @db.Uuid
+  avoidEncrypted String?           @map("avoid_encrypted")
+  requestedAt    DateTime          @map("requested_at") @db.Timestamptz(6)
+  materialId     String?           @map("material_id") @db.Uuid
+  assignedAt     DateTime?         @map("assigned_at") @db.Timestamptz(6)
+  createdAt      DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  createdBy      String?           @map("created_by") @db.Uuid
+  updatedAt      DateTime          @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedBy      String?           @map("updated_by") @db.Uuid
+  version        Int               @default(1)
+  deletedAt      DateTime?         @map("deleted_at") @db.Timestamptz(6)
+  tenant         Tenant            @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  employee       HrEmployee        @relation(fields: [tenantId, employeeId], references: [tenantId, id], onDelete: Restrict, map: "sst_break_adjustments_employee_fkey")
+  material       SstBreakMaterial? @relation(fields: [tenantId, materialId], references: [tenantId, id], onDelete: Restrict, map: "sst_break_adjustments_material_fkey")
+
+  @@unique([tenantId, id])
+  @@index([tenantId, employeeId])
+  @@map("sst_break_adjustments")
 }
 
 model SstCommitteeMember {

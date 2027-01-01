@@ -38,6 +38,14 @@ las escribe el módulo de avisos (`apps/api/src/modules/ntf`), que expone sus ru
 | `comment_mention` | `comment.mentioned`                       | Cada colaborador mencionado                              | No                 |
 | `security_alert`  | `security.alert`                          | Las personas con rol Administrador de plataforma o Dirección | Sí             |
 
+Los demás tipos están en `packages/contracts/src/ntf/notifications.ts`. De las pausas activas (B53):
+`sst_break_reminder` (`sst.break.reminder`, a quien le falta la pausa, solo en la campanita) y
+`sst_break_routine` (`sst.break.assigned`, a quien SST le asignó una rutina). Los dos se pueden apagar
+en la plataforma, igual que `hr_course_update` (`hr.course.decided`, a quien se inscribió en un curso
+cuando Talento humano confirma, rechaza, aprueba o devuelve), `hr_training_assigned`
+(`hr.training.assigned`, a quien recibe una capacitación interna) y `hr_training_reminder`
+(`hr.training.reminded`, a quien no la ha aprobado cuando quien la cargó les recuerda): la preferencia se guarda con el canal `in_app` y el aviso nace retirado.
+
 Un evento que nadie consume se marca publicado sin avisos.
 
 ## ntf_templates · Plantillas de aviso
@@ -103,7 +111,7 @@ Reintentos: 1, 5, 15 y 60 minutos.
 | `tenant_id` | uuid    | No   | Empresa                                                            |
 | `user_id`   | uuid    | No   | La persona                                                         |
 | `event_key` | text    | No   | Tipo de aviso                                                      |
-| `channel`   | text    | No   | `email`. Sin fila, el correo está activo                           |
+| `channel`   | text    | No   | `email` o `in_app` (B53). Sin fila, activo                          |
 | `enabled`   | boolean | No   | Si quiere el correo. Un aviso urgente llega aunque esté apagado    |
 | control     |         |      | Columnas de control                                                |
 

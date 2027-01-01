@@ -81,6 +81,17 @@ export class AccessScenario extends IamScenario {
     return call.send(body);
   }
 
+  /** DELETE con If-Match. */
+  remove(path: string, session: SignedIn, version: number): request.Test {
+    return request(this.app.getHttpServer())
+      .delete(path)
+      .set('Origin', WEB_ORIGIN)
+      .set('X-Forwarded-For', freshIp())
+      .set('Cookie', session.cookie)
+      .set('X-CSRF-Token', session.session.csrf_token)
+      .set('If-Match', `"${String(version)}"`);
+  }
+
   async roleId(code: string, tenantId = this.tenant.id): Promise<string> {
     const role = await tenantScope(
       this.db,

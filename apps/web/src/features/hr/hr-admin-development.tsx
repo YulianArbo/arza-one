@@ -98,7 +98,13 @@ function NewTraining(): JSX.Element {
   );
 }
 
-function attendanceFields(training: Training): HrField[] {
+/** Lo que hace falta para registrar la asistencia; también sirve para la cartelera (B53). */
+type Attendable = Pick<
+  Training,
+  'id' | 'title' | 'status' | 'scheduled_on' | 'attendees' | 'version'
+>;
+
+function attendanceFields(training: Attendable): HrField[] {
   return training.attendees.flatMap((attendee) => [
     {
       key: `att_${attendee.employee.id}`,
@@ -116,7 +122,7 @@ function attendanceFields(training: Training): HrField[] {
   ]);
 }
 
-function attendanceBody(training: Training, values: Record<string, string>) {
+function attendanceBody(training: Attendable, values: Record<string, string>) {
   return {
     attendance: training.attendees.map(({ employee }) => {
       const attended = values[`att_${employee.id}`] === 'si';
@@ -130,16 +136,27 @@ function attendanceBody(training: Training, values: Record<string, string>) {
   };
 }
 
-function TrainingActions({ training }: { readonly training: Training }): JSX.Element | null {
+interface TrainingActionsProps {
+  readonly training: Attendable;
+  /** Cómo se llama lo que se cancela. */
+  readonly noun?: string;
+}
+
+/** Envía una acción sobre la formación con la versión que se vio. */
+function useTrainingAction({ id, version }: Attendable) {
   const api = useApiClient();
+  return (action: string, body: object, csrfToken: string) =>
+    api.post(`/v1/hr/trainings/${id}/actions/${action}`, { body, csrfToken, version });
+}
+
+export function TrainingActions(props: TrainingActionsProps): JSX.Element | null {
+  const { training, noun } = props;
+  const post = useTrainingAction(training);
   if (training.status !== 'scheduled') return null;
-  const path = `/v1/hr/trainings/${training.id}/actions`;
-  const post = (action: string, body: object, csrfToken: string) =>
-    api.post(`${path}/${action}`, { body, csrfToken, version: training.version });
   return (
     <>
       <HrDialogForm
-        allowed={training.scheduled_on <= bogotaToday()}
+        allowed={training.attendees.length > 0 && training.scheduled_on <= bogotaToday()}
         label="Registrar asistencia"
         title={`Asistencia a ${training.title}`}
         description="Indique si cada persona asistió y, si asistió, su calificación."
@@ -156,13 +173,13 @@ function TrainingActions({ training }: { readonly training: Training }): JSX.Ele
       <HrDialogForm
         allowed
         variant="outline"
-        label="Cancelar"
+        label={noun === undefined ? 'Cancelar' : `Cancelar ${noun}`}
         title={`Cancelar ${training.title}`}
         description="Indique el motivo."
         fields={[{ key: 'reason', label: 'Motivo' }]}
         schema={cancelTrainingSchema}
         run={(body, csrfToken) => post('cancel', body, csrfToken)}
-        submitLabel="Cancelar formación"
+        submitLabel={`Cancelar ${noun ?? 'formación'}`}
       />
     </>
   );

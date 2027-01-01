@@ -21,6 +21,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { bogotaToday } from '../crm/labels';
+import { OwnTrainingLinks } from '../internal-trainings/training-links';
 import { taskSupport } from './employee-checklists';
 import { HrBlock, HrRows, REVIEW_TONE, RowActions, type HrRow } from './hr-block';
 import { HrDialogForm, orNull } from './hr-dialog';
@@ -113,7 +114,7 @@ export function MyReviews(): JSX.Element {
 export function MyTrainings(): JSX.Element {
   const query = useHrQuery('/v1/hr/me/trainings', trainingListResponseSchema);
   return (
-    <HrBlock id="mi-formacion" title="Mi formación y bienestar">
+    <HrBlock id="mi-formacion" title="Mi formación y bienestar" action={<OwnTrainingLinks />}>
       <QueryState query={query} loadingLabel="Cargando formación">
         {({ data }) => (
           <HrRows

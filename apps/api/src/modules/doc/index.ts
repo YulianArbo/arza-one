@@ -63,7 +63,7 @@ export {
   type OpenedFile,
 } from './application/attached-files.js';
 export { isOfficialWordPublished, officialWordDocument } from './application/word-templates.js';
-export { storePdf as storeGeneratedPdf } from './application/generated-pdf.js';
+export { storeGeneratedFile, storePdf as storeGeneratedPdf } from './application/generated-pdf.js';
 export {
   isFormPublished,
   isPrivateFormReady,

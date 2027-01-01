@@ -129,6 +129,22 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: 'Un colaborador se retira y a usted le corresponde «{{tarea}}», con último día laborado el {{fecha}}. Márquela como hecha en ARZA ONE › Mi espacio.',
     urgent: false,
   },
+  // Bienestar y formación (B53). Sin el motivo ni el curso: el detalle está en la plataforma.
+  hr_course_update: {
+    subject: '{{novedad}}',
+    body: '{{novedad}}. Consulte el detalle en ARZA ONE › Mi perfil › Bienestar y formación, pestaña «Lo mío».',
+    urgent: false,
+  },
+  hr_training_assigned: {
+    subject: 'Tiene una capacitación nueva',
+    body: 'Tiene una capacitación nueva, {{cuando}}. Ábrala en ARZA ONE › Mi perfil › Mis capacitaciones.',
+    urgent: false,
+  },
+  hr_training_reminder: {
+    subject: 'Tiene una capacitación sin terminar',
+    body: 'Le recordamos una capacitación que aún no termina, {{cuando}}. Ábrala en ARZA ONE › Mi perfil › Mis capacitaciones.',
+    urgent: false,
+  },
   // Seguridad y salud en el trabajo (B37). Sin datos de salud: el detalle está en la plataforma.
   sst_report_received: {
     subject: 'Nuevo reporte de SST: {{reporte}}',
@@ -154,6 +170,17 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
   sst_complaint_received: {
     subject: 'Queja nueva para el Comité de Convivencia',
     body: 'El Comité de Convivencia recibió la queja {{codigo}}. Consúltela en ARZA ONE › Talento y SST › Comités.',
+    urgent: false,
+  },
+  // Pausas activas (B53).
+  sst_break_reminder: {
+    subject: 'Es hora de su pausa activa',
+    body: '{{nombre}}, haga su pausa en ARZA ONE › Mi perfil › Pausas activas. Si siente dolor o mareo, deténgase y avise.',
+    urgent: false,
+  },
+  sst_break_routine: {
+    subject: 'SST le asignó una rutina de pausa activa',
+    body: '{{nombre}}, consúltela en ARZA ONE › Mi perfil › Pausas activas.',
     urgent: false,
   },
   // Calidad y mejora continua (B38).
