@@ -1,6 +1,6 @@
 # Texto de los afiches de la vitrina
 
-Plan aprobado por el propietario el 01/01/2027, sobre el boceto «Borde a borde» aprobado el 31/12/2026. **Estado: construido, en solicitud en borrador.** Producción no se tocó.
+Plan aprobado por el propietario el 01/01/2027, sobre el boceto «Borde a borde» aprobado el 31/12/2026. **Estado: fusionado en `main` el 01/01/2027 (solicitud 217, `50652fc5`), sin desplegar.** Producción no se tocó.
 
 ## Qué pasaba
 
@@ -37,16 +37,16 @@ Medidas del afiche «Un documento firmado…» en Chromium.
 
 ## Verificación
 
-| Revisión                                           | Resultado                                                                                  |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Prueba nueva con los estilos anteriores            | falla a 1280 × 585, 1366 × 641 y 1536 × 730, como se esperaba                              |
-| `site-layout.spec.ts` completa, Chromium y WebKit  | 52 de 52                                                                                   |
-| Capturas a 390 × 844 y 1536 × 730                  | antes y después, claro y oscuro; también el después en WebKit                              |
-| Todas las pruebas de navegador, Chromium           | 725 de 725                                                                                 |
-| Analizador, tipos, límites, secretos y compilación | en verde                                                                                   |
-| Unitarias                                          | en verde; cuatro pasaron su límite de tiempo con el equipo cargado y pasaron al repetirlas |
-| Formato y código sin uso                           | sin hallazgos en el proyecto; en este equipo marcan carpetas locales que no están en Git   |
-| Integración con base de datos                      | sin terminar en este equipo: Docker se cerró por falta de memoria; las confirma GitHub     |
+| Revisión                                           | Resultado                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Prueba nueva con los estilos anteriores            | falla a 1280 × 585, 1366 × 641 y 1536 × 730, como se esperaba                                          |
+| `site-layout.spec.ts` completa, Chromium y WebKit  | 52 de 52                                                                                               |
+| Capturas a 390 × 844 y 1536 × 730                  | antes y después, claro y oscuro; también el después en WebKit                                          |
+| Todas las pruebas de navegador, Chromium           | 725 de 725                                                                                             |
+| Analizador, tipos, límites, secretos y compilación | en verde                                                                                               |
+| Unitarias                                          | en verde; cuatro pasaron su límite de tiempo con el equipo cargado y pasaron al repetirlas             |
+| Formato y código sin uso                           | sin hallazgos en el proyecto; en este equipo marcan carpetas locales que no están en Git               |
+| Integración con base de datos                      | en verde en GitHub (solicitud 217); en este equipo no terminaron: Docker se cerró por falta de memoria |
 
 ## Qué queda
 
