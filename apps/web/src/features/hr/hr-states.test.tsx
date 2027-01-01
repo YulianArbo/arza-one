@@ -57,7 +57,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('explica cuando no hay vacantes, candidaturas ni colaboradores', async () => {
+it('explica cuando no hay vacantes ni candidaturas y no lista colaboradores', async () => {
   serve({
     'GET /v1/hr/vacancies': () => json({ data: [] }),
     'GET /v1/hr/candidates': () => json({ data: [] }),
@@ -66,7 +66,8 @@ it('explica cuando no hay vacantes, candidaturas ni colaboradores', async () => 
   home();
   expect(await screen.findByText('No hay vacantes registradas.')).toBeInTheDocument();
   expect(await screen.findByText('No hay candidaturas registradas.')).toBeInTheDocument();
-  expect(await screen.findByText('No hay fichas para mostrar.')).toBeInTheDocument();
+  expect(await screen.findByLabelText(/^Documento, o nombre y apellido/)).toBeInTheDocument();
+  expect(screen.queryByText('No hay fichas para mostrar.')).not.toBeInTheDocument();
 });
 
 it('lleva a la ficha laboral de la candidatura que ya tiene colaborador', async () => {

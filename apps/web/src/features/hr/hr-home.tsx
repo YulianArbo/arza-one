@@ -125,20 +125,26 @@ function Candidates(): JSX.Element {
 }
 
 /**
- * La API entrega la planta a la Dirección, las vinculaciones pendientes a Talento Humano y su
- * propia ficha a los demás (B52). Las otras fichas se buscan una a una.
+ * Quien puede ver fichas ajenas las busca una a una: la portada no lista a nadie (01/01/2027).
+ * A los demás la API solo les entrega su propia ficha.
  */
 function Employees(): JSX.Element {
-  const { can, canAll } = usePermissions();
-  const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema);
-  const searches = canAll('hr.employee.read');
-  const pendingOnly = !canAll('hr.employee.list') && can('hr.employee.manage');
+  const { canAll } = usePermissions();
+  if (!canAll('hr.employee.read')) return <OwnRecord />;
   return (
-    <HrBlock id="colaboradores" title={searches ? 'Colaboradores' : 'Mi ficha'}>
-      {searches ? <EmployeeSearchBox action={<RegisterEmployee />} /> : <RegisterEmployee />}
+    <HrBlock id="colaboradores" title="Colaboradores">
+      <EmployeeSearchBox action={<RegisterEmployee />} />
       <PositionReviews />
-      {pendingOnly ? <h3 className="text-base font-semibold">Vinculaciones pendientes</h3> : null}
-      <QueryState query={query} loadingLabel="Cargando colaboradores">
+    </HrBlock>
+  );
+}
+
+function OwnRecord(): JSX.Element {
+  const query = useHrQuery('/v1/hr/employees', employeeListResponseSchema);
+  return (
+    <HrBlock id="colaboradores" title="Mi ficha">
+      <RegisterEmployee />
+      <QueryState query={query} loadingLabel="Cargando su ficha">
         {({ data }) => <EmployeeRows employees={data} />}
       </QueryState>
     </HrBlock>
