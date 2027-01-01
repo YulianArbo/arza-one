@@ -84,6 +84,11 @@ export function peopleText(total: number): string {
   return total === 1 ? '1 persona' : `${String(total)} personas`;
 }
 
+/** «2 puntos». */
+export function pointsText(points: number): string {
+  return points === 1 ? '1 punto' : `${String(points)} puntos`;
+}
+
 /** Datos que ven todos, con el enlace de la reunión si lo tiene. */
 export function TrainingFacts(props: {
   readonly training: InternalTraining | OwnInternalTraining;

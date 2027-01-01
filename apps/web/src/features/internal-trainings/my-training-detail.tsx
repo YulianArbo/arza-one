@@ -3,6 +3,7 @@
 import {
   openedMaterialResponseSchema,
   ownInternalTrainingDetailSchema,
+  ownTrainingQuizSchema,
   type OpenedMaterial,
   type OwnInternalTrainingDetail,
 } from '@arza/contracts';
@@ -14,8 +15,9 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
-import { HrBlock, HrNote } from '../hr/hr-block';
+import { HrBlock } from '../hr/hr-block';
 import { useHrAction, useHrQuery } from '../hr/hr-queries';
+import { AnswerQuiz, MyQuizBlock } from './my-quiz';
 import { MY_TRAININGS, OWN_PATH } from './training-access';
 import { ProgressBadge, scoreText, StageBadge, TrainingFacts } from './training-parts';
 
@@ -95,11 +97,14 @@ function MaterialRow(props: {
 }
 
 /** Qué le falta a la persona, dicho en una frase. */
-function nextStep(training: Training): string {
+function nextStep(training: Training, attemptsLeft: number | null | undefined): string {
   const { stage, status, modality, attended, quiz_ready: ready } = training;
   if (stage === 'cancelled') return 'Se canceló: no tiene que hacer nada.';
   if (status === 'approved') return 'Ya terminó esta capacitación.';
   if (stage === 'closed') return 'Se cerró sin que la terminara. Todavía puede ver el material.';
+  if (attemptsLeft === 0) {
+    return 'Ya usó todos los intentos. Pídale a quien la cargó que le habilite otro.';
+  }
   if (ready) return 'Ya puede responder el cuestionario. La termina cuando lo aprueba.';
   if (modality === 'self_paced') return 'Abra todo el material para activar el cuestionario.';
   return attended === false
@@ -107,30 +112,27 @@ function nextStep(training: Training): string {
     : 'Asista a la sesión. El cuestionario se activa cuando registren su asistencia.';
 }
 
+function OwnStatus({ training }: { readonly training: Training }): JSX.Element {
+  const { stage, status, overdue } = training;
+  return (
+    <span className="flex flex-wrap gap-2">
+      {stage === 'cancelled' ? <StageBadge stage={stage} /> : <ProgressBadge status={status} />}
+      {overdue ? <Badge tone="destructive">Vencida</Badge> : null}
+    </span>
+  );
+}
+
 function OwnTraining({ training }: { readonly training: Training }): JSX.Element {
   const score = scoreText(training);
-  const { stage } = training;
+  const quiz = useHrQuery(`${MY_TRAININGS}/${training.id}/quiz`, ownTrainingQuizSchema);
+  const left = quiz.data?.open_attempt_id === null ? quiz.data.attempts_left : undefined;
   return (
     <>
-      <PageHeader
-        title={training.title}
-        status={
-          <span className="flex flex-wrap gap-2">
-            {stage === 'cancelled' ? (
-              <StageBadge stage={stage} />
-            ) : (
-              <ProgressBadge status={training.status} />
-            )}
-            {training.overdue ? <Badge tone="destructive">Vencida</Badge> : null}
-          </span>
-        }
-      />
+      <PageHeader title={training.title} status={<OwnStatus training={training} />} />
       <HrBlock id="que-sigue" title="Qué sigue" card>
-        <p role="status">{nextStep(training)}</p>
+        <p role="status">{nextStep(training, left)}</p>
         {score === null ? null : <p className="font-semibold">{score}</p>}
-        {training.quiz_ready && training.status !== 'approved' ? (
-          <HrNote>El cuestionario estará disponible pronto en esta pantalla.</HrNote>
-        ) : null}
+        {quiz.data === undefined ? null : <AnswerQuiz training={training} quiz={quiz.data} />}
       </HrBlock>
       <HrBlock id="material" title="Material">
         <ul aria-label="Material">
@@ -139,6 +141,9 @@ function OwnTraining({ training }: { readonly training: Training }): JSX.Element
           ))}
         </ul>
       </HrBlock>
+      <QueryState query={quiz} loadingLabel="Cargando el cuestionario">
+        {(data) => <MyQuizBlock training={training} quiz={data} />}
+      </QueryState>
       <HrBlock id="datos" title="Datos" card>
         <TrainingFacts training={training} />
       </HrBlock>

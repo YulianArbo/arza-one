@@ -1,5 +1,14 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 8: pantallas del cuestionario y del informe, y cierre, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-web`, sale de `feat/b53-cuestionario-api`. Con esto termina el bloque; no fusione ni despliegue sin autorización. Para quien continúe:
+
+1. Las solicitudes se fusionan en orden, del paso 1 al 8. Cada una sale de la anterior.
+2. `question-draft.ts` traduce entre el formulario y el contrato. Una clase nueva de pregunta se agrega ahí, en `question-rows.tsx` y en `answer-field.tsx`.
+3. `attempt-answers.ts` guarda de a una petición y conserva lo pendiente en `sessionStorage`. Un guardado puede volver con `result`: el tiempo se acabó y la pantalla pasa al resultado.
+4. El reloj parte de `seconds_left`, no de `expires_at`.
+5. Las rutas que no piden versión se llaman con `version: undefined` explícito (`api-client.ts`).
+6. Datos de prueba: `training-fixtures.ts` y `quiz-fixtures.ts`.
+
 **B53, paso 7: API del cuestionario y del informe, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-api`, sale de `feat/b53-capacitaciones-web`. No empiece el paso 8 sin el visto bueno del propietario. Para quien continúe:
 
 1. La nota sale solo de `gradeQuiz` (`hr/domain/quiz-grading.ts`). `shownQuestions` es lo único que puede viajar de un intento abierto: no agregue ahí nada de la respuesta.

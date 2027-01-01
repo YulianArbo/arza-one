@@ -106,7 +106,7 @@ export type TrainingStatus = keyof typeof TRAINING_STATUS;
 export const trainingStatusSchema = enumOf(TRAINING_STATUS);
 
 export const trainingHoursSchema = z
-  .number()
+  .number('Escriba la duración.')
   .multipleOf(0.25, 'Escriba las horas en cuartos de hora.')
   .positive('Escriba la duración.')
   .max(200, 'Son máximo 200 horas.');

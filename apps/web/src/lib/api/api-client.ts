@@ -21,14 +21,14 @@ interface PostOptions<T> {
   /** Código antifalsificación de la sesión (numeral 13.1, paso 5), si hay sesión. */
   csrfToken?: string;
   /** Versión del registro que se vio (If-Match), en las acciones que la piden. */
-  version?: number;
+  version?: number | undefined;
   /** Llave única de la operación (Idempotency-Key), en las que la piden, como enviar a firma. */
   idempotencyKey?: string;
 }
 
 interface PatchOptions<T> extends PostOptions<T> {
-  /** Versión del registro que se editó (cabecera If-Match, numeral 14.1). */
-  version: number;
+  /** Versión del registro que se editó (If-Match, numeral 14.1); `undefined` si la ruta no la pide. */
+  version: number | undefined;
 }
 
 interface DeleteOptions {

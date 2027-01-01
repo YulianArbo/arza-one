@@ -4,10 +4,10 @@ import { SYSTEM_ROLES } from '../iam/roles.js';
 import { systemRoleGrants } from '../iam/role-matrix.js';
 import {
   addTrainingMaterialSchema,
-  DEFAULT_QUIZ_RULES,
   recordSessionAttendanceSchema,
   saveInternalTrainingSchema,
 } from './internal-trainings.js';
+import { DEFAULT_QUIZ_RULES } from './training-rules.js';
 
 const ID = '01912345-6789-7abc-8def-0123456789ab';
 const base = {

@@ -75,6 +75,7 @@ export const trainingReportResponseSchema = trainingReportSchema.extend({
     title: z.string(),
     process: z.string(),
     code: z.string().nullable().describe('null mientras no exista el formato oficial'),
+    version: z.string().nullable().describe('La vigente en la Lista Maestra'),
   }),
   pdf: z.enum(['none', 'pending', 'ready']).describe('Solo el definitivo tiene PDF'),
 });
@@ -83,8 +84,8 @@ export const saveTrainingObservationsSchema = z.strictObject({
   observations: z
     .string()
     .trim()
-    .min(3)
-    .max(4000)
+    .min(3, 'Escriba al menos 3 caracteres.')
+    .max(4000, 'Son máximo 4000 caracteres.')
     .nullable()
     .describe('Sin datos de salud ni de clientes'),
 });

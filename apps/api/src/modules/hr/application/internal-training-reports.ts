@@ -50,9 +50,10 @@ export class InternalTrainingReports {
   async get(viewer: HrViewer, id: string): Promise<TrainingReportResponse> {
     return this.seen(viewer, id, async ({ tx, org, row }) => {
       const { title, process, code } = REPORTS[KEY];
+      const version = (await reportFormat(tx, KEY))?.label ?? null;
       return trainingReportResponseSchema.parse({
         ...(await reportOf(tx, org, row, this.clock.now())),
-        format: { title, process, code },
+        format: { title, process, code, version },
         pdf: pdfState(row),
       });
     });

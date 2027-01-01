@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { json } from '../../test-support/fake-api';
@@ -8,18 +8,12 @@ import { MyTrainings } from '../hr/my-space-records';
 import { ProfileForYou } from '../profile/profile-for-you';
 import { serveSst, show } from '../sst/sst-test-support';
 import { WellbeingAdmin } from '../wellbeing/wellbeing-admin';
-import type * as access from './training-access';
-import { LOAD_PATH, OWN_PATH, trainingsOpen } from './training-access';
+import { LOAD_PATH, OWN_PATH } from './training-access';
 import { TO_DO } from './training-fixtures';
 import { LoadTrainingsLink } from './training-links';
 
-// Los accesos a las capacitaciones (B53) están ocultos hasta el paso 8; aquí se revisa también cómo
-// quedan al abrirlos.
+// Los accesos a las capacitaciones (B53): Mi equipo, Mi espacio, Mi perfil y Talento Humano.
 
-vi.mock('./training-access', async (original) => ({
-  ...(await original<typeof access>()),
-  trainingsOpen: vi.fn(() => false),
-}));
 vi.mock('next/navigation', () => ({
   usePathname: () => '/app/perfil',
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
@@ -27,7 +21,6 @@ vi.mock('next/navigation', () => ({
 
 beforeEach(() => {
   vi.stubGlobal('scrollTo', vi.fn());
-  vi.mocked(trainingsOpen).mockReturnValue(false);
   serveSst(
     {
       'GET /v1/hr/me': () => json(MY_SPACE),
@@ -53,18 +46,7 @@ function screens() {
   );
 }
 
-it('ocultos: ningún enlace ni pestaña lleva a las capacitaciones', async () => {
-  const { trainingsOpen: real } = await vi.importActual<typeof access>('./training-access');
-  expect(real()).toBe(false);
-  show(screens());
-  expect(await screen.findByText('No tiene formaciones programadas.')).toBeInTheDocument();
-  expect(await screen.findByRole('tab', { name: /^Inscripciones/u })).toBeInTheDocument();
-  expect(screen.queryByRole('link', { name: /apacitaciones/u })).not.toBeInTheDocument();
-  expect(screen.queryByRole('tab', { name: /apacitaciones/u })).not.toBeInTheDocument();
-});
-
-it('abiertos: Mi equipo, Mi espacio y Talento Humano llevan a cada pantalla', async () => {
-  vi.mocked(trainingsOpen).mockReturnValue(true);
+it('Mi equipo, Mi espacio y Talento Humano llevan a cada pantalla', async () => {
   show(screens());
   expect(await screen.findByRole('link', { name: 'Ir a Mis capacitaciones' })).toHaveAttribute(
     'href',
@@ -82,12 +64,7 @@ it('Talento Humano la puede revisar con su dirección directa', async () => {
   expect(await screen.findByText('Aún no hay capacitaciones publicadas.')).toBeInTheDocument();
 });
 
-it('el botón grande de Mi perfil sale solo cuando se abren, con lo que falta', async () => {
-  show(<ProfileForYou />);
-  expect(await screen.findByRole('link', { name: /^Bienestar y formación/u })).toBeVisible();
-  expect(screen.queryByText('Mis capacitaciones')).not.toBeInTheDocument();
-  cleanup();
-  vi.mocked(trainingsOpen).mockReturnValue(true);
+it('el botón grande de Mi perfil dice cuántas faltan', async () => {
   show(<ProfileForYou />);
   const link = await screen.findByRole('link', { name: /^Mis capacitaciones/u });
   expect(link).toHaveAttribute('href', OWN_PATH);

@@ -440,7 +440,7 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 
 Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbeing.manage` (Talento humano), para la cartelera. Cursos, inscripciones y entidades usan `hr.training.manage`; el colaborador usa `hr.employee.read`.
 
-## Capacitaciones internas (B53, pasos 5 a 7)
+## Capacitaciones internas (B53, pasos 5 a 8)
 
 - **Es la misma formación** (`hr_trainings`, código FOR) con `origin = 'internal'`. El código se asigna con el borrador: uno descartado deja un número sin publicar.
 - **Quién carga:** un jefe, a su línea; quien tenga `hr.training.company`, también a toda la compañía. El alcance sale del cargo principal de quien carga y baja todos los niveles del organigrama, también por cargos vacantes o inactivos. Se calcula en cada consulta y en cada escritura.
@@ -453,6 +453,7 @@ Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbei
 - **Cuestionario** (`hr_training_questions`, `hr_training_attempts`): seis clases, cada una vale completa o no vale, de 1 a 3 puntos. Las preguntas cambian solo en borrador. Cada intento guarda el orden mostrado, las respuestas, los puntos y la nota en porcentaje; un índice único permite uno abierto por persona. `extra_attempts` suma los que habilita quien la cargó.
 - **Tiempo:** `expires_at` lo pone el servidor. Vencido, se califica con lo guardado, al consultarlo o en la pasada del worker (`hr.training-work`, cada 30 segundos).
 - **Informe:** `final_figures` guarda el informe completo al cerrar y `report_file_id` su PDF, que genera el worker. Desde entonces no cambia. Las respuestas de cada persona las ven ella, quien la cargó y Talento humano.
+- **Pantallas** (paso 8): cada respuesta se guarda al cambiarla. Sin señal queda en la pestaña del navegador (`sessionStorage`, solo los identificadores de ese intento) y se borra al guardarse. El reloj usa `seconds_left`, que calcula el servidor.
 - **Notas:** las ven la persona, quien cargó la capacitación y Talento humano. No generan sanciones, desempeño ni novedades.
 - **Titular de los datos:** la entrega incluye sus capacitaciones con su nota. La supresión las conserva con la historia laboral.
 

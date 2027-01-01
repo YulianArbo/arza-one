@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import { trainingHoursSchema } from './development.js';
 import { hrRefSchema } from './selection.js';
+import { DEFAULT_QUIZ_RULES, quizRulesSchema } from './training-rules.js';
 import { wellbeingUrlSchema } from './wellbeing.js';
 
 // Capacitaciones internas (B53, paso 5). Un jefe capacita a su línea según el organigrama; Calidad,
@@ -11,7 +12,11 @@ const idSchema = z.uuid();
 const dateSchema = z.iso.date();
 const countSchema = z.number().int().nonnegative();
 const versionSchema = z.number().int().positive();
-const textSchema = (min: number, max: number) => z.string().trim().min(min).max(max);
+const CHOOSE = 'Escoja una opción.';
+const textSchema = (min: number, max: number) => {
+  const message = `Escriba entre ${String(min)} y ${String(max)} caracteres.`;
+  return z.string().trim().min(min, message).max(max, message);
+};
 
 /** Sin estas preguntas no se publica. */
 export const MIN_TRAINING_QUESTIONS = 5;
@@ -24,13 +29,16 @@ export const TRAINING_AUDIENCES = {
   people: 'Personas que escoja',
   company: 'Toda la compañía',
 } as const;
-export const trainingAudienceSchema = z.enum(['direct', 'team', 'area', 'people', 'company']);
+export const trainingAudienceSchema = z.enum(
+  ['direct', 'team', 'area', 'people', 'company'],
+  CHOOSE,
+);
 
 export const TRAINING_MODALITIES = {
   self_paced: 'Cada quien, a su ritmo',
   scheduled: 'Con fecha y hora',
 } as const;
-export const trainingModalitySchema = z.enum(['self_paced', 'scheduled']);
+export const trainingModalitySchema = z.enum(['self_paced', 'scheduled'], CHOOSE);
 
 export const INTERNAL_TRAINING_STAGES = {
   draft: 'Borrador',
@@ -63,27 +71,6 @@ export const TRAINING_SOURCES = {
 export const trainingSourceSchema = z.enum(['company', 'line', 'manager']);
 
 // Lo que se carga --------------------------------------------------------------------------------
-
-const percentSchema = z.number().int().min(1).max(100);
-
-export const quizRulesSchema = z.strictObject({
-  pass_score: percentSchema.describe('Nota para aprobar, en porcentaje'),
-  max_attempts: z.number().int().min(1).max(20).nullable().describe('null si no tienen límite'),
-  time_limit_minutes: z.number().int().min(1).max(480).nullable().describe('null sin límite'),
-  shuffle: z.boolean().describe('Cambia el orden para cada persona'),
-  show_answers: z.boolean().describe('Muestra las correctas cuando corresponda'),
-  adherence_goal: percentSchema.describe('Meta del promedio del grupo'),
-});
-
-/** Valores iniciales aprobados (D10); cada quien los cambia al cargarla. */
-export const DEFAULT_QUIZ_RULES: z.infer<typeof quizRulesSchema> = {
-  pass_score: 80,
-  max_attempts: 2,
-  time_limit_minutes: null,
-  shuffle: true,
-  show_answers: true,
-  adherence_goal: 80,
-};
 
 const scheduleFields = {
   modality: trainingModalitySchema,
@@ -138,7 +125,7 @@ export const saveInternalTrainingSchema = z
       .refine((ids) => new Set(ids).size === ids.length, 'Hay personas repetidas.')
       .default([]),
     hours: trainingHoursSchema,
-    mandatory: z.boolean(),
+    mandatory: z.boolean(CHOOSE),
     counts_for_sst: z.boolean().default(false).describe('Cuenta como formación de SST'),
     ...scheduleFields,
     quiz: quizRulesSchema.default(DEFAULT_QUIZ_RULES),

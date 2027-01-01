@@ -8,6 +8,7 @@ import { HrBlock, HrNote, HrRows, RowActions } from '../hr/hr-block';
 import { useHrQuery } from '../hr/hr-queries';
 import { TRAININGS } from './training-access';
 import { CloseTraining, TrainingFigures } from './training-follow-up';
+import { ReportLink } from './training-links';
 import { managedRow, OpenTraining } from './training-loads';
 
 /** Pestaña de Talento Humano (B53): todas las publicadas, con quién las cargó; puede cerrarlas. */
@@ -33,6 +34,7 @@ export function TrainingsAdmin(): JSX.Element {
                   <TrainingFigures training={training} />
                   <RowActions>
                     <OpenTraining training={training} label="Abrir seguimiento" />
+                    <ReportLink training={training} />
                     <CloseTraining training={training} />
                   </RowActions>
                 </>,
