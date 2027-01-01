@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Texto de los afiches de la vitrina, 01/01/2027 (Claude Code).** En portátiles de pantalla baja, el título de un afiche se metía debajo del encabezado y los botones quedaban sobre los controles. Ahora el tamaño del título mira también el alto de la pantalla y el afiche cabe completo en computador. Solo estilos de la portada pública y su prueba; sin cambios en API, datos ni dependencias. Rama `fix/vitrina-texto-afiches`, solicitud en borrador. Producción no se tocó. Detalle en `docs/bloques/mantenimiento-2027-01-01-texto-afiches-vitrina.md`.
+
 **Mensajes de los formularios en español, 01/01/2027 (Claude Code).** Cuando un dato no tenía mensaje propio, la web mostraba el del validador en inglés («Too small», «Invalid input»). Ahora toda la web usa frases claras en español, definidas en un solo archivo. No cambió qué datos se aceptan. Sin cambios en API, datos ni dependencias. Solicitud 215, fusionada en `main` el 01/01/2027 (`0e266ecf`), sin desplegar. Producción no se tocó.
 
 **Cambio de año, 01/01/2027 (Claude Code).** Entre las 7 p. m. y la medianoche del 31 de diciembre, el pie del sitio público mostraba un año en el servidor y otro en el navegador, y fallaban sus pruebas. Ahora usa el año de Colombia. También se corrigió una prueba de conocimiento del tercero que calculaba el año en UTC; la plataforma lo hacía bien. Sin cambios en API, datos ni dependencias. Solicitud 214, fusionada en `main` el 01/01/2027 (`ef9258d3`), sin desplegar. Producción no se tocó.
