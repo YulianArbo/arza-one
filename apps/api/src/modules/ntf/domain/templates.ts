@@ -156,6 +156,17 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: 'El Comité de Convivencia recibió la queja {{codigo}}. Consúltela en ARZA ONE › Talento y SST › Comités.',
     urgent: false,
   },
+  // Pausas activas (B53).
+  sst_break_reminder: {
+    subject: 'Es hora de su pausa activa',
+    body: '{{nombre}}, haga su pausa en ARZA ONE › Mi perfil › Pausas activas. Si siente dolor o mareo, deténgase y avise.',
+    urgent: false,
+  },
+  sst_break_routine: {
+    subject: 'SST le asignó una rutina de pausa activa',
+    body: '{{nombre}}, consúltela en ARZA ONE › Mi perfil › Pausas activas.',
+    urgent: false,
+  },
   // Calidad y mejora continua (B38).
   qms_nonconformity_reported: {
     subject: 'Nueva no conformidad: {{codigo}}',

@@ -1,6 +1,7 @@
 // Rutas de Seguridad y salud en el trabajo (M13, B37) que publica la API. Se suman a API_PATHS.
 export const SST_PATHS = [
   '/v1/sst/breaks',
+  '/v1/sst/breaks/actions/attach-evidence',
   '/v1/sst/breaks/adjustments/read',
   '/v1/sst/breaks/adjustments/{id}/actions/assign',
   '/v1/sst/breaks/follow-up',

@@ -22,6 +22,7 @@ export interface ReportDefinition {
 const FINANCE = 'Finanzas, contabilidad y tributación';
 const PEOPLE = 'Gestión del talento humano';
 const QUALITY = 'Sistema de gestión de la calidad';
+const SAFETY = 'Seguridad y Salud en el Trabajo (SST)';
 const PRIVACY = 'Protección de datos personales';
 
 export const REPORTS = {
@@ -103,6 +104,14 @@ export const REPORTS = {
     process: PEOPLE,
     permission: 'hr.payroll_novelty.close',
     path: '/v1/reports/payroll/export',
+    filter: 'period',
+  },
+  active_breaks: {
+    title: 'Registro de asistencia a pausas activas',
+    code: 'RE-SST-002',
+    process: SAFETY,
+    permission: 'sst.break.manage',
+    path: '/v1/reports/active-breaks/export',
     filter: 'period',
   },
   contracts: {

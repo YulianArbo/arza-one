@@ -5606,6 +5606,8 @@ model SstBreakProgram {
   /// 1 = lunes … 7 = domingo.
   days           Int[]
   reminder       Boolean   @default(false)
+  /// Hora sugerida del último recordatorio enviado.
+  remindedAt     DateTime? @map("reminded_at") @db.Timestamptz(6)
   createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   createdBy      String?   @map("created_by") @db.Uuid
   updatedAt      DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)

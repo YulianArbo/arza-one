@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { reportPeriodSchema } from '../core/reports.js';
+
 import {
   sstDateSchema,
   sstEnumOf,
@@ -271,6 +273,15 @@ export const breakRecordSchema = z.object({
   void_reason: z.string().nullable(),
   version: z.number().int().positive(),
 });
+/** Estado de una pausa del registro, igual en la pantalla y en el Excel. */
+export function breakRecordState(record: {
+  readonly status: string;
+  readonly counts: boolean;
+}): string {
+  if (record.status === 'voided') return BREAK_STATUS.voided;
+  return record.counts ? BREAK_STATUS.done : 'Corta: no cuenta';
+}
+
 export const breakRecordListResponseSchema = z.object({ data: z.array(breakRecordSchema) });
 
 export const breakFollowUpSchema = z.object({
@@ -289,6 +300,15 @@ export const voidBreakSchema = z.strictObject({
   reason: sstTextSchema(5, 300).describe('Por qué se anula; sin datos de salud'),
 });
 
+/** El registro de un mes terminado queda como evidencia de una actividad del plan anual. */
+export const attachBreakEvidenceSchema = reportPeriodSchema.extend({
+  done_on: sstDateSchema.describe('Fecha de realización de la actividad; nunca futura'),
+  work_plan_item_id: sstIdSchema.describe(
+    'Actividad pendiente del plan; su versión va en If-Match',
+  ),
+});
+
+export type AttachBreakEvidence = z.infer<typeof attachBreakEvidenceSchema>;
 export type BreakStep = z.infer<typeof breakStepSchema>;
 export type SaveBreakMaterial = z.infer<typeof saveBreakMaterialSchema>;
 export type BreakMaterial = z.infer<typeof breakMaterialSchema>;

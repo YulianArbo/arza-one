@@ -52,6 +52,7 @@ import {
   UserCog,
   UserPlus,
   Users,
+  PersonStanding,
   Wallet,
   Workflow,
   Wrench,
@@ -261,6 +262,7 @@ const SST = [
   sub(`${SST_PATH}/plan`, 'Plan anual de trabajo', CalendarDays, 'sst.read'),
   sub(`${SST_PATH}/inspecciones`, 'Inspecciones', ClipboardList, 'sst.read'),
   sub(`${SST_PATH}/salud`, 'Salud y protección', HeartPulse, 'sst.read'),
+  sub(`${SST_PATH}/pausas-activas`, 'Pausas activas', PersonStanding, 'sst.break.manage'),
   sub(`${SST_PATH}/comites`, 'Comités', Users, 'sst.committee.read', 'sst.incident.report'),
   sub(`${SST_PATH}/estandares`, 'Estándares mínimos', ListChecks, 'sst.read'),
 ].map((entry): Submodule => ({ ...entry, within: SST_PATH }));

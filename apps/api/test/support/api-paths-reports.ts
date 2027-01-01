@@ -1,6 +1,7 @@
 /** Reportes en Excel y su historial de descargas (B52, etapa 6). */
 export const REPORT_PATHS = [
   '/v1/reports/accounting/export',
+  '/v1/reports/active-breaks/export',
   '/v1/reports/budget/export',
   '/v1/reports/contracts/export',
   '/v1/reports/costs/export',

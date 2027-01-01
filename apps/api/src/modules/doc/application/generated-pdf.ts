@@ -31,29 +31,38 @@ export function systemActor(tenantId: string, at: Date): DocActor {
 /** El registro ya no espera su PDF (otra pasada lo hizo): el archivo generado sobra. */
 class AlreadyDoneError extends Error {}
 
-/** Guarda el PDF y lo amarra a su registro en la misma transacción; si sobra, lo borra. */
-export async function storePdf(
+export interface GeneratedFile {
+  readonly tenantId: string;
+  /** Quien lo pidió, o null si lo generó el sistema. */
+  readonly userId: string | null;
+  readonly fileName: string;
+  readonly mimeType: string;
+  readonly content: Buffer;
+}
+
+/** Guarda un archivo generado y lo amarra a su registro en la misma transacción; si sobra, lo borra. */
+export async function storeGeneratedFile(
   deps: Pick<PdfRenderDependencies, 'database' | 'clock' | 'storage'>,
-  target: { readonly tenantId: string; readonly fileName: string; readonly content: Buffer },
+  target: GeneratedFile,
   attach: (tx: TenantTransaction, fileId: string, at: Date) => Promise<boolean>,
 ): Promise<boolean> {
   const id = uuidv7();
-  const key = `${target.tenantId}/${id}`;
-  const { content } = target;
+  const { tenantId, userId, content, mimeType, fileName } = target;
+  const key = `${tenantId}/${id}`;
   await deps.storage.put(
-    { key, contentType: 'application/pdf', sizeBytes: content.length },
+    { key, contentType: mimeType, sizeBytes: content.length },
     Readable.from(content),
   );
   try {
     const at = deps.clock.now();
-    await deps.database.withTenant({ tenantId: target.tenantId, userId: null }, async (tx) => {
+    await deps.database.withTenant({ tenantId, userId }, async (tx) => {
       await tx.file.create({
         data: {
           id,
-          tenantId: target.tenantId,
+          tenantId,
           storageKey: key,
-          fileName: target.fileName,
-          mimeType: 'application/pdf',
+          fileName,
+          mimeType,
           sizeBytes: content.length,
           sha256: createHash('sha256').update(content).digest('hex'),
           scanStatus: 'available',
@@ -68,4 +77,13 @@ export async function storePdf(
     if (error instanceof AlreadyDoneError) return false;
     throw error;
   }
+}
+
+/** Guarda un PDF que generó el worker. */
+export async function storePdf(
+  deps: Pick<PdfRenderDependencies, 'database' | 'clock' | 'storage'>,
+  target: Pick<GeneratedFile, 'tenantId' | 'fileName' | 'content'>,
+  attach: (tx: TenantTransaction, fileId: string, at: Date) => Promise<boolean>,
+): Promise<boolean> {
+  return storeGeneratedFile(deps, { ...target, userId: null, mimeType: 'application/pdf' }, attach);
 }

@@ -67,7 +67,7 @@ async function periodOf(tx: TenantTransaction, from: string, to: string): Promis
   return { input, programs, roster };
 }
 
-async function recordViews(
+export async function recordViews(
   tx: TenantTransaction,
   rows: readonly SstBreak[],
 ): Promise<BreakRecord[]> {

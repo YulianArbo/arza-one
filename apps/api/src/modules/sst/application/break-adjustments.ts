@@ -15,12 +15,13 @@ import type { TenantTransaction } from '../../../platform/database/tenant-contex
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { catalogLabels, isActiveCatalogCode } from '../../core/index.js';
-import { activeEmployeesForSst } from '../../hr/index.js';
+import { activeEmployeeForSst, activeEmployeesForSst } from '../../hr/index.js';
 import { requirePublishedMaterial } from './break-views.js';
 import { ownEmployeeId } from './my-breaks.js';
 import {
   auditSst,
   cipherContext,
+  emitSst,
   lockKey,
   sstInvalid,
   sstNotFound,
@@ -136,9 +137,8 @@ export class BreakAdjustments {
     const actor: SstActor = { ...principal, at: this.clock.now(), meta };
     await this.database.withTenant(principal, async (tx) => {
       const where = { id: target.id, deletedAt: null };
-      if ((await tx.sstBreakAdjustment.count({ where })) === 0) {
-        throw sstNotFound('El ajuste no existe o la persona lo retiró.');
-      }
+      const row = await tx.sstBreakAdjustment.findFirst({ where });
+      if (row === null) throw sstNotFound('El ajuste no existe o la persona lo retiró.');
       await requirePublishedMaterial(tx, materialId);
       const updated = await tx.sstBreakAdjustment.updateMany({
         where: { ...where, version: target.version },
@@ -146,6 +146,9 @@ export class BreakAdjustments {
       });
       if (updated.count !== 1) throw versionConflict();
       await auditAdjustment(tx, actor, target.id, 'assign');
+      const userId = (await activeEmployeeForSst(tx, row.employeeId))?.userId ?? null;
+      if (userId === null) return;
+      await emitSst(tx, actor, 'sst.break.assigned', { recipients: [userId] });
     });
   }
 

@@ -8524,6 +8524,7 @@
                 "staff",
                 "labor_contracts",
                 "payroll",
+                "active_breaks",
                 "contracts",
                 "projects",
                 "opportunities",
@@ -73935,6 +73936,148 @@
         ]
       }
     },
+    "/v1/reports/active-breaks/export": {
+      "post": {
+        "description": "Formato RE-SST-002. La descarga queda en el historial y en la auditoría.",
+        "operationId": "BreakReportsController_month",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SstBreakPeriodBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Libro de Excel con el formato oficial"
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Descargar en Excel: Registro de asistencia a pausas activas",
+        "tags": [
+          "Reportes"
+        ]
+      }
+    },
+    "/v1/sst/breaks/actions/attach-evidence": {
+      "post": {
+        "description": "Deja hecha la actividad escogida. También pide el permiso sst.plan.manage.",
+        "operationId": "BreakEvidenceController_attach",
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "description": "Versión de la actividad del plan",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SstAttachEvidenceBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Sin sesión válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin el permiso de la ruta, o falta confirmar la identidad",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Usar el registro de un mes terminado como evidencia del plan anual",
+        "tags": [
+          "Seguridad y salud en el trabajo"
+        ]
+      }
+    },
     "/v1/sst/breaks/materials": {
       "get": {
         "operationId": "BreakMaterialsController_list",
@@ -105328,6 +105471,8 @@
                     "sst_exam_due",
                     "sst_task_assigned",
                     "sst_complaint_received",
+                    "sst_break_reminder",
+                    "sst_break_routine",
                     "qms_nonconformity_reported",
                     "qms_action_assigned",
                     "qms_action_to_verify",
@@ -105437,6 +105582,8 @@
                     "sst_exam_due",
                     "sst_task_assigned",
                     "sst_complaint_received",
+                    "sst_break_reminder",
+                    "sst_break_routine",
                     "qms_nonconformity_reported",
                     "qms_action_assigned",
                     "qms_action_to_verify",
@@ -105462,6 +105609,10 @@
                 "urgent": {
                   "type": "boolean",
                   "description": "Urgente: se entrega al instante y siempre por correo"
+                },
+                "in_app": {
+                  "description": "Recibir en la plataforma; solo viene en los avisos que se pueden apagar ahí",
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -105484,7 +105635,7 @@
         "properties": {
           "items": {
             "minItems": 1,
-            "maxItems": 38,
+            "maxItems": 40,
             "type": "array",
             "items": {
               "type": "object",
@@ -105518,6 +105669,8 @@
                     "sst_exam_due",
                     "sst_task_assigned",
                     "sst_complaint_received",
+                    "sst_break_reminder",
+                    "sst_break_routine",
                     "qms_nonconformity_reported",
                     "qms_action_assigned",
                     "qms_action_to_verify",
@@ -105534,6 +105687,9 @@
                   "description": "Tipo de aviso"
                 },
                 "email": {
+                  "type": "boolean"
+                },
+                "in_app": {
                   "type": "boolean"
                 }
               },
@@ -105585,6 +105741,8 @@
                     "sst_exam_due",
                     "sst_task_assigned",
                     "sst_complaint_received",
+                    "sst_break_reminder",
+                    "sst_break_routine",
                     "qms_nonconformity_reported",
                     "qms_action_assigned",
                     "qms_action_to_verify",
@@ -105706,6 +105864,8 @@
               "sst_exam_due",
               "sst_task_assigned",
               "sst_complaint_received",
+              "sst_break_reminder",
+              "sst_break_routine",
               "qms_nonconformity_reported",
               "qms_action_assigned",
               "qms_action_to_verify",
@@ -152244,6 +152404,46 @@
         },
         "required": [
           "material_id"
+        ],
+        "additionalProperties": false
+      },
+      "SstBreakPeriodBody": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "additionalProperties": false
+      },
+      "SstAttachEvidenceBody": {
+        "type": "object",
+        "properties": {
+          "period": {
+            "type": "string",
+            "pattern": "^20\\d{2}-(0[1-9]|1[0-2])$"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Fecha de realización de la actividad; nunca futura"
+          },
+          "work_plan_item_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Actividad pendiente del plan; su versión va en If-Match"
+          }
+        },
+        "required": [
+          "period",
+          "done_on",
+          "work_plan_item_id"
         ],
         "additionalProperties": false
       },

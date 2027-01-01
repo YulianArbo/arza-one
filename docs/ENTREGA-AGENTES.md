@@ -1,5 +1,16 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 2: pantallas de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-web`, sale de `feat/b53-pausas-activas-api`. No empiece el paso 3 sin el visto bueno del propietario. Para quien continúe:
+
+1. Todo lo de la web está en `features/breaks/`: `my-breaks*` es del colaborador, `sst-breaks*` de SST y `break-fixtures.ts` tiene los datos ficticios de las pruebas.
+2. El reloj no cuenta: resta la hora de inicio del servidor (`break-time.ts`). Recargar la página no lo reinicia.
+3. La figura (`break-figure.tsx`, estilos en `packages/ui/src/styles/break-figure.css`) solo usa los colores del módulo y de la marca. Un movimiento nuevo se agrega en `BREAK_MOVEMENTS` y en `POSES`.
+4. «Para usted» (`profile-for-you.tsx`) es la sección donde se suman los botones de los pasos 4 y 8.
+5. El aviso que se puede apagar en la plataforma va en `IN_APP_OPTIONAL_KINDS`; el que nunca va por correo, en `PLATFORM_ONLY_KINDS`. Apagado, el aviso nace retirado: así el evento no se repite.
+6. Un tipo de evento no admite guion bajo: `sst.break.assigned`.
+7. El worker usa `apps/api/dist`: reconstruya la API antes de probar `job-router.test.ts`.
+8. `storeGeneratedFile` (`doc`) guarda un archivo generado y sirve para el Excel del informe del paso 7.
+
 **B53, paso 1: API de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-api`, en borrador. No empiece el paso 2 sin el visto bueno del propietario. Para quien continúe:
 
 1. SST no lee tablas `hr_`: pide todo a `hr/application/sst-break-links.ts`. De una ausencia solo llega el día.
@@ -8,7 +19,7 @@
 4. Cada persona tiene a lo sumo una pausa en curso; lo garantiza un índice único. Empezar otra descarta la abierta.
 5. Lo que alguien evita va cifrado. No lo lleve a avisos, Excel ni auditoría.
 6. Las pruebas adelantan el reloj a un día hábil con `toBusinessDay` (`test/int/sst/support/break-fixture.ts`).
-7. Antes del paso 2 falta el archivo original RE-SST-002 y confirmar que ese código aplica a pausas activas.
+7. El original RE-SST-002 no menciona las pausas activas: Calidad debe confirmar su alcance.
 
 **Portal de clientes con el diseño de la plataforma, cuatro etapas, 31/12/2026 (Claude Code).** Ramas `feat/portal-clientes-c1`, `-c2`, `-c3` y `-c4` (cada una sale de la anterior), solicitudes 199 a 202, fusionadas en orden en `main` (`bf3e6e5e`). Sin desplegar. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
 

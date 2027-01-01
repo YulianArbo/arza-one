@@ -10,7 +10,7 @@ const YEAR = { year: 2026 };
 
 function call(
   report: string,
-  role: 'ADMIN_FINANCIERO' | 'DIRECCION' | 'TALENTO_HUMANO',
+  role: 'ADMIN_FINANCIERO' | 'DIRECCION' | 'TALENTO_HUMANO' | 'SST',
   body: object = {},
 ): RouteCall {
   return async (s) => {
@@ -37,6 +37,7 @@ export const REPORT_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   'POST /v1/reports/accounting/export': call('accounting', 'ADMIN_FINANCIERO', {
     period: '2026-01',
   }),
+  'POST /v1/reports/active-breaks/export': call('active-breaks', 'SST', { period: '2026-01' }),
   'POST /v1/reports/staff/export': call('staff', 'TALENTO_HUMANO'),
   'POST /v1/reports/labor-contracts/export': call('labor-contracts', 'TALENTO_HUMANO'),
   'POST /v1/reports/payroll/export': closedPayroll,

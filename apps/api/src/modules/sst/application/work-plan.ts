@@ -11,6 +11,7 @@ import type { SstWorkPlanItem } from '../../../generated/prisma/client.js';
 import type { Principal } from '../../../platform/access/principal.js';
 import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
+import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { versionConflict } from '../../../platform/http/if-match.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { bogotaToday, fromCalendarDate, toCalendarDate } from '../../core/index.js';
@@ -50,6 +51,38 @@ function itemView(
     overdue: row.doneOn === null && dueOn < today,
     version: row.version,
   };
+}
+
+/** La actividad existe y sigue pendiente. */
+export async function openPlanItem(tx: TenantTransaction, id: string): Promise<SstWorkPlanItem> {
+  const row = await tx.sstWorkPlanItem.findFirst({ where: { id, deletedAt: null } });
+  if (row === null) throw sstNotFound('La actividad del plan no existe.');
+  if (row.doneOn !== null) throw sstConflict('La actividad ya está hecha.');
+  return row;
+}
+
+/** Deja hecha la actividad con su evidencia. */
+export async function completePlanItem(
+  tx: TenantTransaction,
+  actor: SstActor,
+  target: Target,
+  input: CompleteWorkPlanItem,
+): Promise<void> {
+  const updated = await tx.sstWorkPlanItem.updateMany({
+    where: { id: target.id, version: target.version, doneOn: null },
+    data: {
+      doneOn: fromCalendarDate(input.done_on),
+      doneBy: actor.userId,
+      evidenceFileId: input.evidence_file_id,
+    },
+  });
+  if (updated.count !== 1) throw versionConflict();
+  await auditSst(tx, actor, {
+    action: 'sst.plan.complete',
+    entityType: 'sst_work_plan_item',
+    entityId: target.id,
+    changes: { done_on: input.done_on, evidence_file_id: input.evidence_file_id },
+  });
 }
 
 @Injectable()
@@ -124,25 +157,9 @@ export class WorkPlan {
       throw sstInvalid('La fecha de realización no puede ser futura.');
     }
     await this.database.withTenant(principal, async (tx) => {
-      const row = await tx.sstWorkPlanItem.findFirst({ where: { id: target.id, deletedAt: null } });
-      if (row === null) throw sstNotFound('La actividad del plan no existe.');
-      if (row.doneOn !== null) throw sstConflict('La actividad ya está hecha.');
+      await openPlanItem(tx, target.id);
       await assertFile(tx, principal, input.evidence_file_id);
-      const updated = await tx.sstWorkPlanItem.updateMany({
-        where: { id: row.id, version: target.version, doneOn: null },
-        data: {
-          doneOn: fromCalendarDate(input.done_on),
-          doneBy: actor.userId,
-          evidenceFileId: input.evidence_file_id,
-        },
-      });
-      if (updated.count !== 1) throw versionConflict();
-      await auditSst(tx, actor, {
-        action: 'sst.plan.complete',
-        entityType: 'sst_work_plan_item',
-        entityId: row.id,
-        changes: { done_on: input.done_on, evidence_file_id: input.evidence_file_id },
-      });
+      await completePlanItem(tx, actor, target, input);
     });
   }
 }

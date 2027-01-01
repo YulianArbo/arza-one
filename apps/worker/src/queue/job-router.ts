@@ -11,7 +11,7 @@ import {
 import { runInnDailyWork } from '@arza/api/inn';
 import { renderQualityPdfs, runQmsDailyWork, runQmsIndicatorWork } from '@arza/api/qms';
 import { serviceQualityFigures } from '@arza/api/service';
-import { runSstDailyWork } from '@arza/api/sst';
+import { remindBreaks, runSstDailyWork } from '@arza/api/sst';
 import { runTenantExportWork, runTenantPurgeWork } from '@arza/api/tenancy';
 import { UnrecoverableError } from 'bullmq';
 
@@ -147,6 +147,14 @@ function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
   ];
 }
 
+/** Seguridad y salud: trabajo diario y recordatorio de pausas activas (B53). */
+function sstHandlers(deps: JobDependencies): [string, JobHandler][] {
+  return [
+    [JOBS.sstDailyWork.name, withoutData(async () => runSstDailyWork(deps))],
+    [JOBS.sstBreakReminders.name, withoutData(async () => remindBreaks(deps))],
+  ];
+}
+
 /** Procesadores de cada trabajo, por su nombre. Cada bloque agrega los suyos. */
 function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
   return new Map<string, JobHandler>([
@@ -171,7 +179,7 @@ function handlers(deps: JobDependencies): ReadonlyMap<string, JobHandler> {
     [JOBS.prjAcceptanceWork.name, withoutData(async () => processAcceptanceWork(deps))],
     [JOBS.astLoanWork.name, withoutData(async () => processLoanWork(deps))],
     ...talentHandlers(deps),
-    [JOBS.sstDailyWork.name, withoutData(async () => runSstDailyWork(deps))],
+    ...sstHandlers(deps),
     [JOBS.finParameterReminder.name, withoutData(async () => remindTaxParameters(deps))],
     [JOBS.qmsDailyWork.name, withoutData(async () => runQmsDailyWork(deps))],
     [

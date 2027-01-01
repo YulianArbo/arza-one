@@ -1,14 +1,17 @@
 'use client';
 
 import {
+  breakSummarySchema,
   STANDARD_RATINGS,
   sstIncidentListResponseSchema,
   standardsScoreSchema,
   workPlanResponseSchema,
+  type BreakSummary,
 } from '@arza/contracts';
 import { PageHeader, StatCard } from '@arza/ui';
 import type { JSX } from 'react';
 
+import { percentText } from '../breaks/sst-breaks-control';
 import { currentYear } from './sst-options';
 import { useSstQuery } from './sst-queries';
 import { points } from './sst-standards';
@@ -21,18 +24,24 @@ function useIndicators(year: number) {
   const plan = useSstQuery(`/v1/sst/work-plan?year=${String(year)}`, workPlanResponseSchema);
   const scorePath = `/v1/sst/standards-assessments/${String(year)}/score`;
   const score = useSstQuery(scorePath, standardsScoreSchema);
+  const breaks = useSstQuery('/v1/sst/breaks/summary', breakSummarySchema);
   const open = incidents.data?.data.filter((item) => item.status !== 'closed') ?? [];
   const pendingArl = open.filter((i) => i.kind === 'accident' && i.arl_reported_on === null);
-  return { incidents, plan, score, open, pendingArl };
+  return { incidents, plan, score, breaks, open, pendingArl };
+}
+
+function breaksNote({ program, month }: BreakSummary): string {
+  if (program === null) return 'Sin programa vigente';
+  return `${String(month.done)} de ${String(month.programmed)} pausas programadas`;
 }
 
 function Indicators(): JSX.Element {
   const year = currentYear();
-  const { incidents, plan, score, open, pendingArl } = useIndicators(year);
+  const { incidents, plan, score, breaks, open, pendingArl } = useIndicators(year);
   const wait = (ready: boolean, value: string) => (ready ? value : '…');
   const overdue = pendingArl.some((item) => item.arl_overdue);
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
       <StatCard
         label="Incidentes abiertos"
         value={wait(incidents.isSuccess, String(open.length))}
@@ -51,6 +60,11 @@ function Indicators(): JSX.Element {
         label="Estándares mínimos"
         value={wait(score.isSuccess, points(score.data?.score ?? 0))}
         note={score.data === undefined ? undefined : STANDARD_RATINGS[score.data.rating]}
+      />
+      <StatCard
+        label="Pausas activas del mes"
+        value={wait(breaks.isSuccess, percentText(breaks.data?.month.percent ?? null))}
+        note={breaks.data === undefined ? undefined : breaksNote(breaks.data)}
       />
     </div>
   );

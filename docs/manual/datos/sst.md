@@ -58,6 +58,8 @@ Todas llevan `tenant_id` y RLS. Las de pausas activas las crea la migración `20
   - En «Pedir otra rutina» se escoge de una lista, sin motivo ni texto libre. Lo ven la persona y SST, y cada consulta de SST queda registrada (`sst.break_adjustment.read`) sin decir qué se escogió.
   - Los tipos y lo que se puede evitar son los catálogos `sst_break_types` y `sst_break_avoid`.
   - No hay programa ni material inicial: los carga SST.
+  - Recordatorio: si el programa lo pide, a la hora sugerida avisa en la campanita a quien le falte la pausa. No llega por correo ni a quien está ausente o ya va al día. `reminded_at` evita repetirlo. La función `sst_tenants_with_break_reminders()` dice al worker qué empresas lo usan.
+  - Reporte RE-SST-002: un mes, con las mismas filas y estados del registro en pantalla. Un mes terminado y con pausas puede quedar como evidencia de una actividad pendiente del plan anual; pide también `sst.plan.manage`.
 
 ## Acceso
 

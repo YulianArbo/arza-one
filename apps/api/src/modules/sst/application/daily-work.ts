@@ -9,7 +9,7 @@ import { emitSst, sstLeaders } from './sst-support.js';
 // reporta a la ARL (decisión 5, cada día hasta que se registre), avisa una vez de las evaluaciones
 // médicas que vencen en 30 días o menos y una vez al responsable de cada actividad vencida del plan.
 
-interface DailyWorkDeps {
+export interface DailyWorkDeps {
   readonly database: Pick<DatabaseService, 'withTenant' | 'withoutTenant'>;
   readonly clock: Clock;
 }
@@ -20,7 +20,7 @@ export interface SstDailyWorkResult {
   readonly overdueActivities: number;
 }
 
-interface Scope {
+export interface Scope {
   readonly tenantId: string;
   readonly today: string;
   readonly at: Date;
@@ -37,7 +37,7 @@ async function dueTenants(database: DailyWorkDeps['database'], today: string): P
   return rows.map((row) => row.tenant_id);
 }
 
-async function auditAlert(
+export async function auditAlert(
   tx: TenantTransaction,
   scope: Scope,
   entity: string,
