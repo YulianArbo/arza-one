@@ -164,6 +164,63 @@ it('en «Lo mío» están sus actividades', async () => {
   expect(screen.getByRole('button', { name: /^Cancelar asistencia/u })).toBeInTheDocument();
 });
 
+it('sin publicaciones, cursos ni actividades, cada lista lo dice', async () => {
+  const empty = () => json({ data: [] });
+  serve({
+    [`GET ${BASE}/board`]: empty,
+    [`GET ${BASE}/courses`]: empty,
+    [`GET ${BASE}/activities`]: empty,
+  });
+  show(<MyWellbeing />);
+  expect(await screen.findByText('Hoy no hay publicaciones en la cartelera.')).toBeInTheDocument();
+  await openRecordTab('Cursos');
+  expect(await screen.findByText(/no hay cursos/iu)).toBeInTheDocument();
+  await openRecordTab('Lo mío');
+  expect(await screen.findByText(/^Aún no .*actividad/u)).toBeInTheDocument();
+});
+
+it('si no hay de la clase escogida, lo dice', async () => {
+  serve({ [`GET ${BASE}/board`]: () => json({ data: [withActivity({ attended: false })] }) });
+  show(<MyWellbeing />);
+  expect(await screen.findByText('No asistió')).toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText('Qué quiere ver'), 'Aviso');
+  expect(screen.getByText('Hoy no hay publicaciones de esa clase.')).toBeInTheDocument();
+});
+
+it('la imagen se pide una sola vez y es decorativa', async () => {
+  vi.stubGlobal(
+    'URL',
+    Object.assign(URL, { createObjectURL: () => 'blob:imagen', revokeObjectURL: vi.fn() }),
+  );
+  const [, notice] = OTHER_POSTS;
+  const file = 'http://api.test/v1/files/downloads/imagen';
+  const sent = serve({
+    [`GET ${BASE}/board`]: () => json({ data: [{ ...notice, has_image: true }] }),
+    [`POST ${BASE}/board/${notice?.id ?? ''}/image/download-link`]: () =>
+      json({ url: file, expires_at: '2026-12-31T20:00:00.000Z' }),
+    'GET /v1/files/downloads/imagen': () => new Response('imagen'),
+  });
+  show(<MyWellbeing />);
+  await vi.waitFor(() => {
+    expect(document.querySelector('img[src="blob:imagen"]')).toHaveAttribute('alt', '');
+  });
+  await openRecordTab('Cursos');
+  await openRecordTab('Cartelera');
+  expect(sent.filter(({ path }) => path.endsWith('/download-link'))).toHaveLength(1);
+});
+
+it.each([
+  [{ starts_on: null, ends_on: null, enroll_until: null }, 'Por definir'],
+  [{ starts_on: '2027-01-18', ends_on: null }, 'Desde el 18/01/2027'],
+  [{ starts_on: null, ends_on: '2027-02-12' }, 'Hasta el 12/02/2027'],
+])('un curso con fechas incompletas las explica (%#)', async (change, text) => {
+  const course = { ...COURSE, ...change, gives_certificate: false };
+  serve({ [`GET ${BASE}/courses`]: () => json({ data: [course] }) });
+  show(<MyWellbeing initialTab="cursos" />);
+  await openRow(course.title);
+  expect(screen.getByText(text)).toBeInTheDocument();
+});
+
 it('«Para usted» lleva a Bienestar y formación', async () => {
   serve({
     'GET /v1/hr/me': () => json(MY_SPACE),

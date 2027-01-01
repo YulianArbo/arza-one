@@ -194,6 +194,79 @@ it('decide las inscripciones: recuerda al jefe, confirma y devuelve con motivo',
   expect(sentTo(sent, '/actions/return')?.body).toEqual({ reason: 'Falta la firma.' });
 });
 
+it('rechaza, aprueba y marca terminado un curso que no da certificado', async () => {
+  const done = { ...REQUESTED, status: 'enrolled', gives_certificate: false, reason: 'Ya pagó.' };
+  const sent = serve({
+    [`GET ${ENROLLMENTS}`]: () =>
+      json({
+        data: [
+          { ...done, id: WELL_ID(52), employee: { id: WELL_ID(3), name: 'Eva Prueba' } },
+          TO_REVIEW,
+          REQUESTED,
+        ],
+      }),
+    [`POST ${ENROLLMENTS}/${REQUESTED.id}/actions/reject`]: noContent,
+    [`POST ${ENROLLMENTS}/${TO_REVIEW.id}/actions/approve`]: noContent,
+    [`POST ${ENROLLMENTS}/${WELL_ID(52)}/actions/approve`]: noContent,
+  });
+  show(<WellbeingAdmin />);
+  await openRecordTab('Inscripciones');
+  await openRow('Eva Prueba');
+  expect(screen.getByText('Ya pagó.')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /^Marcar curso terminado/u }));
+  await openRow('Luis Prueba');
+  await userEvent.click(screen.getByRole('button', { name: /^Aprobar certificado/u }));
+  await openRow('Ana Prueba');
+  const dialog = within(await openDialog('Rechazar inscripción de Ana Prueba'));
+  await userEvent.type(dialog.getByLabelText(/^Motivo/u), 'No hay cupo.');
+  await userEvent.click(dialog.getByRole('button', { name: 'Rechazar inscripción' }));
+  expect(sentTo(sent, '/actions/reject')?.body).toEqual({ reason: 'No hay cupo.' });
+  expect(sent.filter(({ path }) => path.endsWith('/actions/approve'))).toHaveLength(2);
+});
+
+it('una entidad en conversación y una actividad ya hecha muestran su estado', async () => {
+  const talking = {
+    ...PARTNER,
+    status: 'talking',
+    agreement_file_id: null,
+    agreement_ends_on: null,
+  };
+  const held = MANAGED_POST.activity && {
+    ...MANAGED_POST.activity,
+    status: 'held',
+    seats: null,
+    attendees: MANAGED_POST.activity.attendees.map((one) => ({ ...one, attended: false })),
+  };
+  serve({
+    [`GET ${POSTS}`]: () => json({ data: [{ ...MANAGED_POST, pinned: true, activity: held }] }),
+    'GET /v1/hr/training-partners': () => json({ data: [talking] }),
+  });
+  show(<WellbeingAdmin />);
+  await openRow(MANAGED_POST.title);
+  expect(screen.getByText(/nadie/u)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: /^Quitar de primera/u })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Cancelar actividad' })).not.toBeInTheDocument();
+  await openRecordTab('Entidades');
+  await openRow(PARTNER.party.name);
+  expect(screen.getByText('Sin convenio')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Abrir convenio/u })).not.toBeInTheDocument();
+});
+
+it('sin nada registrado, cada pestaña lo dice', async () => {
+  const empty = () => json({ data: [] });
+  serve({
+    [`GET ${POSTS}`]: empty,
+    'GET /v1/hr/course-offers': empty,
+    [`GET ${ENROLLMENTS}`]: empty,
+    'GET /v1/hr/training-partners': empty,
+  });
+  show(<WellbeingAdmin />);
+  for (const tab of ['Cartelera', 'Cursos', 'Inscripciones', 'Entidades']) {
+    await openRecordTab(tab);
+    expect((await screen.findAllByText(/^(Aún no hay|No hay)/u)).length).toBeGreaterThan(0);
+  }
+});
+
 it('agrega una entidad ya registrada y conserva el PDF al actualizar el convenio', async () => {
   const sent = serve({
     'POST /v1/hr/training-partners': CREATED,
