@@ -59,15 +59,19 @@ export interface ManagementReviewDocument {
   readonly approvedOn: string;
 }
 
-function facts(lines: readonly (readonly [string, string])[]): string {
+export function facts(lines: readonly (readonly [string, string])[]): string {
   const rows = lines.map(
     ([label, value]) =>
-      `<tr><td class="label">${escapeHtml(label)}</td><td>${escapeHtml(value)}</td></tr>`,
+      `<tr><td class="label">${escapeHtml(label)}</td><td>${escapeHtml(value).replaceAll('\n', '<br>')}</td></tr>`,
   );
   return `<table>${rows.join('')}</table>`;
 }
 
-function table(head: readonly string[], rows: readonly (readonly string[])[], empty: string) {
+export function table(
+  head: readonly string[],
+  rows: readonly (readonly string[])[],
+  empty: string,
+): string {
   const header = `<tr>${head.map((title) => `<th>${escapeHtml(title)}</th>`).join('')}</tr>`;
   const body =
     rows.length === 0

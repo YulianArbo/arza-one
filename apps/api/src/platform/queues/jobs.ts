@@ -148,6 +148,8 @@ const hrAmendmentWorkJobSchema = z.object({});
 const hrCertificateMailJobSchema = z.object({});
 /** Citaciones y decisiones del proceso disciplinario en PDF (B51, decisión 56). Del sistema. */
 const hrDisciplinaryPdfJobSchema = z.object({});
+/** Intentos sin tiempo e informes de capacitaciones internas (B53). Del sistema. */
+const hrTrainingWorkJobSchema = z.object({});
 const sstDailyWorkJobSchema = z.object({});
 /** Recordatorio de la pausa activa a su hora sugerida (B53). Del sistema. */
 const sstBreakRemindersJobSchema = z.object({});
@@ -312,6 +314,11 @@ export const JOBS = {
     queue: QUEUES.platform,
     name: 'hr.disciplinary-pdf',
     schema: hrDisciplinaryPdfJobSchema,
+  },
+  hrTrainingWork: {
+    queue: QUEUES.platform,
+    name: 'hr.training-work',
+    schema: hrTrainingWorkJobSchema,
   },
   sstDailyWork: {
     queue: QUEUES.platform,

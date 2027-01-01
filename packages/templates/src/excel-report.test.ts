@@ -1,7 +1,8 @@
 import PizZip from 'pizzip';
 import { describe, expect, it } from 'vitest';
 
-import { columnName, excelReport, type ExcelReport } from './excel-report.js';
+import { columnName } from './excel-cells.js';
+import { excelReport, type ExcelReport } from './excel-report.js';
 
 const REPORT: ExcelReport = {
   title: 'Libro de caja menor',
@@ -55,6 +56,16 @@ describe('reporte de Excel institucional', () => {
     expect(sheet).toContain('<v>46357.5</v>');
     expect(sheet).toContain('<v>1250.50</v>');
     expect(sheet).toContain('<v>1240.50</v>');
+  });
+
+  it('pone las partes de debajo de la tabla sin montarlas sobre la leyenda', () => {
+    const sections = [{ title: 'Resultados', lines: [['Cobertura', '=50 %']] as const }];
+    const { sheet } = partsOf({ ...REPORT, sections });
+    expect(sheet).toContain('Resultados');
+    expect(sheet).toContain('=50 %</t>');
+    const rows = [...sheet.matchAll(/<row r="(\d+)"/gu)].map((match) => Number(match[1]));
+    expect(rows).toEqual([...new Set(rows)].sort((a, b) => a - b));
+    expect(partsOf({ ...REPORT, sections: [] }).sheet).toBe(partsOf(REPORT).sheet);
   });
 
   it('una fórmula escrita por una persona queda como texto', () => {

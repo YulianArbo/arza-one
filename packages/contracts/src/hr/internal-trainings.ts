@@ -13,7 +13,7 @@ const countSchema = z.number().int().nonnegative();
 const versionSchema = z.number().int().positive();
 const textSchema = (min: number, max: number) => z.string().trim().min(min).max(max);
 
-/** Sin estas preguntas no se publica. Se cargan desde el paso 7. */
+/** Sin estas preguntas no se publica. */
 export const MIN_TRAINING_QUESTIONS = 5;
 export const MAX_TRAINING_MATERIALS = 20;
 
@@ -275,6 +275,8 @@ export const internalTrainingDetailSchema = internalTrainingSchema.extend({
       area: z.string(),
       attended: z.boolean().nullable(),
       opened_materials: countSchema,
+      attempts: countSchema.describe('Intentos enviados'),
+      can_grant_attempt: z.boolean().describe('Agotó los intentos y no ha aprobado'),
       ...trainingProgressFields,
     }),
   ),

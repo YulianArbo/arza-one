@@ -12,6 +12,7 @@ import { bogotaToday, toCalendarDate } from '../../core/index.js';
 import { attachedFiles } from '../../doc/index.js';
 import { progressOf } from '../domain/training-progress.js';
 import { employeeRefsById, refOf, userRefs } from './hr-support.js';
+import { needsAttempt } from './internal-training-attempts.js';
 import {
   figuresOf,
   isManagedBy,
@@ -20,6 +21,7 @@ import {
   type InternalRow,
 } from './internal-training-support.js';
 import { areaOf, positionNameOf, type Loader, type OrgSnapshot } from './training-audience.js';
+import { attemptsOf } from './training-quiz-support.js';
 
 // Cómo se muestran las capacitaciones internas (B53) a quien las carga y a Talento humano.
 
@@ -111,24 +113,51 @@ async function materialViews(tx: TenantTransaction, row: InternalRow) {
   }));
 }
 
-async function peopleViews(tx: TenantTransaction, org: OrgSnapshot, row: InternalRow) {
-  const participants = participantsOf(org, row);
-  const ids = participants.map(({ employeeId }) => employeeId);
+export interface Profile {
+  readonly employee: HrRef;
+  readonly position: string;
+  readonly area: string;
+}
+
+/** Nombre, cargo y área de cada persona, también de quien ya se retiró. */
+export async function profilesOf(
+  tx: TenantTransaction,
+  org: OrgSnapshot,
+  ids: readonly string[],
+): Promise<(id: string) => Profile> {
   const names = await employeeRefsById(tx, ids);
   const employees = await tx.hrEmployee.findMany({
-    where: { id: { in: ids } },
+    where: { id: { in: [...ids] } },
     select: { id: true, positionId: true },
   });
   const positions = new Map(employees.map(({ id, positionId }) => [id, positionId]));
-  const current = new Set(row.materials.map(({ id }) => id));
-  return participants.map((one) => {
-    const positionId = positions.get(one.employeeId) ?? '';
+  return (id) => {
+    const positionId = positions.get(id) ?? '';
     return {
-      employee: names.get(one.employeeId) ?? { id: one.employeeId, name: 'Colaborador' },
+      employee: names.get(id) ?? { id, name: 'Colaborador' },
       position: positionNameOf(org, positionId) ?? 'Sin cargo',
       area: areaOf(org, positionId).name,
+    };
+  };
+}
+
+async function peopleViews(tx: TenantTransaction, org: OrgSnapshot, row: InternalRow) {
+  const participants = participantsOf(org, row);
+  const profileOf = await profilesOf(
+    tx,
+    org,
+    participants.map(({ employeeId }) => employeeId),
+  );
+  const attempts = await attemptsOf(tx, row.id);
+  const current = new Set(row.materials.map(({ id }) => id));
+  return participants.map((one) => {
+    const own = attempts.filter(({ employeeId }) => employeeId === one.employeeId);
+    return {
+      ...profileOf(one.employeeId),
       attended: one.attended,
       opened_materials: one.openedMaterialIds.filter((id) => current.has(id)).length,
+      attempts: own.filter(({ submittedAt }) => submittedAt !== null).length,
+      can_grant_attempt: needsAttempt(row, one.employeeId, own),
       status: progressOf(one, row.stage === 'draft' || isOpen(row)),
       score: one.bestScore,
       approved_at: one.approvedAt?.toISOString() ?? null,

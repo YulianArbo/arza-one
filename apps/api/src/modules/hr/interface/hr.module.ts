@@ -61,6 +61,11 @@ import { MyWellbeing } from '../application/my-wellbeing.js';
 import { MyCourses } from '../application/my-courses.js';
 import { WellbeingLinks } from '../application/wellbeing-links.js';
 import { InternalTrainingActions } from '../application/internal-training-actions.js';
+import { InternalTrainingAttempts } from '../application/internal-training-attempts.js';
+import { InternalTrainingCopy } from '../application/internal-training-copy.js';
+import { InternalTrainingQuestions } from '../application/internal-training-questions.js';
+import { InternalTrainingReports } from '../application/internal-training-reports.js';
+import { MyTrainingQuiz } from '../application/my-training-quiz.js';
 import { InternalTrainingFollowUp } from '../application/internal-training-follow-up.js';
 import { InternalTrainingMaterials } from '../application/internal-training-materials.js';
 import { InternalTrainings } from '../application/internal-trainings.js';
@@ -106,6 +111,9 @@ import { BoardPostsController } from './board-posts.controller.js';
 import { CoursesController } from './courses.controller.js';
 import { MyWellbeingController } from './my-wellbeing.controller.js';
 import { InternalTrainingActionsController } from './internal-training-actions.controller.js';
+import { InternalTrainingQuestionsController } from './internal-training-questions.controller.js';
+import { InternalTrainingReportsController } from './internal-training-reports.controller.js';
+import { MyTrainingQuizController } from './my-training-quiz.controller.js';
 import { InternalTrainingsController } from './internal-trainings.controller.js';
 import { MyInternalTrainingsController } from './my-internal-trainings.controller.js';
 
@@ -138,6 +146,9 @@ import { MyInternalTrainingsController } from './my-internal-trainings.controlle
     MyWellbeingController,
     InternalTrainingsController,
     InternalTrainingActionsController,
+    InternalTrainingQuestionsController,
+    InternalTrainingReportsController,
+    MyTrainingQuizController,
     MyInternalTrainingsController,
     DisciplineController,
     DisciplineFaultsController,
@@ -202,6 +213,11 @@ import { MyInternalTrainingsController } from './my-internal-trainings.controlle
     WellbeingLinks,
     InternalTrainings,
     InternalTrainingActions,
+    InternalTrainingQuestions,
+    InternalTrainingAttempts,
+    InternalTrainingReports,
+    InternalTrainingCopy,
+    MyTrainingQuiz,
     InternalTrainingMaterials,
     InternalTrainingFollowUp,
     MyInternalTrainings,

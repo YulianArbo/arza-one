@@ -15,6 +15,8 @@ export * from './wellbeing.js';
 export * from './courses.js';
 export * from './internal-trainings.js';
 export * from './own-internal-trainings.js';
+export * from './training-quiz.js';
+export * from './training-report.js';
 export * from './discipline.js';
 export * from './discipline-faults.js';
 export * from './discipline-steps.js';

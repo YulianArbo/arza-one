@@ -7,6 +7,7 @@ import {
   mailRetireeCertificates,
   renderDisciplinaryPdfs,
   runHrDailyWork,
+  runTrainingWork,
 } from '@arza/api/hr';
 import { runInnDailyWork } from '@arza/api/inn';
 import { renderQualityPdfs, runQmsDailyWork, runQmsIndicatorWork } from '@arza/api/qms';
@@ -144,6 +145,7 @@ function talentHandlers(deps: JobDependencies): [string, JobHandler][] {
     [JOBS.hrAmendmentWork.name, withoutData(async () => followAmendments(deps))],
     [JOBS.hrCertificateMail.name, withoutData(async () => mailRetireeCertificates(deps))],
     [JOBS.hrDisciplinaryPdf.name, withoutData(async () => renderDisciplinaryPdfs(deps))],
+    [JOBS.hrTrainingWork.name, withoutData(async () => runTrainingWork(deps))],
   ];
 }
 

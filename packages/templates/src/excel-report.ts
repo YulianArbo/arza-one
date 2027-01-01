@@ -1,5 +1,6 @@
 import PizZip from 'pizzip';
 
+import { band, columnName, range, row, rowHeight, textCell, xmlText } from './excel-cells.js';
 import {
   BOOK_RELATIONS_XML,
   CONTENT_TYPES_XML,
@@ -13,7 +14,6 @@ import {
   workbookXml,
 } from './excel-parts.js';
 import { ARZA_LOGO_DATA_URI } from './logo.js';
-import { escapeHtml } from './notice-email.js';
 
 // Reporte en Excel con el formato institucional (B52, etapa 6): logo, código, proceso y versión en
 // el encabezado, la tabla, sus totales y las firmas. El archivo es OOXML escrito a mano y comprimido
@@ -28,6 +28,12 @@ export interface ReportColumn {
 }
 
 export type ReportCell = string | null;
+
+/** Datos sueltos de un reporte: «Cobertura», «75 %»… */
+export interface ReportSection {
+  readonly title: string;
+  readonly lines: readonly (readonly [string, string])[];
+}
 
 export interface ExcelReport {
   readonly title: string;
@@ -46,34 +52,19 @@ export interface ExcelReport {
   readonly rows: readonly (readonly ReportCell[])[];
   /** Una celda por columna; nulo donde no se suma. */
   readonly totals?: readonly ReportCell[];
+  /** Partes que van debajo de la tabla, cada una con su título. */
+  readonly sections?: readonly ReportSection[];
 }
 
 const HEADER_ROW = 6;
 /** La plantilla reparte el encabezado en siete columnas; un reporte más angosto deja blancos. */
 const MIN_COLUMNS = 7;
-const MAX_CELL_LENGTH = 32_767;
 const DAY = 86_400_000;
 /** Excel cuenta los días desde el 30/12/1899. */
 const EPOCH = Date.UTC(1899, 11, 30);
 /** Colombia no tiene horario de verano. */
 const BOGOTA_OFFSET = 5 * 3_600_000;
 const NUMERIC = /^-?\d+(\.\d+)?$/u;
-
-export function columnName(index: number): string {
-  const letter = String.fromCharCode(65 + (index % 26));
-  return index < 26 ? letter : `${columnName(Math.floor(index / 26) - 1)}${letter}`;
-}
-
-/** Texto seguro para XML: sin los caracteres de control que Excel rechaza. */
-function xmlText(value: string): string {
-  const clean = value.replace(/[^\P{Cc}\t\n\r]|[\uFFFE\uFFFF]/gu, '');
-  return escapeHtml(clean.slice(0, MAX_CELL_LENGTH));
-}
-
-function textCell(ref: string, style: number, value: string | null): string {
-  if (value === null || value === '') return `<c r="${ref}" s="${String(style)}"/>`;
-  return `<c r="${ref}" s="${String(style)}" t="inlineStr"><is><t xml:space="preserve">${xmlText(value)}</t></is></c>`;
-}
 
 function serialOf(value: string, kind: ReportColumnKind): string | null {
   const time =
@@ -91,10 +82,6 @@ function dataCell(ref: string, style: number, kind: ReportColumnKind, value: Rep
   const number = value === null ? null : numericValue(value, kind);
   if (number === null) return textCell(ref, value === null ? style : STYLE.text, value);
   return `<c r="${ref}" s="${String(style)}"><v>${number}</v></c>`;
-}
-
-function row(number: number, height: number, cells: readonly string[]): string {
-  return `<row r="${String(number)}" ht="${String(height)}" customHeight="1">${cells.join('')}</row>`;
 }
 
 interface Layout {
@@ -122,13 +109,6 @@ function layoutOf(report: ExcelReport): Layout {
     return Math.max(14, fixed, Math.min(fixed === 0 ? longest + 3 : fixed, 44));
   });
   return { count, widths };
-}
-
-/** Un bloque combinado de una fila: el texto en la primera celda y el borde en todas. */
-function band(at: number, from: number, to: number, style: number, value: string | null): string {
-  return Array.from({ length: to - from + 1 }, (_, step) =>
-    textCell(`${columnName(from + step)}${String(at)}`, style, step === 0 ? value : null),
-  ).join('');
 }
 
 function headingRows(report: ExcelReport, count: number): string[] {
@@ -159,18 +139,6 @@ function headingRows(report: ExcelReport, count: number): string[] {
       ),
     ]),
   ];
-}
-
-function rowHeight(cells: readonly ReportCell[], widths: readonly number[]): number {
-  const lines = cells.map((value, index) =>
-    (value ?? '')
-      .split('\n')
-      .reduce(
-        (sum, line) => sum + Math.max(1, Math.ceil(line.length / (widths[index + 1] ?? 14))),
-        0,
-      ),
-  );
-  return Math.min(409, Math.max(22, Math.max(1, ...lines) * 12 + 10));
 }
 
 function tableRows(report: ExcelReport, layout: Layout): string[] {
@@ -210,8 +178,32 @@ interface Closing {
   readonly lastRow: number;
 }
 
-function range(at: number, from: number, to: number): string {
-  return `${columnName(from)}${String(at)}:${columnName(to)}${String(at)}`;
+/** Las partes de debajo de la tabla: el título en una fila y cada dato en la suya. */
+function sectionRows(report: ExcelReport, start: number, layout: Layout): Closing {
+  const last = layout.count - 1;
+  const width = (from: number, to: number) =>
+    layout.widths.slice(from, to + 1).reduce((sum, one) => sum + one, 0);
+  const sizes = [0, 0, width(2, last)];
+  const rows: string[] = [];
+  const merges: string[] = [];
+  let at = start;
+  for (const { title, lines } of report.sections ?? []) {
+    rows.push(row(at, 22, [band(at, 0, last, STYLE.header, title)]));
+    merges.push(range(at, 0, last));
+    at += 1;
+    for (const [label, value] of lines) {
+      const height = Math.max(
+        rowHeight([label], [0, width(0, 1)]),
+        rowHeight([null, value], sizes),
+      );
+      rows.push(
+        row(at, height, [band(at, 0, 1, STYLE.text, label), band(at, 2, last, STYLE.text, value)]),
+      );
+      merges.push(range(at, 0, 1), range(at, 2, last));
+      at += 1;
+    }
+  }
+  return { rows, merges, lastRow: at - 1 };
 }
 
 /** Las firmas y la leyenda de copia no controlada, como cierra la plantilla. */
@@ -260,9 +252,15 @@ function headingMerges(count: number): string[] {
   return last - 1 > 4 ? [...merges, range(4, 4, last - 1)] : merges;
 }
 
-function sheetXml(report: ExcelReport, layout: Layout, end: Closing, totals: readonly string[]) {
+function sheetXml(
+  report: ExcelReport,
+  layout: Layout,
+  sections: Closing,
+  end: Closing,
+  totals: readonly string[],
+) {
   const lastTable = HEADER_ROW + report.rows.length;
-  const merges = [...headingMerges(layout.count), ...end.merges];
+  const merges = [...headingMerges(layout.count), ...sections.merges, ...end.merges];
   const footer = `&L&8 ${report.companyName.replaceAll('&', '&&')}&C&8 Página &P de &N`;
   return [
     SHEET_OPEN,
@@ -278,6 +276,7 @@ function sheetXml(report: ExcelReport, layout: Layout, end: Closing, totals: rea
     ...headingRows(report, layout.count),
     ...tableRows(report, layout),
     ...totals,
+    ...sections.rows,
     ...end.rows,
     '</sheetData>',
     `<autoFilter ref="A${String(HEADER_ROW)}:${columnName(report.columns.length)}${String(lastTable)}"/>`,
@@ -295,14 +294,16 @@ export function excelReport(report: ExcelReport): Buffer {
   const layout = layoutOf(report);
   const afterTable = HEADER_ROW + report.rows.length + 1;
   const totals = totalRow(report, afterTable);
-  const end = closing(report, afterTable + totals.length + 1, layout.count);
+  const hasSections = (report.sections ?? []).length > 0;
+  const sections = sectionRows(report, afterTable + totals.length + (hasSections ? 1 : 0), layout);
+  const end = closing(report, sections.lastRow + 2, layout.count);
   const zip = new PizZip();
   zip.file('[Content_Types].xml', CONTENT_TYPES_XML);
   zip.file('_rels/.rels', ROOT_RELATIONS_XML);
   zip.file('xl/workbook.xml', workbookXml(columnName(layout.count - 1), end.lastRow, HEADER_ROW));
   zip.file('xl/_rels/workbook.xml.rels', BOOK_RELATIONS_XML);
   zip.file('xl/styles.xml', STYLES_XML);
-  zip.file('xl/worksheets/sheet1.xml', sheetXml(report, layout, end, totals));
+  zip.file('xl/worksheets/sheet1.xml', sheetXml(report, layout, sections, end, totals));
   zip.file('xl/worksheets/_rels/sheet1.xml.rels', SHEET_RELATIONS_XML);
   zip.file('xl/drawings/drawing1.xml', DRAWING_XML);
   zip.file('xl/drawings/_rels/drawing1.xml.rels', DRAWING_RELATIONS_XML);

@@ -14,6 +14,7 @@ import {
 import { availableFile, type Staff } from '../../hr/support/people-fixture.js';
 import { act, keyedPost, sharedStaff } from '../../hr/support/wellbeing-fixture.js';
 import type { AccessScenario } from '../../iam/support/access-scenario.js';
+import { HR_TRAINING_QUIZ_ROUTE_CALLS, reportReady } from './hr-training-quiz-route-calls.js';
 import type { SupportLink } from './support-link.js';
 
 // Rutas de las capacitaciones internas que escriben (B53, paso 5), para el recorrido de auditoría.
@@ -79,10 +80,16 @@ export const HR_INTERNAL_TRAINING_ROUTE_CALLS: Readonly<Record<string, RouteCall
     const { boss, worker } = await sharedStaff(s);
     return { test: openMaterial(s, worker, await publishedTraining(s, boss)) };
   },
+  ...HR_TRAINING_QUIZ_ROUTE_CALLS,
 };
 
 /** El material y el soporte los abren quien la cargó y Talento humano, nunca el portal. */
 export const HR_INTERNAL_TRAINING_LINKS: Record<string, SupportLink> = {
+  '/v1/hr/internal-trainings/{id}/report/download-link': {
+    reader: 'TALENTO_HUMANO',
+    denied: 'CLIENTE_USUARIO',
+    prepare: async (s) => `${TRAININGS}/${await reportReady(s)}/report/download-link`,
+  },
   '/v1/hr/internal-trainings/{id}/materials/{materialId}/download-link': {
     reader: 'TALENTO_HUMANO',
     denied: 'CLIENTE_USUARIO',

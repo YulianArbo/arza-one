@@ -82,6 +82,11 @@ export function areaOf(org: OrgSnapshot, positionId: string): { id: string; name
   return { id, name: org.units.find((unit) => unit.id === id)?.name ?? 'Sin área' };
 }
 
+/** Nombre de un área por su identificador. */
+export function areaNameOf(org: OrgSnapshot, areaId: string | null): string {
+  return org.units.find(({ id }) => id === areaId)?.name ?? 'Área';
+}
+
 export function positionNameOf(org: OrgSnapshot, positionId: string | null): string | null {
   return positionId === null ? null : (org.positionName.get(positionId) ?? null);
 }

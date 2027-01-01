@@ -33,6 +33,8 @@ import {
   type InternalRow,
 } from './internal-training-support.js';
 import { asLoader, scopeFor, type LoaderContext } from './training-audience.js';
+import { settleAttempts } from './training-quiz-support.js';
+import { buildReport } from './training-report-data.js';
 import { assertOwnFile, type VersionedTarget } from './wellbeing-support.js';
 
 // El recorrido de una capacitación interna (B53): publicar, registrar la asistencia de la sesión,
@@ -172,7 +174,7 @@ export class InternalTrainingActions {
     });
   }
 
-  /** La cierra quien la cargó o Talento humano; desde ahí las cifras no cambian. */
+  /** La cierra quien la cargó o Talento humano; el informe queda definitivo y no cambia más. */
   async close(viewer: HrViewer, meta: RequestMeta, target: VersionedTarget): Promise<void> {
     const actor = this.actor(viewer, meta);
     await asLoader(this.database, viewer, async ({ tx, org, loader }) => {
@@ -181,14 +183,19 @@ export class InternalTrainingActions {
       if (!isSeenBy(row, loader)) throw missingTraining();
       if (row.version !== target.version) throw versionConflict();
       assertOpen(row);
-      const people = participantsOf(org, row);
+      // Lo que alguien tenga a medias se califica con lo que alcanzó a responder.
+      await settleAttempts(tx, row, actor.at, { all: true });
+      const settled = await internalRow(tx, target.id);
+      const people = participantsOf(org, settled);
+      const report = await buildReport(tx, org, settled, { at: actor.at, closedBy: actor.userId });
       await fixParticipants(
         tx,
-        row,
+        settled,
         people.map(({ employeeId }) => employeeId),
         actor.at,
       );
-      await saveRow(tx, row, { stage: 'closed', status: 'held', closedAt: actor.at });
+      const final = { stage: 'closed', status: 'held', closedAt: actor.at, finalFigures: report };
+      await saveRow(tx, row, final);
       await this.audit({ tx }, actor, row, 'close', figuresOf(people));
     });
   }
@@ -203,6 +210,7 @@ export class InternalTrainingActions {
     await asLoader(this.database, viewer, async ({ tx, loader }) => {
       const row = await requireManaged(tx, loader, target);
       assertEditable(row);
+      await settleAttempts(tx, row, actor.at, { all: true });
       await saveRow(tx, row, { status: 'cancelled', cancelReason: reason });
       await this.audit({ tx }, actor, row, 'cancel', { stage: row.stage });
     });

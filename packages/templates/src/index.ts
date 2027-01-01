@@ -54,6 +54,7 @@ export {
   type AuditReportDocument,
   type ManagementReviewDocument,
 } from './quality-documents.js';
+export { trainingReportBody, type TrainingReportDocument } from './training-report.js';
 export { personalDataReportBody, type PersonalDataDocument } from './personal-data-report.js';
 export {
   citationBody,
@@ -76,4 +77,5 @@ export {
   type ReportCell,
   type ReportColumn,
   type ReportColumnKind,
+  type ReportSection,
 } from './excel-report.js';

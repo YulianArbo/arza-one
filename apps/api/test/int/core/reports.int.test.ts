@@ -200,8 +200,9 @@ describe('permiso denegado y aislamiento', () => {
   it('un colaborador no descarga ni ve el historial de los reportes de la empresa', async () => {
     const worker = await s.person('colaborador', ['COLABORADOR']);
     for (const [key, { path, permission }] of Object.entries(REPORTS)) {
-      // Sus activos y contratos sí los ve, pero solo los propios.
-      if (permission === 'asset.read' || permission === 'contract.read') continue;
+      // Sus activos, sus contratos y el informe de lo que él cargó sí los ve, pero solo los propios.
+      const own = ['asset.read', 'contract.read', 'hr.employee.read'];
+      if (own.includes(permission)) continue;
       const denied = await s.post(path, worker.session);
       expect(errorCode(denied), path).toBe('PERMISSION_DENIED');
       const downloads = await s.get(`/v1/reports/${key}/downloads`, worker.session);
