@@ -96,6 +96,15 @@ it('el certificado se revisa: devuelto con motivo, adjuntado otra vez y aprobado
     reason: 'No se lee el nombre',
     has_certificate: false,
   });
+  const news = await scenario.inTenant((tx) =>
+    tx.outboxEvent.findMany({ where: { eventType: 'hr.course.decided' } }),
+  );
+  const own = news.filter(({ payload }) => JSON.stringify(payload).includes(id));
+  expect(own.map(({ payload }) => payload)).toContainEqual({
+    enrollment_id: id,
+    decision: 'return',
+    recipients: [staff.worker.id],
+  });
   await decide(staff, id, 'approve', 4).expect(409);
   const attach = `${ME}/enrollments/${id}/actions/certificate`;
   const foreign = { file_id: await availableFile(scenario, staff.peer) };

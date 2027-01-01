@@ -106,6 +106,11 @@ export const NOTIFICATION_KINDS = {
     label: 'Le corresponde una tarea de un retiro',
     variables: ['nombre', 'tarea', 'fecha'],
   },
+  // Bienestar y formación (B53).
+  hr_course_update: {
+    label: 'Novedad de un curso en el que se inscribió',
+    variables: ['nombre', 'novedad'],
+  },
   // Seguridad y salud en el trabajo (B37).
   sst_report_received: {
     label: 'Llegó un reporte de seguridad y salud',
@@ -196,6 +201,7 @@ export type NotificationKind = keyof typeof NOTIFICATION_KINDS;
 export const IN_APP_OPTIONAL_KINDS: readonly NotificationKind[] = [
   'sst_break_reminder',
   'sst_break_routine',
+  'hr_course_update',
 ];
 
 /** Avisos que nunca van por correo: solo sirven en el momento (B53). */

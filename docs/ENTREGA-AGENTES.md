@@ -1,5 +1,15 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 4: pantallas de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-web`, sale de `feat/b53-bienestar-api`. No empiece el paso 5 sin el visto bueno del propietario. Para quien continúe:
+
+1. Las pantallas están en `apps/web/src/features/wellbeing/`: `my-*` son del colaborador y `admin-*` de Talento Humano. Lo compartido va en `wellbeing-parts.tsx`.
+2. `TrainingActions` (`hr/hr-admin-development.tsx`) registra la asistencia y cancela tanto una formación como una actividad de la cartelera.
+3. Las pestañas del colaborador se abren por dirección con `?ver=cursos` o `?ver=mio`.
+4. Los colores de las clases están en `packages/ui/src/styles/modules.css`; `contrast.test.ts` los revisa solo.
+5. En el recorrido de auditoría, reutilice personas con `sharedStaff`: la empresa de prueba tiene un límite de usuarios y crear personas en cada ruta lo agota al final.
+6. Los submódulos de Talento y SST pasaron a `submodule-talent.ts`, y `sub`/`companySub` a `submodule-entry.ts`, por el límite de 300 líneas.
+7. **Pendiente ajeno a B53:** dos fallas por el cambio de año, vistas el 31/12/2026 después de las 7 p. m. (ya 01/01/2027 en UTC). `due-diligence.int.test.ts` compara el año en UTC con una fecha de Bogotá, y el año del pie del sitio público (`site-profile.tsx`) se calcula en el servidor y en el navegador, que pueden no coincidir. Falta la decisión del propietario.
+
 **B53, paso 3: API de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-api`, sale de `feat/b53-pausas-activas-web`. No empiece el paso 4 sin el visto bueno del propietario. Para quien continúe:
 
 1. Los cupos se cambian solo después de `lockSeats` (`hr/application/wellbeing-support.ts`). La restricción de la base es el respaldo, no el mensaje para la persona.

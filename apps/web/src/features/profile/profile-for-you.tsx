@@ -1,9 +1,9 @@
 'use client';
 
 import { mySpaceResponseSchema, type MyBreaks } from '@arza/contracts';
-import { PersonStanding } from 'lucide-react';
+import { HeartHandshake, PersonStanding, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
-import type { JSX } from 'react';
+import { createElement, type JSX } from 'react';
 
 import { useMyBreaks } from '../breaks/break-queries';
 import { useHrQuery } from '../hr/hr-queries';
@@ -16,6 +16,34 @@ function progressText(day: MyBreaks | undefined): string {
   return day.counted >= day.programmed
     ? `Completó las ${String(day.programmed)} de hoy`
     : `Lleva ${String(day.counted)} de ${String(day.programmed)} hoy`;
+}
+
+/** Botón grande; con `module`, toma ese color en vez del de Mi perfil. */
+function BigLink(props: {
+  readonly href: string;
+  readonly title: string;
+  readonly note: string;
+  readonly icon: LucideIcon;
+  readonly module?: string;
+}): JSX.Element {
+  return (
+    <div data-module={props.module}>
+      <Link
+        href={props.href}
+        className="arza-band min-h-40 grid-cols-[minmax(0,1fr)_auto] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
+      >
+        <span className="flex flex-col gap-1">
+          <span className="font-heading text-card-title font-semibold">{props.title}</span>
+          <span className="text-sm font-medium">{props.note}</span>
+        </span>
+        {createElement(props.icon, {
+          'aria-hidden': true,
+          className: 'size-16',
+          strokeWidth: 1.5,
+        })}
+      </Link>
+    </div>
+  );
 }
 
 /** «Para usted» (B53): accesos de bienestar, solo para quien tiene ficha de colaborador activa. */
@@ -32,16 +60,19 @@ export function ProfileForYou(): JSX.Element | null {
         Para usted
       </h2>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Link
+        <BigLink
           href="/app/perfil/pausas-activas"
-          className="arza-band min-h-40 grid-cols-[minmax(0,1fr)_auto] transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0"
-        >
-          <span className="flex flex-col gap-1">
-            <span className="font-heading text-card-title font-semibold">Pausas activas</span>
-            <span className="text-sm font-medium">{progressText(breaks.data)}</span>
-          </span>
-          <PersonStanding aria-hidden="true" className="size-16" strokeWidth={1.5} />
-        </Link>
+          title="Pausas activas"
+          note={progressText(breaks.data)}
+          icon={PersonStanding}
+        />
+        <BigLink
+          href="/app/perfil/bienestar-y-formacion"
+          title="Bienestar y formación"
+          note="Cartelera, cursos y lo suyo"
+          icon={HeartHandshake}
+          module="bienestar"
+        />
       </div>
     </section>
   );

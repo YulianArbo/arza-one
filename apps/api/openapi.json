@@ -107628,6 +107628,7 @@
                     "hr_disciplinary_notice",
                     "hr_disciplinary_update",
                     "hr_offboarding_task",
+                    "hr_course_update",
                     "sst_report_received",
                     "sst_arl_due",
                     "sst_exam_due",
@@ -107739,6 +107740,7 @@
                     "hr_disciplinary_notice",
                     "hr_disciplinary_update",
                     "hr_offboarding_task",
+                    "hr_course_update",
                     "sst_report_received",
                     "sst_arl_due",
                     "sst_exam_due",
@@ -107797,7 +107799,7 @@
         "properties": {
           "items": {
             "minItems": 1,
-            "maxItems": 40,
+            "maxItems": 41,
             "type": "array",
             "items": {
               "type": "object",
@@ -107826,6 +107828,7 @@
                     "hr_disciplinary_notice",
                     "hr_disciplinary_update",
                     "hr_offboarding_task",
+                    "hr_course_update",
                     "sst_report_received",
                     "sst_arl_due",
                     "sst_exam_due",
@@ -107898,6 +107901,7 @@
                     "hr_disciplinary_notice",
                     "hr_disciplinary_update",
                     "hr_offboarding_task",
+                    "hr_course_update",
                     "sst_report_received",
                     "sst_arl_due",
                     "sst_exam_due",
@@ -108021,6 +108025,7 @@
               "hr_disciplinary_notice",
               "hr_disciplinary_update",
               "hr_offboarding_task",
+              "hr_course_update",
               "sst_report_received",
               "sst_arl_due",
               "sst_exam_due",
