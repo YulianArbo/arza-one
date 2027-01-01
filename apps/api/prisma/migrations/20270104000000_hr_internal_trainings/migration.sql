@@ -30,7 +30,9 @@ ALTER TABLE "hr_trainings"
     ADD COLUMN "last_reminder_at" TIMESTAMPTZ(6),
     ADD COLUMN "observations" TEXT,
     ADD COLUMN "final_figures" JSONB,
-    ADD COLUMN "report_file_id" UUID,
+    ADD COLUMN "report_file_id" UUID;
+
+ALTER TABLE "hr_trainings"
     DROP CONSTRAINT "hr_trainings_origin_check",
     ADD CONSTRAINT "hr_trainings_origin_check" CHECK ("origin" IN ('hr', 'board', 'internal')),
     ADD CONSTRAINT "hr_trainings_stage_check" CHECK (
