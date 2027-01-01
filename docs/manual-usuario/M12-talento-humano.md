@@ -18,7 +18,7 @@
 
 1. En Talento y SST, o en Ficha del colaborador, escriba el documento completo, o el nombre y al menos un apellido. No importan las tildes ni las mayúsculas.
 2. Si hay una sola coincidencia, la ficha se abre. Si hay varias, reconozca a la persona por el cargo, la sede y los cuatro últimos dígitos del documento.
-3. Solo la Dirección ve la lista completa. Talento humano ve las vinculaciones pendientes.
+3. La portada no muestra un listado de colaboradores. Las vinculaciones pendientes también se buscan por la persona.
 
 ### Diligenciar la ficha
 

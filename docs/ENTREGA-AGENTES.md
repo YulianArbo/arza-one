@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Portada de Talento y SST sin listado, 01/01/2027 (Claude Code).** Rama `fix/hr-home-search-only`. Para quien continúe: `GET /v1/hr/employees` no cambió; la portada solo lo consulta para la ficha propia. Si Bienestar o Capacitaciones fallan en un equipo local, revise primero que estén aplicadas las migraciones (`pnpm db:migrate`) y la semilla (`pnpm db:seed`).
+
 **Texto de los afiches de la vitrina, 01/01/2027 (Claude Code).** Rama `fix/vitrina-texto-afiches`. Para quien continúe: desde 900 px el afiche tiene alto fijo y corta lo que no cabe. Si cambia un título, un texto o un botón de los afiches, corra `site-layout.spec.ts`: mide los cuatro en once tamaños de pantalla, también a lo alto.
 
 **Mensajes de los formularios en español, 01/01/2027 (Claude Code).** Rama `fix/spanish-validation-messages`. Para quien continúe: los mensajes por defecto están en `apps/web/src/lib/messages/validation-messages.ts` y se activan en `api-provider.tsx`. El mensaje escrito en el contrato tiene prioridad; escríbalo cuando el campo necesite una explicación propia. Una prueba recorre los contratos y falla si aparece un mensaje en inglés o técnico.

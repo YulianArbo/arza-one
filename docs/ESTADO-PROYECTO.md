@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Portada de Talento y SST sin listado, 01/01/2027 (Claude Code).** Por pedido del propietario, la portada ya no lista a los colaboradores ni las vinculaciones pendientes: quedan el buscador y «Agregar colaborador». Quien no puede ver fichas ajenas sigue viendo la suya. Solo cambia la pantalla y su prueba; sin cambios en API, permisos, datos ni dependencias. Rama `fix/hr-home-search-only`, en borrador, sin fusionar ni desplegar.
+
 **Texto de los afiches de la vitrina, 01/01/2027 (Claude Code).** En portátiles de pantalla baja, el título de un afiche se metía debajo del encabezado y los botones quedaban sobre los controles. Ahora el tamaño del título mira también el alto de la pantalla y el afiche cabe completo en computador. Solo estilos de la portada pública y su prueba; sin cambios en API, datos ni dependencias. Solicitud 217, fusionada en `main` el 01/01/2027 (`50652fc5`), sin desplegar. Producción no se tocó. Detalle en `docs/bloques/mantenimiento-2027-01-01-texto-afiches-vitrina.md`.
 
 **Mensajes de los formularios en español, 01/01/2027 (Claude Code).** Cuando un dato no tenía mensaje propio, la web mostraba el del validador en inglés («Too small», «Invalid input»). Ahora toda la web usa frases claras en español, definidas en un solo archivo. No cambió qué datos se aceptan. Sin cambios en API, datos ni dependencias. Solicitud 215, fusionada en `main` el 01/01/2027 (`0e266ecf`), sin desplegar. Producción no se tocó.
