@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**Actualización mensual de librerías, 01/01/2027 (Claude Code).** La solicitud 211 de Renovate fallaba en tres verificaciones por versiones nuevas de las herramientas de prueba, no por errores de la plataforma. Se dejaron jsdom en 31.2 y Vite en 8.3 hasta que publiquen sus correcciones, y se corrigió una prueba del menú para que llegue con el teclado. Ningún umbral bajó. Sin cambios en API ni datos. Rama `renovate/lock-file-maintenance`, solicitud 211. Producción no se tocó.
+
 **Mensajes de los formularios en español, 01/01/2027 (Claude Code).** Cuando un dato no tenía mensaje propio, la web mostraba el del validador en inglés («Too small», «Invalid input»). Ahora toda la web usa frases claras en español, definidas en un solo archivo. No cambió qué datos se aceptan. Sin cambios en API, datos ni dependencias. Solicitud 215, fusionada en `main` el 01/01/2027 (`0e266ecf`), sin desplegar. Producción no se tocó.
 
 **Cambio de año, 01/01/2027 (Claude Code).** Entre las 7 p. m. y la medianoche del 31 de diciembre, el pie del sitio público mostraba un año en el servidor y otro en el navegador, y fallaban sus pruebas. Ahora usa el año de Colombia. También se corrigió una prueba de conocimiento del tercero que calculaba el año en UTC; la plataforma lo hacía bien. Sin cambios en API, datos ni dependencias. Solicitud 214, fusionada en `main` el 01/01/2027 (`ef9258d3`), sin desplegar. Producción no se tocó.

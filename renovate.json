@@ -52,9 +52,16 @@
       "groupName": "vitest y jsdom"
     },
     {
-      "description": "jsdom 31.3 movió el archivo interno del que Vitest 5.1 lee los Blob (vitest-dev/vitest#12288). Retirar esta regla cuando Vitest publique la corrección.",
+      "description": "jsdom 31.3 movió el archivo interno del que Vitest 5.1 lee los Blob (vitest-dev/vitest#12288). Retirar esta regla, y el límite «~31.2.0» de apps/web y packages/ui, cuando Vitest publique la corrección: la actualización mensual de versiones indirectas solo respeta los package.json.",
       "matchPackageNames": ["jsdom"],
       "allowedVersions": "<31.3.0"
+    },
+    {
+      "description": "Vite 8.4.6 baja la cobertura de ramas sin que cambie el código (oxc-project/oxc#32471, PR #211). Retirar con la versión fija de pnpm-workspace.yaml cuando se publique la corrección.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["pnpm-workspace.overrides"],
+      "matchDepNames": ["vite"],
+      "allowedVersions": "<8.4.0"
     },
     {
       "description": "Acciones de GitHub e imágenes Docker: una propuesta semanal, fijadas por huella.",

@@ -66,7 +66,11 @@ test.describe('menú plegable en escritorio', () => {
     );
     await expect(menu.getByText('Comercial')).not.toBeInViewport();
     await expect(field).toHaveValue('Cliente de prueba');
-    await menu.getByRole('link', { name: 'Comercial' }).focus();
+    // El nombre aparece al llegar con el teclado. Después de un clic, Radix no lo abre si el foco
+    // cambia sin que la persona pulse una tecla: por eso se llega con Tab, como en el uso real.
+    await menu.getByRole('link', { name: 'Terceros' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(menu.getByRole('link', { name: 'Comercial' })).toBeFocused();
     await expect(page.getByRole('tooltip')).toHaveText('Comercial');
     expect(await accessibilityViolations(page)).toEqual([]);
 

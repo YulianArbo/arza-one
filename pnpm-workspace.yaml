@@ -34,6 +34,10 @@ overrides:
   'cross-spawn@7': 7.1.2
   # GHSA-2xrw-5p2q-h55j, publicado el 30/12/2026. Solo lo usa commitlint (por cosmiconfig).
   'js-yaml@4': 4.3.3
+  # No es de seguridad. Vite 8.4.6 cuenta como ramas sin probar el código que el compilador agrega a
+  # cada clase con inyección (oxc-project/oxc#32471) y baja la cobertura sin que cambie una prueba.
+  # Vite solo lo usa Vitest. Retirar cuando se publique la corrección (PR #211).
+  vite: 8.3.8
 # El sello de los PDF firmados (B43) usa @signpdf/placeholder-plain, que copia lo que necesita de
 # pdfkit 0.10 y nunca lo carga. Sin esto pnpm instalaría pdfkit 0.10 y su crypto-js 3 vulnerable.
 packageExtensions:

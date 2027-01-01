@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Actualización mensual de librerías, 01/01/2027 (Claude Code).** Rama `renovate/lock-file-maintenance`, solicitud 211. Para quien continúe: la actualización mensual de Renovate no respeta `allowedVersions`; un límite debe ir también en `package.json` o en `overrides`. Los de jsdom y Vite, con la condición para retirarlos, están en `docs/runbooks/integracion-continua.md` («Tiempo y minutos»). En Playwright, para ver la ayuda del menú después de un clic, llegue con `Tab`: `focus()` ya no la abre.
+
 **Mensajes de los formularios en español, 01/01/2027 (Claude Code).** Rama `fix/spanish-validation-messages`. Para quien continúe: los mensajes por defecto están en `apps/web/src/lib/messages/validation-messages.ts` y se activan en `api-provider.tsx`. El mensaje escrito en el contrato tiene prioridad; escríbalo cuando el campo necesite una explicación propia. Una prueba recorre los contratos y falla si aparece un mensaje en inglés o técnico.
 
 **Cambio de año, 01/01/2027 (Claude Code).** Rama `fix/year-rollover`. Para quien continúe: en código y en pruebas, el año y la fecha de hoy salen de la hora de Colombia (`bogotaToday`), nunca de `getFullYear()` ni de `toISOString()`. En lo que se dibuja en el servidor, una fecha con la zona del equipo causa el error 418 de React.
