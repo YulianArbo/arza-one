@@ -606,11 +606,11 @@ html:has(#inicio) {
 }
 
 #inicio .site-slide-text h2 {
-  max-width: 14ch;
+  max-width: 17ch;
   color: #ffffff;
-  font-size: clamp(2.25rem, 9.6vw, 3.375rem);
+  font-size: clamp(1.875rem, 8.2vw, 2.75rem);
   letter-spacing: -0.04em;
-  line-height: 1;
+  line-height: 1.04;
 }
 
 .site-slide-text > * {
@@ -735,7 +735,7 @@ html:has(#inicio) {
 
 @media (width >= 56.25rem) {
   .site-posters {
-    height: clamp(640px, calc(100svh - 68px), 860px);
+    height: clamp(30rem, calc(100svh - 68px), 860px);
   }
 
   .site-slides {
@@ -752,8 +752,8 @@ html:has(#inicio) {
   }
 
   #inicio .site-slide-text h2 {
-    font-size: clamp(2.5rem, 5.2vw, 5rem);
-    line-height: 0.98;
+    font-size: clamp(2.25rem, min(3.9vw, 7.4svh), 3.75rem);
+    line-height: 1.04;
   }
 
   .site-slide-photo {
