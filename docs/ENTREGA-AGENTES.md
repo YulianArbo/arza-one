@@ -1,5 +1,17 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 7: API del cuestionario y del informe, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-api`, sale de `feat/b53-capacitaciones-web`. No empiece el paso 8 sin el visto bueno del propietario. Para quien continúe:
+
+1. La nota sale solo de `gradeQuiz` (`hr/domain/quiz-grading.ts`). `shownQuestions` es lo único que puede viajar de un intento abierto: no agregue ahí nada de la respuesta.
+2. Guardar y enviar responden siempre el intento completo. Si el tiempo se acabó, llega con `result` y sin preguntas: la pantalla debe pasar al resultado, no mostrar un error.
+3. Al relacionar y ordenar, `selected` lleva un valor por cada elemento de `items`, en ese orden, y `null` donde falta. En las demás clases va solo lo marcado.
+4. Cada cambio de preguntas sube la versión de la capacitación: recargue antes del siguiente.
+5. El informe se arma en `training-report-data.ts` y se imprime en `training-report-output.ts`. Un dato nuevo va en los dos, y en el esquema con valor opcional: los definitivos ya guardados se leen con ese mismo esquema.
+6. El código del formato se cambia solo en `REPORTS.internal_training`. La versión y la fecha salen solas de la Lista Maestra cuando exista el documento.
+7. `excelReport` acepta `sections`: partes con título debajo de la tabla.
+8. El PDF lo genera `hr.training-work` cada 30 segundos; la pantalla lee `pdf: 'none' | 'pending' | 'ready'`.
+9. En las pruebas, `training-quiz-fixture.ts` carga y responde por la API; `internal-training-fixture.ts` sigue poniendo preguntas directo en la base cuando no importan, para no alargar el recorrido.
+
 **B53, paso 6: pantallas y avisos de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-web`, sale de `feat/b53-capacitaciones-api`. No empiece el paso 7 sin el visto bueno del propietario. Para quien continúe:
 
 1. Las pantallas están en `apps/web/src/features/internal-trainings/`: `training-*` son de quien carga, `my-*` de quien recibe y `trainings-admin.tsx` de Talento Humano. Lo compartido va en `training-parts.tsx`.

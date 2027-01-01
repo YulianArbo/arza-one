@@ -42,7 +42,7 @@ import { orgSnapshot, type OrgSnapshot } from './training-audience.js';
 // Mis capacitaciones (B53): las que le llegan hoy a la persona y las que ya terminó. La persona
 // sale siempre de la sesión.
 
-interface Received {
+export interface Received {
   readonly row: InternalRow;
   readonly progress: Participant;
 }
@@ -73,6 +73,18 @@ async function receivedBy(
   });
 }
 
+/** Una que le llega a la persona; si no, responde como si no existiera. */
+export async function receivedTraining(
+  tx: TenantTransaction,
+  org: OrgSnapshot,
+  own: HrEmployee,
+  id: string,
+): Promise<Received> {
+  const [one] = await receivedBy(tx, org, own, id);
+  if (one === undefined) throw missingTraining();
+  return one;
+}
+
 @Injectable()
 export class MyInternalTrainings {
   constructor(
@@ -101,7 +113,7 @@ export class MyInternalTrainings {
     return this.database.withTenant(principal, async (tx) => {
       const own = await requireOwnEmployee(tx, principal.userId);
       const org = await orgSnapshot(tx);
-      const one = await this.received(tx, org, own, id);
+      const one = await receivedTraining(tx, org, own, id);
       const { row, progress } = one;
       const owners = await userRefs(tx, [row.ownerId]);
       const files = await attachedFiles(
@@ -132,7 +144,7 @@ export class MyInternalTrainings {
     return this.database.withTenant(principal, async (tx) => {
       const own = await requireOwnEmployee(tx, principal.userId);
       await lockTraining(tx, id);
-      const one = await this.received(tx, await orgSnapshot(tx), own, id);
+      const one = await receivedTraining(tx, await orgSnapshot(tx), own, id);
       if (one.row.status === 'cancelled') throw missingTraining();
       const material = materialOf(one.row, materialId);
       if (isOpen(one.row) && !one.progress.openedMaterialIds.includes(material.id)) {
@@ -141,17 +153,6 @@ export class MyInternalTrainings {
       if (material.fileId === null) return { url: material.url ?? '', expires_at: null };
       return this.links.issue(tx, principal, material.fileId, meta);
     });
-  }
-
-  private async received(
-    tx: TenantTransaction,
-    org: OrgSnapshot,
-    own: HrEmployee,
-    id: string,
-  ): Promise<Received> {
-    const [one] = await receivedBy(tx, org, own, id);
-    if (one === undefined) throw missingTraining();
-    return one;
   }
 
   private async recordOpened(

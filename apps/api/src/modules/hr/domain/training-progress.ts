@@ -18,6 +18,11 @@ export function progressOf(row: ProgressRow | undefined, open: boolean): Trainin
   return started ? 'in_progress' : 'pending';
 }
 
+/** Intentos que le quedan; null si no tienen límite. */
+export function attemptsLeft(max: number | null, extra: number, used: number): number | null {
+  return max === null ? null : Math.max(0, max + extra - used);
+}
+
 /** Ya puede responder: abrió todo el material o asistió a la sesión. */
 export function quizReady(
   modality: string | null,

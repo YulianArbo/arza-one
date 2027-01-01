@@ -1,5 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { REPORTS, type ReportDownloadsResponse, type ReportKey } from '@arza/contracts';
+import {
+  REPORTS,
+  type ReportDefinition,
+  type ReportDownloadsResponse,
+  type ReportKey,
+} from '@arza/contracts';
 
 import {
   hasPermission,
@@ -25,9 +30,9 @@ export class ReportDownloadsUseCase {
     ability: AppAbility,
     key: ReportKey,
   ): Promise<ReportDownloadsResponse> {
-    const { permission } = REPORTS[key];
+    const { permission, historyPermission = permission }: ReportDefinition = REPORTS[key];
     if (!hasPermission(ability, permission)) throw permissionDenied();
-    const everyone = hasUnconditionalPermission(ability, permission);
+    const everyone = hasUnconditionalPermission(ability, historyPermission);
     return this.database.withTenant(principal, async (tx) => {
       const where = { reportKey: key, ...(!everyone && { downloadedBy: principal.userId }) };
       const [recent, groups] = await Promise.all([

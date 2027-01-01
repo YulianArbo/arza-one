@@ -67,7 +67,7 @@ export function addLink(
   return act(s, person, `${TRAININGS}/${id}/materials`, version, body);
 }
 
-/** Las preguntas se cargan desde el paso 7: aquí van directo a la base. */
+/** Directo a la base, sin subir la versión; por la API van en las pruebas del cuestionario. */
 export async function addQuestions(s: AccessScenario, id: string, total: number): Promise<void> {
   await s.inTenant((tx) =>
     tx.hrTrainingQuestion.createMany({
@@ -76,11 +76,14 @@ export async function addQuestions(s: AccessScenario, id: string, total: number)
         trainingId: id,
         kind: 'true_false',
         prompt: `Afirmación de prueba ${String(index + 1)}`,
-        options: [
-          { id: 'v', text: 'Verdadero' },
-          { id: 'f', text: 'Falso' },
-        ],
-        answer: ['v'],
+        options: {
+          items: [],
+          options: [
+            { id: 'o1', text: 'Verdadero' },
+            { id: 'o2', text: 'Falso' },
+          ],
+        },
+        answer: ['o1'],
         points: 1,
         position: index + 1,
       })),
@@ -144,7 +147,7 @@ export async function receivedBy(
     .data.find((training) => training.id === id);
 }
 
-/** La persona aprobó, como quedará con el cuestionario del paso 7. */
+/** La persona aprobó, sin pasar por el cuestionario. */
 export async function approve(
   s: AccessScenario,
   trainingId: string,
