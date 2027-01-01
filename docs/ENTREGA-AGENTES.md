@@ -1,5 +1,15 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 3: API de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-api`, sale de `feat/b53-pausas-activas-web`. No empiece el paso 4 sin el visto bueno del propietario. Para quien continúe:
+
+1. Los cupos se cambian solo después de `lockSeats` (`hr/application/wellbeing-support.ts`). La restricción de la base es el respaldo, no el mensaje para la persona.
+2. La actividad de la cartelera es una fila de `hr_trainings` con `origin = 'board'`. `GET /v1/hr/trainings` y `/v1/hr/me/trainings` filtran `origin = 'hr'`: en el paso 5, un origen nuevo debe ampliar `hr_trainings_origin_check` y no aparecer ahí.
+3. Para registrar la asistencia o cancelar una actividad, la pantalla usa `/v1/hr/trainings/{id}/actions/attendance` y `cancel`, con la versión de `activity.version`. Cada inscripción la cambia: recargue antes de guardar.
+4. `trainingPartner.status = 'expired'` y `under_agreement` se calculan con la fecha del día. No se guardan.
+5. La hora de una actividad va en el texto: la columna de hora llega en el paso 5.
+6. El aviso de novedad de curso va en el paso 4.
+7. En las pruebas, adelantar días vence las sesiones: use `afterDays` (`test/int/hr/support/wellbeing-fixture.ts`).
+
 **B53, paso 2: pantallas de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-web`, sale de `feat/b53-pausas-activas-api`. No empiece el paso 3 sin el visto bueno del propietario. Para quien continúe:
 
 1. Todo lo de la web está en `features/breaks/`: `my-breaks*` es del colaborador, `sst-breaks*` de SST y `break-fixtures.ts` tiene los datos ficticios de las pruebas.

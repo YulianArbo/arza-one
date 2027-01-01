@@ -1,4 +1,5 @@
 import {
+  COURSE_ENROLLMENT_STATUS,
   DOCUMENT_SEX,
   MARITAL_STATUS,
   SOCIAL_SECURITY,
@@ -110,6 +111,31 @@ function employeeData(cipher: FieldCipher, row: HrEmployee) {
   };
 }
 
+/** Cursos con su estado y actividades de bienestar en las que se inscribió (B53). */
+async function wellbeingData(tx: Parameters<PersonalDataSource['collect']>[0], employeeId: string) {
+  const courses = await tx.hrCourseEnrollment.findMany({
+    where: { employeeId, deletedAt: null },
+    include: { course: { select: { title: true } } },
+    orderBy: { requestedAt: 'asc' },
+  });
+  const activities = await tx.hrTraining.findMany({
+    where: { origin: 'board', attendance: { some: { employeeId, deletedAt: null } } },
+    orderBy: { scheduledOn: 'asc' },
+  });
+  const joined = (values: readonly string[]) => (values.length === 0 ? null : values.join('; '));
+  const labels: Readonly<Record<string, string>> = COURSE_ENROLLMENT_STATUS;
+  return {
+    title: 'Bienestar y formación',
+    fields: [
+      {
+        label: 'Cursos',
+        value: joined(courses.map((row) => `${row.course.title}: ${labels[row.status] ?? ''}`)),
+      },
+      { label: 'Actividades', value: joined(activities.map(({ title }) => title)) },
+    ],
+  };
+}
+
 async function collect(
   cipher: FieldCipher,
   tx: Parameters<PersonalDataSource['collect']>[0],
@@ -125,7 +151,9 @@ async function collect(
     orderBy: { appliedOn: 'asc' },
   });
   const records = [];
-  for (const row of employees) records.push(await sectionsData(cipher, tx, row));
+  for (const row of employees) {
+    records.push(await sectionsData(cipher, tx, row), await wellbeingData(tx, row.id));
+  }
   return [
     ...employees.map((row) => employeeData(cipher, row)),
     ...records,

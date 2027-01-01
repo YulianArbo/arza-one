@@ -35,9 +35,10 @@ import {
 
 // Formación y bienestar (B36, ficha 17.13): Talento humano programa capacitaciones, inducciones y
 // actividades de bienestar con sus participantes; después registra quién asistió y su
-// calificación de 1 a 5, con la lista de asistencia firmada. Cada colaborador ve las suyas.
+// calificación de 1 a 5, con la lista de asistencia firmada. Cada colaborador ve las suyas. Las
+// actividades de la cartelera (B53) usan la misma asistencia, pero se consultan en su pantalla.
 
-const TRAININGS = { name: 'Formación y bienestar', prefix: 'FOR', padding: 4 } as const;
+export const TRAININGS = { name: 'Formación y bienestar', prefix: 'FOR', padding: 4 } as const;
 
 type TrainingRow = HrTraining & { readonly attendance: readonly HrTrainingAttendance[] };
 
@@ -217,7 +218,7 @@ export class Trainings {
   async list(principal: Principal): Promise<Training[]> {
     return this.database.withTenant(principal, async (tx) => {
       const rows = await tx.hrTraining.findMany({
-        where: { deletedAt: null },
+        where: { origin: 'hr', deletedAt: null },
         include: { attendance: { where: { deletedAt: null } } },
         orderBy: [{ scheduledOn: 'desc' }, { id: 'asc' }],
         take: 300,
@@ -232,7 +233,11 @@ export class Trainings {
       const own = await employeeOfUser(tx, principal.userId);
       if (own === null) return [];
       const rows = await tx.hrTraining.findMany({
-        where: { deletedAt: null, attendance: { some: { employeeId: own.id, deletedAt: null } } },
+        where: {
+          origin: 'hr',
+          deletedAt: null,
+          attendance: { some: { employeeId: own.id, deletedAt: null } },
+        },
         include: { attendance: { where: { employeeId: own.id, deletedAt: null } } },
         orderBy: [{ scheduledOn: 'desc' }, { id: 'asc' }],
       });

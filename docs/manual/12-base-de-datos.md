@@ -235,6 +235,10 @@ Se listan las tablas con su propósito y sus columnas propias más relevantes. T
 | **hr_payroll_novelties**                  | Novedades de nómina                     | period, employee_id, concept, quantity, amount, source_entity                        |
 | **hr_performance_reviews**                | Evaluación de desempeño                 | employee_id, period, objectives, score, reviewer_id, agreed_on                       |
 | **hr_trainings · hr_training_attendance** | Formación y asistencia                  | title, kind, scheduled_on, hours; employee_id, attended, evaluation                  |
+| **hr_board_posts** | Cartelera de bienestar | kind, title, body, starts_on, ends_on, pinned, training_id, ended_at |
+| **hr_training_partners** | Entidades aliadas | party_id, status, agreement_file_id, agreement_ends_on |
+| **hr_course_offers** | Cursos de entidades | partner_id, title, modality, hours, cost, seats, taken_seats, status |
+| **hr_course_enrollments** | Inscripciones a cursos | course_id, employee_id, status, holds_seat, reason, certificate_file_id |
 | **hr_disciplinary_cases**                 | Proceso disciplinario                   | employee_id, code, facts, hearing_on, decision, status                               |
 | **hr_offboardings**                       | Retiro                                  | employee_id, reason, last_day, checklist, exit_interview_record_id                   |
 | **hr_file_checklist**                     | Lista de chequeo de la historia laboral | employee_id, item, document_id, status                                               |

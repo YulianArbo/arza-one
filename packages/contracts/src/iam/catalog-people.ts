@@ -25,6 +25,7 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['hr.payroll_novelty.close', 'approve', 'Cerrar el periodo de novedades de nómina'],
       ['hr.performance.manage', 'write', 'Gestionar evaluaciones de desempeño'],
       ['hr.training.manage', 'write', 'Gestionar formación'],
+      ['hr.wellbeing.manage', 'write', 'Publicar en la cartelera de bienestar'],
       ['hr.disciplinary.manage', 'write', 'Gestionar procesos disciplinarios'],
       ['hr.disciplinary.review', 'restricted', 'Resolver las impugnaciones disciplinarias'],
       ['hr.offboarding.manage', 'write', 'Gestionar retiros'],

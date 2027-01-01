@@ -21,6 +21,7 @@ export {
   nextBusinessMoment,
   workCalendarBetween,
 } from './application/calendar.js';
+export { announcementStatus } from './domain/announcement-status.js';
 export { isBusinessDay, type WorkCalendar } from './domain/business-days.js';
 export {
   discountCapOn,

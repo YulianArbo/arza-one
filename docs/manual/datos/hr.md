@@ -426,6 +426,20 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 - Formación (código FOR-AAAA-NNNN): capacitación, inducción, reinducción o bienestar, con sus
   convocados; después, asistencia y calificación de 1 a 5 por persona y la lista firmada.
 
+## Bienestar y formación (B53, paso 3)
+
+- **Cartelera** (`hr_board_posts`): interna y con sesión. Clases: actividad, beneficio, aviso y campaña. Sale y se retira sola según sus fechas de Colombia. Terminarla a mano la quita enseguida y ya no se edita. No lleva datos de una persona.
+- **Actividad con «Asistiré»**: es una formación de clase bienestar (`hr_trainings`, código FOR) con `origin = 'board'`, lugar y cupos. La lista es la de siempre, `hr_training_attendance`: cancelar retira la fila (`deleted_at`) y volver a inscribirse la recupera. La asistencia se registra, y la actividad se cancela, con las rutas de formación que ya existían. «Desempeño y formación» y Mi espacio no la muestran.
+- **Entidades** (`hr_training_partners`): un tercero ya registrado, una sola vez. Estados: en conversación y convenio vigente, que exige PDF y fecha final. «Vencido» no se guarda: sale de la fecha.
+- **Cursos** (`hr_course_offers`): se publican y se cierran. «En convenio» se dice solo mientras el convenio esté vigente. Cerrar no cambia lo ya inscrito.
+- **Inscripciones** (`hr_course_enrollments`): solicitada, inscrita, certificado por revisar, terminada, rechazada o cancelada. Una viva por persona y curso. Rechazar y devolver el certificado llevan motivo.
+- **Inscripción en la entidad**: «Ya me inscribí» la deja inscrita sin confirmación y no toma cupo aquí, porque los cupos los lleva la entidad. ARZA ONE no le envía datos de nadie.
+- **Cupos**: se toman por turnos y la base impide pasar del límite. La solicitud lo reserva; el rechazo o la cancelación lo devuelve.
+- **Certificado**: lo abren la persona y Talento humano, y cada enlace queda registrado.
+- **Titular de los datos**: la entrega incluye sus cursos y actividades. La supresión los conserva con la historia laboral.
+
+Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbeing.manage` (Talento humano), para la cartelera. Cursos, inscripciones y entidades usan `hr.training.manage`; el colaborador usa `hr.employee.read`.
+
 ## Proceso disciplinario (información restringida)
 
 Artículo 115 del CST, modificado por el artículo 7 de la Ley 2466 de 2025 (B51, E6.1, decisiones
