@@ -1,7 +1,7 @@
 # Cierre del bloque B53 — Pausas activas, bienestar y formación, y capacitaciones internas
 
 - Fecha: 01/01/2027
-- Estado: los ocho pasos están construidos, en ocho solicitudes en borrador encadenadas. Nada se ha fusionado ni desplegado.
+- Estado: los ocho pasos están construidos, fusionados en `main` el 01/01/2027 (solicitudes 204 a 210 y 212, `c71631e4`). Nada se ha desplegado.
 - **Bloque con datos personales:** los movimientos que alguien evita pueden revelar una condición de salud. Necesita revisión externa de seguridad antes de usarlo con personas reales.
 
 ## Qué cambió
@@ -38,7 +38,8 @@ Las pausas activas están en los pasos 9 a 12 de [M13](../aceptacion/M13-sst.md)
 
 ## Cómo se probó
 
-- **Cada paso** tuvo su verificación completa en GitHub antes de pedir el visto bueno. El detalle está en [B53.md](B53.md).
+- **Cada paso** se verificó en GitHub; el detalle está en [B53.md](B53.md). Las solicitudes 204, 205, 209, 210 y 212 pasaron completas. Las 206, 207 y 208 quedaron en rojo: corrieron el 31/12/2026 después de las 7 p. m. y fallaron solo por el cambio de año (pendiente 7). Esas mismas pruebas pasaron después en la 212, que contiene todo el bloque.
+- **`main`**, ya fusionado, quedó en verde, con los ensayos de despliegue, de servidor y de copias. Su contenido es idéntico al de la 212.
 - **Paso 8, recorrido completo en navegador con la API real y datos ficticios:** el jefe carga con las seis clases de pregunta (con cuatro no aparece «Publicar»); a su gente le llega y a otra área no; una persona responde desde una pantalla de celular, pierde la señal, recarga a mitad, no aprueba, repite y aprueba; el jefe abre el informe, baja el Excel, cierra y baja el PDF; copia la capacitación; Talento Humano la ve. En este recorrido el PDF era simulado; la conversión real se revisó en el paso 7.
 - **Pantallas:** Chromium en claro y oscuro, a 1440 y 390 px, con movimiento reducido y revisión de accesibilidad. También en WebKit, el motor de Safari.
 - **Pruebas con base de datos:** cuestionario, preguntas, informe y capacitaciones, 33 de 33.
@@ -48,13 +49,13 @@ Las pausas activas están en los pasos 9 a 12 de [M13](../aceptacion/M13-sst.md)
 
 **Suyos**
 
-1. Revisar y fusionar las solicitudes en orden, de la 204 a la 210 y después la 212 (la 211 es un mantenimiento automático, ajeno a este bloque). No publique solo una parte: una capacitación sin cuestionario no cumple lo pedido.
+1. Encargar la revisión externa de seguridad del bloque. Hasta entonces, solo datos ficticios.
 2. Crear en gestión documental el formato «Informe de capacitación». Mientras tanto, el informe dice «Por asignar» en código y versión.
 3. Decidir si Compras se separa de Finanzas y a quién reporta el Asistente Administrativo y Contable. Luego, cargar los cargos de Finanzas en el organigrama: a quien quede sin jefe no le llega la capacitación.
 4. Calidad debe confirmar si RE-SST-002 cubre las pausas activas o asignar otro código.
 5. Probar en un celular real.
 6. Decidir si se corrigen los mensajes en inglés de otros formularios. Cuando falta un campo, algunos responden en inglés porque la web no tiene configurado el idioma del validador. En capacitaciones ya quedó corregido.
-7. Decidir el arreglo de las pruebas que fallan en el cambio de año: conocimiento del tercero (`due-diligence.int.test.ts`) y año del pie del sitio público. No son de este bloque.
+7. Decidir el arreglo de las pruebas que fallan en el cambio de año: conocimiento del tercero (`due-diligence.int.test.ts`) y año del pie del sitio público. No son de este bloque y volverán a fallar cada 31 de diciembre, entre las 7 p. m. y la medianoche.
 
 **Con SST o el asesor legal**
 
