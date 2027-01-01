@@ -38,7 +38,7 @@ Las pausas activas están en los pasos 9 a 12 de [M13](../aceptacion/M13-sst.md)
 
 ## Cómo se probó
 
-- **Cada paso** se verificó en GitHub; el detalle está en [B53.md](B53.md). Las solicitudes 204, 205, 209, 210 y 212 pasaron completas. Las 206, 207 y 208 quedaron en rojo: corrieron el 31/12/2026 después de las 7 p. m. y fallaron solo por el cambio de año (pendiente 7). Esas mismas pruebas pasaron después en la 212, que contiene todo el bloque.
+- **Cada paso** se verificó en GitHub; el detalle está en [B53.md](B53.md). Las solicitudes 204, 205, 209, 210 y 212 pasaron completas. Las 206, 207 y 208 quedaron en rojo: corrieron el 31/12/2026 después de las 7 p. m. y fallaron solo por el cambio de año, que no era de este bloque y se corrigió aparte el 01/01/2027. Esas mismas pruebas pasaron después en la 212, que contiene todo el bloque.
 - **`main`**, ya fusionado, quedó en verde, con los ensayos de despliegue, de servidor y de copias. Su contenido es idéntico al de la 212.
 - **Paso 8, recorrido completo en navegador con la API real y datos ficticios:** el jefe carga con las seis clases de pregunta (con cuatro no aparece «Publicar»); a su gente le llega y a otra área no; una persona responde desde una pantalla de celular, pierde la señal, recarga a mitad, no aprueba, repite y aprueba; el jefe abre el informe, baja el Excel, cierra y baja el PDF; copia la capacitación; Talento Humano la ve. En este recorrido el PDF era simulado; la conversión real se revisó en el paso 7.
 - **Pantallas:** Chromium en claro y oscuro, a 1440 y 390 px, con movimiento reducido y revisión de accesibilidad. También en WebKit, el motor de Safari.
@@ -55,7 +55,6 @@ Las pausas activas están en los pasos 9 a 12 de [M13](../aceptacion/M13-sst.md)
 4. Calidad debe confirmar si RE-SST-002 cubre las pausas activas o asignar otro código.
 5. Probar en un celular real.
 6. Decidir si se corrigen los mensajes en inglés de otros formularios. Cuando falta un campo, algunos responden en inglés porque la web no tiene configurado el idioma del validador. En capacitaciones ya quedó corregido.
-7. Decidir el arreglo de las pruebas que fallan en el cambio de año: conocimiento del tercero (`due-diligence.int.test.ts`) y año del pie del sitio público. No son de este bloque y volverán a fallar cada 31 de diciembre, entre las 7 p. m. y la medianoche.
 
 **Con SST o el asesor legal**
 

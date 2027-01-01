@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { CompanyLine, ContactDetails, SocialLinks, whatsappHref } from './site-profile';
@@ -24,6 +24,8 @@ const PROFILE = {
   },
 };
 
+afterEach(() => vi.useRealTimers());
+
 function serve(): void {
   mockApi({ 'GET /v1/public/profile': () => json(PROFILE) });
 }
@@ -34,6 +36,13 @@ it('el pie muestra NIT y teléfono, y omite lo que no está registrado', async (
   expect(await screen.findByText(/NIT 900000000-1/u)).toHaveTextContent(
     'Empresa Ficticia S.A.S. · NIT 900000000-1 · +57 601 000 0000',
   );
+});
+
+it('el 31 de diciembre de noche el pie conserva el año de Colombia', () => {
+  vi.useFakeTimers({ now: new Date('2027-01-01T04:59:00Z'), toFake: ['Date'] });
+  serve();
+  renderWithApi(<CompanyLine />);
+  expect(screen.getByText(/^© 2026 /u)).toBeInTheDocument();
 });
 
 it('solo enlaza las redes registradas, WhatsApp incluido', async () => {
