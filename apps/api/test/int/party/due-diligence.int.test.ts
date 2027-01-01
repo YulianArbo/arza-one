@@ -1,6 +1,7 @@
 import { dueDiligenceListResponseSchema } from '@arza/contracts';
 import { describe, expect, it } from 'vitest';
 
+import { bogotaToday } from '../../../src/modules/core/index.js';
 import { errorCode } from '../iam/support/iam-fixtures.js';
 import type { Person } from '../iam/support/access-scenario.js';
 import { PartyScenario } from './support/party-scenario.js';
@@ -29,7 +30,7 @@ describe('conocimiento del tercero', () => {
     expect(errorCode(await act(sales, partyId, id, 'approve'))).toBe('PERMISSION_DENIED');
     expect((await act(director, partyId, id, 'approve')).status).toBe(204);
     const { due_diligence: state } = await scenario.detail(sales, partyId);
-    const year = Number(new Date().toISOString().slice(0, 4)) + 1;
+    const year = Number(bogotaToday(new Date()).slice(0, 4)) + 1;
     expect(state.state).toBe('approved');
     expect(state.next_review_on?.startsWith(String(year))).toBe(true);
     const list = await scenario.get(`/v1/parties/${partyId}/due-diligence`, sales.session);

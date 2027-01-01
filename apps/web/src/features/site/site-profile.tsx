@@ -60,6 +60,12 @@ export function SocialLinks(): JSX.Element | null {
   );
 }
 
+/** El año de Colombia: el servidor usa otra zona horaria y los dos deben mostrar el mismo. */
+function bogotaYear(): string {
+  const format = { timeZone: 'America/Bogota', year: 'numeric' } as const;
+  return new Intl.DateTimeFormat('es-CO', format).format(new Date());
+}
+
 /** Línea de identificación del pie: solo con los datos registrados. */
 export function CompanyLine(): JSX.Element {
   const profile = usePublicProfile();
@@ -72,7 +78,7 @@ export function CompanyLine(): JSX.Element {
   ].filter((part): part is string => part !== null);
   return (
     <p>
-      © {new Date().getFullYear()} {parts.join(' · ')}
+      © {bogotaYear()} {parts.join(' · ')}
     </p>
   );
 }

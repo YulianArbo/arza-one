@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**Cambio de año, 01/01/2027 (Claude Code).** Rama `fix/year-rollover`. Para quien continúe: en código y en pruebas, el año y la fecha de hoy salen de la hora de Colombia (`bogotaToday`), nunca de `getFullYear()` ni de `toISOString()`. En lo que se dibuja en el servidor, una fecha con la zona del equipo causa el error 418 de React.
+
 **B53, paso 8: pantallas del cuestionario y del informe, y cierre, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-web`, sale de `feat/b53-cuestionario-api`. Con esto termina el bloque: los ocho pasos están fusionados en `main` (solicitudes 204 a 210 y 212, `c71631e4`), sin desplegar. Para quien continúe:
 
 1. No despliegue sin autorización: falta la revisión externa de seguridad y las decisiones de `docs/bloques/B53-cierre.md`. Las ramas de los ocho pasos no se han borrado.
