@@ -17,6 +17,14 @@ const FILE_RULES = {
     type: /^(application\/pdf|image\/)/u,
     message: 'El certificado debe ser un PDF o una imagen.',
   },
+  evidence: {
+    type: /^(application\/pdf|image\/)/u,
+    message: 'El soporte debe ser un PDF o una imagen.',
+  },
+  material: {
+    type: /^(application\/(pdf|vnd\.openxmlformats)|image\/)/u,
+    message: 'El material debe ser un PDF, una imagen, un Word o un Excel.',
+  },
 } as const;
 
 /** Un archivo que subió la persona, ya revisado y del tipo que pide el registro. */

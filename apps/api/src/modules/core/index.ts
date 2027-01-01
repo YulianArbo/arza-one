@@ -7,10 +7,13 @@ export { nextBusinessCode, nextPlainCode, raisePlainSequence } from './applicati
 export {
   activePositions,
   activeProcesses,
+  orgChart,
   orgUnitsById,
   positionsById,
   processesOfPosition,
   processOwnerPositionId,
+  type ChartPosition,
+  type ChartUnit,
   type OrgUnitRecord,
   type PositionSummary,
 } from './application/org-directory.js';
@@ -21,6 +24,7 @@ export {
   nextBusinessMoment,
   workCalendarBetween,
 } from './application/calendar.js';
+export { descendantsOf } from './domain/hierarchy.js';
 export { announcementStatus } from './domain/announcement-status.js';
 export { isBusinessDay, type WorkCalendar } from './domain/business-days.js';
 export {

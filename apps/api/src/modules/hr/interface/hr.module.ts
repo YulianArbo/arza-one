@@ -60,6 +60,11 @@ import { TrainingPartners } from '../application/training-partners.js';
 import { MyWellbeing } from '../application/my-wellbeing.js';
 import { MyCourses } from '../application/my-courses.js';
 import { WellbeingLinks } from '../application/wellbeing-links.js';
+import { InternalTrainingActions } from '../application/internal-training-actions.js';
+import { InternalTrainingFollowUp } from '../application/internal-training-follow-up.js';
+import { InternalTrainingMaterials } from '../application/internal-training-materials.js';
+import { InternalTrainings } from '../application/internal-trainings.js';
+import { MyInternalTrainings } from '../application/my-internal-trainings.js';
 import { AbsencesController } from './absences.controller.js';
 import { CandidateStageController } from './candidate-stage.controller.js';
 import { DevelopmentController } from './development.controller.js';
@@ -100,6 +105,9 @@ import { VacanciesController } from './vacancies.controller.js';
 import { BoardPostsController } from './board-posts.controller.js';
 import { CoursesController } from './courses.controller.js';
 import { MyWellbeingController } from './my-wellbeing.controller.js';
+import { InternalTrainingActionsController } from './internal-training-actions.controller.js';
+import { InternalTrainingsController } from './internal-trainings.controller.js';
+import { MyInternalTrainingsController } from './my-internal-trainings.controller.js';
 
 @Module({
   imports: [IamModule, DocModule],
@@ -128,6 +136,9 @@ import { MyWellbeingController } from './my-wellbeing.controller.js';
     BoardPostsController,
     CoursesController,
     MyWellbeingController,
+    InternalTrainingsController,
+    InternalTrainingActionsController,
+    MyInternalTrainingsController,
     DisciplineController,
     DisciplineFaultsController,
     WorkRulesController,
@@ -189,6 +200,11 @@ import { MyWellbeingController } from './my-wellbeing.controller.js';
     MyWellbeing,
     MyCourses,
     WellbeingLinks,
+    InternalTrainings,
+    InternalTrainingActions,
+    InternalTrainingMaterials,
+    InternalTrainingFollowUp,
+    MyInternalTrainings,
     DisciplinaryCases,
     DisciplinaryFaults,
     WorkRules,

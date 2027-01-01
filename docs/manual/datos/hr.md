@@ -440,6 +440,21 @@ autorizadas, y la novedad llega a nómina. La plataforma no calcula valores en p
 
 Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbeing.manage` (Talento humano), para la cartelera. Cursos, inscripciones y entidades usan `hr.training.manage`; el colaborador usa `hr.employee.read`.
 
+## Capacitaciones internas (B53, paso 5)
+
+- **Es la misma formación** (`hr_trainings`, código FOR) con `origin = 'internal'`. El código se asigna con el borrador: uno descartado deja un número sin publicar.
+- **Quién carga:** un jefe, a su línea; quien tenga `hr.training.company`, también a toda la compañía. El alcance sale del cargo principal de quien carga y baja todos los niveles del organigrama, también por cargos vacantes o inactivos. Se calcula en cada consulta y en cada escritura.
+- **Alcance:** equipo directo, todo el equipo, un área con las que tiene dentro, personas escogidas o toda la compañía. Quien la carga no se cuenta.
+- **A su ritmo**, con plazo: quién la recibe se calcula en vivo y la fila de la persona nace cuando abre el primer material. **Con fecha y hora:** los convocados quedan fijos al publicar y la asistencia exige soporte, desde el día de la sesión.
+- **Etapas:** borrador (solo lo ve quien lo carga), publicada y cerrada; cancelar lleva motivo. Publicar exige material y cinco preguntas. Cerrar fija la lista de personas.
+- **Vencida** se muestra, pero no bloquea hasta que la cierren.
+- **Material** (`hr_training_materials`): PDF, imagen, Word, Excel o un enlace https. Lo abren quien la recibe, quien la cargó y Talento humano, con enlaces de cinco minutos.
+- **Cuestionario** (`hr_training_questions`, `hr_training_attempts`): las tablas existen; se usan desde el paso 7 del B53.
+- **Notas:** las ven la persona, quien cargó la capacitación y Talento humano. No generan sanciones, desempeño ni novedades.
+- **Titular de los datos:** la entrega incluye sus capacitaciones con su nota. La supresión las conserva con la historia laboral.
+
+Migración `20270104000000_hr_internal_trainings`. Permiso nuevo: `hr.training.company` (Calidad, SST, Talento humano y Dirección). El jefe y el colaborador usan `hr.employee.read`; el equipo lo define el organigrama.
+
 ## Proceso disciplinario (información restringida)
 
 Artículo 115 del CST, modificado por el artículo 7 de la Ley 2466 de 2025 (B51, E6.1, decisiones

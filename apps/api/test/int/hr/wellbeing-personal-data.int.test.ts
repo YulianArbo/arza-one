@@ -3,6 +3,7 @@ import { expect, it } from 'vitest';
 
 import { RequestScenario, REQUESTS } from '../privacy/support/request-scenario.js';
 import { staffFixture } from './support/people-fixture.js';
+import { publishedTraining, openMaterial } from './support/internal-training-fixture.js';
 import { courseFor, enroll, idOf, ME, publishedActivity } from './support/wellbeing-fixture.js';
 
 // Un colaborador pide sus datos (B42, B53): la entrega trae sus cursos y sus actividades.
@@ -16,6 +17,8 @@ it('la entrega resume los cursos y las actividades de la persona', async () => {
   await scenario
     .post(`${ME}/activities/${activityId}/actions/join`, staff.worker.session)
     .expect(204);
+  const training = await publishedTraining(scenario, staff.boss);
+  await openMaterial(scenario, staff.worker, training).expect(200);
   const dpo = await scenario.officer();
   const partyId = await scenario.holder();
   await scenario.inTenant((tx) =>
@@ -34,5 +37,6 @@ it('la entrega resume los cursos y las actividades de la persona', async () => {
   expect(record?.fields).toEqual([
     { label: 'Cursos', value: 'Curso de prueba: Solicitada' },
     { label: 'Actividades', value: 'Caminata de prueba' },
+    { label: 'Capacitaciones internas', value: 'Capacitación de prueba' },
   ]);
 });

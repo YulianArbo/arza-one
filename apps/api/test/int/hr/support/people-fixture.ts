@@ -85,7 +85,7 @@ async function signedContract(tx: Tx, tenantId: string, employeeId: string, day:
 }
 
 /** Colaborador activo con contrato firmado, ligado a la cuenta y con el cargo dado. */
-async function activeEmployee(
+export async function activeEmployee(
   tx: Tx,
   link: { readonly tenantId: string; readonly userId: string; readonly positionId: string },
   hireDate: string,
