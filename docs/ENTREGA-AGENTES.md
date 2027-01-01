@@ -1,15 +1,15 @@
 # Entrega entre agentes — ARZA ONE
 
-**B53, paso 8: pantallas del cuestionario y del informe, y cierre, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-web`, sale de `feat/b53-cuestionario-api`. Con esto termina el bloque; no fusione ni despliegue sin autorización. Para quien continúe:
+**B53, paso 8: pantallas del cuestionario y del informe, y cierre, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-web`, sale de `feat/b53-cuestionario-api`. Con esto termina el bloque: los ocho pasos están fusionados en `main` (solicitudes 204 a 210 y 212, `c71631e4`), sin desplegar. Para quien continúe:
 
-1. Las solicitudes se fusionan en orden, del paso 1 al 8. Cada una sale de la anterior.
+1. No despliegue sin autorización: falta la revisión externa de seguridad y las decisiones de `docs/bloques/B53-cierre.md`. Las ramas de los ocho pasos no se han borrado.
 2. `question-draft.ts` traduce entre el formulario y el contrato. Una clase nueva de pregunta se agrega ahí, en `question-rows.tsx` y en `answer-field.tsx`.
 3. `attempt-answers.ts` guarda de a una petición y conserva lo pendiente en `sessionStorage`. Un guardado puede volver con `result`: el tiempo se acabó y la pantalla pasa al resultado.
 4. El reloj parte de `seconds_left`, no de `expires_at`.
 5. Las rutas que no piden versión se llaman con `version: undefined` explícito (`api-client.ts`).
 6. Datos de prueba: `training-fixtures.ts` y `quiz-fixtures.ts`.
 
-**B53, paso 7: API del cuestionario y del informe, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-api`, sale de `feat/b53-capacitaciones-web`. No empiece el paso 8 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 7: API del cuestionario y del informe, 01/01/2027 (Claude Code).** Rama `feat/b53-cuestionario-api`, sale de `feat/b53-capacitaciones-web`. Para quien continúe:
 
 1. La nota sale solo de `gradeQuiz` (`hr/domain/quiz-grading.ts`). `shownQuestions` es lo único que puede viajar de un intento abierto: no agregue ahí nada de la respuesta.
 2. Guardar y enviar responden siempre el intento completo. Si el tiempo se acabó, llega con `result` y sin preguntas: la pantalla debe pasar al resultado, no mostrar un error.
@@ -21,7 +21,7 @@
 8. El PDF lo genera `hr.training-work` cada 30 segundos; la pantalla lee `pdf: 'none' | 'pending' | 'ready'`.
 9. En las pruebas, `training-quiz-fixture.ts` carga y responde por la API; `internal-training-fixture.ts` sigue poniendo preguntas directo en la base cuando no importan, para no alargar el recorrido.
 
-**B53, paso 6: pantallas y avisos de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-web`, sale de `feat/b53-capacitaciones-api`. No empiece el paso 7 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 6: pantallas y avisos de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-web`, sale de `feat/b53-capacitaciones-api`. Para quien continúe:
 
 1. Las pantallas están en `apps/web/src/features/internal-trainings/`: `training-*` son de quien carga, `my-*` de quien recibe y `trainings-admin.tsx` de Talento Humano. Lo compartido va en `training-parts.tsx`.
 2. `trainingsOpen()` (`training-access.ts`) esconde todos los accesos. En el paso 8 se quita junto con sus condiciones y las pruebas que revisan que estén ocultos.
@@ -29,7 +29,7 @@
 4. El formulario de editar reenvía las reglas del cuestionario sin mostrarlas; el paso 8 las hace editables.
 5. El bloque «Cuestionario» de `training-detail.tsx` y «Qué sigue» de `my-training-detail.tsx` son el lugar de las pantallas del paso 8.
 
-**B53, paso 5: datos y API de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-api`, sale de `feat/b53-bienestar-web`. No empiece el paso 6 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 5: datos y API de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-api`, sale de `feat/b53-bienestar-web`. Para quien continúe:
 
 1. Quién recibe cada capacitación sale de `hr/domain/training-audience.ts` (reglas puras) y `hr/application/training-audience.ts` (organigrama y permisos). No calcule alcances en otra parte ni confíe en los que mande la petición.
 2. `participantsOf` (`internal-training-support.ts`) decide si la lista es en vivo o fija. Úselo para cualquier cifra, también en el informe.
@@ -37,7 +37,7 @@
 4. En las pruebas, `internal-training-fixture.ts` publica poniendo las preguntas directo en la base. Con el paso 7, cámbielo por la API.
 5. En Prisma, `{ not: true }` no encuentra filas nulas: por eso `fixParticipants` pregunta por nulo o falso.
 
-**B53, paso 4: pantallas de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-web`, sale de `feat/b53-bienestar-api`. No empiece el paso 5 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 4: pantallas de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-web`, sale de `feat/b53-bienestar-api`. Para quien continúe:
 
 1. Las pantallas están en `apps/web/src/features/wellbeing/`: `my-*` son del colaborador y `admin-*` de Talento Humano. Lo compartido va en `wellbeing-parts.tsx`.
 2. `TrainingActions` (`hr/hr-admin-development.tsx`) registra la asistencia y cancela tanto una formación como una actividad de la cartelera.
@@ -47,7 +47,7 @@
 6. Los submódulos de Talento y SST pasaron a `submodule-talent.ts`, y `sub`/`companySub` a `submodule-entry.ts`, por el límite de 300 líneas.
 7. **Pendiente ajeno a B53:** dos fallas por el cambio de año, vistas el 31/12/2026 después de las 7 p. m. (ya 01/01/2027 en UTC). `due-diligence.int.test.ts` compara el año en UTC con una fecha de Bogotá, y el año del pie del sitio público (`site-profile.tsx`) se calcula en el servidor y en el navegador, que pueden no coincidir. Falta la decisión del propietario.
 
-**B53, paso 3: API de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-api`, sale de `feat/b53-pausas-activas-web`. No empiece el paso 4 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 3: API de bienestar y formación, 31/12/2026 (Claude Code).** Rama `feat/b53-bienestar-api`, sale de `feat/b53-pausas-activas-web`. Para quien continúe:
 
 1. Los cupos se cambian solo después de `lockSeats` (`hr/application/wellbeing-support.ts`). La restricción de la base es el respaldo, no el mensaje para la persona.
 2. La actividad de la cartelera es una fila de `hr_trainings` con `origin = 'board'`. `GET /v1/hr/trainings` y `/v1/hr/me/trainings` filtran `origin = 'hr'`: en el paso 5, un origen nuevo debe ampliar `hr_trainings_origin_check` y no aparecer ahí.
@@ -57,7 +57,7 @@
 6. El aviso de novedad de curso va en el paso 4.
 7. En las pruebas, adelantar días vence las sesiones: use `afterDays` (`test/int/hr/support/wellbeing-fixture.ts`).
 
-**B53, paso 2: pantallas de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-web`, sale de `feat/b53-pausas-activas-api`. No empiece el paso 3 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 2: pantallas de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-web`, sale de `feat/b53-pausas-activas-api`. Para quien continúe:
 
 1. Todo lo de la web está en `features/breaks/`: `my-breaks*` es del colaborador, `sst-breaks*` de SST y `break-fixtures.ts` tiene los datos ficticios de las pruebas.
 2. El reloj no cuenta: resta la hora de inicio del servidor (`break-time.ts`). Recargar la página no lo reinicia.
@@ -68,7 +68,7 @@
 7. El worker usa `apps/api/dist`: reconstruya la API antes de probar `job-router.test.ts`.
 8. `storeGeneratedFile` (`doc`) guarda un archivo generado y sirve para el Excel del informe del paso 7.
 
-**B53, paso 1: API de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-api`, en borrador. No empiece el paso 2 sin el visto bueno del propietario. Para quien continúe:
+**B53, paso 1: API de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-api`. Para quien continúe:
 
 1. SST no lee tablas `hr_`: pide todo a `hr/application/sst-break-links.ts`. De una ausencia solo llega el día.
 2. El cálculo está en `sst/domain/break-compliance.ts` y no toca la base. El reporte del paso 2 debe salir de ahí para que las cifras coincidan.
