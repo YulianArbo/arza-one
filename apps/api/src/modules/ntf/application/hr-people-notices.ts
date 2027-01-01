@@ -146,6 +146,25 @@ const onCourseDecided: Handler = (_tx, event) => {
   );
 };
 
+const trainingSchema = recipientsSchema.extend({
+  due_on: z.iso.date().nullable(),
+  scheduled_on: z.iso.date(),
+  start_time: z.string().nullable(),
+});
+
+/** Una capacitación que le llega o que le falta terminar (B53), sin decir cuál. */
+function trainingHandler(kind: 'hr_training_assigned' | 'hr_training_reminder'): Handler {
+  return (_tx, event) => {
+    const { recipients, ...when } = trainingSchema.parse(event.payload);
+    const cuando =
+      when.due_on === null
+        ? `con sesión el ${shownDate(when.scheduled_on)} a las ${when.start_time ?? ''}`
+        : `con plazo hasta el ${shownDate(when.due_on)}`;
+    const link = '/app/perfil/mis-capacitaciones';
+    return Promise.resolve(toEach(recipients, event.actorId, { kind, values: { cuando }, link }));
+  };
+}
+
 export const HR_PEOPLE_HANDLERS: Readonly<Record<string, Handler>> = {
   'hr.leave.requested': newsHandler('hr_leave_update', LEAVE_NEWS),
   'hr.leave.decided': newsHandler('hr_leave_update', LEAVE_NEWS),
@@ -156,4 +175,6 @@ export const HR_PEOPLE_HANDLERS: Readonly<Record<string, Handler>> = {
   'hr.disciplinary.updated': onDisciplinaryUpdate,
   'hr.offboarding.started': onOffboardingStarted,
   'hr.course.decided': onCourseDecided,
+  'hr.training.assigned': trainingHandler('hr_training_assigned'),
+  'hr.training.reminded': trainingHandler('hr_training_reminder'),
 };

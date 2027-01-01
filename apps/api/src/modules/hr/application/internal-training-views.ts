@@ -8,7 +8,7 @@ import {
 } from '@arza/contracts';
 
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { toCalendarDate } from '../../core/index.js';
+import { bogotaToday, toCalendarDate } from '../../core/index.js';
 import { attachedFiles } from '../../doc/index.js';
 import { progressOf } from '../domain/training-progress.js';
 import { employeeRefsById, refOf, userRefs } from './hr-support.js';
@@ -77,6 +77,7 @@ function managedView(
     questions: row._count.questions,
     has_evidence: row.evidenceFileId !== null,
     cancel_reason: row.cancelReason,
+    last_reminded_on: row.lastReminderAt === null ? null : bogotaToday(row.lastReminderAt),
     figures: figuresOf(participantsOf(org, row)),
     version: row.version,
   };

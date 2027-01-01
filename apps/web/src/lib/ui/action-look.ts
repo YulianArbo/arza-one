@@ -73,6 +73,7 @@ const VERBS: readonly Entry[] = [
   ['agendar programar citar planear', CalendarPlus, 'draw'],
   ['enviar enviarme radicar reenviar entregar', Send, 'fly'],
   ['publicar', Megaphone, 'wag'],
+  ['recordar', Bell, 'wag'],
   ['subir cargar adjuntar reemplazar elegir importar escoger', Upload, 'up'],
   ['aprobar aceptar', Check, 'draw', 'approve'],
   [

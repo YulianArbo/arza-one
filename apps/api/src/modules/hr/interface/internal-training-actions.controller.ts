@@ -143,6 +143,24 @@ export class InternalTrainingActionsController {
     });
   }
 
+  @Post(':id/actions/remind')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePermission('hr.employee.read')
+  @ApiHeader(IF_MATCH)
+  @ApiOperation({ summary: 'Recordar a quienes faltan; una vez al día' })
+  async remind(
+    @CurrentPrincipal() principal: Principal,
+    @CurrentAbility() ability: AppAbility,
+    @Meta() meta: RequestMeta,
+    @Param('id', UUID) id: string,
+    @Headers('if-match') version: string | undefined,
+  ): Promise<void> {
+    await this.actions.remind({ principal, ability }, meta, {
+      id,
+      version: versionFromIfMatch(version),
+    });
+  }
+
   @Post(':id/actions/attendance')
   @HttpCode(HttpStatus.NO_CONTENT)
   @RequirePermission('hr.employee.read')

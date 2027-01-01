@@ -42,7 +42,9 @@ Los demás tipos están en `packages/contracts/src/ntf/notifications.ts`. De las
 `sst_break_reminder` (`sst.break.reminder`, a quien le falta la pausa, solo en la campanita) y
 `sst_break_routine` (`sst.break.assigned`, a quien SST le asignó una rutina). Los dos se pueden apagar
 en la plataforma, igual que `hr_course_update` (`hr.course.decided`, a quien se inscribió en un curso
-cuando Talento humano confirma, rechaza, aprueba o devuelve): la preferencia se guarda con el canal `in_app` y el aviso nace retirado.
+cuando Talento humano confirma, rechaza, aprueba o devuelve), `hr_training_assigned`
+(`hr.training.assigned`, a quien recibe una capacitación interna) y `hr_training_reminder`
+(`hr.training.reminded`, a quien no la ha aprobado cuando quien la cargó les recuerda): la preferencia se guarda con el canal `in_app` y el aviso nace retirado.
 
 Un evento que nadie consume se marca publicado sin avisos.
 

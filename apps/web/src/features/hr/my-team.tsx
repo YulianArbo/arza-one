@@ -21,6 +21,7 @@ import type { JSX } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
+import { LoadTrainingsLink } from '../internal-trainings/training-links';
 import {
   HrBlock,
   HrRows,
@@ -223,6 +224,7 @@ export function MyTeam(): JSX.Element {
       <PageHeader
         title="Mi equipo"
         description="Lo que le corresponde decidir como jefe inmediato."
+        action={<LoadTrainingsLink />}
       />
       <TeamLeaves />
       <TeamOvertime />

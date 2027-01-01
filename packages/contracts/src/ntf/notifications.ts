@@ -111,6 +111,14 @@ export const NOTIFICATION_KINDS = {
     label: 'Novedad de un curso en el que se inscribió',
     variables: ['nombre', 'novedad'],
   },
+  hr_training_assigned: {
+    label: 'Le llegó una capacitación',
+    variables: ['nombre', 'cuando'],
+  },
+  hr_training_reminder: {
+    label: 'Recordatorio de una capacitación sin terminar',
+    variables: ['nombre', 'cuando'],
+  },
   // Seguridad y salud en el trabajo (B37).
   sst_report_received: {
     label: 'Llegó un reporte de seguridad y salud',
@@ -202,6 +210,8 @@ export const IN_APP_OPTIONAL_KINDS: readonly NotificationKind[] = [
   'sst_break_reminder',
   'sst_break_routine',
   'hr_course_update',
+  'hr_training_assigned',
+  'hr_training_reminder',
 ];
 
 /** Avisos que nunca van por correo: solo sirven en el momento (B53). */

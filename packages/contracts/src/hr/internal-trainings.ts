@@ -143,13 +143,22 @@ export const saveInternalTrainingSchema = z
     ...scheduleFields,
     quiz: quizRulesSchema.default(DEFAULT_QUIZ_RULES),
   })
-  .refine((input) => (input.audience === 'area') === (input.area_id !== null), {
-    path: ['area_id'],
-    message: 'Escoja el área solo si la capacitación va a una.',
-  })
-  .refine((input) => (input.audience === 'people') === input.employee_ids.length > 0, {
-    path: ['employee_ids'],
-    message: 'Escoja las personas solo si la capacitación va a personas escogidas.',
+  .superRefine((input, context) => {
+    const add = (path: string, message: string): void => {
+      context.addIssue({ code: 'custom', path: [path], message });
+    };
+    const hasArea = input.area_id !== null;
+    const hasPeople = input.employee_ids.length > 0;
+    if (input.audience === 'area' && !hasArea) add('area_id', 'Escoja el área.');
+    if (input.audience !== 'area' && hasArea) {
+      add('area_id', 'El área solo va si la capacitación es para un área.');
+    }
+    if (input.audience === 'people' && !hasPeople) {
+      add('employee_ids', 'Escoja al menos una persona.');
+    }
+    if (input.audience !== 'people' && hasPeople) {
+      add('employee_ids', 'Las personas solo van si la capacitación es para personas escogidas.');
+    }
   })
   .superRefine((input, context) => {
     const problem = scheduleProblem(input);
@@ -169,7 +178,9 @@ export const addTrainingMaterialSchema = z
   });
 
 export const recordSessionAttendanceSchema = z.strictObject({
-  evidence_file_id: idSchema.describe('Lista firmada, acta o foto: PDF o imagen'),
+  evidence_file_id: z
+    .uuid('Adjunte el soporte de la sesión.')
+    .describe('Lista firmada, acta o foto: PDF o imagen'),
   attendance: z
     .array(z.strictObject({ employee_id: idSchema, attended: z.boolean() }))
     .min(1)
@@ -234,6 +245,7 @@ export const internalTrainingSchema = z.object({
   questions: countSchema,
   has_evidence: z.boolean(),
   cancel_reason: z.string().nullable(),
+  last_reminded_on: dateSchema.nullable().describe('Último día en que se recordó; una vez al día'),
   figures: z.object({
     people: countSchema,
     approved: countSchema,

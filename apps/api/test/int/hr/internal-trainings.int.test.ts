@@ -103,6 +103,48 @@ it('el material es un archivo propio y revisado, o un enlace https', async () =>
   await addLink(s, staff.boss, id, 2).expect(409);
 });
 
+/** Personas avisadas por cada evento de una capacitación, en su orden. */
+async function notified(trainingId: string): Promise<(readonly [string, unknown])[]> {
+  const events = await s.inTenant((tx) =>
+    tx.outboxEvent.findMany({
+      where: { eventType: { startsWith: 'hr.training.' } },
+      orderBy: [{ occurredAt: 'asc' }, { id: 'asc' }],
+    }),
+  );
+  return events
+    .map(({ eventType, payload }) => ({ eventType, ...(payload as Record<string, unknown>) }))
+    .filter((event) => 'training_id' in event && event.training_id === trainingId)
+    .map((event) => [event.eventType, 'recipients' in event ? event.recipients : []] as const);
+}
+
+it('al publicar avisa; recordar llega solo a quien falta y una vez al día', async () => {
+  const chosen = { audience: 'people', employee_ids: [staff.workerEmployeeId] };
+  const training = await publishedTraining(s, staff.boss, trainingBody(s, chosen));
+  expect(await notified(training.id)).toEqual([['hr.training.assigned', [staff.worker.id]]]);
+
+  // Al ampliar el alcance solo se avisa a quien le llega por primera vez.
+  const path = `${TRAININGS}/${training.id}`;
+  await s.patch(path, staff.boss.session, trainingBody(s), 3).expect(204);
+  expect((await notified(training.id))[1]).toEqual(['hr.training.assigned', [staff.peer.id]]);
+
+  await approve(s, training.id, staff.peerEmployeeId);
+  await action(staff.hr, training.id, 'remind', 4).expect(404);
+  await action(staff.peer, training.id, 'remind', 4).expect(404);
+  await action(staff.boss, training.id, 'remind', 4).expect(204);
+  expect((await notified(training.id))[2]).toEqual(['hr.training.reminded', [staff.worker.id]]);
+  expect((await detailOf(s, staff.boss, training.id)).last_reminded_on).toBe(day(s));
+  await action(staff.boss, training.id, 'remind', 5).expect(409);
+
+  const yesterday = new Date(s.clock.now().getTime() - 24 * 60 * 60 * 1000);
+  await s.inTenant((tx) =>
+    tx.hrTraining.update({ where: { id: training.id }, data: { lastReminderAt: yesterday } }),
+  );
+  await approve(s, training.id, staff.workerEmployeeId);
+  await action(staff.boss, training.id, 'remind', 5).expect(409);
+  const draft = await readyDraft(s, staff.boss);
+  await action(staff.boss, draft.id, 'remind', 2).expect(409);
+});
+
 it('abrir todo el material activa el cuestionario y deja a la persona en curso', async () => {
   const file = { file_id: await availableFile(s, staff.boss) };
   const training = await publishedTraining(s, staff.boss, trainingBody(s), file);

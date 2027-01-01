@@ -16,6 +16,7 @@ import {
   type HrActor,
   type HrViewer,
 } from './hr-support.js';
+import { notifyTraining } from './internal-training-notices.js';
 import { fixParticipants } from './internal-training-participants.js';
 import {
   assertEditable,
@@ -70,6 +71,16 @@ function assertSession(row: InternalRow, input: RecordSessionAttendance, today: 
   }
 }
 
+/** Cuándo se hace, para el aviso. */
+function whenOf(row: InternalRow, today: string) {
+  return {
+    id: row.id,
+    due_on: row.dueOn === null ? null : toCalendarDate(row.dueOn),
+    scheduled_on: row.modality === 'scheduled' ? toCalendarDate(row.scheduledOn) : today,
+    start_time: row.startTime,
+  };
+}
+
 @Injectable()
 export class InternalTrainingActions {
   constructor(
@@ -100,7 +111,34 @@ export class InternalTrainingActions {
         ...(row.modality === 'self_paced' ? { scheduledOn: fromCalendarDate(today) } : {}),
       });
       if (row.modality === 'scheduled') await fixParticipants(tx, row, people, actor.at);
+      await notifyTraining(tx, actor, org, {
+        event: 'assigned',
+        when: whenOf(row, today),
+        employeeIds: people,
+      });
       await this.audit({ tx }, actor, row, 'publish', { people: people.length });
+    });
+  }
+
+  /** Avisa a quienes no han terminado; una vez al día, con la fecha de Colombia. */
+  async remind(viewer: HrViewer, meta: RequestMeta, target: VersionedTarget): Promise<void> {
+    const actor = this.actor(viewer, meta);
+    await asLoader(this.database, viewer, async ({ tx, org, loader }) => {
+      const row = await requireManaged(tx, loader, target);
+      assertOpen(row);
+      const today = bogotaToday(actor.at);
+      if (row.lastReminderAt !== null && bogotaToday(row.lastReminderAt) === today) {
+        throw hrConflict('Hoy ya les recordó. Puede hacerlo otra vez mañana.');
+      }
+      const missing = participantsOf(org, row).filter(({ approvedAt }) => approvedAt === null);
+      if (missing.length === 0) throw hrConflict('Ya terminaron todas las personas.');
+      await saveRow(tx, row, { lastReminderAt: actor.at });
+      await notifyTraining(tx, actor, org, {
+        event: 'reminded',
+        when: whenOf(row, today),
+        employeeIds: missing.map(({ employeeId }) => employeeId),
+      });
+      await this.audit({ tx }, actor, row, 'remind', { people: missing.length });
     });
   }
 
@@ -178,7 +216,7 @@ export class InternalTrainingActions {
     { tx }: Pick<LoaderContext, 'tx'>,
     actor: HrActor,
     row: InternalRow,
-    action: 'publish' | 'attendance' | 'close' | 'cancel',
+    action: 'publish' | 'remind' | 'attendance' | 'close' | 'cancel',
     changes: Prisma.InputJsonObject,
   ): Promise<void> {
     await auditHr(tx, actor, {

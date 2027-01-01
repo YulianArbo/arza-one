@@ -135,6 +135,16 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: '{{novedad}}. Consulte el detalle en ARZA ONE › Mi perfil › Bienestar y formación, pestaña «Lo mío».',
     urgent: false,
   },
+  hr_training_assigned: {
+    subject: 'Tiene una capacitación nueva',
+    body: 'Tiene una capacitación nueva, {{cuando}}. Ábrala en ARZA ONE › Mi perfil › Mis capacitaciones.',
+    urgent: false,
+  },
+  hr_training_reminder: {
+    subject: 'Tiene una capacitación sin terminar',
+    body: 'Le recordamos una capacitación que aún no termina, {{cuando}}. Ábrala en ARZA ONE › Mi perfil › Mis capacitaciones.',
+    urgent: false,
+  },
   // Seguridad y salud en el trabajo (B37). Sin datos de salud: el detalle está en la plataforma.
   sst_report_received: {
     subject: 'Nuevo reporte de SST: {{reporte}}',
