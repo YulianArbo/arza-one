@@ -3,9 +3,14 @@
 import { ToastProvider } from '@arza/ui';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createContext, use, useState, type JSX, type ReactNode } from 'react';
+import { z } from 'zod';
 
+import { validationMessage } from '../messages/validation-messages';
 import { createApiClient, type ApiClient } from './api-client';
 import { ApiError } from './api-error';
+
+// Mensajes de validación en español para todos los formularios: este proveedor los envuelve a todos.
+z.config({ localeError: validationMessage });
 
 const ApiClientContext = createContext<ApiClient | null>(null);
 

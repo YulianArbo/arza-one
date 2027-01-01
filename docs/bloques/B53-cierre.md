@@ -54,7 +54,6 @@ Las pausas activas están en los pasos 9 a 12 de [M13](../aceptacion/M13-sst.md)
 3. Decidir si Compras se separa de Finanzas y a quién reporta el Asistente Administrativo y Contable. Luego, cargar los cargos de Finanzas en el organigrama: a quien quede sin jefe no le llega la capacitación.
 4. Calidad debe confirmar si RE-SST-002 cubre las pausas activas o asignar otro código.
 5. Probar en un celular real.
-6. Decidir si se corrigen los mensajes en inglés de otros formularios. Cuando falta un campo, algunos responden en inglés porque la web no tiene configurado el idioma del validador. En capacitaciones ya quedó corregido.
 
 **Con SST o el asesor legal**
 
