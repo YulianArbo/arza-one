@@ -19,6 +19,19 @@ async function run(eventType: string, payload: object) {
   return handler(tx, event(eventType, payload), new Date());
 }
 
+it('la novedad de un curso le llega a la persona, sin el motivo (B53)', async () => {
+  const payload = { enrollment_id: BOSS, decision: 'reject', recipients: [WORKER, ACTOR] };
+  expect(await run('hr.course.decided', payload)).toEqual([
+    {
+      userId: WORKER,
+      kind: 'hr_course_update',
+      values: { novedad: 'Su inscripción a un curso no fue aceptada' },
+      link: '/app/perfil/bienestar-y-formacion?ver=mio',
+    },
+  ]);
+  expect(await run('hr.course.decided', { ...payload, decision: 'otra' })).toEqual([]);
+});
+
 describe('avisos de ausencias y horas extras (B36)', () => {
   it('al jefe le llega la solicitud con enlace a «Mi equipo»', async () => {
     const notices = await run('hr.leave.requested', {

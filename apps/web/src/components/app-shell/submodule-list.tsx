@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, type JSX, type RefObject } from 'react';
 
 import { MenuTooltip } from './menu-tooltip';
-import type { Submodule } from './submodule-catalog';
+import type { Submodule } from './submodule-entry';
 import { currentSubmodule, submodulesInMenu } from './submodules';
 
 export interface SubmoduleListProps {

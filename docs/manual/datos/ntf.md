@@ -41,7 +41,8 @@ las escribe el módulo de avisos (`apps/api/src/modules/ntf`), que expone sus ru
 Los demás tipos están en `packages/contracts/src/ntf/notifications.ts`. De las pausas activas (B53):
 `sst_break_reminder` (`sst.break.reminder`, a quien le falta la pausa, solo en la campanita) y
 `sst_break_routine` (`sst.break.assigned`, a quien SST le asignó una rutina). Los dos se pueden apagar
-en la plataforma: la preferencia se guarda con el canal `in_app` y el aviso nace retirado.
+en la plataforma, igual que `hr_course_update` (`hr.course.decided`, a quien se inscribió en un curso
+cuando Talento humano confirma, rechaza, aprueba o devuelve): la preferencia se guarda con el canal `in_app` y el aviso nace retirado.
 
 Un evento que nadie consume se marca publicado sin avisos.
 

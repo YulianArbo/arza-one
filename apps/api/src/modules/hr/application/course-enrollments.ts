@@ -6,6 +6,7 @@ import { CLOCK, type Clock } from '../../../platform/clock/clock.js';
 import { DatabaseService } from '../../../platform/database/database.service.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import type { RequestMeta } from '../../../platform/http/request-meta.js';
+import { addOutboxEvent } from '../../../platform/outbox/outbox.js';
 import {
   enrollmentViews,
   moveEnrollment,
@@ -18,6 +19,27 @@ import type { VersionedTarget } from './wellbeing-support.js';
 
 // Lo que Talento humano hace con las inscripciones (B53): confirmar o rechazar la solicitud, y
 // aprobar o devolver el certificado.
+
+/** Avisa a la persona lo que se decidió; el evento solo lleva identificadores. */
+async function announce(
+  tx: TenantTransaction,
+  actor: HrActor,
+  row: EnrollmentRow,
+  action: string,
+): Promise<void> {
+  const { userId } = await tx.hrEmployee.findUniqueOrThrow({ where: { id: row.employeeId } });
+  await addOutboxEvent(tx, {
+    tenantId: actor.tenantId,
+    actorId: actor.userId,
+    occurredAt: actor.at,
+    eventType: 'hr.course.decided',
+    payload: {
+      enrollment_id: row.id,
+      decision: action.split('.').at(-1) ?? '',
+      recipients: userId === null ? [] : [userId],
+    },
+  });
+}
 
 @Injectable()
 export class CourseEnrollments {
@@ -114,7 +136,9 @@ export class CourseEnrollments {
         include: WITH_COURSE,
       });
       if (row === null) throw hrNotFound('La inscripción no existe.');
-      await moveEnrollment(tx, actor, row, target, moveOf(row));
+      const move = moveOf(row);
+      await moveEnrollment(tx, actor, row, target, move);
+      await announce(tx, actor, row, move.action);
     });
   }
 }

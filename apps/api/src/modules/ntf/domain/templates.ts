@@ -129,6 +129,12 @@ export const DEFAULT_TEMPLATES: Readonly<Record<NotificationKind, TemplateText>>
     body: 'Un colaborador se retira y a usted le corresponde «{{tarea}}», con último día laborado el {{fecha}}. Márquela como hecha en ARZA ONE › Mi espacio.',
     urgent: false,
   },
+  // Bienestar y formación (B53). Sin el motivo ni el curso: el detalle está en la plataforma.
+  hr_course_update: {
+    subject: '{{novedad}}',
+    body: '{{novedad}}. Consulte el detalle en ARZA ONE › Mi perfil › Bienestar y formación, pestaña «Lo mío».',
+    urgent: false,
+  },
   // Seguridad y salud en el trabajo (B37). Sin datos de salud: el detalle está en la plataforma.
   sst_report_received: {
     subject: 'Nuevo reporte de SST: {{reporte}}',

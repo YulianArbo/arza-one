@@ -2,7 +2,6 @@ import {
   CircleQuestionMark,
   Archive,
   BadgeCheck,
-  HardHat,
   BookOpen,
   Building,
   Building2,
@@ -10,7 +9,6 @@ import {
   Compass,
   Cookie,
   GraduationCap,
-  HeartPulse,
   CalendarDays,
   ChartLine,
   ClipboardList,
@@ -52,11 +50,9 @@ import {
   UserCog,
   UserPlus,
   Users,
-  PersonStanding,
   Wallet,
   Workflow,
   Wrench,
-  type LucideIcon,
 } from 'lucide-react';
 
 import { ADMIN_PATHS } from '../../features/administration/labels';
@@ -70,7 +66,6 @@ import {
   REQUESTS_PATH,
   RETENTION_PATH,
 } from '../../features/documents/labels';
-import { FORMS_PATH, OUTPUT_TEMPLATES_PATH, RECORDS_PATH } from '../../features/forms/labels';
 import { NTF_PATHS } from '../../features/notifications/labels';
 import { PRIVACY_PATHS } from '../../features/privacy/labels';
 import { B42_PATHS } from '../../features/privacy/request-labels';
@@ -78,28 +73,9 @@ import { PROJECT_PATHS } from '../../features/projects/labels';
 import { WEBSITE_PATHS } from '../../features/website/labels';
 import { SERVICE_PATHS } from '../../features/service/labels';
 import { WF_PATHS } from '../../features/workflows/labels';
-
-/** Submódulo del menú lateral (B22B): una pantalla del módulo y quién puede abrirla. */
-export interface Submodule {
-  readonly href: string;
-  readonly label: string;
-  readonly icon: LucideIcon;
-  /** Basta con uno. Los mismos permisos que exige la pantalla; la API sigue siendo la barrera. */
-  readonly anyOf: readonly string[];
-  /** Pide el permiso sobre toda la empresa: quien solo ve lo propio no lo ve. */
-  readonly wholeCompany?: boolean;
-  /** Parte de otro submódulo: el menú la muestra solo dentro de esa dirección (SST, B37). */
-  readonly within?: string;
-}
-
-function sub(href: string, label: string, icon: LucideIcon, ...anyOf: string[]): Submodule {
-  return { href, label, icon, anyOf };
-}
-
-/** Submódulo que pide el permiso sobre toda la empresa, no solo sobre lo propio. */
-function companySub(href: string, label: string, icon: LucideIcon, code: string): Submodule {
-  return { href, label, icon, anyOf: [code], wholeCompany: true };
-}
+import { companySub, sub, type Submodule } from './submodule-entry';
+import { TALENT } from './submodule-talent';
+import { FORMS_PATH, OUTPUT_TEMPLATES_PATH, RECORDS_PATH } from '../../features/forms/labels';
 
 const COMMERCIAL = [
   sub(CRM_PATHS.funnel, 'Embudo', Filter, 'crm.opportunity.read'),
@@ -252,49 +228,6 @@ const INNOVATION = [
     'inn.read',
   ),
   companySub(`${INNOVATION_PATH}/vigilancia`, 'Vigilancia y competencia', Radar, 'inn.read'),
-];
-
-// Partes del SG-SST (B37): se despliegan al entrar a «Seguridad y salud».
-const SST_PATH = '/app/talento-y-sst/sst';
-const SST = [
-  sub(`${SST_PATH}/incidentes`, 'Incidentes y reportes', TriangleAlert, 'sst.read'),
-  sub(`${SST_PATH}/peligros`, 'Matriz de peligros', ShieldAlert, 'sst.read'),
-  sub(`${SST_PATH}/plan`, 'Plan anual de trabajo', CalendarDays, 'sst.read'),
-  sub(`${SST_PATH}/inspecciones`, 'Inspecciones', ClipboardList, 'sst.read'),
-  sub(`${SST_PATH}/salud`, 'Salud y protección', HeartPulse, 'sst.read'),
-  sub(`${SST_PATH}/pausas-activas`, 'Pausas activas', PersonStanding, 'sst.break.manage'),
-  sub(`${SST_PATH}/comites`, 'Comités', Users, 'sst.committee.read', 'sst.incident.report'),
-  sub(`${SST_PATH}/estandares`, 'Estándares mínimos', ListChecks, 'sst.read'),
-].map((entry): Submodule => ({ ...entry, within: SST_PATH }));
-
-// Talento humano (B36): las páginas de la segunda parte del módulo, cada una con su permiso.
-const TALENT = [
-  companySub(
-    '/app/talento-y-sst/colaboradores',
-    'Ficha del colaborador',
-    IdCard,
-    'hr.employee.read',
-  ),
-  sub(
-    '/app/talento-y-sst/ausencias',
-    'Permisos y vacaciones',
-    CalendarDays,
-    'hr.leave.approve',
-    'hr.overtime.authorize',
-  ),
-  sub('/app/talento-y-sst/nomina', 'Novedades de nómina', Wallet, 'hr.payroll_novelty.close'),
-  sub(
-    '/app/talento-y-sst/desempeno',
-    'Desempeño y formación',
-    ChartLine,
-    'hr.performance.manage',
-    'hr.training.manage',
-  ),
-  sub('/app/talento-y-sst/disciplinarios', 'Disciplinarios', Scale, 'hr.disciplinary.manage'),
-  sub('/app/talento-y-sst/impugnaciones', 'Impugnaciones', Gavel, 'hr.disciplinary.review'),
-  sub('/app/talento-y-sst/retiros', 'Retiros', UserCheck, 'hr.offboarding.manage'),
-  sub(SST_PATH, 'Seguridad y salud', HardHat, 'sst.read'),
-  ...SST,
 ];
 
 // Asistente de IA (B47): preguntar, y el gobierno del asistente según el rol.

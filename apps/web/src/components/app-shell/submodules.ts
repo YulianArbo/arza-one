@@ -1,4 +1,5 @@
-import { SUBMODULES, type Submodule } from './submodule-catalog';
+import { SUBMODULES } from './submodule-catalog';
+import type { Submodule } from './submodule-entry';
 
 // Qué submódulos del menú lateral ve cada persona y cuál es el actual (B22B).
 

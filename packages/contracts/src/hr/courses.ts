@@ -155,7 +155,9 @@ export const courseOfferListResponseSchema = z.object({ data: z.array(courseOffe
 
 // Inscripciones --------------------------------------------------------------------------------
 
-export const attachCertificateSchema = z.strictObject({ file_id: idSchema });
+export const attachCertificateSchema = z.strictObject({
+  file_id: z.uuid('Adjunte su certificado.'),
+});
 
 export const enrollmentReasonSchema = z.strictObject({
   reason: textSchema(3, 500).describe('Sin datos de salud ni de clientes'),

@@ -125,6 +125,27 @@ const onOffboardingStarted: Handler = (_tx, event) => {
   return Promise.resolve(notices);
 };
 
+/** Lo que Talento humano decidió sobre una inscripción a un curso (B53). */
+const COURSE_NEWS: Readonly<Record<string, string>> = {
+  confirm: 'Su inscripción a un curso fue confirmada',
+  reject: 'Su inscripción a un curso no fue aceptada',
+  approve: 'Su curso quedó como terminado',
+  return: 'Debe adjuntar otra vez el certificado de un curso',
+};
+
+const onCourseDecided: Handler = (_tx, event) => {
+  const payload = decisionSchema.parse(event.payload);
+  const novedad = COURSE_NEWS[payload.decision];
+  if (novedad === undefined) return Promise.resolve([]);
+  return Promise.resolve(
+    toEach(payload.recipients, event.actorId, {
+      kind: 'hr_course_update',
+      values: { novedad },
+      link: '/app/perfil/bienestar-y-formacion?ver=mio',
+    }),
+  );
+};
+
 export const HR_PEOPLE_HANDLERS: Readonly<Record<string, Handler>> = {
   'hr.leave.requested': newsHandler('hr_leave_update', LEAVE_NEWS),
   'hr.leave.decided': newsHandler('hr_leave_update', LEAVE_NEWS),
@@ -134,4 +155,5 @@ export const HR_PEOPLE_HANDLERS: Readonly<Record<string, Handler>> = {
   'hr.disciplinary.cited': onCited,
   'hr.disciplinary.updated': onDisciplinaryUpdate,
   'hr.offboarding.started': onOffboardingStarted,
+  'hr.course.decided': onCourseDecided,
 };

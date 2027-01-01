@@ -3,6 +3,7 @@
  * El contenedor de la página lleva data-module y de ahí salen --module y --module-foreground.
  * En el portal de clientes cada sección usa el tono del módulo equivalente (31/12/2026).
  * Ninguna pantalla escribe un color a mano. En un mismo grupo del menú no se repite color.
+ * Bienestar y formación (B53): el botón grande y las clases de la cartelera.
  * El contraste de cada par lo revisa styles/contrast.test.ts.
  */
 :root {
@@ -57,12 +58,14 @@
 [data-module='terceros'],
 [data-module='documentos'],
 [data-module='sitio-web'],
+[data-module='cartelera-beneficio'],
 [data-module='portal-documentos'] {
   --module: var(--module-sky);
 }
 
 [data-module='proyectos'],
 [data-module='innovacion'],
+[data-module='bienestar'],
 [data-module='portal-proyectos'] {
   --module: var(--module-yellow);
 }
@@ -74,7 +77,8 @@
   --module: var(--module-lime);
 }
 
-/* Inicio del portal, igual que el de la plataforma. */
+/* Inicio del portal, igual que el de la plataforma, y los avisos de la cartelera. */
+[data-module='cartelera-aviso'],
 [data-module='portal-inicio'] {
   --module: var(--module-blue);
 }
@@ -95,6 +99,8 @@
 [data-module='compras'],
 [data-module='estado-del-sistema'],
 [data-module='acceso'],
+[data-module='bienestar'],
+[data-module='cartelera-beneficio'],
 [data-module='portal-proyectos'],
 [data-module='portal-por-aprobar'],
 [data-module='portal-facturas'],
@@ -108,6 +114,7 @@
 [data-module='servicio'],
 [data-module='archivos'],
 [data-module='administracion'],
+[data-module='cartelera-campana'],
 [data-module='portal-soporte'] {
   --module: var(--module-magenta);
 }
