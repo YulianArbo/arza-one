@@ -10,3 +10,4 @@ export * from './standards-table.js';
 export * from './standards.js';
 export * from './self-service.js';
 export * from './employee-summary.js';
+export * from './breaks.js';

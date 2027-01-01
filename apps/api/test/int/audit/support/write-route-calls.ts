@@ -40,6 +40,7 @@ import { INN_ROUTE_CALLS } from './inn-route-calls.js';
 import { QMS_REVIEW_ROUTE_CALLS } from './qms-review-route-calls.js';
 import { QMS_LEGAL_ROUTE_CALLS } from './qms-legal-route-calls.js';
 import { QMS_ROUTE_CALLS } from './qms-route-calls.js';
+import { SST_BREAK_ROUTE_CALLS } from './sst-break-route-calls.js';
 import { SST_PEOPLE_ROUTE_CALLS } from './sst-people-route-calls.js';
 import { SST_ROUTE_CALLS } from './sst-route-calls.js';
 import { SUPPORT_LINK_ROUTE_CALLS } from './support-link-route-calls.js';
@@ -73,6 +74,7 @@ export const WRITE_ROUTE_CALLS: Readonly<Record<string, RouteCall>> = {
   ...HR_WORK_RULES_ROUTE_CALLS,
   ...SST_ROUTE_CALLS,
   ...SST_PEOPLE_ROUTE_CALLS,
+  ...SST_BREAK_ROUTE_CALLS,
   ...QMS_ROUTE_CALLS,
   ...QMS_AUDIT_ROUTE_CALLS,
   ...QMS_REVIEW_ROUTE_CALLS,

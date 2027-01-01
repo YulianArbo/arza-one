@@ -23,7 +23,7 @@ permisos de una persona son la suma de sus roles vigentes.
 | Administrativo y financiero | `ADMIN_FINANCIERO` | Interno | 67 | 6 |
 | Contador | `CONTADOR` | Interno | 24 | 2 |
 | Talento humano | `TALENTO_HUMANO` | Interno | 49 | 10 |
-| Seguridad y salud en el trabajo | `SST` | Interno | 35 | 9 |
+| Seguridad y salud en el trabajo | `SST` | Interno | 36 | 9 |
 | Oficial de protección de datos | `OFICIAL_DATOS` | Interno | 42 | 6 |
 | Colaborador | `COLABORADOR` | Interno | 28 | 21 |
 | Auditor | `AUDITOR` | Interno | 44 | 0 |
@@ -225,7 +225,7 @@ Coordinador de talento humano. Colaboradores, selección, novedades, formación,
 
 ## Seguridad y salud en el trabajo (`SST`)
 
-Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnósticos. 35 permisos.
+Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnósticos. 36 permisos.
 
 - **Núcleo (M00):** Ver los datos de la empresa · Ver sedes, procesos, cargos y centros de costo · Ver los parámetros y el estado del sistema
 - **Gestión documental (M03):** Ver documentos · Crear documentos · Editar documentos · Enviar una versión a revisión · Solicitar cambios documentales · Diligenciar formatos
@@ -235,7 +235,7 @@ Líder de SST. Módulo de SST, incluidos los conceptos de aptitud; nunca diagnó
 - **Servicio al cliente (M08):** Leer la base de conocimiento
 - **Compras y activos (M11):** Solicitar compras (solo lo propio) · Solicitar viajes (solo lo propio) · Ver activos (solo lo propio)
 - **Talento humano (M12):** Ver el reglamento interno de trabajo
-- **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Gestionar la matriz de peligros · Gestionar el plan de trabajo de SST · Reportar incidentes y actos inseguros · Investigar incidentes · Cerrar incidentes · Gestionar inspecciones · Ver las actas del comité · Gestionar el comité · Gestionar los estándares mínimos · Registrar la entrega de elementos de protección · Ver conceptos de aptitud (nunca diagnósticos) · Registrar conceptos de aptitud y restricciones
+- **Seguridad y salud en el trabajo (M13):** Ver el módulo de SST · Gestionar la matriz de peligros · Gestionar el plan de trabajo de SST · Reportar incidentes y actos inseguros · Investigar incidentes · Cerrar incidentes · Gestionar inspecciones · Ver las actas del comité · Gestionar el comité · Gestionar los estándares mínimos · Registrar la entrega de elementos de protección · Gestionar las pausas activas · Ver conceptos de aptitud (nunca diagnósticos) · Registrar conceptos de aptitud y restricciones
 - **Calidad (M14):** Reportar no conformidades (solo lo propio) · Gestionar acciones de mejora (solo lo propio) · Ejecutar auditorías internas (solo lo propio) · Registrar mediciones de indicadores (solo lo propio) · Ver las lecciones aprendidas
 
 ## Oficial de protección de datos (`OFICIAL_DATOS`)

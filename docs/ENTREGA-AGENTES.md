@@ -1,5 +1,15 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 1: API de pausas activas, 31/12/2026 (Claude Code).** Rama `feat/b53-pausas-activas-api`, en borrador. No empiece el paso 2 sin el visto bueno del propietario. Para quien continúe:
+
+1. SST no lee tablas `hr_`: pide todo a `hr/application/sst-break-links.ts`. De una ausencia solo llega el día.
+2. El cálculo está en `sst/domain/break-compliance.ts` y no toca la base. El reporte del paso 2 debe salir de ahí para que las cifras coincidan.
+3. `sst.read` solo ve cifras. No agregue nombres a `breaks/summary`: lo revisa `break-control.int.test.ts`.
+4. Cada persona tiene a lo sumo una pausa en curso; lo garantiza un índice único. Empezar otra descarta la abierta.
+5. Lo que alguien evita va cifrado. No lo lleve a avisos, Excel ni auditoría.
+6. Las pruebas adelantan el reloj a un día hábil con `toBusinessDay` (`test/int/sst/support/break-fixture.ts`).
+7. Antes del paso 2 falta el archivo original RE-SST-002 y confirmar que ese código aplica a pausas activas.
+
 **Portal de clientes con el diseño de la plataforma, cuatro etapas, 31/12/2026 (Claude Code).** Ramas `feat/portal-clientes-c1`, `-c2`, `-c3` y `-c4` (cada una sale de la anterior), solicitudes 199 a 202, fusionadas en orden en `main` (`bf3e6e5e`). Sin desplegar. Plan y resultados en `docs/bloques/mantenimiento-2026-12-31-portal-clientes.md`. Para quien continúe:
 
 1. `ShellFrame`, `SidebarFrame`, `MobileMenu`, `MenuLink` y `CrumbTrail` (`components/app-shell`) son el marco común; la plataforma y el portal les pasan su propia lista. Un cambio en ellos se ve en los dos.

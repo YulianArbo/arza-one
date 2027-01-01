@@ -75,6 +75,22 @@ export class SstSupportLinks {
     });
   }
 
+  /** El archivo de una rutina; quien hace la pausa solo abre las publicadas. */
+  async breakMaterialFile(
+    principal: Principal,
+    meta: RequestMeta,
+    id: string,
+    onlyPublished: boolean,
+  ): Promise<DownloadLinkResponse> {
+    return this.issue(principal, meta, async (tx) => {
+      const row = await tx.sstBreakMaterial.findFirst({
+        where: { id, deletedAt: null, ...(onlyPublished ? { status: 'published' } : {}) },
+        select: { fileId: true },
+      });
+      return row?.fileId;
+    });
+  }
+
   /** El archivo sale siempre del registro, nunca de lo que envía quien pide el enlace. */
   private async issue(
     principal: Principal,

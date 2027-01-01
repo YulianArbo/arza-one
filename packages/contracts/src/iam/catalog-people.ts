@@ -51,6 +51,8 @@ export const PEOPLE_PERMISSION_GROUPS = [
       ['sst.committee.manage', 'write', 'Gestionar el comité'],
       ['sst.standards.manage', 'manage', 'Gestionar los estándares mínimos'],
       ['sst.ppe.manage', 'write', 'Registrar la entrega de elementos de protección'],
+      // Registro con nombres, material, programa y ajustes pedidos (B53): solo SST.
+      ['sst.break.manage', 'write', 'Gestionar las pausas activas'],
     ],
   },
   {
