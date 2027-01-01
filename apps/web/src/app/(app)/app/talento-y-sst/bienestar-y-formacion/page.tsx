@@ -6,10 +6,18 @@ import { WellbeingAdmin } from '../../../../../features/wellbeing/wellbeing-admi
 
 export const metadata: Metadata = { title: 'Bienestar y formación de Talento Humano' };
 
-export default function Page(): JSX.Element {
+interface WellbeingAdminPageProps {
+  /** Pestaña que se abre al llegar: `?ver=inscripciones`. */
+  readonly searchParams: Promise<{ ver?: string }>;
+}
+
+export default async function Page({
+  searchParams,
+}: WellbeingAdminPageProps): Promise<JSX.Element> {
+  const { ver } = await searchParams;
   return (
     <RequirePermission anyOf={['hr.wellbeing.manage', 'hr.training.manage']}>
-      <WellbeingAdmin />
+      <WellbeingAdmin initialTab={ver} />
     </RequirePermission>
   );
 }

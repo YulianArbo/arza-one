@@ -33,6 +33,7 @@ const HR_PATHS = [
   '/v1/hr/internal-trainings/{id}/actions/cancel',
   '/v1/hr/internal-trainings/{id}/actions/close',
   '/v1/hr/internal-trainings/{id}/actions/publish',
+  '/v1/hr/internal-trainings/{id}/actions/remind',
   '/v1/hr/internal-trainings/{id}/evidence/download-link',
   '/v1/hr/internal-trainings/{id}/materials',
   '/v1/hr/internal-trainings/{id}/materials/{materialId}',

@@ -1,12 +1,19 @@
 'use client';
 
-import { mySpaceResponseSchema, type MyBreaks } from '@arza/contracts';
-import { HeartHandshake, PersonStanding, type LucideIcon } from 'lucide-react';
+import {
+  mySpaceResponseSchema,
+  ownInternalTrainingListResponseSchema,
+  type MyBreaks,
+  type OwnInternalTraining,
+} from '@arza/contracts';
+import { GraduationCap, HeartHandshake, PersonStanding, type LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { createElement, type JSX } from 'react';
 
 import { useMyBreaks } from '../breaks/break-queries';
 import { useHrQuery } from '../hr/hr-queries';
+import { isToDo } from '../internal-trainings/my-trainings';
+import { MY_TRAININGS, OWN_PATH, trainingsOpen } from '../internal-trainings/training-access';
 import { usePermissions } from '../session/permissions';
 
 function progressText(day: MyBreaks | undefined): string {
@@ -16,6 +23,11 @@ function progressText(day: MyBreaks | undefined): string {
   return day.counted >= day.programmed
     ? `Completó las ${String(day.programmed)} de hoy`
     : `Lleva ${String(day.counted)} de ${String(day.programmed)} hoy`;
+}
+
+function trainingsText(trainings: readonly OwnInternalTraining[] | undefined): string {
+  const toDo = trainings?.filter(isToDo).length ?? 0;
+  return toDo === 0 ? 'Lo que le llega y su historial' : `Tiene ${String(toDo)} por hacer`;
 }
 
 /** Botón grande; con `module`, toma ese color en vez del de Mi perfil. */
@@ -46,6 +58,22 @@ function BigLink(props: {
   );
 }
 
+/** Oculto hasta el paso 8. */
+function TrainingsLink(): JSX.Element | null {
+  const isOpen = trainingsOpen();
+  const query = useHrQuery(MY_TRAININGS, ownInternalTrainingListResponseSchema, isOpen);
+  if (!isOpen) return null;
+  return (
+    <BigLink
+      href={OWN_PATH}
+      title="Mis capacitaciones"
+      note={trainingsText(query.data?.data)}
+      icon={GraduationCap}
+      module="capacitacion-jefe"
+    />
+  );
+}
+
 /** «Para usted» (B53): accesos de bienestar, solo para quien tiene ficha de colaborador activa. */
 export function ProfileForYou(): JSX.Element | null {
   const { can } = usePermissions();
@@ -73,6 +101,7 @@ export function ProfileForYou(): JSX.Element | null {
           icon={HeartHandshake}
           module="bienestar"
         />
+        <TrainingsLink />
       </div>
     </section>
   );

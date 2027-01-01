@@ -447,6 +447,7 @@ Migración `20270102000000_hr_wellbeing_and_courses`. Permiso nuevo: `hr.wellbei
 - **Alcance:** equipo directo, todo el equipo, un área con las que tiene dentro, personas escogidas o toda la compañía. Quien la carga no se cuenta.
 - **A su ritmo**, con plazo: quién la recibe se calcula en vivo y la fila de la persona nace cuando abre el primer material. **Con fecha y hora:** los convocados quedan fijos al publicar y la asistencia exige soporte, desde el día de la sesión.
 - **Etapas:** borrador (solo lo ve quien lo carga), publicada y cerrada; cancelar lleva motivo. Publicar exige material y cinco preguntas. Cerrar fija la lista de personas.
+- **Recordatorio:** `last_reminder_at` guarda el último; se permite uno por día de Colombia, solo a quien la cargó.
 - **Vencida** se muestra, pero no bloquea hasta que la cierren.
 - **Material** (`hr_training_materials`): PDF, imagen, Word, Excel o un enlace https. Lo abren quien la recibe, quien la cargó y Talento humano, con enlaces de cinco minutos.
 - **Cuestionario** (`hr_training_questions`, `hr_training_attempts`): las tablas existen; se usan desde el paso 7 del B53.

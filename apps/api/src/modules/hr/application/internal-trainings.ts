@@ -26,12 +26,14 @@ import {
   type HrActor,
   type HrViewer,
 } from './hr-support.js';
+import { notifyTraining } from './internal-training-notices.js';
 import { fixParticipants } from './internal-training-participants.js';
 import {
   assertEditable,
   internalRow,
   isSeenBy,
   missingTraining,
+  participantsOf,
   requireManaged,
   saveRow,
   scopeOf,
@@ -202,7 +204,7 @@ export class InternalTrainings {
       // A su ritmo y publicada, conserva el día en que se publicó.
       const since = published ? toCalendarDate(row.scheduledOn) : today;
       await saveRow(tx, row, { ...contentData(input, since), ...scopeData(scope) });
-      if (published) await this.reinvite(context, row, scope, actor.at);
+      if (published) await this.reinvite(context, actor, row, scope, { ...input, since });
       await this.audit(context, actor, row.id, 'update', {
         before: { title: row.title, audience: row.audience, area_id: scopeOf(row).areaId },
         ...auditOf(input, scope),
@@ -210,16 +212,24 @@ export class InternalTrainings {
     });
   }
 
-  /** Con fecha, la lista de convocados se ajusta al nuevo alcance. */
+  /** Con fecha, la lista se ajusta al nuevo alcance; a quien le llega por primera vez se le avisa. */
   private async reinvite(
     { tx, org }: LoaderContext,
+    actor: HrActor,
     row: InternalRow,
     scope: TrainingScope,
-    at: Date,
+    input: SaveInternalTraining & { readonly since: string },
   ): Promise<void> {
+    const before = new Set(participantsOf(org, row).map(({ employeeId }) => employeeId));
     const reached = recipientsOf(org, scope).map(({ id }) => id);
     if (reached.length === 0) throw hrInvalid('La capacitación no le llega a ninguna persona.');
-    if (row.modality === 'scheduled') await fixParticipants(tx, row, reached, at);
+    if (row.modality === 'scheduled') await fixParticipants(tx, row, reached, actor.at);
+    const { due_on, start_time, since } = input;
+    await notifyTraining(tx, actor, org, {
+      event: 'assigned',
+      when: { id: row.id, due_on, start_time, scheduled_on: input.scheduled_on ?? since },
+      employeeIds: reached.filter((id) => !before.has(id)),
+    });
   }
 
   private async replayed(

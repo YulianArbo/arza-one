@@ -1,5 +1,13 @@
 # Entrega entre agentes — ARZA ONE
 
+**B53, paso 6: pantallas y avisos de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-web`, sale de `feat/b53-capacitaciones-api`. No empiece el paso 7 sin el visto bueno del propietario. Para quien continúe:
+
+1. Las pantallas están en `apps/web/src/features/internal-trainings/`: `training-*` son de quien carga, `my-*` de quien recibe y `trainings-admin.tsx` de Talento Humano. Lo compartido va en `training-parts.tsx`.
+2. `trainingsOpen()` (`training-access.ts`) esconde todos los accesos. En el paso 8 se quita junto con sus condiciones y las pruebas que revisan que estén ocultos.
+3. Los avisos salen de `notifyTraining` (`hr/application/internal-training-notices.ts`), dentro de la misma transacción.
+4. El formulario de editar reenvía las reglas del cuestionario sin mostrarlas; el paso 8 las hace editables.
+5. El bloque «Cuestionario» de `training-detail.tsx` y «Qué sigue» de `my-training-detail.tsx` son el lugar de las pantallas del paso 8.
+
 **B53, paso 5: datos y API de capacitaciones internas, 31/12/2026 (Claude Code).** Rama `feat/b53-capacitaciones-api`, sale de `feat/b53-bienestar-web`. No empiece el paso 6 sin el visto bueno del propietario. Para quien continúe:
 
 1. Quién recibe cada capacitación sale de `hr/domain/training-audience.ts` (reglas puras) y `hr/application/training-audience.ts` (organigrama y permisos). No calcule alcances en otra parte ni confíe en los que mande la petición.

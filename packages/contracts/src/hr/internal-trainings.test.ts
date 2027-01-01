@@ -57,6 +57,8 @@ describe('cargar una capacitación interna', () => {
     expect(problemOf({ audience: 'people' })).toBe('employee_ids');
     expect(problemOf({ audience: 'people', employee_ids: [ID, ID] })).toBe('employee_ids');
     expect(problemOf({ audience: 'people', employee_ids: [ID] })).toBeUndefined();
+    expect(problemOf({ audience: 'team', area_id: ID })).toBe('area_id');
+    expect(problemOf({ audience: 'team', employee_ids: [ID] })).toBe('employee_ids');
   });
 });
 

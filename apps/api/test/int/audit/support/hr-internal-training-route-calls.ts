@@ -57,6 +57,10 @@ export const HR_INTERNAL_TRAINING_ROUTE_CALLS: Readonly<Record<string, RouteCall
     const { boss } = await sharedStaff(s);
     return { test: act(s, boss, pathOf(await readyDraft(s, boss), 'publish'), 2) };
   },
+  'POST /v1/hr/internal-trainings/{id}/actions/remind': async (s) => {
+    const { boss } = await sharedStaff(s);
+    return { test: act(s, boss, pathOf(await publishedTraining(s, boss), 'remind'), 3) };
+  },
   'POST /v1/hr/internal-trainings/{id}/actions/attendance': async (s) => {
     const staff = await sharedStaff(s);
     const training = await publishedTraining(s, staff.boss, sessionBody(s));
