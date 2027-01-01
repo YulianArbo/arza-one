@@ -199,6 +199,15 @@ del código:
   sube jsdom a 31.3 o más hasta que Vitest publique la corrección; entonces se retira esa regla
   de `renovate.json`.
 
+La actualización mensual de versiones indirectas (PR #211, 01/01/2027) no mira esas reglas de
+`renovate.json`: solo respeta los `package.json` y `pnpm-workspace.yaml`. Por eso hay dos límites más:
+
+- **jsdom `~31.2.0`** en `apps/web` y `packages/ui`, por la misma falla del punto anterior.
+- **Vite fijo en 8.3.8** en `pnpm-workspace.yaml`. Vite 8.4.6 cuenta como ramas sin probar el código que
+  el compilador agrega a cada clase con inyección (oxc-project/oxc#32471): la cobertura de ramas bajó
+  de 85,3 % a 84,8 % en la API y de 87,5 % a 83,3 % en el worker sin cambiar una prueba. El umbral de
+  85 % no se toca. Vite solo lo usa Vitest; se retira cuando se publique la corrección.
+
 GitHub cobra cada tarea por separado y redondea cada una al minuto. Con ADR-024 un bloque gasta
 unos 58 minutos (pull request más fusión) en lugar de 116. El consumo del mes se consulta en
 GitHub: foto de perfil → **Settings → Billing and licensing → Usage**.
