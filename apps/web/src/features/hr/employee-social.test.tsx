@@ -164,7 +164,7 @@ it('abre el soporte de una afiliación', async () => {
     },
   );
   await openRecordTab('Seguridad social');
-  await userEvent.click(await screen.findByRole('button', { name: 'Abrir soporte de Pensión' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Abrir soporte: Pensión' }));
   await vi.waitFor(() => {
     expect(openWindow).toHaveBeenCalledWith('http://api.test/soporte', '_self');
   });

@@ -1,23 +1,17 @@
 'use client';
 
-import {
-  IP_KINDS,
-  IP_STATUSES,
-  downloadLinkResponseSchema,
-  ipAssetDetailSchema,
-} from '@arza/contracts';
+import { IP_KINDS, IP_STATUSES, ipAssetDetailSchema } from '@arza/contracts';
 import { FactList, HighlightCard, PageHeader } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { BackToList, RecordPath, RecordState } from '../../components/record-parts';
-import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
 import { RowActions } from '../hr/hr-block';
-import { HrActionButton } from '../hr/hr-dialog';
 import { AssetBadges, assetFacts, expiry } from './innovation-portfolio';
 import { IpAssetForm } from './ip-asset-form';
 import { AuthorsSection } from './ip-authors';
 import { useInnQuery } from './innovation-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Ficha de un activo de propiedad intelectual (B40): sus datos, su certificado y la cadena de
 // titularidad con la cesión de cada autor (decisión 8).
@@ -26,19 +20,12 @@ import { useInnQuery } from './innovation-queries';
 const PATH = ['proposed', 'filed', 'registered'] as const;
 
 function CertificateLink(props: { readonly id: string; readonly code: string }): JSX.Element {
-  const api = useApiClient();
   return (
-    <HrActionButton
-      label="Descargar certificado"
-      pendingLabel="Preparando…"
-      ariaLabel={`Descargar certificado de ${props.code}`}
-      run={async (csrfToken) => {
-        const link = await api.post(
-          `/v1/innovation/ip-assets/${props.id}/certificate/download-link`,
-          { body: {}, csrfToken, schema: downloadLinkResponseSchema },
-        );
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`/v1/innovation/ip-assets/${props.id}/certificate/download-link`}
+      viewLabel="Ver certificado"
+      downloadLabel="Descargar certificado"
+      context={props.code}
     />
   );
 }

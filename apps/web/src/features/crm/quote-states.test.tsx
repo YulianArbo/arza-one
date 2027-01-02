@@ -145,7 +145,7 @@ describe('descargar el PDF desde la ficha', () => {
         <QuoteDetailPanel id={QUOTE_ID} />
       </Screen>,
     );
-    await userEvent.click(await screen.findByRole('button', { name: 'Descargar PDF' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Descargar PDF/u }));
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/pdf'))).toBe(true);
     });

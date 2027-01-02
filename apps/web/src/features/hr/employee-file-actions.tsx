@@ -1,22 +1,19 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   FILE_ITEM_STATUS,
   reviewFileSupportSchema,
   updateFileEntrySchema,
   withdrawFileSupportSchema,
   type FileEntry,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
-import { FormError } from '../access/form-alert';
 import { NewRecord } from '../finance/ledger-ui';
 import { FileSupportForm } from './file-support-form';
 import { HrForm, type HrField } from './hr-form';
-import { useHrAction } from './hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Acciones de Talento Humano sobre un ítem de la historia laboral (B51, E3).
 
@@ -42,43 +39,18 @@ function optionalText(value: string | undefined): string | null {
   return value === undefined || value.trim() === '' ? null : value;
 }
 
-/** Abre el soporte vigente del ítem en la misma pestaña. */
+/** Abre el soporte vigente del ítem. */
 export function OpenCurrentSupport(props: {
   readonly employeeId: string;
   readonly entry: FileEntry;
 }): JSX.Element | null {
-  const api = useApiClient();
-  const open = useHrAction<undefined, { url: string }>(
-    (_, csrfToken) =>
-      api.post(`${itemPath(props.employeeId, props.entry)}/download-link`, {
-        body: {},
-        csrfToken,
-        schema: downloadLinkResponseSchema,
-      }),
-    ({ url }) => {
-      window.open(url, '_self');
-    },
-  );
   if (!props.entry.has_support) return null;
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={`Abrir soporte de ${props.entry.label}`}
-        pending={open.pending}
-        failed={open.error !== null}
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        Abrir soporte
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </>
+    <DocumentButtons
+      path={`${itemPath(props.employeeId, props.entry)}/download-link`}
+      viewLabel="Abrir soporte"
+      context={props.entry.label}
+    />
   );
 }
 

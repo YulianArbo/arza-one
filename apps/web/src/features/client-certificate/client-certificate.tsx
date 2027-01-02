@@ -1,8 +1,8 @@
 'use client';
 
 import { publicCertificateSchema, type PublicCertificate } from '@arza/contracts';
-import { Alert, AlertDescription, Button, Card, CardContent, LoadingState } from '@arza/ui';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { Alert, AlertDescription, Card, CardContent, LoadingState } from '@arza/ui';
+import { useQuery } from '@tanstack/react-query';
 import type { JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
@@ -10,7 +10,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDayOf } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
-import { save } from '../reports/save-file';
+import { PublicDocumentButtons } from '../files/public-document-buttons';
 
 // El certificado laboral del personal retirado (B51, decisión 34): la persona abre el enlace de su
 // correo personal, sin sesión, y guarda el PDF. La llave va en el cuerpo de cada petición, nunca en
@@ -18,27 +18,12 @@ import { save } from '../reports/save-file';
 
 function Download({ token }: { readonly token: string }): JSX.Element {
   const api = useApiClient();
-  const download = useMutation({
-    mutationFn: () => api.download('/v1/public/hr/certificates/document', { body: { token } }),
-    onSuccess: save,
-  });
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        className="self-start"
-        action="Descargar el certificado"
-        pending={download.isPending}
-        failed={download.isError}
-        disabled={download.isPending}
-        onClick={() => {
-          download.mutate();
-        }}
-      >
-        {download.isPending ? 'Preparando…' : 'Descargar el certificado'}
-      </Button>
-      {download.isError ? <FormError error={download.error} /> : null}
-    </div>
+    <PublicDocumentButtons
+      viewLabel="Ver el certificado"
+      downloadLabel="Descargar el certificado"
+      fetchDocument={() => api.download('/v1/public/hr/certificates/document', { body: { token } })}
+    />
   );
 }
 

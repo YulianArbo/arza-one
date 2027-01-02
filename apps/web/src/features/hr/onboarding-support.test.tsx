@@ -137,7 +137,7 @@ it('abre el soporte de una inducción ya hecha', async () => {
   await openRow('Inducción en seguridad y salud en el trabajo');
   await userEvent.click(
     await screen.findByRole('button', {
-      name: 'Abrir soporte de Inducción en seguridad y salud en el trabajo',
+      name: 'Abrir soporte: Inducción en seguridad y salud en el trabajo',
     }),
   );
   await vi.waitFor(() => {

@@ -113,7 +113,7 @@ describe('acta firmada', () => {
     await openDeliverables();
     await openRow('Aceptado');
     expect(await screen.findByText('Aceptada y firmada')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar el acta firmada' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Descargar el acta firmada/u }));
     await vi.waitFor(() => {
       expect(sent.some((request) => request.path.endsWith('/acta-link'))).toBe(true);
     });

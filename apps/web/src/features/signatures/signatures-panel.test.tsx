@@ -165,8 +165,8 @@ describe('documento firmado', () => {
     serve(SIGNATURE_SALES, [envelope(COMPLETED)]);
     await openTab();
     expect(await screen.findByText(/Código de verificación: ABCD-EFGH-JKLM/u)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'PDF firmado' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Certificado de evidencia' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Ver PDF firmado/u })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Ver certificado de evidencia/u })).toBeVisible();
   });
 });
 

@@ -86,3 +86,18 @@ it('explica si no puede descargar un certificado que ya abrió', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Descargar el certificado' }));
   expect(await screen.findByText('El certificado ya no está disponible.')).toBeVisible();
 });
+
+it('abre el certificado en otra pestaña sin descargarlo', async () => {
+  const open = vi.fn(() => null);
+  vi.stubGlobal('open', open);
+  mockApi({
+    'POST /v1/public/hr/certificates/open': () => json(CERTIFICATE),
+    'POST /v1/public/hr/certificates/document': () => pdf(),
+  });
+  renderWithApi(<ClientCertificate />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver el certificado' }));
+  await vi.waitFor(() => {
+    expect(open).toHaveBeenCalledWith('blob:certificado', '_self');
+  });
+  expect(open).toHaveBeenCalledWith('', '_blank');
+});

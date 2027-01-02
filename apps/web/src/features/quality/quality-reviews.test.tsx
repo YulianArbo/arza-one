@@ -177,7 +177,7 @@ it('el acta aprobada muestra quién la aprobó, la acción de cada decisión y s
   await openRecordTab('Decisiones');
   expect(await screen.findByText('Acción AC-2026-0030')).toBeInTheDocument();
   expect(screen.getByText(/^Ana Prueba el 11\/12\/2026/u)).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Descargar acta (PDF) RD-2026-0001' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar acta: RD-2026-0001' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('https://archivos.test/acta.pdf', '_self');
   });

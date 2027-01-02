@@ -118,9 +118,9 @@ it('abre solo el soporte que la persona subió', async () => {
   });
   show();
   await openRow('RUT');
-  expect(screen.queryByRole('button', { name: 'Abrir mi soporte de RUT' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Abrir mi soporte: RUT' })).toBeNull();
   await openRow('Hoja de vida');
-  await userEvent.click(screen.getByRole('button', { name: 'Abrir mi soporte de Hoja de vida' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Abrir mi soporte: Hoja de vida' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/enlace', '_self');
   });

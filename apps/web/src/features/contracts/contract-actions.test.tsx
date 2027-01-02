@@ -277,8 +277,8 @@ describe('otrosíes ya decididos', () => {
       await screen.findByText('Nota de la Dirección: «Conforme con el alcance.»'),
     ).toBeVisible();
     expect(screen.getByText('Rige desde 01/11/2026')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'PDF' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Copia firmada' })).toBeVisible();
+    expect(screen.getByRole('button', { name: `Ver PDF: ${AMENDMENT.code}` })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Ver copia firmada/u })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Aprobar' })).toBeNull();
   });
 });

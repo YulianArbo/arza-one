@@ -197,7 +197,7 @@ describe('firmas y contratos', () => {
     expect(screen.getByText(/su rol no le permite/u)).toBeVisible();
     await openRow('CTR-2026-0001');
     expect(screen.getByText(/45.000.000/u)).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar firmado' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Descargar firmado/u }));
     await vi.waitFor(() => {
       expect(sent.some((r) => r.path === '/v1/files/download/llave')).toBe(true);
     });
@@ -222,7 +222,7 @@ describe('documentos', () => {
     });
     show(<PortalDocumentsPage />);
     await openRow('Manual de usuario');
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar Manual de usuario' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Descargar: Manual de usuario' }));
     await vi.waitFor(() => {
       expect(sent.some((r) => r.path === '/v1/files/download/llave')).toBe(true);
     });
@@ -268,7 +268,7 @@ describe('facturas y notas crédito', () => {
     await openRow('Factura FE-001');
     expect(screen.getByText('FAC-2026-0001')).toBeVisible();
     expect(screen.getByText(/Nota crédito NC-001/u)).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Descargar factura FE-001' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Descargar nota crédito NC-001' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Descargar factura: FE-001' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Descargar nota crédito: NC-001' })).toBeVisible();
   });
 });

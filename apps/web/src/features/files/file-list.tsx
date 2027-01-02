@@ -1,74 +1,24 @@
 'use client';
 
-import type { DownloadLinkResponse, FileView } from '@arza/contracts';
-import { Badge, Button, EmptyState, FactList } from '@arza/ui';
+import type { FileView } from '@arza/contracts';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { Paperclip } from 'lucide-react';
-import { useState, type JSX } from 'react';
+import { type JSX } from 'react';
 
 import { formatDateTime } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
-import { FilePreview } from './file-preview';
 import { FileUpload } from './file-upload';
-import {
-  REJECTION_LABELS,
-  STATUS_LABELS,
-  STATUS_TONES,
-  canPreview,
-  formatSize,
-  typeLabel,
-} from './labels';
-import { useDownloadLink, useFiles } from './queries';
-
-/** Pide el enlace de cinco minutos y lo abre: la API entrega el archivo como adjunto. */
-export function DownloadButton(props: {
-  readonly requestLink: () => Promise<DownloadLinkResponse>;
-  readonly label?: string;
-  /** «outline» cuando ya hay otra acción principal al lado. */
-  readonly variant?: 'primary' | 'outline';
-}): JSX.Element {
-  const [error, setError] = useState<unknown>(null);
-  const [pending, setPending] = useState(false);
-  const download = (): void => {
-    setPending(true);
-    setError(null);
-    props
-      .requestLink()
-      .then((link) => {
-        window.open(link.url, '_self');
-      })
-      .catch(setError)
-      .finally(() => {
-        setPending(false);
-      });
-  };
-  return (
-    <div className="flex flex-col gap-1">
-      <Button
-        size="sm"
-        variant={props.variant ?? 'primary'}
-        action="Descargar"
-        pending={pending}
-        failed={error !== null}
-        onClick={download}
-        disabled={pending}
-      >
-        {pending ? 'Preparando…' : (props.label ?? 'Descargar')}
-      </Button>
-      {error === null ? null : <FormError error={error} />}
-    </div>
-  );
-}
+import { REJECTION_LABELS, STATUS_LABELS, STATUS_TONES, formatSize, typeLabel } from './labels';
+import { useFiles } from './queries';
+import { DocumentButtons } from './document-buttons';
 
 function FileActions({ file }: { readonly file: FileView }): JSX.Element | null {
-  const requestLink = useDownloadLink();
   if (file.status !== 'available') return null;
   return (
     <RowActions>
-      {canPreview(file) ? <FilePreview file={file} /> : null}
-      <DownloadButton requestLink={async () => requestLink(file.id)} />
+      <DocumentButtons path={`/v1/files/${file.id}/download-link`} context={file.file_name} />
     </RowActions>
   );
 }

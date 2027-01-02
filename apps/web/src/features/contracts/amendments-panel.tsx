@@ -1,11 +1,6 @@
 'use client';
 
-import {
-  downloadLinkResponseSchema,
-  IN_FORCE_STATUSES,
-  type Amendment,
-  type ContractDetail,
-} from '@arza/contracts';
+import { IN_FORCE_STATUSES, type Amendment, type ContractDetail } from '@arza/contracts';
 import { Badge, Button, EmptyState } from '@arza/ui';
 import { FilePlus2 } from 'lucide-react';
 import type { JSX } from 'react';
@@ -16,7 +11,6 @@ import { FormError } from '../access/form-alert';
 import { formatPesos } from '../crm/labels';
 import { HrRows, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { SignaturesPanel } from '../signatures/signatures-panel';
 import { ProposeForm } from './amendment-form';
@@ -24,6 +18,7 @@ import { NoteForm } from './decision-forms';
 import { AMENDMENT_KINDS, AMENDMENT_STATUSES, AMENDMENT_TONES } from './labels';
 import { useContractAction } from './queries';
 import { SignatureForm } from './signature-form';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Otrosíes y prórrogas (B24, ficha 17.7). El otrosí lo aprueba la Dirección; tiene su PDF y rige
 // cuando se registra su copia firmada, que cambia la fecha de fin o el valor del contrato.
@@ -47,32 +42,15 @@ function useAmendmentStep(props: AmendmentProps, action: string, onDone?: () => 
 }
 
 function DownloadAmendment(props: AmendmentProps & { readonly signed: boolean }): JSX.Element {
-  const api = useApiClient();
-  const base = `/v1/contracts/${props.contract.id}/amendments/${props.amendment.id}`;
-  const download = useContractAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(`${base}/pdf`, {
-      body: { document: props.signed ? 'signed' : 'generated' },
-      schema: downloadLinkResponseSchema,
-      csrfToken,
-    });
-    const suffix = props.signed ? '-firmado' : '';
-    save({
-      fileName: `${props.amendment.code}${suffix}.pdf`,
-      content: await api.fetchFile(link.url),
-    });
-  });
+  const { amendment, signed } = props;
   return (
-    <Button
-      type="button"
-      size="sm"
-      variant="outline"
-      disabled={download.pending}
-      onClick={() => {
-        download.execute(undefined);
-      }}
-    >
-      {props.signed ? 'Copia firmada' : 'PDF'}
-    </Button>
+    <DocumentButtons
+      path={`/v1/contracts/${props.contract.id}/amendments/${amendment.id}/pdf`}
+      body={{ document: signed ? 'signed' : 'generated' }}
+      viewLabel={signed ? 'Ver copia firmada' : 'Ver PDF'}
+      context={amendment.code}
+      fileName={`${amendment.code}${signed ? '-firmado' : ''}.pdf`}
+    />
   );
 }
 

@@ -12,15 +12,15 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { FactsCard, type Fact } from '../crm/crm-facts';
-import { DownloadButton } from '../files/file-list';
 import { HrRows, RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
 import { WorkflowHistory } from '../workflows/workflow-history';
 import { useInstance } from '../workflows/queries';
 import { DISPOSITIONS_PATH, DISPOSITION_STATUS_TONES, periodLabel } from './labels';
-import { useCertificateLink, useDisposition, useDispositionStep } from './retention-queries';
+import { useDisposition, useDispositionStep } from './retention-queries';
 import { itemRow } from './disposition-items';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Ficha de una propuesta de disposición (B21): sus documentos con la regla que venció. Mientras
 // Calidad la revisa puede conservar un documento con su motivo; después la envía y Dirección la
@@ -169,7 +169,6 @@ function Notes({ proposal }: { readonly proposal: DispositionProposalDetail }): 
 const PATH = ['review', 'in_approval', 'approved', 'executed'] as const;
 
 function ProposalView({ proposal }: { readonly proposal: DispositionProposalDetail }): JSX.Element {
-  const requestLink = useCertificateLink();
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
@@ -187,9 +186,11 @@ function ProposalView({ proposal }: { readonly proposal: DispositionProposalDeta
         <Notes proposal={proposal} />
         <Steps proposal={proposal} />
         {proposal.has_certificate ? (
-          <DownloadButton
-            label="Descargar el acta"
-            requestLink={async () => requestLink(proposal.id)}
+          <DocumentButtons
+            path={`/v1/dispositions/${proposal.id}/certificate`}
+            viewLabel="Ver el acta"
+            downloadLabel="Descargar el acta"
+            context={proposal.code}
           />
         ) : null}
       </RecordState>

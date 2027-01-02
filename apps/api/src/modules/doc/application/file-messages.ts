@@ -40,3 +40,12 @@ export function uploadSizeMismatch(): AppError {
     'El tamaño del archivo enviado no es el que se declaró al pedir el enlace.',
   );
 }
+
+/** No se pudo preparar la copia en PDF de un Word o un Excel. */
+export function fileViewUnavailable(): AppError {
+  return new AppError(
+    HttpStatus.UNPROCESSABLE_ENTITY,
+    FILE_ERROR_CODES.viewUnavailable,
+    'No se pudo mostrar este archivo. Descárguelo para abrirlo en su equipo.',
+  );
+}

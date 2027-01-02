@@ -25,12 +25,8 @@ import {
   StatusBadge,
   signatureLine,
 } from './portal-bits';
-import {
-  usePortalAction,
-  usePortalContracts,
-  usePortalDownload,
-  usePortalSignatures,
-} from './portal-queries';
+import { usePortalAction, usePortalContracts, usePortalSignatures } from './portal-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Por aprobar y Contratos y firmas (B30, decisiones 4 y 6). Aprobar un entregable es firmar su acta
 // de entrega; firmar desde el portal abre la misma pantalla de firma de siempre con un enlace nuevo
@@ -156,29 +152,14 @@ export function PortalApprovalsPage(): JSX.Element {
 }
 
 function DownloadSigned({ contract }: { readonly contract: PortalContract }): JSX.Element {
-  const download = usePortalDownload();
   return (
-    <div className="flex flex-col gap-2">
-      {download.error === null ? null : <FormError error={download.error} />}
-      <div>
-        <Button
-          type="button"
-          action="Descargar firmado"
-          pending={download.pending}
-          failed={download.error !== null}
-          disabled={download.pending}
-          onClick={() => {
-            download.execute({
-              path: `/v1/portal/contracts/${contract.id}/link`,
-              fileName: `${contract.code}-firmado.pdf`,
-            });
-          }}
-        >
-          {download.pending ? 'Preparando…' : 'Descargar firmado'}
-        </Button>
-      </div>
-      {download.dialog}
-    </div>
+    <DocumentButtons
+      path={`/v1/portal/contracts/${contract.id}/link`}
+      viewLabel="Ver firmado"
+      downloadLabel="Descargar firmado"
+      context={contract.code}
+      fileName={`${contract.code}-firmado.pdf`}
+    />
   );
 }
 

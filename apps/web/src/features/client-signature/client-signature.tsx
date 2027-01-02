@@ -7,7 +7,7 @@ import {
   type PublicSignatureState,
 } from '@arza/contracts';
 import { Alert, AlertDescription, Badge, Button, Card, CardContent, LoadingState } from '@arza/ui';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState, type JSX } from 'react';
 
@@ -16,8 +16,8 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
-import { save } from '../reports/save-file';
 import { CodeStep, SIGNATURE_KEY, SignStep } from './signature-steps';
+import { PublicDocumentButtons } from '../files/public-document-buttons';
 
 // La página de firma (B25, numeral 16.3): quien firma por el cliente la abre desde el enlace de su
 // correo, sin sesión. Ve el documento completo, sus datos y la cláusula de aceptación; confirma que
@@ -97,29 +97,16 @@ function stateMessage(signature: PublicSignature): string {
 
 function SignedCopy({ token }: { readonly token: string }): JSX.Element {
   const api = useApiClient();
-  const download = useMutation({
-    mutationFn: () =>
-      api.download('/v1/public/signatures/document', {
-        body: { token, document: 'signed', disposition: 'attachment' },
-      }),
-    onSuccess: save,
-  });
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        className="self-start"
-        pending={download.isPending}
-        failed={download.isError}
-        disabled={download.isPending}
-        onClick={() => {
-          download.mutate();
-        }}
-      >
-        Descargar el documento firmado
-      </Button>
-      {download.isError ? <FormError error={download.error} /> : null}
-    </div>
+    <PublicDocumentButtons
+      viewLabel="Ver el documento firmado"
+      downloadLabel="Descargar el documento firmado"
+      fetchDocument={() =>
+        api.download('/v1/public/signatures/document', {
+          body: { token, document: 'signed', disposition: 'attachment' },
+        })
+      }
+    />
   );
 }
 

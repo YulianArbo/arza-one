@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   entryListResponseSchema,
   siteCreatedResponseSchema,
   type Entry,
@@ -15,7 +14,6 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { save as saveFile } from '../reports/save-file';
 import { whileScanning } from '../media/image-upload';
 
 // Consultas y acciones de los proyectos y las noticias del sitio (B49, E6). La API revisa el
@@ -70,24 +68,5 @@ export function useEntryMove(entry: Entry, onDone?: () => void): AdminAction<Ent
     invalidate: [ENTRIES_KEY],
     reason: REASON,
     ...(onDone === undefined ? {} : { onSuccess: onDone }),
-  });
-}
-
-/** Descarga la autorización firmada del cliente, para revisarla antes de aprobar. */
-export function useAuthorizationDownload(entry: Entry): AdminAction<undefined, unknown> {
-  const api = useApiClient();
-  return useAdminAction<undefined, unknown>({
-    run: async (_args, csrfToken) => {
-      const link = await api.post(`${ENTRIES_PATH}/${entry.id}/authorization/download-link`, {
-        body: {},
-        schema: downloadLinkResponseSchema,
-        csrfToken,
-      });
-      const content = await api.fetchFile(link.url);
-      saveFile({ fileName: `autorizacion-${entry.slug}`, content });
-    },
-    invalidate: [],
-    successMessage: null,
-    reason: REASON,
   });
 }

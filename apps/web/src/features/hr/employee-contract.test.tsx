@@ -80,7 +80,9 @@ it('abre el certificado de evidencias de la firma', async () => {
     [`POST ${PATH}/contract/evidence-link`]: () => json(LINK),
   });
   await show();
-  await userEvent.click(await screen.findByRole('button', { name: 'Certificado de evidencias' }));
+  await userEvent.click(
+    await screen.findByRole('button', { name: /^Ver certificado de evidencias/u }),
+  );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith(LINK.url, '_self');
   });
@@ -90,8 +92,8 @@ it('abre el certificado de evidencias de la firma', async () => {
 it('sin certificado no ofrece el botón', async () => {
   serve(employeeDetail(), HR);
   await show();
-  expect(await screen.findByRole('button', { name: 'Abrir contrato' })).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Certificado de evidencias' })).toBeNull();
+  expect(await screen.findByRole('button', { name: /^Abrir contrato/u })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Ver certificado de evidencias/u })).toBeNull();
 });
 
 it('la Dirección ve lo que falta en la historia laboral y todavía no puede firmar', async () => {

@@ -1,17 +1,15 @@
 'use client';
 
-import { downloadLinkResponseSchema, type Deliverable, type ProjectDetail } from '@arza/contracts';
-import { Badge, Button, EmptyState, FactList } from '@arza/ui';
+import { type Deliverable, type ProjectDetail } from '@arza/contracts';
+import { Badge, EmptyState, FactList } from '@arza/ui';
 import { PackageCheck } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { save } from '../reports/save-file';
 import { DeliverForm } from './deliver-form';
 import {
   ChoiceFields,
@@ -29,6 +27,7 @@ import {
   DELIVERABLE_TONES,
 } from './labels';
 import { useDeliverables, useProjectAction } from './queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Entregables del proyecto (B27, ficha 17.8): en preparación → entregado → aceptado o devuelto. El
 // equipo los prepara; el líder o un Líder técnico los entrega y la persona del cliente firma el acta
@@ -154,32 +153,18 @@ function DeliverableForm(props: FormProps): JSX.Element {
 }
 
 function ActaButton(props: Props & { readonly deliverable: Deliverable }): JSX.Element {
-  const api = useApiClient();
-  const path = `/v1/projects/${props.project.id}/deliverables/${props.deliverable.id}/acta-link`;
-  const signed = props.deliverable.acceptance?.signed_pdf === true;
-  const open = useProjectAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(path, { body: {}, csrfToken, schema: downloadLinkResponseSchema });
-    const code = props.deliverable.acceptance?.record_code ?? 'acta';
-    save({
-      fileName: `${code}${signed ? '-firmada' : ''}.pdf`,
-      content: await api.fetchFile(link.url),
-    });
-  });
+  const { project, deliverable } = props;
+  const signed = deliverable.acceptance?.signed_pdf === true;
+  const code = deliverable.acceptance?.record_code ?? 'acta';
+  const acta = signed ? 'el acta firmada' : 'el acta';
   return (
-    <>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        {signed ? 'Descargar el acta firmada' : 'Descargar el acta'}
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/projects/${project.id}/deliverables/${deliverable.id}/acta-link`}
+      viewLabel={`Ver ${acta}`}
+      downloadLabel={`Descargar ${acta}`}
+      context={code}
+      fileName={`${code}${signed ? '-firmada' : ''}.pdf`}
+    />
   );
 }
 

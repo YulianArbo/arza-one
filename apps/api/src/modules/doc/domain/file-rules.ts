@@ -18,6 +18,11 @@ const ZIP = Buffer.from([0x50, 0x4b, 0x03, 0x04]);
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+/** Word o Excel: el navegador no los abre; se muestran como copia en PDF. */
+export function isOfficeFile(mimeType: string): boolean {
+  return mimeType === DOCX || mimeType === XLSX;
+}
+
 /** Word y Excel son archivos ZIP; los distingue la parte principal que nombra su índice. */
 function officeType(content: Buffer): AllowedFileType | null {
   if (content.includes('word/document.xml')) return DOCX;

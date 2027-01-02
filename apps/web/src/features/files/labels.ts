@@ -1,7 +1,6 @@
 import {
   ALLOWED_FILE_TYPES,
   MAX_FILE_BYTES,
-  PREVIEWABLE_FILE_TYPES,
   createUploadRequestSchema,
   type AllowedFileType,
   type FileRejection,
@@ -72,10 +71,6 @@ export function uploadProblem(file: File): string | null {
   if (file.size === 0) return 'El archivo está vacío.';
   if (file.size > MAX_FILE_BYTES) return `El archivo pesa más de ${formatSize(MAX_FILE_BYTES)}.`;
   return `Ese tipo de archivo no está permitido. Se aceptan ${ALLOWED_HINT}`;
-}
-
-export function canPreview(file: FileView): boolean {
-  return file.status === 'available' && PREVIEWABLE_FILE_TYPES.includes(file.mime_type);
 }
 
 export function inProgress(file: FileView): boolean {

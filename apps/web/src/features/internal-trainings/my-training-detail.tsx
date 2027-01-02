@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  fileViewUrl,
   openedMaterialResponseSchema,
   ownInternalTrainingDetailSchema,
   ownTrainingQuizSchema,
@@ -28,8 +29,8 @@ type Training = OwnInternalTrainingDetail;
 type Material = Training['materials'][number];
 
 /**
- * Un enlace se abre en otra pestaña. La pestaña se pide con el clic, porque el navegador bloquea las
- * que se abren después de esperar al servidor; un archivo se descarga sin salir de la pantalla.
+ * El material se abre en otra pestaña, sea un enlace o un archivo. La pestaña se pide con el clic,
+ * porque el navegador puede bloquear las que se abren después de esperar al servidor.
  */
 function useOpenMaterial(training: Training, material: Material) {
   const api = useApiClient();
@@ -47,12 +48,13 @@ function useOpenMaterial(training: Training, material: Material) {
       }
     },
     ({ url }) => {
-      if (tab.current === null) window.open(url, '_self');
-      else tab.current.location.replace(url);
+      const target = material.kind === 'link' ? url : fileViewUrl(url);
+      if (tab.current === null) window.open(target, '_self');
+      else tab.current.location.replace(target);
     },
   );
   const start = (): void => {
-    tab.current = material.kind === 'link' ? window.open('', '_blank') : null;
+    tab.current = window.open('', '_blank');
     // La página externa no puede manejar esta pestaña.
     if (tab.current !== null) tab.current.opener = null;
     open.execute(undefined);

@@ -5,7 +5,6 @@ import {
   CONTRACT_AMENDMENT_KINDS,
   CONTRACT_AMENDMENT_STATUS,
   contractAmendmentListResponseSchema,
-  downloadLinkResponseSchema,
   WORK_MODES,
   type ContractAmendment,
   type ContractAmendmentKind,
@@ -13,7 +12,7 @@ import {
   type EmployeeDetail,
 } from '@arza/contracts';
 import { Badge, Button } from '@arza/ui';
-import { Fragment, type JSX } from 'react';
+import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
@@ -22,6 +21,7 @@ import type { AdminAction } from '../administration/admin-action';
 import { QueryState } from '../administration/query-state';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
+import { DocumentButtons } from '../files/document-buttons';
 import { usePermissions } from '../session/permissions';
 import { PrepareAmendment } from './amendment-forms';
 import { DOCUMENT_TEXT, RefreshButton, SendReviewed } from './contract-preparation';
@@ -82,39 +82,22 @@ function signerLabel(status: ContractAmendment['signers'][number]['status']): st
   return labels[status];
 }
 
-interface RowActions {
-  readonly download: AdminAction<undefined, { url: string }>;
-  readonly evidence: AdminAction<undefined, { url: string }>;
-  readonly sign: AdminAction<undefined, unknown>;
-}
-
-function useRowActions(path: string): RowActions {
+function useSign(path: string): AdminAction<undefined, unknown> {
   const api = useApiClient();
-  const link = (target: string) => (_: undefined, csrfToken: string) =>
-    api.post(`${path}/${target}`, { body: {}, csrfToken, schema: downloadLinkResponseSchema });
-  const open = ({ url }: { readonly url: string }): void => {
-    window.open(url, '_self');
-  };
-  return {
-    download: useHrAction<undefined, { url: string }>(link('download-link'), open),
-    evidence: useHrAction<undefined, { url: string }>(link('evidence-link'), open),
-    sign: useHrAction<undefined>((_, csrfToken) =>
-      api.post(`${path}/actions/sign`, { csrfToken, body: { accept: true } }),
-    ),
-  };
+  return useHrAction<undefined>((_, csrfToken) =>
+    api.post(`${path}/actions/sign`, { csrfToken, body: { accept: true } }),
+  );
 }
 
 function ActionButton(props: {
   readonly label: string;
   readonly ariaLabel: string;
-  readonly variant?: 'outline';
   readonly action: AdminAction<undefined, unknown>;
 }): JSX.Element {
   return (
     <Button
       type="button"
       size="sm"
-      variant={props.variant}
       aria-label={props.ariaLabel}
       pending={props.action.pending}
       failed={props.action.error !== null}
@@ -163,53 +146,35 @@ function CancelAmendment(props: {
 }
 
 function RowButtons(props: {
+  readonly path: string;
   readonly row: ContractAmendment;
-  readonly actions: RowActions;
+  readonly sign: AdminAction<undefined, unknown>;
 }): JSX.Element {
-  const { row, actions } = props;
+  const { row, sign } = props;
   return (
     <>
       {row.document_available ? (
-        <ActionButton
-          label="Abrir documento"
-          ariaLabel={`Abrir documento ${row.code}`}
-          variant="outline"
-          action={actions.download}
+        <DocumentButtons
+          path={`${props.path}/download-link`}
+          viewLabel="Abrir documento"
+          context={row.code}
         />
       ) : null}
       {row.evidence_available ? (
-        <ActionButton
-          label="Certificado de evidencias"
-          ariaLabel={`Certificado de evidencias ${row.code}`}
-          variant="outline"
-          action={actions.evidence}
+        <DocumentButtons
+          path={`${props.path}/evidence-link`}
+          viewLabel="Ver certificado de evidencias"
+          downloadLabel="Descargar certificado de evidencias"
+          context={row.code}
         />
       ) : null}
       {row.my_turn ? (
         <ActionButton
           label="Confirmar y firmar por la empresa"
           ariaLabel={`Confirmar y firmar por la empresa: ${row.code}`}
-          action={actions.sign}
+          action={sign}
         />
       ) : null}
-    </>
-  );
-}
-
-function RowFeedback({ actions }: { readonly actions: RowActions }): JSX.Element {
-  const list: readonly AdminAction<undefined, unknown>[] = [
-    actions.download,
-    actions.evidence,
-    actions.sign,
-  ];
-  return (
-    <>
-      {list.map((action, index) => (
-        <Fragment key={index}>
-          {action.error === null ? null : <FormError error={action.error} />}
-          {action.dialog}
-        </Fragment>
-      ))}
     </>
   );
 }
@@ -242,16 +207,17 @@ interface AmendmentProps {
 
 function AmendmentContent(props: AmendmentProps): JSX.Element {
   const path = `${pathOf(props.employeeId)}/${props.row.id}`;
-  const actions = useRowActions(path);
+  const sign = useSign(path);
   return (
     <>
       <AmendmentNotes row={props.row} />
       <RowActions>
-        <RowButtons row={props.row} actions={actions} />
+        <RowButtons path={path} row={props.row} sign={sign} />
         {props.manages ? <PreparingButtons path={path} row={props.row} /> : null}
         <CancelAmendment path={path} row={props.row} allowed={props.manages} />
       </RowActions>
-      <RowFeedback actions={actions} />
+      {sign.error === null ? null : <FormError error={sign.error} />}
+      {sign.dialog}
     </>
   );
 }

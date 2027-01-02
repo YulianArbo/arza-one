@@ -126,15 +126,14 @@ it('un proyecto de un cliente muestra su autorización; lo publicado se retira',
       json({ url: 'http://api.test/descarga', expires_at: '2026-12-02T15:00:00.000Z' }, 201),
     'GET /descarga': () => new Response('contenido'),
   });
-  const createObjectURL = vi.fn(() => 'blob:autorizacion');
-  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() }));
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
   show(<EntriesPanel kind="project" />);
   await openRow('Feria ficticia');
   expect(await screen.findByText('Cliente ficticio')).toBeVisible();
   expect(screen.getByRole('button', { name: /^Retirar/u })).toBeEnabled();
-  await userEvent.click(screen.getByRole('button', { name: 'Ver autorización' }));
+  await userEvent.click(screen.getByRole('button', { name: /^Descargar autorización/u }));
   await vi.waitFor(() => {
-    expect(createObjectURL).toHaveBeenCalledOnce();
+    expect(open).toHaveBeenCalledWith(expect.any(String), '_self');
   });
   expect(sentTo(sent, '/download-link')).toBeDefined();
 });

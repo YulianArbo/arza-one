@@ -19,7 +19,7 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { ActionIcon } from '../../lib/ui/action-icon';
 import { formatPesos } from '../crm/labels';
-import { useObjectUrl } from '../files/file-preview';
+import { useObjectUrl } from '../files/object-url';
 import { useSession } from '../session/session-provider';
 
 // Piezas de Bienestar y formación (B53) que usan el colaborador y Talento Humano.

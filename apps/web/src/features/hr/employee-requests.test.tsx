@@ -96,7 +96,7 @@ it('distingue estado y entrega el PDF al colaborador desde su perfil', async () 
   expect(screen.getByText(/Rechazado/u)).toBeVisible();
   await openRow('CER-2026-0001');
   await user.click(
-    screen.getByRole('button', { name: 'Descargar certificado laboral CER-2026-0001 en PDF' }),
+    screen.getByRole('button', { name: 'Descargar PDF: certificado laboral CER-2026-0001' }),
   );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith(url, '_self');
@@ -177,7 +177,7 @@ it('oculta descarga y expedición con salario si falta el permiso', async () => 
   });
   renderStaffCertificates(false);
   const download = (code: string) => ({
-    name: 'Descargar certificado laboral ' + code + ' en PDF',
+    name: `Descargar PDF: certificado laboral ${code}`,
   });
   await openRow(permitted.code);
   expect(await screen.findByRole('button', download(permitted.code))).toBeVisible();
@@ -240,7 +240,7 @@ it.each([
     expect(screen.getByText(/Retiro.*Dirigido a Entidad de prueba/u)).toBeVisible();
     expect(
       await screen.findByRole('button', {
-        name: 'Descargar certificado laboral CER-2026-0001 en PDF',
+        name: 'Descargar PDF: certificado laboral CER-2026-0001',
       }),
     ).toBeVisible();
   },

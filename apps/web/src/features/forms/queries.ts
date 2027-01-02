@@ -2,7 +2,6 @@
 
 import {
   createdResponseSchema,
-  downloadLinkResponseSchema,
   formPreviewResponseSchema,
   formRecordListResponseSchema,
   formRecordSchema,
@@ -14,7 +13,6 @@ import {
   type CreateFormTemplate,
   type CreateOutputTemplate,
   type CreateOutputTemplateFromDocument,
-  type DownloadLinkResponse,
   type FormPreviewResponse,
   type FormRecord,
   type FormRecordListResponse,
@@ -31,7 +29,6 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
 import { queryString } from '../parties/queries';
-import { useSession } from '../session/session-provider';
 
 // Consultas y acciones de los formatos digitales (B20): formatos, registros diligenciados y
 // plantillas de salida. La API revisa el permiso, el aislamiento y los datos en cada una.
@@ -223,18 +220,6 @@ export function useRecordStep(onDone?: () => void): AdminAction<RecordStep, unkn
     ...(onDone === undefined ? {} : { onSuccess: onDone }),
     reason: REASON,
   });
-}
-
-/** Pide el enlace de descarga del PDF de un registro terminado. */
-export function useRecordPdfLink(): (id: string) => Promise<DownloadLinkResponse> {
-  const api = useApiClient();
-  const { session } = useSession();
-  return (id) =>
-    api.post(`/v1/form-records/${id}/pdf`, {
-      body: {},
-      schema: downloadLinkResponseSchema,
-      csrfToken: session.csrf_token,
-    });
 }
 
 export function useOutputTemplates(): UseQueryResult<OutputTemplateListResponse> {

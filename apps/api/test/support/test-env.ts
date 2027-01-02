@@ -17,6 +17,7 @@ const TEST_ENV: Record<string, string> = {
   S3_BUCKET: 'arza-one-test',
   S3_ACCESS_KEY: 'ficticia',
   S3_SECRET_KEY: 'ficticia',
+  GOTENBERG_URL: 'http://127.0.0.1:1',
   RATE_LIMIT_WINDOW_SECONDS: '60',
   RATE_LIMIT_MAX_REQUESTS: '100',
   CSRF_SECRET: 'ficticia-ficticia-ficticia-ficticia',

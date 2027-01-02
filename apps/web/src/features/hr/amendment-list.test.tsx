@@ -155,7 +155,7 @@ it('anular pide el motivo y envía la versión que se vio', async () => {
 it('si el documento no se puede abrir, lo explica', async () => {
   show([ROW], undefined, { [`POST ${LIST}/${ID}/download-link`]: () => json({}, 500) });
   await openRow('OTR-2026-0009');
-  const button = { name: 'Abrir documento OTR-2026-0009' };
+  const button = { name: 'Abrir documento: OTR-2026-0009' };
   await userEvent.click(await screen.findByRole('button', button));
   expect(await screen.findByRole('alert')).toBeVisible();
 });

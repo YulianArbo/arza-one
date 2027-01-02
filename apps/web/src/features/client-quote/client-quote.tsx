@@ -28,8 +28,8 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { useLinkToken } from '../access/link-token';
 import { SubmitButton } from '../access/submit-button';
-import { save } from '../reports/save-file';
 import { Conditions, ItemsTable, Totals, stateMessage } from './client-quote-parts';
+import { PublicDocumentButtons } from '../files/public-document-buttons';
 
 // La cotización que abre el cliente desde el enlace del correo, sin sesión (B23, anexo D): la ve,
 // descarga el PDF y la acepta o la rechaza una sola vez. La llave del enlace va en el cuerpo de
@@ -68,27 +68,12 @@ function useAnswer(path: 'accept' | 'reject') {
 
 function DownloadPdf({ token }: { readonly token: string }): JSX.Element {
   const api = useApiClient();
-  const download = useMutation({
-    mutationFn: () => api.download('/v1/public/quotes/pdf', { body: { token } }),
-    onSuccess: save,
-  });
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="self-start"
-        pending={download.isPending}
-        failed={download.isError}
-        disabled={download.isPending}
-        onClick={() => {
-          download.mutate();
-        }}
-      >
-        Descargar el PDF
-      </Button>
-      {download.isError ? <FormError error={download.error} /> : null}
-    </div>
+    <PublicDocumentButtons
+      viewLabel="Ver el PDF"
+      downloadLabel="Descargar el PDF"
+      fetchDocument={() => api.download('/v1/public/quotes/pdf', { body: { token } })}
+    />
   );
 }
 

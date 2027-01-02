@@ -1,33 +1,19 @@
 'use client';
 
-import {
-  CONTRACT_TYPES,
-  WORK_MODES,
-  downloadLinkResponseSchema,
-  type MyEmployment,
-} from '@arza/contracts';
+import { CONTRACT_TYPES, WORK_MODES, type MyEmployment } from '@arza/contracts';
 import { FactList, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
-import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { HrActionButton } from './hr-dialog';
+import { DocumentButtons } from '../files/document-buttons';
 
 function ContractButton({ employeeId }: { readonly employeeId: string }): JSX.Element {
-  const api = useApiClient();
   return (
-    <HrActionButton
-      label="Descargar mi contrato"
-      pendingLabel="Preparando…"
-      ariaLabel="Descargar mi contrato firmado"
-      run={async (csrfToken) => {
-        const link = await api.post(`/v1/hr/employees/${employeeId}/contract/download-link`, {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`/v1/hr/employees/${employeeId}/contract/download-link`}
+      viewLabel="Ver mi contrato"
+      downloadLabel="Descargar mi contrato"
+      context="firmado"
     />
   );
 }

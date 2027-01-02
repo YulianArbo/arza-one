@@ -83,7 +83,7 @@ it('sin permiso de salarios no muestra el valor exacto ni las acciones', async (
   expect((await screen.findByText('Banda salarial')).nextSibling).toHaveTextContent('Banda 2');
   expect(screen.queryByText('Salario')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Vincular colaborador' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Abrir contrato' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /^Abrir contrato/u })).not.toBeInTheDocument();
 });
 
 it('la Dirección firma por la empresa cuando le toca', async () => {
@@ -166,12 +166,10 @@ it('abre el soporte de la historia laboral y no ofrece abrir lo que no tiene arc
   });
   await show('Documentos');
   await openRow('Hoja de vida');
-  await userEvent.click(
-    await screen.findByRole('button', { name: 'Abrir soporte de Hoja de vida' }),
-  );
+  await userEvent.click(await screen.findByRole('button', { name: 'Abrir soporte: Hoja de vida' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/enlace', '_self');
   });
   await openRow('Documento');
-  expect(screen.queryByRole('button', { name: 'Abrir soporte de Documento' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Abrir soporte: Documento' })).toBeNull();
 });

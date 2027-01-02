@@ -1,23 +1,17 @@
 'use client';
 
-import {
-  downloadLinkResponseSchema,
-  type ProjectDetail,
-  type ProjectRelease,
-} from '@arza/contracts';
-import { Button, EmptyState, FactList } from '@arza/ui';
+import { type ProjectDetail, type ProjectRelease } from '@arza/contracts';
+import { EmptyState, FactList } from '@arza/ui';
 import { Rocket } from 'lucide-react';
 import type { JSX } from 'react';
 
 import { RecordTable } from '../../components/record-table';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { MissingFileHint, usePdfOptions } from '../contracts/signature-form';
 import { RowActions, type HrRow } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
-import { save } from '../reports/save-file';
 import {
   ChoiceFields,
   DialogForm,
@@ -29,6 +23,7 @@ import {
 } from './form-bits';
 import { DELIVERY_ENVIRONMENTS } from './labels';
 import { useProjectAction, useReleases } from './queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Liberaciones del proyecto (B27, PR-TEC-003 Pruebas y Liberación): cada versión publicada, con su
 // ambiente, fecha, notas y el informe de pruebas en PDF, que es obligatorio. No se editan.
@@ -130,31 +125,14 @@ function ReleaseForm(props: Props & { readonly onDone: () => void }): JSX.Elemen
 }
 
 function ReportButton(props: Props & { readonly release: ProjectRelease }): JSX.Element {
-  const api = useApiClient();
-  const path = `/v1/projects/${props.project.id}/releases/${props.release.id}/report-link`;
-  const download = useProjectAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(path, { body: {}, csrfToken, schema: downloadLinkResponseSchema });
-    save({
-      fileName: props.release.test_report?.file_name ?? 'informe-de-pruebas.pdf',
-      content: await api.fetchFile(link.url),
-    });
-  });
+  const { project, release } = props;
   return (
-    <>
-      <Button
-        size="sm"
-        variant="outline"
-        disabled={download.pending}
-        aria-label={`Descargar el informe de pruebas de la versión ${props.release.version_label}`}
-        onClick={() => {
-          download.execute(undefined);
-        }}
-      >
-        Informe de pruebas
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/projects/${project.id}/releases/${release.id}/report-link`}
+      viewLabel="Ver informe de pruebas"
+      context={`versión ${release.version_label}`}
+      fileName={release.test_report?.file_name ?? 'informe-de-pruebas.pdf'}
+    />
   );
 }
 

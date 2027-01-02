@@ -13,7 +13,6 @@ import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
 import { FactsCard } from '../crm/crm-facts';
-import { DownloadButton } from '../files/file-list';
 import { RowActions } from '../hr/hr-block';
 import { RecordDialog } from '../organization/record-dialog';
 import { CommentField } from '../workflows/workflow-actions';
@@ -21,7 +20,8 @@ import { requestPath } from '../documents/labels';
 import { partyPath } from '../parties/labels';
 import { FormReadout, FormSheet, problemsOf, type FormValues } from './form-sheet';
 import { PDF_STATUS_LABELS, RECORDS_PATH, RECORD_STATUS_TONES } from './labels';
-import { useFormRecord, useRecordPdfLink, useRecordStep, useSaveFormRecord } from './queries';
+import { useFormRecord, useRecordStep, useSaveFormRecord } from './queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Ficha de un registro diligenciado (B20): con los campos de la versión del formato con que se
 // creó. Quien lo diligencia guarda su borrador y lo envía; quien atiende la aprobación lo aprueba
@@ -208,7 +208,6 @@ function Decision({ record }: { readonly record: FormRecord }): JSX.Element | nu
 const PATH = ['draft', 'in_approval', 'completed'] as const;
 
 function RecordView({ record }: { readonly record: FormRecord }): JSX.Element {
-  const requestLink = useRecordPdfLink();
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
@@ -230,7 +229,12 @@ function RecordView({ record }: { readonly record: FormRecord }): JSX.Element {
         )}
         <Decision record={record} />
         {record.actions.includes('download') ? (
-          <DownloadButton label="Descargar PDF" requestLink={async () => requestLink(record.id)} />
+          <DocumentButtons
+            path={`/v1/form-records/${record.id}/pdf`}
+            viewLabel="Ver PDF"
+            downloadLabel="Descargar PDF"
+            context={record.code}
+          />
         ) : null}
       </RecordState>
       <Facts record={record} />

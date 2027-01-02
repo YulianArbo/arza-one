@@ -2,7 +2,6 @@
 
 import {
   REVIEW_INPUTS,
-  downloadLinkResponseSchema,
   returnManagementReviewSchema,
   updateManagementReviewSchema,
   type ManagementReview,
@@ -16,6 +15,7 @@ import { HrActionButton, HrDialogForm, orNull } from '../hr/hr-dialog';
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, useQmsPeople } from './quality-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Los pasos del acta (B39): Calidad precarga, comenta, concluye, agrega decisiones y envía; la
 // Dirección la devuelve o la aprueba (decisión 5). Cada cambio guarda el acta completa.
@@ -241,21 +241,13 @@ function ReturnReview({ review }: ReviewProps): JSX.Element | null {
 }
 
 function ReviewPdf({ review }: ReviewProps): JSX.Element | null {
-  const api = useApiClient();
   if (review.document_id === null) return null;
   return (
-    <HrActionButton
-      label="Descargar acta (PDF)"
-      pendingLabel="Preparando…"
-      ariaLabel={`Descargar acta (PDF) ${review.code}`}
-      run={async (csrfToken) => {
-        const link = await api.post(`/v1/qms/management-reviews/${review.id}/download-link`, {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`/v1/qms/management-reviews/${review.id}/download-link`}
+      viewLabel="Ver acta"
+      downloadLabel="Descargar acta"
+      context={review.code}
     />
   );
 }

@@ -174,7 +174,7 @@ it('muestra a Talento Humano los cuatro últimos, abre el soporte y advierte ant
   await openRow('Cuenta bancaria');
   expect(await screen.findByText(/Banco Ficticio · Ahorros •••• 4321/u)).toBeVisible();
   await user.click(
-    screen.getByRole('button', { name: 'Abrir soporte del cambio de cuenta bancaria' }),
+    screen.getByRole('button', { name: 'Abrir soporte: cambio de cuenta bancaria' }),
   );
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith(url, '_self');

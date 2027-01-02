@@ -137,7 +137,7 @@ describe('adjuntos de un registro', () => {
     show();
     await openRow('RUT 2026');
     expect(screen.queryByRole('button', { name: 'Retirar' })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Descargar/u }));
     await waitFor(() => {
       expect(open).toHaveBeenCalledWith(LINK, '_self');
     });
