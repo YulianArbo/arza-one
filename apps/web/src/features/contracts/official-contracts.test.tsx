@@ -15,6 +15,7 @@ import {
 import { Screen } from '../../test-support/core-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { LaborContractList } from './labor-contract-list';
 import { NewContract } from './contract-wizard';
 
@@ -107,6 +108,7 @@ it('lista los contratos laborales con sus otrosíes y busca por nombre y estado'
       <LaborContractList />
     </Screen>,
   );
+  await searchList('Buscar por colaborador o código', 'Ana');
   await openRow('Ana Prueba');
   expect(screen.getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
     'href',

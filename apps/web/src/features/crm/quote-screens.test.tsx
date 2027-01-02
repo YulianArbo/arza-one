@@ -16,6 +16,7 @@ import {
   serveQuotes,
 } from '../../test-support/quote-fixtures';
 import { openRecordTab, openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { OpportunityDetailPanel } from './opportunity-detail';
 import { QuoteDetailPanel } from './quote-detail';
 import { QuoteList } from './quote-list';
@@ -63,6 +64,9 @@ describe('lista de cotizaciones', () => {
         <QuoteList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((request) => request.path === '/v1/crm/quotes')).toBe(false);
+    await searchList('Buscar por código o cliente', 'andina');
     expect(await screen.findByText(/Comercializadora Andina S.A.S./)).toBeVisible();
     await openRow('COT-2026-0001 · v2');
     expect(screen.getByRole('link', { name: 'Abrir la cotización' })).toBeVisible();
@@ -73,14 +77,16 @@ describe('lista de cotizaciones', () => {
     });
   });
 
-  it('sin cotizaciones explica dónde se crean', async () => {
+  it('sin resultados explica dónde se crean', async () => {
     serveQuotes(QUOTER, { 'GET /v1/crm/quotes': () => json({ data: [], next_cursor: null }) });
     renderWithApi(
       <Screen>
         <QuoteList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay cotizaciones')).toBeVisible();
+    await searchList('Buscar por código o cliente', 'nada');
+    expect(await screen.findByText('No hay cotizaciones con esos filtros')).toBeVisible();
+    expect(screen.getByText(/se crean desde la ficha de una oportunidad/u)).toBeVisible();
   });
 });
 

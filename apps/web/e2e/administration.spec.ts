@@ -1,5 +1,12 @@
 import { NO_PERMISSIONS, mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Pantallas de administración de B10: el menú y las pantallas muestran solo lo permitido, «Sin
 // permiso» al entrar por la dirección, y accesibilidad WCAG 2.2 AA en modo claro y oscuro.
@@ -88,8 +95,8 @@ const ADMIN_API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/administracion', ready: 'Luis Gómez' },
-  { path: '/app/administracion/usuarios', ready: 'Luis Gómez' },
+  { path: '/app/administracion', ready: 'Luis Gómez', search: true },
+  { path: '/app/administracion/usuarios', ready: 'Luis Gómez', search: true },
   { path: `/app/administracion/usuarios/${LUIS}`, ready: 'Guardar el cargo' },
   { path: '/app/administracion/roles', ready: 'Gerente y analistas comerciales.' },
   { path: `/app/administracion/roles/${ROLE}`, ready: 'Los roles del sistema no se editan' },
@@ -100,11 +107,13 @@ const PAGES = [
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`administración en modo ${theme === 'light' ? 'claro' : 'oscuro'}`, () => {
-    for (const { path, ready } of PAGES) {
+    for (const entry of PAGES) {
+      const { path, ready } = entry;
       test(`${path} no tiene violaciones de accesibilidad`, async ({ page, consoleErrors }) => {
         await useTheme(page, theme);
         await mockApi(page, ADMIN_API);
         await page.goto(path);
+        if ('search' in entry) await searchList(page, 'Buscar por nombre o correo', 'luis');
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
         await checkOnPhone(page);
@@ -137,6 +146,7 @@ test.describe('la interfaz oculta lo que la persona no puede hacer', () => {
   test('con permisos, la lista lleva a la ficha', async ({ page }) => {
     await mockApi(page, ADMIN_API);
     await page.goto('/app/administracion/usuarios');
+    await searchList(page, 'Buscar por nombre o correo', 'luis');
     await page.getByRole('button', { name: /^Luis Gómez/u }).click();
     await page.getByRole('link', { name: 'Abrir la ficha' }).click();
     await expect(page).toHaveURL(new RegExp(`/app/administracion/usuarios/${LUIS}$`));

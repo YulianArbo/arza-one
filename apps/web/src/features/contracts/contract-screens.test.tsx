@@ -16,6 +16,7 @@ import {
 import { Screen } from '../../test-support/core-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { ContractDetailPanel } from './contract-detail';
 import { ContractList } from './contract-list';
 
@@ -50,6 +51,9 @@ describe('lista de contratos', () => {
         <ContractList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((request) => request.path === '/v1/contracts')).toBe(false);
+    await searchList('Buscar por código, título o cliente', 'CTR');
     await openRow('CTR-2026-0001');
     expect(screen.getByRole('link', { name: 'Abrir el contrato' })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nuevo contrato' })).toBeVisible();
@@ -62,7 +66,7 @@ describe('lista de contratos', () => {
 });
 
 describe('lista de contratos', () => {
-  it('sin contratos explica cómo crear el primero; quien solo lee no ve «Nuevo contrato»', async () => {
+  it('sin resultados lo explica; quien solo lee no ve «Nuevo contrato»', async () => {
     serveContracts(CONTRACT_READER, {
       'GET /v1/contracts': () => json({ data: [], next_cursor: null }),
     });
@@ -71,7 +75,8 @@ describe('lista de contratos', () => {
         <ContractList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay contratos')).toBeVisible();
+    await searchList('Buscar por código, título o cliente', 'nada');
+    expect(await screen.findByText('No hay contratos con esos filtros')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Nuevo contrato' })).toBeNull();
   });
 });

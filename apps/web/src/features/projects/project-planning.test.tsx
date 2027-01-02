@@ -15,6 +15,7 @@ import {
   CAN_NOTHING,
 } from '../../test-support/project-fixtures';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { ProjectDetailPanel } from './project-detail';
 import { ProjectList } from './project-list';
 import { NewProject } from './project-wizard';
@@ -227,6 +228,7 @@ describe('lista y asistente', () => {
         <ProjectList />
       </Screen>,
     );
+    await searchList('Buscar por código, nombre o cliente', 'PRY');
     expect(await screen.findByRole('link', { name: 'PRY-2026-0001' })).toBeVisible();
     expect(screen.queryByText('Contratos vigentes sin proyecto')).toBeNull();
   });

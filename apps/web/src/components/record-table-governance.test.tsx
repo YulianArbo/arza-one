@@ -31,6 +31,7 @@ import { json, renderWithApi } from '../test-support/fake-api';
 import { permissionsOf } from '../test-support/party-fixtures';
 import { servePrivacy } from '../test-support/privacy-fixtures';
 import { incidentDetail, requestSummary } from '../test-support/privacy-request-fixtures';
+import { searchList } from '../test-support/search';
 
 // Las tablas anchas de Calidad, Dirección, Privacidad, Administración y Auditoría en el celular
 // (29/12/2026): filas que se abren con los mismos datos y las mismas acciones que la tabla.
@@ -189,6 +190,7 @@ describe('las tablas de Calidad, Privacidad y Administración en el celular', ()
         <AuditEvents />
       </Screen>,
     );
+    await searchList('Acción', 'iam.role');
     await userEvent.click(
       await screen.findByRole('button', { name: /Editó un rol/u, expanded: false }),
     );

@@ -3,6 +3,7 @@
 import { Button, FormField, Pager, SelectField, useCursorTrail } from '@arza/ui';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { ActionIcon } from '../../lib/ui/action-icon';
 import { startOfBogotaDay } from '../administration/labels';
 import { QueryState } from '../administration/query-state';
@@ -118,19 +119,32 @@ function Filters({ onApply }: { readonly onApply: (filters: AuditFilters) => voi
   );
 }
 
-/** Consulta de eventos de la auditoría, por páginas (audit.event.read). */
-export function AuditEvents(): JSX.Element {
-  const [filters, setFilters] = useState<AuditFilters>({});
+function Results({ filters }: { readonly filters: AuditFilters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useAuditEvents(filters, trail.cursor);
   return (
+    <QueryState query={page} loadingLabel="Cargando la auditoría">
+      {(data) => (
+        <>
+          <AuditEventTable
+            events={data.data}
+            caption="Eventos de la auditoría, lo más reciente primero"
+            emptyTitle="No hay eventos con esos filtros"
+            emptyDescription="Cambie las fechas, la acción o el resultado para ver otros eventos."
+          />
+          <Pager page={data} {...trail.pager} />
+        </>
+      )}
+    </QueryState>
+  );
+}
+
+/** Eventos de la auditoría: aparecen al buscar, por páginas (audit.event.read). */
+export function AuditEvents(): JSX.Element {
+  const search = useSearchFirst<AuditFilters>();
+  return (
     <div className="flex flex-col gap-4">
-      <Filters
-        onApply={(next) => {
-          setFilters(next);
-          trail.reset();
-        }}
-      />
+      <Filters onApply={search.search} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p id={ACTION_HINT_ID} className="text-xs text-muted-foreground">
           En «Acción» escriba el código completo o su comienzo, por ejemplo iam.role o
@@ -138,23 +152,11 @@ export function AuditEvents(): JSX.Element {
         </p>
         <ReportExport
           report="audit"
-          screenFilters={usedFilters(filters)}
+          screenFilters={usedFilters(search.filters ?? {})}
           invalidate={[AUDIT_KEYS.exports]}
         />
       </div>
-      <QueryState query={page} loadingLabel="Cargando la auditoría">
-        {(data) => (
-          <>
-            <AuditEventTable
-              events={data.data}
-              caption="Eventos de la auditoría, lo más reciente primero"
-              emptyTitle="No hay eventos con esos filtros"
-              emptyDescription="Cambie las fechas, la acción o el resultado para ver otros eventos."
-            />
-            <Pager page={data} {...trail.pager} />
-          </>
-        )}
-      </QueryState>
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

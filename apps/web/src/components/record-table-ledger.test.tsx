@@ -41,6 +41,7 @@ import { SESSION, json, mockApi, renderWithApi } from '../test-support/fake-api'
 import { COMPLETED, FORM_READER, RECORD_ID, serveForms } from '../test-support/form-fixtures';
 import { permissionsOf } from '../test-support/party-fixtures';
 import { RETENTION_QUALITY, ruleOf } from '../test-support/retention-fixtures';
+import { searchList } from '../test-support/search';
 
 // Las tablas anchas de Compras, Activos, Finanzas y Documentos en el celular (29/12/2026): filas
 // que se abren con los mismos datos y las mismas acciones que la tabla.
@@ -115,6 +116,8 @@ interface Case {
   /** Datos y botones que la fila abierta debe conservar. */
   readonly texts: readonly string[];
   readonly serve?: () => unknown;
+  /** Buscador de los listados que solo muestran lo que se consulta. */
+  readonly search?: string;
 }
 
 const CASES: readonly Case[] = [
@@ -188,6 +191,7 @@ const CASES: readonly Case[] = [
   },
   {
     panel: <MasterList />,
+    search: 'Buscar por código o nombre',
     list: 'Listado Maestro',
     texts: ['Coordinador de Calidad'],
     serve: () =>
@@ -217,6 +221,7 @@ describe('las tablas de Compras, Finanzas y Documentos en el celular', () => {
   it.each(CASES)('$list: la fila abierta conserva datos y acciones', async (item) => {
     (item.serve ?? serve)();
     renderWithApi(<Screen>{item.panel}</Screen>);
+    if (item.search !== undefined) await searchList(item.search, 'control');
     const list = await screen.findByRole('list', { name: item.list });
     expect(screen.queryByRole('table')).toBeNull();
     const [row] = within(list).queryAllByRole('button', { expanded: false });

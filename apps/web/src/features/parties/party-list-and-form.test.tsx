@@ -13,6 +13,7 @@ import {
   serveParties,
 } from '../../test-support/party-fixtures';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { PartyForm } from './party-form';
 import { PartyList } from './party-list';
 
@@ -40,6 +41,9 @@ describe('listado de terceros', () => {
         <PartyList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((request) => request.path === '/v1/parties')).toBe(false);
+    await searchList('Buscar por nombre, documento o correo', 'andina');
     expect(await screen.findByText(/NIT 800197268-4/)).toBeVisible();
     await openRow('Comercializadora Andina S.A.S.');
     expect(screen.getByRole('link', { name: 'Abrir la ficha' })).toHaveAttribute(
@@ -47,7 +51,6 @@ describe('listado de terceros', () => {
       `/app/terceros/${ORG_ID}`,
     );
     expect(screen.getByRole('link', { name: 'Registrar un tercero' })).toBeVisible();
-    await userEvent.type(screen.getByLabelText('Buscar por nombre, documento o correo'), 'andina');
     await userEvent.selectOptions(screen.getByLabelText('Papel'), 'supplier');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     await vi.waitFor(() => {
@@ -57,7 +60,7 @@ describe('listado de terceros', () => {
 });
 
 describe('listado de terceros (2)', () => {
-  it('sin terceros invita a registrar el primero; sin permiso de crear, no', async () => {
+  it('sin resultados lo explica; sin permiso de crear no ofrece registrar', async () => {
     serveParties(permissionsOf(['party.read']), {
       'GET /v1/parties': () => json({ data: [], next_cursor: null }),
     });
@@ -66,7 +69,8 @@ describe('listado de terceros (2)', () => {
         <PartyList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay terceros')).toBeVisible();
+    await searchList('Buscar por nombre, documento o correo', 'nadie');
+    expect(await screen.findByText('No hay terceros con esos filtros')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Registrar un tercero' })).toBeNull();
   });
 });

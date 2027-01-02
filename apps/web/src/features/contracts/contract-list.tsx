@@ -17,6 +17,7 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos, optionsOf } from '../crm/labels';
@@ -114,19 +115,14 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
 function Results(props: { readonly filters: Filters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useContracts({ ...props.filters, cursor: trail.cursor, limit: '25' });
-  const filtered = props.filters.q !== '' || props.filters.status !== '';
   return (
     <QueryState query={page} loadingLabel="Cargando los contratos">
       {(data) =>
         data.data.length === 0 ? (
           <EmptyState
             icon={<FileSignature />}
-            title={filtered ? 'No hay contratos con esos filtros' : 'Todavía no hay contratos'}
-            description={
-              filtered
-                ? 'Cambie la búsqueda o el estado.'
-                : 'Genere el primero desde una plantilla o desde una cotización aceptada.'
-            }
+            title="No hay contratos con esos filtros"
+            description="Cambie la búsqueda o el estado."
           />
         ) : (
           <>
@@ -147,7 +143,7 @@ function Results(props: { readonly filters: Filters }): JSX.Element {
 
 export function ContractList(): JSX.Element {
   const { can } = usePermissions();
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const search = useSearchFirst<Filters>();
   const actions = (
     <div className="flex flex-wrap gap-2">
       <ReportExport report="contracts" />
@@ -164,12 +160,11 @@ export function ContractList(): JSX.Element {
         title="Contratos"
         description="Contratos, acuerdos de confidencialidad y órdenes de servicio."
       />
-      <HrBlock id="contratos" title="Todos los contratos">
+      <HrBlock id="contratos" title="Buscar contratos">
         <ListToolbar action={actions}>
-          <SearchForm onApply={setFilters} />
+          <SearchForm onApply={search.search} />
         </ListToolbar>
-        {/* Con otros filtros, la lista vuelve a la primera página. */}
-        <Results key={`${filters.q}|${filters.status}`} filters={filters} />
+        <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
       </HrBlock>
     </div>
   );

@@ -32,6 +32,13 @@ Nunca comparta su contraseña ni sus códigos. Nadie de ARZA TECH se los va a pe
 - **Barra superior:** búsqueda (atajo **Ctrl K**), avisos, ayuda y su menú personal.
 - **Inicio:** sus pendientes del día y los comunicados de la empresa.
 
+### Buscar en los listados
+
+Los listados con buscador abren sin registros. Escriba un dato (nombre, documento o código) o elija
+un filtro y pulse **Buscar**. Si pulsa «Buscar» sin llenar nada, la pantalla le pide un dato.
+
+Las bandejas de tiquetes y PQRSF sí muestran sus pendientes al entrar.
+
 ### Exportar un reporte a Excel
 
 1. Pulse **Exportar a Excel** en la pantalla del reporte. Solo aparece si su rol lo puede descargar.

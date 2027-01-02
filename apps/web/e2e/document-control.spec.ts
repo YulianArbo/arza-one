@@ -1,5 +1,12 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Control documental del SGC (B19): Listado Maestro, solicitudes de acción documental y su ficha,
 // sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y oscuro.
@@ -85,7 +92,12 @@ const API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/documentos/listado-maestro', ready: 'PR-SGC-001', name: 'el Listado Maestro' },
+  {
+    path: '/app/documentos/listado-maestro',
+    ready: 'PR-SGC-001',
+    name: 'el Listado Maestro',
+    search: 'Buscar por código o nombre',
+  },
   { path: '/app/documentos/solicitudes', ready: 'SAD-2026-0001', name: 'las solicitudes' },
   {
     path: `/app/documentos/solicitudes/${REQUEST}`,
@@ -106,6 +118,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'PR');
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
         await checkOnPhone(browser);

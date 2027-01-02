@@ -27,6 +27,7 @@ import { useState, type ChangeEvent, type JSX } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
@@ -199,18 +200,18 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
 }
 
 export function LaborContractList(): JSX.Element {
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const search = useSearchFirst<Filters>(2);
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Contratos laborales"
         description="Contratos de los colaboradores con sus prórrogas y otrosíes. Se preparan y se firman en la ficha de cada persona."
       />
-      <HrBlock id="contratos-laborales" title="Todos los contratos laborales">
+      <HrBlock id="contratos-laborales" title="Buscar contratos laborales">
         <ListToolbar action={<ReportExport report="labor_contracts" />}>
-          <SearchForm onApply={setFilters} />
+          <SearchForm onApply={search.search} />
         </ListToolbar>
-        <Results key={Object.values(filters).join('|')} filters={filters} />
+        <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
       </HrBlock>
     </div>
   );

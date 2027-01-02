@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**B54, etapa 1 de 6: listados solo con consulta, 01/01/2027 (Claude Code).** Diez listados (Terceros, Contratos, Contratos laborales, Prospectos, Cotizaciones, Proyectos, Usuarios, Auditoría, Listado Maestro y Base de conocimiento) abren sin registros y solo los piden al buscar. Solo pantallas y sus pruebas; sin cambios en API, permisos, datos ni dependencias. Rama `feat/b54-1-listados-con-consulta`, sin fusionar ni desplegar. Plan en `docs/bloques/B54.md`.
+
 **Portada de Talento y SST sin listado, 01/01/2027 (Claude Code).** Por pedido del propietario, la portada ya no lista a los colaboradores ni las vinculaciones pendientes: quedan el buscador y «Agregar colaborador». Quien no puede ver fichas ajenas sigue viendo la suya. Solo cambia la pantalla y su prueba; sin cambios en API, permisos, datos ni dependencias. Rama `fix/hr-home-search-only`, en borrador, sin fusionar ni desplegar.
 
 **Texto de los afiches de la vitrina, 01/01/2027 (Claude Code).** En portátiles de pantalla baja, el título de un afiche se metía debajo del encabezado y los botones quedaban sobre los controles. Ahora el tamaño del título mira también el alto de la pantalla y el afiche cabe completo en computador. Solo estilos de la portada pública y su prueba; sin cambios en API, datos ni dependencias. Solicitud 217, fusionada en `main` el 01/01/2027 (`50652fc5`), sin desplegar. Producción no se tocó. Detalle en `docs/bloques/mantenimiento-2027-01-01-texto-afiches-vitrina.md`.

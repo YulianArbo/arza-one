@@ -153,8 +153,7 @@ describe('filtros y estados vacíos', () => {
       'GET /v1/crm/leads': () => json({ data: [], next_cursor: null }),
     });
     show(<LeadList />);
-    expect(await screen.findByText('Todavía no hay prospectos')).toBeVisible();
-    expect(screen.getAllByRole('link', { name: 'Registrar prospecto' }).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('link', { name: 'Registrar prospecto' })).toBeVisible();
     await userEvent.type(screen.getByLabelText('Buscar por código, nombre o empresa'), 'zzz');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     expect(await screen.findByText('No hay prospectos con esos filtros')).toBeVisible();

@@ -1,5 +1,12 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Cotizaciones y portafolio (B23): lista, ficha, asistente, portafolio, parámetros tributarios y la
 // página del cliente, sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y oscuro; la del
@@ -193,7 +200,12 @@ const API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/comercial/cotizaciones', ready: 'COT-2026-0001 · v1', name: 'las cotizaciones' },
+  {
+    path: '/app/comercial/cotizaciones',
+    ready: 'COT-2026-0001 · v1',
+    name: 'las cotizaciones',
+    search: 'Buscar por código o cliente',
+  },
   { path: `/app/comercial/cotizaciones/${QUOTE}`, ready: 'Enviar al cliente', name: 'la ficha' },
   {
     path: `/app/comercial/cotizaciones/nueva?oportunidad=${OPPORTUNITY}`,
@@ -221,6 +233,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'COT');
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
         await checkOnPhone(browser);

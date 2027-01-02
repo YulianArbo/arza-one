@@ -15,6 +15,7 @@ import { FileText } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
@@ -111,41 +112,35 @@ function Filters({ onApply }: { readonly onApply: (filters: QuoteFilters) => voi
   );
 }
 
-export function QuoteList(): JSX.Element {
-  const [filters, setFilters] = useState(NO_FILTERS);
+function Results({ filters }: { readonly filters: QuoteFilters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useQuotes({ ...filters, cursor: trail.cursor, limit: '25' });
-  const filtered = filters.q !== '' || filters.status !== '';
+  return (
+    <QueryState query={page} loadingLabel="Cargando las cotizaciones">
+      {(data) =>
+        data.data.length === 0 ? (
+          <EmptyState
+            icon={<FileText />}
+            title="No hay cotizaciones con esos filtros"
+            description="Cambie la búsqueda o el estado. Las cotizaciones se crean desde la ficha de una oportunidad abierta del embudo."
+          />
+        ) : (
+          <>
+            <QuoteTable quotes={data.data} showOpportunity empty="" />
+            <Pager page={data} {...trail.pager} />
+          </>
+        )
+      }
+    </QueryState>
+  );
+}
+
+export function QuoteList(): JSX.Element {
+  const search = useSearchFirst<QuoteFilters>();
   return (
     <div className="flex flex-col gap-4">
-      <Filters
-        onApply={(next) => {
-          setFilters(next);
-          trail.reset();
-        }}
-      />
-      <QueryState query={page} loadingLabel="Cargando las cotizaciones">
-        {(data) =>
-          data.data.length === 0 ? (
-            <EmptyState
-              icon={<FileText />}
-              title={
-                filtered ? 'No hay cotizaciones con esos filtros' : 'Todavía no hay cotizaciones'
-              }
-              description={
-                filtered
-                  ? 'Cambie la búsqueda o el estado.'
-                  : 'Las cotizaciones se crean desde la ficha de una oportunidad abierta del embudo.'
-              }
-            />
-          ) : (
-            <>
-              <QuoteTable quotes={data.data} showOpportunity empty="" />
-              <Pager page={data} {...trail.pager} />
-            </>
-          )
-        }
-      </QueryState>
+      <Filters onApply={search.search} />
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

@@ -1,6 +1,13 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
 import { E2E_API_URL } from './support/environment';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Proyectos (B26 y B27): lista, asistente, ficha, tablero de trabajo con arrastrar y soltar y con el
 // teclado («Mover a»), horas, entregables, indicadores y «Mis horas», sin violaciones de
@@ -203,7 +210,13 @@ const API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/proyectos', ready: 'PRY-2026-0001', name: 'la lista', tab: null },
+  {
+    path: '/app/proyectos',
+    ready: 'PRY-2026-0001',
+    name: 'la lista',
+    tab: null,
+    search: 'Buscar por código, nombre o cliente',
+  },
   { path: `/app/proyectos/${PROJECT}`, ready: 'Datos del proyecto', name: 'la ficha', tab: null },
   {
     path: `/app/proyectos/${PROJECT}`,
@@ -251,6 +264,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'PRY');
         if (page.tab !== null) await browser.getByRole('tab', { name: page.tab }).click();
         if ('row' in page) await browser.getByRole('button', { name: page.row }).click();
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
