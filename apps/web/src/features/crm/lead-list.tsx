@@ -17,6 +17,7 @@ import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { RecordTable } from '../../components/record-table';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { RowActions, type HrRow } from '../hr/hr-block';
@@ -136,28 +137,13 @@ function Filters({ onApply }: { readonly onApply: (filters: LeadFilters) => void
   );
 }
 
-function LeadTable(props: {
-  readonly leads: readonly LeadSummary[];
-  readonly filtered: boolean;
-  readonly canCreate: boolean;
-}): JSX.Element {
+function LeadTable(props: { readonly leads: readonly LeadSummary[] }): JSX.Element {
   if (props.leads.length === 0) {
     return (
       <EmptyState
         icon={<UserPlus />}
-        title={props.filtered ? 'No hay prospectos con esos filtros' : 'Todavía no hay prospectos'}
-        description={
-          props.filtered
-            ? 'Cambie la búsqueda o el estado.'
-            : 'Registre a las personas interesadas en los servicios de la empresa.'
-        }
-        action={
-          props.canCreate && !props.filtered ? (
-            <Button asChild variant="outline">
-              <Link href={CRM_PATHS.newLead}>Registrar prospecto</Link>
-            </Button>
-          ) : undefined
-        }
+        title="No hay prospectos con esos filtros"
+        description="Cambie la búsqueda o el estado."
       />
     );
   }
@@ -173,12 +159,24 @@ function LeadTable(props: {
   );
 }
 
-export function LeadList(): JSX.Element {
-  const [filters, setFilters] = useState(NO_FILTERS);
+function Results({ filters }: { readonly filters: LeadFilters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useLeads({ ...filters, cursor: trail.cursor, limit: '25' });
+  return (
+    <QueryState query={page} loadingLabel="Cargando los prospectos">
+      {(data) => (
+        <>
+          <LeadTable leads={data.data} />
+          <Pager page={data} {...trail.pager} />
+        </>
+      )}
+    </QueryState>
+  );
+}
+
+export function LeadList(): JSX.Element {
+  const search = useSearchFirst<LeadFilters>();
   const canCreate = usePermissions().can('crm.lead.create');
-  const filtered = filters.q !== '' || filters.status !== '';
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar
@@ -190,21 +188,9 @@ export function LeadList(): JSX.Element {
           ) : null
         }
       >
-        <Filters
-          onApply={(next) => {
-            setFilters(next);
-            trail.reset();
-          }}
-        />
+        <Filters onApply={search.search} />
       </ListToolbar>
-      <QueryState query={page} loadingLabel="Cargando los prospectos">
-        {(data) => (
-          <>
-            <LeadTable leads={data.data} filtered={filtered} canCreate={canCreate} />
-            <Pager page={data} {...trail.pager} />
-          </>
-        )}
-      </QueryState>
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

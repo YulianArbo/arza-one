@@ -14,6 +14,7 @@ import {
   serveProjects,
   CAN_NOTHING,
 } from '../../test-support/project-fixtures';
+import { searchList } from '../../test-support/search';
 import { ProjectDetailPanel } from './project-detail';
 import { ProjectList } from './project-list';
 import { NewProject } from './project-wizard';
@@ -52,6 +53,9 @@ describe('lista de proyectos', () => {
         <ProjectList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Proyectos' })).toBeNull();
+    await searchList('Buscar por código, nombre o cliente', 'PRY');
     expect(await screen.findByRole('link', { name: 'PRY-2026-0001' })).toBeVisible();
     expect(
       within(screen.getByRole('region', { name: 'Proyectos' })).getByText('50 %'),
@@ -89,7 +93,8 @@ describe('cartera activa de Proyectos (B22B)', () => {
         <ProjectList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay proyectos')).toBeVisible();
+    await searchList('Buscar por código, nombre o cliente', 'nada');
+    expect(await screen.findByText('No hay proyectos con esos filtros')).toBeVisible();
     expect(screen.queryByRole('region', { name: 'Cartera activa' })).toBeNull();
   });
 });
@@ -104,7 +109,8 @@ describe('lista de proyectos', () => {
         <ProjectList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay proyectos')).toBeVisible();
+    await searchList('Buscar por código, nombre o cliente', 'nada');
+    expect(await screen.findByText('No hay proyectos con esos filtros')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Nuevo proyecto' })).toBeNull();
     expect(sent.some((request) => request.path === '/v1/projects/options')).toBe(false);
   });

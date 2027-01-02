@@ -1,5 +1,12 @@
 import { mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Pantallas de terceros de B13: accesibilidad WCAG 2.2 AA en modo claro y oscuro, la ficha con
 // sus pestañas, el aviso del dígito del NIT y quien no tiene permiso.
@@ -164,7 +171,7 @@ const PARTY_API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/terceros', ready: 'Comercializadora Andina S.A.S.', tab: null },
+  { path: '/app/terceros', ready: 'Comercializadora Andina S.A.S.', tab: null, search: true },
   { path: '/app/terceros/nuevo', ready: 'Razón social', tab: null },
   { path: `/app/terceros/${ORG}`, ready: 'Desde el 15/01/2026', tab: null },
   { path: `/app/terceros/${ORG}`, ready: '•••• 6789', tab: 'Cuentas bancarias' },
@@ -179,7 +186,8 @@ for (const theme of ['light', 'dark'] as const) {
     // revisar su accesibilidad pasa de 30 s en un equipo con poca memoria. Más tiempo, mismas
     // comprobaciones.
     test.slow();
-    for (const { path, ready, tab } of PAGES) {
+    for (const entry of PAGES) {
+      const { path, ready, tab } = entry;
       test(`${path} ${tab ?? ''} no tiene violaciones de accesibilidad`, async ({
         page,
         consoleErrors,
@@ -187,6 +195,9 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(page, theme);
         await mockApi(page, PARTY_API);
         await page.goto(path);
+        if ('search' in entry) {
+          await searchList(page, 'Buscar por nombre, documento o correo', 'andina');
+        }
         if (tab !== null) await page.getByRole('tab', { name: tab }).click();
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);

@@ -1,5 +1,12 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Comercial, CRM (B22): embudo, prospectos, ficha del prospecto, ficha de la oportunidad,
 // actividades, campañas e informe del embudo, sin violaciones de accesibilidad WCAG 2.2 AA en modo
@@ -180,7 +187,12 @@ const API: ApiRoutes = {
 
 const PAGES = [
   { path: '/app/comercial', ready: 'Portal de clientes', name: 'el tablero del embudo' },
-  { path: '/app/comercial/prospectos', ready: 'Laura Gómez Ríos', name: 'los prospectos' },
+  {
+    path: '/app/comercial/prospectos',
+    ready: 'Laura Gómez Ríos',
+    name: 'los prospectos',
+    search: 'Buscar por código, nombre o empresa',
+  },
   { path: `/app/comercial/prospectos/${LEAD}`, ready: 'Calificar', name: 'la ficha del prospecto' },
   {
     path: `/app/comercial/oportunidades/${OPPORTUNITY}`,
@@ -204,6 +216,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'laura');
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
         await checkOnPhone(browser);

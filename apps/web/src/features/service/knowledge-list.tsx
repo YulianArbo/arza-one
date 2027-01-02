@@ -13,6 +13,7 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { optionsOf } from '../crm/labels';
@@ -134,8 +135,7 @@ function SearchForm(props: {
 
 function Results({ filters }: { readonly filters: Filters }): JSX.Element {
   const trail = useCursorTrail();
-  const q = filters.q.trim().length >= 2 ? filters.q : '';
-  const page = useKbArticles({ ...filters, q, cursor: trail.cursor, limit: '20' });
+  const page = useKbArticles({ ...filters, cursor: trail.cursor, limit: '20' });
   return (
     <QueryState query={page} loadingLabel="Cargando los artículos">
       {(data) =>
@@ -165,7 +165,7 @@ function Results({ filters }: { readonly filters: Filters }): JSX.Element {
 export function KnowledgeList(): JSX.Element {
   const { can } = usePermissions();
   const manage = can('service.kb.manage');
-  const [filters, setFilters] = useState(START);
+  const search = useSearchFirst<Filters>(2);
   const create = manage ? (
     <Button asChild>
       <Link href={SERVICE_PATHS.articleCreate}>Escribir un artículo</Link>
@@ -178,9 +178,9 @@ export function KnowledgeList(): JSX.Element {
         description="Respuestas a las preguntas frecuentes y guías de uso, para el equipo y para los clientes."
       />
       <ListToolbar action={create}>
-        <SearchForm manage={manage} onApply={setFilters} />
+        <SearchForm manage={manage} onApply={search.search} />
       </ListToolbar>
-      <Results key={JSON.stringify(filters)} filters={filters} />
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import {
   serveParties,
 } from '../../test-support/party-fixtures';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { PartyDetailPanel } from './party-detail';
 import { PartyForm } from './party-form';
 import { PartyList } from './party-list';
@@ -205,7 +206,7 @@ describe('edición y listado filtrado (2)', () => {
   it('con filtros y sin resultados lo explica y pasa de página', async () => {
     serveParties(SALES, {
       'GET /v1/parties': (request) =>
-        request.search.includes('q=')
+        request.search.includes('q=zzz')
           ? json({ data: [], next_cursor: null })
           : json({ data: [], next_cursor: ORG_ID }),
     });
@@ -214,9 +215,9 @@ describe('edición y listado filtrado (2)', () => {
         <PartyList />
       </Screen>,
     );
+    await searchList('Buscar por nombre, documento o correo', 'andina');
     await userEvent.click(await screen.findByRole('button', { name: 'Página siguiente' }));
-    await userEvent.type(screen.getByLabelText('Buscar por nombre, documento o correo'), 'zzz');
-    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
+    await searchList('Buscar por nombre, documento o correo', 'zzz');
     expect(await screen.findByText('No hay terceros con esos filtros')).toBeVisible();
   });
 });

@@ -244,3 +244,9 @@ export async function waitForAppShell(page: Page): Promise<void> {
 export async function askCookies(page: Page): Promise<void> {
   await page.context().clearCookies({ name: 'arza_cookie_consent' });
 }
+
+/** Escribe en el buscador de un listado y pulsa «Buscar»: antes de eso no muestra registros. */
+export async function searchList(page: Page, label: string, text: string): Promise<void> {
+  await page.getByLabel(label).fill(text);
+  await page.getByRole('button', { name: 'Buscar', exact: true }).click();
+}

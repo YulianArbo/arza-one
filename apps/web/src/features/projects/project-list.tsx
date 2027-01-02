@@ -19,6 +19,7 @@ import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 import { PageHeader } from '../../components/app-shell/page-header';
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { RecordTable } from '../../components/record-table';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { formatPesos, optionsOf } from '../crm/labels';
@@ -138,19 +139,14 @@ function SearchForm({ onApply }: { readonly onApply: (filters: Filters) => void 
 function Results(props: { readonly filters: Filters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useProjects({ ...props.filters, cursor: trail.cursor, limit: '25' });
-  const filtered = props.filters.q !== '' || props.filters.status !== '';
   return (
     <QueryState query={page} loadingLabel="Cargando los proyectos">
       {(data) =>
         data.data.length === 0 ? (
           <EmptyState
             icon={<FolderKanban />}
-            title={filtered ? 'No hay proyectos con esos filtros' : 'Todavía no hay proyectos'}
-            description={
-              filtered
-                ? 'Cambie la búsqueda o el estado.'
-                : 'Aquí aparecen los proyectos donde usted participa o que puede consultar.'
-            }
+            title="No hay proyectos con esos filtros"
+            description="Cambie la búsqueda o el estado."
           />
         ) : (
           <>
@@ -201,7 +197,7 @@ export function ProjectList(): JSX.Element {
   const { can } = usePermissions();
   const canCreate = can('project.create');
   const options = useProjectOptions(canCreate);
-  const [filters, setFilters] = useState(NO_FILTERS);
+  const search = useSearchFirst<Filters>();
   const actions = (
     <div className="flex flex-wrap gap-2">
       <ReportExport report="projects" />
@@ -216,16 +212,15 @@ export function ProjectList(): JSX.Element {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Proyectos"
-        description="Elija un proyecto para revisar su avance. Abajo están todos, con búsqueda y filtros."
+        description="Elija un proyecto para revisar su avance. Para ver los demás, búsquelos abajo."
       />
       <ProjectPortfolio />
       {options.data === undefined ? null : <PendingContracts options={options.data} />}
-      <HrBlock id="proyectos" title="Todos los proyectos">
+      <HrBlock id="proyectos" title="Buscar proyectos">
         <ListToolbar action={actions}>
-          <SearchForm onApply={setFilters} />
+          <SearchForm onApply={search.search} />
         </ListToolbar>
-        {/* Con otros filtros, la lista vuelve a la primera página. */}
-        <Results key={`${filters.q}|${filters.status}`} filters={filters} />
+        <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
       </HrBlock>
     </div>
   );

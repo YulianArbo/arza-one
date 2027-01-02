@@ -57,3 +57,4 @@ Un bloque a la vez, en orden. Actualice la columna Estado al cerrar cada uno.
 | B49 | F9 | Ajustes y retroalimentación | B48 | Sí | En revisión |
 | B50 | F9 | Llave de la firma electrónica | B25 · B44 | Sí | En revisión |
 | B51 | F9 | Talento Humano y SST: ficha, cargos, expediente y brechas | B35 · B36 · B37 · B49 | Sí | En revisión |
+| B54 | F9 | Consultas, documentos uniformes, cierre contable y formalización | B24 · B32 · B49 · B52 | Sí | En curso |

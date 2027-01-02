@@ -16,6 +16,7 @@ import Link from 'next/link';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { QueryState } from '../administration/query-state';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
 import { usePermissions } from '../session/permissions';
@@ -66,28 +67,13 @@ function partyRow(party: PartySummary): HrRow {
   };
 }
 
-function PartyTable(props: {
-  readonly parties: readonly PartySummary[];
-  readonly filtered: boolean;
-  readonly canCreate: boolean;
-}): JSX.Element {
+function PartyTable(props: { readonly parties: readonly PartySummary[] }): JSX.Element {
   if (props.parties.length === 0) {
     return (
       <EmptyState
         icon={<BookUser />}
-        title={props.filtered ? 'No hay terceros con esos filtros' : 'Todavía no hay terceros'}
-        description={
-          props.filtered
-            ? 'Cambie la búsqueda, el papel o el estado.'
-            : 'Registre los clientes, proveedores y contactos con que la empresa se relaciona.'
-        }
-        action={
-          props.canCreate && !props.filtered ? (
-            <Button asChild variant="outline">
-              <Link href={NEW_PARTY_PATH}>Registrar un tercero</Link>
-            </Button>
-          ) : undefined
-        }
+        title="No hay terceros con esos filtros"
+        description="Cambie la búsqueda, el papel o el estado."
       />
     );
   }
@@ -148,13 +134,25 @@ function Filters({ onApply }: { readonly onApply: (filters: PartyFilters) => voi
   );
 }
 
-/** Terceros de la empresa, por páginas (numeral 16.4, patrón de listado). */
-export function PartyList(): JSX.Element {
-  const [filters, setFilters] = useState(NO_FILTERS);
+function Results({ filters }: { readonly filters: PartyFilters }): JSX.Element {
   const trail = useCursorTrail();
   const page = useParties(filters, trail.cursor);
+  return (
+    <QueryState query={page} loadingLabel="Cargando los terceros">
+      {(data) => (
+        <>
+          <PartyTable parties={data.data} />
+          <Pager page={data} {...trail.pager} />
+        </>
+      )}
+    </QueryState>
+  );
+}
+
+/** Terceros de la empresa: aparecen al buscar, por páginas (numeral 16.4, patrón de listado). */
+export function PartyList(): JSX.Element {
+  const search = useSearchFirst<PartyFilters>();
   const canCreate = usePermissions().can('party.create');
-  const filtered = filters.q !== '' || filters.role !== '' || filters.status !== '';
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar
@@ -166,21 +164,9 @@ export function PartyList(): JSX.Element {
           ) : null
         }
       >
-        <Filters
-          onApply={(next) => {
-            setFilters(next);
-            trail.reset();
-          }}
-        />
+        <Filters onApply={search.search} />
       </ListToolbar>
-      <QueryState query={page} loadingLabel="Cargando los terceros">
-        {(data) => (
-          <>
-            <PartyTable parties={data.data} filtered={filtered} canCreate={canCreate} />
-            <Pager page={data} {...trail.pager} />
-          </>
-        )}
-      </QueryState>
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

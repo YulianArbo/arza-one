@@ -14,6 +14,7 @@ import {
 import { json, noContent, renderWithApi } from '../../test-support/fake-api';
 import { Screen } from '../../test-support/privacy-fixtures';
 import { downloadReport } from '../../test-support/report-export';
+import { searchList } from '../../test-support/search';
 import { DocumentDetail } from './document-detail';
 import { MasterList } from './master-list';
 import { VersionForm } from './version-form';
@@ -70,10 +71,12 @@ describe('Listado Maestro', () => {
         <MasterList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((r) => r.path === '/v1/master-list')).toBe(false);
+    await searchList('Buscar por código o nombre', 'Control');
     expect(await screen.findByRole('link', { name: 'PR-SGC-001' })).toBeVisible();
     expect(screen.getByText('15/03/2025')).toBeVisible();
     expect(screen.getByText('1 documentos.')).toBeVisible();
-    await userEvent.type(screen.getByLabelText('Buscar por código o nombre'), 'Control');
     await downloadReport();
     expect(await screen.findByText(/listado-maestro.xlsx/)).toBeVisible();
     expect(sent.find((r) => r.path === '/v1/master-list/export')?.body).toEqual({
@@ -89,6 +92,8 @@ describe('Listado Maestro', () => {
         <MasterList />
       </Screen>,
     );
+    // El estado siempre está elegido: se puede buscar sin escribir.
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar' }));
     expect(await screen.findByText('No hay documentos con estos filtros')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Exportar' })).toBeNull();
   });

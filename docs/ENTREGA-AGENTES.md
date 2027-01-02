@@ -1,5 +1,7 @@
 # Entrega entre agentes — ARZA ONE
 
+**B54, etapa 1: listados solo con consulta, 01/01/2027 (Claude Code).** Rama `feat/b54-1-listados-con-consulta`. Para quien continúe: un listado nuevo con buscador usa `useSearchFirst` y `SearchResults` (`apps/web/src/components/search-first.tsx`); no monte la consulta fuera de `SearchResults`. Si la API pide dos letras, pase `useSearchFirst(2)`. En las pruebas, `searchList` escribe y pulsa «Buscar». Tiquetes y PQRSF no cambian (R1). En Proyectos sigue visible la «Cartera activa».
+
 **Portada de Talento y SST sin listado, 01/01/2027 (Claude Code).** Rama `fix/hr-home-search-only`. Para quien continúe: `GET /v1/hr/employees` no cambió; la portada solo lo consulta para la ficha propia. Si Bienestar o Capacitaciones fallan en un equipo local, revise primero que estén aplicadas las migraciones (`pnpm db:migrate`) y la semilla (`pnpm db:seed`).
 
 **Texto de los afiches de la vitrina, 01/01/2027 (Claude Code).** Rama `fix/vitrina-texto-afiches`. Para quien continúe: desde 900 px el afiche tiene alto fijo y corta lo que no cabe. Si cambia un título, un texto o un botón de los afiches, corra `site-layout.spec.ts`: mide los cuatro en once tamaños de pantalla, también a lo alto.

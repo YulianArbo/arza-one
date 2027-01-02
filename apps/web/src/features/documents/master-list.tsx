@@ -6,14 +6,15 @@ import {
   type MasterListEntry,
   type MasterListQuery,
 } from '@arza/contracts';
-import { Badge, EmptyState, FactList, SelectField } from '@arza/ui';
+import { Badge, Button, EmptyState, FactList, SelectField } from '@arza/ui';
 import { ListChecks } from 'lucide-react';
 import Link from 'next/link';
-import { useState, type JSX, type ReactNode } from 'react';
+import { useState, type JSX, type ReactNode, type SubmitEvent } from 'react';
 
 import { PageHeader } from '../../components/app-shell/page-header';
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
 import { RecordTable } from '../../components/record-table';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDate } from '../../lib/format/date-time';
 import { QueryState } from '../administration/query-state';
 import { RowActions, type HrRow } from '../hr/hr-block';
@@ -76,9 +77,18 @@ function OrgFilters({ filters, onChange }: FilterProps): JSX.Element {
   );
 }
 
-function FilterFields({ filters, onChange }: FilterProps): JSX.Element {
+function SearchForm(props: FilterProps & { readonly onSearch: () => void }): JSX.Element {
+  const { filters, onChange } = props;
+  const submit = (event: SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    props.onSearch();
+  };
   return (
-    <div className="grid gap-3 sm:grid-cols-4">
+    <form
+      onSubmit={submit}
+      role="search"
+      className="grid gap-3 sm:grid-cols-2 sm:items-end xl:grid-cols-[repeat(4,minmax(0,1fr))_auto]"
+    >
       <SelectField
         id="listado-estado"
         label="Estado"
@@ -99,7 +109,10 @@ function FilterFields({ filters, onChange }: FilterProps): JSX.Element {
           onChange({ ...filters, q });
         }}
       />
-    </div>
+      <Button type="submit" variant="outline" className="justify-self-start">
+        Buscar
+      </Button>
+    </form>
   );
 }
 
@@ -174,9 +187,23 @@ function Entries({ entries }: { readonly entries: readonly MasterListEntry[] }):
   );
 }
 
+function Results({ filters }: { readonly filters: Filters }): JSX.Element {
+  const list = useMasterList(filters);
+  return (
+    <QueryState query={list} loadingLabel="Cargando el Listado Maestro">
+      {(data) => (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-muted-foreground">{String(data.total)} documentos.</p>
+          <Entries entries={data.data} />
+        </div>
+      )}
+    </QueryState>
+  );
+}
+
 export function MasterList(): JSX.Element {
   const [filters, setFilters] = useState<Filters>({ status: 'current' });
-  const list = useMasterList({ ...filters, q: (filters.q ?? '').length >= 2 ? filters.q : '' });
+  const search = useSearchFirst<Filters>(2);
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
@@ -186,16 +213,15 @@ export function MasterList(): JSX.Element {
       <ListToolbar
         action={<ReportExport report="master_list" screenFilters={masterListFilters(filters)} />}
       >
-        <FilterFields filters={filters} onChange={setFilters} />
+        <SearchForm
+          filters={filters}
+          onChange={setFilters}
+          onSearch={() => {
+            search.search(filters);
+          }}
+        />
       </ListToolbar>
-      <QueryState query={list} loadingLabel="Cargando el Listado Maestro">
-        {(data) => (
-          <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">{String(data.total)} documentos.</p>
-            <Entries entries={data.data} />
-          </div>
-        )}
-      </QueryState>
+      <SearchResults search={search}>{(found) => <Results filters={found} />}</SearchResults>
     </div>
   );
 }

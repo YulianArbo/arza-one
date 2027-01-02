@@ -1,5 +1,12 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // PQRSF, encuestas y base de conocimiento (B29): bandeja y ficha de la PQRSF, registro interno,
 // encuestas y NPS, base de conocimiento y las páginas públicas (radicar, consultar, encuesta), sin
@@ -159,6 +166,7 @@ const PAGES = [
     path: '/app/servicio/conocimiento',
     ready: 'Cómo restablecer su contraseña',
     name: 'la base de conocimiento',
+    search: 'Buscar en los artículos',
   },
   {
     path: `/app/servicio/conocimiento/${ARTICLE}`,
@@ -181,6 +189,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'clave');
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
         await checkOnPhone(browser);

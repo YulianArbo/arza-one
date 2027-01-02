@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LUIS_ID, ME_ID } from '../../test-support/admin-fixtures';
 import { SESSION, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { downloadReport } from '../../test-support/report-export';
+import { searchList } from '../../test-support/search';
 import { RequireSession } from '../session/session-provider';
 import { AuditEvents } from './audit-events';
 import { ChainVerificationPanel } from './chain-verification';
@@ -72,6 +73,7 @@ describe('consulta de eventos', () => {
         <AuditEvents />
       </Screen>,
     );
+    await searchList('Acción', 'iam.role');
     const row = (await screen.findByText('Editó un rol')).closest('tr');
     expect(row).not.toBeNull();
     const cells = within(row ?? document.body);

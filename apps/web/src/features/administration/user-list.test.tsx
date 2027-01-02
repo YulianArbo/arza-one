@@ -12,6 +12,7 @@ import {
 import { SESSION, apiError, json, mockApi, renderWithApi } from '../../test-support/fake-api';
 import { openRow } from '../../test-support/hr-fixtures';
 import { ORGANIZATION } from '../../test-support/party-fixtures';
+import { searchList } from '../../test-support/search';
 import { RequireSession } from '../session/session-provider';
 import { UserList } from './user-list';
 
@@ -59,6 +60,7 @@ describe('lista de usuarios', () => {
   it('muestra a cada persona con su estado, roles y último ingreso', async () => {
     serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
+    await searchList('Buscar por nombre o correo', 'luis');
     await openRow('Luis Gómez · U-0002');
     const link = screen.getByRole('link', { name: 'Abrir la ficha' });
     const row = link.closest('li');
@@ -73,6 +75,7 @@ describe('lista de usuarios', () => {
   it('pasa de página con el cursor y vuelve a la anterior', async () => {
     const sent = serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
+    await searchList('Buscar por nombre o correo', 'demo');
     await userEvent.click(await screen.findByRole('button', { name: 'Página siguiente' }));
     expect(await screen.findByText('otra@demo-uno.test · U-0002')).toBeVisible();
     const next = sent.filter((request) => request.path === '/v1/users').at(-1);
@@ -86,7 +89,8 @@ describe('búsqueda de usuarios', () => {
   it('busca por texto y por estado', async () => {
     const sent = serve(DIRECTOR_PERMISSIONS);
     renderWithApi(<Screen />);
-    await screen.findByText('Luis Gómez · U-0002');
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((request) => request.path === '/v1/users')).toBe(false);
     await userEvent.type(screen.getByLabelText('Buscar por nombre o correo'), 'luis');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'locked');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
@@ -101,6 +105,7 @@ describe('búsqueda de usuarios', () => {
       'GET /v1/users': () => json({ data: [], next_cursor: null }),
     });
     renderWithApi(<Screen />);
+    await searchList('Buscar por nombre o correo', 'nadie');
     expect(await screen.findByText('No hay usuarios con esos filtros')).toBeVisible();
   });
 });

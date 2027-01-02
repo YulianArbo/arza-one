@@ -6,6 +6,7 @@ import { Screen } from '../../test-support/core-fixtures';
 import { COMMERCIAL, CRM_READER, LEAD_ID, serveCrm } from '../../test-support/crm-fixtures';
 import { json, renderWithApi } from '../../test-support/fake-api';
 import { NOTICE_ID, PERSON_ID, PERSON_SUMMARY } from '../../test-support/party-fixtures';
+import { searchList } from '../../test-support/search';
 import { LeadForm } from './lead-form';
 import { LeadList } from './lead-list';
 
@@ -35,9 +36,11 @@ describe('lista de prospectos', () => {
         <LeadList />
       </Screen>,
     );
+    expect(await screen.findByText('Busque para ver resultados')).toBeVisible();
+    expect(sent.some((request) => request.path === '/v1/crm/leads')).toBe(false);
+    await searchList('Buscar por código, nombre o empresa', 'laura');
     expect(await screen.findByRole('link', { name: 'Laura Gómez Ríos' })).toBeVisible();
     expect(screen.getByText('LEA-2026-0001 · Andina S.A.S.')).toBeVisible();
-    await userEvent.type(screen.getByLabelText('Buscar por código, nombre o empresa'), 'laura');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'qualified');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     await vi.waitFor(() => {
@@ -45,14 +48,15 @@ describe('lista de prospectos', () => {
     });
   });
 
-  it('sin prospectos y sin permiso de crear no ofrece registrar', async () => {
+  it('sin resultados y sin permiso de crear no ofrece registrar', async () => {
     serveCrm(CRM_READER, { 'GET /v1/crm/leads': () => json({ data: [], next_cursor: null }) });
     renderWithApi(
       <Screen>
         <LeadList />
       </Screen>,
     );
-    expect(await screen.findByText('Todavía no hay prospectos')).toBeVisible();
+    await searchList('Buscar por código, nombre o empresa', 'nadie');
+    expect(await screen.findByText('No hay prospectos con esos filtros')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Registrar prospecto' })).toBeNull();
   });
 });

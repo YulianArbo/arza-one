@@ -21,6 +21,7 @@ import { openRecordTab, openRow } from '../test-support/hr-fixtures';
 import { PROJECT_ID, PROJECT_LEADER, serveProjects } from '../test-support/project-fixtures';
 import { QUOTE_ID, QUOTER, serveQuotes } from '../test-support/quote-fixtures';
 import { SERVICE_AGENT, TICKET_ID, serveService } from '../test-support/service-fixtures';
+import { searchList } from '../test-support/search';
 
 // Las tablas anchas de Comercial, Proyectos y Servicio en el celular (29/12/2026): filas que se
 // abren con los mismos datos y las mismas acciones que la tabla.
@@ -52,6 +53,8 @@ interface Case {
   readonly row: string;
   /** Datos y botones que la fila abierta debe conservar. */
   readonly texts: readonly string[];
+  /** Buscador de los listados que solo muestran lo que se consulta. */
+  readonly search?: string;
 }
 
 const crm = (): unknown => serveCrm(COMMERCIAL);
@@ -66,6 +69,7 @@ const CASES: readonly Case[] = [
     name: 'prospectos',
     serve: crm,
     panel: <LeadList />,
+    search: 'Buscar por código, nombre o empresa',
     list: 'Prospectos',
     row: 'Laura',
     texts: ['Abrir la ficha'],
@@ -99,6 +103,7 @@ const CASES: readonly Case[] = [
     name: 'proyectos',
     serve: projects,
     panel: <ProjectList />,
+    search: 'Buscar por código, nombre o cliente',
     list: 'Proyectos',
     row: 'PRY-2026-0001',
     texts: ['Líder', 'Fechas', '50 %', 'Abrir el proyecto'],
@@ -196,6 +201,7 @@ describe('las tablas en el celular', () => {
     item.serve();
     renderWithApi(<Screen>{item.panel}</Screen>);
     if (item.tab !== undefined) await openRecordTab(item.tab);
+    if (item.search !== undefined) await searchList(item.search, 'PRY');
     const list = await screen.findByRole('list', { name: item.list });
     expect(screen.queryByRole('table')).toBeNull();
     if (within(list).queryAllByRole('button', { expanded: true }).length === 0) {

@@ -1,5 +1,12 @@
 import { mockApi, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Contratos (B24): lista, ficha con el texto y sus cláusulas modificadas, asistente, edición del
 // borrador y biblioteca de cláusulas, sin violaciones de accesibilidad WCAG 2.2 AA en modo claro y
@@ -126,7 +133,12 @@ const API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/contratos', ready: 'CTR-2026-0001', name: 'la lista' },
+  {
+    path: '/app/contratos',
+    ready: 'CTR-2026-0001',
+    name: 'la lista',
+    search: 'Buscar por código, título o cliente',
+  },
   { path: `/app/contratos/${CONTRACT}`, ready: 'Aprobar', name: 'la ficha' },
   { path: '/app/contratos/nuevo', ready: '1. Plantilla y cliente', name: 'el asistente' },
   {
@@ -148,6 +160,7 @@ for (const theme of ['light', 'dark'] as const) {
         await useTheme(browser, theme);
         await mockApi(browser, API);
         await browser.goto(page.path);
+        if ('search' in page) await searchList(browser, page.search, 'CTR');
         await expect(browser.getByText(page.ready, { exact: true }).first()).toBeVisible();
         expect(await accessibilityViolations(browser)).toEqual([]);
         await checkOnPhone(browser);

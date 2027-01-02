@@ -1,11 +1,21 @@
 'use client';
 
 import type { UserSummary } from '@arza/contracts';
-import { Badge, Button, EmptyState, FactList, FormField, Pager, SelectField } from '@arza/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  FactList,
+  FormField,
+  Pager,
+  SelectField,
+  useCursorTrail,
+} from '@arza/ui';
 import { Users } from 'lucide-react';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ListToolbar, OpenRecord } from '../../components/record-parts';
+import { SearchResults, useSearchFirst } from '../../components/search-first';
 import { formatDateTime } from '../../lib/format/date-time';
 import { ActionIcon } from '../../lib/ui/action-icon';
 import { HrRows, RowActions, type HrRow } from '../hr/hr-block';
@@ -108,39 +118,31 @@ function Filters({ onApply }: { readonly onApply: (filters: UserFilters) => void
   );
 }
 
-/** Usuarios de la empresa, por páginas (numeral 16.4, patrón de listado). */
+function Results({ filters }: { readonly filters: UserFilters }): JSX.Element {
+  const trail = useCursorTrail();
+  const page = useUserPage(filters, trail.cursor);
+  return (
+    <QueryState query={page} loadingLabel="Cargando usuarios">
+      {(data) => (
+        <>
+          <UserTable users={data.data} />
+          <Pager page={data} {...trail.pager} />
+        </>
+      )}
+    </QueryState>
+  );
+}
+
+/** Usuarios de la empresa: aparecen al buscar, por páginas (numeral 16.4, patrón de listado). */
 export function UserList(): JSX.Element {
-  const [filters, setFilters] = useState<UserFilters>({ q: '', status: '' });
-  const [cursors, setCursors] = useState<(string | null)[]>([null]);
-  const page = useUserPage(filters, cursors.at(-1) ?? null);
+  const search = useSearchFirst<UserFilters>();
   const permissions = usePermissions();
-  const applyFilters = (next: UserFilters): void => {
-    setFilters(next);
-    setCursors([null]);
-  };
   return (
     <div className="flex flex-col gap-4">
       <ListToolbar action={permissions.can('iam.user.invite') ? <InviteUserDialog /> : null}>
-        <Filters onApply={applyFilters} />
+        <Filters onApply={search.search} />
       </ListToolbar>
-      <QueryState query={page} loadingLabel="Cargando usuarios">
-        {(data) => (
-          <>
-            <UserTable users={data.data} />
-            <Pager
-              page={data}
-              hasPrevious={cursors.length > 1}
-              pageNumber={cursors.length}
-              onPrevious={() => {
-                setCursors(cursors.slice(0, -1));
-              }}
-              onNext={(cursor) => {
-                setCursors([...cursors, cursor]);
-              }}
-            />
-          </>
-        )}
-      </QueryState>
+      <SearchResults search={search}>{(filters) => <Results filters={filters} />}</SearchResults>
     </div>
   );
 }

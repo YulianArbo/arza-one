@@ -1,5 +1,12 @@
 import { NO_PERMISSIONS, mockApi, mockPermissions, type ApiRoutes } from './support/api-mock';
-import { accessibilityViolations, checkOnPhone, expect, test, useTheme } from './support/fixtures';
+import {
+  accessibilityViolations,
+  checkOnPhone,
+  expect,
+  searchList,
+  test,
+  useTheme,
+} from './support/fixtures';
 
 // Pantallas de la auditoría (B11, M19): accesibilidad WCAG 2.2 AA en modo claro y oscuro, el menú
 // y «Sin permiso» al entrar por la dirección.
@@ -52,7 +59,7 @@ const AUDIT_API: ApiRoutes = {
 };
 
 const PAGES = [
-  { path: '/app/auditoria', ready: 'Editó un rol' },
+  { path: '/app/auditoria', ready: 'Editó un rol', search: true },
   { path: '/app/auditoria/seguridad', ready: 'Cuenta bloqueada por intentos fallidos' },
   { path: '/app/auditoria/exportaciones', ready: 'Todavía no hay exportaciones' },
   { path: '/app/auditoria/integridad', ready: 'Verificar ahora' },
@@ -60,11 +67,13 @@ const PAGES = [
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`auditoría en modo ${theme === 'light' ? 'claro' : 'oscuro'}`, () => {
-    for (const { path, ready } of PAGES) {
+    for (const entry of PAGES) {
+      const { path, ready } = entry;
       test(`${path} no tiene violaciones de accesibilidad`, async ({ page, consoleErrors }) => {
         await useTheme(page, theme);
         await mockApi(page, AUDIT_API);
         await page.goto(path);
+        if ('search' in entry) await searchList(page, 'Acción', 'iam.role');
         await expect(page.getByText(ready).first()).toBeVisible();
         expect(await accessibilityViolations(page)).toEqual([]);
         await checkOnPhone(page);

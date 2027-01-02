@@ -21,6 +21,7 @@ import {
   ticketRoute,
 } from '../../test-support/service-fixtures';
 import { openRow } from '../../test-support/hr-fixtures';
+import { searchList } from '../../test-support/search';
 import { KnowledgeArticle, blocksOf } from './knowledge-article';
 import { KnowledgeCreate, KnowledgeEdit } from './knowledge-form';
 import { KnowledgeList } from './knowledge-list';
@@ -107,6 +108,7 @@ describe('base de conocimiento: lista', () => {
   it('busca y deja escribir a quien administra', async () => {
     const sent = serveCare(CARE_AGENT);
     show(<KnowledgeList />);
+    await searchList('Buscar en los artículos', 'clave');
     await openRow('Cómo restablecer su contraseña');
     expect(screen.getByRole('link', { name: 'Leer el artículo' })).toHaveAttribute(
       'href',
@@ -116,11 +118,10 @@ describe('base de conocimiento: lista', () => {
       within(screen.getByRole('list', { name: 'Artículos' })).getByText('Borrador'),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Escribir un artículo' })).toBeVisible();
-    await userEvent.type(screen.getByLabelText('Buscar en los artículos'), 'clave');
     await userEvent.selectOptions(screen.getByLabelText('Estado'), 'draft');
     await userEvent.click(screen.getByRole('button', { name: 'Buscar' }));
     await vi.waitFor(() => {
-      expect(sent.some((r) => r.search.includes('q=clave'))).toBe(true);
+      expect(sent.some((r) => r.search.includes('status=draft'))).toBe(true);
     });
   });
 });
@@ -131,6 +132,7 @@ describe('base de conocimiento: lectores', () => {
       'GET /v1/kb-articles': () => json({ data: [], next_cursor: null, can_manage: false }),
     });
     show(<ServiceHome />);
+    await searchList('Buscar en los artículos', 'clave');
     expect(await screen.findByText('No hay artículos')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Escribir un artículo' })).toBeNull();
     expect(screen.queryByLabelText('Estado')).toBeNull();
