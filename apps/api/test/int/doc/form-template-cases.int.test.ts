@@ -124,7 +124,7 @@ describe('formatos para diligenciar y vista previa', () => {
       (await scenario.get(`/v1/form-templates/${id}/preview`, designer.session)).body,
     );
     expect(preview.html).toContain('<p>Para [cliente]</p>');
-    expect(preview.html).toContain('Código: FT-PRB-104');
+    expect(preview.html).toContain('<strong>FT-PRB-104</strong>');
   });
 });
 

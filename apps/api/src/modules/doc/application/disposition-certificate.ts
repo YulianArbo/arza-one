@@ -1,18 +1,16 @@
 import {
   dispositionCertificateBody,
-  institutionalFooter,
-  institutionalHeader,
   printedDate,
   printPage,
   type DispositionCertificate,
-  type DocumentIdentity,
 } from '@arza/templates';
 
 import type { DocDispositionProposal } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
-import { bogotaToday, companyIdentity, toCalendarDate } from '../../core/index.js';
+import { bogotaToday, toCalendarDate } from '../../core/index.js';
 import { peopleById } from '../../iam/index.js';
 import type { HtmlDocument } from '../infrastructure/gotenberg-converter.js';
+import { institutionalFrame } from './document-identity.js';
 
 // El Acta de disposición final en PDF (B21): con el encabezado del RE-SGC-005 (su versión vigente
 // si está cargado en la plataforma), lo eliminado, lo conservado y quién revisó y aprobó.
@@ -43,23 +41,6 @@ function periodLabel(period: string): string {
 
 function dayOf(at: Date | null): string {
   return at === null ? '' : printedDate(bogotaToday(at));
-}
-
-/** El encabezado: el RE-SGC-005 con su versión vigente; sin él, la fecha del acta. */
-async function identityOf(tx: TenantTransaction, at: Date): Promise<DocumentIdentity> {
-  const table = await tx.docDocument.findFirst({
-    where: { code: RETENTION_TABLE, status: 'current', deletedAt: null },
-  });
-  const versionId = table?.currentVersionId ?? null;
-  const version =
-    versionId === null ? null : await tx.docVersion.findFirst({ where: { id: versionId } });
-  const effective = version?.effectiveDate ?? null;
-  return {
-    code: RETENTION_TABLE,
-    name: TITLE,
-    version: version?.versionLabel ?? '—',
-    date: effective === null ? dayOf(at) : printedDate(toCalendarDate(effective)),
-  };
 }
 
 type Item = Awaited<ReturnType<typeof itemsOf>>[number];
@@ -133,16 +114,13 @@ export async function certificateDocument(
   proposal: DocDispositionProposal,
   at: Date,
 ): Promise<HtmlDocument> {
-  const [identity, company, certificate] = await Promise.all([
-    identityOf(tx, at),
-    companyIdentity(tx),
-    certificateOf(tx, proposal, at),
-  ]);
+  const certificate = await certificateOf(tx, proposal, at);
+  // Sin el RE-SGC-005 en el listado, la fecha es la del acta.
+  const format = { code: RETENTION_TABLE, name: TITLE, version: '—', date: dayOf(at) };
   const page = printPage(`${TITLE} ${proposal.code}`, dispositionCertificateBody(certificate));
   return {
     index: page,
-    header: institutionalHeader(identity, company),
-    footer: institutionalFooter(company, proposal.code),
+    ...(await institutionalFrame(tx, format, proposal.code)),
     landscape: false,
   };
 }

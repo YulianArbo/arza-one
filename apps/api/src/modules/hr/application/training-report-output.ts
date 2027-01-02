@@ -6,12 +6,7 @@ import {
   TRAINING_REPORT_STATUS,
   type TrainingReport,
 } from '@arza/contracts';
-import {
-  printedDate,
-  trainingReportBody,
-  type DocumentIdentity,
-  type ReportSection,
-} from '@arza/templates';
+import { printedDate, trainingReportBody, type ReportSection } from '@arza/templates';
 
 import {
   bogotaToday,
@@ -19,6 +14,7 @@ import {
   type ReportFormat,
   type ReportTable,
 } from '../../core/index.js';
+import { type PrintedFormat } from '../../doc/index.js';
 
 // El mismo informe en papel y en Excel (B53). Los dos salen de los datos que ve la pantalla.
 
@@ -182,7 +178,7 @@ export function reportBody(report: TrainingReport): string {
 export function reportIdentity(
   format: ReportFormat | null,
   { code, title }: ReportDefinition = REPORTS.internal_training,
-): DocumentIdentity {
+): PrintedFormat & { readonly date: string } {
   const pending = 'Por asignar';
   return {
     code: code ?? pending,

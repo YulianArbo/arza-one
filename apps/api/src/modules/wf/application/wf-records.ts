@@ -34,3 +34,17 @@ export async function visibleInstanceTitle(
   const access = await instanceAccess(tx, instance, actor, ability);
   return access.visible ? instance.title : null;
 }
+
+/** Quién llevó el trámite por última vez a ese estado; null si nunca llegó o lo hizo el sistema. */
+export async function lastActorTo(
+  tx: TenantTransaction,
+  instanceId: string,
+  state: string,
+): Promise<string | null> {
+  const step = await tx.workflowHistory.findFirst({
+    where: { instanceId, toState: state, deletedAt: null },
+    orderBy: { occurredAt: 'desc' },
+    select: { actorId: true },
+  });
+  return step?.actorId ?? null;
+}

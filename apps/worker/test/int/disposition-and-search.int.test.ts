@@ -200,8 +200,8 @@ describe('worker: ejecución de la disposición final', () => {
     );
     expect(document.status).toBe('disposed');
     const [page] = await pdfPages(await storage.read(proposal.certificateFile?.storageKey ?? ''));
-    expect(page).toContain('Acta de disposición final de documentos');
-    expect(page).toContain('Código: RE-SGC-005');
+    expect(page).toContain('ACTA DE DISPOSICIÓN FINAL DE DOCUMENTOS');
+    expect(page).toContain('RE-SGC-005');
     expect(page).toContain('DIS-2026-0001 · octubre de 2026');
     expect(page).toContain(document.code);
     expect(page).toContain('Documentos eliminados (1)');

@@ -39,6 +39,7 @@
 - Un documento vigente no se edita: cualquier cambio es una versión nueva.
 - En Archivos usted ve solo lo que subió.
 - Al imprimir, el PDF dice «copia no controlada».
+- El encabezado y el pie de cada PDF salen del Listado Maestro: versión, fechas, proceso y quién elaboró, revisó y aprobó. Si ve una raya, ese dato falta en el listado.
 
 Si no ve una opción, su rol no la tiene: pida el acceso a su jefe. Vea también
 [Primeros pasos](00-primeros-pasos.md).

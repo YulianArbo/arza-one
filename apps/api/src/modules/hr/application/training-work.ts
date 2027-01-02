@@ -1,11 +1,15 @@
 import { trainingReportSchema } from '@arza/contracts';
-import { institutionalFooter, institutionalHeader, printPage } from '@arza/templates';
+import { printPage } from '@arza/templates';
 
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
-import { companyIdentity } from '../../core/index.js';
-import { reportFormat, storeGeneratedPdf, type FileStorage } from '../../doc/index.js';
+import {
+  institutionalFrame,
+  reportFormat,
+  storeGeneratedPdf,
+  type FileStorage,
+} from '../../doc/index.js';
 import { lockTraining } from './internal-training-support.js';
 import { settleAttempts } from './training-quiz-support.js';
 import { reportBody, reportIdentity } from './training-report-output.js';
@@ -65,12 +69,10 @@ async function reportHtml(
     const report = trainingReportSchema.safeParse(row?.finalFigures);
     if (row === null || !report.success) return null;
     const { code } = row;
-    const company = await companyIdentity(tx);
     const format = await reportFormat(tx, 'internal_training');
     const html = {
       index: printPage(`Informe de capacitación ${code}`, reportBody(report.data)),
-      header: institutionalHeader(reportIdentity(format), company),
-      footer: institutionalFooter(company, code),
+      ...(await institutionalFrame(tx, reportIdentity(format), code)),
       landscape: true,
     };
     return { code, html };

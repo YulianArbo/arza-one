@@ -1,5 +1,12 @@
 # Entrega entre agentes — ARZA ONE
 
+**B54, etapa 3: PDF uniformes, 01/01/2027 (Claude Code).** Rama `feat/b54-3-pdf-uniformes`. Para quien continúe:
+
+1. Un PDF nuevo usa `institutionalFrame(tx, {code, name, version}, referencia)`, de `doc/index.ts`. No arme el encabezado en cada módulo.
+2. La versión impresa es la del Listado Maestro. La que pasa el módulo solo se usa si el código no está en el listado.
+3. El encabezado y el pie van cada uno en un solo `div`: Chromium ignora los estilos de `body` en esas zonas.
+4. En los documentos de la carga inicial no se sabe quién elaboró: los tres responsables son quien ocupa el cargo más alto.
+
 **B54, etapa 2: ver documentos, 01/01/2027 (Claude Code).** Rama `feat/b54-2-ver-documentos`. Para quien continúe:
 
 1. Un documento nuevo en pantalla usa `DocumentButtons` (o `SupportButton` para un soporte), de `apps/web/src/features/files/`. En páginas sin sesión, `PublicDocumentButtons`. No llame `window.open` en cada módulo.

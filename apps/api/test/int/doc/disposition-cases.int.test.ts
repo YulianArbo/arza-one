@@ -56,8 +56,8 @@ describe('una propuesta en la que todo se conserva', () => {
     expect(done).toMatchObject({ status: 'executed', to_destroy: 0, to_keep: 1 });
     expect(done.items[0]?.document.status).toBe('obsolete');
     const own = certificates.find((document) => document.footer.includes(done.code));
-    expect(own?.header).toContain('Código: RE-SGC-005');
-    expect(own?.header).toContain('Versión: 03');
+    expect(own?.header).toContain('RE-SGC-005');
+    expect(own?.header).toContain('Versión: <strong>03</strong>');
     expect(own?.index).toContain('Ningún documento se eliminó.');
   });
 });

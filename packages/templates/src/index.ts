@@ -7,9 +7,12 @@ export {
   framedPreview,
   institutionalFooter,
   institutionalHeader,
+  NOT_RECORDED,
+  plainIdentity,
   UNCONTROLLED_COPY,
   type CompanyIdentity,
   type DocumentIdentity,
+  type Responsible,
 } from './institutional.js';
 export { formDocumentBody, printPage, type RecordFacts } from './form-document.js';
 export {

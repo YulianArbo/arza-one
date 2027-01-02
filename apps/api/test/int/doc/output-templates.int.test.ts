@@ -38,9 +38,9 @@ describe('plantilla HTML', () => {
     const preview = formPreviewResponseSchema.parse(
       (await scenario.get(`/v1/output-templates/${id}/preview`, designer.session)).body,
     );
-    expect(preview.html).toContain('Código: FT-COM-002');
+    expect(preview.html).toContain('<strong>FT-COM-002</strong>');
     expect(preview.html).toContain('<h1>[cliente]</h1>');
-    expect(preview.html).toContain('Copia no controlada cuando se imprime');
+    expect(preview.html).toContain('se considera copia no controlada');
   });
 });
 

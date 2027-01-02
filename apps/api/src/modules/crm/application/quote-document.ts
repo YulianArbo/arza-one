@@ -1,7 +1,5 @@
 import { SERVICE_UNITS, serviceUnitSchema } from '@arza/contracts';
 import {
-  institutionalFooter,
-  institutionalHeader,
   printPage,
   printedDate,
   quoteDocumentBody,
@@ -17,12 +15,13 @@ import { moneyText } from '../domain/money.js';
 import { peopleNames } from './crm-support.js';
 import { taxesOf } from './quote-queries.js';
 import { quoteItems } from './quote-records.js';
+import { institutionalFrame } from '../../doc/index.js';
 
 // La Propuesta Comercial FT-COM-001 de una versión (B23), lista para que Gotenberg la convierta a
 // PDF con el encabezado y el pie institucionales. Se arma una sola vez, al aprobarse la versión: lo
 // que el cliente ve ya no cambia.
 
-const FORMAT = { code: 'FT-COM-001', name: 'PROPUESTA COMERCIAL', version: '01', date: '—' };
+const FORMAT = { code: 'FT-COM-001', name: 'PROPUESTA COMERCIAL', version: '01' };
 
 /** Lo que Gotenberg necesita para convertir una página HTML (doc/gotenberg-converter). */
 export interface QuoteHtml {
@@ -93,8 +92,7 @@ export async function quoteHtml(
   const reference = `${quote.code} v${String(quote.versionNumber)}`;
   return {
     index: printPage(`Propuesta comercial ${reference}`, quoteDocumentBody(document)),
-    header: institutionalHeader(FORMAT, document.company),
-    footer: institutionalFooter(document.company, reference),
+    ...(await institutionalFrame(tx, FORMAT, reference)),
     landscape: false,
   };
 }
