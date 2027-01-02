@@ -209,8 +209,8 @@ test('una factura se abre con sus datos y sus dos descargas, y cabe en un celula
   await page.goto('/portal/facturas');
   await page.getByRole('button', { name: /Factura FE-001/u }).click();
   await expect(page.getByText('FAC-2026-0001')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Descargar factura FE-001' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Descargar nota crédito NC-001' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar factura: FE-001' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Descargar nota crédito: NC-001' })).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   await checkOnPhone(page);
 });

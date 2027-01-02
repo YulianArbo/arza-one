@@ -39,6 +39,15 @@ un filtro y pulse **Buscar**. Si pulsa «Buscar» sin llenar nada, la pantalla l
 
 Las bandejas de tiquetes y PQRSF sí muestran sus pendientes al entrar.
 
+### Ver o descargar un documento
+
+- **Ver** y **Abrir** muestran el documento en una pestaña nueva, sin guardarlo en su equipo. Un Word
+  o un Excel se ve como copia en PDF.
+- **Descargar** guarda el archivo original en su equipo.
+
+La pestaña sirve cinco minutos. Después, vuelva a pulsar **Ver**. Si su navegador bloquea las
+pestañas nuevas, el documento se abre en la misma pantalla.
+
 ### Exportar un reporte a Excel
 
 1. Pulse **Exportar a Excel** en la pantalla del reporte. Solo aparece si su rol lo puede descargar.

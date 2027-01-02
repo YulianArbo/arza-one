@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   portalArticleListSchema,
   portalArticleSchema,
   portalContractListSchema,
@@ -38,7 +37,6 @@ import type { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { save } from '../reports/save-file';
 
 // Consultas del portal del cliente (B30). La API filtra todo por la empresa cliente de la persona
 // y es la única barrera: la pantalla solo decide qué mostrar. Toda acción del portal vuelve a pedir
@@ -165,24 +163,5 @@ export function usePortalAction<TArgs, TResult = void>(
     invalidate: [PORTAL_KEY],
     reason: 'Sus acciones en el portal quedan registradas.',
     ...(onSuccess === undefined ? {} : { onSuccess }),
-  });
-}
-
-export interface PortalDownload {
-  /** Dirección de la API que entrega el enlace temporal. */
-  readonly path: string;
-  readonly fileName: string;
-}
-
-/** Pide el enlace temporal, descarga el archivo y lo guarda con su nombre; queda registrado. */
-export function usePortalDownload(): AdminAction<PortalDownload, void> {
-  const api = useApiClient();
-  return usePortalAction<PortalDownload>(async (target, csrfToken) => {
-    const link = await api.post(target.path, {
-      body: {},
-      schema: downloadLinkResponseSchema,
-      csrfToken,
-    });
-    save({ fileName: target.fileName, content: await api.fetchFile(link.url) });
   });
 }

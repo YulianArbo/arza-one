@@ -97,6 +97,7 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'doc.file.scan': 'Analizó un archivo con el antivirus',
   'doc.file.download_link': 'Pidió el enlace de descarga de un archivo',
   'doc.file.download': 'Descargó un archivo',
+  'doc.file.view': 'Vio un archivo',
   'doc.folder.create': 'Creó una carpeta o un expediente',
   'doc.folder.update': 'Renombró una carpeta',
   'doc.document.create': 'Creó un documento',

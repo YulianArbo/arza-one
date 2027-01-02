@@ -1,11 +1,10 @@
 'use client';
 
-import { Button, DialogFooter, FormField } from '@arza/ui';
+import { DialogFooter, FormField } from '@arza/ui';
 import type { Entry, EntryEditorStep, EntryReviewStep, EntryStatus } from '@arza/contracts';
 import { useState, type JSX, type SubmitEvent } from 'react';
 
 import { ConfirmActionButton } from '../../components/confirm-action-button';
-import { ActionIcon } from '../../lib/ui/action-icon';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { bogotaInstant } from '../crm/activity-forms';
@@ -13,12 +12,8 @@ import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { EntryArticle } from '../site/entry-article';
 import { EntryForm } from './entry-form';
-import {
-  ENTRIES_PATH,
-  useAuthorizationDownload,
-  useEntryMove,
-  type EntryMove,
-} from './entry-queries';
+import { ENTRIES_PATH, useEntryMove, type EntryMove } from './entry-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Pasos de un proyecto o una noticia (B49, E6): cada persona ve los que su permiso y el estado
 // permiten. La API vuelve a revisarlos.
@@ -135,27 +130,13 @@ function PublishForm({ entry, onDone }: Props & { readonly onDone: () => void })
 }
 
 function AuthorizationButton({ entry }: Props): JSX.Element {
-  const download = useAuthorizationDownload(entry);
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        action="Ver autorización"
-        pending={download.pending}
-        failed={download.error !== null}
-        disabled={download.pending}
-        onClick={() => {
-          download.execute(undefined);
-        }}
-      >
-        {download.pending ? null : <ActionIcon label="Ver autorización" />}
-        Ver autorización
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/site/entries/${entry.id}/authorization/download-link`}
+      viewLabel="Ver autorización"
+      downloadLabel="Descargar autorización"
+      context={entry.title}
+    />
   );
 }
 

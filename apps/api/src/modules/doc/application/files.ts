@@ -1,4 +1,4 @@
-import type { Readable } from 'node:stream';
+import { Readable } from 'node:stream';
 
 import { Inject, Injectable } from '@nestjs/common';
 import {
@@ -26,12 +26,14 @@ import type { RequestMeta } from '../../../platform/http/request-meta.js';
 import { JobQueue } from '../../../platform/queues/job-queue.js';
 import { JOBS } from '../../../platform/queues/jobs.js';
 import { PRIVATE_FORM_ENTITIES } from '../domain/private-forms.js';
-import { linkIsValid } from '../domain/file-rules.js';
+import { isOfficeFile, linkIsValid } from '../domain/file-rules.js';
 import { FileLinks, type FileLink } from '../infrastructure/file-links.js';
 import { FileStorage } from '../infrastructure/file-storage.js';
+import type { SourceDocument } from '../infrastructure/gotenberg-converter.js';
 import {
   fileNotAvailable,
   fileNotFound,
+  fileViewUnavailable,
   linkInvalid,
   uploadSizeMismatch,
   uploadTypeMismatch,
@@ -51,6 +53,10 @@ export interface FileDownload {
   readonly sizeBytes: number;
   readonly content: Readable;
 }
+
+/** Convierte un Word o un Excel a PDF con Gotenberg. */
+export type OfficeConverter = (source: SourceDocument) => Promise<Buffer>;
+export const OFFICE_CONVERTER = Symbol('OFFICE_CONVERTER');
 
 /** shortcut: la lista trae los 200 más recientes, sin páginas; páginas cuando haya expedientes. */
 const LIST_LIMIT = 200;
@@ -129,6 +135,7 @@ export class FilesUseCase {
     @Inject(FileLinks) private readonly links: FileLinks,
     @Inject(JobQueue) private readonly queue: JobQueue,
     @Inject(FileLinkIssuer) private readonly issuer: FileLinkIssuer,
+    @Inject(OFFICE_CONVERTER) private readonly convert: OfficeConverter,
   ) {}
 
   /** Registra el archivo «esperando el archivo» y entrega el enlace de subida (un solo uso). */
@@ -249,8 +256,45 @@ export class FilesUseCase {
 
   /** Entrega el contenido por el enlace de descarga y deja la descarga en la auditoría. */
   async download(token: string, meta: RequestMeta): Promise<FileDownload> {
+    return this.original(await this.linkedFile(token, 'doc.file.download', meta));
+  }
+
+  /**
+   * Entrega el contenido para verlo en el navegador y lo deja en la auditoría (B54, ADR-031). Word
+   * y Excel salen como copia en PDF, que no se guarda.
+   */
+  async view(token: string, meta: RequestMeta): Promise<FileDownload> {
+    const file = await this.linkedFile(token, 'doc.file.view', meta);
+    return isOfficeFile(file.mimeType) ? this.pdfCopy(file) : this.original(file);
+  }
+
+  private async original(file: File): Promise<FileDownload> {
+    return {
+      fileName: file.fileName,
+      mimeType: file.mimeType,
+      sizeBytes: file.sizeBytes,
+      content: await this.storage.stream(file.storageKey),
+    };
+  }
+
+  private async pdfCopy(file: File): Promise<FileDownload> {
+    const { fileName, mimeType } = file;
+    const content = await this.storage.read(file.storageKey);
+    const pdf = await this.convert({ fileName, mimeType, content }).catch((): never => {
+      throw fileViewUnavailable();
+    });
+    return {
+      fileName: fileName.replace(/\.[^.]+$/u, '.pdf'),
+      mimeType: 'application/pdf',
+      sizeBytes: pdf.length,
+      content: Readable.from([pdf]),
+    };
+  }
+
+  /** El archivo disponible de un enlace vigente, con su entrega ya en la auditoría. */
+  private async linkedFile(token: string, action: string, meta: RequestMeta): Promise<File> {
     const link = await this.validLink(token, 'download');
-    const file = await this.database.withTenant(contextOf(link), async (tx) => {
+    return this.database.withTenant(contextOf(link), async (tx) => {
       const found = await tx.file.findFirst({
         where: { id: link.fileId, scanStatus: 'available', deletedAt: null },
       });
@@ -260,17 +304,11 @@ export class FilesUseCase {
         userId: link.userId,
         at: this.clock.now(),
         meta,
-        action: 'doc.file.download',
+        action,
         fileId: found.id,
       });
       return found;
     });
-    return {
-      fileName: file.fileName,
-      mimeType: file.mimeType,
-      sizeBytes: file.sizeBytes,
-      content: await this.storage.stream(file.storageKey),
-    };
   }
 
   private async validLink(token: string, purpose: FileLink['purpose']): Promise<FileLink> {

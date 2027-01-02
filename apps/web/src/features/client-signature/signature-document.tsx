@@ -1,12 +1,12 @@
 'use client';
 
-import { Button, LoadingState } from '@arza/ui';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { LoadingState } from '@arza/ui';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, type JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
-import { save } from '../reports/save-file';
+import { PublicDocumentButtons } from '../files/public-document-buttons';
 
 // El documento por firmar en la página de firma (B25, numeral 16.3): completo y visible en la página,
 // y descargable antes de firmar (numeral 19.4). Pedirlo exige el código validado.
@@ -48,34 +48,13 @@ export function DocumentViewer(props: Ticketed & { readonly title: string }): JS
 
 export function DownloadOriginal(props: Ticketed): JSX.Element {
   const api = useApiClient();
-  const download = useMutation({
-    mutationFn: () =>
-      api.download('/v1/public/signatures/document', {
-        body: {
-          token: props.token,
-          ticket: props.ticket,
-          document: 'original',
-          disposition: 'attachment',
-        },
-      }),
-    onSuccess: save,
-  });
+  const { token, ticket } = props;
+  const body = { token, ticket, document: 'original', disposition: 'attachment' } as const;
   return (
-    <div className="flex flex-col gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        className="self-start"
-        pending={download.isPending}
-        failed={download.isError}
-        disabled={download.isPending}
-        onClick={() => {
-          download.mutate();
-        }}
-      >
-        Descargar el documento
-      </Button>
-      {download.isError ? <FormError error={download.error} /> : null}
-    </div>
+    <PublicDocumentButtons
+      viewLabel="Ver el documento en otra pestaña"
+      downloadLabel="Descargar el documento"
+      fetchDocument={() => api.download('/v1/public/signatures/document', { body })}
+    />
   );
 }

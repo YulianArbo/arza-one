@@ -2,24 +2,23 @@
 
 import {
   decideEmployeeChangeSchema,
-  downloadLinkResponseSchema,
   employeeChangeListSchema,
   EMPLOYEE_CHANGE_FIELDS,
   type EmployeeChangeList,
   type RequestedValue,
 } from '@arza/contracts';
-import { Badge, Button, HighlightCard } from '@arza/ui';
+import { Badge, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { useCatalog } from '../organization/queries';
 import { ACCOUNT_TYPE_LABELS } from '../parties/labels';
 import { RequestChanges } from './employee-change-requests';
 import { HrRows, RowActions, type HrRow } from './hr-block';
 import { HrDialogForm } from './hr-dialog';
-import { useHrAction, useHrQuery } from './hr-queries';
+import { useHrQuery } from './hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 const STATUS = { requested: 'Radicada', resolved: 'Resuelta', rejected: 'Rechazada' } as const;
 type Change = EmployeeChangeList['data'][number];
@@ -92,38 +91,13 @@ function DecideChange(props: { readonly path: string; readonly change: Change })
 }
 
 function OpenSupport(props: { readonly path: string; readonly change: Change }): JSX.Element {
-  const api = useApiClient();
   const label = EMPLOYEE_CHANGE_FIELDS[props.change.field];
-  const open = useHrAction<undefined, { url: string }>(
-    (_, csrfToken) =>
-      api.post(`${props.path}/${props.change.id}/support-link`, {
-        body: {},
-        csrfToken,
-        schema: downloadLinkResponseSchema,
-      }),
-    ({ url }) => {
-      window.open(url, '_self');
-    },
-  );
   return (
-    <div className="flex flex-col gap-1">
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={`Abrir soporte del cambio de ${label.toLowerCase()}`}
-        pending={open.pending}
-        failed={open.error !== null}
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        Abrir soporte
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </div>
+    <DocumentButtons
+      path={`${props.path}/${props.change.id}/support-link`}
+      viewLabel="Abrir soporte"
+      context={`cambio de ${label.toLowerCase()}`}
+    />
   );
 }
 

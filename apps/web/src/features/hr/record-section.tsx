@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   recordResponseSchema,
   type RecordSection,
   type RecordSectionResponse,
@@ -14,8 +13,8 @@ import { z } from 'zod';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { QueryState } from '../administration/query-state';
-import { HrActionButton } from './hr-dialog';
 import { HR_QUERY_ROOT } from './hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Piezas comunes de las pestañas de la ficha (B52): traer la sección, guardarla completa con la
 // versión que se vio y mostrar sus datos.
@@ -78,21 +77,11 @@ export function OpenRecordSupport(props: {
   readonly item: string;
   readonly name: string;
 }): JSX.Element {
-  const api = useApiClient();
-  const path = `${recordPath(props.employeeId)}/${props.section}/${props.item}/download-link`;
   return (
-    <HrActionButton
-      label="Abrir soporte"
-      pendingLabel="Abriendo…"
-      ariaLabel={`Abrir soporte de ${props.name}`}
-      run={async (csrfToken) => {
-        const link = await api.post(path, {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`${recordPath(props.employeeId)}/${props.section}/${props.item}/download-link`}
+      viewLabel="Abrir soporte"
+      context={props.name}
     />
   );
 }

@@ -106,10 +106,11 @@ it('un enlace se abre en otra pestaña, sin darle control de esta', async () => 
   expect(sentTo(sent, '/actions/open')).toBeDefined();
 });
 
-it('un archivo se descarga aquí; si falla, lo dice y cierra la pestaña vacía', async () => {
+it('un archivo también se abre en otra pestaña; si falla, lo dice y cierra la pestaña vacía', async () => {
   const close = vi.fn();
-  const tab = { opener: window, location: { replace: vi.fn() }, close };
-  const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+  const replace = vi.fn();
+  const tab = { opener: window, location: { replace }, close };
+  vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
   const error = {
     code: 'HR-NOT-FOUND',
     message: 'La capacitación no existe.',
@@ -119,13 +120,16 @@ it('un archivo se descarga aquí; si falla, lo dice y cierra la pestaña vacía'
   serve({
     [`GET ${DETAIL}`]: () => json(TO_DO_DETAIL),
     [`POST ${DETAIL}/materials/${TRAINING_ID(21)}/actions/open`]: () =>
-      json({ url: 'https://archivos.test/guia', expires_at: '2027-01-05T15:05:00.000Z' }),
+      json({
+        url: 'https://archivos.test/v1/files/downloads/guia',
+        expires_at: '2027-01-05T15:05:00.000Z',
+      }),
     [`POST ${DETAIL}/materials/${TRAINING_ID(20)}/actions/open`]: () => json({ error }, 404),
   });
   show(<MyTrainingDetail id={TO_DO.id} />);
   await userEvent.click(await screen.findByRole('button', { name: 'Abrir Guía de prueba' }));
   await vi.waitFor(() => {
-    expect(open).toHaveBeenCalledWith('https://archivos.test/guia', '_self');
+    expect(replace).toHaveBeenCalledWith('https://archivos.test/v1/files/views/guia');
   });
   await userEvent.click(screen.getByRole('button', { name: /^Abrir Video de prueba/u }));
   expect(await screen.findByText(/La capacitación no existe/u)).toBeInTheDocument();

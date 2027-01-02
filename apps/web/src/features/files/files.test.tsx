@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -117,13 +117,43 @@ describe('lista de archivos', () => {
   });
 });
 
-describe('descarga y vista previa', () => {
+describe('ver', () => {
+  it('«Ver» abre el archivo en otra pestaña, sin descargarlo', async () => {
+    const replace = vi.fn();
+    const tab = { opener: window, location: { replace } };
+    const open = vi.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
+    serveFiles(READER);
+    renderList();
+    await openRow('Acta de visita.pdf');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver: Acta de visita.pdf' }));
+    await vi.waitFor(() => {
+      expect(replace).toHaveBeenCalledWith(LINK.replace('/downloads/', '/views/'));
+    });
+    expect(open).toHaveBeenCalledWith('', '_blank');
+    expect(tab.opener).toBeNull();
+  });
+
+  it('si el navegador no deja abrir pestañas, lo abre en la misma', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    serveFiles(READER);
+    renderList();
+    await openRow('Acta de visita.pdf');
+    await userEvent.click(await screen.findByRole('button', { name: 'Ver: Acta de visita.pdf' }));
+    await vi.waitFor(() => {
+      expect(open).toHaveBeenCalledWith(LINK.replace('/downloads/', '/views/'), '_self');
+    });
+  });
+});
+
+describe('descargar', () => {
   it('descarga por el enlace de cinco minutos', async () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
     const sent = serveFiles(READER);
     renderList();
     await openRow('Acta de visita.pdf');
-    await userEvent.click(await screen.findByRole('button', { name: 'Descargar' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Descargar: Acta de visita.pdf' }),
+    );
     await vi.waitFor(() => {
       expect(open).toHaveBeenCalledWith(LINK, '_self');
     });
@@ -139,38 +169,10 @@ describe('descarga y vista previa', () => {
     });
     renderList();
     await openRow('Acta de visita.pdf');
-    await userEvent.click(await screen.findByRole('button', { name: 'Descargar' }));
-    expect(await screen.findByText('El archivo no existe.')).toBeVisible();
-  });
-});
-
-describe('vista previa', () => {
-  it('muestra la vista previa del PDF desde la memoria del navegador', async () => {
-    vi.stubGlobal(
-      'URL',
-      class extends URL {
-        static override createObjectURL = (): string => 'blob:vista';
-        static override revokeObjectURL = vi.fn();
-      },
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Descargar: Acta de visita.pdf' }),
     );
-    serveFiles(READER, { 'GET /v1/files/downloads/llave': () => new Response('%PDF-1.7') });
-    renderList();
-    await openRow('Acta de visita.pdf');
-    await userEvent.click(await screen.findByRole('button', { name: 'Vista previa' }));
-    const dialog = await screen.findByRole('dialog');
-    const frame = await within(dialog).findByTitle('Vista previa de Acta de visita.pdf');
-    expect(frame.getAttribute('src')).toBe('blob:vista');
-  });
-
-  it('si el enlace de la vista previa falla, lo dice', async () => {
-    serveFiles(READER, {
-      'GET /v1/files/downloads/llave': () =>
-        apiError(404, 'FILE_LINK_INVALID', 'El enlace no es válido, ya se usó o venció.'),
-    });
-    renderList();
-    await openRow('Acta de visita.pdf');
-    await userEvent.click(await screen.findByRole('button', { name: 'Vista previa' }));
-    expect(await screen.findByText(/ya se usó o venció/)).toBeVisible();
+    expect(await screen.findByText('El archivo no existe.')).toBeVisible();
   });
 });
 

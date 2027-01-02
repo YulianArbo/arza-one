@@ -186,7 +186,7 @@ it('muestra quién verificó el expediente y conserva las versiones retiradas', 
   expect(await within(dialog).findByText('Motivo: Se corrigió la versión')).toBeInTheDocument();
   expect(within(dialog).getByText(/Decidió Líder de Talento/)).toBeInTheDocument();
   expect(within(dialog).getByText(/Subido por Registrado antes del historial/)).toBeInTheDocument();
-  await userEvent.click(within(dialog).getByRole('button', { name: 'Abrir hoja-anterior.pdf' }));
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Abrir: hoja-anterior.pdf' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('http://api.test/historico', '_self');
   });

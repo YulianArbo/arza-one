@@ -132,7 +132,7 @@ it('muestra el otrosí aplicado con lo que había y solo ofrece los tipos que ca
   await openRow('OTR-2026-0001');
   expect(screen.getByText('Antes: Modalidad Presencial')).toBeInTheDocument();
   expect(
-    screen.getByRole('button', { name: 'Certificado de evidencias OTR-2026-0001' }),
+    screen.getByRole('button', { name: 'Ver certificado de evidencias: OTR-2026-0001' }),
   ).toBeVisible();
   expect(
     screen.getByRole('button', { name: 'Preparar otrosí de modalidad de trabajo' }),

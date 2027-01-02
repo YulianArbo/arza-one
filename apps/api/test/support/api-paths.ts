@@ -1,5 +1,6 @@
 import { CORE_PATHS } from './api-paths-core.js';
 import { FINANCE_PATHS } from './api-paths-finance.js';
+import { FILE_PATHS } from './api-paths-files.js';
 import { USER_PATHS } from './api-paths-iam.js';
 import { PEOPLE_PATHS } from './api-paths-hr.js';
 import { PORTAL_PATHS } from './api-paths-portal.js';
@@ -109,11 +110,6 @@ const PLATFORM_PATHS = [
   '/v1/documents/{id}/retention-rule',
   '/v1/documents/{id}/versions',
   '/v1/entities/{type}/{id}/history',
-  '/v1/files',
-  '/v1/files/downloads/{token}',
-  '/v1/files/uploads/{token}',
-  '/v1/files/{id}',
-  '/v1/files/{id}/download-link',
   '/v1/folders',
   '/v1/folders/{id}',
   '/v1/form-records',
@@ -295,6 +291,7 @@ const PLATFORM_PATHS = [
 ];
 
 const MODULE_PATHS = [
+  FILE_PATHS,
   FINANCE_PATHS,
   SERVICE_PATHS,
   PORTAL_PATHS,

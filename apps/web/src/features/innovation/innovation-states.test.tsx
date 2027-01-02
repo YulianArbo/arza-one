@@ -214,7 +214,7 @@ it('la ficha descarga el certificado y lista aportes; quien solo lee no gestiona
   await openRow(OTHER.name);
   expect(await screen.findByText(/Diseño del logotipo/u)).toBeInTheDocument();
   expect(
-    await screen.findByRole('button', { name: 'Descargar certificado de PI-2026-0001' }),
+    await screen.findByRole('button', { name: 'Descargar certificado: PI-2026-0001' }),
   ).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Agregar autor' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Quitar/u })).not.toBeInTheDocument();

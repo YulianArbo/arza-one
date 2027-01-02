@@ -7,10 +7,10 @@ import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
-import { DownloadButton } from '../files/file-list';
-import { useObjectUrl } from '../files/file-preview';
+import { useObjectUrl } from '../files/object-url';
 import { RENDER_LABELS } from './labels';
 import { useVersionLink } from './queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Visor del documento (B18, numeral 16.4): el PDF de la versión dentro de la ficha, traído por un
 // enlace de cinco minutos que verifica la huella y mostrado desde la memoria del navegador.
@@ -38,22 +38,27 @@ function PdfFrame({ version }: { readonly version: Version }): JSX.Element {
 
 /** El PDF de la versión y sus descargas: el fuente solo para quien edita documentos. */
 export function VersionViewer({ version }: { readonly version: Version }): JSX.Element {
-  const requestLink = useVersionLink();
+  const link = `/v1/versions/${version.id}/download-link`;
   if (version.render_status !== 'ready') {
     return <p className="text-sm text-muted-foreground">{RENDER_LABELS[version.render_status]}</p>;
   }
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap gap-2">
-        <DownloadButton
-          label="Descargar PDF"
-          requestLink={async () => requestLink(version.id, 'pdf')}
+        <DocumentButtons
+          path={link}
+          body={{ file: 'pdf' }}
+          viewLabel="Ver PDF"
+          downloadLabel="Descargar PDF"
+          context={version.label}
         />
         {version.source_file === null ? null : (
-          <DownloadButton
-            label="Descargar archivo fuente"
-            variant="outline"
-            requestLink={async () => requestLink(version.id, 'source')}
+          <DocumentButtons
+            path={link}
+            body={{ file: 'source' }}
+            viewLabel="Ver archivo fuente"
+            downloadLabel="Descargar archivo fuente"
+            context={version.label}
           />
         )}
       </div>

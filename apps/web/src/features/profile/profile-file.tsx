@@ -1,21 +1,16 @@
 'use client';
 
-import {
-  downloadLinkResponseSchema,
-  FILE_ITEM_STATUS,
-  myFileResponseSchema,
-  type MyFileEntry,
-} from '@arza/contracts';
-import { Badge, Button, HighlightCard } from '@arza/ui';
+import { FILE_ITEM_STATUS, myFileResponseSchema, type MyFileEntry } from '@arza/contracts';
+import { Badge, HighlightCard } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { NewRecord } from '../finance/ledger-ui';
 import { FileSupportForm } from '../hr/file-support-form';
 import { FILE_ITEM_TONE, HrRows, RowActions, type HrRow } from '../hr/hr-block';
-import { useHrAction, useHrQuery } from '../hr/hr-queries';
+import { useHrQuery } from '../hr/hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Mi historia laboral (B51, E3): la persona ve sus ítems de RE-GTH-002 y su estado, el motivo de
 // un rechazo, sube sus soportes (quedan por revisar) y abre solo los que ella misma subió.
@@ -23,35 +18,12 @@ import { useHrAction, useHrQuery } from '../hr/hr-queries';
 const PATH = '/v1/hr/me/file';
 
 function OpenOwnSupport({ entry }: { readonly entry: MyFileEntry }): JSX.Element {
-  const api = useApiClient();
-  const open = useHrAction<undefined, { url: string }>(
-    (_, csrfToken) =>
-      api.post(`${PATH}/${entry.item}/download-link`, {
-        body: {},
-        csrfToken,
-        schema: downloadLinkResponseSchema,
-      }),
-    ({ url }) => {
-      window.open(url, '_self');
-    },
-  );
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={`Abrir mi soporte de ${entry.label}`}
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        Abrir mi soporte
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </>
+    <DocumentButtons
+      path={`${PATH}/${entry.item}/download-link`}
+      viewLabel="Abrir mi soporte"
+      context={entry.label}
+    />
   );
 }
 

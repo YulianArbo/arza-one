@@ -36,3 +36,4 @@ aprobación del Director General. El resumen oficial está en el numeral 8.4 del
 | [ADR-028](028-eliminacion-de-una-empresa.md)                  | Eliminación de una empresa con exportación previa y políticas de borrado          | Aceptada  |
 | [ADR-029](029-plantillas-maestras-desde-el-original.md)       | Plantillas maestras de Word copiadas del documento oficial                        | Propuesta |
 | [ADR-030](030-llave-de-la-firma-electronica.md)               | Llave de la plataforma para los enlaces y la cadena de la firma electrónica       | Aceptada  |
+| [ADR-031](031-ver-archivos-en-el-navegador.md)                | Ver archivos en el navegador sin descargarlos                                     | Aceptada  |

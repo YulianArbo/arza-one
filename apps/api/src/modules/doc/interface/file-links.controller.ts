@@ -19,7 +19,9 @@ import { createZodDto } from 'nestjs-zod';
 import { Public } from '../../../platform/access/access.decorators.js';
 import { Meta, type RequestMeta } from '../../../platform/http/request-meta.js';
 import { ApiCommonErrors } from '../../../platform/openapi/api-common-errors.js';
-import { FilesUseCase } from '../application/files.js';
+import { AppError } from '../../../platform/errors/app-error.js';
+import { FilesUseCase, type FileDownload } from '../application/files.js';
+import { showInBrowser, viewProblemPage } from './file-view-response.js';
 
 class ErrorResponse extends createZodDto(errorResponseSchema) {}
 
@@ -87,5 +89,33 @@ export class FileLinksController {
     // Como adjunto (numeral 15.4): el navegador no lo abre ni lo ejecuta dentro de la página.
     response.attachment(file.fileName);
     return new StreamableFile(file.content, { type: file.mimeType, length: file.sizeBytes });
+  }
+
+  @Get('views/:token')
+  @ApiOperation({
+    summary: 'Ver el archivo en el navegador por su enlace',
+    description:
+      'Usa la llave del enlace de descarga. PDF e imágenes salen tal cual; Word y Excel, como copia en PDF. Si no se puede mostrar, responde una página con el motivo.',
+  })
+  @ApiProduces('application/pdf', 'image/png', 'image/jpeg', 'image/webp')
+  @ApiResponse({ status: HttpStatus.OK, description: 'El archivo, para verlo' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: LINK_NOT_VALID.description })
+  @ApiResponse({
+    status: HttpStatus.UNPROCESSABLE_ENTITY,
+    description: 'No se pudo preparar la copia en PDF',
+  })
+  async view(
+    @Param('token') token: string,
+    @Res({ passthrough: true }) response: Response,
+    @Meta() meta: RequestMeta,
+  ): Promise<StreamableFile | string> {
+    let file: FileDownload;
+    try {
+      file = await this.files.view(token, meta);
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      return viewProblemPage(response, error);
+    }
+    return showInBrowser(response, file);
   }
 }

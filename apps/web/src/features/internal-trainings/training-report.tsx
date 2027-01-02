@@ -100,7 +100,7 @@ function Downloads({ id, report }: ReportProps): JSX.Element {
         {report.pdf === 'ready' ? (
           <SupportButton
             path={`${TRAININGS}/${id}/report`}
-            label="Descargar PDF"
+            label="Ver PDF"
             context="informe de la capacitación"
           />
         ) : null}

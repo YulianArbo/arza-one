@@ -30,6 +30,8 @@ export const envSchema = z
     S3_BUCKET: required,
     S3_ACCESS_KEY: required,
     S3_SECRET_KEY: required,
+    /** Conversión a PDF, para ver en el navegador los archivos de Word y Excel (B54, ADR-031). */
+    GOTENBERG_URL: z.url({ protocol: /^https?$/ }),
     RATE_LIMIT_WINDOW_SECONDS: positiveInteger,
     RATE_LIMIT_MAX_REQUESTS: positiveInteger,
     GIT_COMMIT: required.default('unknown'),

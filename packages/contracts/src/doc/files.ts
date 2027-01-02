@@ -10,6 +10,7 @@ export const FILE_ERROR_CODES = {
   sizeMismatch: 'FILE_SIZE_MISMATCH',
   linkInvalid: 'FILE_LINK_INVALID',
   notAvailable: 'FILE_NOT_AVAILABLE',
+  viewUnavailable: 'FILE_VIEW_UNAVAILABLE',
 } as const;
 
 /** Tamaño máximo de un archivo: 20 MB. */
@@ -32,14 +33,6 @@ const allowedTypes = Object.keys(ALLOWED_FILE_TYPES) as [AllowedFileType, ...All
 export const allowedFileTypeSchema = z
   .enum(allowedTypes)
   .describe('PDF, PNG, JPEG, WebP, Word (.docx) o Excel (.xlsx)');
-
-/** Tipos que la web puede mostrar en vista previa; los demás solo se descargan. */
-export const PREVIEWABLE_FILE_TYPES: readonly AllowedFileType[] = [
-  'application/pdf',
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-];
 
 /** La extensión del nombre corresponde al tipo declarado. */
 export function extensionMatches(fileName: string, type: AllowedFileType): boolean {
@@ -101,6 +94,14 @@ export const downloadLinkResponseSchema = z.object({
   url: z.url().describe('Enlace de descarga (GET), válido cinco minutos'),
   expires_at: dateTime,
 });
+
+/**
+ * Dirección para ver el archivo en el navegador, con la misma llave del enlace de descarga (B54,
+ * ADR-031): PDF e imágenes tal cual, y Word y Excel como copia en PDF.
+ */
+export function fileViewUrl(downloadUrl: string): string {
+  return downloadUrl.replace('/v1/files/downloads/', '/v1/files/views/');
+}
 
 export type CreateUploadRequest = z.infer<typeof createUploadRequestSchema>;
 export type UploadLinkResponse = z.infer<typeof uploadLinkResponseSchema>;

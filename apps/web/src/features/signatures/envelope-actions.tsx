@@ -2,7 +2,6 @@
 
 import {
   ACCEPTANCE_TEXT,
-  downloadLinkResponseSchema,
   type Envelope,
   type EnvelopeDocument,
   type EnvelopeSigner,
@@ -13,11 +12,11 @@ import { useState, type JSX, type SubmitEvent } from 'react';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
-import { save } from '../reports/save-file';
 import { NoteForm } from '../contracts/decision-forms';
 import { useContractAction } from '../contracts/queries';
 import { RecordDialog } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Acciones de un proceso de firma (B25), según su estado y los permisos de la persona: enviarlo (la
 // Dirección, con una llave que evita enviarlo dos veces), anularlo, reenviar el enlace a quien le
@@ -183,39 +182,42 @@ function RejectAction(props: Props & { readonly onDone: () => void }): JSX.Eleme
   return <NoteForm spec={spec} action={reject} />;
 }
 
-function DownloadButton(
+function EnvelopeDocumentButtons(
   props: Props & { readonly document: EnvelopeDocument; readonly label: string },
-) {
-  const api = useApiClient();
+): JSX.Element {
   const { envelope } = props;
-  const download = useContractAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(`/v1/signature-envelopes/${envelope.id}/documents`, {
-      body: { document: props.document },
-      schema: downloadLinkResponseSchema,
-      csrfToken,
-    });
-    const content = await api.fetchFile(link.url);
-    const names = {
-      original: `${envelope.document.code}.pdf`,
-      signed: `${envelope.document.code}-firmado.pdf`,
-      certificate: `${envelope.code}-certificado.pdf`,
-    };
-    save({ fileName: names[props.document], content });
-  });
+  const names = {
+    original: `${envelope.document.code}.pdf`,
+    signed: `${envelope.document.code}-firmado.pdf`,
+    certificate: `${envelope.code}-certificado.pdf`,
+  };
+  return (
+    <DocumentButtons
+      path={`/v1/signature-envelopes/${envelope.id}/documents`}
+      body={{ document: props.document }}
+      viewLabel={`Ver ${props.label}`}
+      downloadLabel={`Descargar ${props.label}`}
+      context={names[props.document]}
+      fileName={names[props.document]}
+    />
+  );
+}
+
+/** Lo que se envió a firmar y, terminada la firma, el documento firmado y su certificado. */
+function EnvelopeDocuments({ envelope }: Props): JSX.Element {
   return (
     <>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={download.pending}
-        onClick={() => {
-          download.execute(undefined);
-        }}
-      >
-        {props.label}
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
+      <EnvelopeDocumentButtons envelope={envelope} document="original" label="PDF enviado" />
+      {envelope.signed?.status === 'ready' ? (
+        <>
+          <EnvelopeDocumentButtons envelope={envelope} document="signed" label="PDF firmado" />
+          <EnvelopeDocumentButtons
+            envelope={envelope}
+            document="certificate"
+            label="certificado de evidencia"
+          />
+        </>
+      ) : null}
     </>
   );
 }
@@ -235,20 +237,7 @@ export function EnvelopeActions({ envelope }: Props): JSX.Element | null {
     actions.push(<CancelDialog key="anular" envelope={envelope} />);
   }
   if (can('signature.evidence.read')) {
-    actions.push(
-      <DownloadButton key="original" envelope={envelope} document="original" label="PDF enviado" />,
-    );
-    if (envelope.signed?.status === 'ready') {
-      actions.push(
-        <DownloadButton key="firmado" envelope={envelope} document="signed" label="PDF firmado" />,
-        <DownloadButton
-          key="certificado"
-          envelope={envelope}
-          document="certificate"
-          label="Certificado de evidencia"
-        />,
-      );
-    }
+    actions.push(<EnvelopeDocuments key="documentos" envelope={envelope} />);
   }
   if (actions.length === 0) return null;
   return <div className="flex flex-wrap items-start gap-3">{actions}</div>;

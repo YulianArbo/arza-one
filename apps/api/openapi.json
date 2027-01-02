@@ -12114,6 +12114,57 @@
         ]
       }
     },
+    "/v1/files/views/{token}": {
+      "get": {
+        "description": "Usa la llave del enlace de descarga. PDF e imágenes salen tal cual; Word y Excel, como copia en PDF. Si no se puede mostrar, responde una página con el motivo.",
+        "operationId": "FileLinksController_view",
+        "parameters": [
+          {
+            "name": "token",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El archivo, para verlo"
+          },
+          "404": {
+            "description": "El enlace no existe, ya se usó o venció"
+          },
+          "422": {
+            "description": "No se pudo preparar la copia en PDF"
+          },
+          "429": {
+            "description": "Límite de peticiones superado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error inesperado; incluye el identificador de correlación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse_Output"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ver el archivo en el navegador por su enlace",
+        "tags": [
+          "Archivos"
+        ]
+      }
+    },
     "/v1/folders": {
       "get": {
         "description": "Todo el árbol, con los documentos que la persona puede ver en cada carpeta.",

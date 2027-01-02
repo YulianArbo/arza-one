@@ -114,7 +114,7 @@ describe('firmas con error', () => {
     expect(await screen.findByText('Algo falló. Intente de nuevo.')).toBeVisible();
     await openRow('CTR-2026-0001');
     expect(screen.getByText('Vigencia')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Descargar firmado' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Descargar firmado/u })).toBeNull();
     expect(screen.queryByText('Valor')).toBeNull();
   });
 });

@@ -42,8 +42,9 @@ const PUBLIC_ENTRY_PATHS = new Set([
 // Derechos del titular (B42): presentar la solicitud y consultarla con código y correo; el aviso
 // de privacidad vigente de la empresa del sitio, que acompaña a esa solicitud y a la PQRSF (B11).
 // Datos de la empresa del sitio (vitrina, 12/2026): solo lectura de los datos de contacto públicos.
+// Ver un archivo (B54, ADR-031): la llave temporal del enlace, igual que en la descarga.
 const OTHER_PUBLIC_PATHS =
-  /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/hr\/certificates\/(open|document)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer)|v1\/public\/announcements(\/:id\/image)?|v1\/public\/pages(\/:slug)?|v1\/public\/legal\/(privacy-policy|:key)|v1\/public\/forms\/(notice|contact|quote)|v1\/public\/(cookie-consent|unsubscribe|profile)|v1\/public\/privacy-requests(\/status|\/notice)?)$/;
+  /^\/(health|version|v1\/auth\/(login|password\/\w+|invitation\/accept)|v1\/files\/(uploads|downloads|views)\/:token|v1\/public\/quotes\/(view|pdf|accept|reject)|v1\/public\/signatures\/(open|code|verify-code|document|sign|reject)|v1\/public\/hr\/certificates\/(open|document)|v1\/public\/verifications|v1\/public\/pqrsf(\/status)?|v1\/public\/surveys\/(view|answer)|v1\/public\/announcements(\/:id\/image)?|v1\/public\/pages(\/:slug)?|v1\/public\/legal\/(privacy-policy|:key)|v1\/public\/forms\/(notice|contact|quote)|v1\/public\/(cookie-consent|unsubscribe|profile)|v1\/public\/privacy-requests(\/status|\/notice)?)$/;
 
 function publicPaths(routes: readonly RouteDeclaration[]): string[] {
   return routes.filter((route) => route.access === 'public').map((route) => route.path);

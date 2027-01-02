@@ -6,7 +6,6 @@ import {
   dispositionProposalDetailSchema,
   documentRetentionSchema,
   documentSearchResponseSchema,
-  downloadLinkResponseSchema,
   proposeDispositionsResponseSchema,
   retentionRuleListResponseSchema,
   unassignedDocumentsResponseSchema,
@@ -17,7 +16,6 @@ import {
   type DispositionStep,
   type DocumentRetention,
   type DocumentSearchResponse,
-  type DownloadLinkResponse,
   type ProposeDispositionsResponse,
   type RetentionRule,
   type RetentionRuleListResponse,
@@ -29,7 +27,6 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
 import { queryString } from '../parties/queries';
-import { useSession } from '../session/session-provider';
 
 // Consultas y acciones de la retención, la disposición final y la búsqueda (B21). La API revisa
 // el permiso y el aislamiento en cada una; la búsqueda solo devuelve lo que la persona puede abrir.
@@ -229,18 +226,6 @@ export function useDispositionStep(onDone?: () => void): AdminAction<Disposition
     ...(onDone === undefined ? {} : { onSuccess: onDone }),
     reason: REASON,
   });
-}
-
-/** Pide el enlace de descarga del acta de una propuesta ejecutada. */
-export function useCertificateLink(): (id: string) => Promise<DownloadLinkResponse> {
-  const api = useApiClient();
-  const { session } = useSession();
-  return (id) =>
-    api.post(`/v1/dispositions/${id}/certificate`, {
-      body: {},
-      schema: downloadLinkResponseSchema,
-      csrfToken: session.csrf_token,
-    });
 }
 
 /** Búsqueda de texto completo; con menos de dos letras no consulta. */

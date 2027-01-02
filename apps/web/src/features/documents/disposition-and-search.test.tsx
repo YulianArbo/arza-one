@@ -155,7 +155,7 @@ describe('ficha de la propuesta: acta', () => {
           expires_at: '2026-10-03T15:05:00Z',
         }),
     });
-    await userEvent.click(await screen.findByRole('button', { name: 'Descargar el acta' }));
+    await userEvent.click(await screen.findByRole('button', { name: /^Descargar el acta/u }));
     await vi.waitFor(() => {
       expect(open).toHaveBeenCalledWith('http://api.test/v1/files/downloads/acta', '_self');
     });

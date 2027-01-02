@@ -67,7 +67,7 @@ describe('ficha y visor del documento', () => {
     expect(await screen.findByText('Procedimiento')).toBeVisible();
     const frame = await screen.findByTitle('Versión 00: Control de documentos');
     expect(frame.getAttribute('src')).toBe('blob:documento');
-    expect(screen.getByRole('button', { name: 'Descargar archivo fuente' })).toBeVisible();
+    expect(screen.getByRole('button', { name: /^Descargar archivo fuente/u })).toBeVisible();
     expect(screen.getByRole('link', { name: 'Nueva versión' })).toBeVisible();
   });
 
@@ -80,7 +80,7 @@ describe('ficha y visor del documento', () => {
     });
     renderDetail();
     expect(await screen.findByText('El archivo guardado no coincide con su huella.')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Descargar archivo fuente' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Descargar archivo fuente/u })).toBeNull();
     expect(screen.queryByRole('link', { name: 'Nueva versión' })).toBeNull();
   });
 

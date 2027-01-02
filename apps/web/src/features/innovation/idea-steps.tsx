@@ -4,7 +4,6 @@ import {
   IDEA_DECISIONS,
   VIABILITY_CONCEPTS,
   VIABILITY_CRITERIA,
-  downloadLinkResponseSchema,
   ideaDecisionSchema,
   submitViabilitySchema,
   type Idea,
@@ -17,6 +16,7 @@ import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { useSession } from '../session/session-provider';
 import { INN_REFRESH } from './innovation-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Los pasos de una idea (B40, ficha 17.16): iniciar la evaluación, diligenciar el FT-INN-003,
 // aprobar o archivar y avanzar a desarrollo e implementada. Cada botón aparece solo en el estado
@@ -110,21 +110,13 @@ function ProgressStep({ idea }: { readonly idea: Idea }): JSX.Element | null {
 }
 
 function ViabilityPdf({ idea }: { readonly idea: Idea }): JSX.Element | null {
-  const api = useApiClient();
   if ((idea.viability?.record_code ?? null) === null) return null;
   return (
-    <HrActionButton
-      label="Descargar evaluación (PDF)"
-      pendingLabel="Preparando…"
-      ariaLabel={`Descargar evaluación (PDF) de ${idea.code}`}
-      run={async (csrfToken) => {
-        const link = await api.post(`/v1/innovation/ideas/${idea.id}/viability/download-link`, {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`/v1/innovation/ideas/${idea.id}/viability/download-link`}
+      viewLabel="Ver evaluación"
+      downloadLabel="Descargar evaluación"
+      context={idea.code}
     />
   );
 }

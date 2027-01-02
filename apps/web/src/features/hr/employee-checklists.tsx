@@ -2,22 +2,20 @@
 
 import {
   completeOnboardingTaskSchema,
-  downloadLinkResponseSchema,
   type EmployeeDetail,
   type OnboardingTask,
 } from '@arza/contracts';
-import { Badge, Button } from '@arza/ui';
+import { Badge } from '@arza/ui';
 import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { formatDate } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { bogotaToday } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
 import type { HrAttachment } from './hr-attachment';
 import { HrBlock, HrRows, RowActions, type HrRow } from './hr-block';
 import { HrForm } from './hr-form';
-import { useHrAction } from './hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Tareas de inducción de la ficha. Desde el B51 (E7.2, decisión 61) se completan con un soporte
 // revisado por el antivirus: obligatorio en la inducción institucional y en la de SST.
@@ -75,39 +73,14 @@ function CompleteTask({
   );
 }
 
-/** Abre el soporte con el que se completó la tarea, en la misma pestaña. */
+/** Abre el soporte con el que se completó la tarea. */
 function OpenTaskSupport({ task }: { readonly task: OnboardingTask }): JSX.Element {
-  const api = useApiClient();
-  const open = useHrAction<undefined, { url: string }>(
-    (_, csrfToken) =>
-      api.post(`/v1/hr/employees/${task.employee.id}/onboarding/${task.id}/support/download-link`, {
-        body: {},
-        csrfToken,
-        schema: downloadLinkResponseSchema,
-      }),
-    ({ url }) => {
-      window.open(url, '_self');
-    },
-  );
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={`Abrir soporte de ${task.title}`}
-        pending={open.pending}
-        failed={open.error !== null}
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        Abrir soporte
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/hr/employees/${task.employee.id}/onboarding/${task.id}/support/download-link`}
+      viewLabel="Abrir soporte"
+      context={task.title}
+    />
   );
 }
 

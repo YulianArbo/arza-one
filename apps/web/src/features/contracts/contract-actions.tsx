@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   IN_FORCE_STATUSES,
   type ContractDetail,
   type ContractDocument,
@@ -15,12 +14,12 @@ import { CodeConfirmation } from '../../components/code-confirmation';
 import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { RecordDialog } from '../organization/record-dialog';
-import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { ApproveForm, NoteForm } from './decision-forms';
 import { CONTRACT_PATHS } from './labels';
 import { useContractAction } from './queries';
 import { SignatureForm } from './signature-form';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Acciones del contrato (B24, ficha 17.7), según su estado y los permisos de la persona. La API
 // vuelve a revisar cada paso: solo un borrador se edita, solo la Dirección aprueba, termina y
@@ -124,37 +123,23 @@ function SignatureAction(props: Props & { readonly onDone: () => void }): JSX.El
   return <SignatureForm action={register} />;
 }
 
-function Download(props: Props & { readonly document: ContractDocument; readonly label: string }) {
-  const api = useApiClient();
-  const { contract } = props;
-  const download = useContractAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(`/v1/contracts/${contract.id}/pdf`, {
-      body: { document: props.document },
-      schema: downloadLinkResponseSchema,
-      csrfToken,
-    });
-    const content = await api.fetchFile(link.url);
-    const fileName =
-      props.document === 'signed'
-        ? (contract.signed?.file.file_name ?? `${contract.code}-firmado.pdf`)
-        : (contract.pdf.file_name ?? `${contract.code}.pdf`);
-    save({ fileName, content });
-  });
+function Download(
+  props: Props & { readonly document: ContractDocument; readonly label: string },
+): JSX.Element {
+  const { contract, label } = props;
+  const fileName =
+    props.document === 'signed'
+      ? (contract.signed?.file.file_name ?? `${contract.code}-firmado.pdf`)
+      : (contract.pdf.file_name ?? `${contract.code}.pdf`);
   return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={download.pending}
-        onClick={() => {
-          download.execute(undefined);
-        }}
-      >
-        {props.label}
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/contracts/${contract.id}/pdf`}
+      body={{ document: props.document }}
+      viewLabel={`Ver ${label}`}
+      downloadLabel={`Descargar ${label}`}
+      context={contract.code}
+      fileName={fileName}
+    />
   );
 }
 
@@ -283,12 +268,10 @@ function inForceActions(contract: ContractDetail, allowed: Allowed): JSX.Element
     }
   }
   if (contract.pdf.status === 'ready') {
-    actions.push(
-      <Download key="pdf" contract={contract} document="generated" label="Descargar PDF" />,
-    );
+    actions.push(<Download key="pdf" contract={contract} document="generated" label="PDF" />);
   }
   if (contract.signed !== null) {
-    const label = 'Descargar la copia firmada';
+    const label = 'la copia firmada';
     actions.push(<Download key="firmado" contract={contract} document="signed" label={label} />);
   }
   return actions;

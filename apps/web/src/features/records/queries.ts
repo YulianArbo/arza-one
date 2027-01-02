@@ -4,19 +4,16 @@ import {
   attachmentListSchema,
   commentListSchema,
   createdResponseSchema,
-  downloadLinkResponseSchema,
   type AttachmentList,
   type CommentList,
   type CreateAttachmentRequest,
   type CreateCommentRequest,
-  type DownloadLinkResponse,
   type RecordRef,
 } from '@arza/contracts';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { useAdminAction, type AdminAction } from '../administration/admin-action';
-import { useSession } from '../session/session-provider';
 
 // Comentarios y adjuntos de cualquier registro (B16). El módulo dueño del registro decide en la
 // API quién los ve y quién escribe; la web solo muestra lo que la API entrega.
@@ -95,16 +92,4 @@ export function useRemoveAttachment(ref: RecordRef): AdminAction<string, void> {
     invalidate: [RECORD_KEYS.attachments(ref)],
     reason: REASON,
   });
-}
-
-/** Pide el enlace de descarga de cinco minutos de un adjunto. */
-export function useAttachmentLink(): (id: string) => Promise<DownloadLinkResponse> {
-  const api = useApiClient();
-  const { session } = useSession();
-  return (id) =>
-    api.post(`/v1/attachments/${id}/download-link`, {
-      body: {},
-      csrfToken: session.csrf_token,
-      schema: downloadLinkResponseSchema,
-    });
 }

@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   employmentCertificateDecisionSchema,
   employmentCertificateRequestSchema,
   issueEmploymentCertificateSchema,
@@ -11,7 +10,8 @@ import type { JSX } from 'react';
 
 import { useApiClient } from '../../lib/api/api-provider';
 import { usePermissions } from '../session/permissions';
-import { HrActionButton, HrDialogForm, orNull } from './hr-dialog';
+import { HrDialogForm, orNull } from './hr-dialog';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Acciones de los certificados laborales (B36; B51, E5.1): pedirlo, revisarlo, expedirlo sin
 // solicitud y descargar el PDF.
@@ -131,20 +131,12 @@ export function DownloadCertificate({
   readonly path: string;
   readonly item: EmploymentCertificate;
 }): JSX.Element {
-  const api = useApiClient();
   return (
-    <HrActionButton
-      label="Descargar PDF"
-      pendingLabel="Preparando…"
-      ariaLabel={`Descargar certificado laboral ${item.code ?? ''} en PDF`}
-      run={async (csrfToken) => {
-        const link = await api.post(path + '/' + item.id + '/download-link', {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`${path}/${item.id}/download-link`}
+      viewLabel="Ver PDF"
+      downloadLabel="Descargar PDF"
+      context={`certificado laboral ${item.code ?? ''}`}
     />
   );
 }

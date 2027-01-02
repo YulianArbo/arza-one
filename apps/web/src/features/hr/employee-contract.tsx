@@ -3,7 +3,6 @@
 import {
   attachContractDocumentSchema,
   cancelHiringSchema,
-  downloadLinkResponseSchema,
   EMPLOYMENT_CONTRACT_STATUS,
   type EmployeeDetail,
 } from '@arza/contracts';
@@ -15,6 +14,7 @@ import { FormError } from '../access/form-alert';
 import type { AdminAction } from '../administration/admin-action';
 import { formatPesos } from '../crm/labels';
 import { NewRecord } from '../finance/ledger-ui';
+import { DocumentButtons } from '../files/document-buttons';
 import { usePermissions } from '../session/permissions';
 import { ContractPreparation } from './contract-preparation';
 import { HrBlock, RowActions } from './hr-block';
@@ -39,8 +39,6 @@ const PENDING: readonly string[] = ['preparing', 'in_signature'];
 type ContractView = NonNullable<EmployeeDetail['contract']>;
 
 interface ContractActionSet {
-  readonly download: AdminAction<undefined, { url: string }>;
-  readonly evidence: AdminAction<undefined, { url: string }>;
   readonly sign: AdminAction<undefined, unknown>;
   readonly activate: AdminAction<undefined, unknown>;
 }
@@ -107,22 +105,9 @@ function PendingBeforeSigning({
   );
 }
 
-/** Abre el enlace de descarga firmado en la misma pestaña. */
-function openLink({ url }: { readonly url: string }): void {
-  window.open(url, '_self');
-}
-
 function useContractActions(path: string, version: number): ContractActionSet {
   const api = useApiClient();
-  const link = (target: string) => (_: undefined, csrfToken: string) =>
-    api.post(`${path}/contract/${target}`, {
-      body: {},
-      csrfToken,
-      schema: downloadLinkResponseSchema,
-    });
   return {
-    download: useHrAction<undefined, { url: string }>(link('download-link'), openLink),
-    evidence: useHrAction<undefined, { url: string }>(link('evidence-link'), openLink),
     sign: useHrAction<undefined>((_, csrfToken) =>
       api.post(`${path}/contract/actions/sign`, { csrfToken, body: { accept: true } }),
     ),
@@ -159,6 +144,8 @@ function ContractActions(props: {
           allowed={manages && props.contract.status === 'registered'}
         />
         <ContractButtons
+          path={path}
+          name={props.record.employee.name}
           contract={props.contract}
           activates={manages && props.record.employee.status === 'pending'}
           actions={actions}
@@ -170,6 +157,8 @@ function ContractActions(props: {
 }
 
 function ContractButtons(props: {
+  readonly path: string;
+  readonly name: string;
   readonly contract: ContractView;
   readonly activates: boolean;
   readonly actions: ContractActionSet;
@@ -179,13 +168,19 @@ function ContractButtons(props: {
   return (
     <>
       {contract.document_available ? (
-        <ActionButton label="Abrir contrato" variant="outline" action={actions.download} />
+        <DocumentButtons
+          path={`${props.path}/contract/download-link`}
+          viewLabel="Abrir contrato"
+          downloadLabel="Descargar contrato"
+          context={props.name}
+        />
       ) : null}
       {contract.evidence_available ? (
-        <ActionButton
-          label="Certificado de evidencias"
-          variant="outline"
-          action={actions.evidence}
+        <DocumentButtons
+          path={`${props.path}/contract/evidence-link`}
+          viewLabel="Ver certificado de evidencias"
+          downloadLabel="Descargar certificado de evidencias"
+          context={props.name}
         />
       ) : null}
       {canSign ? (
@@ -200,13 +195,11 @@ function ContractButtons(props: {
 
 function ActionButton(props: {
   readonly label: string;
-  readonly variant?: 'outline';
   readonly action: AdminAction<undefined, unknown>;
 }): JSX.Element {
   return (
     <Button
       type="button"
-      variant={props.variant}
       pending={props.action.pending}
       failed={props.action.error !== null}
       disabled={props.action.pending}

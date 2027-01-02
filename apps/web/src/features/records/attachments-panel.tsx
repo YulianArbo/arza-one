@@ -10,19 +10,14 @@ import { formatDateTime } from '../../lib/format/date-time';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { QueryState } from '../administration/query-state';
-import { DownloadButton } from '../files/file-list';
 import { formatSize } from '../files/labels';
 import { useFiles } from '../files/queries';
 import { HrRows, RowActions } from '../hr/hr-block';
 import { TextInput } from '../organization/record-dialog';
 import { usePermissions } from '../session/permissions';
 import { personName } from '../workflows/labels';
-import {
-  useAddAttachment,
-  useAttachmentLink,
-  useAttachments,
-  useRemoveAttachment,
-} from './queries';
+import { useAddAttachment, useAttachments, useRemoveAttachment } from './queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 const FILES_PATH = '/app/archivos';
 
@@ -32,14 +27,16 @@ function AttachmentContent(props: {
   readonly pending: boolean;
 }): JSX.Element {
   const { attachment } = props;
-  const requestLink = useAttachmentLink();
   return (
     <>
       <p>
         Adjuntado por: {personName(attachment.created_by)} · {formatDateTime(attachment.created_at)}
       </p>
       <RowActions>
-        <DownloadButton requestLink={async () => requestLink(attachment.id)} />
+        <DocumentButtons
+          path={`/v1/attachments/${attachment.id}/download-link`}
+          context={attachment.file.file_name}
+        />
         {attachment.can_delete ? (
           <Button
             variant="outline"

@@ -5,7 +5,6 @@ import {
   FINDING_TYPES,
   addFindingSchema,
   cancelAuditSchema,
-  downloadLinkResponseSchema,
   findingActionSchema,
   qmsCodeResponseSchema,
   qmsCreatedResponseSchema,
@@ -23,6 +22,7 @@ import { HrActionButton, HrDialogForm, optionsOf, orNull } from '../hr/hr-dialog
 import type { HrField } from '../hr/hr-form';
 import { usePermissions } from '../session/permissions';
 import { QMS_REFRESH, bogotaToday, useQmsPeople } from './quality-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Los pasos de una auditoría (B39): el auditor la inicia, diligencia la lista de chequeo
 // (RE-SGC-003), registra hallazgos y emite el informe (RE-SGC-004); Calidad la cierra o la cancela
@@ -269,24 +269,14 @@ export function ReportPdf(props: {
   readonly audit: Audit;
   readonly mine: boolean;
 }): JSX.Element | null {
-  const api = useApiClient();
   if (props.audit.report_document_id === null) return null;
-  const path = props.mine
-    ? `/v1/qms/my/audits/${props.audit.id}/report/download-link`
-    : `/v1/qms/audits/${props.audit.id}/report/download-link`;
+  const audits = props.mine ? '/v1/qms/my/audits' : '/v1/qms/audits';
   return (
-    <HrActionButton
-      label="Descargar informe (PDF)"
-      pendingLabel="Preparando…"
-      ariaLabel={`Descargar informe (PDF) de ${props.audit.code}`}
-      run={async (csrfToken) => {
-        const link = await api.post(path, {
-          body: {},
-          csrfToken,
-          schema: downloadLinkResponseSchema,
-        });
-        window.open(link.url, '_self');
-      }}
+    <DocumentButtons
+      path={`${audits}/${props.audit.id}/report/download-link`}
+      viewLabel="Ver informe"
+      downloadLabel="Descargar informe"
+      context={props.audit.code}
     />
   );
 }

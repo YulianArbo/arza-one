@@ -197,9 +197,7 @@ it('con informe, Calidad cierra, crea la acción de la oportunidad y descarga el
   await vi.waitFor(() => {
     expect(sentTo(sent, '/actions/close')?.headers['If-Match']).toBe('"4"');
   });
-  await userEvent.click(
-    screen.getByRole('button', { name: 'Descargar informe (PDF) de AUD-2026-0001' }),
-  );
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar informe: AUD-2026-0001' }));
   await vi.waitFor(() => {
     expect(open).toHaveBeenCalledWith('https://archivos.test/informe.pdf', '_self');
   });

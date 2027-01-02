@@ -115,7 +115,7 @@ it('definitivo: no se cambia y su PDF se descarga cuando está listo', async () 
   expect(screen.getByText('Talento Prueba')).toBeInTheDocument();
   expect(screen.queryByText('Por asignar')).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /observaciones/u })).not.toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: /^Descargar PDF/u }));
+  await userEvent.click(screen.getByRole('button', { name: /^Ver PDF/u }));
   await vi.waitFor(() => {
     expect(openTab).toHaveBeenCalledWith('https://archivos.test/informe', '_self');
   });

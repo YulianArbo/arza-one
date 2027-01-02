@@ -1,22 +1,19 @@
 'use client';
 
 import {
-  downloadLinkResponseSchema,
   FILE_SUPPORT_SOURCES,
   FILE_SUPPORT_STATES,
   fileSupportListResponseSchema,
   type FileEntry,
   type FileSupport,
 } from '@arza/contracts';
-import { Button } from '@arza/ui';
 import type { JSX } from 'react';
 
-import { useApiClient } from '../../lib/api/api-provider';
 import { formatDateTime } from '../../lib/format/date-time';
-import { FormError } from '../access/form-alert';
 import { QueryState } from '../administration/query-state';
 import { NewRecord } from '../finance/ledger-ui';
-import { useHrAction, useHrQuery } from './hr-queries';
+import { useHrQuery } from './hr-queries';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Historial de versiones del soporte de un ítem (B51, E3): reemplazar, rechazar o retirar no borra
 // la versión anterior; Talento Humano la consulta y la abre desde aquí.
@@ -25,36 +22,12 @@ function OpenVersion(props: {
   readonly employeeId: string;
   readonly support: FileSupport;
 }): JSX.Element {
-  const api = useApiClient();
-  const open = useHrAction<undefined, { url: string }>(
-    (_, csrfToken) =>
-      api.post(
-        `/v1/hr/employees/${props.employeeId}/file/supports/${props.support.id}/download-link`,
-        { body: {}, csrfToken, schema: downloadLinkResponseSchema },
-      ),
-    ({ url }) => {
-      window.open(url, '_self');
-    },
-  );
   return (
-    <>
-      <Button
-        type="button"
-        size="sm"
-        variant="outline"
-        aria-label={`Abrir ${props.support.file_name}`}
-        pending={open.pending}
-        failed={open.error !== null}
-        disabled={open.pending}
-        onClick={() => {
-          open.execute(undefined);
-        }}
-      >
-        Abrir
-      </Button>
-      {open.error === null ? null : <FormError error={open.error} />}
-      {open.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/hr/employees/${props.employeeId}/file/supports/${props.support.id}/download-link`}
+      viewLabel="Abrir"
+      context={props.support.file_name}
+    />
   );
 }
 

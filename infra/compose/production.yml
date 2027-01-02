@@ -83,6 +83,8 @@ services:
       PORTAL_URL: https://clientes.${PRODUCTION_DOMAIN}/portal
       PUBLIC_URL: https://www.${PRODUCTION_DOMAIN}
       API_URL: https://api.${PRODUCTION_DOMAIN}
+      # Copia en PDF para ver Word y Excel en el navegador (B54).
+      GOTENBERG_URL: http://gotenberg:3000
       RATE_LIMIT_WINDOW_SECONDS: 60
       RATE_LIMIT_MAX_REQUESTS: 100
       CSRF_SECRET: ${CSRF_SECRET:?}

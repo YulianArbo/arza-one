@@ -1,5 +1,7 @@
 # Estado del proyecto ARZA ONE
 
+**B54, etapa 2 de 6: ver documentos en una pestaña nueva, 01/01/2027 (Claude Code).** «Ver» y «Abrir» muestran PDF e imágenes, y Word y Excel como copia en PDF; «Descargar» guarda el original. Aplica a los módulos, al portal y a las páginas públicas del cliente. Ruta nueva `GET /v1/files/views/{llave}` con la acción de auditoría `doc.file.view` (ADR-031). La API ahora necesita `GOTENBERG_URL`, ya puesta en los archivos de despliegue. Sin migraciones, permisos ni dependencias. Rama `feat/b54-2-ver-documentos`, sale de la etapa 1, sin fusionar ni desplegar: **falta la revisión externa de seguridad**.
+
 **B54, etapa 1 de 6: listados solo con consulta, 01/01/2027 (Claude Code).** Diez listados (Terceros, Contratos, Contratos laborales, Prospectos, Cotizaciones, Proyectos, Usuarios, Auditoría, Listado Maestro y Base de conocimiento) abren sin registros y solo los piden al buscar. Solo pantallas y sus pruebas; sin cambios en API, permisos, datos ni dependencias. Rama `feat/b54-1-listados-con-consulta`, sin fusionar ni desplegar. Plan en `docs/bloques/B54.md`.
 
 **Portada de Talento y SST sin listado, 01/01/2027 (Claude Code).** Por pedido del propietario, la portada ya no lista a los colaboradores ni las vinculaciones pendientes: quedan el buscador y «Agregar colaborador». Quien no puede ver fichas ajenas sigue viendo la suya. Solo cambia la pantalla y su prueba; sin cambios en API, permisos, datos ni dependencias. Rama `fix/hr-home-search-only`, en borrador, sin fusionar ni desplegar.

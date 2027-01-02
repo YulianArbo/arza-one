@@ -136,13 +136,13 @@ async function openRowsInTurn(page: Page): Promise<void> {
     .getByRole('button', { name: new RegExp(FILE_ITEMS.signed_contract.slice(0, 20), 'u') })
     .click();
   await expect(
-    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
+    page.getByRole('button', { name: `Abrir soporte: ${FILE_ITEMS.signed_contract}` }),
   ).toBeVisible();
   expect(await accessibilityViolations(page)).toEqual([]);
   // Al abrir otra fila se cierra la anterior.
   await page.getByRole('button', { name: new RegExp(FILE_ITEMS.resume, 'u') }).click();
   await expect(
-    page.getByRole('button', { name: `Abrir soporte de ${FILE_ITEMS.signed_contract}` }),
+    page.getByRole('button', { name: `Abrir soporte: ${FILE_ITEMS.signed_contract}` }),
   ).toBeHidden();
 }
 

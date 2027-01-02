@@ -2,7 +2,6 @@
 
 import {
   createdResponseSchema,
-  downloadLinkResponseSchema,
   NEW_VERSION_FROM,
   sendQuoteRequestSchema,
   type QuoteDetail,
@@ -18,11 +17,11 @@ import { useApiClient } from '../../lib/api/api-provider';
 import { FormError } from '../access/form-alert';
 import { SubmitButton } from '../access/submit-button';
 import { RecordDialog } from '../organization/record-dialog';
-import { save } from '../reports/save-file';
 import { usePermissions } from '../session/permissions';
 import { useCrmAction } from './crm-action';
 import { CRM_PATHS } from './labels';
 import { TextFields, type TextFieldSpec } from './text-fields';
+import { DocumentButtons } from '../files/document-buttons';
 
 // Acciones de la cotización (B23, ficha 17.6), según su estado y los permisos de la persona. La
 // API vuelve a revisar cada paso: una enviada no se edita, solo se envía una aprobada y quien la
@@ -202,31 +201,14 @@ function NewVersion({ quote }: Props): JSX.Element {
 }
 
 function DownloadPdf({ quote }: Props): JSX.Element {
-  const api = useApiClient();
-  const download = useCrmAction<undefined>(async (_args, csrfToken) => {
-    const link = await api.post(`/v1/crm/quotes/${quote.id}/pdf`, {
-      body: {},
-      schema: downloadLinkResponseSchema,
-      csrfToken,
-    });
-    const content = await api.fetchFile(link.url);
-    save({ fileName: quote.pdf.file_name ?? `${quote.code}.pdf`, content });
-  });
   return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        disabled={download.pending}
-        onClick={() => {
-          download.execute(undefined);
-        }}
-      >
-        Descargar PDF
-      </Button>
-      {download.error === null ? null : <FormError error={download.error} />}
-      {download.dialog}
-    </>
+    <DocumentButtons
+      path={`/v1/crm/quotes/${quote.id}/pdf`}
+      viewLabel="Ver PDF"
+      downloadLabel="Descargar PDF"
+      context={quote.code}
+      fileName={quote.pdf.file_name ?? `${quote.code}.pdf`}
+    />
   );
 }
 

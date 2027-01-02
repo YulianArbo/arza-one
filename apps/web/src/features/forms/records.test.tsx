@@ -281,7 +281,7 @@ describe('ficha del registro: terminado', () => {
     expect(screen.getByText('Enviar cronograma')).toBeVisible();
     expect(screen.getByText('Sí')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Organización Ficticia S.A.S.' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Descargar PDF' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Descargar PDF/u }));
     await vi.waitFor(() => {
       expect(open).toHaveBeenCalledWith('http://api.test/v1/files/downloads/llave', '_self');
     });
