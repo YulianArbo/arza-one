@@ -109,17 +109,18 @@ describe('worker: PDF de los formatos diligenciados', () => {
     const pages = await pdfPages(await readPdf(record.pdfFileId));
     expect(pages.length).toBeGreaterThan(1);
     pages.forEach((text, index) => {
-      // Encabezado: sistema, nombre del formato, código, versión, fecha y página.
-      expect(text).toContain('SISTEMA DE GESTIÓN DE CALIDAD');
-      expect(text).toContain('Acta de Revisión de Requisitos y Arranque');
-      expect(text).toContain('Código: FT-COM-002');
+      // Encabezado: nombre del formato, proceso, código, fechas, versión y página.
+      expect(text).toContain('ACTA DE REVISIÓN DE REQUISITOS Y ARRANQUE');
+      expect(text).toContain('Proceso');
+      expect(text).toContain('FT-COM-002');
       expect(text).toContain('Versión: 01');
-      expect(text).toMatch(/Fecha: \d{2}\/\d{2}\/\d{4}/u);
+      expect(text).toMatch(/Original: \d{2}\/\d{2}\/\d{4}/u);
       expect(text).toContain(`Página: ${String(index + 1)} de ${String(pages.length)}`);
       // Pie: empresa, NIT, código del registro y leyenda.
       expect(text).toContain(`${tenant.legalName} · NIT`);
       expect(text).toContain(record.code);
-      expect(text).toContain('Copia no controlada cuando se imprime');
+      expect(text).toContain('Elabora y Cargo');
+      expect(text).toContain('se considera copia no controlada');
     });
     expect(pages.join(' ')).toContain('Cliente Ficticio S.A.S.');
     expect(pages.join(' ')).toContain('18/10/2026');

@@ -7,9 +7,6 @@ import { escapeHtml } from './notice-email.js';
 // de verificación y las tablas, en el cuerpo de la página. El encabezado y el pie los pone
 // Gotenberg (institutional.ts). Todo lo que escribió una persona va escapado.
 
-const NAVY = '#0d1b2a';
-const BORDER = '1px solid #9aa4b2';
-
 /** Lo que se imprime debajo del encabezado: el registro, quién lo diligenció y quién lo aprobó. */
 export interface RecordFacts {
   readonly code: string;
@@ -20,15 +17,21 @@ export interface RecordFacts {
   readonly approvedOn: string | null;
 }
 
+// La letra, los colores y las tablas de los Word oficiales: Arial, texto de 10,5 puntos y tablas de
+// 8,5 puntos con los rótulos en gris claro.
 const STYLES = `
-body { font-family: Arial, Helvetica, sans-serif; font-size: 10px; color: ${NAVY}; margin: 0; }
-h2 { font-size: 11px; background: ${NAVY}; color: #ffffff; margin: 12px 0 0; padding: 4px 6px; }
-table { width: 100%; border-collapse: collapse; }
-td, th { border: ${BORDER}; padding: 4px 6px; vertical-align: top; text-align: left; }
-th { background: #eef1f5; font-weight: 700; }
-.label { width: 34%; font-weight: 700; background: #f6f8fa; }
-.facts td { border: none; padding: 2px 0; }
-.empty { color: #5b6573; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.35; color: #1e293b; margin: 0; }
+p { margin: 0 0 6pt; }
+h1 { font-size: 12pt; color: #0d1b2a; text-align: center; margin: 0 0 8pt; }
+h2 { font-size: 11pt; color: #0d1b2a; margin: 12pt 0 5pt; break-after: avoid; }
+table { width: 100%; border-collapse: collapse; font-size: 8.5pt; line-height: 1.25; }
+table + p { margin-top: 8pt; }
+tr { break-inside: avoid; }
+td, th { border: 1px solid #cbd5e1; padding: 3.5pt 5pt; vertical-align: top; text-align: left; }
+th { background: #f1f5f9; color: #0d1b2a; font-weight: 700; }
+.label { width: 35%; font-weight: 700; color: #0d1b2a; background: #f1f5f9; }
+.facts td { border: none; padding: 2pt 0; }
+.empty { color: #6b7280; }
 `;
 
 /** Página completa con los estilos de impresión; el tamaño y los márgenes los fija Gotenberg. */

@@ -6,8 +6,6 @@ import {
 } from '@arza/contracts';
 import {
   evidenceCertificateBody,
-  institutionalFooter,
-  institutionalHeader,
   printPage,
   signaturesPageBody,
   type SignatureEvidence,
@@ -19,6 +17,7 @@ import { companyIdentity } from '../../core/index.js';
 import type { ContractHtml } from './contract-document.js';
 import type { EnvelopeWithSigners } from './signature-records.js';
 import { envelopeEvents } from './signature-views.js';
+import { institutionalFrame } from '../../doc/index.js';
 
 // La página final de firmas y el certificado de evidencia de un proceso firmado por todos (B25,
 // numeral 19.3), listos para que Gotenberg los convierta con el encabezado y el pie institucionales.
@@ -104,23 +103,22 @@ export async function evidencePages(
   tx: TenantTransaction,
   evidence: SignatureEvidence,
 ): Promise<{ readonly signatures: ContractHtml; readonly certificate: ContractHtml }> {
-  const company = await companyIdentity(tx);
-  const frame = (name: string) => ({
-    header: institutionalHeader(
-      { code: evidence.envelopeCode, name, version: '01', date: '—' },
-      company,
-    ),
-    footer: institutionalFooter(company, evidence.documentCode),
+  const frame = async (name: string) => ({
+    ...(await institutionalFrame(
+      tx,
+      { code: evidence.envelopeCode, name, version: '01' },
+      evidence.documentCode,
+    )),
     landscape: false,
   });
   return {
     signatures: {
       index: printPage(`Firmas ${evidence.documentCode}`, signaturesPageBody(evidence)),
-      ...frame('PÁGINA DE FIRMAS'),
+      ...(await frame('PÁGINA DE FIRMAS')),
     },
     certificate: {
       index: printPage(`Certificado ${evidence.envelopeCode}`, evidenceCertificateBody(evidence)),
-      ...frame('CERTIFICADO DE EVIDENCIA'),
+      ...(await frame('CERTIFICADO DE EVIDENCIA')),
     },
   };
 }

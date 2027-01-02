@@ -1,6 +1,6 @@
 import Handlebars from 'handlebars';
 
-import { escapeHtml } from './notice-email.js';
+import { printPage } from './form-document.js';
 
 // Plantillas de salida HTML (B20, numeral 13.2): Handlebars llena las variables {{nombre}} con los
 // datos del registro. Cada valor se escapa: lo que escribió una persona nunca se vuelve HTML. Solo
@@ -83,12 +83,5 @@ export function renderHtmlTemplate(
 /** Página completa para una plantilla HTML que trae solo el cuerpo. */
 export function htmlTemplatePage(title: string, content: string): string {
   if (/<html[\s>]/iu.test(content)) return content;
-  return [
-    '<!doctype html><html lang="es-CO"><head><meta charset="utf-8">',
-    `<title>${escapeHtml(title)}</title>`,
-    '<style>body{font-family:Arial,Helvetica,sans-serif;font-size:10px;color:#0d1b2a;margin:0}',
-    'table{width:100%;border-collapse:collapse}td,th{border:1px solid #9aa4b2;padding:4px 6px;text-align:left;vertical-align:top}',
-    'th{background:#eef1f5}</style></head>',
-    `<body>${content}</body></html>`,
-  ].join('');
+  return printPage(title, content);
 }

@@ -7,8 +7,6 @@ import {
 import {
   citationBody,
   decisionBody,
-  institutionalFooter,
-  institutionalHeader,
   printedDate,
   printPage,
   type DisciplinaryParty,
@@ -21,6 +19,7 @@ import { companyIdentity, laborRulesOn, positionsById, toCalendarDate } from '..
 import { candidateParties } from '../../party/index.js';
 import { caseEvidence, caseFaults, reveal } from './disciplinary-views.js';
 import { userRefs } from './hr-support.js';
+import { institutionalFrame } from '../../doc/index.js';
 
 // La citación (FT-GTH-001) y la decisión motivada en HTML, listas para que Gotenberg las convierta
 // a PDF con el marco institucional (B51, E6.1, decisión 56). Se arman en el worker apenas Talento
@@ -38,13 +37,11 @@ const CITATION_FORMAT = {
   code: 'FT-GTH-001',
   name: 'CITACIÓN A DESCARGOS',
   version: '02',
-  date: '—',
 };
 const DECISION_FORMAT = {
   code: 'FT-GTH-001',
   name: 'DECISIÓN DEL PROCESO DISCIPLINARIO',
   version: '02',
-  date: '—',
 };
 
 export function shownDate(value: Date | null): string {
@@ -85,11 +82,9 @@ export async function page(
   format: typeof CITATION_FORMAT,
   body: string,
 ): Promise<DisciplinaryHtml> {
-  const company = await companyIdentity(tx);
   return {
     index: printPage(`${format.name} ${row.code}`, body),
-    header: institutionalHeader(format, company),
-    footer: institutionalFooter(company, row.code),
+    ...(await institutionalFrame(tx, format, row.code)),
     landscape: false,
   };
 }

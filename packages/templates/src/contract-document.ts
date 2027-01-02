@@ -37,8 +37,9 @@ function paragraphs(value: string): string {
 
 function clause(item: ContractDocumentClause): string {
   if (item.ordinal === null) return paragraphs(item.body);
-  const title = `${item.ordinal}. ${item.title.toUpperCase()}.`;
-  return `<div class="clause"><p><strong>${escapeHtml(title)}</strong></p>${paragraphs(item.body)}</div>`;
+  const title = `CLÁUSULA ${item.ordinal}. ${item.title.toUpperCase()}:`;
+  // El título va en el mismo renglón del texto, como en los contratos oficiales.
+  return paragraphs(item.body).replace('<p>', () => `<p><strong>${escapeHtml(title)}</strong> `);
 }
 
 function signatures(items: readonly ContractSignature[]): string {
@@ -50,12 +51,11 @@ function signatures(items: readonly ContractSignature[]): string {
 }
 
 const STYLES = [
-  'h1.contract{font-size:13px;text-align:center;margin:0 0 4px}',
+  'h1.contract{margin:0 0 3pt}',
   'p.code{text-align:center;margin:0 0 14px}',
-  'div.clause{margin-top:8px}',
   'p{text-align:justify}',
   'table.signatures{margin-top:48px;border:none}',
-  'table.signatures td{border:none;width:50%;vertical-align:top;padding:0 16px}',
+  'table.signatures{break-inside:avoid}table.signatures td{border:none;width:50%;vertical-align:top;padding:0 16px}',
   'div.line{border-top:1px solid #0d1b2a;margin-top:56px}',
 ].join('');
 

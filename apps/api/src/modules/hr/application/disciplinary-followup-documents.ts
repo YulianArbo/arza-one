@@ -22,13 +22,11 @@ const REVIEW_FORMAT = {
   code: 'FT-GTH-001',
   name: 'RESPUESTA A LA IMPUGNACIÓN',
   version: '02',
-  date: '—',
 };
 const MEMO_FORMAT = {
   code: 'FT-GTH-001',
   name: 'MEMORANDO DE INSTRUCCIÓN',
   version: '02',
-  date: '—',
 };
 
 /** Contexto de cifrado: ata el texto a su memorando y su campo. */

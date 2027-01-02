@@ -5,20 +5,14 @@ import {
   privacyRequestKindSchema,
   type PrivacyRequestEventKind,
 } from '@arza/contracts';
-import {
-  institutionalFooter,
-  institutionalHeader,
-  personalDataReportBody,
-  printedDate,
-  printPage,
-} from '@arza/templates';
+import { personalDataReportBody, printedDate, printPage } from '@arza/templates';
 
 import type { PrivacyRequest, PrivacyRequestEvent } from '../../../generated/prisma/client.js';
 import { recordAuditEvent } from '../../../platform/audit/audit-recorder.js';
 import type { Clock } from '../../../platform/clock/clock.js';
 import type { DatabaseService } from '../../../platform/database/database.service.js';
 import { companyIdentity, toCalendarDate, type CompanyIdentity } from '../../core/index.js';
-import { storeGeneratedPdf, type FileStorage } from '../../doc/index.js';
+import { storeGeneratedPdf, type FileStorage, institutionalFrame } from '../../doc/index.js';
 import { shownDateTime } from './personal-data-sources.js';
 
 // El worker de Privacidad, cada 30 segundos y solo en las empresas con trabajo (B42): envía al
@@ -59,7 +53,6 @@ const REPORT_FORMAT = {
   code: 'PRV-DAT',
   name: 'DATOS PERSONALES DEL TITULAR',
   version: '01',
-  date: '—',
 };
 
 function scopeOf(tenantId: string) {
@@ -171,7 +164,6 @@ async function prepareExport(
     });
     if (found === null) return null;
     const report = personalDataReportSchema.parse(found.content);
-    const company = await companyIdentity(tx);
     const body = personalDataReportBody({
       company: report.company,
       holder: report.holder,
@@ -181,8 +173,7 @@ async function prepareExport(
     });
     const html = {
       index: printPage(`Datos personales · ${report.request_code}`, body),
-      header: institutionalHeader(REPORT_FORMAT, company),
-      footer: institutionalFooter(company, report.request_code),
+      ...(await institutionalFrame(tx, REPORT_FORMAT, report.request_code)),
       landscape: false,
     };
     return { code: report.request_code, html };

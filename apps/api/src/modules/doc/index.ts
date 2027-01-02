@@ -62,6 +62,11 @@ export {
   type AttachedFile,
   type OpenedFile,
 } from './application/attached-files.js';
+export {
+  documentIdentity,
+  institutionalFrame,
+  type PrintedFormat,
+} from './application/document-identity.js';
 export { isOfficialWordPublished, officialWordDocument } from './application/word-templates.js';
 export { storeGeneratedFile, storePdf as storeGeneratedPdf } from './application/generated-pdf.js';
 export {

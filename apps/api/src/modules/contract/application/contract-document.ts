@@ -9,8 +9,6 @@ import {
 } from '@arza/contracts';
 import {
   contractDocumentBody,
-  institutionalFooter,
-  institutionalHeader,
   pesos,
   printPage,
   printedDate,
@@ -22,6 +20,7 @@ import { z } from 'zod';
 import type { CtrAmendment, CtrContract } from '../../../generated/prisma/client.js';
 import type { TenantTransaction } from '../../../platform/database/tenant-context.js';
 import { companyIdentity, toCalendarDate } from '../../core/index.js';
+import { institutionalFrame } from '../../doc/index.js';
 
 // El PDF definitivo de un contrato aprobado y el de cada otrosí (B24), listos para que Gotenberg los
 // convierta con el encabezado y el pie institucionales. Se arman una sola vez, al aprobarse: el
@@ -67,18 +66,12 @@ function signaturesOf(contract: CtrContract, company: { legalName: string; taxId
   return signatures;
 }
 
-async function frameOf(tx: TenantTransaction, contract: CtrContract) {
-  const [company, template] = await Promise.all([
-    companyIdentity(tx),
-    tx.ctrTemplate.findFirstOrThrow({ where: { id: contract.templateId } }),
-  ]);
-  const format = {
-    code: template.code,
-    name: template.name.toUpperCase(),
-    version: template.formatVersion,
-    date: '—',
-  };
-  return { company, template, header: institutionalHeader(format, company) };
+/** La empresa, la plantilla y el marco institucional del formato del contrato. */
+async function frameOf(tx: TenantTransaction, contract: CtrContract, reference: string) {
+  const company = await companyIdentity(tx);
+  const template = await tx.ctrTemplate.findFirstOrThrow({ where: { id: contract.templateId } });
+  const format = { code: template.code, name: template.name, version: template.formatVersion };
+  return { company, template, frame: await institutionalFrame(tx, format, reference) };
 }
 
 export function contractFileName(contract: Pick<CtrContract, 'code'>): string {
@@ -90,8 +83,8 @@ export async function contractHtml(
   tx: TenantTransaction,
   contract: CtrContract,
 ): Promise<ContractHtml> {
-  const [{ company, template, header }, rows] = await Promise.all([
-    frameOf(tx, contract),
+  const [{ company, template, frame }, rows] = await Promise.all([
+    frameOf(tx, contract, contract.code),
     tx.ctrContractClause.findMany({
       where: { contractId: contract.id, deletedAt: null },
       orderBy: { position: 'asc' },
@@ -115,8 +108,7 @@ export async function contractHtml(
   });
   return {
     index: printPage(`${template.name} ${contract.code}`, body),
-    header,
-    footer: institutionalFooter(company, contract.code),
+    ...frame,
     landscape: false,
   };
 }
@@ -168,7 +160,7 @@ export async function amendmentHtml(
   contract: CtrContract,
   amendment: CtrAmendment,
 ): Promise<ContractHtml> {
-  const { company, header } = await frameOf(tx, contract);
+  const { company, frame } = await frameOf(tx, contract, amendment.code);
   const label = AMENDMENT_KINDS[amendmentKindSchema.parse(amendment.kind)].toUpperCase();
   const body = contractDocumentBody({
     heading: `${label} No. ${String(amendment.sequence).padStart(2, '0')} AL ${contract.code}`,
@@ -179,8 +171,7 @@ export async function amendmentHtml(
   });
   return {
     index: printPage(`${label} ${amendment.code}`, body),
-    header,
-    footer: institutionalFooter(company, amendment.code),
+    ...frame,
     landscape: false,
   };
 }

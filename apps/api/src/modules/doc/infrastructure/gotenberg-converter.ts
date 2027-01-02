@@ -43,12 +43,12 @@ export interface HtmlDocument {
   readonly landscape: boolean;
 }
 
-/** Márgenes en pulgadas: el encabezado institucional y el pie caben en ellos (hoja carta). */
+/** Márgenes en pulgadas, los de los Word oficiales: 3 cm a los lados, 4,1 arriba y 3,1 abajo. */
 const HTML_MARGINS = {
-  marginTop: '1.5',
-  marginBottom: '0.8',
-  marginLeft: '0.6',
-  marginRight: '0.6',
+  marginTop: '1.632',
+  marginBottom: '1.215',
+  marginLeft: '1.181',
+  marginRight: '1.181',
 };
 
 function htmlFile(content: string, name: string): [Blob, string] {

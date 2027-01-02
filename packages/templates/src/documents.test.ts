@@ -11,6 +11,7 @@ import {
   htmlTemplateVariables,
   institutionalFooter,
   institutionalHeader,
+  plainIdentity,
   printPage,
   renderHtmlTemplate,
   templateContext,
@@ -22,6 +23,12 @@ const DOCUMENT = {
   name: 'Acta de Revisión de Requisitos',
   version: '01',
   date: '18/10/2026',
+  type: 'Formato',
+  process: 'Gestión Comercial (COM)',
+  updated: '20/11/2026',
+  prepared: { name: 'Ana Prueba', position: 'Coordinadora' },
+  reviewed: { name: 'Luis <b>', position: 'Coordinador' },
+  approved: { name: 'Laura Prueba', position: 'Directora' },
 };
 const COMPANY = { legalName: 'Empresa de Prueba S.A.S.', taxId: '900000000-1' };
 const FACTS = {
@@ -102,19 +109,33 @@ describe('encabezado y pie institucionales', () => {
   it('el encabezado lleva el logo, el nombre, el código, la versión, la fecha y la página', () => {
     const header = institutionalHeader(DOCUMENT, COMPANY);
     expect(header).toContain('data:image/png;base64,');
-    expect(header).toContain('Acta de Revisión de Requisitos');
-    expect(header).toContain('Código: FT-COM-002');
-    expect(header).toContain('Versión: 01');
-    expect(header).toContain('Fecha: 18/10/2026');
-    expect(header).toContain(
+    for (const text of [
+      'FORMATO',
+      'ACTA DE REVISIÓN DE REQUISITOS',
+      'Gestión Comercial (COM)',
+      'FT-COM-002',
+      'Original: <strong>18/10/2026</strong>',
+      'Versión: <strong>01</strong>',
+      'Actualización: <strong>20/11/2026</strong>',
       '<span class="pageNumber"></span> de <span class="totalPages"></span>',
-    );
+    ]) {
+      expect(header).toContain(text);
+    }
   });
 
-  it('el pie lleva la empresa, el registro y la leyenda de copia no controlada', () => {
-    const footer = institutionalFooter(COMPANY, FACTS.code);
+  it('el pie lleva quién elabora, revisa y aprueba, la leyenda, la empresa y el registro', () => {
+    const footer = institutionalFooter(DOCUMENT, COMPANY, FACTS.code);
+    for (const text of ['Elabora y Cargo', 'Ana Prueba', 'Luis &lt;b&gt;', 'Coordinadora']) {
+      expect(footer).toContain(text);
+    }
+    expect(footer).toContain('se considera copia no controlada');
     expect(footer).toContain('Empresa de Prueba S.A.S. · NIT 900000000-1 · FT-COM-002-2026-0001');
-    expect(footer).toContain('Copia no controlada cuando se imprime');
+  });
+
+  it('lo que el Listado Maestro no tiene va con una raya, no con un dato inventado', () => {
+    const plain = plainIdentity({ code: 'X-1', name: 'Nota', version: '00' });
+    expect(institutionalHeader(plain, COMPANY)).toContain('Original: <strong>—</strong>');
+    expect(institutionalFooter(plain, COMPANY, null)).toContain('>—</div>');
   });
 
   it('la copia de consulta dice el código, la versión y la fecha de vigencia', () => {
@@ -129,13 +150,13 @@ describe('vista previa', () => {
     const preview = framedPreview({
       header: institutionalHeader(DOCUMENT, COMPANY),
       page: printPage('FT-COM-002', '<p>Contenido</p>'),
-      footer: institutionalFooter(COMPANY, null),
+      footer: institutionalFooter(DOCUMENT, COMPANY, null),
     });
-    const header = preview.indexOf('Código: FT-COM-002');
+    const header = preview.indexOf('ACTA DE REVISIÓN');
     expect(header).toBeGreaterThan(-1);
     expect(preview.indexOf('Contenido')).toBeGreaterThan(header);
-    expect(preview.indexOf('Copia no controlada')).toBeGreaterThan(preview.indexOf('Contenido'));
-    expect(preview).toContain('Página: 1 de 1');
+    expect(preview.indexOf('copia no controlada')).toBeGreaterThan(preview.indexOf('Contenido'));
+    expect(preview).toContain('Página: <strong>1 de 1</strong>');
   });
 });
 

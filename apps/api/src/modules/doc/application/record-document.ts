@@ -3,8 +3,6 @@ import {
   fillDocxTemplate,
   formDocumentBody,
   htmlTemplatePage,
-  institutionalFooter,
-  institutionalHeader,
   pesos,
   printedDate,
   printPage,
@@ -27,6 +25,7 @@ import { printedFormVersion } from '../domain/form-rules.js';
 import type { FileStorage } from '../infrastructure/file-storage.js';
 import type { HtmlDocument, SourceDocument } from '../infrastructure/gotenberg-converter.js';
 import { definitionOf, layoutOf } from './form-template-views.js';
+import { documentIdentity, institutionalFrame } from './document-identity.js';
 
 // El documento que se convierte a PDF para un registro diligenciado (B20, numeral 13.2): con la
 // versión exacta del formato con que se creó, su plantilla de salida (HTML o Word) o la maqueta
@@ -63,13 +62,13 @@ async function factsOf(tx: TenantTransaction, record: PendingRecord): Promise<Re
   };
 }
 
-function identityOf(template: DocFormTemplate): DocumentIdentity {
-  return {
+function identityOf(tx: TenantTransaction, template: DocFormTemplate): Promise<DocumentIdentity> {
+  return documentIdentity(tx, {
     code: template.code,
     name: template.name,
     version: printedFormVersion(template.formVersion),
     date: dayOf(template.publishedAt ?? template.createdAt),
-  };
+  });
 }
 
 /** El Word de la plantilla de salida, lleno con los datos del registro. */
@@ -109,7 +108,7 @@ export async function recordDocument(
   const definition = definitionOf(template);
   const data = formDataSchema(definition, 'draft').parse(record.data);
   const [facts, company] = await Promise.all([factsOf(tx, record), companyIdentity(tx)]);
-  const identity = identityOf(template);
+  const identity = await identityOf(tx, template);
   const values = templateContext({ document: identity, company, facts }, definition, data);
   const context =
     record.entityType === 'hr_employee_certificate' ? certificateContext(values) : values;
@@ -122,8 +121,7 @@ export async function recordDocument(
     body === null
       ? printPage(template.name, formDocumentBody(definition, data, facts))
       : htmlTemplatePage(template.name, renderHtmlTemplate(body, context));
-  const header = institutionalHeader(identity, company);
-  const footer = institutionalFooter(company, record.code);
+  const frame = await institutionalFrame(tx, identity, record.code);
   const landscape = layoutOf(template).orientation === 'landscape';
-  return { kind: 'html', code: record.code, html: { index: page, header, footer, landscape } };
+  return { kind: 'html', code: record.code, html: { index: page, ...frame, landscape } };
 }

@@ -18,9 +18,9 @@ describe('Cuerpo del contrato', () => {
   });
 
   it('numera las cláusulas y deja el encabezado sin número', () => {
-    expect(body).toContain('<strong>PRIMERA. OBJETO.</strong>');
+    expect(body).toContain('<strong>CLÁUSULA PRIMERA. OBJETO:</strong>');
     expect(body).not.toContain('PARTES.');
-    expect(body).toContain('<p>Desarrollar el portal.</p><p>Segundo párrafo.</p>');
+    expect(body).toContain('Desarrollar el portal.</p><p>Segundo párrafo.</p>');
   });
 
   it('escapa lo que escribió una persona y deja el espacio de las firmas', () => {
