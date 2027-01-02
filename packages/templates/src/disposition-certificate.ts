@@ -34,8 +34,10 @@ export interface DispositionCertificate {
   readonly kept: readonly KeptDocumentLine[];
 }
 
-function row(cells: readonly string[]): string {
-  return `<tr>${cells.map((value) => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`;
+/** El código va primero y nunca se parte en dos líneas: se busca y se copia entero. */
+function row([code, ...cells]: readonly [string, ...string[]]): string {
+  const others = cells.map((value) => `<td>${escapeHtml(value)}</td>`).join('');
+  return `<tr><td style="white-space:nowrap">${escapeHtml(code)}</td>${others}</tr>`;
 }
 
 function table(head: readonly string[], rows: readonly string[], empty: string): string {
